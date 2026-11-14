@@ -259,7 +259,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       else if (showDeviceLinkModal) {
         stopCameraScan();
         setShowDeviceLinkModal(false);
-      else if (showContactEdit) setShowContactEdit(false);
+      } else if (showContactEdit) setShowContactEdit(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);

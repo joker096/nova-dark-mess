@@ -1,36 +1,50 @@
-
 import { forwardRef } from 'react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes } from 'react';
+import { formatCount } from './formatCount';
 
-export interface NovaReactionPillProps extends HTMLAttributes<HTMLButtonElement> {
+export interface NovaReactionPillProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  /** Single emoji shown before the counter. */
   emoji: string;
   count: number;
+  /** Marks the pill as reacted by the current user. */
   selected?: boolean;
-  'aria-label'?: string;
-  onClick?: () => void;
+  className?: string;
 }
 
+/**
+ * One reaction chip, shared by chat messages and channel posts.
+ *
+ * Selected pills use the accent token, so a reaction never needs its own color.
+ */
 export const NovaReactionPill = forwardRef<HTMLButtonElement, NovaReactionPillProps>(
-  ({ emoji, count, selected = false, 'aria-label': ariaLabel, onClick, ...props }, ref) => {
+  function NovaReactionPill(
+    { emoji, count, selected = false, className = '', type = 'button', ...rest },
+    ref,
+  ) {
     return (
       <button
+        {...rest}
         ref={ref}
-        type="button"
+        type={type}
         aria-pressed={selected}
-        aria-label={ariaLabel ?? `${emoji} reaction, ${count} people reacted`}
-        onClick={onClick}
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition ${
+        className={[
+          'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]',
+          'active:scale-90 disabled:opacity-50 disabled:cursor-not-allowed',
           selected
-            ? 'bg-[var(--nova-accent-color)] text-white'
-            : 'bg-white/5 hover:bg-white/10 text-white/80'
-        }`}
-        {...props}
+            ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/20 font-semibold text-white'
+            : 'border-white/5 bg-[#1e2028] text-[#a6abb8] hover:bg-[#252834]',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
-        <span>{emoji}</span>
-        <span>{count}</span>
+        <span className="text-[13px] leading-none" aria-hidden="true">
+          {emoji}
+        </span>
+        <span className="text-[11px] font-medium tabular-nums">{formatCount(count)}</span>
       </button>
     );
   },
 );
-
-NovaReactionPill.displayName = 'NovaReactionPill';

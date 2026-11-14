@@ -158,8 +158,10 @@ export function NovaMenu({ trigger, items, align = 'end', label }: NovaMenuProps
             style={{
               top: position.top,
               bottom: position.bottom,
+              // `left` is already anchored (rect.right - menuWidth for 'end'),
+              // so no translateX here — that would shift the menu a second
+              // full menu-width away from the trigger.
               left: position.left,
-              transform: align === 'end' ? 'translateX(-100%)' : undefined,
             }}
           >
             {items.map((item) => (
