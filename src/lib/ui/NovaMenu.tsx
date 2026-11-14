@@ -49,26 +49,30 @@ export function NovaMenu({ trigger, items, align = 'end', label }: NovaMenuProps
     if (returnFocus) triggerRef.current?.focus();
   }, []);
 
+  // First pass uses the trigger box only; once the popup is mounted a second
+  // pass measures it so it can flip above a trigger near the bottom edge.
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
+    const menuWidth = menuRef.current?.offsetWidth ?? 200;
     const menuHeight = menuRef.current?.offsetHeight ?? 0;
+    const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    // Triggers near the bottom edge (composers, footers) must open upwards
-    // instead of being pushed off-screen.
+    const anchorLeft = align === 'end' ? rect.right - menuWidth : rect.left;
+    const left = Math.min(Math.max(anchorLeft, 8), Math.max(8, viewportWidth - menuWidth - 8));
     const openUpwards = rect.bottom + 6 + menuHeight > viewportHeight - 8;
-    const halfWidth = (menuRef.current?.offsetWidth ?? 200) / 2;
-    const anchorX = align === 'end' ? rect.right : rect.left;
-    const clampedX = Math.min(
-      Math.max(anchorX, halfWidth + 8 - halfWidth),
-      window.innerWidth - 8,
+    const next = openUpwards
+      ? { bottom: viewportHeight - rect.top + 6, left }
+      : { top: rect.bottom + 6, left };
+    setPosition((current) =>
+      current &&
+      current.left === next.left &&
+      current.top === next.top &&
+      current.bottom === next.bottom
+        ? current
+        : next,
     );
-    setPosition({
-      top: openUpwards ? undefined : rect.bottom + 6,
-      bottom: openUpwards ? viewportHeight - rect.top + 6 : undefined,
-      left: clampedX,
-    });
-  }, [open, align]);
+  }, [open, align, position?.left, position?.top, position?.bottom]);
 
   useEffect(() => {
     if (!open) return;
@@ -129,6 +133,8 @@ export function NovaMenu({ trigger, items, align = 'end', label }: NovaMenuProps
     onClick: (event: React.MouseEvent) => {
       event.stopPropagation();
       (trigger.props as { onClick?: (event: React.MouseEvent) => void }).onClick?.(event);
+      // A menu without rows keeps the trigger a plain button.
+      if (items.length === 0) return;
       setOpen((current) => !current);
     },
     'aria-haspopup': 'menu',
