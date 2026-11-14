@@ -34,7 +34,11 @@ export interface NovaMenuProps {
  */
 export function NovaMenu({ trigger, items, align = 'end', label }: NovaMenuProps) {
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  const [position, setPosition] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+  } | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const menuId = useId();
@@ -48,9 +52,21 @@ export function NovaMenu({ trigger, items, align = 'end', label }: NovaMenuProps
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
+    const menuHeight = menuRef.current?.offsetHeight ?? 0;
+    const viewportHeight = window.innerHeight;
+    // Triggers near the bottom edge (composers, footers) must open upwards
+    // instead of being pushed off-screen.
+    const openUpwards = rect.bottom + 6 + menuHeight > viewportHeight - 8;
+    const halfWidth = (menuRef.current?.offsetWidth ?? 200) / 2;
+    const anchorX = align === 'end' ? rect.right : rect.left;
+    const clampedX = Math.min(
+      Math.max(anchorX, halfWidth + 8 - halfWidth),
+      window.innerWidth - 8,
+    );
     setPosition({
-      top: rect.bottom + 6,
-      left: align === 'end' ? rect.right : rect.left,
+      top: openUpwards ? undefined : rect.bottom + 6,
+      bottom: openUpwards ? viewportHeight - rect.top + 6 : undefined,
+      left: clampedX,
     });
   }, [open, align]);
 
@@ -135,6 +151,7 @@ export function NovaMenu({ trigger, items, align = 'end', label }: NovaMenuProps
             className="fixed z-[80] min-w-[180px] max-w-[260px] rounded-xl border border-white/10 bg-[#141520] p-1 shadow-2xl shadow-black/80"
             style={{
               top: position.top,
+              bottom: position.bottom,
               left: position.left,
               transform: align === 'end' ? 'translateX(-100%)' : undefined,
             }}
