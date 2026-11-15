@@ -11,8 +11,8 @@
 // Site base for release assets. Served from the site root.
 globalThis.MessAngerReleaseUrls = {
   base: 'https://mess.cvr.name',
-  // Android: Google Play listing (empty until the listing is live)
-  android: '',
+  // Android: Google Play listing
+  android: 'https://play.google.com/store/apps/details?id=com.messanger.e2e',
   // iOS: App Store listing (empty until the listing is live)
   ios: '',
 

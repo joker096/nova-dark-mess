@@ -230,7 +230,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
           // Skip the local echo: the UI appends our own messages immediately.
           if (sender === localFingerprint) return;
           playSound('incoming');
-          vibrate(true);
+          vibrate();
           setMessages((prev) => [
             ...prev,
             {
@@ -1329,7 +1329,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
   const handleTriggerIncomingVoiceNote = () => {
     if (isTyping) return;
     playSound('incoming');
-    vibrate(true);
+    vibrate();
     setTypingActivity('recording');
     setIsTyping(true);
     triggerPinnedToast(`${profile.name} is recording an audio note...`);
@@ -1368,7 +1368,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
 
       if (activityType === 'recording') {
         playSound('incoming');
-        vibrate(true);
+        vibrate();
         setMessages((prev) => [
           ...prev,
           {
@@ -1391,7 +1391,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
         ];
         const randomText = spontaneousMsgs[Math.floor(Math.random() * spontaneousMsgs.length)];
         playSound('incoming');
-        vibrate(true);
+        vibrate();
         setMessages((prev) => [
           ...prev,
           {

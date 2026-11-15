@@ -565,7 +565,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0b0c10] text-white relative select-none overflow-y-auto no-scrollbar pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
+    <div className="flex flex-col h-full bg-[#0b0c10] text-white relative select-none overflow-y-auto no-scrollbar pb-10">
       {/* Toast Notification */}
       {mediaToast && (
         <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-[#1e202a]/95 border border-[var(--nova-accent-color)]/40 text-white text-xs px-4 py-2 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
@@ -577,7 +577,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Top Header Bar */}
       <div
         data-testid="profile-header"
-        className="sticky top-0 z-30 bg-[#0b0c10]/92 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-2 flex items-center justify-between shrink-0"
+        className="sticky top-0 z-30 bg-[#0b0c10]/92 backdrop-blur-md px-4 pt-3 pb-2 flex items-center justify-between shrink-0"
       >
         <button
           onClick={onBack}
@@ -1418,7 +1418,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           onClick={() => setSelectedMediaIndex(null)}
           onTouchStart={handleMediaTouchStart}
           onTouchEnd={handleMediaTouchEnd}
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.5rem)] animate-in fade-in"
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col justify-between p-4 pt-[calc(var(--nova-safe-top)+0.5rem)] pb-[calc(var(--nova-safe-bottom)+0.5rem)] animate-in fade-in"
         >
           {/* Lightbox Top Bar */}
           <div

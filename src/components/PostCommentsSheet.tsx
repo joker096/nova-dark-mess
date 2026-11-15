@@ -127,7 +127,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
           ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 border-t border-white/[0.06] px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 items-center gap-2 border-t border-white/[0.06] px-3 py-2.5 pb-[max(0.625rem,var(--nova-safe-bottom))]">
           <input
             ref={inputRef}
             value={draft}

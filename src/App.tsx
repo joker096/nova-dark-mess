@@ -266,6 +266,11 @@ export default function App() {
     setCurrentScreen('profile-katie');
   };
 
+  const openAnalytics = () => {
+    setIsSettingsOpen(false);
+    setCurrentScreen('analytics');
+  };
+
   const openChannel = (channelId?: string) => {
     if (typeof channelId === 'string' && channelId) {
       setActiveChannelId(channelId);
@@ -384,7 +389,6 @@ export default function App() {
             }}
             onOpenChannel={openChannel}
             onOpenProfile={() => openProfile(account.id)}
-            onOpenAnalytics={() => setCurrentScreen('analytics')}
             onOpenMeshMap={() => setCurrentScreen('mesh-map')}
             onOpenSettings={() => setIsSettingsOpen(true)}
             activeChatId={activeChatId}
@@ -429,7 +433,7 @@ export default function App() {
       case 'mesh-map':
         return (
           <div className="flex h-full w-full flex-col bg-[#090a0e]">
-            <header className="flex items-center gap-2 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 border-b border-white/[0.06] shrink-0">
+            <header className="flex items-center gap-2 px-3 py-2 border-b border-white/[0.06] shrink-0">
               <NovaTooltip label={t('common.back')}>
                 <NovaIconButton
                   label={t('common.back')}
@@ -444,7 +448,7 @@ export default function App() {
                 {t('meshMap.title')}
               </h1>
             </header>
-            <div className="flex-1 min-h-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="flex-1 min-h-0 p-3">
               <MeshMapScreen />
             </div>
           </div>
@@ -463,7 +467,7 @@ export default function App() {
       {isLocked && pinHash ? (
         <PinLockScreen onUnlock={unlock} />
       ) : (
-        <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[#090a0e] text-white flex flex-col md:flex-row font-sans selection:bg-[var(--nova-accent-color)]/30 select-none">
+        <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[#090a0e] text-white flex flex-col md:flex-row font-sans selection:bg-[var(--nova-accent-color)]/30 select-none safe-area-screen">
       {/* ======================================================== */}
       {/* 1. DESKTOP LAYOUT (>= 768px md: breakpoint)               */}
       {/* ======================================================== */}
@@ -718,7 +722,11 @@ export default function App() {
 
       {/* App Settings Modal (language switch lives here) */}
       <Suspense fallback={null}>
-        <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          onOpenAnalytics={openAnalytics}
+        />
       </Suspense>
         </div>
       )}

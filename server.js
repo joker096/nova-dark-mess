@@ -49,6 +49,21 @@ const RELAY_TTL_MS = parseInt(process.env.RELAY_TTL_MS || String(7 * 24 * 60 * 6
 const RELAY_MAX_PER_DEST = parseInt(process.env.RELAY_MAX_PER_DEST || '200', 10);
 
 // ───────────────────────────────────────────────────────────────────────────
+// PaymentO (crypto) premium config
+// ───────────────────────────────────────────────────────────────────────────
+const PAYMENTO_API_URL = (process.env.PAYMENTO_API_URL || 'https://api.paymento.io').replace(/\/+$/, '');
+const PAYMENTO_API_KEY = (process.env.PAYMENTO_API_KEY || '').trim();
+const PAYMENTO_SECRET = (process.env.PAYMENTO_SECRET_KEY || process.env.PAYMENTO_SECRET || '').trim();
+const PAYMENTO_RETURN_URL = (process.env.PAYMENTO_RETURN_URL || '').trim();
+const PREMIUM_LICENSE_SECRET = (process.env.PREMIUM_LICENSE_SECRET || PAYMENTO_SECRET || 'dev-license-secret-change-me').trim();
+const PREMIUM_PLANS = {
+  premium: { id: 'premium', days: 30, price: 3.9, currency: 'USD' },
+};
+const ORDERS_DIR = process.env.ORDERS_DIR ? path.resolve(process.env.ORDERS_DIR) : path.join(__dirname, 'orders');
+const LICENSES_DIR = process.env.LICENSES_DIR ? path.resolve(process.env.LICENSES_DIR) : path.join(__dirname, 'licenses');
+const PAID_STATUSES = new Set([7, 8]);
+
+// ───────────────────────────────────────────────────────────────────────────
 // Static: landing at root
 // ───────────────────────────────────────────────────────────────────────────
 app.use(express.json({ limit: '256kb' }));
@@ -77,22 +92,25 @@ app.use(express.static(path.join(__dirname, 'landing')));
 // successful checkout. This server is the receipt ledger — it does NOT
 // grant access to anything.
 // ───────────────────────────────────────────────────────────────────────────
-function verifyPaymentoSignature(body, rawBody, secret) {
+function verifyPaymentoSignature(req, body, rawBody, secret) {
   if (!secret) return false;
   const expected = crypto
     .createHmac('sha256', secret)
     .update(rawBody)
-    .digest('hex');
+    .digest('hex')
+    .toUpperCase();
   const provided =
+    (req && req.headers && req.headers['x-hmac-sha256-signature']) ||
     (body && body.signature) ||
     (body && body.signature_sha256) ||
     (body && body.ipn_signature) ||
     '';
   if (!provided) return false;
-  return crypto.timingSafeEqual(
-    Buffer.from(expected, 'hex'),
-    Buffer.from(String(provided), 'hex')
-  );
+  const providedHex = String(provided).toUpperCase();
+  if (expected.length !== providedHex.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ providedHex.charCodeAt(i);
+  return diff === 0;
 }
 
 function persistReceipt(payload) {
@@ -123,6 +141,115 @@ function persistReceipt(payload) {
   return safeId;
 }
 
+// ───────────────────────────────────────────────────────────────────────────
+// Premium license helpers
+// ───────────────────────────────────────────────────────────────────────────
+function safeFileId(s) {
+  return String(s).replace(/[^a-zA-Z0-9._-]/g, '_');
+}
+
+function paymentoCreate({ amount, currency, orderId, returnUrl }) {
+  return (async () => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const payload = {
+        fiatAmount: String(amount),
+        fiatCurrency: currency,
+        orderId,
+        Speed: 0,
+      };
+      if (returnUrl) payload.ReturnUrl = returnUrl;
+      const resp = await fetch(`${PAYMENTO_API_URL}/v1/payment/request`, {
+        method: 'POST',
+        headers: {
+          'Api-key': PAYMENTO_API_KEY,
+          'Content-Type': 'application/json',
+          Accept: 'text/plain',
+        },
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+      });
+      const text = await resp.text();
+      if (!resp.ok) throw new Error(text || `Paymento create failed (${resp.status})`);
+      let parsed;
+      try { parsed = text ? JSON.parse(text) : {}; } catch { parsed = { body: text }; }
+      const token = parsed && (parsed.body ?? parsed.token) || (typeof parsed === 'string' ? parsed : null);
+      if (!token || typeof token !== 'string') throw new Error('Paymento did not return a token');
+      return { token, paymentUrl: `https://app.paymento.io/gateway?token=${encodeURIComponent(token)}` };
+    } finally {
+      clearTimeout(t);
+    }
+  })();
+}
+
+async function paymentoVerify(token) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const resp = await fetch(`${PAYMENTO_API_URL}/v1/payment/verify`, {
+      method: 'POST',
+      headers: { 'Api-key': PAYMENTO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ token }),
+      signal: ctrl.signal,
+    });
+    const text = await resp.text();
+    if (!resp.ok) throw new Error(text || `Verify failed (${resp.status})`);
+    const parsed = text ? JSON.parse(text) : {};
+    const body = parsed.body || parsed;
+    const settlement = body.settlement || {};
+    return {
+      status: Number(body.orderStatus ?? body.OrderStatus ?? body.status ?? 0),
+      orderId: String(body.orderId ?? body.order_id ?? body.OrderId ?? ''),
+      amount: Number(settlement.requestedFiatAmount ?? body.amount ?? 0),
+      currency: String(settlement.currency ?? body.currency ?? ''),
+    };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function issueLicense({ device, plan, orderId }) {
+  const p = PREMIUM_PLANS[plan];
+  const exp = Date.now() + p.days * 24 * 60 * 60 * 1000;
+  const payload = { v: 1, d: String(device), p: plan, o: orderId, exp };
+  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const sig = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(body).digest('base64url');
+  const key = `MA1.${body}.${sig}`;
+  fs.mkdirSync(LICENSES_DIR, { recursive: true });
+  fs.writeFileSync(
+    path.join(LICENSES_DIR, `${safeFileId(key)}.json`),
+    JSON.stringify({ key, device: String(device), plan, orderId, exp, issuedAt: new Date().toISOString() }, null, 2)
+  );
+  return { license: key, expiresAt: exp };
+}
+
+function verifyLicense(key) {
+  const parts = String(key || '').split('.');
+  if (parts.length !== 3 || parts[0] !== 'MA1') return null;
+  const [, body, sig] = parts;
+  const calc = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(body).digest('base64url');
+  if (sig.length !== calc.length) return null;
+  let diff = 0;
+  for (let i = 0; i < sig.length; i++) diff |= sig.charCodeAt(i) ^ calc.charCodeAt(i);
+  if (diff !== 0) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    return { payload, expired: Date.now() > payload.exp };
+  } catch {
+    return null;
+  }
+}
+
+function loadOrder(orderId) {
+  const file = path.join(ORDERS_DIR, `${safeFileId(orderId)}.json`);
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+}
+function saveOrder(order) {
+  fs.mkdirSync(ORDERS_DIR, { recursive: true });
+  fs.writeFileSync(path.join(ORDERS_DIR, `${safeFileId(order.orderId)}.json`), JSON.stringify(order, null, 2));
+}
+
 // Raw body capture (needed for HMAC verification). Registered BEFORE the
 // json/urlencoded parsers so `req.rawBody` holds the exact bytes PaymentO
 // signed.
@@ -151,11 +278,11 @@ app.post('/api/paymento/ipn', (req, res) => {
     }
   }
   const rawBody = req.rawBody || JSON.stringify(body);
-  const secret = process.env.PAYMENTO_SECRET;
+  const secret = PAYMENTO_SECRET;
 
   // If no secret is configured (dev mode), accept and log.
   if (secret) {
-    if (!verifyPaymentoSignature(body, rawBody, secret)) {
+    if (!verifyPaymentoSignature(req, body, rawBody, secret)) {
       console.warn('[paymento] IPN signature mismatch', {
         payment_id: body.payment_id || body.id,
       });
@@ -166,8 +293,97 @@ app.post('/api/paymento/ipn', (req, res) => {
   }
 
   const id = persistReceipt(body);
+  // If this IPN refers to one of our premium orders, mark it paid + issue license.
+  const ipnOrderId = body && (body.orderId || body.order_id || body.OrderId);
+  if (ipnOrderId) {
+    const order = loadOrder(ipnOrderId);
+    if (order && !order.license) {
+      const { license, expiresAt } = issueLicense({ device: order.device, plan: order.plan, orderId: order.orderId });
+      order.status = 'paid';
+      order.license = license;
+      order.expiresAt = expiresAt;
+      order.paidAt = new Date().toISOString();
+      saveOrder(order);
+      console.log('[paymento] license issued', { orderId: order.orderId });
+    }
+  }
   console.log('[paymento] IPN accepted', { id, amount: body.amount, plan: body.plan });
   return res.json({ ok: true, id });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Premium (PaymentO) endpoints
+// ───────────────────────────────────────────────────────────────────────────
+app.post('/api/premium/checkout', async (req, res) => {
+  try {
+    const plan = (req.body && req.body.plan) || 'premium';
+    const device = (req.body && req.body.device) || '';
+    if (!PREMIUM_PLANS[plan]) return res.status(400).json({ ok: false, error: 'unknown plan' });
+    if (!device) return res.status(400).json({ ok: false, error: 'device required' });
+    if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
+    const p = PREMIUM_PLANS[plan];
+    const orderId = `premium:${String(device).slice(0, 64)}:${plan}:${crypto.randomBytes(6).toString('hex')}`;
+    const order = {
+      orderId, plan, device: String(device), amount: p.price, currency: p.currency,
+      status: 'pending', createdAt: new Date().toISOString(),
+    };
+    saveOrder(order);
+    const returnUrl = PAYMENTO_RETURN_URL || (req.headers.origin ? `${req.headers.origin}/premium.html` : '');
+    const { token, paymentUrl } = await paymentoCreate({ amount: p.price, currency: p.currency, orderId, returnUrl });
+    order.token = token;
+    saveOrder(order);
+    res.json({ ok: true, orderId, token, url: paymentUrl });
+  } catch (err) {
+    res.status(502).json({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+});
+
+app.get('/api/premium/order/:orderId', async (req, res) => {
+  const order = loadOrder(req.params.orderId);
+  if (!order) return res.status(404).json({ ok: false, error: 'order not found' });
+  if (order.license) {
+    return res.json({ ok: true, status: 'paid', license: order.license, expiresAt: order.expiresAt });
+  }
+  if (order.token && PAYMENTO_API_KEY) {
+    try {
+      const v = await paymentoVerify(order.token);
+      if (PAID_STATUSES.has(v.status)) {
+        const { license, expiresAt } = issueLicense({ device: order.device, plan: order.plan, orderId: order.orderId });
+        order.status = 'paid';
+        order.license = license;
+        order.expiresAt = expiresAt;
+        order.paidAt = new Date().toISOString();
+        saveOrder(order);
+        return res.json({ ok: true, status: 'paid', license, expiresAt });
+      }
+      return res.json({ ok: true, status: 'pending', paymentStatus: v.status });
+    } catch (err) {
+      return res.json({ ok: true, status: order.status, error: String(err && err.message ? err.message : err) });
+    }
+  }
+  return res.json({ ok: true, status: order.status });
+});
+
+app.post('/api/premium/activate', (req, res) => {
+  const license = (req.body && req.body.license) || '';
+  const device = (req.body && req.body.device) || '';
+  const v = verifyLicense(license);
+  if (!v) return res.status(400).json({ ok: false, error: 'invalid license' });
+  if (v.expired) return res.status(400).json({ ok: false, error: 'license expired' });
+  if (device && v.payload.d && v.payload.d !== String(device)) {
+    // allow activation on any device but record mismatch; keep permissive
+  }
+  fs.mkdirSync(LICENSES_DIR, { recursive: true });
+  fs.writeFileSync(path.join(LICENSES_DIR, `activation-${safeFileId(license)}.json`), JSON.stringify({ license, device, activatedAt: new Date().toISOString() }, null, 2));
+  res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
+});
+
+app.get('/api/premium/status', (req, res) => {
+  const license = (req.query && req.query.license) || '';
+  const v = verifyLicense(license);
+  if (!v) return res.status(400).json({ ok: false, error: 'invalid license' });
+  if (v.expired) return res.status(400).json({ ok: false, error: 'expired', expiresAt: v.payload.exp });
+  res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
 });
 
 // ───────────────────────────────────────────────────────────────────────────
