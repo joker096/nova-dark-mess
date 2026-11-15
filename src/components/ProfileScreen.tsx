@@ -250,6 +250,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [mediaToast, setMediaToast] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
+  const stopCameraScan = () => {
+    if (cameraStreamRef.current) {
+      cameraStreamRef.current.getTracks().forEach((track) => track.stop());
+      cameraStreamRef.current = null;
+    }
+    setIsScanningCamera(false);
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -367,14 +375,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       setDeviceLinkError(err instanceof Error ? err.message : 'History sync failed');
       setHistorySyncStatus('idle');
     }
-  };
-
-  const stopCameraScan = () => {
-    if (cameraStreamRef.current) {
-      cameraStreamRef.current.getTracks().forEach((track) => track.stop());
-      cameraStreamRef.current = null;
-    }
-    setIsScanningCamera(false);
   };
 
   const startCameraScan = async () => {

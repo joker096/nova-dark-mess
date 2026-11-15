@@ -58,7 +58,7 @@ export function CommunitiesPanel({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
 
-  const discussions = useMemo(discussionOptions, [isCreating]);
+  const discussions = useMemo(() => discussionOptions(), [isCreating]);
   const availableChannels = channels;
   const channelNames = useMemo(
     () => new Map(availableChannels.map((channel) => [channel.id, channel.name])),

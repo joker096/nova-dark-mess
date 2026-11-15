@@ -338,14 +338,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     manualCollapsedRef.current = false;
     scrollDirectionRef.current = null;
     scrollAccumulatorRef.current = 0;
-    let collapsed = false;
     try {
-      collapsed =
+      const collapsed =
         localStorage.getItem(`nova.channel.headerCollapsed.${channel?.id ?? ''}`) === '1';
+      setHeaderCollapsed(collapsed);
     } catch {
-      collapsed = false;
+      setHeaderCollapsed(false);
     }
-    setHeaderCollapsed(collapsed);
   }, [channel?.id]);
 
   const toggleHeader = () => {
@@ -612,24 +611,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const focusMonth = focus.getMonth();
   const focusYear = focus.getFullYear();
 
-  const nowYear = now ? new Date(now).getFullYear() : new Date().getFullYear();
-  const YEAR_OPTIONS = useMemo(
-    () => Array.from({ length: 21 }, (_, i) => nowYear - 10 + i),
-    [nowYear],
-  );
-
-  const setFocusMonth = (month: number) => {
-    setFocusDate(dayKey(new Date(focusYear, month, 1)));
-    setSelectedDay(dayKey(new Date(focusYear, month, 1)));
-  };
-
   const setFocusYear = (year: number) => {
     setFocusDate(dayKey(new Date(year, focusMonth, 1)));
     setSelectedDay(dayKey(new Date(year, focusMonth, 1)));
-  };
-
-  const applyMonthPicker = () => {
-    setIsMonthPickerOpen(false);
   };
 
   const handleJumpToMonth = () => {

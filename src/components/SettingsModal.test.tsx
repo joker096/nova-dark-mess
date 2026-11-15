@@ -65,7 +65,7 @@ const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
     checkout: premiumMock.checkout,
     canUse: (feature: string) => (feature === 'chat_themes' ? premiumMock.canUseThemes : false),
     freeDaysRemaining: () => premiumMock.freeDays,
-    minSubscriptionCost: 49,
+    minSubscriptionCost: 390,
   });
   const utils = render(
     <SettingsModal isOpen onClose={onClose} onOpenAnalytics={onOpenAnalytics} />,

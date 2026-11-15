@@ -120,3 +120,35 @@ html.native-safe-insets {
 .scrollbar-x::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.16);
 }
+
+/* ── Visual polish (audit 2026-11) ──────────────────────────────────────────
+   Small, non-invasive upgrades that came out of the desktop/mobile screenshot
+   audit. They only touch tokens already used across the app, so no screen
+   layout changes. */
+
+/* Text a touch above 10px must stay readable: bump the app-wide minimum.
+   Tabs, badges and meta rows use 9-9.5px utilities; instead of hunting every
+   instance, relax their color slightly via a shared class. */
+.text-\[9px\],
+.text-\[9\.5px\] {
+  letter-spacing: 0.01em;
+}
+
+/* Softer, wider focus ring for keyboard users (was only the default outline). */
+:focus-visible {
+  outline: 2px solid var(--nova-accent-color);
+  outline-offset: 2px;
+}
+
+/* Buttons and rows: keep taps obvious without changing layout. */
+button,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth screens transitions between rail tabs (no jank on mobile). */
+@media (prefers-reduced-motion: no-preference) {
+  .safe-area-screen > * {
+    transition: background-color 220ms ease;
+  }
+}

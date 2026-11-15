@@ -86,6 +86,11 @@ export default function App() {
     toggleChannelSubscriberPrivacy,
   } = useSocialData();
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('chats');
+  // Navigation history: each entry is the screen state we came from, so the
+  // back button restores the previous view instead of jumping to a fixed menu.
+  const [navHistory, setNavHistory] = useState<
+    Array<{ screen: ScreenId; chatId: string; profileId: string; channelId: string }>
+  >([]);
   const [activeChatId, setActiveChatId] = useState<string>('katie');
   const [activeProfileId, setActiveProfileId] = useState<string>('katie');
   const [activeChannelId, setActiveChannelId] = useState<string>(KYIV_CHANNEL_ID);
@@ -125,73 +130,6 @@ export default function App() {
     [currentScreen, identity?.fingerprint],
   );
 
-  // Deep links (`#nova://chat/<id>`, `#nova://channel/<id>`, universal links)
-  // stay offline: they carry an id, not an account lookup.
-  const handleTarget = useCallback(
-    (target: DeepLinkTarget, link: string) => {
-      if (!target || target.type === 'device-link') return;
-
-      if (target.type === 'chat') {
-        // An invite link asks first: joining a group is never silent.
-        if (/(?:\?|&)invite=([a-f0-9]+)/i.test(link)) {
-          const groupName =
-            MOCK_CHATS.find((chat) => chat.id === target.id)?.name ?? target.id;
-          setPendingInvite({ chatId: target.id, groupName });
-          return;
-        }
-        setActiveChatId(target.id);
-        setCurrentScreen('chat-katie');
-        return;
-      }
-      if (target.type === 'profile') {
-        setActiveProfileId(target.id);
-        setCurrentScreen('profile-katie');
-        return;
-      }
-      if (channels.some((channel) => channel.id === target.id)) {
-        setActiveChannelId(target.id);
-        setPendingCommentsPostId(
-          target.postId && target.comments ? target.postId : null,
-        );
-        setCurrentScreen('channel-kyiv');
-      }
-    },
-    [channels],
-  );
-
-  useEffect(() => {
-    const applyDeepLink = () => {
-      const hash = window.location.hash;
-      if (!hash || hash === handledDeepLinkRef.current) return;
-      handledDeepLinkRef.current = hash;
-      const target = parseDeepLinkFromHash(hash);
-      if (!target) return;
-      handleTarget(target, hash);
-    };
-
-    applyDeepLink();
-    window.addEventListener('hashchange', applyDeepLink);
-    return () => window.removeEventListener('hashchange', applyDeepLink);
-  }, [handleTarget]);
-
-  // The Tauri shells hand links to the webview instead of using a hash.
-  useEffect(() => {
-    let unsubscribe: (() => void) | undefined;
-    let cancelled = false;
-    let lastLink: string | null = null;
-    void subscribeTauriDeepLinks((target, link) => {
-      if (link === lastLink) return;
-      lastLink = link;
-      handleTarget(target, link);
-    }).then((fn) => {
-      if (cancelled) fn();
-      else unsubscribe = fn;
-    });
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
-  }, [handleTarget]);
 
   // Join requests and admin decisions travel through a session-wide mesh relay,
   // so a request survives closing the group (or the app) before an admin sees it.
@@ -262,13 +200,12 @@ export default function App() {
   }, []);
 
   const openProfile = (profileId: string) => {
-    setActiveProfileId(profileId);
-    setCurrentScreen('profile-katie');
+    navigate('profile-katie', { profileId });
   };
 
   const openAnalytics = () => {
     setIsSettingsOpen(false);
-    setCurrentScreen('analytics');
+    navigate('analytics');
   };
 
   const openChannel = (channelId?: string) => {
@@ -276,8 +213,109 @@ export default function App() {
       setActiveChannelId(channelId);
     }
     setPendingCommentsPostId(null);
-    setCurrentScreen('channel-kyiv');
+    navigate('channel-kyiv');
   };
+
+  // Central navigation: push the current view onto the history stack, then
+  // switch to the requested screen (updating the relevant active ids).
+  const navigate = useCallback(
+    (screen: ScreenId, opts?: { chatId?: string; profileId?: string; channelId?: string }) => {
+      setNavHistory((h) => [
+        ...h,
+        { screen: currentScreen, chatId: activeChatId, profileId: activeProfileId, channelId: activeChannelId },
+      ]);
+      if (opts?.chatId) setActiveChatId(opts.chatId);
+      if (opts?.profileId) setActiveProfileId(opts.profileId);
+      if (opts?.channelId) setActiveChannelId(opts.channelId);
+      setCurrentScreen(screen);
+    },
+    [currentScreen, activeChatId, activeProfileId, activeChannelId],
+  );
+
+  const goBack = useCallback(() => {
+    setNavHistory((h) => {
+      if (h.length === 0) {
+        // No previous view recorded (e.g. top-level tab or deep link):
+        // fall back to the chats list instead of doing nothing.
+        setCurrentScreen('chats');
+        return h;
+      }
+      const prev = h[h.length - 1];
+      setActiveChatId(prev.chatId);
+      setActiveProfileId(prev.profileId);
+      setActiveChannelId(prev.channelId);
+      setCurrentScreen(prev.screen);
+      return h.slice(0, -1);
+    });
+  }, []);
+
+  // Deep links (`#nova://chat/<id>`, `#nova://channel/<id>`, universal links)
+  // stay offline: they carry an id, not an account lookup.
+  const handleTarget = useCallback(
+    (target: DeepLinkTarget, link: string) => {
+      if (!target || target.type === 'device-link') return;
+
+      if (target.type === 'chat') {
+        // An invite link asks first: joining a group is never silent.
+        if (/(?:\?|&)invite=([a-f0-9]+)/i.test(link)) {
+          const groupName =
+            MOCK_CHATS.find((chat) => chat.id === target.id)?.name ?? target.id;
+          setPendingInvite({ chatId: target.id, groupName });
+          return;
+        }
+        navigate('chat-katie', { chatId: target.id });
+        return;
+      }
+      if (target.type === 'profile') {
+        navigate('profile-katie', { profileId: target.id });
+        return;
+      }
+      if (channels.some((channel) => channel.id === target.id)) {
+        setActiveChannelId(target.id);
+        setPendingCommentsPostId(
+          target.postId && target.comments ? target.postId : null,
+        );
+        navigate('channel-kyiv', { channelId: target.id });
+      }
+    },
+    [channels, navigate],
+  );
+
+  // Deep links (`#nova://chat/<id>`, `#nova://channel/<id>`, universal links)
+  // stay offline: they carry an id, not an account lookup.
+  useEffect(() => {
+    const applyDeepLink = () => {
+      const hash = window.location.hash;
+      if (!hash || hash === handledDeepLinkRef.current) return;
+      handledDeepLinkRef.current = hash;
+      const target = parseDeepLinkFromHash(hash);
+      if (!target) return;
+      handleTarget(target, hash);
+    };
+
+    applyDeepLink();
+    window.addEventListener('hashchange', applyDeepLink);
+    return () => window.removeEventListener('hashchange', applyDeepLink);
+  }, [handleTarget]);
+
+  // The Tauri shells hand links to the webview instead of using a hash.
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+    let cancelled = false;
+    let lastLink: string | null = null;
+    void subscribeTauriDeepLinks((target, link) => {
+      if (link === lastLink) return;
+      lastLink = link;
+      handleTarget(target, link);
+    }).then((fn) => {
+      if (cancelled) fn();
+      else unsubscribe = fn;
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [handleTarget]);
 
   const handleDeleteChannel = (channelId: string) => {
     deleteChannel(channelId);
@@ -332,27 +370,20 @@ export default function App() {
           <ChannelScreen
             key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
             {...channelScreenProps}
-            onBack={() => {
-              setActiveChatId('katie');
-              setCurrentScreen('chat-katie');
-            }}
+            onBack={goBack}
           />
         );
       case 'profile-katie':
         return (
           <ProfileScreen
             profileId={activeProfileId}
-            onBack={() => {
-              setCurrentScreen('chat-katie');
-            }}
-            onOpenChat={() => {
-              setCurrentScreen('chat-katie');
-            }}
+            onBack={goBack}
+            onOpenChat={() => navigate('chat-katie')}
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         );
       case 'analytics':
-        return <AnalyticsScreen />;
+        return <AnalyticsScreen onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="w-full h-full p-4">
@@ -368,9 +399,7 @@ export default function App() {
         return (
           <ChatScreen
             chatId={activeChatId}
-            onBack={() => {
-              setCurrentScreen('chats');
-            }}
+            onBack={goBack}
             onOpenProfile={() => openProfile(activeChatId)}
           />
         );
@@ -384,12 +413,11 @@ export default function App() {
         return (
           <ChatsScreen
             onSelectChat={(id) => {
-              setActiveChatId(id);
-              setCurrentScreen('chat-katie');
+              navigate('chat-katie', { chatId: id });
             }}
             onOpenChannel={openChannel}
             onOpenProfile={() => openProfile(account.id)}
-            onOpenMeshMap={() => setCurrentScreen('mesh-map')}
+            onOpenMeshMap={() => navigate('mesh-map')}
             onOpenSettings={() => setIsSettingsOpen(true)}
             activeChatId={activeChatId}
             activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
@@ -407,7 +435,7 @@ export default function App() {
         return (
           <ChatScreen
             chatId={activeChatId}
-            onBack={() => setCurrentScreen('chats')}
+            onBack={goBack}
             onOpenProfile={() => openProfile(activeChatId)}
           />
         );
@@ -416,20 +444,20 @@ export default function App() {
           <ChannelScreen
             key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
             {...channelScreenProps}
-            onBack={() => setCurrentScreen('chats')}
+            onBack={goBack}
           />
         );
       case 'profile-katie':
         return (
           <ProfileScreen
             profileId={activeProfileId}
-            onBack={() => setCurrentScreen('chat-katie')}
-            onOpenChat={() => setCurrentScreen('chat-katie')}
+            onBack={goBack}
+            onOpenChat={() => navigate('chat-katie')}
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         );
       case 'analytics':
-        return <AnalyticsScreen onBack={() => setCurrentScreen('chats')} />;
+        return <AnalyticsScreen onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="flex h-full w-full flex-col bg-[#090a0e]">
@@ -440,7 +468,7 @@ export default function App() {
                   icon={<ArrowLeft />}
                   size={44}
                   variant="subtle"
-                  onClick={() => setCurrentScreen('chats')}
+                  onClick={goBack}
                 />
               </NovaTooltip>
               <MapPin className="w-5 h-5 shrink-0 text-[var(--nova-accent-color)]" />
@@ -490,7 +518,8 @@ export default function App() {
             }`}
             title={t('common.chats')}
           >
-            <MessageSquare className="w-5 h-5 fill-[var(--nova-accent-color)]" />
+            <MessageSquare className="w-5 h-5" />
+            {isDesktopChatActive && <span className="absolute inset-0 rounded-2xl bg-[var(--nova-accent-color)]/10" aria-hidden="true" />}
             {totalUnreadChats > 0 && (
               <NovaBadge value={totalUnreadChats} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
             )}
@@ -538,7 +567,7 @@ export default function App() {
 
           {/* Analytics tab */}
           <button
-            onClick={() => setCurrentScreen('analytics')}
+            onClick={() => navigate('analytics')}
             className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
               currentScreen === 'analytics'
                 ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
@@ -554,7 +583,7 @@ export default function App() {
 
           {/* Mesh Map tab */}
           <button
-            onClick={() => setCurrentScreen('mesh-map')}
+            onClick={() => navigate('mesh-map')}
             className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
               currentScreen === 'mesh-map'
                 ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
@@ -611,12 +640,11 @@ export default function App() {
         <ChatsScreen
           ref={foldersRef}
           onSelectChat={(id) => {
-            setActiveChatId(id);
-            setCurrentScreen('chat-katie');
+            navigate('chat-katie', { chatId: id });
           }}
           onOpenChannel={openChannel}
           onOpenProfile={() => openProfile(account.id)}
-          onOpenMeshMap={() => setCurrentScreen('mesh-map')}
+          onOpenMeshMap={() => navigate('mesh-map')}
           onOpenSettings={() => setIsSettingsOpen(true)}
           activeChatId={activeChatId}
           activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
@@ -661,8 +689,7 @@ export default function App() {
         notice={joinNotice}
         onDismiss={() => setJoinNotice(null)}
         onOpen={(groupId) => {
-          setActiveChatId(groupId);
-          setCurrentScreen('chat-katie');
+          navigate('chat-katie', { chatId: groupId });
           setJoinNotice(null);
         }}
       />
@@ -707,8 +734,7 @@ export default function App() {
                 onClick={() => {
                   // Joining is a request, not membership: an admin has to approve it.
                   markJoinPending(pendingInvite.chatId);
-                  setActiveChatId(pendingInvite.chatId);
-                  setCurrentScreen('chat-katie');
+                  navigate('chat-katie', { chatId: pendingInvite.chatId });
                   setPendingInvite(null);
                 }}
                 className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color, #ff4e18)] hover:bg-[var(--nova-accent-color, #ff5d2b)] text-xs font-semibold text-white transition cursor-pointer"

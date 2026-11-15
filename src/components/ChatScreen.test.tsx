@@ -440,7 +440,6 @@ describe('ChatScreen - message delete', () => {
     // m4 rather than m3: the delete test above removes m3 from the stored
     // history, and history survives between renders.
     const bubble = getBubble('m4');
-    const text = "If you want to, we can meet and hang out at Harry's";
     fireEvent.click(within(bubble).getByTitle('common.more'));
     fireEvent.click(screen.getByRole('menuitem', { name: 'chat.messageActions.delete' }));
 
