@@ -12,6 +12,7 @@ import {
   type MeshNodeStatus,
   type MeshLinkType,
 } from './meshDemoData';
+import { saveLastGpsFix } from '../lib/p2p/meshMapNodes';
 
 /**
  * Tracks browser online/offline state (network online + offline events).
@@ -84,6 +85,22 @@ export const MeshMap: React.FC<MeshMapProps> = ({
   showDemo,
 }) => {
   const online = useOnline();
+  // One passive GPS fix per mount so the device's own node is at the real
+  // position when permission was already granted; never prompts on its own.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        saveLastGpsFix({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          timestamp: position.timestamp || Date.now(),
+        });
+      },
+      () => undefined,
+      { timeout: 5_000, maximumAge: 60_000 },
+    );
+  }, []);
   const liveNodes = useMemo(() => nodes ?? [], [nodes]);
   const liveLinks = useMemo(() => links ?? [], [links]);
   const hasLive = liveNodes.length > 0;

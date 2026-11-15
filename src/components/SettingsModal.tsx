@@ -14,6 +14,7 @@ import {
   type PrivacyPrefs,
 } from '../lib/network/privacyMode';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../lib/social/joinRequestRelay';
+import { loadSoundId, playSound, saveSoundId, SOUND_IDS, SOUNDS, type SoundId } from '../lib/notifications/sounds';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import {
@@ -140,6 +141,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
   const [cloudToken, setCloudToken] = useState('');
   const [privacyPrefs, setPrivacyPrefs] = useState<PrivacyPrefs>(loadPrivacyPrefs);
   const [joinOutboxCount, setJoinOutboxCount] = useState<number>(() => loadJoinOutbox().length);
+  const [soundId, setSoundId] = useState<SoundId>(loadSoundId);
 
   // Relay queue length can change while the modal is closed.
   useEffect(() => {
@@ -667,6 +669,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             enabled={prefs.notificationSound}
             onToggle={() => updatePref('notificationSound', !prefs.notificationSound)}
           />
+          {prefs.notificationSound && (
+            <div className="flex flex-wrap gap-1.5 px-1 py-1">
+              {SOUND_IDS.map((id) => (
+                <button
+                  key={id}
+                  onClick={() => {
+                    saveSoundId(id);
+                    setSoundId(id);
+                    if (id !== 'silent') playSound('notification', id);
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[11px] border transition cursor-pointer ${
+                    soundId === id
+                      ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/45 text-white'
+                      : 'border-white/10 text-white/60 hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {id === 'silent'
+                    ? t('settings.soundSilent')
+                    : SOUNDS[id].label}
+                </button>
+              ))}
+            </div>
+          )}
           <ToggleRow
             label={t('settings.vibration')}
             enabled={prefs.vibration}

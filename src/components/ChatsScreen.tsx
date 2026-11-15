@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
+import { NovaBadge } from '../lib/ui';
 import { useAccount } from '../hooks/useAccount';
 import {
   Search,
@@ -489,16 +490,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <h1 className="text-[17px] font-bold text-white tracking-tight leading-tight">
               Hello, {account.displayName}
             </h1>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-[11px] text-[#828795] font-normal leading-tight">{t('chats.unreadCount')}</span>
-              {CURRENT_USER.unreadTotal > 0 && (
-                <span
-                  className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold leading-[18px] text-center"
-                  aria-label={t('chats.unreadBadge', { count: CURRENT_USER.unreadTotal })}
-                >
-                  {CURRENT_USER.unreadTotal > 99 ? '99+' : CURRENT_USER.unreadTotal}
-                </span>
-              )}
+            <div
+              className="flex items-center gap-1.5 mt-0.5"
+              aria-label={t('chats.unreadBadge', { count: CURRENT_USER.unreadTotal })}
+            >
+              <span className="text-[11px] text-[#828795] font-normal leading-tight">
+                {t('chats.unreadCount')}
+              </span>
+              <NovaBadge value={CURRENT_USER.unreadTotal} max={99} variant="accent" />
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
   MessageSquare,
   Radio,
@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { ChatsScreen } from './components/ChatsScreen';
 import { ChatScreen } from './components/ChatScreen';
-import { NovaIconButton, NovaTooltip } from './lib/ui';
+import { NovaIconButton, NovaTooltip, NovaBadge } from './lib/ui';
 import { ChannelScreen } from './components/ChannelScreen';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -46,6 +46,8 @@ import { KYIV_CHANNEL_ID } from './lib/social/store';
 import { applyAppTheme, applyFontSize, readAppTheme, readFontSize } from './lib/ui/appearance';
 import { parseDeepLinkFromHash, type DeepLinkTarget } from './lib/network/deepLinks';
 import { subscribeTauriDeepLinks } from './lib/network/tauriDeepLinks';
+import { playSound } from './lib/notifications/sounds';
+import { buildLiveMeshSnapshot } from './lib/p2p/meshMapNodes';
 import { markJoinPending } from './lib/social/groupJoinRequests';
 import { applyContactOverrides } from './lib/contacts/contactOverrides';
 import { isGroupAdmin, loadGroupRoles } from './lib/social/groupRoles';
@@ -87,6 +89,9 @@ export default function App() {
   const [activeChatId, setActiveChatId] = useState<string>('katie');
   const [activeProfileId, setActiveProfileId] = useState<string>('katie');
   const [activeChannelId, setActiveChannelId] = useState<string>(KYIV_CHANNEL_ID);
+  // Set when a link points at one post's comments; cleared once the channel
+  // screen has opened the sheet.
+  const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
@@ -109,6 +114,16 @@ export default function App() {
     const timer = window.setTimeout(() => setJoinNotice(null), 8_000);
     return () => window.clearTimeout(timer);
   }, [joinNotice]);
+
+  // Real mesh map points: computed whenever the mesh-map screen mounts.
+  // useMemo keyed on the screen keeps the GPS fix read out of other renders.
+  const liveMesh = useMemo(
+    () =>
+      currentScreen === 'mesh-map'
+        ? buildLiveMeshSnapshot({ localFingerprint: identity?.fingerprint })
+        : { nodes: [], links: [] },
+    [currentScreen, identity?.fingerprint],
+  );
 
   // Deep links (`#nova://chat/<id>`, `#nova://channel/<id>`, universal links)
   // stay offline: they carry an id, not an account lookup.
@@ -135,6 +150,9 @@ export default function App() {
       }
       if (channels.some((channel) => channel.id === target.id)) {
         setActiveChannelId(target.id);
+        setPendingCommentsPostId(
+          target.postId && target.comments ? target.postId : null,
+        );
         setCurrentScreen('channel-kyiv');
       }
     },
@@ -189,6 +207,7 @@ export default function App() {
         const view = viewRef.current;
         // Inside that very group the chat itself already shows the request.
         if (view.screen === 'chat-katie' && view.chatId === applied.groupId) return;
+        playSound('notification');
         setJoinNotice({
           groupId: applied.groupId,
           groupName:
@@ -251,6 +270,7 @@ export default function App() {
     if (typeof channelId === 'string' && channelId) {
       setActiveChannelId(channelId);
     }
+    setPendingCommentsPostId(null);
     setCurrentScreen('channel-kyiv');
   };
 
@@ -295,6 +315,8 @@ export default function App() {
     onToggleReaction: togglePostReaction,
     onToggleSound: setChannelSound,
     onToggleSubscriberPrivacy: toggleChannelSubscriberPrivacy,
+    initialCommentsPostId: pendingCommentsPostId,
+    onInitialCommentsHandled: () => setPendingCommentsPostId(null),
   };
 
   // Desktop Main Panel renderer
@@ -303,7 +325,7 @@ export default function App() {
       case 'channel-kyiv':
         return (
           <ChannelScreen
-            key={activeChannelId}
+            key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
             {...channelScreenProps}
             onBack={() => {
               setActiveChatId('katie');
@@ -329,7 +351,10 @@ export default function App() {
       case 'mesh-map':
         return (
           <div className="w-full h-full p-4">
-            <MeshMapScreen />
+            <MeshMapScreen
+              nodes={liveMesh.nodes.length > 0 ? liveMesh.nodes : undefined}
+              links={liveMesh.links.length > 0 ? liveMesh.links : undefined}
+            />
           </div>
         );
       case 'chat-katie':
@@ -385,7 +410,7 @@ export default function App() {
       case 'channel-kyiv':
         return (
           <ChannelScreen
-            key={activeChannelId}
+            key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
             {...channelScreenProps}
             onBack={() => setCurrentScreen('chats')}
           />
@@ -427,10 +452,10 @@ export default function App() {
       default:
         return null;
     }
-  };
-
-  const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie';
-  const isDesktopChannelActive = currentScreen === 'channel-kyiv';
+  };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie';
+   const isDesktopChannelActive = currentScreen === 'channel-kyiv';
+   const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
+   const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
 
 
   return (
@@ -448,6 +473,7 @@ export default function App() {
         {/* Primary Navigation Icons */}
         <nav className="flex flex-col items-center gap-2.5 w-full px-2">
           {/* Chats tab */}
+          <NovaTooltip label={t('common.chats')}>
           <button
             onClick={() => {
               setActiveChatId('katie');
@@ -461,13 +487,18 @@ export default function App() {
             title={t('common.chats')}
           >
             <MessageSquare className="w-5 h-5 fill-[var(--nova-accent-color)]" />
+            {totalUnreadChats > 0 && (
+              <NovaBadge value={totalUnreadChats} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
+            )}
             {/* Active Pill Indicator on left edge */}
             {isDesktopChatActive && (
               <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
             )}
           </button>
+          </NovaTooltip>
 
           {/* Kyiv Channel tab */}
+          <NovaTooltip label={t('common.channels')}>
           <button
             onClick={() => {
               setActiveChatId('kyiv-channel');
@@ -481,10 +512,14 @@ export default function App() {
             title={t('common.channels')}
           >
             <Radio className={`w-5 h-5 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+            {totalUnreadChannels > 0 && (
+              <NovaBadge value={totalUnreadChannels} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
+            )}
             {isDesktopChannelActive && (
               <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
             )}
           </button>
+          </NovaTooltip>
 
           {/* Folders tab */}
           <button

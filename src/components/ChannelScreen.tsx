@@ -28,10 +28,13 @@ import {
   Bookmark,
   Languages,
   Flag,
+  Calendar,
+  Pin,
 } from 'lucide-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
 import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker } from '../lib/ui';
 import { isSubscribed, setSubscribed } from '../lib/social/channelSubscriptions';
+import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
 import type {
   ChannelDraft,
@@ -46,6 +49,7 @@ import { ChannelAvatar } from './ChannelAvatar';
 import { ChannelSwitcherModal } from './ChannelSwitcherModal';
 import { ChannelCreateModal } from './ChannelCreateModal';
 import { ChannelPostComposerModal } from './ChannelPostComposerModal';
+import { PostCommentsSheet } from './PostCommentsSheet';
 import { PollBubble } from './chat/PollBubble';
 import { StickerMedia } from './chat/StickerMedia';
 import {
@@ -74,6 +78,10 @@ interface ChannelScreenProps {
   onToggleSound?: (channelId: string, enabled: boolean) => void;
   onToggleSubscriberPrivacy?: (channelId: string, hidden: boolean) => void;
   onVotePoll?: (pollId: string, optionId: string) => void;
+  /** Deep link target: opens the comments of this post on mount. */
+  initialCommentsPostId?: string | null;
+  /** Fired once the deep-link comments open, so the app can drop the target. */
+  onInitialCommentsHandled?: () => void;
 }
 
 const POST_REACTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉', '😍', '😎', '🙏', '💯', '🤔', '😢', '😡', '🎊', '🍻', '🎁', '👀', '💪'];
@@ -113,6 +121,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onToggleSound,
   onToggleSubscriberPrivacy,
   onVotePoll,
+  initialCommentsPostId,
+  onInitialCommentsHandled,
 }) => {
   const { t, language } = useLanguage();
   const { checkout, canUse } = usePremium();
@@ -207,6 +217,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFilter, setSearchFilter] = useState<'all' | 'photos' | 'videos' | 'links' | 'files'>('all');
+  const [searchDateFrom, setSearchDateFrom] = useState('');
+  const [searchDateTo, setSearchDateTo] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -228,12 +240,39 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [editingPost, setEditingPost] = useState<ChannelPost | null>(null);
   const [commentingPostId, setCommentingPostId] = useState<string | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
+  const commentTriggerRef = useRef<HTMLElement | null>(null);
   const [postMenuId, setPostMenuId] = useState<string | null>(null);
+  const [expandedPostIds, setExpandedPostIds] = useState<Set<string>>(new Set());
+  const [showJumpToLatest, setShowJumpToLatest] = useState(false);
+
+  // A deep link can point at one post's comments; jump to its day and open it.
+  useEffect(() => {
+    if (!initialCommentsPostId) return;
+    const target = channelPosts.find((post) => post.id === initialCommentsPostId);
+    if (!target) return;
+    const key = dayKey(postCreatedAt(target));
+    setSelectedDay(key);
+    setFocusDate(key);
+    setSearchQuery('');
+    setSearchOpen(false);
+    setCommentingPostId(target.id);
+    onInitialCommentsHandled?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCommentsPostId, channelPosts]);
 
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
-  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+
+  const commentingPost = useMemo(
+    () =>
+      commentingPostId
+        ? sourcePosts.find((post) => post.id === commentingPostId) ?? null
+        : null,
+    [commentingPostId, sourcePosts],
+  );
+  const [lightbox, setLightbox] = useState<{ images: string[]; index: number } | null>(null);
   const toastTimer = useRef<number | null>(null);
   const postsScrollRef = useRef<HTMLDivElement | null>(null);
+  const dayHeaderRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const lastScrollTopRef = useRef(0);
   const lastManualToggleRef = useRef(0);
   const manualCollapsedRef = useRef(false);
@@ -249,13 +288,25 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!lightboxImage) return undefined;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightboxImage(null);
+    if (!lightbox) return undefined;
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(null);
+      if (event.key === 'ArrowRight') {
+        setLightbox((current) =>
+          current && current.index < current.images.length - 1
+            ? { ...current, index: current.index + 1 }
+            : current,
+        );
+      }
+      if (event.key === 'ArrowLeft') {
+        setLightbox((current) =>
+          current && current.index > 0 ? { ...current, index: current.index - 1 } : current,
+        );
+      }
     };
-    document.addEventListener('keydown', close);
-    return () => document.removeEventListener('keydown', close);
-  }, [lightboxImage]);
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [lightbox]);
 
   useEffect(() => {
     if (!postMenuId) return undefined;
@@ -274,6 +325,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     setSearchOpen(false);
     setSearchQuery('');
     setSearchFilter('all');
+    setSearchDateFrom('');
+    setSearchDateTo('');
   };
 
   useEffect(() => {
@@ -285,8 +338,15 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     manualCollapsedRef.current = false;
     scrollDirectionRef.current = null;
     scrollAccumulatorRef.current = 0;
-    setHeaderCollapsed(false);
-  }, [selectedDay]);
+    let collapsed = false;
+    try {
+      collapsed =
+        localStorage.getItem(`nova.channel.headerCollapsed.${channel?.id ?? ''}`) === '1';
+    } catch {
+      collapsed = false;
+    }
+    setHeaderCollapsed(collapsed);
+  }, [channel?.id]);
 
   const toggleHeader = () => {
     const nextCollapsed = !headerCollapsed;
@@ -295,11 +355,20 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     scrollDirectionRef.current = null;
     scrollAccumulatorRef.current = 0;
     setHeaderCollapsed(nextCollapsed);
+    try {
+      localStorage.setItem(
+        `nova.channel.headerCollapsed.${channel?.id ?? ''}`,
+        nextCollapsed ? '1' : '0',
+      );
+    } catch {
+      // ignore storage errors
+    }
     setPostMenuId(null);
   };
 
   const handlePostsScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const scrollTop = event.currentTarget.scrollTop;
+    setShowJumpToLatest(scrollTop > 300);
     const delta = scrollTop - lastScrollTopRef.current;
     lastScrollTopRef.current = scrollTop;
 
@@ -322,6 +391,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       scrollAccumulatorRef.current = 0;
       if (!manualCollapsedRef.current) {
         setHeaderCollapsed(false);
+        try {
+          localStorage.setItem(`nova.channel.headerCollapsed.${channel?.id ?? ''}`, '0');
+        } catch {
+          // ignore storage errors
+        }
       }
       return;
     }
@@ -333,6 +407,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     ) {
       scrollAccumulatorRef.current = 0;
       setHeaderCollapsed(true);
+      try {
+        localStorage.setItem(`nova.channel.headerCollapsed.${channel?.id ?? ''}`, '1');
+      } catch {
+        // ignore storage errors
+      }
     } else if (
       scrollDirectionRef.current === 'up' &&
       scrollAccumulatorRef.current >= HEADER_SCROLL_DELTA &&
@@ -340,6 +419,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     ) {
       scrollAccumulatorRef.current = 0;
       setHeaderCollapsed(false);
+      try {
+        localStorage.setItem(`nova.channel.headerCollapsed.${channel?.id ?? ''}`, '0');
+      } catch {
+        // ignore storage errors
+      }
     }
   };
 
@@ -353,7 +437,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   const handleSharePost = async (postId: string) => {
     if (!channel) return;
-    const url = `${window.location.origin}/channel/${channel.id}#post-${postId}`;
+    // A nova:// link reopens the channel on that post with its comments.
+    const url = buildDeepLink({
+      type: 'channel',
+      id: channel.id,
+      postId,
+      comments: true,
+    });
     try {
       await navigator.clipboard?.writeText(url);
       showToast(t('channel.linkCopied'));
@@ -425,14 +515,24 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     return counts;
   }, [channelPosts]);
 
-  const dayPosts = useMemo(
+  const monthPostCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    channelPosts.forEach((post) => {
+      const date = new Date(postCreatedAt(post));
+      const key = `${date.getFullYear()}-${date.getMonth()}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    });
+    return counts;
+  }, [channelPosts]);
+
+  const feedPosts = useMemo(
     () =>
       channelPosts
-        .filter((post) => dayKey(postCreatedAt(post)) === selectedDay)
         .filter((post) => Boolean(channel?.isOwned) || !isPostScheduled(post, now))
-        .sort((a, b) => postCreatedAt(a) - postCreatedAt(b)),
+        .slice()
+        .sort((a, b) => postCreatedAt(b) - postCreatedAt(a)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [channelPosts, selectedDay, channel?.isOwned, now],
+    [channelPosts, channel?.isOwned, now],
   );
 
   const query = searchQuery.trim().toLowerCase();
@@ -448,6 +548,19 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     ? channelPosts
         .filter((post) => Boolean(channel?.isOwned) || !isPostScheduled(post, now))
         .filter(matchesSearchFilter)
+        .filter((post) => {
+          const created = postCreatedAt(post);
+          if (searchDateFrom) {
+            const from = new Date(`${searchDateFrom}T00:00:00`).getTime();
+            if (created < from) return false;
+          }
+          if (searchDateTo) {
+            const to = new Date(`${searchDateTo}T00:00:00`);
+            to.setDate(to.getDate() + 1);
+            if (created >= to.getTime()) return false;
+          }
+          return true;
+        })
         .filter(
           (post) =>
             post.title.toLowerCase().includes(query) ||
@@ -455,7 +568,26 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         )
         .slice()
         .sort((a, b) => postCreatedAt(b) - postCreatedAt(a))
-    : dayPosts;
+    : feedPosts;
+
+  useEffect(() => {
+    const root = postsScrollRef.current;
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length === 0) return;
+        const key = Number(visible[0].target.getAttribute('data-day-key'));
+        if (!Number.isNaN(key)) setSelectedDay(key);
+      },
+      { root, rootMargin: '0px 0px -85% 0px', threshold: 0 },
+    );
+    dayHeaderRefs.current.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [displayPosts]);
+
 
   const monthLabel = new Intl.DateTimeFormat(language, {
     month: 'long',
@@ -782,11 +914,17 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 />
 
                 <NovaIconButton
-                  label={headerCollapsed ? t('channel.expandPanel') : t('channel.collapsePanel')}
-                  icon={headerCollapsed ? <ChevronDown /> : <ChevronUp />}
+                  label={
+                    headerCollapsed
+                      ? t('channel.showCalendar', 'Show calendar')
+                      : t('channel.hideCalendar', 'Hide calendar')
+                  }
+                  icon={<Calendar />}
                   size={36}
                   variant="subtle"
-                  className="border-white/5 bg-[#1e2029]/80"
+                  className={`border-white/5 bg-[#1e2029]/80 ${
+                    !headerCollapsed ? 'text-[var(--nova-accent-color)]' : 'text-white/70'
+                  }`}
                   aria-expanded={!headerCollapsed}
                   aria-controls="channel-date-scrubber"
                   onClick={toggleHeader}
@@ -846,38 +984,52 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </div>
 
               {canUse('date_picker') && isMonthPickerOpen && (
-                <div className="mt-1 px-1 flex items-center gap-2">
-                  <label className="text-[9px] text-[#868b98] uppercase tracking-wider">Month</label>
-                  <select
-                    value={String(focusMonth)}
-                    onChange={(e) => setFocusMonth(Number(e.target.value))}
-                    className="rounded border border-white/10 bg-[#1e2029]/60 px-2 py-1 text-[11px] text-white outline-none"
-                  >
-                    {MONTHS.map((m) => (
-                      <option key={m.value} value={m.value}>
-                        {m.label}
-                      </option>
-                    ))}
-                  </select>
-                  <label className="text-[9px] text-[#868b98] uppercase tracking-wider">Year</label>
-                  <select
-                    value={String(focusYear)}
-                    onChange={(e) => setFocusYear(Number(e.target.value))}
-                    className="rounded border border-white/10 bg-[#1e2029]/60 px-2 py-1 text-[11px] text-white outline-none"
-                  >
-                    {YEAR_OPTIONS.map((y) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={applyMonthPicker}
-                    className="rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-white/10"
-                  >
-                    Apply
-                  </button>
+                <div className="mt-1 rounded-xl border border-white/10 bg-[#1b1c28] p-2 shadow-2xl shadow-black/60">
+                  <div className="mb-2 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setFocusYear(focusYear - 1)}
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
+                      aria-label={t('channel.previousYear', 'Previous year')}
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="text-[11px] font-semibold text-white">{focusYear}</span>
+                    <button
+                      type="button"
+                      onClick={() => setFocusYear(focusYear + 1)}
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"
+                      aria-label={t('channel.nextYear', 'Next year')}
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1">
+                    {MONTHS.map((month) => {
+                      const count = monthPostCounts.get(`${focusYear}-${month.value}`) ?? 0;
+                      const intensity =
+                        count >= 5 ? 'bg-[var(--nova-accent-color)]/40' : count >= 2 ? 'bg-[var(--nova-accent-color)]/25' : count >= 1 ? 'bg-[var(--nova-accent-color)]/12' : 'bg-white/5';
+                      return (
+                        <button
+                          key={month.value}
+                          type="button"
+                          onClick={() => {
+                            setFocusDate(dayKey(new Date(focusYear, month.value, 1)));
+                            setSelectedDay(dayKey(new Date(focusYear, month.value, 1)));
+                            setIsMonthPickerOpen(false);
+                          }}
+                          className={`rounded-lg px-1 py-1.5 text-[10px] font-semibold transition hover:bg-white/10 ${
+                            focusMonth === month.value && focusYear === focus.getFullYear()
+                              ? 'text-white'
+                              : 'text-white/70'
+                          }`}
+                        >
+                          <span className="block truncate">{month.label.slice(0, 3)}</span>
+                          <span className={`mt-0.5 block h-1.5 w-full rounded-full ${intensity}`} />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -919,6 +1071,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     onClick={() => {
                       if (isFuture) return;
                       setSelectedDay(key);
+                      const node = dayHeaderRefs.current.get(key);
+                      node?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
                     onKeyDown={(event) => {
                       if (event.key === 'ArrowLeft') {
@@ -989,7 +1143,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </span>
           </div>
           {searchOpen && (
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {(['all', 'photos', 'videos', 'links', 'files'] as const).map((filter) => (
                 <button
                   key={filter}
@@ -1004,6 +1158,20 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   {t(`channel.searchFilter.${filter}`, filter)}
                 </button>
               ))}
+              <input
+                type="date"
+                value={searchDateFrom}
+                onChange={(event) => setSearchDateFrom(event.target.value)}
+                aria-label={t('channel.searchDateFrom', 'From date')}
+                className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-white/70 outline-none"
+              />
+              <input
+                type="date"
+                value={searchDateTo}
+                onChange={(event) => setSearchDateTo(event.target.value)}
+                aria-label={t('channel.searchDateTo', 'To date')}
+                className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-white/70 outline-none"
+              />
             </div>
           )}
         </div>
@@ -1041,14 +1209,40 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           </div>
         ) : (
           <div className="mx-auto w-full max-w-[840px] space-y-4">
-            {displayPosts.map((post) => {
+            {displayPosts.map((post, index) => {
               const scheduled = isPostScheduled(post, now);
               const postCardClassName = scheduled
                 ? 'bg-[#171820]/80 border border-dashed border-[var(--nova-accent-color)]/40 shadow-md shadow-black/40'
                 : 'bg-[#171820]/95 border border-white/5 shadow-md shadow-black/50';
 
+              const dayKeyForPost = dayKey(postCreatedAt(post));
+              const prevPost = index > 0 ? displayPosts[index - 1] : null;
+              const showDayHeader =
+                !query &&
+                (!prevPost ||
+                  dayKey(postCreatedAt(prevPost)) !== dayKeyForPost);
+
               return (
-                <div key={post.id} className="relative flex items-start gap-2.5">
+                <React.Fragment key={post.id}>
+                  {showDayHeader && (
+                    <div
+                      ref={(node) => {
+                        if (node) dayHeaderRefs.current.set(dayKeyForPost, node);
+                        else dayHeaderRefs.current.delete(dayKeyForPost);
+                      }}
+                      data-day-key={dayKeyForPost}
+                      className="sticky top-0 z-20 -mx-4 mb-2 border-b border-white/[0.06] bg-[#0b0c10]/90 px-4 py-1.5 backdrop-blur-sm"
+                    >
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-white/70">
+                        {new Intl.DateTimeFormat(language, {
+                          weekday: 'long',
+                          month: 'long',
+                          day: 'numeric',
+                        }).format(new Date(dayKeyForPost))}
+                      </span>
+                    </div>
+                  )}
+                  <div className="relative flex items-start gap-2.5">
                   {/* Left Timestamp Margin */}
                   <div className="w-10 shrink-0 pt-3 text-right text-[11px] font-medium tabular-nums text-[#717682]">
                     {post.time}
@@ -1067,43 +1261,94 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       </div>
                     )}
 
-                    {/* Media Image Banner if present */}
-                    {post.image && (
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => setLightboxImage(post.image ?? null)}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault();
-                            setLightboxImage(post.image ?? null);
-                          }
-                        }}
-                        className="group relative aspect-[16/9] max-h-[min(560px,70vh)] overflow-hidden rounded-[18px] bg-[#22242e] cursor-zoom-in"
-                      >
-                        <img
-                          src={post.image}
-                          alt={post.title}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                        />
-                        {post.imageBadge && (
-                          <div className="absolute bottom-2.5 left-2.5 rounded-full border border-white/10 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
-                            {post.imageBadge}
-                          </div>
-                        )}
-                        <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1">
-                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                          <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
-                          <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
+                    {/* Media grid if present */}
+                    {(() => {
+                      const mediaImages =
+                        post.images && post.images.length > 0
+                          ? post.images
+                          : post.image
+                            ? [post.image]
+                            : [];
+                      if (mediaImages.length === 0) return null;
+                      const openLightbox = (index: number) =>
+                        setLightbox({ images: mediaImages, index });
+                      const gridClass =
+                        mediaImages.length === 1
+                          ? 'grid-cols-1'
+                          : mediaImages.length === 2
+                            ? 'grid-cols-2'
+                            : mediaImages.length === 3
+                              ? 'grid-cols-2 grid-rows-2'
+                              : 'grid-cols-2 grid-rows-2';
+                      return (
+                        <div className={`grid gap-2 ${gridClass}`}>
+                          {mediaImages.slice(0, 4).map((src, index) => {
+                            const isLastVisible =
+                              index === 3 && mediaImages.length > 4;
+                            const spanClass =
+                              mediaImages.length === 3 && index === 0
+                                ? 'row-span-2'
+                                : '';
+                            return (
+                              <button
+                                key={`${post.id}-media-${index}`}
+                                type="button"
+                                onClick={() => openLightbox(index)}
+                                className={`group relative overflow-hidden rounded-[18px] bg-[#22242e] cursor-zoom-in ${spanClass} ${
+                                  mediaImages.length === 1
+                                    ? 'aspect-[16/9] max-h-[min(560px,70vh)]'
+                                    : 'aspect-square'
+                                }`}
+                              >
+                                <img
+                                  src={src}
+                                  alt={post.title}
+                                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                />
+                                {isLastVisible && (
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-bold text-white">
+                                    +{mediaImages.length - 4}
+                                  </div>
+                                )}
+                              </button>
+                            );
+                          })}
+                          {post.imageBadge && mediaImages.length === 1 && (
+                            <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full border border-white/10 bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
+                              {post.imageBadge}
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {/* Title & menu */}
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-[14.5px] font-bold leading-snug text-white">
-                        {post.title}
-                      </h3>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-[14.5px] font-bold leading-snug text-white">
+                          {post.title}
+                        </h3>
+                        {(post.isPinned || post.editedAt || post.forwardedFrom) && (
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-white/50">
+                            {post.isPinned && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-semibold text-white/70">
+                                <Pin className="h-3 w-3" />
+                                {t('channel.pinned', 'Pinned')}
+                              </span>
+                            )}
+                            {post.forwardedFrom && (
+                              <span className="inline-flex items-center gap-1">
+                                {t('channel.forwardedFrom', 'Forwarded from')} {post.forwardedFrom}
+                              </span>
+                            )}
+                            {post.editedAt && (
+                              <span className="italic text-white/40">
+                                {t('channel.edited', '(edited)')}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
                       <div className="relative shrink-0">
                         <button
                           type="button"
@@ -1226,9 +1471,33 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                     {/* Body Text */}
                     {post.text && (
-                      <p className="text-[13px] font-normal leading-relaxed text-[#a0a5b2]">
-                        {post.text}
-                      </p>
+                      <div>
+                        <p
+                          className={`text-[13px] font-normal leading-relaxed text-[#a0a5b2] ${
+                            expandedPostIds.has(post.id) ? '' : 'line-clamp-4'
+                          }`}
+                        >
+                          {post.text}
+                        </p>
+                        {post.text.length > 260 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedPostIds((current) => {
+                                const next = new Set(current);
+                                if (next.has(post.id)) next.delete(post.id);
+                                else next.add(post.id);
+                                return next;
+                              })
+                            }
+                            className="mt-1 text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline"
+                          >
+                            {expandedPostIds.has(post.id)
+                              ? t('channel.showLess', 'Show less')
+                              : t('channel.readMore', 'Read more')}
+                          </button>
+                        )}
+                      </div>
                     )}
 
                     {/* Sticker in Channel Post */}
@@ -1304,7 +1573,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         )}
                         <button
                           type="button"
-                          onClick={() => setCommentingPostId(post.id)}
+                          onClick={(event) => {
+                            commentTriggerRef.current = event.currentTarget;
+                            setCommentingPostId(post.id);
+                          }}
+                          aria-haspopup="dialog"
+                          aria-expanded={commentingPostId === post.id}
                           className="flex items-center gap-1.5 rounded-full border border-white/5 bg-[#1e2028] px-2.5 py-1 text-[11px] font-medium text-[#8c919d] transition hover:bg-white/5 hover:text-white active:scale-95"
                         >
                           <MessageCircle className="h-3.5 w-3.5 text-[#8c919d]" />
@@ -1321,6 +1595,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     </div>
                   </div>
                 </div>
+                  </React.Fragment>
               );
             })}
           </div>
@@ -1328,21 +1603,58 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       </div>
 
       {/* Toast Notification */}
-      {lightboxImage && (
+      {lightbox && (
         <div
           data-testid="media-lightbox"
-          onClick={() => setLightboxImage(null)}
+          onClick={() => setLightbox(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xl animate-in fade-in"
         >
           <img
-            src={lightboxImage}
+            src={lightbox.images[lightbox.index]}
             alt={t('common.photo')}
             onClick={(event) => event.stopPropagation()}
             className="max-h-[90vh] max-w-full rounded-2xl object-contain"
           />
+          {lightbox.images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setLightbox((current) =>
+                    current && current.index > 0
+                      ? { ...current, index: current.index - 1 }
+                      : current,
+                  );
+                }}
+                className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+                aria-label={t('common.previous')}
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setLightbox((current) =>
+                    current && current.index < current.images.length - 1
+                      ? { ...current, index: current.index + 1 }
+                      : current,
+                  );
+                }}
+                className="absolute right-16 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+                aria-label={t('common.next')}
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-xs text-white">
+                {lightbox.index + 1} / {lightbox.images.length}
+              </div>
+            </>
+          )}
           <button
             type="button"
-            onClick={() => setLightboxImage(null)}
+            onClick={() => setLightbox(null)}
             className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
             aria-label={t('common.close')}
             title={t('common.close')}
@@ -1386,6 +1698,18 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           </div>
         )}
       </div>
+
+      {showJumpToLatest && (
+        <button
+          type="button"
+          onClick={() => postsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30 transition hover:brightness-110 active:scale-95"
+          aria-label={t('channel.jumpToLatest', 'Jump to latest')}
+          title={t('channel.jumpToLatest', 'Jump to latest')}
+        >
+          <ChevronUp className="h-4 w-4" />
+        </button>
+      )}
 
       <ChannelSwitcherModal
         isOpen={switcherOpen}
@@ -1431,64 +1755,19 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         }
       />
 
-      {commentingPostId && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
-        >
-          <div className="bg-[#181922] border border-white/10 rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] flex flex-col">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-white">Comments</h3>
-              <button
-                onClick={() => {
-                  setCommentingPostId(null);
-                  setCommentDraft('');
-                }}
-                className="p-1.5 text-white/50 hover:text-white transition cursor-pointer"
-                aria-label="Close comments"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto space-y-2">
-              {(sourcePosts.find((p) => p.id === commentingPostId)?.comments ?? []).map((c) => (
-                <div key={c.id} className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white/90">
-                  <div className="font-semibold text-[10px] text-white/60 mb-0.5">{c.authorName}</div>
-                  {c.text}
-                </div>
-              ))}
-              {!(sourcePosts.find((p) => p.id === commentingPostId)?.comments?.length) && (
-                <p className="text-xs text-white/40 text-center py-4">No comments yet</p>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                value={commentDraft}
-                onChange={(e) => setCommentDraft(e.target.value)}
-                placeholder="Write a comment..."
-                className="flex-1 rounded-xl border border-white/10 bg-[#101118] px-3 py-2 text-xs text-white placeholder-white/30 focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && commentDraft.trim()) {
-                    onAddComment?.(commentingPostId, commentDraft);
-                    setCommentDraft('');
-                  }
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (!commentDraft.trim()) return;
-                  onAddComment?.(commentingPostId, commentDraft);
-                  setCommentDraft('');
-                }}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color)] text-white text-xs font-semibold hover:brightness-110 active:scale-95"
-              >
-                Send
-              </button>
-            </div>
-          </div>
-        </div>
+      {commentingPost && (
+        <PostCommentsSheet
+          post={commentingPost}
+          comments={commentingPost.comments ?? []}
+          draft={commentDraft}
+          onDraftChange={setCommentDraft}
+          onAddComment={(text) => onAddComment?.(commentingPost.id, text)}
+          onClose={() => {
+            setCommentingPostId(null);
+            setCommentDraft('');
+          }}
+          returnFocusTo={commentTriggerRef.current}
+        />
       )}
     </div>
   );

@@ -372,12 +372,14 @@ document.querySelectorAll('.faq dt').forEach(dt => {
     grid.innerHTML = '<div class="card"><h3>Downloads</h3><p>Release manifest unavailable.</p></div>';
     return;
   }
-  if (ver) ver.textContent = 'Version ' + manifest.version + ' · SHA-256 verified · ' + manifest.files.filter(f => f.present).length + ' builds';
+  const presentCount = manifest.files.filter(f => f.present).length;
+  if (ver) ver.textContent = 'Version ' + manifest.version
+    + (presentCount ? ' · SHA-256 verified · ' + presentCount + ' builds' : ' · rolling out');
+  // Mobile-only project: there are no desktop builds.
   const LABELS = {
-    windows: 'Desktop · Windows', linux: 'Desktop · Linux', macos: 'Desktop · macOS',
-    android: 'Mobile · Android', ios: 'Mobile · iOS', web: 'Web · PWA'
+    android: 'Mobile · Android', ios: 'Mobile · iOS'
   };
-  const ORDER = ['windows', 'linux', 'macos', 'android', 'ios', 'web'];
+  const ORDER = ['android', 'ios'];
   const KINDNAME = { exe: 'EXE', msi: 'MSI', apk: 'APK', deb: 'DEB', appimage: 'AppImage', rpm: 'RPM', dmg: 'DMG', app: 'App', store: 'Google Play', pwa: 'PWA' };
   const files = manifest.files.slice().sort((a, b) => ORDER.indexOf(a.platform) - ORDER.indexOf(b.platform));
   const byPlat = {};
@@ -389,7 +391,7 @@ document.querySelectorAll('.faq dt').forEach(dt => {
     const present = list.filter(f => f.present);
     const pending = list.filter(f => !f.present);
     const card = document.createElement('div');
-    card.className = 'card' + (p === 'windows' ? ' mid' : '');
+    card.className = 'card' + (p === 'android' ? ' mid' : '');
     let body = '<h3>' + escapeHtml(LABELS[p] || p) + '</h3>';
     const btn = (label, href, download) =>
       '<a class="btn" href="' + escapeHtml(href) + '"' +
