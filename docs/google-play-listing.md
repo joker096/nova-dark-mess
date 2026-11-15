@@ -6,6 +6,23 @@ Package ID: `com.messanger.e2e` (debug-сборки: `com.messanger.e2e.debug`)
 AAB собирается через `scripts/deploy-android.ps1 -Version <x.y.z> -Channel release`
 (нужны `KEYSTORE_PASSWORD` / `KEY_PASSWORD` из `.env`, см. android.yml).
 
+**Подпись (важно).** Play принимает только upload-ключ с отпечатком
+SHA1 `5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4`
+(SHA256 `13:36:84:83:…:9F:86:3D`, alias `messandanger`, JKS). Его копия лежит в корне
+проекта как `play-upload-key.jks`; пароль — `BUBBLEWRAP_KEYSTORE_PASSWORD` /
+`BUBBLEWRAP_KEY_PASSWORD` из `.env` (в старом проекте `F:\AISTUDIO\neumorphic-ui`,
+тот же alias `messandanger`).
+
+Файл `messandanger-keystore.jks` в корне — **другой ключ** (SHA1 `9F:95:4B:75:…:BF:F1`, PKCS12),
+им подписывать нельзя: Play отклонит загрузку с ошибкой «неправильный ключ».
+Переподпись готового бандла:
+
+```bash
+jarsigner -keystore play-upload-key.jks -sigalg SHA256withRSA -digestalg SHA-256 \
+  dist/android/NovaDarkMessenger-<ver>.aab messandanger
+keytool -printcert -jarfile dist/android/NovaDarkMessenger-<ver>.aab | grep SHA1   # должно быть 5E:1B:…
+```
+
 ---
 
 ## 1. Основной листинг (Store listing)
@@ -226,7 +243,7 @@ Contact: (ваш email)
 
 ### Чек-лист перед заливкой AAB
 - [ ] `com.messanger.e2e` без `.debug` суффикса в release-сборке (проверить `applicationId` в `build.gradle` после сборки).
-- [ ] Подписано release-ключом `messandanger-keystore.jks` (не debug!).
+- [ ] Подписано upload-ключом `play-upload-key.jks` (SHA1 `5E:1B:…`), не `messandanger-keystore.jks` и не debug-ключом.
 - [ ] `versionCode` увеличен относительно прошлой загрузки (Tauri ставит из `version`).
 - [ ] Внутри AAB не попали secrets: `npm run check:secrets` + gitleaks в CI уже проверяют.
 - [ ] Скриншоты сняты с реального билда, feature graphic без изношенного текста.
