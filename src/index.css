@@ -152,3 +152,28 @@ button,
     transition: background-color 220ms ease;
   }
 }
+
+/* Respect the OS reduced-motion setting for every animated surface. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* RTL: direction comes from <html dir>; mirror only directional glyphs. */
+[dir='rtl'] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] input[type='email'],
+[dir='rtl'] input[type='url'],
+[dir='rtl'] .font-mono {
+  direction: ltr;
+  text-align: right;
+}

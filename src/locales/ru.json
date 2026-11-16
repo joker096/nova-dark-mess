@@ -639,8 +639,6 @@
     "switchChannel": "Переключить канал",
     "owned": "Ваш",
     "subscribersCompact_one": "{{value}} подписчик",
-    "subscribersCompact_few": "{{value}} подписчика",
-    "subscribersCompact_many": "{{value}} подписчиков",
     "subscribersCompact_other": "{{value}} подписчика",
     "deleteChannel": "Удалить канал",
     "confirmDelete": "Удалить этот канал и все его посты?",
@@ -648,8 +646,6 @@
     "noChannels": "Каналов пока нет",
     "noChannelsSubtitle": "Создайте первый канал, чтобы начать публиковать.",
     "postsCount_one": "{{count}} пост",
-    "postsCount_few": "{{count}} поста",
-    "postsCount_many": "{{count}} постов",
     "postsCount_other": "{{count}} поста",
     "newPost": "Новый пост",
     "newPostSubtitle": "Опубликуйте сейчас или запланируйте на потом.",
@@ -752,8 +748,6 @@
     "errorOptionsRequired": "Укажите как минимум 2 варианта ответа",
     "errorSelectCorrectOption": "Выберите правильный ответ для викторины",
     "votesCount_one": "{{count}} голос",
-    "votesCount_few": "{{count}} голоса",
-    "votesCount_many": "{{count}} голосов",
     "votesCount_other": "{{count}} голоса"
   },
   "stickers": {

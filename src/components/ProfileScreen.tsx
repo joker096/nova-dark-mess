@@ -36,6 +36,7 @@ import {
 import { VideoCallOverlay } from './VideoCallOverlay';
 import { SharedMediaItem } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
 import { ContactShareModal } from './ContactShareModal';
@@ -115,6 +116,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [peerSafetyInput, setPeerSafetyInput] = useState('');
   const [safetyQrUrl, setSafetyQrUrl] = useState<string | null>(null);
   const [showDeviceLinkModal, setShowDeviceLinkModal] = useState(false);
+  const qrDialogRef = useFocusTrap<HTMLDivElement>(showQrModal, () => setShowQrModal(false));
+  const safetyDialogRef = useFocusTrap<HTMLDivElement>(showSafetyModal, () =>
+    setShowSafetyModal(false),
+  );
+  const deviceLinkDialogRef = useFocusTrap<HTMLDivElement>(showDeviceLinkModal, () =>
+    setShowDeviceLinkModal(false),
+  );
   const [deviceLinkQrUrl, setDeviceLinkQrUrl] = useState<string | null>(null);
   const [deviceLinkCode, setDeviceLinkCode] = useState('');
   const [deviceLinkUrl, setDeviceLinkUrl] = useState('');
@@ -1345,8 +1353,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* QR Code Modal */}
       {showQrModal && (
         <div
+          ref={qrDialogRef}
           role="dialog"
           aria-modal="true"
+          aria-label="QR code"
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[#181922] border border-white/10 rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
@@ -1619,8 +1629,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       )}
       {showSafetyModal && (
         <div
+          ref={safetyDialogRef}
           role="dialog"
           aria-modal="true"
+          aria-label={t('profile.safetyNumber')}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[#181922] border border-white/10 rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
@@ -1671,8 +1683,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       )}
       {showDeviceLinkModal && (
         <div
+          ref={deviceLinkDialogRef}
           role="dialog"
           aria-modal="true"
+          aria-label={t('profile.linkDevice')}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[#181922] border border-white/10 rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">

@@ -29,10 +29,12 @@ export function useFocusTrap<T extends HTMLElement>(
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const focusable = () =>
-      Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    const focusable = () => {
+      const visible = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
         (el) => el.offsetParent !== null || el === document.activeElement
       );
+      return visible.length > 0 ? visible : Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+    };
 
     const initial = focusable()[0] ?? container;
     initial.focus({ preventScroll: true });

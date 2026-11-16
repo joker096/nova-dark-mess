@@ -182,7 +182,6 @@
     "switchChannel": "Switch channel",
     "owned": "Yours",
     "subscribersCompact_one": "{{value}} subscriber",
-    "subscribersCompact_many": "{{value}} subscribers",
     "subscribersCompact_other": "{{value}} subscribers",
     "deleteChannel": "Delete channel",
     "confirmDelete": "Delete this channel and all its posts?",
@@ -190,7 +189,6 @@
     "noChannels": "No channels yet",
     "noChannelsSubtitle": "Create your first channel to start posting.",
     "postsCount_one": "{{count}} post",
-    "postsCount_many": "{{count}} posts",
     "postsCount_other": "{{count}} posts",
     "newPost": "New post",
     "newPostSubtitle": "Publish now or schedule it for later.",
@@ -783,7 +781,6 @@
     "errorOptionsRequired": "Proporciona al menos 2 opciones",
     "errorSelectCorrectOption": "Elige la respuesta correcta del cuestionario",
     "votesCount_one": "{{count}} voto",
-    "votesCount_many": "{{count}} votos",
     "votesCount_other": "{{count}} votos"
   },
   "stickers": {
