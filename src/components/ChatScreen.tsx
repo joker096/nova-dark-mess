@@ -2740,7 +2740,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                           className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
                         >
                           <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
-                          <span>Contact info</span>
+                          <span>{t('chat.contactInfo')}</span>
                         </button>
                         {isGroupChat && (
                           <button
@@ -2762,7 +2762,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                           className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
                         >
                           <ImageIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
-                          <span>Media, files, links</span>
+                          <span>{t('chat.mediaLinks')}</span>
                         </button>
                         <button
                           onClick={() => {
@@ -2772,7 +2772,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                           className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
                         >
                           <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
-                          <span>Chat appearance</span>
+                          <span>{t('chat.appearance')}</span>
                         </button>
                         <button
                           onClick={() => {
@@ -2782,7 +2782,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                           className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
                         >
                           <Sparkles className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
-                          <span>Chat theme</span>
+                          <span>{t('chat.chatTheme')}</span>
                         </button>
                         {scheduledMessages.length > 0 && (
                           <button
@@ -2793,7 +2793,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                             className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
                           >
                             <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
-                            <span>Scheduled ({scheduledMessages.length})</span>
+                            <span>{t('chat.scheduledCount', { count: scheduledMessages.length })}</span>
                           </button>
                         )}
                         <div className="h-px bg-white/10 my-1" />

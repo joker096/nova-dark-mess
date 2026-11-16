@@ -9,6 +9,7 @@ import {
 import { createPremiumCheckout, activatePremiumLicense, MIN_SUBSCRIPTION_COST } from '../lib/premium';
 import { NovaButton } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
 interface CryptoCheckoutModalProps {
   isOpen: boolean;
@@ -22,11 +23,19 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useLanguage();
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const [paying, setPaying] = useState(false);
   const [paid, setPaid] = useState(false);
   const [licenseInput, setLicenseInput] = useState('');
   const [activating, setActivating] = useState(false);
   const [activateMsg, setActivateMsg] = useState('');
+
+  const localizeError = (error?: string) => {
+    if (error?.includes('blocked')) return t('premium.errorWindow');
+    if (error?.includes('unavailable')) return t('premium.errorUnavailable');
+    if (error?.includes('waiting for payment')) return t('premium.errorPending');
+    return t('premium.errorGeneric');
+  };
 
   const handlePay = async () => {
     setPaying(true);
@@ -36,7 +45,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
       setPaid(true);
       onSuccess();
     } else {
-      setActivateMsg(r.error || 'checkout failed');
+      setActivateMsg(localizeError(r.error));
     }
   };
 
@@ -51,7 +60,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
       setActivateMsg('');
       onSuccess();
     } else {
-      setActivateMsg(r.error || 'activation failed');
+      setActivateMsg(localizeError(r.error));
     }
   };
 
@@ -60,10 +69,14 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200"
+      className="fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200"
     >
       <div
+        ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="crypto-checkout-title"
         className="bg-[#151621] border border-white/10 rounded-3xl w-full max-w-md text-white shadow-2xl flex flex-col max-h-[85vh] overflow-hidden animate-in slide-in-from-bottom-3 duration-250"
       >
         {/* Header */}
@@ -73,7 +86,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-white leading-tight">
+              <h3 id="crypto-checkout-title" className="font-bold text-sm text-white leading-tight">
                 {t('premium.cryptoTitle')}
               </h3>
               <p className="text-[10px] text-[#828795]">
@@ -103,7 +116,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
               <span className="text-[20px] font-bold text-white">
                 ${(MIN_SUBSCRIPTION_COST / 100).toFixed(2)}
               </span>
-              <span className="text-[11px] text-[#868b98]">USD / month</span>
+              <span className="text-[11px] text-[#868b98]">USD {t('premium.sub30Days')}</span>
             </div>
           </div>
 
@@ -146,7 +159,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
 
           {/* Manual license activation */}
           <div className="pt-2 border-t border-white/5 space-y-2">
-            <p className="text-[10px] text-[#868b98]">Already paid? Paste your license key:</p>
+            <p className="text-[10px] text-[#868b98]">{t('premium.licensePrompt')}</p>
             <input
               type="text"
               value={licenseInput}
@@ -161,10 +174,12 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
               onClick={handleActivate}
               disabled={activating || !licenseInput.trim()}
             >
-              {activating ? t('premium.checking') : 'Activate license'}
+              {activating ? t('premium.checking') : t('premium.activate')}
             </NovaButton>
             {activateMsg && (
-              <p className="text-[10px] text-red-400">{activateMsg}</p>
+              <p className="text-[10px] text-red-400" role="alert" aria-live="assertive">
+                {activateMsg}
+              </p>
             )}
           </div>
         </div>

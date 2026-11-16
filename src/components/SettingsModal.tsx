@@ -3,6 +3,7 @@ import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upl
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { usePremium } from '../hooks/usePremium';
+import { resetOnboarding } from '../lib/onboarding';
 import { PIN_HASH_KEY, PIN_ENABLED_KEY } from '../context/SecurityContext';
 import { downloadEncryptedBackup, uploadEncryptedBackup } from '../lib/storage/cloudBackup';
 import { localAnalytics } from '../lib/analytics/localAnalytics';
@@ -17,7 +18,9 @@ import {
 import { loadJoinOutbox, retryJoinOutboxNow } from '../lib/social/joinRequestRelay';
 import { loadSoundId, playSound, saveSoundId, SOUND_IDS, SOUNDS, type SoundId } from '../lib/notifications/sounds';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { CryptoCheckoutModal } from './CryptoCheckoutModal';
+import { LegalModal } from './LegalModal';
 import {
   ACCENT_COLORS,
   APP_THEME_KEY,
@@ -114,6 +117,7 @@ const ToggleRow: React.FC<{ label: string; enabled: boolean; onToggle: () => voi
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, onOpenAnalytics }) => {
   const { t } = useLanguage();
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { premium, loading, checkout, canUse, freeDaysRemaining, minSubscriptionCost } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const { identity, is2FAEnabled, totpSecret, enable2FA, disable2FA, exportEncryptedBackup, importEncryptedBackup, pinEnabled, setPin, verifyPin, removePin, clearLocalEncryptedData } = useSecurity();
@@ -165,6 +169,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
   const [clearDataPin, setClearDataPin] = useState('');
   const [cacheMsg, setCacheMsg] = useState<string | null>(null);
   const [aboutMsg, setAboutMsg] = useState<string | null>(null);
+  const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
 
   useEffect(() => {
     applyAppTheme(appTheme);
@@ -479,9 +484,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200"
+      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200"
     >
       <div
+        ref={dialogRef}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -501,6 +507,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+            aria-label={t('common.close')}
             title={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -971,17 +978,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
           </div>
           <button
             type="button"
-            onClick={() => setAboutMsg(t('settings.comingSoon'))}
+            onClick={() => setLegalDoc('terms')}
             className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-white/[0.04] transition text-[13px] text-white/90 cursor-pointer"
           >
             <span>{t('settings.termsOfService')}</span>
+            <ChevronRight className="w-4 h-4 text-white/35" />
           </button>
           <button
             type="button"
-            onClick={() => setAboutMsg(t('settings.comingSoon'))}
+            onClick={() => setLegalDoc('privacy')}
             className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-white/[0.04] transition text-[13px] text-white/90 cursor-pointer"
           >
             <span>{t('settings.privacyPolicy')}</span>
+            <ChevronRight className="w-4 h-4 text-white/35" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              resetOnboarding();
+              window.location.reload();
+            }}
+            className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-white/[0.04] transition text-[13px] text-white/90 cursor-pointer"
+          >
+            <span>{t('settings.rerunSetup')}</span>
+            <ChevronRight className="w-4 h-4 text-white/35" />
           </button>
           {aboutMsg && (
             <div className="text-[11px] px-1 pb-1 text-[var(--nova-accent-color)]" role="status">
@@ -995,7 +1015,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
       {backupModal && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
           <div className="bg-[#12131c] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-white/5 shrink-0">
@@ -1153,7 +1173,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
       {showSeedPhraseModal && identity && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
           <div className="bg-[#12131c] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-white/5 shrink-0">
@@ -1210,6 +1230,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
           }}
         />
       )}
+
+      {/* Terms / Privacy */}
+      {legalDoc && <LegalModal docId={legalDoc} onClose={() => setLegalDoc(null)} />}
     </div>
   );
 };

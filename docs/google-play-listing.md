@@ -222,9 +222,9 @@ and the people you chat with (P2P), optional encrypted relay envelopes
 map tiles from OpenStreetMap when online, and — only if you enable it — your
 own encrypted backup uploaded to a WebDAV/S3 endpoint you choose.
 
-Payments: the optional $0.49/month premium subscription is processed by
-PaymentO. We store a PII-stripped receipt (no name, no email) solely to
-verify entitlement.
+Payments: the optional $3.90 / 30-day premium subscription is processed by
+PaymentO. We store a PII-stripped receipt (no name, no email) and issue a
+signed license key bound to the device solely to verify entitlement.
 
 Children: Nova is not directed at children under 13.
 

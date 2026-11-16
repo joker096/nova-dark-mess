@@ -16,6 +16,7 @@ import {
   MapPin,
   Megaphone,
   UserRound,
+  Sparkles,
 } from 'lucide-react';
 import {
   CURRENT_USER,
@@ -55,6 +56,7 @@ interface ChatsScreenProps {
   onOpenCalls?: () => void;
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
+  onOpenPremium?: () => void;
   onOpenFolders?: () => void;
   activeChatId?: string;
   activeNavTab?: 'chats' | 'channel' | 'folders' | 'profile' | 'settings' | 'mesh-map';
@@ -117,6 +119,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
     onOpenProfile,
     onOpenSettings,
+    onOpenPremium,
     onOpenFolders,
     onOpenMeshMap,
     activeChatId,
@@ -479,7 +482,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           </button>
           <div>
             <h1 className="text-[17px] font-bold text-white tracking-tight leading-tight">
-              Hello, {account.displayName}
+              {t('chats.greeting', { name: account.displayName })}
             </h1>
             <div
               className="flex items-center gap-1.5 mt-0.5"
@@ -504,6 +507,16 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <Plus className="w-4 h-4" />
           </button>
 
+          <button
+            onClick={onOpenPremium}
+            className="h-9 px-3 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-white border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[11px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
+            aria-label={t('premium.title')}
+            title={t('premium.title')}
+            data-testid="open-premium"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {t('premium.title')}
+          </button>
         </div>
       </div>
 

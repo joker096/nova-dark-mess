@@ -1,6 +1,6 @@
 # Nova Dark Messenger — Roadmap
 
-Last updated: 2026-11-14
+Last updated: 2026-11-16
 
 ## Release & CI (GitHub Actions)
 
@@ -80,7 +80,7 @@ Legend: ✅ shipped · 🟡 partial · ❌ missing · ➖ out of scope (violates
 | Folders / labels | ✅ | ❌ | ✅ | |
 | Scheduled messages | ✅ | ❌ | ✅ | |
 | Bots / API | ✅ | ✅ (Business API) | ➖ out of scope | No centralized bot platform |
-| Payments | ❌ (P2P crypto) | ✅ | 🟡 Premium micro-subscription | PaymentO checkout + server-side IPN receipt ledger (no PII, no crypto wallets) |
+| Payments | ❌ (P2P crypto) | ✅ | 🟡 Premium micro-subscription | PaymentO checkout at $3.90 / 30 days; signed IPN issues a device-bound `MA1.<payload>.<sig>` license key (no PII, no crypto wallets) |
 | Usernames | ✅ | ❌ | ✅ deterministic handles | Human-readable handles derived from public key (`nova://<short-id>`); no central registry |
 | Premium tier | ✅ | ✅ (Meta Verified) | ✅ local `usePremium` gating | Themes, premium wallpapers, premium sticker packs and channel publish-time picking gated locally; safety features (calls, live location, disappearing messages) stay free on purpose |
 
@@ -141,12 +141,109 @@ Legend: ✅ shipped · 🟡 partial · ❌ missing · ➖ out of scope (violates
 - [x] Verify the Android bundle end to end (`nova://` link opens the app, camera + mic permissions).
   - **Status (2026-11-14):** `MainActivity.kt` extends `TauriActivity()`, `nova://` is declared in `tauri.conf.json` plugins.deep-link (mobile) and lands in the merged manifest, and `src-tauri/src/lib.rs` allows Camera/Microphone permission requests. A local x86_64 debug APK was installed on an emulator: `am start -a android.intent.action.VIEW -d "nova://chat/ci-smoke-test"` resumed `com.messanger.e2e.debug` with the link intact, and `pm grant` succeeded for `CAMERA` and `RECORD_AUDIO`.
   - **Automated check:** `.github/workflows/android-e2e.yml` builds the debug APK and runs `scripts/android-e2e.mjs` on an API 35 emulator; the script opens the deep link, asserts the resumed activity, grants both permissions, calls `getUserMedia({video:true})` / `({audio:true})` inside the WebView through the Chrome DevTools Protocol, and fails on any logcat `FATAL EXCEPTION`, native crash or ANR for the app package. The local API 37 (16 KB page size) image crashes `surfaceflinger`, so it is not used for the final check.
-  - **Remaining:** dispatch the workflow on GitHub (or open a PR touching the Android shell) and confirm a green run before ticking this item; see `docs/android-ios-verification-plan.md`.
+  - **Confirmed (2026-11-14):** the workflow ran green on `agent-sharing-to-chats-5a5a` (run [43644521565](https://github.com/joker096/nova-dark-mess/actions/runs/43644521565), 11m37s). Log highlights: manifest declares CAMERA/RECORD_AUDIO/MODIFY_AUDIO_SETTINGS, both runtime permissions granted, `nova://chat/ci-smoke-test` opened `com.messanger.e2e.debug` and the activity kept the link, `getUserMedia` returned live camera and microphone streams inside the WebView, and no FATAL EXCEPTION, native crash or ANR was logged for the package. Note: the pushed workflow at that time had no `workflow_dispatch` trigger, so the run was triggered by the pull request.
 - [x] Production relay transport for store-and-forward when none of the peers' devices is online. (Thin, stateless: `server.js` exposes `POST /api/relay` (store encrypted envelope) and `GET /api/relay/:destination` (fetch + delete pending); storage is opaque encrypted blobs with a 7-day TTL and a per-destination cap, no PII. Client: `src/lib/p2p/httpRelay.ts` (`pushRelayEnvelope` / `pullRelayEnvelopes` / `HttpRelayTransport`). `server.js` converted to ESM so it actually runs under the project's `"type": "module"`.)
-- [x] **Premium payments via PaymentO** (in scope: flat $0.49/mo micro-subscription, no PII, no crypto). Frontend checkout in `src/lib/premium.ts` (`checkoutPremium()`) and the promo landing (`landing/paymento.js` + `#paymento-checkout` buttons). Backend receipt ledger: `server.js` serves the landing at the site root and exposes `POST /api/paymento/ipn` (HMAC-SHA256 verified, PII-stripped receipt in `receipts/`, `GET /api/paymento/receipts` audit list, `GET /api/health`). Deploy: `npm run deploy:landing` → `scripts/publish-landing.js` stages `landing-deploy/` + `server.js` for the host.
-- [x] Wire the in-app `CryptoCheckoutModal.tsx` to `checkoutPremium()` so the desktop/mobile app opens the real PaymentO checkout instead of the fake crypto addresses. (The modal no longer shows fake currency addresses; it presents the $0.49/mo amount and a single Pay button that calls `checkoutPremium()`, which invokes the PaymentO widget when present and falls back to a 30-day local activation in dev.)
+- [x] **Premium payments via PaymentO** (in scope: flat $3.90 per 30 days, no PII, no crypto). Frontend checkout in `src/lib/premium.ts` (`checkoutPremium()`) and the promo landing (`landing/paymento.js` + `#paymento-checkout` buttons). Backend receipt ledger: `server.js` serves the landing at the site root and exposes `POST /api/paymento/ipn` (HMAC-SHA256 verified, PII-stripped receipt in `receipts/`, `GET /api/paymento/receipts` audit list, `GET /api/health`). Deploy: `npm run deploy:landing` → `scripts/publish-landing.js` stages `landing-deploy/` + `server.js` for the host.
+- [x] Wire the in-app `CryptoCheckoutModal.tsx` to `checkoutPremium()` so the desktop/mobile app opens the real PaymentO checkout instead of the fake crypto addresses. (The modal no longer shows fake currency addresses; it presents the $3.90 / 30-day amount taken from `MIN_SUBSCRIPTION_COST` and a single Pay button that calls `checkoutPremium()`, which invokes the PaymentO widget when present and falls back to a 30-day local activation in dev. A verified IPN mints a 30-day `MA1.<payload>.<sig>` license bound to the device id; the app stores it in `nova_premium_license`/`_expiry`/`_verified_at` and checks it with `/api/premium/status`.)
 - [x] Local/dev secrets filled in `.env` (keystore passwords rotated, `messandanger-keystore.jks` regenerated with a fresh RSA key; PaymentO/Cloudflare/Supabase placeholders replaced with generated values). Production values still require creating the PaymentO store "Mess&Anger user" (plan `premium`, amount=49, currency=usd) and pasting the real API key / IPN HMAC secret.
 - [x] Landing bundle staged (`npm run deploy:landing` → `landing-deploy/`, 19 entries, build OK). Actual upload to `https://mess.cvr.name/` requires SSH host access (run `node scripts/publish-landing.js --deploy <user@host>` or scp manually) and registering the IPN URL in PaymentO store settings.
+
+### Phase 6 — Real data & first-run UX (2026-11-15) — ✅ Completed
+
+- [x] **First-run wizard instead of a fake greeting.** A new install is gated
+  on `nova_onboarding_v1` (`src/lib/onboarding.ts`); until setup is finished the
+  app renders `src/components/OnboardingWizard.tsx` instead of the chat list, so
+  nobody starts as "Hello, Joseph". The wizard is a single flow with a progress
+  bar: welcome → *create a new identity* / *restore from before* → display name →
+  recovery phrase (24 words, copy, "I saved my phrase") or phrase input with
+  validation → optional 4-digit PIN → done. Restoring derives the same keypair
+  from the mnemonic (`restoreIdentityFromMnemonic` in `SecurityContext`), so the
+  fingerprint — and therefore contacts and safety numbers — stay stable.
+- [x] **Mesh map shows real peers.** `src/lib/p2p/meshMapNodes.ts` builds the
+  live snapshot from the session relay plus the last saved GPS fix; the demo
+  topology is now opt-in behind a "Show sample" toggle and the empty state
+  explains how to get a node (open a chat with an online peer or share live
+  location). "Locate me" asks for geolocation and re-fits the bounds, and a
+  `nova-gps-fix` event refreshes the map as soon as a fix is stored.
+- [x] **Premium is discoverable.** A Premium button sits in the chats header and
+  opens the real PaymentO checkout; the price is stated as **$3.90 per 30 days**
+  (not "USD / month"), and checkout failures (blocked window, unreachable
+  service, payment pending) are shown as localized messages instead of being
+  swallowed by `usePremium.checkout()`.
+- [x] **Terms and Privacy are real documents.** `src/lib/legal.ts` holds both
+  texts, `src/components/LegalModal.tsx` renders them in-app with an "Open full
+  version" link, and the hosted copies live at
+  `https://mess.cvr.name/{terms,privacy}.html` (staged from `landing/`).
+- [x] **One z-index scale.** `src/lib/ui/zIndex.ts` defines the layers
+  (backdrop 40, menus 50, sheets 70, modals 80, nested modals 90, toast 120);
+  Settings, the crypto checkout, the legal modal and the chat action menu were
+  moved onto it so a dialog can no longer open underneath the one that spawned
+  it.
+- [x] **Media no longer blocked by CSP.** `index.html` now allows
+  `media-src 'self' blob: https:` and `blob:` in `img-src`, so remote sample
+  media and locally recorded voice notes both play.
+- [x] **Chat action menu localized** (`chat.contactInfo`, `chat.mediaLinks`,
+  `chat.appearance`, `chat.chatTheme`, `chat.scheduledCount`) in all 10 locales,
+  restoring key parity in `npm run audit:i18n`.
+
+**Still open in this area**
+
+- [x] Localize the chats header greeting (`Hello, {{name}}`).
+- [x] Feed the mesh map from relay presence (`/api/presence` heartbeat + fetch,
+  peers shown as online nodes).
+- [x] Add a "run setup again" action in Settings (`resetOnboarding()` + reload).
+
+### Phase 7 — Translation, release readiness & quality (next, 1–2 sprints)
+
+**Goal:** turn the now-complete feature set into a shippable, trustworthy 1.0:
+real translations, a live deployment, green mobile CI, and a verified payment.
+
+- [ ] **Translate the scaffolded locales** (fr, pt, it, pl, nl, sv, zh, ja, ko, hi).
+  Priority: onboarding, settings, chat, premium, legal. Keep `npm run audit:i18n`
+  green and add a "translation coverage" metric to CI.
+- [ ] **Deploy landing + server** to `mess.cvr.name`: `landing/terms.html`,
+  `/api/presence`, PaymentO IPN URL registration, PM2 restart, health check.
+  Smoke-test the hosted Terms/Privacy URLs and the presence endpoint.
+- [ ] **Mobile CI green on the pushed commit**: add `workflow_dispatch` to
+  `android-e2e.yml`, run it; fix the iOS build (`ios.yml`) and verify deep links
+  on a real device.
+- [ ] **End-to-end Premium payment** in staging: real IPN → signed `MA1.*`
+  license → `/api/premium/status` → app unlocks features; document the operator
+  steps (store "Mess&Anger user", API key, HMAC secret).
+- [ ] **Code-splitting**: split the 675 kB main chunk (lazy-load MeshMap, Profile,
+  Settings, Onboarding already lazy where possible) and raise the chunk warning
+  threshold only after measuring.
+- [ ] **Accessibility pass**: keyboard navigation + focus traps in all modals,
+  ARIA labels, contrast check, RTL verification for ar (and he if added).
+- [ ] **Test coverage for new surfaces**: OnboardingWizard, MeshMap, presence
+  helpers, LegalModal, language picker; add a visual snapshot for the wizard.
+- [ ] **Dev ergonomics**: allow `http://localhost:8080` in `connect-src` only in
+  dev builds (via Vite env) so local checkout/presence work without weakening
+  production CSP.
+- [ ] **Release checklist doc** (`docs/release-checklist.md`): version bump,
+  changelog, tag, CI artifacts, store upload, smoke test.
+
+### Phase 8 — Advanced P2P & long-term (later)
+
+- [ ] **Presence privacy**: opt-in toggle, shorter/longer TTL, optional hashing so
+  the relay never sees raw fingerprints; document the metadata trade-off.
+- [ ] **Calls without simulated fallback**: real WebRTC media end-to-end, optional
+  self-hosted TURN, call quality indicators.
+- [ ] **Resumable file transfers** across app restarts (persist transfer state).
+- [ ] **Backup verification**: dry-run restore, checksum, "test restore" button.
+- [ ] **Performance**: media cache with eviction, image thumbnails, faster cold start
+  on low-end Android.
+- [ ] **Optional self-hosted add-ons**: webhook/plugin model (local only),
+  user-run signaling/relay gateways, documented but never required.
+
+## Recent changes (2026-11-15)
+
+- **Back navigation restores the previous view.** `App.tsx` keeps a
+  `navHistory` stack: `navigate()` records the current screen plus active
+  chat/profile/channel before switching, `goBack()` restores it, and every back
+  handler (chat, profile, channel, analytics, mesh map) uses it instead of a
+  hard-coded destination. With an empty stack back still lands on the chats
+  list. Covered by `src/App.test.tsx`.
 
 ## Recent changes (2026-11-13)
 
