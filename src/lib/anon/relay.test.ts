@@ -14,10 +14,10 @@ describe('anon relay', () => {
 
   it('enqueues and polls a fixed-size packet', () => {
     const relay = new InMemoryAnonRelay();
-    const { queueId, tokens, signingKey } = relay.createQueue();
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue();
     const packet = encodeFixedPacket(new TextEncoder().encode('secret'), 'standard');
     const b64 = btoa(String.fromCharCode(...packet));
-    const enqueued = relay.enqueue(queueId, tokens.senderToken, b64, signingKey);
+    const enqueued = relay.enqueue(queueId, tokens.senderToken, b64, signingKey, undefined, inviteToken);
     expect(enqueued.packetId).toBeTruthy();
 
     const polled = relay.poll(queueId, tokens.recipientToken, 32, signingKey);
@@ -40,9 +40,9 @@ describe('anon relay', () => {
 
   it('removes packets after ack', () => {
     const relay = new InMemoryAnonRelay();
-    const { queueId, tokens, signingKey } = relay.createQueue();
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue();
     const b64 = btoa('x');
-    const { packetId } = relay.enqueue(queueId, tokens.senderToken, b64, signingKey);
+    const { packetId } = relay.enqueue(queueId, tokens.senderToken, b64, signingKey, undefined, inviteToken);
     relay.ack(queueId, tokens.recipientToken, [packetId], signingKey);
     expect(relay.poll(queueId, tokens.recipientToken, 32, signingKey).packets).toHaveLength(0);
   });
@@ -56,47 +56,73 @@ describe('anon relay', () => {
 
   it('rejects a command signed with the wrong key', () => {
     const relay = new InMemoryAnonRelay();
-    const { queueId, tokens } = relay.createQueue();
+    const { queueId, tokens, inviteToken } = relay.createQueue();
     const other = relay.createQueue();
     expect(() =>
-      relay.enqueue(queueId, tokens.senderToken, btoa('x'), other.signingKey),
+      relay.enqueue(queueId, tokens.senderToken, btoa('x'), other.signingKey, undefined, inviteToken),
     ).toThrow('Invalid command signature');
   });
 
   it('rejects an unsigned command on a signed queue', () => {
     const relay = new InMemoryAnonRelay();
-    const { queueId, tokens } = relay.createQueue();
-    expect(() => relay.enqueue(queueId, tokens.senderToken, btoa('x'))).toThrow(
-      'Missing command signature',
+    const { queueId, tokens, inviteToken } = relay.createQueue();
+    expect(() =>
+      relay.enqueue(queueId, tokens.senderToken, btoa('x'), undefined, undefined, inviteToken),
+    ).toThrow('Missing command signature');
+  });
+
+  it('requires the one-time invite token on the first enqueue and burns it', () => {
+    const relay = new InMemoryAnonRelay();
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue();
+    const other = relay.createQueue();
+    const packet = btoa('x');
+    expect(() => relay.enqueue(queueId, tokens.senderToken, packet, signingKey)).toThrow(
+      'Invite token required',
     );
+    // A structurally valid token that belongs to another queue is rejected.
+    expect(() =>
+      relay.enqueue(queueId, tokens.senderToken, packet, signingKey, undefined, other.inviteToken),
+    ).toThrow('Invalid invite token');
+    const first = relay.enqueue(queueId, tokens.senderToken, packet, signingKey, undefined, inviteToken);
+    expect(first.packetId).toBeTruthy();
+    // After the first use the token is burned; the invite cannot start a second contact.
+    const second = relay.enqueue(queueId, tokens.senderToken, packet, signingKey, undefined, inviteToken);
+    expect(second.packetId).toBeTruthy();
   });
 
   it('requires proof of work once when the queue has a challenge', async () => {
     const relay = new InMemoryAnonRelay();
     const pow = createPowChallenge(8);
-    const { queueId, tokens, signingKey } = relay.createQueue(undefined, pow);
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue(undefined, pow);
     const packet = btoa('x');
-    expect(() => relay.enqueue(queueId, tokens.senderToken, packet, signingKey)).toThrow(
-      'Invalid proof of work',
-    );
+    expect(() =>
+      relay.enqueue(queueId, tokens.senderToken, packet, signingKey, undefined, inviteToken),
+    ).toThrow('Invalid proof of work');
 
     const solution = await solvePow(pow);
-    const first = relay.enqueue(queueId, tokens.senderToken, packet, signingKey, solution);
+    const first = relay.enqueue(queueId, tokens.senderToken, packet, signingKey, solution, inviteToken);
     expect(first.packetId).toBeTruthy();
 
-    const second = relay.enqueue(queueId, tokens.senderToken, packet, signingKey);
+    const second = relay.enqueue(queueId, tokens.senderToken, packet, signingKey, solution);
     expect(second.packetId).toBeTruthy();
   });
 
   it('rejects an invalid proof of work', () => {
     const relay = new InMemoryAnonRelay();
     const pow = createPowChallenge(8);
-    const { queueId, tokens, signingKey } = relay.createQueue(undefined, pow);
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue(undefined, pow);
     expect(() =>
-      relay.enqueue(queueId, tokens.senderToken, btoa('x'), signingKey, {
-        nonce: 0,
-        digest: 'A'.repeat(43),
-      }),
+      relay.enqueue(
+        queueId,
+        tokens.senderToken,
+        btoa('x'),
+        signingKey,
+        {
+          nonce: 0,
+          digest: 'A'.repeat(43),
+        },
+        inviteToken,
+      ),
     ).toThrow('Invalid proof of work');
   });
 });

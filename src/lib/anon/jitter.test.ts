@@ -5,7 +5,7 @@ import { InMemoryAnonRelay } from './relay';
 describe('jittered transport', () => {
   it('delays enqueue by the configured window', async () => {
     const relay = new InMemoryAnonRelay();
-    const { queueId, tokens, signingKey } = relay.createQueue();
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue();
     const slept: number[] = [];
     const transport = new JitteredTransport(relay, {
       sendMinMs: 10,
@@ -16,20 +16,20 @@ describe('jittered transport', () => {
         slept.push(ms);
       },
     });
-    await transport.enqueue(queueId, tokens.senderToken, btoa('x'), signingKey);
+    await transport.enqueue(queueId, tokens.senderToken, btoa('x'), signingKey, undefined, inviteToken);
     expect(slept).toEqual([10]);
   });
 
   it('still delivers the packet after the delay', async () => {
     const relay = new InMemoryAnonRelay();
-    const { queueId, tokens, signingKey } = relay.createQueue();
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue();
     const transport = new JitteredTransport(relay, {
       sendMinMs: 0,
       sendMaxMs: 0,
       pollMinMs: 0,
       pollMaxMs: 0,
     });
-    await transport.enqueue(queueId, tokens.senderToken, btoa('x'), signingKey);
+    await transport.enqueue(queueId, tokens.senderToken, btoa('x'), signingKey, undefined, inviteToken);
     const polled = await transport.poll(queueId, tokens.recipientToken, 32, signingKey);
     expect(polled.packets).toHaveLength(1);
   });

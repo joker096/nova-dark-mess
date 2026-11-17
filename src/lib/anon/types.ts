@@ -18,6 +18,11 @@ export interface CreatedQueue extends QueueTokens {
   signingKey: string;
   /** Ed25519 public key stored by the relay for command verification. */
   signingPublicKey: string;
+  /**
+   * One-time invite token: the first sender must present it on the first
+   * enqueue; the relay burns it so a leaked invite cannot be reused.
+   */
+  inviteToken: string;
 }
 
 export interface AnonQueueDescriptor {
@@ -62,6 +67,7 @@ export interface AnonTransport {
     packet: string,
     signingKey?: string,
     pow?: PowSolution,
+    inviteToken?: string,
   ): Promise<EnqueueResult | null> | EnqueueResult | null;
   poll(
     queueId: string,

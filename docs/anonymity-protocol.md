@@ -68,6 +68,14 @@ fields), encoded to UTF-8 and padded into the fixed profile. The relay sees
 only the fixed-size outer bytes. `AnonPacket` in `types.ts` is relay-side
 metadata, not the encrypted payload.
 
+`encodeFixedFileChunks` splits an already-encrypted file byte stream into
+profile-sized packets; `decodeFixedFileChunks` validates and reassembles them.
+Chunk indexes and counts are client-side transfer metadata and must travel
+inside the encrypted application payload when sent over the relay. Receipts
+and in-band control payloads can use `encodeFixedPacket` to get the same
+fixed-size framing. HTTP relay operations such as ACK remain variable-length
+control traffic in v1 and are not covered by this packet framing.
+
 ## 4. Relay commands
 
 ### create_queue
@@ -175,8 +183,8 @@ all packets. No rate limit is applied in the reference server.
 ### route (relay side of a proxy hop)
 
 `POST /api/anon/route` accepts `{ envelope }` and dispatches `enqueue`, `poll`,
-`ack`, or `create`. The envelope is X25519 + HKDF-SHA256 + AES-256-GCM sealed to
-the relay's routing key. An `enqueue` plaintext looks like:
+`ack`, `create`, or `report`. The envelope is X25519 + HKDF-SHA256 + AES-256-GCM
+sealed to the relay's routing key. An `enqueue` plaintext looks like:
 
 ```json
 {"v":1,"iat":1700000000000,"nonce":"...","action":"enqueue",
@@ -191,12 +199,22 @@ returns `{ok:true,envelope}`, where `envelope` is sealed to `replyPublicKey` and
 contains `{action:"create",queueId,senderToken,recipientToken,expiresAt}`. The
 proxy cannot read either side.
 
+A `report` plaintext contains only a random id, the SHA-256 hashes of the
+reported queue id and signing key, and a coarse category (`spam`,
+`harassment`, or `illegal`). It contains no invite, tokens, free text, or
+client-supplied timestamp. The relay accepts retries idempotently, limits
+reports per proxy client key, caps the in-memory report store, and expires
+reports after 90 days. The report id and report contents are encrypted from the
+proxy; the relay sees the proxy's address and the hashed target. Reports are
+not yet persisted or used to automatically penalize queues.
+
 The relay opens the envelope with `ANON_ROUTING_PRIVATE_KEY`, rejects envelopes
 older than 5 minutes or more than 60 seconds in the future, and rejects a
 replayed `nonce`. Queue commands inside the envelope use the same queue-key
 signature, timestamp, and command-nonce checks as the direct endpoints. The
 route endpoint is rate limited per client key; queue operations are also limited
-per queue, and create is limited per client key.
+per queue, create is limited per client key, and report submissions have an
+additional per-client rate limit.
 
 `GET /api/anon/routing-key` returns the relay's public routing key. Clients must
 pin it; fetching it through the same untrusted channel on every request defeats
@@ -277,6 +295,9 @@ legacy.
 - `INVALID_PACKET`
 - `PACKET_TOO_LARGE` (also used for any length outside the fixed profiles)
 - `RATE_LIMITED`
+- `INVALID_REPORT`
+- `REPORT_ID_CONFLICT`
+- `REPORT_STORE_FULL`
 - `QUEUE_FULL`
 - `PROXY_NOT_CONFIGURED`
 - `UNKNOWN_RELAY`
@@ -293,14 +314,17 @@ legacy.
 
 Current blockers before this protocol can be called anonymous v1:
 
-- The app must use sealed create plus `pairing.ts`; the direct create endpoint and
-  legacy single-queue usage still exist.
+- The experimental `AnonymousMessengerScreen` uses sealed create plus
+  `pairing.ts`, but the direct create endpoint and legacy single-queue usage
+  still exist outside that isolated screen.
 - Clients must pin the relay routing public key; key distribution is not automated.
 - One-time invites must be enforced server-side; queue-key signatures and
   first-contact PoW are enforced for new queues.
 - Invite decoding enforces expiry and HTTPS/localhost; direct transport config
   must apply the same policy when the app is wired.
-- The transport must be wired into the app with durable storage.
+- The isolated screen stores contacts and messages in the encrypted local
+  database and saves valid incoming packets before ACK. Ordinary chat history,
+  attachments, retries, and background polling are not integrated.
 
 Residual risks:
 

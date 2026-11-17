@@ -63,7 +63,11 @@ const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
     premium: premiumMock.premium,
     loading: false,
     checkout: premiumMock.checkout,
-    canUse: (feature: string) => (feature === 'chat_themes' ? premiumMock.canUseThemes : false),
+    canUse: (feature: string) => {
+      if (feature === 'chat_themes') return premiumMock.canUseThemes;
+      if (feature === 'ads_free') return premiumMock.premium;
+      return false;
+    },
     freeDaysRemaining: () => premiumMock.freeDays,
     minSubscriptionCost: 390,
   });
@@ -79,7 +83,11 @@ describe('SettingsModal', () => {
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.style.fontSize = '';
+    document.documentElement.style.colorScheme = '';
+    document.documentElement.style.removeProperty('--nova-accent-color');
     document.body.className = '';
+    document.body.style.backgroundColor = '';
+    document.body.style.color = '';
     securityMock.identity = null;
     securityMock.is2FAEnabled = false;
     securityMock.totpSecret = null;
@@ -113,13 +121,23 @@ describe('SettingsModal', () => {
     expect(saved.notificationSound).toBe(false);
   });
 
-  it('persists and applies the light theme immediately', () => {
+  it('offers light mode and applies a high-contrast accent palette', () => {
     renderSettings();
     fireEvent.click(screen.getByRole('button', { name: 'settings.themeLight' }));
 
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    expect(document.body.className).toContain('bg-[#f5f5f7]');
+    expect(document.documentElement.style.colorScheme).toBe('light');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#c2410c');
+    expect(document.body.style.backgroundColor).toBe('var(--nova-canvas)');
+  });
+
+  it('restores a previously selected light theme', () => {
+    localStorage.setItem('nova_app_theme', 'light');
+    renderSettings();
+
+    expect(localStorage.getItem('nova_app_theme')).toBe('light');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 
   it('applies and persists the selected font size', () => {
@@ -186,6 +204,18 @@ describe('SettingsModal', () => {
     renderSettings();
     fireEvent.click(screen.getByRole('button', { name: /settings.premiumUpgrade/ }));
     expect(premiumMock.checkout).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the Premium ads-off notice without a subscription', () => {
+    renderSettings();
+    expect(screen.queryByTestId('ads-premium-off')).toBeNull();
+  });
+
+  it('shows the Premium ads-off notice in the ads section', () => {
+    premiumMock.premium = true;
+    renderSettings();
+    expect(screen.getByTestId('ads-premium-off')).toBeTruthy();
+    expect(screen.getByText('settings.adsPremiumOff')).toBeTruthy();
   });
 
   it('clears cached chats and shows feedback', () => {
@@ -407,6 +437,18 @@ describe('SettingsModal', () => {
     await waitFor(() =>
       expect(securityMock.importEncryptedBackup).toHaveBeenCalledWith('cloud-backup', 'restore-pass'),
     );
+  });
+
+  it('never restores a backup with an implicit default passphrase', () => {
+    renderSettings();
+    fireEvent.click(screen.getByRole('button', { name: /settings.importBackup/ }));
+    const file = new File(['backup'], 'account.nova-backup');
+    fireEvent.change(document.getElementById('backup-file-input')!, {
+      target: { files: [file] },
+    });
+
+    expect(screen.getByRole('button', { name: 'Import' }).hasAttribute('disabled')).toBe(true);
+    expect(securityMock.importEncryptedBackup).not.toHaveBeenCalled();
   });
 
   it('copies the recovery phrase and shows confirmation', async () => {

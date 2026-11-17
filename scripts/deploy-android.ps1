@@ -12,7 +12,7 @@ param(
   [string]$Channel = 'release',
 
   # Keystore selection order: explicit args > keystore.properties >
-  # ANDROID_KEYSTORE_PATH/KEYSTORE_PATH > canonical upload.jks.
+  # ANDROID_KEYSTORE_PATH/KEYSTORE_PATH > play-upload-key.jks (the only key).
   # Passwords are never logged.
   [string]$KeystorePath = '',
   [string]$KeystorePassword = '',
@@ -22,9 +22,9 @@ param(
   [switch]$SkipTests,
   [switch]$SkipLint,
 
-  # Fingerprint of the run against the existing upload.jks. Play rejects any AAB
-  # signed with another key, so the build refuses to run on a foreign key unless
-  # you pass -AllowKeyChange (only after requesting an upload key reset in Play).
+  # Play rejects any AAB signed with another key, so the build refuses to run on
+  # a foreign key unless you pass -AllowKeyChange (only after requesting an
+  # upload key reset in Play).
   [switch]$AllowKeyChange
 )
 
@@ -38,8 +38,8 @@ $KEYSTORE_PROPS = Join-Path $ANDROID_DIR 'keystore.properties'
 $DEFAULT_KEYSTORE = Join-Path $ROOT 'play-upload-key.jks'
 $ARTIFACTS = Join-Path $ROOT 'dist\android'
 
-# Google Play upload key (alias `messandanger`). Every AAB uploaded so far was
-# signed with it, and Play ties the next upload to this SHA-1.
+# Google Play upload key (alias `messandanger`). This is the ONLY keystore in
+# the project: Play ties every future upload to this SHA-1.
 $EXPECTED_UPLOAD_SHA1 = '5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4'
 $EXPECTED_UPLOAD_SHA256 = '13:36:84:83:A8:79:06:AD:1A:61:97:86:91:03:9A:BA:DE:F0:70:E7:1C:9B:52:8E:E4:73:A2:73:A3:9F:86:3D'
 $EXPECTED_UPLOAD_ALIAS = 'messandanger'
@@ -67,7 +67,7 @@ if ($propsStoreFile) {
 }
 
 if ((Test-Path -LiteralPath $KEYSTORE_PROPS) -and -not $propsStoreFile -and -not $KeystorePath) {
-  Write-Error "keystore.properties не содержит storeFile. Пересоздайте файл через 'npm run android:keystore'."
+  Write-Error "keystore.properties не содержит storeFile. Восстановите файл: storeFile=../../../play-upload-key.jks, alias messandanger."
   exit 1
 }
 
@@ -204,7 +204,7 @@ Write-Host "   NDK: $env:ANDROID_NDK_HOME" -ForegroundColor Green
 if ($Channel -eq 'release') {
   Write-Host "   Upload key: $resolvedKeystorePath (alias: $resolvedKeyAlias)" -ForegroundColor Green
   if (-not (Test-Path -LiteralPath $resolvedKeystorePath)) {
-    Write-Error "Keystore не найден: $resolvedKeystorePath. Создайте его через 'npm run android:keystore' или задайте ANDROID_KEYSTORE_PATH."
+    Write-Error "Keystore не найден: $resolvedKeystorePath. Единственный ключ — play-upload-key.jks в корне проекта; восстановите его из резервной копии или задайте ANDROID_KEYSTORE_PATH. Создавать новый ключ нельзя: Play его не примет."
     exit 1
   }
   if (-not $resolvedKeystorePassword) {
@@ -332,21 +332,82 @@ function Get-CertificateSha256([object[]]$lines) {
   return (($line.Line -replace '^.*SHA256:\s*', '').Trim()).ToUpperInvariant()
 }
 
+function Assert-AabElf16kAlignment([string]$bundlePath, [string]$objdumpPath) {
+  if (-not (Test-Path -LiteralPath $objdumpPath)) {
+    throw "llvm-objdump не найден: $objdumpPath"
+  }
+
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $archive = [System.IO.Compression.ZipFile]::OpenRead($bundlePath)
+  $tempDir = Join-Path ([IO.Path]::GetTempPath()) "nova-aab-16k-$PID-$([guid]::NewGuid().ToString('N'))"
+  New-Item -ItemType Directory -Path $tempDir | Out-Null
+
+  try {
+    $nativeEntries = @($archive.Entries | Where-Object { $_.FullName -match '\.so$' })
+    if ($nativeEntries.Count -eq 0) {
+      throw "AAB не содержит нативных библиотек для проверки 16-КБ выравнивания."
+    }
+
+    $index = 0
+    foreach ($entry in $nativeEntries) {
+      $libraryPath = Join-Path $tempDir "native-$index.so"
+      $input = $entry.Open()
+      try {
+        $outputFile = [IO.File]::Create($libraryPath)
+        try { $input.CopyTo($outputFile) } finally { $outputFile.Dispose() }
+      } finally {
+        $input.Dispose()
+      }
+
+      $headers = & $objdumpPath -p $libraryPath 2>&1
+      if ($LASTEXITCODE -ne 0) {
+        throw "Не удалось прочитать ELF-заголовки $($entry.FullName)."
+      }
+      $loadSegments = @($headers | Select-String -Pattern '^\s*LOAD\s+')
+      if ($loadSegments.Count -eq 0) {
+        throw "В $($entry.FullName) не найдены LOAD-сегменты."
+      }
+      foreach ($segment in $loadSegments) {
+        if ($segment.Line -notmatch 'align\s+2\*\*(\d+)') {
+          throw "Не удалось определить выравнивание LOAD-сегмента: $($entry.FullName)."
+        }
+        if ([int]$matches[1] -lt 14) {
+          throw "Библиотека $($entry.FullName) не выровнена на 16 КБ: $($segment.Line.Trim())"
+        }
+      }
+
+      Write-Host "   16-КБ ELF alignment OK: $($entry.FullName)" -ForegroundColor Green
+      $index += 1
+    }
+  } finally {
+    $archive.Dispose()
+    Remove-Item -LiteralPath $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
+
 if ($Channel -eq 'release') {
   if (-not $srcAab) {
     Write-Error "AAB не найден в $bundleRoot. Tauri/Gradle не создал release bundle."
     exit 1
   }
 
-  $keyOut = & keytool -list -v -keystore $resolvedKeystorePath -storepass $resolvedKeystorePassword -alias $resolvedKeyAlias 2>&1
-  if ($LASTEXITCODE -ne 0) {
+  Assert-AabElf16kAlignment $srcAab.FullName (Join-Path $ndkBin 'llvm-objdump.exe')
+
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = 'SilentlyContinue'
+  $keyOut = (& keytool -list -v -keystore $resolvedKeystorePath -storepass $resolvedKeystorePassword -alias $resolvedKeyAlias) 2>&1
+  $keytoolExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap
+  if ($keytoolExit -ne 0) {
     Write-Error "Не удалось прочитать сертификат upload-ключа."
     exit 1
   }
   $keyFingerprint = Get-CertificateSha256 $keyOut
 
-  $certOut = & keytool -printcert -jarfile $srcAab.FullName 2>&1
+  $ErrorActionPreference = 'SilentlyContinue'
+  $certOut = (& keytool -printcert -jarfile $srcAab.FullName) 2>&1
   $printCertExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap
   $artifactFingerprint = if ($printCertExit -eq 0) { Get-CertificateSha256 $certOut } else { $null }
 
   if (-not $artifactFingerprint) {
@@ -365,7 +426,9 @@ if ($Channel -eq 'release') {
       Write-Error "Подпись AAB не удалась."
       exit 1
     }
-    $certOut = & keytool -printcert -jarfile $srcAab.FullName 2>&1
+    $ErrorActionPreference = 'SilentlyContinue'
+    $certOut = (& keytool -printcert -jarfile $srcAab.FullName) 2>&1
+    $ErrorActionPreference = $prevEap
     $artifactFingerprint = Get-CertificateSha256 $certOut
   }
 
@@ -379,8 +442,11 @@ if ($Channel -eq 'release') {
     exit 1
   }
 
+  $ErrorActionPreference = 'SilentlyContinue'
   & jarsigner -verify $srcAab.FullName 2>&1 | Out-Null
-  if ($LASTEXITCODE -ne 0) {
+  $verifyExit = $LASTEXITCODE
+  $ErrorActionPreference = $prevEap
+  if ($verifyExit -ne 0) {
     Write-Error "jarsigner не подтвердил подпись AAB."
     exit 1
   }
@@ -405,6 +471,28 @@ if ($Channel -eq 'release') {
     Write-Error "Debug APK не найден в $apkRoot."
     exit 1
   }
+}
+
+# ── 8. Актуальная версия в корне репозитория ──────────────────────
+# CI (android.yml) вызывает этот скрипт напрямую (не через npm run
+# tauri:build:android), поэтому posttauri-хук copy-android-bundle не срабатывает.
+# Копируем свежий AAB в корень как mess-<version>-<code>.aab + mess-latest.aab,
+# чтобы в корне всегда была актуальная релизная версия.
+if ($Channel -eq 'release') {
+  Write-Host "`n[+] Копирование актуальной версии в корень..." -ForegroundColor Yellow
+  $step8Eap = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    node (Join-Path $PSScriptRoot 'copy-android-bundle.mjs')
+    $copyExit = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $step8Eap
+  }
+  if ($copyExit -ne 0) {
+    Write-Error "Не удалось скопировать AAB в корень (copy-android-bundle.mjs)."
+    exit 1
+  }
+  Write-Host "   Актуальная версия в корне: mess-latest.aab + mess-$Version.aab" -ForegroundColor Green
 }
 
 Write-Host "`n╔════════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan

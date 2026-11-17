@@ -6,6 +6,7 @@ import {
   type RoutingEnvelope,
   type RoutingRequest,
 } from './routing';
+import type { AbuseReportSubmission } from './blocks';
 import { generateQueueSigningKeyPair, signQueueCommand } from './signing';
 import type { PowChallenge, PowSolution } from './spam';
 import type { AnonTransport, CreatedQueue, EnqueueResult, PollResult } from './types';
@@ -25,26 +26,27 @@ export interface ProxyConfig {
   relayId: string;
   /** Relay routing public key, pinned out of band. */
   relayPublicKey: string;
+  /**
+   * Additional proxies used for failover when the primary proxy fails.
+   * Each entry replaces `proxyUrl`; relay id and pinned key stay the same
+   * because they describe the destination relay, not the proxy.
+   */
+  fallbackProxies?: string[];
   fetchImpl?: typeof fetch;
 }
 
-function normalizeBase(baseUrl: string): string {
-  return baseUrl.replace(/\/+$/, '');
+interface ProxyHealth {
+  /** Consecutive failures; 0 means healthy. */
+  failures: number;
+  /** Epoch ms until which the proxy is skipped after repeated failures. */
+  cooldownUntil: number;
 }
 
-async function postJson<T>(config: ProxyConfig, path: string, body: unknown): Promise<T | null> {
-  const fetchFn = config.fetchImpl || fetch;
-  try {
-    const res = await fetchFn(`${normalizeBase(config.proxyUrl)}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
+const MAX_FAILURES_BEFORE_COOLDOWN = 3;
+const COOLDOWN_MS = 60 * 1000;
+
+function normalizeBase(baseUrl: string): string {
+  return baseUrl.replace(/\/+$/, '');
 }
 
 /**
@@ -52,19 +54,82 @@ async function postJson<T>(config: ProxyConfig, path: string, body: unknown): Pr
  * through the proxy so the relay never sees the recipient's address either.
  */
 export class ProxyAnonTransport implements AnonTransport {
-  private readonly config: ProxyConfig;
+  private readonly proxies: string[];
+  private readonly relayId: string;
+  private readonly relayPublicKey: string;
+  private readonly fetchImpl: typeof fetch;
+  private readonly health = new Map<string, ProxyHealth>();
 
   constructor(config: ProxyConfig) {
     if (!config.relayPublicKey) {
       throw new Error('Proxy mode requires a pinned relay routing public key');
     }
-    this.config = config;
+    this.proxies = [config.proxyUrl, ...(config.fallbackProxies || [])]
+      .map((url) => normalizeBase(url))
+      .filter((url, index, all) => url && all.indexOf(url) === index);
+    this.relayId = config.relayId;
+    this.relayPublicKey = config.relayPublicKey;
+    this.fetchImpl = config.fetchImpl || fetch;
+  }
+
+  /** Ordered candidate list: healthy proxies first, cooldowns last. */
+  private candidates(): string[] {
+    const now = Date.now();
+    const healthy: string[] = [];
+    const cooling: string[] = [];
+    for (const proxy of this.proxies) {
+      const state = this.health.get(proxy);
+      if (state && state.cooldownUntil > now) cooling.push(proxy);
+      else healthy.push(proxy);
+    }
+    return [...healthy, ...cooling];
+  }
+
+  private markFailure(proxy: string): void {
+    const state = this.health.get(proxy) || { failures: 0, cooldownUntil: 0 };
+    state.failures += 1;
+    if (state.failures >= MAX_FAILURES_BEFORE_COOLDOWN) {
+      state.cooldownUntil = Date.now() + COOLDOWN_MS;
+      state.failures = 0;
+    }
+    this.health.set(proxy, state);
+  }
+
+  private markSuccess(proxy: string): void {
+    this.health.set(proxy, { failures: 0, cooldownUntil: 0 });
+  }
+
+  /**
+   * Sends the sealed envelope through the first working proxy. Failover is
+   * transparent: the same opaque relay id and sealed envelope go to each
+   * candidate, so a proxy failure never changes what the relay sees.
+   */
+  private async sendViaProxies<T>(body: unknown): Promise<T | null> {
+    for (const proxy of this.candidates()) {
+      try {
+        const res = await this.fetchImpl(`${proxy}/api/anon/hop`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          this.markFailure(proxy);
+          continue;
+        }
+        const parsed = (await res.json()) as T;
+        this.markSuccess(proxy);
+        return parsed;
+      } catch {
+        this.markFailure(proxy);
+      }
+    }
+    return null;
   }
 
   private async sendRoute<T>(route: RoutingRequest): Promise<T | null> {
-    const envelope = await sealRoutingEnvelope(this.config.relayPublicKey, route);
-    return postJson<T>(this.config, '/api/anon/hop', {
-      relay: this.config.relayId,
+    const envelope = await sealRoutingEnvelope(this.relayPublicKey, route);
+    return this.sendViaProxies<T>({
+      relay: this.relayId,
       envelope,
     });
   }
@@ -88,6 +153,7 @@ export class ProxyAnonTransport implements AnonTransport {
         !opened.queueId ||
         !opened.senderToken ||
         !opened.recipientToken ||
+        !opened.inviteToken ||
         !Number.isFinite(opened.expiresAt) ||
         opened.iat < now - 5 * 60 * 1000 ||
         opened.iat > now + 60 * 1000
@@ -101,6 +167,7 @@ export class ProxyAnonTransport implements AnonTransport {
         expiresAt: opened.expiresAt,
         signingKey: signing.privateKey,
         signingPublicKey: signing.publicKey,
+        inviteToken: opened.inviteToken,
       };
     } catch {
       return null;
@@ -113,6 +180,7 @@ export class ProxyAnonTransport implements AnonTransport {
     packet: string,
     signingKey?: string,
     pow?: PowSolution,
+    inviteToken?: string,
   ): Promise<EnqueueResult | null> {
     const route: RoutingRequest = {
       action: 'enqueue',
@@ -120,6 +188,7 @@ export class ProxyAnonTransport implements AnonTransport {
       token: senderToken,
       packet,
       ...(pow ? { pow } : {}),
+      ...(inviteToken ? { inviteToken } : {}),
     };
     if (signingKey) Object.assign(route, signQueueCommand(signingKey, {
       action: 'enqueue',
@@ -182,5 +251,13 @@ export class ProxyAnonTransport implements AnonTransport {
     }));
     const result = await this.sendRoute<{ ok: boolean }>(route);
     return Boolean(result?.ok);
+  }
+
+  async submitAbuseReport(report: AbuseReportSubmission): Promise<boolean> {
+    const result = await this.sendRoute<{ ok: boolean }>({
+      action: 'report',
+      report,
+    });
+    return result?.ok === true;
   }
 }

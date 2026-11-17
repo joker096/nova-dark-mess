@@ -36,7 +36,12 @@ import {
   sealRoutingEnvelope,
 } from './src/lib/anon/routing.js';
 import { isQueuePublicKey, verifyQueueCommand } from './src/lib/anon/signing.js';
-import { isPowChallenge, isPowSolution, verifyPow } from './src/lib/anon/spam.js';
+import {
+  isInviteToken,
+  isPowChallenge,
+  isPowSolution,
+  verifyPow,
+} from './src/lib/anon/spam.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -102,6 +107,7 @@ const PREMIUM_PLANS = {
 };
 const ORDERS_DIR = process.env.ORDERS_DIR ? path.resolve(process.env.ORDERS_DIR) : path.join(__dirname, 'orders');
 const LICENSES_DIR = process.env.LICENSES_DIR ? path.resolve(process.env.LICENSES_DIR) : path.join(__dirname, 'licenses');
+const GIFTS_DIR = process.env.GIFTS_DIR ? path.resolve(process.env.GIFTS_DIR) : path.join(__dirname, 'gifts');
 const PAID_STATUSES = new Set([7, 8]);
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
@@ -327,14 +333,16 @@ async function paymentoVerify(token) {
   }
 }
 
-function issueLicense({ device, plan, orderId }) {
+function issueLicense({ device, plan, orderId, expiresAt }) {
   if (!PREMIUM_LICENSE_SECRET) {
     throw new Error('PREMIUM_LICENSE_SECRET is not configured');
   }
   const p = PREMIUM_PLANS[plan];
   if (!p) throw new Error('unknown plan');
   if (!device) throw new Error('device required');
-  const exp = Date.now() + p.days * 24 * 60 * 60 * 1000;
+  const exp = Number.isFinite(expiresAt)
+    ? Number(expiresAt)
+    : Date.now() + p.days * 24 * 60 * 60 * 1000;
   const payload = { v: 1, d: String(device), p: plan, o: orderId, exp };
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const sig = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(body).digest('base64url');
@@ -373,6 +381,70 @@ function saveOrder(order) {
   writeAtomic(path.join(ORDERS_DIR, `${safeFileId(order.orderId)}.json`), JSON.stringify(order, null, 2));
 }
 
+function giftCodeHash(code) {
+  return crypto.createHash('sha256').update(code).digest('hex');
+}
+
+function giftEncryptionKey() {
+  if (!PREMIUM_LICENSE_SECRET) throw new Error('PREMIUM_LICENSE_SECRET is not configured');
+  return crypto.createHash('sha256').update(`nova-premium-gift:v1:${PREMIUM_LICENSE_SECRET}`).digest();
+}
+
+function encryptGiftCode(code) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', giftEncryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(code, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+}
+
+function decryptGiftCode(encrypted) {
+  const payload = Buffer.from(String(encrypted || ''), 'base64url');
+  if (payload.length <= 28) throw new Error('invalid encrypted gift code');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', giftEncryptionKey(), payload.subarray(0, 12));
+  decipher.setAuthTag(payload.subarray(12, 28));
+  return Buffer.concat([decipher.update(payload.subarray(28)), decipher.final()]).toString('utf8');
+}
+
+function saveGift(gift) {
+  writeAtomic(
+    path.join(GIFTS_DIR, `${gift.codeHash}.json`),
+    JSON.stringify(gift, null, 2),
+  );
+}
+
+function loadGift(codeHash) {
+  const file = path.join(GIFTS_DIR, `${codeHash}.json`);
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function ensureGiftEntitlement(order) {
+  if (!order.giftCodeHash || !order.giftCodeEncrypted) {
+    const code = `NOVA-GIFT-${crypto.randomBytes(24).toString('base64url')}`;
+    order.giftCodeHash = giftCodeHash(code);
+    order.giftCodeEncrypted = encryptGiftCode(code);
+    saveOrder(order);
+  }
+  const code = decryptGiftCode(order.giftCodeEncrypted);
+  if (giftCodeHash(code) !== order.giftCodeHash) throw new Error('gift code hash mismatch');
+  const existing = loadGift(order.giftCodeHash);
+  if (!existing) {
+    saveGift({
+      codeHash: order.giftCodeHash,
+      orderId: order.orderId,
+      plan: order.plan,
+      status: 'available',
+      createdAt: new Date().toISOString(),
+    });
+  } else if (existing.orderId !== order.orderId || existing.codeHash !== order.giftCodeHash) {
+    throw new Error('gift entitlement does not match order');
+  }
+  return code;
+}
+
+const GIFT_CODE_PATTERN = /^NOVA-GIFT-[A-Za-z0-9_-]{32}$/;
+const redeemingGifts = new Set();
+
 function amountsMatch(order, verified) {
   if (!verified || !Number.isFinite(Number(verified.amount)) || Number(verified.amount) <= 0) return false;
   const expected = Number(order.amount);
@@ -384,11 +456,16 @@ function amountsMatch(order, verified) {
 
 const fulfillingOrders = new Set();
 async function fulfillOrder(orderId) {
-  if (!orderId || fulfillingOrders.has(orderId)) return null;
+  if (!orderId) return null;
+  if (fulfillingOrders.has(orderId)) return loadOrder(orderId);
   fulfillingOrders.add(orderId);
   try {
     const order = loadOrder(orderId);
-    if (!order || order.license) return order || null;
+    if (
+      !order ||
+      order.license ||
+      (order.kind === 'gift' && order.status === 'paid' && order.giftCodeHash)
+    ) return order || null;
     if (!order.token || !PAYMENTO_API_KEY) return order;
     let verified;
     try {
@@ -405,14 +482,21 @@ async function fulfillOrder(orderId) {
       return order;
     }
     const fresh = loadOrder(orderId) || order;
-    if (fresh.license) return fresh;
-    const { license, expiresAt } = issueLicense({ device: fresh.device, plan: fresh.plan, orderId: fresh.orderId });
+    if (
+      fresh.license ||
+      (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeHash)
+    ) return fresh;
+    if (fresh.kind === 'gift') {
+      ensureGiftEntitlement(fresh);
+    } else {
+      const { license, expiresAt } = issueLicense({ device: fresh.device, plan: fresh.plan, orderId: fresh.orderId });
+      fresh.license = license;
+      fresh.expiresAt = expiresAt;
+    }
     fresh.status = 'paid';
-    fresh.license = license;
-    fresh.expiresAt = expiresAt;
     fresh.paidAt = new Date().toISOString();
     saveOrder(fresh);
-    console.log('[paymento] license issued', { orderId: fresh.orderId });
+    console.log(fresh.kind === 'gift' ? '[paymento] premium gift issued' : '[paymento] license issued', { orderId: fresh.orderId });
     return fresh;
   } finally {
     fulfillingOrders.delete(orderId);
@@ -506,6 +590,43 @@ app.post('/api/premium/checkout', async (req, res) => {
   }
 });
 
+app.post('/api/premium/gift/checkout', async (req, res) => {
+  try {
+    const ip = req.ip || 'unknown';
+    if (!checkoutLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+    const device = String((req.body && req.body.device) || '');
+    const plan = PREMIUM_PLANS.premium;
+    if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
+    if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
+    if (!PREMIUM_LICENSE_SECRET) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
+    const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
+    const order = {
+      orderId,
+      kind: 'gift',
+      plan: plan.id,
+      device,
+      amount: plan.price,
+      currency: plan.currency,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+    };
+    saveOrder(order);
+    const returnUrl = PAYMENTO_RETURN_URL || (req.headers.origin ? `${req.headers.origin}/premium.html` : '');
+    const { token, paymentUrl } = await paymentoCreate({
+      amount: plan.price,
+      currency: plan.currency,
+      orderId,
+      returnUrl,
+    });
+    order.token = token;
+    saveOrder(order);
+    res.json({ ok: true, orderId, url: paymentUrl });
+  } catch (err) {
+    console.error('[paymento] gift checkout failed', { error: String(err && err.message ? err.message : err) });
+    res.status(502).json({ ok: false, error: 'payment provider error' });
+  }
+});
+
 app.get('/api/premium/order/:orderId', async (req, res) => {
   const ip = req.ip || 'unknown';
   if (!orderLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
@@ -518,27 +639,99 @@ app.get('/api/premium/order/:orderId', async (req, res) => {
   if (order.license) {
     return res.json({ ok: true, status: 'paid', license: order.license, expiresAt: order.expiresAt });
   }
+  if (order.kind === 'gift' && order.status === 'paid' && order.giftCodeEncrypted) {
+    try {
+      return res.json({ ok: true, status: 'paid', giftCode: decryptGiftCode(order.giftCodeEncrypted) });
+    } catch (err) {
+      console.error('[paymento] gift code decrypt failed', { orderId: order.orderId, error: String(err && err.message ? err.message : err) });
+      return res.status(500).json({ ok: false, error: 'gift code unavailable' });
+    }
+  }
   if (order.token && PAYMENTO_API_KEY) {
     try {
-      const v = await paymentoVerify(order.token);
-      if (PAID_STATUSES.has(v.status) && amountsMatch(order, v)) {
-        const fresh = loadOrder(req.params.orderId) || order;
-        if (!fresh.license) {
-          const { license, expiresAt } = issueLicense({ device: fresh.device, plan: fresh.plan, orderId: fresh.orderId });
-          fresh.status = 'paid';
-          fresh.license = license;
-          fresh.expiresAt = expiresAt;
-          fresh.paidAt = new Date().toISOString();
-          saveOrder(fresh);
-        }
+      const fresh = await fulfillOrder(order.orderId);
+      if (!fresh) return res.status(404).json({ ok: false, error: 'order not found' });
+      if (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeEncrypted) {
+        return res.json({ ok: true, status: 'paid', giftCode: decryptGiftCode(fresh.giftCodeEncrypted) });
+      }
+      if (fresh.license) {
         return res.json({ ok: true, status: 'paid', license: fresh.license, expiresAt: fresh.expiresAt });
       }
-      return res.json({ ok: true, status: 'pending', paymentStatus: v.status });
+      return res.json({ ok: true, status: fresh.status, paymentStatus: fresh.providerStatus });
     } catch (err) {
-      return res.json({ ok: true, status: order.status, error: String(err && err.message ? err.message : err) });
+      console.error('[paymento] order fulfillment failed', { orderId: order.orderId, error: String(err && err.message ? err.message : err) });
+      return res.status(502).json({ ok: false, error: 'payment verification failed' });
     }
   }
   return res.json({ ok: true, status: order.status });
+});
+
+app.post('/api/premium/gift/redeem', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!statusLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const code = String((req.body && req.body.code) || '').trim();
+  const device = String((req.body && req.body.device) || '');
+  if (!GIFT_CODE_PATTERN.test(code)) {
+    return res.status(400).json({ ok: false, error: 'invalid gift code' });
+  }
+  if (!DEVICE_PATTERN.test(device)) {
+    return res.status(400).json({ ok: false, error: 'invalid device' });
+  }
+
+  const codeHash = giftCodeHash(code);
+  try {
+    let gift = loadGift(codeHash);
+    if (!gift || gift.codeHash !== codeHash) {
+      return res.status(400).json({ ok: false, error: 'invalid gift code' });
+    }
+    if (gift.status === 'redeemed') {
+      if (gift.device !== device || typeof gift.license !== 'string') {
+        return res.status(409).json({ ok: false, error: 'gift code already redeemed' });
+      }
+      const verified = verifyLicense(gift.license);
+      if (!verified || verified.expired) {
+        return res.status(400).json({ ok: false, error: 'gift code expired' });
+      }
+      return res.json({ ok: true, license: gift.license, expiresAt: verified.payload.exp });
+    }
+    if (gift.status !== 'available') {
+      return res.status(409).json({ ok: false, error: 'gift code unavailable' });
+    }
+    if (redeemingGifts.has(codeHash)) {
+      return res.status(409).json({ ok: false, error: 'gift code redemption in progress' });
+    }
+
+    redeemingGifts.add(codeHash);
+    gift = loadGift(codeHash);
+    if (!gift || gift.status !== 'available') {
+      return res.status(409).json({ ok: false, error: 'gift code unavailable' });
+    }
+    const current = verifyLicense(String((req.body && req.body.currentLicense) || ''));
+    const currentExpiry =
+      current && !current.expired && current.payload.d === device && current.payload.p === gift.plan
+        ? Number(current.payload.exp)
+        : 0;
+    const newExpiry =
+      Math.max(Date.now(), currentExpiry) + PREMIUM_PLANS[gift.plan].days * 24 * 60 * 60 * 1000;
+    const { license, expiresAt } = issueLicense({
+      device,
+      plan: gift.plan,
+      orderId: `gift_${gift.orderId}`,
+      expiresAt: newExpiry,
+    });
+    gift.status = 'redeemed';
+    gift.device = device;
+    gift.license = license;
+    gift.expiresAt = expiresAt;
+    gift.redeemedAt = new Date().toISOString();
+    saveGift(gift);
+    return res.json({ ok: true, license, expiresAt });
+  } catch (err) {
+    console.error('[premium] gift redemption failed', { codeHash, error: String(err && err.message ? err.message : err) });
+    return res.status(500).json({ ok: false, error: 'gift redemption failed' });
+  } finally {
+    redeemingGifts.delete(codeHash);
+  }
 });
 
 app.post('/api/premium/activate', (req, res) => {
@@ -738,12 +931,15 @@ const ANON_QUEUE_TTL_DEFAULT_MS = 14 * 24 * 60 * 60 * 1000;
 const ANON_QUEUE_TTL_MAX_MS = 21 * 24 * 60 * 60 * 1000;
 const ANON_PACKET_TTL_DEFAULT_MS = 24 * 60 * 60 * 1000;
 const ANON_MAX_PACKETS_PER_QUEUE = 200;
+const ANON_REPORT_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+const ANON_MAX_REPORTS = 10000;
 const ANON_PACKET_PROFILES = new Set([4096, 16384, 65536]);
 const ANON_ROUTING_MAX_AGE_MS = 5 * 60 * 1000;
 const ANON_ROUTING_FUTURE_SKEW_MS = 60 * 1000;
 const ANON_COMMAND_MAX_AGE_MS = 5 * 60 * 1000;
 const ANON_COMMAND_FUTURE_SKEW_MS = 60 * 1000;
 const anonQueues = new Map();
+const anonAbuseReports = new Map();
 const anonRoutingNonces = new Map();
 const anonCommandNonces = new Map();
 
@@ -825,6 +1021,9 @@ function anonCleanup() {
   for (const [nonce, expiresAt] of anonCommandNonces) {
     if (now > expiresAt) anonCommandNonces.delete(nonce);
   }
+  for (const [reportId, report] of anonAbuseReports) {
+    if (now > report.expiresAt) anonAbuseReports.delete(reportId);
+  }
 }
 
 setInterval(anonCleanup, 60 * 1000).unref?.();
@@ -886,6 +1085,7 @@ function anonCreateQueue(ttlMs, signingPublicKey, pow) {
   const queueId = anonRandomId('q', 16);
   const senderToken = anonRandomToken();
   const recipientToken = anonRandomToken();
+  const inviteToken = anonRandomToken();
   const now = Date.now();
   anonQueues.set(queueId, {
     queueId,
@@ -894,17 +1094,18 @@ function anonCreateQueue(ttlMs, signingPublicKey, pow) {
     signingPublicKey: effectiveSigningPublicKey || null,
     pow: pow || null,
     powUsed: false,
+    inviteTokenHash: anonHash(inviteToken),
     createdAt: now,
     expiresAt: now + ttl,
     packets: new Map(),
   });
   return {
     status: 201,
-    body: { ok: true, queueId, senderToken, recipientToken, expiresAt: now + ttl },
+    body: { ok: true, queueId, senderToken, recipientToken, inviteToken, expiresAt: now + ttl },
   };
 }
 
-function anonEnqueue(queueId, senderToken, packet, auth, pow) {
+function anonEnqueue(queueId, senderToken, packet, auth, pow, inviteToken) {
   if (typeof queueId !== 'string' || typeof senderToken !== 'string' || typeof packet !== 'string') {
     return { status: 400, body: { ok: false, reason: 'missing fields' } };
   }
@@ -917,6 +1118,17 @@ function anonEnqueue(queueId, senderToken, packet, auth, pow) {
   }
   if (anonHash(senderToken) !== queue.senderTokenHash) {
     return { status: 403, body: { ok: false, reason: 'INVALID_SENDER_TOKEN' } };
+  }
+  // One-time invite: the first enqueue must present the invite token and the
+  // relay burns it, so a leaked invite cannot establish a second contact.
+  if (queue.inviteTokenHash !== null) {
+    if (!isInviteToken(inviteToken)) {
+      return { status: 400, body: { ok: false, reason: 'INVITE_TOKEN_REQUIRED' } };
+    }
+    if (anonHash(inviteToken) !== queue.inviteTokenHash) {
+      return { status: 403, body: { ok: false, reason: 'INVALID_INVITE_TOKEN' } };
+    }
+    queue.inviteTokenHash = null;
   }
   const authError = anonVerifyCommand(
     queue,
@@ -1030,12 +1242,12 @@ app.post('/api/anon/enqueue', (req, res) => {
   if (!anonRateLimit(`enqueue:${anonClientKey(req)}`, 100, 60 * 1000)) {
     return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
   }
-  const { queueId, senderToken, packet, pow, signature, signedAt, commandNonce } = req.body || {};
+  const { queueId, senderToken, packet, pow, inviteToken, signature, signedAt, commandNonce } = req.body || {};
   const result = anonEnqueue(queueId, senderToken, packet, {
     signature,
     signedAt,
     commandNonce,
-  }, pow);
+  }, pow, inviteToken);
   return res.status(result.status).json(result.body);
 });
 
@@ -1126,6 +1338,48 @@ app.post('/api/anon/route', async (req, res) => {
   }
   anonRoutingNonces.set(route.nonce, now + ANON_ROUTING_MAX_AGE_MS);
 
+  if (route.action === 'report') {
+    if (!anonRateLimit(`route-report:${anonClientKey(req)}`, 60, 60 * 60 * 1000)) {
+      return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
+    }
+    const report = route.report;
+    if (
+      !report ||
+      typeof report !== 'object' ||
+      report.v !== 1 ||
+      typeof report.reportId !== 'string' ||
+      !/^[0-9a-f]{32}$/.test(report.reportId) ||
+      typeof report.queueIdHash !== 'string' ||
+      !/^[0-9a-f]{64}$/.test(report.queueIdHash) ||
+      typeof report.signingKeyHash !== 'string' ||
+      !/^[0-9a-f]{64}$/.test(report.signingKeyHash) ||
+      !['spam', 'harassment', 'illegal'].includes(report.category)
+    ) {
+      return res.status(400).json({ ok: false, reason: 'INVALID_REPORT' });
+    }
+    const existing = anonAbuseReports.get(report.reportId);
+    if (existing) {
+      const matches =
+        existing.queueIdHash === report.queueIdHash &&
+        existing.signingKeyHash === report.signingKeyHash &&
+        existing.category === report.category;
+      return matches
+        ? res.json({ ok: true, duplicate: true })
+        : res.status(409).json({ ok: false, reason: 'REPORT_ID_CONFLICT' });
+    }
+    if (anonAbuseReports.size >= ANON_MAX_REPORTS) {
+      return res.status(503).json({ ok: false, reason: 'REPORT_STORE_FULL' });
+    }
+    anonAbuseReports.set(report.reportId, {
+      reportId: report.reportId,
+      queueIdHash: report.queueIdHash,
+      signingKeyHash: report.signingKeyHash,
+      category: report.category,
+      expiresAt: now + ANON_REPORT_TTL_MS,
+    });
+    return res.status(201).json({ ok: true });
+  }
+
   if (route.action === 'create') {
     if (!anonRateLimit(`route-create:${anonClientKey(req)}`, 20, 60 * 60 * 1000)) {
       return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
@@ -1143,6 +1397,7 @@ app.post('/api/anon/route', async (req, res) => {
         queueId: created.body.queueId,
         senderToken: created.body.senderToken,
         recipientToken: created.body.recipientToken,
+        inviteToken: created.body.inviteToken,
         expiresAt: created.body.expiresAt,
       });
       return res.status(created.status).json({ ok: true, envelope });
@@ -1165,7 +1420,7 @@ app.post('/api/anon/route', async (req, res) => {
         signature: route.signature,
         signedAt: route.signedAt,
         commandNonce: route.commandNonce,
-      }, route.pow);
+      }, route.pow, route.inviteToken);
       break;
     case 'poll':
       if (!anonRateLimit(`route-poll:${route.queueId}`, 100, 60 * 1000)) {

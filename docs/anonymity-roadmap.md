@@ -64,35 +64,37 @@ Key rules:
 
 ## 2.1 Implementation status (2026-11-16; proxy hop + pairing updated 2026-11-17)
 
-The repository contains an uncommitted v1 scaffold under `src/lib/anon/` plus
-server endpoints in `server.js`. The scaffold proves protocol mechanics in unit
-tests; it is not wired into the app and does not meet Phase B/C acceptance.
+The repository contains an evolving v1 implementation under `src/lib/anon/`
+plus server endpoints in `server.js`. Protocol mechanics are covered by unit
+tests; the experimental app surface remains isolated from ordinary chats and
+does not meet full Phase B/C acceptance.
 
 | Area | Current state | Blocker / missing |
 |---|---|---|
-| Packet framing | `src/lib/anon/packet.ts` implements 4/16/64 KiB profiles with random padding; tests pass. | No golden vectors. |
-| IDs and tokens | `src/lib/anon/ids.ts` generates 16-byte queue IDs and 32-byte tokens; `pairing.ts` creates independent inbox queues. | Legacy raw queue can still be shared by sender and recipient. |
+| Packet framing | `src/lib/anon/packet.ts` implements 4/16/64 KiB profiles with random padding and fixed-profile file chunk/reassembly helpers; tests cover packet sizes and malformed chunks. | No golden vectors; file transfer is not wired into the app. |
+| IDs and tokens | `src/lib/anon/ids.ts` generates 16-byte queue IDs and 32-byte tokens; `pairing.ts` creates independent inbox queues; every queue carries a one-time invite token burned by the relay on first enqueue. | Invite token is transmitted inside the invite blob (secret, not hashed at rest on the client). |
 | Relay core | `src/lib/anon/relay.ts` has in-memory queues, TTL, ACK, delete and signed-command checks. | RAM only; no HTTP integration tests. |
 | Command signing | `src/lib/anon/signing.js` + `signing.d.ts` implement Ed25519 queue keys, canonical command signing, signature verification, timestamp and nonce replay checks; tests pass. | Legacy queues remain unsigned; invite holders can still sign. |
-| HTTP relay | `server.js` implements direct `/api/anon/*`, sealed `/api/anon/route` (including create), and `/api/anon/hop`. | RAM only; bearer tokens plus Ed25519 command signatures; ACK/delete not rate-limited. |
+| HTTP relay | `server.js` implements direct `/api/anon/*`, sealed `/api/anon/route` (including create and hash-only report submission), and `/api/anon/hop`. | RAM only; bearer tokens plus Ed25519 command signatures; ACK/delete not rate-limited. |
 | Sealed payload | `src/lib/anon/session.ts` puts sealed-sender JSON into fixed packets. | Invite `expiresAt` not enforced; no sender authentication. |
-| Proxy hop | `src/lib/anon/proxy.ts` seals commands and queue creation to a pinned relay X25519 key; the proxy forwards opaque envelopes. | No failover; direct create/legacy queue bypass it; routing-key pinning is config-only. |
-| Spam controls | `src/lib/anon/spam.js` + `spam.d.ts` provide PoW; `server.js` verifies the first-contact challenge and marks it used. | No one-time invites, block lists, or reputation. |
+| Proxy hop | `src/lib/anon/proxy.ts` seals commands and queue creation to a pinned relay X25519 key; the proxy forwards opaque envelopes. Failover across a proxy list (`fallbackProxies`) with per-proxy failure cooldowns is implemented client-side. | Routing-key pinning is still client config; timing correlation remains. |
+| Spam controls | `src/lib/anon/spam.js` + `spam.d.ts` provide PoW and one-time invite tokens (`createInviteToken`, `isInviteToken`); `server.js` verifies first-contact challenges, burns invite tokens on first enqueue, and accepts hash-only reports through sealed routing. `src/lib/anon/blocks.ts` keeps reports locally and makes uploads retryable; `pairing.ts` rejects invitations and filters offers from blocked senders. | Reports are volatile on the relay, not yet used for reputation decisions; rate limits are shared by clients behind one proxy. |
 | Groups | `src/lib/anon/groups.ts` is a fan-out helper. | No MLS, no key rotation, not wired to the transport. |
 | Push | `src/lib/anon/push.ts` has types and a sanitizer only. | No notification server or push transport. |
 | Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers. | No migration, failover, or app configuration. |
 | Tor/mixnet | `src/lib/anon/tor.ts` validates `.onion` endpoints. | No native SOCKS wiring, mixnet, or UX. |
 | Fuzzing | `src/lib/anon/fuzz.test.ts` covers packet parsing. | No relay-command fuzzing or independent audit. |
-| App integration | None. No imports of `src/lib/anon` outside that directory and its tests. | No invite UX, settings, storage, or message pipeline. |
+| App integration | `AnonymousMessengerScreen` is reachable from the new-conversation dialog through an explicit add-contact action. It supports manually pinned proxy configuration, invite create/accept, text messaging, manual inbox checks, local blocking, and encrypted IndexedDB persistence of queue secrets and history. Incoming packets are persisted before ACK. Explicit abuse-report submissions send only hashes and a category inside the sealed proxy envelope. The screen explains the relay setup and invite/accept/check-inbox steps. | Experimental screen is separate from ordinary chat history; text-only, manual polling, single-relay setup, and no background sync. |
 | Threat model | Not updated for the anonymous queue layer. | Add before public relay use. |
 
 Current phase status: A-B partial (protocol, fixed packets, sealed session,
 relay server, client transport, transport factory, inbox pairing, Ed25519 queue
-command signing); C partial
+command signing, one-time invite tokens); C mostly met
 (sealed routing envelope hides queue metadata and create credentials from the
-proxy; no failover); D partial (fixed framing + jitter + dummy-traffic scheduler); E partial (fan-out helper wired to
-AnonTransport); F stub (types/sanitizer only); G partial (rate limits +
-first-contact PoW verified server-side; one-time invites missing); H helper
+proxy; proxy-list failover with cooldowns); D partial (fixed framing + jitter + dummy-traffic scheduler); E partial (fan-out helper wired to
+AnonTransport); F stub (types/sanitizer only); G partial (rate limits + first-contact PoW verified server-side; one-time
+invites, local block lists, in-app blocking, and hash-only reports through the
+sealed proxy route); H helper
 (selection/rotation, no migration); I partial (Tor endpoint selector); J
 partial (fuzz + docs).
 
@@ -151,9 +153,10 @@ Acceptance:
 
 Status (2026-11-17): partial. Transport, fixed packets, sealed sender, TTL,
 ACK, rate limits, independent inbox pairing (`pairing.ts`), Ed25519 queue
-command signatures, first-contact PoW, and sealed create via proxy exist. Not
-met: one-time invites, app integration, durable storage; direct mode still
-leaks IP.
+command signatures, first-contact PoW, sealed create via proxy, and one-time
+invite tokens (created per queue, hashed server-side, burned on first enqueue
+in both the direct and routed paths) exist. App integration is experimental
+and isolated; direct mode still leaks IP, and the relay remains RAM-only.
 
 ## 5. Phase C — IP hiding (two-hop delivery)
 
@@ -173,10 +176,12 @@ Acceptance:
 - Proxy logs do not contain destination queue ID or content.
 - Polling cadence has jitter and does not reveal exact message timing.
 
-Status (2026-11-17): partial. Proxy commands and queue creation are sealed to a
+Status (2026-11-17): mostly met. Proxy commands and queue creation are sealed to a
 pinned relay X25519 key, so the proxy sees only the relay id and opaque
-envelopes; the relay enforces timestamp/nonce replay checks. Not met: no
-proxy-list failover; the direct create endpoint remains; routing key
+envelopes; the relay enforces timestamp/nonce replay checks. Proxy-list failover
+with consecutive-failure cooldowns is implemented in `ProxyAnonTransport` and
+exposed through `createAnonTransport` (`proxy.fallbackProxies`). Not met:
+the direct create endpoint remains; routing key
 distribution/pinning is manual; timing correlation remains.
 
 ## 6. Phase D — Metadata hardening
@@ -198,8 +203,12 @@ Acceptance:
 - Dummy traffic can be enabled/disabled in settings.
 - Tests assert no variable-length relay packets.
 
-Status (2026-11-16): partial. Fixed framing and packet-size tests exist. File
-chunking, receipt/control padding, integrated dummy traffic and the full
+Status (2026-11-17): partial. Fixed framing and packet-size tests exist;
+`packet.ts` now splits/reassembles file bytes into fixed-profile packets, and
+the packet encoder pads in-band receipt/control payloads like other payloads.
+File transfer is not wired into the app, chunk metadata must be carried inside
+the encrypted application payload, and HTTP relay ACK/control operations still
+have variable-length request bodies. Integrated dummy traffic and the full
 metadata audit are missing.
 
 ## 7. Phase E — Groups
@@ -260,8 +269,16 @@ Acceptance:
 
 Status (2026-11-17): partial. Server rate limits exist. First-contact PoW is
 generated by `pairing.ts`, carried in the invite, and verified server-side on
-the first enqueue; the relay marks the challenge used. One-time invites, block
-lists, relay reputation, and abuse reporting are still missing.
+the first enqueue; the relay marks the challenge used. One-time invite tokens
+exist: every queue is created with a random invite token, the relay stores only
+its hash and burns it on the first enqueue, so a leaked invite cannot establish
+a second contact. Local block lists (`blocks.ts`, keyed on the sender's queue
+signing public key) are enforced in `pairing.ts` on `acceptInvitation` and
+contact offers. The experimental screen supports blocking/unblocking and
+explicit hash-only report upload through its pinned proxy route. The relay keeps
+reports in a bounded, 90-day in-memory store and deduplicates retries. Still
+missing: durable report storage, reputation calculation/enforcement, and
+operator review tooling.
 
 ## 10. Phase H — Multi-relay and rotation
 
@@ -347,8 +364,9 @@ treat this list as a plan, not a record of what happened.
 - Reuse offline queue concepts, but make queue IDs and ACK semantics explicit.
 - Reuse presence hashing, but make presence fully opt-in and document timing leaks.
 - Keep current non-anonymous mode as a compatibility/fallback until v1 is stable.
-- The `src/lib/anon/*` scaffold is not imported by the app; it currently proves
-  protocol mechanics in unit tests only.
+- The `src/lib/anon/*` stack is imported by `AnonymousMessengerScreen` for an
+  isolated text-only flow; it is not yet connected to ordinary `ChatScreen`
+  history, attachments, or background polling.
 - `server.js` already exposes v1 queue and proxy endpoints, but they are
   in-memory and are not part of a production deployment yet.
 
@@ -366,6 +384,9 @@ treat this list as a plan, not a record of what happened.
 - The proxy sees the destination relay id, request timing, and envelope sizes,
   but not queue ids, bearer tokens, or packet contents; routing-key pinning is
   client config.
+- Failover sends the same sealed envelope to every configured proxy in turn,
+  so a malicious proxy still learns the relay id and timing; it learns nothing
+  new about the payload.
 - Relay responses are not end-to-end authenticated, so a malicious proxy can
   drop or fabricate them (availability/DoS).
 - The direct `/api/anon/queues` path bypasses the proxy; use `ProxyAnonTransport`
@@ -373,6 +394,8 @@ treat this list as a plan, not a record of what happened.
 - Legacy raw queue use shares one ID. `pairing.ts` uses independent queues, but
   timing/IP correlation remains without proxy/Tor.
 - Relay queues live in RAM only.
+- The one-time invite token travels inside the invite blob, so anyone who can
+  read the invite can use the queue once; after that the token is burned.
 - Queue-key signatures bind commands to the queue, token, action, timestamp and
   nonce, but do not authenticate a person: an invite carries the signing key, so
   any invite holder can inject messages.

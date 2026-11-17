@@ -18,3 +18,5 @@ export function isPowSolution(value: unknown): value is PowSolution;
 export function createPowChallenge(difficulty?: number): PowChallenge;
 export function solvePow(challenge: PowChallenge): Promise<PowSolution>;
 export function verifyPow(challenge: PowChallenge, solution: PowSolution): boolean;
+export function createInviteToken(): string;
+export function isInviteToken(value: unknown): value is string;

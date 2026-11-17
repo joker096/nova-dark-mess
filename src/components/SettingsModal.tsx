@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Sun, Moon, Monitor, Copy, AlertTriangle, Sparkles, DollarSign, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban } from 'lucide-react';
+import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Sparkles, DollarSign, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { usePremium } from '../hooks/usePremium';
@@ -35,7 +35,9 @@ import {
   FONT_SIZE_KEY,
   FontSize,
   applyAppTheme,
+  applyAccentColor,
   applyFontSize,
+  readAppTheme,
 } from '../lib/ui/appearance';
 
 interface SettingsModalProps {
@@ -129,14 +131,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
   const { premium, loading, checkout, canUse, freeDaysRemaining, minSubscriptionCost } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const { identity, is2FAEnabled, totpSecret, enable2FA, disable2FA, exportEncryptedBackup, importEncryptedBackup, pinEnabled, setPin, verifyPin, removePin, clearLocalEncryptedData } = useSecurity();
-  const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(() => {
-    try {
-      const saved = localStorage.getItem('nova_app_theme');
-      return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
-    } catch {
-      return 'system';
-    }
-  });
+  const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(readAppTheme);
   const [chatColorTheme, setChatColorTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => {
     try {
       const saved = localStorage.getItem(CHAT_THEME_KEY);
@@ -188,11 +183,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
   useEffect(() => {
     applyAppTheme(appTheme);
     applyFontSize(prefs.fontSize);
-    document.documentElement.style.setProperty('--nova-accent-color', ACCENT_COLORS[chatColorTheme]);
+    applyAccentColor(ACCENT_COLORS[chatColorTheme]);
     try {
       localStorage.setItem(APP_THEME_KEY, appTheme);
       localStorage.setItem(FONT_SIZE_KEY, prefs.fontSize);
-      localStorage.setItem('nova_accent_color', ACCENT_COLORS[chatColorTheme]);
     } catch { void 0; }
   }, [appTheme, chatColorTheme, prefs.fontSize]);
 
@@ -370,11 +364,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
       setBackupMsg('Choose a .nova-backup file');
       return;
     }
+    if (importPassphrase.length < 8) {
+      setBackupMsg(t('settings.passphraseTooShort'));
+      return;
+    }
     setBackupBusy(true);
     setBackupMsg(null);
     try {
       const text = await source.text();
-      await importEncryptedBackup(text, importPassphrase || 'nova_backup');
+      await importEncryptedBackup(text, importPassphrase);
       setBackupMsg('Backup imported');
       setBackupModal(null);
       setImportFile(null);
@@ -429,15 +427,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
     setPinInput('');
   };
 
+  const verifyPinWithFeedback = async (value: string): Promise<boolean | null> => {
+    try {
+      return await verifyPin(value);
+    } catch (error) {
+      setPinMsg(error instanceof Error ? error.message : String(error));
+      return null;
+    }
+  };
+
   const handleConfirmPin = async () => {
     if (pinInput.length < 4) {
       setPinMsg(t('settings.passcodeTooShort'));
       return;
     }
     if (isRemovingPin) {
-      const ok = await verifyPin(pinInput);
+      const ok = await verifyPinWithFeedback(pinInput);
+      if (ok === null) return;
       if (ok) {
-        await removePin();
+        try {
+          await removePin();
+        } catch (error) {
+          setPinMsg(error instanceof Error ? error.message : String(error));
+          return;
+        }
         setPinInput('');
         setIsRemovingPin(false);
         setPinMsg(t('settings.passcodeRemoved'));
@@ -449,13 +462,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
       return;
     }
     if (!pinEnabled) {
-      await setPin(pinInput);
+      try {
+        await setPin(pinInput);
+      } catch (error) {
+        setPinMsg(error instanceof Error ? error.message : String(error));
+        return;
+      }
       setPinInput('');
       setIsCreatingPin(false);
       setPinMsg(t('settings.passcodeSet'));
       setTimeout(() => setPinMsg(null), 2000);
     } else {
-      const ok = await verifyPin(pinInput);
+      const ok = await verifyPinWithFeedback(pinInput);
+      if (ok === null) return;
       if (ok) {
         setPinInput('');
         setPinMsg(t('settings.passcodeVerified'));
@@ -491,7 +510,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
       return;
     }
     if (pinEnabled) {
-      const ok = await verifyPin(clearDataPin);
+      const ok = await verifyPinWithFeedback(clearDataPin);
+      if (ok === null) return;
       if (!ok) {
         setPinMsg(t('settings.incorrectPasscode'));
         setClearDataPin('');
@@ -588,7 +608,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                   }`}
                 >
                   {opt.icon}
-                  <span className="text-[12px] font-medium">{opt.value === 'light' ? t('settings.themeLight') : opt.value === 'dark' ? t('settings.themeDark') : t('settings.themeSystem')}</span>
+                  <span className="text-[12px] font-medium">
+                    {opt.value === 'light'
+                      ? t('settings.themeLight')
+                      : opt.value === 'dark'
+                        ? t('settings.themeDark')
+                        : t('settings.themeSystem')}
+                  </span>
                 </button>
               ))}
             </div>
@@ -832,6 +858,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
             <p className="text-[11px] leading-relaxed text-[#8c919d]">
               {t('settings.adsPrivacyHint')}
             </p>
+            {canUse('ads_free') && (
+              <p
+                className="flex items-start gap-1.5 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 px-2 py-1.5 text-[11px] font-medium text-white/80"
+                data-testid="ads-premium-off"
+              >
+                <Check className="mt-0.5 h-3 w-3 shrink-0 text-[var(--nova-accent-color)]" />
+                <span>{t('settings.adsPremiumOff')}</span>
+              </p>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-xl border border-white/10 bg-white/[0.04] p-2">
                 <span className="text-[10px] text-[#8c919d]">{t('settings.adsHidden')}</span>
@@ -1334,12 +1369,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
                 onClick={backupModal.mode === 'export' ? handleExportBackup : handleImportBackup}
                 disabled={
                   backupBusy ||
-                  (backupModal.mode === 'import' && !importFile && !importCloudBlob) ||
+                  (backupModal.mode === 'import' &&
+                    (!importFile && !importCloudBlob || importPassphrase.length < 8)) ||
                   (backupModal.mode === 'export' && exportPassphrase.trim().length < 8)
                 }
                 className={`flex-1 py-2 rounded-xl text-[12px] font-medium text-white transition cursor-pointer ${
                   backupBusy ||
-                  (backupModal.mode === 'import' && !importFile && !importCloudBlob) ||
+                  (backupModal.mode === 'import' &&
+                    (!importFile && !importCloudBlob || importPassphrase.length < 8)) ||
                   (backupModal.mode === 'export' && exportPassphrase.trim().length < 8)
                     ? 'bg-white/[0.05] border border-white/10 text-white/40 cursor-not-allowed'
                     : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2e)] border border-[var(--nova-accent-color)]/30 shadow-md shadow-[var(--nova-accent-color)]/25'

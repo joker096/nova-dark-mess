@@ -8,6 +8,7 @@ import {
   Users,
   MapPin,
   ArrowLeft,
+  Crown,
 } from 'lucide-react';
 import { ChatsScreen } from './components/ChatsScreen';
 import { ChatScreen } from './components/ChatScreen';
@@ -33,6 +34,9 @@ const MeshMapScreen = lazy(() =>
 const SettingsModal = lazy(() =>
   import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })),
 );
+const AnonymousMessengerScreen = lazy(() =>
+  import('./components/AnonymousMessengerScreen').then((m) => ({ default: m.AnonymousMessengerScreen })),
+);
 const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
@@ -45,13 +49,21 @@ const ScreenFallback: React.FC = () => (
 import { useLanguage } from './context/LanguageContext';
 import { useAccount } from './hooks/useAccount';
 import { useSecurity } from './hooks/useSecurity';
+import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
 import { KYIV_CHANNEL_ID } from './lib/social/store';
-import { applyAppTheme, applyFontSize, readAppTheme, readFontSize } from './lib/ui/appearance';
+import {
+  ACCENT_COLORS,
+  applyAccentColor,
+  applyAppTheme,
+  applyFontSize,
+  readAppTheme,
+  readFontSize,
+} from './lib/ui/appearance';
 import { parseDeepLinkFromHash, type DeepLinkTarget } from './lib/network/deepLinks';
 import { subscribeTauriDeepLinks } from './lib/network/tauriDeepLinks';
 import { playSound } from './lib/notifications/sounds';
-import { buildLiveMeshSnapshot, GPS_FIX_EVENT } from './lib/p2p/meshMapNodes';
+import { buildLiveMeshSnapshot, clearLastGpsFix, GPS_FIX_EVENT } from './lib/p2p/meshMapNodes';
 import { heartbeatPresence, fetchPresence, resolvePresenceIds } from './lib/p2p/presence';
 import { loadPrivacyPrefs } from './lib/network/privacyMode';
 import { markJoinPending } from './lib/social/groupJoinRequests';
@@ -69,12 +81,13 @@ const OnboardingWizard = lazy(() =>
   import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
 );
 
-type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map';
+type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous';
 
 export default function App() {
   const { t } = useLanguage();
   const { account } = useAccount();
   const { isLocked, pinHash, unlock, identity, isInitialized } = useSecurity();
+  const premium = isPremium();
   const {
     stories,
     channels,
@@ -115,6 +128,7 @@ export default function App() {
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
+  const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
   const pendingInviteRef = useFocusTrap<HTMLDivElement>(
     Boolean(pendingInvite),
     () => setPendingInvite(null),
@@ -145,6 +159,9 @@ export default function App() {
     window.addEventListener(GPS_FIX_EVENT, onFix);
     return () => window.removeEventListener(GPS_FIX_EVENT, onFix);
   }, []);
+  useEffect(() => {
+    if (currentScreen !== 'mesh-map') clearLastGpsFix();
+  }, [currentScreen]);
 
   // Relay presence (strictly opt-in): announce ourselves and refresh the list
   // of online peers so the mesh map reflects who is actually reachable right
@@ -256,18 +273,14 @@ export default function App() {
   }, [identity?.fingerprint]);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('nova_accent_color');
-      if (saved) {
-        document.documentElement.style.setProperty('--nova-accent-color', saved);
-      } else {
-        document.documentElement.style.setProperty('--nova-accent-color', '#ff4e18');
-      }
-      } catch {
-        void 0;
-      }
     applyAppTheme(readAppTheme());
     applyFontSize(readFontSize());
+    try {
+      const saved = localStorage.getItem('nova_accent_color') || ACCENT_COLORS.default;
+      applyAccentColor(saved);
+    } catch {
+      applyAccentColor(ACCENT_COLORS.default);
+    }
     applyContactOverrides();
   }, []);
 
@@ -321,11 +334,17 @@ export default function App() {
     });
   }, []);
 
-  // Deep links (`#nova://chat/<id>`, `#nova://channel/<id>`, universal links)
-  // stay offline: they carry an id, not an account lookup.
+  // Deep links are handled locally; contact invites carry one-time payloads
+  // in the fragment, never in the request path or query.
   const handleTarget = useCallback(
     (target: DeepLinkTarget, link: string) => {
       if (!target || target.type === 'device-link') return;
+
+      if (target.type === 'contact-invite') {
+        setPendingContactInvite(target.code);
+        navigate('anonymous');
+        return;
+      }
 
       if (target.type === 'chat') {
         // An invite link asks first: joining a group is never silent.
@@ -460,10 +479,18 @@ export default function App() {
         return (
           <div className="w-full h-full p-4">
             <MeshMapScreen
-              nodes={liveMesh.nodes.length > 0 ? liveMesh.nodes : undefined}
-              links={liveMesh.links.length > 0 ? liveMesh.links : undefined}
+              nodes={liveMesh.nodes}
+              links={liveMesh.links}
             />
           </div>
+        );
+      case 'anonymous':
+        return (
+          <AnonymousMessengerScreen
+            onBack={goBack}
+            initialInvite={pendingContactInvite}
+            onInviteConsumed={() => setPendingContactInvite(null)}
+          />
         );
       case 'chat-katie':
       case 'chats':
@@ -490,6 +517,7 @@ export default function App() {
             onOpenChannel={openChannel}
             onOpenProfile={() => openProfile(account.id)}
             onOpenMeshMap={() => navigate('mesh-map')}
+            onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenPremium={() => setIsPremiumOpen(true)}
             activeChatId={activeChatId}
@@ -550,14 +578,25 @@ export default function App() {
               </h1>
             </header>
             <div className="flex-1 min-h-0 p-3">
-              <MeshMapScreen />
+              <MeshMapScreen
+                nodes={liveMesh.nodes}
+                links={liveMesh.links}
+              />
             </div>
           </div>
+        );
+      case 'anonymous':
+        return (
+          <AnonymousMessengerScreen
+            onBack={goBack}
+            initialInvite={pendingContactInvite}
+            onInviteConsumed={() => setPendingContactInvite(null)}
+          />
         );
       default:
         return null;
     }
-  };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie';
+  };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat-katie' || currentScreen === 'anonymous';
    const isDesktopChannelActive = currentScreen === 'channel-kyiv';
    const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
@@ -700,17 +739,29 @@ export default function App() {
             className="w-10 h-10 rounded-full border border-white/15 overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
           >
-            <img
-              src={account.avatar}
-              alt={account.displayName}
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
+            {account.avatar && (
+              <img
+                src={account.avatar}
+                alt={account.displayName}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                }}
+              />
+            )}
             <div className="w-full h-full bg-[var(--nova-accent-color)] text-white font-bold text-xs flex items-center justify-center">
               {account.displayName.slice(0, 2).toUpperCase()}
             </div>
+            {premium && (
+              <span
+                data-testid="premium-crown"
+                aria-label={t('premium.active')}
+                title={t('premium.active')}
+                className="absolute top-1 right-1 text-amber-300 drop-shadow"
+              >
+                <Crown className="w-3 h-3" />
+              </span>
+            )}
             {/* Online Green Beacon */}
             <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#0b0c11]" />
           </button>
@@ -729,6 +780,7 @@ export default function App() {
           onOpenChannel={openChannel}
           onOpenProfile={() => openProfile(account.id)}
           onOpenMeshMap={() => navigate('mesh-map')}
+          onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenPremium={() => setIsPremiumOpen(true)}
           activeChatId={activeChatId}

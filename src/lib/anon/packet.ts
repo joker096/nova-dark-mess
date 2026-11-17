@@ -17,6 +17,64 @@ export function encodeFixedPacket(plaintext: Uint8Array, profile: PacketProfile)
   return out;
 }
 
+export interface FixedFileChunk {
+  index: number;
+  total: number;
+  packet: Uint8Array;
+}
+
+export function encodeFixedFileChunks(file: Uint8Array, profile: PacketProfile): FixedFileChunk[] {
+  const chunkSize = profileSize(profile) - 4;
+  const total = Math.max(1, Math.ceil(file.length / chunkSize));
+  return Array.from({ length: total }, (_, index) => {
+    const start = index * chunkSize;
+    return {
+      index,
+      total,
+      packet: encodeFixedPacket(file.subarray(start, Math.min(start + chunkSize, file.length)), profile),
+    };
+  });
+}
+
+export function decodeFixedFileChunks(chunks: FixedFileChunk[], profile: PacketProfile): Uint8Array {
+  if (chunks.length === 0) throw new Error('No file chunks');
+  const total = chunks[0].total;
+  if (!Number.isSafeInteger(total) || total < 1 || chunks.length !== total) {
+    throw new Error('Invalid file chunk count');
+  }
+
+  const ordered: Uint8Array[] = new Array(total);
+  for (const chunk of chunks) {
+    if (
+      chunk.total !== total ||
+      !Number.isSafeInteger(chunk.index) ||
+      chunk.index < 0 ||
+      chunk.index >= total ||
+      ordered[chunk.index] !== undefined
+    ) {
+      throw new Error('Invalid file chunk metadata');
+    }
+    ordered[chunk.index] = decodeFixedPacket(chunk.packet, profile);
+  }
+
+  const maxChunkSize = profileSize(profile) - 4;
+  let fileSize = 0;
+  ordered.forEach((bytes, index) => {
+    if (index < total - 1 && bytes.length !== maxChunkSize) {
+      throw new Error('Invalid non-final file chunk size');
+    }
+    fileSize += bytes.length;
+  });
+
+  const file = new Uint8Array(fileSize);
+  let offset = 0;
+  for (const bytes of ordered) {
+    file.set(bytes, offset);
+    offset += bytes.length;
+  }
+  return file;
+}
+
 export function decodeFixedPacket(packet: Uint8Array, profile?: PacketProfile): Uint8Array {
   if (profile) {
     const expected = profileSize(profile);

@@ -37,13 +37,14 @@ export async function createAnonQueue(
     queueId: string;
     senderToken: string;
     recipientToken: string;
+    inviteToken: string;
     expiresAt: number;
   }>(config, '/api/anon/queues', {
     ...(ttlMs ? { ttlMs } : {}),
     ...(pow ? { pow } : {}),
     signingPublicKey: signing.publicKey,
   });
-  if (!result?.queueId || !result.senderToken || !result.recipientToken) return null;
+  if (!result?.queueId || !result.senderToken || !result.recipientToken || !result.inviteToken) return null;
   return {
     queueId: result.queueId,
     senderToken: result.senderToken,
@@ -51,6 +52,7 @@ export async function createAnonQueue(
     expiresAt: result.expiresAt,
     signingKey: signing.privateKey,
     signingPublicKey: signing.publicKey,
+    inviteToken: result.inviteToken,
   };
 }
 
@@ -61,9 +63,11 @@ export async function enqueueAnonPacket(
   packet: string,
   signingKey?: string,
   pow?: PowSolution,
+  inviteToken?: string,
 ): Promise<EnqueueResult | null> {
   const body: Record<string, unknown> = { queueId, senderToken, packet };
   if (pow) body.pow = pow;
+  if (inviteToken) body.inviteToken = inviteToken;
   if (signingKey) {
     Object.assign(body, signQueueCommand(signingKey, {
       action: 'enqueue',
@@ -161,8 +165,9 @@ export class AnonQueueTransport {
     packet: string,
     signingKey?: string,
     pow?: PowSolution,
+    inviteToken?: string,
   ) {
-    return enqueueAnonPacket(this.config, queueId, senderToken, packet, signingKey, pow);
+    return enqueueAnonPacket(this.config, queueId, senderToken, packet, signingKey, pow, inviteToken);
   }
   poll(queueId: string, recipientToken: string, limit?: number, signingKey?: string) {
     return pollAnonQueue(this.config, queueId, recipientToken, limit, signingKey);

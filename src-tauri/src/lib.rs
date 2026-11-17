@@ -6,6 +6,9 @@ pub fn run() {
       | tauri::webview::PermissionKind::Microphone => {
         tauri::webview::PermissionResponse::Allow
       }
+      tauri::webview::PermissionKind::Geolocation => {
+        tauri::webview::PermissionResponse::Allow
+      }
       _ => tauri::webview::PermissionResponse::Default,
     })
     .plugin(tauri_plugin_deep_link::init())

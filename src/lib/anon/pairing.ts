@@ -4,11 +4,15 @@ import { isQueueId, isQueueToken } from './ids';
 import {
   isAllowedRelayUrl,
   isAnonInvite,
-  receiveAnonMessages,
+  receiveAnonPackets,
   sendAnonMessage,
   type AnonInvite,
 } from './session';
-import { isQueuePrivateKey, isQueuePublicKey } from './signing';
+import {
+  isQueuePrivateKey,
+  isQueuePublicKey,
+  queueSigningPublicKey,
+} from './signing';
 import {
   createPowChallenge,
   POW_MAX_DIFFICULTY,
@@ -16,6 +20,7 @@ import {
   type PowChallenge,
 } from './spam';
 import type { AnonTransport, CreatedQueue } from './types';
+import { isBlocked } from './blocks';
 import {
   nextRelay,
   shouldRotateQueue,
@@ -40,6 +45,9 @@ export interface LocalInbox {
   recipientPublicKey: string;
   recipientPrivateKey: string;
   pow?: PowChallenge;
+  /** One-time invite token the first sender must present; burned by the relay. */
+  inviteToken: string;
+  displayName?: string;
   createdAt: number;
   expiresAt: number;
   relays?: RelayEndpoint[];
@@ -61,6 +69,10 @@ export interface InboxMessage {
   offer: AnonInvite | null;
 }
 
+export interface InboxPacket extends InboxMessage {
+  packetId: string;
+}
+
 export const CONTACT_OFFER_TYPE = 'nova-anon-contact-offer';
 
 export function inviteFromInbox(inbox: LocalInbox): AnonInvite {
@@ -71,6 +83,8 @@ export function inviteFromInbox(inbox: LocalInbox): AnonInvite {
     senderToken: inbox.senderToken,
     signingKey: inbox.signingKey,
     recipientPublicKey: inbox.recipientPublicKey,
+    inviteToken: inbox.inviteToken,
+    ...(inbox.displayName ? { displayName: inbox.displayName } : {}),
     expiresAt: inbox.expiresAt,
     ...(inbox.pow ? { pow: inbox.pow } : {}),
   };
@@ -81,6 +95,7 @@ export async function createInvitation(
   relayUrl: string,
   ttlMs?: number,
   powDifficulty?: number,
+  displayName?: string,
 ): Promise<Invitation | null> {
   if (!isAllowedRelayUrl(relayUrl)) return null;
   let pow: PowChallenge | undefined;
@@ -118,6 +133,8 @@ export async function createInvitation(
     signingPublicKey: created.signingPublicKey,
     recipientPublicKey: bufferToBase64(x25519.getPublicKey(secret)),
     recipientPrivateKey: bufferToBase64(secret),
+    inviteToken: created.inviteToken,
+    ...(displayName?.trim() ? { displayName: displayName.trim().slice(0, 64) } : {}),
     ...(pow ? { pow } : {}),
     createdAt: Date.now(),
     expiresAt: created.expiresAt,
@@ -156,6 +173,7 @@ export async function rotateInbox(
     signingPublicKey: created.signingPublicKey,
     recipientPublicKey: bufferToBase64(publicKey),
     recipientPrivateKey: bufferToBase64(secret),
+    inviteToken: created.inviteToken,
     pow: createPowChallenge(inbox.pow?.difficulty ?? POW_MIN_DIFFICULTY),
     createdAt: now,
     expiresAt: created.expiresAt,
@@ -191,24 +209,31 @@ export async function sendContactOffer(
 export async function acceptInvitation(
   transport: InboxTransport,
   invite: AnonInvite,
+  displayName?: string,
 ): Promise<{ contact: Contact; offerSent: boolean } | null> {
+  const contact = await prepareInvitationAcceptance(transport, invite, displayName);
+  if (!contact) return null;
+  const offerSent = await sendContactOffer(transport, invite, contact.inbox);
+  return { contact, offerSent };
+}
+
+export async function prepareInvitationAcceptance(
+  transport: InboxTransport,
+  invite: AnonInvite,
+  displayName?: string,
+): Promise<Contact | null> {
   if (!isAnonInvite(invite)) return null;
+  // Locally blocked senders cannot re-open contact through their old queue.
+  if (isBlocked(queueSigningPublicKey(invite.signingKey))) return null;
   const own = await createInvitation(
     transport,
     invite.relayUrl,
     undefined,
     invite.pow?.difficulty,
+    displayName,
   );
   if (!own) return null;
-  const offerSent = await sendContactOffer(transport, invite, own.inbox);
-  return {
-    contact: {
-      inbox: own.inbox,
-      peerInvite: invite,
-      createdAt: Date.now(),
-    },
-    offerSent,
-  };
+  return { inbox: own.inbox, peerInvite: invite, createdAt: Date.now() };
 }
 
 export function contactFromOffer(inbox: LocalInbox, offer: AnonInvite): Contact | null {
@@ -221,7 +246,23 @@ export async function receiveInboxMessages(
   inbox: LocalInbox,
   limit = 32,
 ): Promise<InboxMessage[]> {
-  const bodies = await receiveAnonMessages(
+  const packets = await receiveInboxPackets(transport, inbox, limit);
+  if (packets.length > 0) {
+    await ackInboxPackets(
+      transport,
+      inbox,
+      packets.map(({ packetId }) => packetId),
+    );
+  }
+  return packets.map(({ body, offer }) => ({ body, offer }));
+}
+
+export async function receiveInboxPackets(
+  transport: AnonTransport,
+  inbox: LocalInbox,
+  limit = 32,
+): Promise<InboxPacket[]> {
+  const received = await receiveAnonPackets(
     transport,
     inbox.queueId,
     inbox.recipientToken,
@@ -229,7 +270,26 @@ export async function receiveInboxMessages(
     limit,
     inbox.signingKey,
   );
-  return bodies.map((body) => ({ body, offer: decodeContactOffer(body) }));
+  return received.map(({ packetId, body }) => ({
+    packetId,
+    body,
+    offer: decodeContactOffer(body),
+  }));
+}
+
+export async function ackInboxPackets(
+  transport: AnonTransport,
+  inbox: LocalInbox,
+  packetIds: string[],
+): Promise<boolean> {
+  if (packetIds.length === 0) return true;
+  const result = await transport.ack(
+    inbox.queueId,
+    inbox.recipientToken,
+    packetIds,
+    inbox.signingKey,
+  );
+  return result !== false;
 }
 
 export async function receiveContactOffers(
@@ -238,7 +298,12 @@ export async function receiveContactOffers(
   limit = 32,
 ): Promise<AnonInvite[]> {
   const messages = await receiveInboxMessages(transport, inbox, limit);
-  return messages.flatMap((message) => (message.offer ? [message.offer] : []));
+  return messages.flatMap((message) => {
+    if (!message.offer) return [];
+    // Drop offers from locally blocked senders before they reach the UI.
+    if (isBlocked(queueSigningPublicKey(message.offer.signingKey))) return [];
+    return [message.offer];
+  });
 }
 
 export function sendContactMessage(

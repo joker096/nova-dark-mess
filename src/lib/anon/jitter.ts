@@ -44,10 +44,11 @@ export class JitteredTransport implements AnonTransport {
     packet: string,
     signingKey?: string,
     pow?: PowSolution,
+    inviteToken?: string,
   ): Promise<EnqueueResult | null> {
     const delay = between(this.options.sendMinMs, this.options.sendMaxMs, this.options.random);
     if (delay > 0) await this.options.sleep(delay);
-    return this.inner.enqueue(queueId, senderToken, packet, signingKey, pow);
+    return this.inner.enqueue(queueId, senderToken, packet, signingKey, pow, inviteToken);
   }
 
   async poll(

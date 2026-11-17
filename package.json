@@ -12,7 +12,6 @@
     "tauri:build:android": "tauri android build",
     "posttauri:build:android": "node scripts/copy-android-bundle.mjs",
     "copy:android-bundle": "node scripts/copy-android-bundle.mjs",
-    "android:keystore": "node scripts/android-keystore.mjs",
     "tauri:build:ios": "tauri ios build",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
@@ -27,6 +26,7 @@
     "server": "node server.js",
     "server:dev": "node --watch server.js",
     "deploy:landing": "npm run build && node scripts/publish-landing.js",
+    "deploy:landing:static": "node scripts/publish-landing.js --static-only",
     "prepare": "node scripts/setup-git-hooks.js",
     "check:secrets": "node scripts/check-secrets.js"
   },
@@ -81,5 +81,9 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
   }
 }

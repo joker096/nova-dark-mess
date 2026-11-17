@@ -298,6 +298,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   return (
     <div
       onClick={resetControlsTimeout}
+      data-theme-preserve="dark"
       className="absolute inset-0 z-50 bg-[#08090d] text-white flex flex-col justify-between overflow-hidden select-none animate-in fade-in zoom-in-95 duration-300"
     >
       {/* BACKGROUND / MAIN REMOTE VIDEO FEED */}
@@ -425,7 +426,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                     cameraFacing === 'back' ? 'scale-x-[-1]' : ''
                   } ${activeFilter === 'noir' ? 'grayscale' : ''}`}
                 />
-              ) : (
+              ) : account.avatar ? (
                 <img
                   src={account.avatar}
                   alt="You"
@@ -433,6 +434,10 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                     cameraFacing === 'back' ? 'scale-x-[-1]' : ''
                   } ${activeFilter === 'noir' ? 'grayscale' : ''}`}
                 />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-[#242630] text-white text-2xl font-bold">
+                  {account.displayName.slice(0, 2).toUpperCase()}
+                </div>
               )}
 
               {/* Viewfinder brackets */}

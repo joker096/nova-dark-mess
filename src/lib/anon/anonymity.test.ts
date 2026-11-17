@@ -11,7 +11,7 @@ function b64(bytes: Uint8Array): string {
 }
 
 function memberFor(relay: InMemoryAnonRelay) {
-  const { queueId, tokens, signingKey } = relay.createQueue();
+  const { queueId, tokens, signingKey, inviteToken } = relay.createQueue();
   const secret = x25519.utils.randomSecretKey();
   const publicKey = x25519.getPublicKey(secret);
   return {
@@ -26,6 +26,7 @@ function memberFor(relay: InMemoryAnonRelay) {
       senderToken: tokens.senderToken,
       signingKey,
       recipientPublicKey: b64(publicKey),
+      inviteToken,
       expiresAt: Date.now() + 60_000,
     },
   };

@@ -12,6 +12,22 @@ import { sha256 } from '@noble/hashes/sha2.js';
 export const POW_MIN_DIFFICULTY = 1;
 export const POW_MAX_DIFFICULTY = 24;
 
+// One-time invite tokens: the invite carries a random secret the relay hashes
+// on queue creation. The first enqueue must present the token; the relay then
+// burns it, so a leaked invite cannot establish a second first-contact.
+export function createInviteToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return toBase64Url(bytes);
+}
+
+export function isInviteToken(value) {
+  if (typeof value !== 'string') return false;
+  if (!/^[A-Za-z0-9_-]+$/.test(value)) return false;
+  const bytes = fromBase64Url(value);
+  return Boolean(bytes && bytes.length === 32);
+}
+
 function toBase64Url(bytes) {
   return btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')

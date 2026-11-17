@@ -1,12 +1,20 @@
+import { sha256 } from '@noble/hashes/sha2.js';
 import { generateQueueId, generateQueueToken } from './ids';
 import { generateQueueSigningKeyPair, signQueueCommand, verifyQueueCommand } from './signing';
 import type { QueueCommandAction, QueueCommandAuth } from './signing';
-import { isPowChallenge, isPowSolution, verifyPow } from './spam';
+import { createInviteToken, isInviteToken, isPowChallenge, isPowSolution, verifyPow } from './spam';
 import type { PowChallenge, PowSolution } from './spam';
 import type { AnonPacket, EnqueueResult, PollResult, QueueTokens } from './types';
 
 const COMMAND_MAX_AGE_MS = 5 * 60 * 1000;
 const COMMAND_FUTURE_SKEW_MS = 60 * 1000;
+
+/** SHA-256 hex of an invite token; mirrors the relay server's storage. */
+function hashInviteToken(token: string): string {
+  return Array.from(sha256(new TextEncoder().encode(token)))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
 
 export interface InMemoryQueue {
   queueId: string;
@@ -14,6 +22,8 @@ export interface InMemoryQueue {
   signingPublicKey: string;
   pow?: PowChallenge;
   powUsed: boolean;
+  /** Hash of the one-time invite token; null once the invite has been used. */
+  inviteTokenHash: string | null;
   createdAt: number;
   expiresAt: number;
   packets: Map<string, { packet: AnonPacket; acked: boolean }>;
@@ -33,6 +43,8 @@ export class InMemoryAnonRelay {
     recipientToken: string;
     signingKey: string;
     signingPublicKey: string;
+    /** One-time invite token: the first sender must present it; relay burns it. */
+    inviteToken: string;
     expiresAt: number;
   } {
     if (pow !== undefined && !isPowChallenge(pow)) {
@@ -41,6 +53,7 @@ export class InMemoryAnonRelay {
     const queueId = generateQueueId();
     const tokens = { senderToken: generateQueueToken(), recipientToken: generateQueueToken() };
     const signing = generateQueueSigningKeyPair();
+    const inviteToken = createInviteToken();
     const now = Date.now();
     const expiresAt = now + ttlMs;
     this.queues.set(queueId, {
@@ -49,6 +62,7 @@ export class InMemoryAnonRelay {
       signingPublicKey: signing.publicKey,
       pow,
       powUsed: false,
+      inviteTokenHash: hashInviteToken(inviteToken),
       createdAt: now,
       expiresAt,
       packets: new Map(),
@@ -60,6 +74,7 @@ export class InMemoryAnonRelay {
       recipientToken: tokens.recipientToken,
       signingKey: signing.privateKey,
       signingPublicKey: signing.publicKey,
+      inviteToken,
       expiresAt,
     };
   }
@@ -70,11 +85,21 @@ export class InMemoryAnonRelay {
     payload: string,
     signingKey?: string,
     pow?: PowSolution,
+    inviteToken?: string,
     ttlMs = 24 * 60 * 60 * 1000,
   ): EnqueueResult {
     const queue = this.getQueue(queueId);
     if (queue.tokens.senderToken !== senderToken) throw new Error('Invalid sender token');
     if (Date.now() > queue.expiresAt) throw new Error('Queue expired');
+    // One-time invite: the first enqueue must present the invite token and the
+    // relay burns it afterwards, so a leaked invite cannot be reused.
+    if (queue.inviteTokenHash !== null) {
+      if (!isInviteToken(inviteToken)) throw new Error('Invite token required');
+      if (hashInviteToken(inviteToken) !== queue.inviteTokenHash) {
+        throw new Error('Invalid invite token');
+      }
+      queue.inviteTokenHash = null;
+    }
     const auth = signingKey
       ? signQueueCommand(signingKey, {
           action: 'enqueue',

@@ -65,7 +65,6 @@ git push origin v$VERSION
 
 ## Способ 4 — локальная сборка (без CI)
 
-Требуется: JDK 17, Android SDK (`ANDROID_HOME`), Android NDK и upload key.
 Скрипт сам читает `src-tauri/gen/android/keystore.properties` (gitignored);
 явные параметры или `ANDROID_KEYSTORE_*` / `KEYSTORE_*` перекрывают его.
 Перед сборкой скрипт выставляет `CARGO_TARGET_*_LINKER`/`CC_*` на NDK-clang —
@@ -73,9 +72,8 @@ git push origin v$VERSION
 `ld.exe: unrecognized option '--eh-frame-hdr'`.
 
 ```powershell
-# 1. Один раз создать новый upload key — ТОЛЬКО если Play ещё не принимал ваши AAB.
-#    Если Play уже принимал, используйте существующий ключ (см. ниже).
-npm run android:keystore
+# 1. Ключ уже есть и он единственный: play-upload-key.jks (alias messandanger).
+#    Создавать новый НЕЛЬЗЯ — Play его не примет.
 
 # 2. Собрать (lint + тесты + подпись включены)
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.51 -Channel release
@@ -92,14 +90,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -
 
 Play привязывает загрузки к SHA-1 `5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4`
 (alias `messandanger`, файл `play-upload-key.jks` в корне репозитория).
-Любой другой ключ даёт ошибку «Набор App Bundle подписан с помощью неправильного ключа».
+Это ЕДИНСТВЕННЫЙ keystore в проекте — других ключей нет, и создать «запасной»
+нельзя: Play отклонит любой AAB с другим ключом до тех пор, пока не будет
+выполнен upload key reset в Play Console.
 
 - `keystore.properties` указывает именно на него (`storeFile=../../../play-upload-key.jks`).
-- `src-tauri/gen/android/keystore/upload.jks` (alias `upload`, SHA-1 `37:A1:1C:8B:…:59:32`) —
-  созданный позже ключ, которым был подписан отклонённый AAB 1.0.49; **не используйте его**.
-- `messandanger-keystore.jks` в корне — третий, посторонний ключ.
 - Скрипт падает с понятной ошибкой, если выбран не Play-ключ; обойти можно только
   осознанно — `-AllowKeyChange` (и только после upload key reset в Play Console).
+- Если `play-upload-key.jks` потерян — восстановите его из резервной копии.
+  НЕ запускайте `keytool -genkeypair`: новый ключ Play не примет.
 
 Переподписать уже собранный AAB правильным ключом:
 
@@ -113,6 +112,20 @@ keytool -printcert -jarfile dist\android\NovaDarkMessenger-<ver>.aab   # SHA1 = 
 ---
 
 ## Перед сборкой: быстрые проверки
+
+### Поддержка 16-КБ страниц Android
+
+Приложение содержит Rust shared library. Для NDK r27 флаги 16-КБ ELF
+выравнивания задаются в `.cargo/config.toml` для всех Android ABI. Не удаляйте
+эти настройки при смене NDK; Android NDK r28+ включает выравнивание по
+умолчанию. Скрипт релизной сборки проверяет `LOAD`-сегменты каждой `.so` в AAB
+и прерывает выпуск, если встречается выравнивание меньше 16 КБ.
+
+Android Gradle Plugin 9.3.1 обеспечивает 16-КБ выравнивание shared libraries
+в bundle. Для ручной проверки конфигурации AAB используйте `bundletool dump
+config --bundle=<файл.aab>` и убедитесь, что указано `PAGE_ALIGNMENT_16K`.
+
+Официальная инструкция: <https://developer.android.com/guide/practices/page-sizes>.
 
 ```powershell
 npm run lint         # tsc — должен быть чист
@@ -140,7 +153,7 @@ Settings → Secrets and variables → Actions:
 
 ```powershell
 [Convert]::ToBase64String(
-  [IO.File]::ReadAllBytes("src-tauri\gen\android\keystore\upload.jks")
+  [IO.File]::ReadAllBytes("play-upload-key.jks")
 ) | Set-Clipboard
 ```
 
@@ -151,7 +164,7 @@ Settings → Secrets and variables → Actions:
 
 ```powershell
 keytool -printcert -jarfile dist\android\NovaDarkMessenger-<версия>.aab
-keytool -list -v -keystore src-tauri\gen\android\keystore\upload.jks -alias upload
+keytool -list -v -keystore play-upload-key.jks -alias messandanger
 ```
 
 SHA-256 fingerprints должны совпадать. Если Google Play уже принимал AAB

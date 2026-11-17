@@ -2,7 +2,7 @@ import { sealMessageAsync, unsealMessageAsync } from '../messaging/sealedSender'
 import { isQueueId, isQueueToken } from './ids';
 import { base64ToUint8, decodeFixedPacket, encodeFixedPacket, uint8ToBase64 } from './packet';
 import { isQueuePrivateKey } from './signing';
-import { isPowChallenge, solvePow, type PowChallenge, type PowSolution } from './spam';
+import { isInviteToken, isPowChallenge, solvePow, type PowChallenge, type PowSolution } from './spam';
 import type { AnonTransport, EnqueueResult, PollResult } from './types';
 
 export interface AnonInvite {
@@ -13,11 +13,25 @@ export interface AnonInvite {
   signingKey: string;
   recipientPublicKey: string;
   expiresAt: number;
+  /** Optional self-asserted name shown in the contact list. */
+  displayName?: string;
   /** Optional first-contact proof-of-work required by the relay. */
   pow?: PowChallenge;
+  /**
+   * One-time invite token: required by the relay on the first enqueue and
+   * burned afterwards, so a leaked invite cannot establish a second contact.
+   */
+  inviteToken: string;
 }
 
 const solvedPow = new Map<string, PowSolution>();
+
+function containsControlCharacters(value: string): boolean {
+  return [...value].some((character) => {
+    const code = character.charCodeAt(0);
+    return code <= 0x1f || (code >= 0x7f && code <= 0x9f);
+  });
+}
 
 function powCacheKey(invite: AnonInvite): string {
   return `${invite.queueId}:${invite.pow?.challenge}:${invite.pow?.difficulty}`;
@@ -65,6 +79,11 @@ export function isAnonInvite(value: unknown): value is AnonInvite {
     typeof invite.expiresAt !== 'number' ||
     !Number.isFinite(invite.expiresAt) ||
     invite.expiresAt <= Date.now() ||
+    !isInviteToken(invite.inviteToken) ||
+    (invite.displayName !== undefined &&
+      (typeof invite.displayName !== 'string' ||
+        invite.displayName.length > 64 ||
+        containsControlCharacters(invite.displayName))) ||
     (invite.pow !== undefined && !isPowChallenge(invite.pow))
   ) {
     return false;
@@ -105,7 +124,14 @@ export async function sendAnonMessage(
   const packet = encodeFixedPacket(bytes, 'standard');
   const payload = uint8ToBase64(packet);
   const pow = await solutionFor(invite);
-  return transport.enqueue(invite.queueId, invite.senderToken, payload, invite.signingKey, pow);
+  return transport.enqueue(
+    invite.queueId,
+    invite.senderToken,
+    payload,
+    invite.signingKey,
+    pow,
+    invite.inviteToken,
+  );
 }
 
 export async function receiveAnonMessages(
@@ -116,10 +142,41 @@ export async function receiveAnonMessages(
   limit = 32,
   signingKey?: string,
 ): Promise<string[]> {
+  const received = await receiveAnonPackets(
+    transport,
+    queueId,
+    recipientToken,
+    recipientPrivateKey,
+    limit,
+    signingKey,
+  );
+  if (received.length > 0) {
+    await transport.ack(
+      queueId,
+      recipientToken,
+      received.map(({ packetId }) => packetId),
+      signingKey,
+    );
+  }
+  return received.map(({ body }) => body);
+}
+
+export interface ReceivedAnonPacket {
+  packetId: string;
+  body: string;
+}
+
+export async function receiveAnonPackets(
+  transport: AnonTransport,
+  queueId: string,
+  recipientToken: string,
+  recipientPrivateKey: string,
+  limit = 32,
+  signingKey?: string,
+): Promise<ReceivedAnonPacket[]> {
   const polled = await transport.poll(queueId, recipientToken, limit, signingKey);
   const packets = (polled as PollResult).packets || [];
-  const messages: string[] = [];
-  const ackIds: string[] = [];
+  const messages: ReceivedAnonPacket[] = [];
   for (const packet of packets) {
     try {
       const bytes = base64ToUint8(packet.payload);
@@ -127,14 +184,10 @@ export async function receiveAnonMessages(
       const json = new TextDecoder().decode(jsonBytes);
       const sealed = JSON.parse(json);
       const plaintext = await unsealMessageAsync(recipientPrivateKey, sealed);
-      messages.push(plaintext);
-      ackIds.push(packet.packetId);
+      messages.push({ packetId: packet.packetId, body: plaintext });
     } catch {
       // Skip malformed packets; leave them for TTL cleanup.
     }
-  }
-  if (ackIds.length > 0) {
-    await transport.ack(queueId, recipientToken, ackIds, signingKey);
   }
   return messages;
 }

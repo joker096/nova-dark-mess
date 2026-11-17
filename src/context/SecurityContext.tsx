@@ -8,6 +8,7 @@ import {
   createSignedPreKey,
   deriveIdentityFromMnemonic,
   isValidMnemonic,
+  verifyPreKeyBundle,
 } from '../lib/crypto/identity';
 import {
   RatchetMessagePayload,
@@ -30,6 +31,12 @@ import {
 } from '../lib/storage/identityStore';
 import { deriveKeyFromRandomSecret, deriveKeyFromPassphrase } from '../lib/storage/kdf';
 import { generateTOTPSecret, verifyTOTPCode } from '../lib/p2p/totp';
+import { getPeerKeyChanges, observePeerKey, type PeerKeyChange } from '../lib/security/peerKeyJournal';
+import {
+  clearPinFailures,
+  getPinLockoutUntil,
+  recordPinFailure,
+} from '../lib/security/pinAttemptLimiter';
 
 export interface SecurityContextType {
   identity: UserIdentity | null;
@@ -39,6 +46,7 @@ export interface SecurityContextType {
   totpSecret: string | null;
   pinEnabled: boolean;
   pinHash: string | null;
+  pinLockoutUntil: number | null;
   isLocked: boolean;
   ratchetSessions: Record<string, RatchetState>;
   regenerateIdentity: () => Promise<UserIdentity>;
@@ -48,8 +56,13 @@ export interface SecurityContextType {
   unlock: () => void;
   encryptAndSendMessage: (
     chatId: string,
-    text: string
+    text: string,
+    options?: { messageId?: string; expiresAt?: number }
   ) => Promise<{ encryptedPayload: RatchetMessagePayload; plaintext: string }>;
+  checkPeerKey: (chatId: string) => Promise<{
+    peerFingerprint: string;
+    history: PeerKeyChange[];
+  }>;
   decryptIncomingMessage: (chatId: string, payload: RatchetMessagePayload) => Promise<string>;
   enable2FA: (secret: string, inputCode: string) => Promise<boolean>;
   disable2FA: () => void;
@@ -129,7 +142,7 @@ async function getOrCreateDemoPeerBundle(chatId: string): Promise<PreKeyBundle> 
     try {
       return JSON.parse(existing) as PreKeyBundle;
     } catch {
-      localStorage.removeItem(storageKey);
+      throw new Error(`Stored peer key bundle for "${chatId}" is corrupted.`);
     }
   }
 
@@ -149,6 +162,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [ratchetSessions, setRatchetSessions] = useState<Record<string, RatchetState>>({});
   const [pinEnabled, setPinEnabled] = useState(false);
   const [pinHash, setPinHash] = useState<string | null>(null);
+  const [pinLockoutUntil, setPinLockoutUntil] = useState<number | null>(null);
   const [isLocked, setIsLocked] = useState(false);
 
   const sessionsRef = useRef<Record<string, RatchetState>>({});
@@ -174,6 +188,28 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setRatchetSessions((prev) => ({ ...prev, [chatId]: session }));
   }, []);
 
+  const checkPeerKey = useCallback(
+    (chatId: string) =>
+      runSerialized(async () => {
+        const bundle = await getOrCreateDemoPeerBundle(chatId);
+        if (!verifyPreKeyBundle(bundle)) {
+          throw new Error('Peer pre-key bundle failed verification.');
+        }
+
+        await observePeerKey(chatId, {
+          fingerprint: bundle.fingerprint,
+          signingKey: bundle.signingKey,
+          identityKey: bundle.identityKey,
+        });
+
+        return {
+          peerFingerprint: bundle.fingerprint,
+          history: getPeerKeyChanges(chatId),
+        };
+      }),
+    [runSerialized]
+  );
+
   useEffect(() => {
     let cancelled = false;
 
@@ -195,6 +231,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const { passphrase, salt } = getOrCreateStorageCredentials();
         const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
         await dbInstance.initializeWithKey(masterKey);
+        await dbInstance.purgeExpiredMessages();
         storageReadyRef.current = true;
       } catch (err) {
         console.warn('Encrypted local storage is unavailable:', err);
@@ -232,10 +269,14 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setIs2FAEnabled(enabled);
         try {
           const storedPinHash = localStorage.getItem(PIN_HASH_KEY);
-          const storedPinEnabled = localStorage.getItem(PIN_ENABLED_KEY);
           if (storedPinHash) setPinHash(storedPinHash);
-          setPinEnabled(storedPinEnabled === 'true');
-        } catch { /* ignore */ }
+          const enabledPin = Boolean(storedPinHash);
+          setPinEnabled(enabledPin);
+          setIsLocked(enabledPin);
+          setPinLockoutUntil(getPinLockoutUntil());
+        } catch (error) {
+          console.error('Unable to load PIN protection state:', error);
+        }
         setIsInitialized(true);
       })
       .catch(() => {
@@ -247,6 +288,15 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!pinEnabled || !pinHash) return;
+    const lockWhenHidden = () => {
+      if (document.visibilityState === 'hidden') setIsLocked(true);
+    };
+    document.addEventListener('visibilitychange', lockWhenHidden);
+    return () => document.removeEventListener('visibilitychange', lockWhenHidden);
+  }, [pinEnabled, pinHash]);
 
   const regenerateIdentity = useCallback(async (): Promise<UserIdentity> => {
     const nextIdentity = await createAnonymousIdentity();
@@ -262,11 +312,21 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const encryptAndSendMessage = useCallback(
-    (chatId: string, text: string) =>
+    (chatId: string, text: string, options?: { messageId?: string; expiresAt?: number }) =>
       runSerialized(async () => {
         const activeIdentity =
           identity ?? (readyPromiseRef.current ? (await readyPromiseRef.current).identity : null);
         if (!activeIdentity) throw new Error('Identity not initialized');
+
+        const bundle = await getOrCreateDemoPeerBundle(chatId);
+        if (!verifyPreKeyBundle(bundle)) {
+          throw new Error('Peer pre-key bundle failed verification.');
+        }
+        await observePeerKey(chatId, {
+          fingerprint: bundle.fingerprint,
+          signingKey: bundle.signingKey,
+          identityKey: bundle.identityKey,
+        });
 
         let session: RatchetState | undefined = sessionsRef.current[chatId];
         if (!session && storageReadyRef.current) {
@@ -276,7 +336,6 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
         let x3dhHeader: X3DHHeader | undefined;
         if (!session) {
-          const bundle = await getOrCreateDemoPeerBundle(chatId);
           const outbound = await createOutboundRatchetSession(activeIdentity, bundle);
           session = outbound.state;
           x3dhHeader = outbound.header;
@@ -290,19 +349,17 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           x3dhHeader
         );
 
-        rememberSession(chatId, updatedState);
-
         if (storageReadyRef.current) {
-          await dbInstance.saveSession(chatId, updatedState).catch(() => undefined);
-          await dbInstance
-            .saveEncryptedMessage(
-              chatId,
-              `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-              JSON.stringify(payload)
-            )
-            .catch(() => undefined);
+          await dbInstance.saveEncryptedMessageWithSession(
+            chatId,
+            options?.messageId ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            JSON.stringify(payload),
+            updatedState,
+            options?.expiresAt,
+          );
         }
 
+        rememberSession(chatId, updatedState);
         return { encryptedPayload: payload, plaintext: text };
       }),
     [identity, rememberSession, runSerialized]
@@ -437,27 +494,42 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const setPin = useCallback(async (pin: string): Promise<void> => {
     const hash = await hashPin(pin);
-    try {
-      localStorage.setItem(PIN_HASH_KEY, hash);
-      localStorage.setItem(PIN_ENABLED_KEY, 'true');
-    } catch { /* ignore */ }
+    clearPinFailures();
+    localStorage.setItem(PIN_HASH_KEY, hash);
+    localStorage.setItem(PIN_ENABLED_KEY, 'true');
     setPinHash(hash);
     setPinEnabled(true);
+    setPinLockoutUntil(null);
   }, [hashPin]);
 
-  const verifyPin = useCallback(async (pin: string): Promise<boolean> => {
-    if (!pinHash) return false;
-    const hash = await hashPin(pin);
-    return hash === pinHash;
-  }, [hashPin, pinHash]);
+  const verifyPin = useCallback(
+    (pin: string): Promise<boolean> =>
+      runSerialized(async () => {
+        if (!pinHash) return false;
+        const lockedUntil = getPinLockoutUntil();
+        setPinLockoutUntil(lockedUntil);
+        if (lockedUntil !== null) return false;
+
+        const hash = await hashPin(pin);
+        if (hash === pinHash) {
+          clearPinFailures();
+          setPinLockoutUntil(null);
+          return true;
+        }
+
+        setPinLockoutUntil(recordPinFailure());
+        return false;
+      }),
+    [hashPin, pinHash, runSerialized]
+  );
 
   const removePin = useCallback(async (): Promise<void> => {
-    try {
-      localStorage.removeItem(PIN_HASH_KEY);
-      localStorage.removeItem(PIN_ENABLED_KEY);
-    } catch { /* ignore */ }
+    clearPinFailures();
+    localStorage.removeItem(PIN_HASH_KEY);
+    localStorage.removeItem(PIN_ENABLED_KEY);
     setPinHash(null);
     setPinEnabled(false);
+    setPinLockoutUntil(null);
     setIsLocked(false);
   }, []);
 
@@ -474,7 +546,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     clearStoredIdentity();
     setIs2FAEnabled(false);
     setTotpSecret(generateTOTPSecret());
-  }, []);
+    await removePin();
+  }, [removePin]);
 
   return (
     <SecurityContext.Provider
@@ -486,6 +559,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         totpSecret,
         pinEnabled,
         pinHash,
+        pinLockoutUntil,
         isLocked,
         ratchetSessions,
         regenerateIdentity,
@@ -494,6 +568,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         removePin,
         unlock,
         encryptAndSendMessage,
+        checkPeerKey,
         decryptIncomingMessage,
         enable2FA,
         disable2FA,

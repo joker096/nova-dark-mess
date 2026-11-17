@@ -1,13 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { InMemoryAnonRelay } from './relay';
+import { blockSender } from './blocks';
+import { queueSigningPublicKey } from './signing';
 import {
   acceptInvitation,
+  ackInboxPackets,
   contactFromOffer,
   createInvitation,
+  receiveInboxPackets,
   receiveContactMessages,
+  receiveContactOffers,
   receiveInboxMessages,
   rotateInbox,
   sendContactMessage,
+  sendContactOffer,
 } from './pairing';
 import { decodeInvite, encodeInvite } from './session';
 
@@ -44,6 +50,65 @@ describe('anonymous contact pairing', () => {
     await sendContactMessage(relay, bob!.contact, 'hello alice');
     const forAlice = await receiveContactMessages(relay, aliceContact!);
     expect(forAlice.map((message) => message.body)).toEqual(['hello alice']);
+  });
+
+  it('lets the app persist inbox packets before acknowledging them', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = await createInvitation(relay, 'http://localhost');
+    const bob = await acceptInvitation(relay, alice!.invite);
+    expect(bob).not.toBeNull();
+    await receiveInboxMessages(relay, alice!.inbox);
+
+    await sendContactMessage(relay, bob!.contact, 'persist before ack');
+    const firstRead = await receiveInboxPackets(relay, alice!.inbox);
+    expect(firstRead.map((packet) => packet.body)).toEqual(['persist before ack']);
+    expect(await receiveInboxPackets(relay, alice!.inbox)).toEqual(firstRead);
+
+    expect(
+      await ackInboxPackets(
+        relay,
+        alice!.inbox,
+        firstRead.map((packet) => packet.packetId),
+      ),
+    ).toBe(true);
+    expect(await receiveInboxPackets(relay, alice!.inbox)).toEqual([]);
+  });
+
+  it('carries a one-time invite token in invites and inboxes', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = await createInvitation(relay, 'http://localhost');
+    expect(alice?.inbox.inviteToken).toBeTruthy();
+    expect(alice?.invite.inviteToken).toBe(alice?.inbox.inviteToken);
+
+    const decoded = decodeInvite(encodeInvite(alice!.invite));
+    expect(decoded?.inviteToken).toBe(alice?.inbox.inviteToken);
+
+    // Bob's own inbox gets its own independent token.
+    const bob = await acceptInvitation(relay, alice!.invite);
+    expect(bob?.contact.inbox.inviteToken).toBeTruthy();
+    expect(bob?.contact.inbox.inviteToken).not.toBe(alice?.inbox.inviteToken);
+  });
+
+  it('does not accept an invitation from a blocked sender', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = await createInvitation(relay, 'http://localhost');
+    blockSender(queueSigningPublicKey(alice!.invite.signingKey));
+    await expect(acceptInvitation(relay, alice!.invite)).resolves.toBeNull();
+  });
+
+  it('filters contact offers from blocked senders', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = await createInvitation(relay, 'http://localhost');
+    const bob = await acceptInvitation(relay, alice!.invite);
+    expect(bob).not.toBeNull();
+
+    const carol = await createInvitation(relay, 'http://localhost');
+    // Carol is blocked: her offer sent into Bob's inbox must be dropped.
+    await sendContactOffer(relay, bob!.contact.peerInvite, carol!.inbox);
+    blockSender(queueSigningPublicKey(carol!.invite.signingKey));
+
+    const offers = await receiveContactOffers(relay, bob!.contact.inbox);
+    expect(offers).toHaveLength(0);
   });
 
   it('rejects expired invites', async () => {

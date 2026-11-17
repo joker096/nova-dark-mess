@@ -10,7 +10,7 @@ function b64(bytes: Uint8Array): string {
 describe('anon session', () => {
   it('sends and receives a sealed fixed-size message', async () => {
     const relay = new InMemoryAnonRelay();
-    const { queueId, tokens, signingKey } = relay.createQueue();
+    const { queueId, tokens, signingKey, inviteToken } = relay.createQueue();
 
     const recipientSecret = x25519.utils.randomSecretKey();
     const recipientPublic = x25519.getPublicKey(recipientSecret);
@@ -24,6 +24,7 @@ describe('anon session', () => {
       senderToken: tokens.senderToken,
       signingKey,
       recipientPublicKey: recipientPublicKeyB64,
+      inviteToken,
       expiresAt: Date.now() + 10000,
     };
 

@@ -1,4 +1,5 @@
 import type { PowChallenge, PowSolution } from './spam';
+import type { AbuseReportSubmission } from './blocks';
 
 export const ROUTING_VERSION: 1;
 export const ROUTING_INFO: Uint8Array;
@@ -8,7 +9,7 @@ export interface RoutingKeyPair {
   publicKey: string;
 }
 
-export type RoutingAction = 'enqueue' | 'poll' | 'ack' | 'create';
+export type RoutingAction = 'enqueue' | 'poll' | 'ack' | 'create' | 'report';
 
 export interface RoutingCommandAuth {
   signature?: string;
@@ -23,6 +24,7 @@ export type RoutingRequest =
     token: string;
     packet: string;
     pow?: PowSolution;
+    inviteToken?: string;
   } & RoutingCommandAuth)
   | ({
     action: 'poll';
@@ -42,6 +44,10 @@ export type RoutingRequest =
     replyPublicKey: string;
     signingPublicKey?: string;
     pow?: PowChallenge;
+  }
+  | {
+    action: 'report';
+    report: AbuseReportSubmission;
   };
 
 export type RoutingPlaintext = RoutingRequest & {
@@ -58,6 +64,7 @@ export interface RoutingCreateResponse {
   queueId: string;
   senderToken: string;
   recipientToken: string;
+  inviteToken: string;
   expiresAt: number;
 }
 
