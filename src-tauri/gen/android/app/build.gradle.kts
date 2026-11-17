@@ -16,9 +16,9 @@ val tauriProperties = Properties().apply {
 
 // Release signing (Google Play upload key).
 // Values come from src-tauri/gen/android/keystore.properties, which is
-// gitignored, or from environment variables for CI. Create the keystore with
-// `npm run android:keystore`. Without a keystore the release bundle stays
-// unsigned and Google Play will reject it ("bundle must be signed").
+// gitignored, or from environment variables for CI. The key must be the one
+// Play already accepted (alias `messandanger`, SHA1 5E:1B:A8:21:…:90:E4) —
+// any other key is rejected with "app bundle is signed with the wrong key".
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -43,7 +43,7 @@ val hasUploadKey = uploadKeyFile != null && uploadKeyFile.exists() &&
     !uploadStorePassword.isNullOrBlank() && !uploadKeyAlias.isNullOrBlank()
 
 if (!hasUploadKey) {
-    logger.warn("No Android upload key found — release bundles will be UNSIGNED and rejected by Google Play. Run `npm run android:keystore`.")
+    logger.warn("No Android upload key found — release bundles will be UNSIGNED and rejected by Google Play. Point keystore.properties (storeFile/keyAlias) at the Play upload key play-upload-key.jks, alias `messandanger`.")
 }
 
 android {

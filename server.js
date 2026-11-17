@@ -36,6 +36,7 @@ import {
   sealRoutingEnvelope,
 } from './src/lib/anon/routing.js';
 import { isQueuePublicKey, verifyQueueCommand } from './src/lib/anon/signing.js';
+import { isPowChallenge, isPowSolution, verifyPow } from './src/lib/anon/spam.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -865,7 +866,7 @@ function anonVerifyCommand(queue, action, fields, auth) {
   return null;
 }
 
-function anonCreateQueue(ttlMs, signingPublicKey) {
+function anonCreateQueue(ttlMs, signingPublicKey, pow) {
   const requestedTtl = Number(ttlMs);
   const ttl = Number.isFinite(requestedTtl)
     ? Math.min(ANON_QUEUE_TTL_MAX_MS, Math.max(60 * 1000, requestedTtl))
@@ -879,6 +880,9 @@ function anonCreateQueue(ttlMs, signingPublicKey) {
   if (signingPublicKey !== undefined && !effectiveSigningPublicKey) {
     return { status: 400, body: { ok: false, reason: 'INVALID_SIGNING_KEY' } };
   }
+  if (pow !== undefined && !isPowChallenge(pow)) {
+    return { status: 400, body: { ok: false, reason: 'INVALID_POW_CHALLENGE' } };
+  }
   const queueId = anonRandomId('q', 16);
   const senderToken = anonRandomToken();
   const recipientToken = anonRandomToken();
@@ -888,6 +892,8 @@ function anonCreateQueue(ttlMs, signingPublicKey) {
     senderTokenHash: anonHash(senderToken),
     recipientTokenHash: anonHash(recipientToken),
     signingPublicKey: effectiveSigningPublicKey || null,
+    pow: pow || null,
+    powUsed: false,
     createdAt: now,
     expiresAt: now + ttl,
     packets: new Map(),
@@ -898,7 +904,7 @@ function anonCreateQueue(ttlMs, signingPublicKey) {
   };
 }
 
-function anonEnqueue(queueId, senderToken, packet, auth) {
+function anonEnqueue(queueId, senderToken, packet, auth, pow) {
   if (typeof queueId !== 'string' || typeof senderToken !== 'string' || typeof packet !== 'string') {
     return { status: 400, body: { ok: false, reason: 'missing fields' } };
   }
@@ -912,8 +918,22 @@ function anonEnqueue(queueId, senderToken, packet, auth) {
   if (anonHash(senderToken) !== queue.senderTokenHash) {
     return { status: 403, body: { ok: false, reason: 'INVALID_SENDER_TOKEN' } };
   }
-  const authError = anonVerifyCommand(queue, 'enqueue', { queueId, token: senderToken, packet }, auth);
+  const authError = anonVerifyCommand(
+    queue,
+    'enqueue',
+    { queueId, token: senderToken, packet, pow },
+    auth,
+  );
   if (authError) return authError;
+  if (queue.pow && !queue.powUsed) {
+    if (!isPowSolution(pow)) {
+      return { status: 400, body: { ok: false, reason: 'POW_REQUIRED' } };
+    }
+    if (!verifyPow(queue.pow, pow)) {
+      return { status: 403, body: { ok: false, reason: 'INVALID_POW' } };
+    }
+    queue.powUsed = true;
+  }
   const bytes = anonDecodeBase64(packet);
   if (!bytes) return { status: 400, body: { ok: false, reason: 'INVALID_PACKET' } };
   if (!ANON_PACKET_PROFILES.has(bytes.length)) {
@@ -1001,7 +1021,7 @@ app.post('/api/anon/queues', (req, res) => {
   if (!anonRateLimit(`create:${anonClientKey(req)}`, 20, 60 * 60 * 1000)) {
     return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
   }
-  const result = anonCreateQueue(req.body?.ttlMs, req.body?.signingPublicKey);
+  const result = anonCreateQueue(req.body?.ttlMs, req.body?.signingPublicKey, req.body?.pow);
   return res.status(result.status).json(result.body);
 });
 
@@ -1010,12 +1030,12 @@ app.post('/api/anon/enqueue', (req, res) => {
   if (!anonRateLimit(`enqueue:${anonClientKey(req)}`, 100, 60 * 1000)) {
     return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
   }
-  const { queueId, senderToken, packet, signature, signedAt, commandNonce } = req.body || {};
+  const { queueId, senderToken, packet, pow, signature, signedAt, commandNonce } = req.body || {};
   const result = anonEnqueue(queueId, senderToken, packet, {
     signature,
     signedAt,
     commandNonce,
-  });
+  }, pow);
   return res.status(result.status).json(result.body);
 });
 
@@ -1113,7 +1133,7 @@ app.post('/api/anon/route', async (req, res) => {
     if (typeof route.replyPublicKey !== 'string') {
       return res.status(400).json({ ok: false, reason: 'INVALID_REPLY_KEY' });
     }
-    const created = anonCreateQueue(route.ttlMs, route.signingPublicKey);
+    const created = anonCreateQueue(route.ttlMs, route.signingPublicKey, route.pow);
     if (created.status !== 201) {
       return res.status(created.status).json(created.body);
     }
@@ -1145,7 +1165,7 @@ app.post('/api/anon/route', async (req, res) => {
         signature: route.signature,
         signedAt: route.signedAt,
         commandNonce: route.commandNonce,
-      });
+      }, route.pow);
       break;
     case 'poll':
       if (!anonRateLimit(`route-poll:${route.queueId}`, 100, 60 * 1000)) {

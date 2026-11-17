@@ -63,4 +63,26 @@ describe('anonymous contact pairing', () => {
     const alice = await createInvitation(relay, 'http://localhost');
     expect(contactFromOffer(alice!.inbox, alice!.invite)).toBeNull();
   });
+
+  it('requires first-contact proof of work and propagates the difficulty', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = await createInvitation(relay, 'http://localhost', undefined, 8);
+    expect(alice?.invite.pow?.difficulty).toBe(8);
+
+    const bob = await acceptInvitation(relay, alice!.invite);
+    expect(bob).not.toBeNull();
+    expect(bob!.contact.inbox.pow?.difficulty).toBe(8);
+    expect(bob!.offerSent).toBe(true);
+
+    await sendContactMessage(relay, bob!.contact, 'hello alice');
+    const messages = await receiveInboxMessages(relay, alice!.inbox);
+    expect(messages.map((message) => message.body)).toContain('hello alice');
+  });
+
+  it('rejects an invalid proof-of-work difficulty', async () => {
+    const relay = new InMemoryAnonRelay();
+    await expect(createInvitation(relay, 'http://localhost', undefined, 0)).resolves.toBeNull();
+    await expect(createInvitation(relay, 'http://localhost', undefined, 25)).resolves.toBeNull();
+    await expect(createInvitation(relay, 'http://localhost', undefined, 1.5)).resolves.toBeNull();
+  });
 });

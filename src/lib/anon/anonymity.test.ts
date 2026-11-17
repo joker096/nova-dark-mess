@@ -72,20 +72,26 @@ describe('proof-of-work', () => {
   it('accepts a valid solution', async () => {
     const challenge = createPowChallenge(8);
     const solution = await solvePow(challenge);
-    await expect(verifyPow(challenge, solution)).resolves.toBe(true);
+    expect(verifyPow(challenge, solution)).toBe(true);
   });
 
   it('rejects a wrong nonce', async () => {
     const challenge = createPowChallenge(8);
     const solution = await solvePow(challenge);
-    await expect(verifyPow(challenge, { ...solution, nonce: solution.nonce + 1 })).resolves.toBe(false);
+    expect(verifyPow(challenge, { ...solution, nonce: solution.nonce + 1 })).toBe(false);
   });
 
   it('rejects a solution below the required difficulty', async () => {
     const easy = createPowChallenge(2);
     const solution = await solvePow(easy);
     const harder = { ...easy, difficulty: 32 };
-    await expect(verifyPow(harder, solution)).resolves.toBe(false);
+    expect(verifyPow(harder, solution)).toBe(false);
+  });
+
+  it('rejects malformed challenges and solutions', () => {
+    expect(() => createPowChallenge(0)).toThrow();
+    expect(() => createPowChallenge(25)).toThrow();
+    expect(verifyPow({ challenge: 'short', difficulty: 8 }, { nonce: 0, digest: 'x' })).toBe(false);
   });
 });
 

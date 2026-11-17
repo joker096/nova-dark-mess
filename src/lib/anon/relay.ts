@@ -69,8 +69,8 @@ export class InMemoryAnonRelay {
     senderToken: string,
     payload: string,
     signingKey?: string,
-    ttlMs = 24 * 60 * 60 * 1000,
     pow?: PowSolution,
+    ttlMs = 24 * 60 * 60 * 1000,
   ): EnqueueResult {
     const queue = this.getQueue(queueId);
     if (queue.tokens.senderToken !== senderToken) throw new Error('Invalid sender token');

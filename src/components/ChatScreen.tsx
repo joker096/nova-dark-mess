@@ -42,6 +42,8 @@ import {
   UserMinus,
   ShieldCheck,
   VolumeX,
+  AlertCircle,
+  RefreshCw,
 } from 'lucide-react';
 import {
   CONVERSATION_HISTORIES,
@@ -750,6 +752,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
   };
   const [sendSilently, setSendSilently] = useState(false);
 
+  // Messages whose send failed and await a manual retry (keyed by message id).
+  const [failedSendIds, setFailedSendIds] = useState<Set<string>>(new Set());
+
   // Voice recording & waveform staging states
   const voiceMemoRef = useRef<VoiceMemoInputHandle>(null);
   const [recordedVoiceNote, setRecordedVoiceNote] = useState<VoiceNoteData | null>(null);
@@ -958,11 +963,57 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     return false;
   });
 
+  // Groups consecutive messages from the same sender into visual blocks and
+  // inserts day separators ("Today", "Yesterday", DD.MM.YYYY). In search
+  // mode grouping is disabled so every match keeps its full context.
+  type ChatRenderItem =
+    | { type: 'message'; msg: ChatMessage; groupStart: boolean }
+    | { type: 'date'; label: string };
+
+  const formatDateSeparator = (ts: number): string => {
+    const d = new Date(ts);
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const toDateKey = (date: Date) =>
+      `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+    if (toDateKey(d) === toDateKey(today)) return t('chat.dateToday');
+    if (toDateKey(d) === toDateKey(yesterday)) return t('chat.dateYesterday');
+    return d.toLocaleDateString(undefined, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
   // Displayed messages: in 'filtered' mode, only matches are shown. In 'context' mode, the full timeline is shown.
   const displayedMessages =
     isSearchOpen && searchQuery.trim() && searchFilterMode === 'filtered'
       ? matchingMessages
       : messages;
+
+  const renderedMessages = useMemo<ChatRenderItem[]>(() => {
+    const list = displayedMessages;
+    const items: ChatRenderItem[] = [];
+    let prevSender: string | null = null;
+    let prevDateKey: string | null = null;
+
+    for (const msg of list) {
+      const ts = msg.createdAt ?? Date.parse(msg.time);
+      const dateKey = Number.isFinite(ts) ? `${new Date(ts).getFullYear()}-${new Date(ts).getMonth()}-${new Date(ts).getDate()}` : null;
+
+      if (dateKey && dateKey !== prevDateKey) {
+        items.push({ type: 'date', label: formatDateSeparator(ts) });
+        prevDateKey = dateKey;
+      }
+
+      const groupStart = prevSender !== msg.senderId;
+      items.push({ type: 'message', msg, groupStart });
+      prevSender = msg.senderId;
+    }
+
+    return items;
+  }, [displayedMessages, t]);
 
   const scrollToMessage = (msgId: string) => {
     const el = document.getElementById(`msg-${msgId}`);
@@ -2206,7 +2257,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       images: currentAttachment?.images,
       document: currentAttachment?.document,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      createdAt: Date.now(),
       isRead: false,
+      deliveryStatus: 'queued',
       expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
             viewOnce: viewOnceMode || undefined,
       replyTo: activeReply
@@ -2221,15 +2274,39 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     setMessages((prev) => [...prev, newMessage]);
     playSound('outgoing');
     if (text) {
-      if (isGroupChat) {
-        void groupManager.sendText(text).catch((err) => {
-          console.warn('Group message encryption failed:', err);
-        });
-      } else {
-        void encryptAndSendMessage(chatId, text).catch((err) => {
-          console.warn('Message encryption failed:', err);
-        });
-      }
+      const promise = isGroupChat
+        ? groupManager.sendText(text)
+        : encryptAndSendMessage(chatId, text);
+      void promise.then(() => {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m
+          )
+        );
+        // Simulated delivery → read lifecycle (real transport replaces these timers).
+        setTimeout(() => {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === messageId ? { ...m, deliveryStatus: 'delivered' as const } : m
+            )
+          );
+        }, 700);
+        setTimeout(() => {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === messageId ? { ...m, deliveryStatus: 'read' as const, isRead: true } : m
+            )
+          );
+        }, 1400);
+      }).catch((err) => {
+        console.warn('Message send failed:', err);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === messageId ? { ...m, deliveryStatus: 'error' as const } : m
+          )
+        );
+        setFailedSendIds((prev) => new Set(prev).add(messageId));
+      });
     }
     if (currentAttachment?.document) {
       startLocalFileTransfer(
@@ -2243,23 +2320,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     }
     setReplyingTo(null);
     setStagedAttachment(null);
-
-    if (isGroupChat) {
-      setTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-        );
-      }, 500);
-      appendConversationHistory(chatId, [newMessage]);
-      return;
-    }
-
-    // Transition read status after 500ms
-    setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
-    }, 500);
 
     if (sendSilently) {
       appendConversationHistory(chatId, [newMessage]);
@@ -2323,6 +2383,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     }, 2600);
   };
 
+  const handleRetrySend = (messageId: string) => {
+    setFailedSendIds((prev) => {
+      const next = new Set(prev);
+      next.delete(messageId);
+      return next;
+    });
+    const msg = messages.find((m) => m.id === messageId);
+    if (!msg) return;
+    const reply = msg.replyTo ? msg : null;
+    handleSendMessage(msg.text ?? undefined, reply);
+    // Remove the failed duplicate after the optimistic re-send is queued.
+    setMessages((prev) => prev.filter((m) => m.id !== messageId));
+  };
+
   // Context-aware Smart Reply suggestions based on the last received message content.
   // They only make sense right after an incoming message: suggesting "For sure!"
   // under your own message replies to nothing.
@@ -2346,6 +2420,77 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     return ['Nice! 👍', 'Haha 😄', 'For sure!'];
   }, [lastReceivedMessage, dismissedSmartReplyMsgId]);
   const shouldShowSmartReplies = smartReplies.length > 0 && !inputText.trim();
+
+  // Renders the delivery/status icon for an outgoing message bubble based on
+  // deliveryStatus (queued → sent → delivered → read, or error with retry).
+  const renderMessageStatus = (msg: ChatMessage) => {
+    const status = msg.deliveryStatus ?? (msg.isRead ? 'read' : 'sent');
+    const isError = status === 'error';
+    const isSending = status === 'queued';
+    const isDelivered = status === 'delivered';
+    const isRead = status === 'read';
+    return (
+      <span
+        className="flex items-center gap-1.5 text-[10px] font-mono select-none"
+        title={
+          isError
+            ? t('common.failed')
+            : isSending
+            ? t('common.sending')
+            : isRead || isDelivered
+            ? t('common.read')
+            : t('common.sent')
+        }
+      >
+        {isError ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleRetrySend(msg.id);
+            }}
+            className="flex items-center gap-1 text-[var(--nova-accent-color, #ff4e18)] hover:text-[var(--nova-accent-color, #ff5d2b)] transition cursor-pointer"
+            title={t('common.retry')}
+            aria-label={`${t('common.retry')}: ${msg.text ?? ''}`}
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span className="text-[9px]">{t('common.retry')}</span>
+          </button>
+        ) : isSending ? (
+          <span className="inline-flex items-center text-[#8c919d] animate-in fade-in duration-150">
+            <Clock className="w-3 h-3 animate-pulse" />
+            <span className="text-[9px] pl-0.5">{t('common.sending')}</span>
+          </span>
+        ) : (
+          <>
+            {isDelivered ? (
+              <span className="inline-flex items-center text-sky-400/80 animate-in zoom-in-75 duration-200 font-bold">
+                <CheckCheck className="w-3.5 h-3.5 inline-block stroke-[2.5]" />
+              </span>
+            ) : (
+              <span className="inline-flex items-center text-white/60 animate-in fade-in duration-150">
+                <Check className="w-3.5 h-3.5 inline-block stroke-[2]" />
+              </span>
+            )}
+            {isRead && (
+              <span
+                className="inline-flex items-center gap-1 pl-1 ml-0.5 border-l border-white/20 animate-in fade-in zoom-in-75 duration-200 select-none"
+                title={t('common.read')}
+                aria-hidden="true"
+              >
+                <img
+                  src={profile.avatar}
+                  alt="Seen"
+                  className="w-3.5 h-3.5 rounded-full object-cover ring-1 ring-white/60 shadow-sm"
+                />
+                <span className="text-[9px] font-semibold text-white/90 hidden sm:inline">Seen</span>
+              </span>
+            )}
+          </>
+        )}
+      </span>
+    );
+  };
 
   // ID of the latest message sent by 'me' that has been read by Katie
   const latestReadSentMsgId = useMemo(() => {
@@ -3091,7 +3236,21 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
           </div>
         )}
 
-        {displayedMessages.map((msg) => {
+        {renderedMessages.map((item, idx) => {
+          if (item.type === 'date') {
+            return (
+              <div
+                key={`date-${item.label}`}
+                className="flex justify-center my-3"
+              >
+                <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-[#8c919d]">
+                  {item.label}
+                </span>
+              </div>
+            );
+          }
+
+          const msg = item.msg;
           const isMine = msg.senderId === 'me';
           const isPickerOpen = activeReactionMsgId === msg.id;
           const isHighlighted = highlightedMsgId === msg.id;
@@ -3145,7 +3304,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
             <div
               key={msg.id}
               id={`msg-${msg.id}`}
-              className={`flex flex-col relative transition-all duration-300 ${
+              className={`flex flex-col relative transition-all duration-300 ${item.groupStart ? 'mt-2' : 'mt-0'} ${
                 isMine ? 'items-end' : 'items-start'
               } ${isDeleting ? 'msg-deleting' : ''}`}
             >
@@ -3609,37 +3768,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                             <Reply className="w-2.5 h-2.5" />
                             <span className="text-[9.5px]">Reply</span>
                           </button>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-white/75 font-mono">{msg.time}</span>
-                            {msg.isRead ? (
-                              <span
-                                title={t('common.read')}
-                                className="inline-flex items-center text-sky-400 drop-shadow-[0_0_6px_rgba(56,189,248,0.8)] animate-in zoom-in-75 duration-200 font-bold"
-                              >
-                                <CheckCheck className="w-3.5 h-3.5 inline-block stroke-[2.5]" />
-                              </span>
-                            ) : (
-                              <span
-                                title={t('common.sent')}
-                                className="inline-flex items-center text-white/50 animate-in fade-in duration-150"
-                              >
-                                <Check className="w-3.5 h-3.5 inline-block stroke-[2]" />
-                              </span>
-                            )}
-                            {msg.id === latestReadSentMsgId && (
-                              <span
-                                className="inline-flex items-center gap-1 pl-1 ml-0.5 border-l border-white/20 animate-in fade-in zoom-in-75 duration-200 select-none"
-                                title={t('common.read')}
-                              >
-                                <img
-                                  src={profile.avatar}
-                                  alt="Seen"
-                                  className="w-3.5 h-3.5 rounded-full object-cover ring-1 ring-white/60 shadow-sm"
-                                />
-                                <span className="text-[9px] font-semibold text-white/90 hidden sm:inline">Seen</span>
-                              </span>
-                            )}
-                          </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] text-white/75 font-mono">{msg.time}</span>
+                              {renderMessageStatus(msg)}
+                            </div>
                         </div>
                       </div>
                     ) : (
@@ -3783,34 +3915,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                           </div>
                           <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-white/85 font-mono">{msg.time}</span>
-                            {msg.isRead ? (
-                              <span
-                                title={t('common.read')}
-                                className="inline-flex items-center text-sky-200 drop-shadow-[0_0_6px_rgba(56,189,248,0.9)] animate-in zoom-in-75 duration-200 font-bold"
-                              >
-                                <CheckCheck className="w-3.5 h-3.5 inline-block stroke-[2.5]" />
-                              </span>
-                            ) : (
-                              <span
-                                title={t('common.sent')}
-                                className="inline-flex items-center text-white/60 animate-in fade-in duration-150"
-                              >
-                                <Check className="w-3.5 h-3.5 inline-block stroke-[2]" />
-                              </span>
-                            )}
-                            {msg.id === latestReadSentMsgId && (
-                              <span
-                                className="inline-flex items-center gap-1 pl-1 ml-0.5 border-l border-white/20 animate-in fade-in zoom-in-75 duration-200 select-none"
-                                title={t('common.read')}
-                              >
-                                <img
-                                  src={profile.avatar}
-                                  alt="Seen"
-                                  className="w-3.5 h-3.5 rounded-full object-cover ring-1 ring-white/60 shadow-sm"
-                                />
-                                <span className="text-[9px] font-semibold text-white/95 hidden sm:inline">Seen</span>
-                              </span>
-                            )}
+                            {renderMessageStatus(msg)}
                           </div>
                         </div>
                       </div>

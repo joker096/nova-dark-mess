@@ -21,7 +21,7 @@ target. Do not use in production until the blockers in §8 are resolved.
   one-way inbox queue; no queue ID is shared between directions.
 - Current implementation: `src/lib/anon/pairing.ts` creates an independent
   inbox queue per party. The inviter shares an invite (`queueId`, `senderToken`,
-  `signingKey`, `recipientPublicKey`, `relayUrl`, `expiresAt`). The invitee
+  `signingKey`, `recipientPublicKey`, `relayUrl`, `expiresAt`, optional `pow`). The invitee
   creates its own inbox and sends a sealed `contact_offer` containing its invite
   to the inviter's queue. Each side then writes to the peer's inbox.
 - Each queue record has:
@@ -30,10 +30,15 @@ target. Do not use in production until the blockers in §8 are resolved.
   - `senderToken`: secret presented by senders when enqueuing.
   - `recipientToken`: secret presented by recipients when polling/acking.
   - `signingPublicKey`: Ed25519 public key used to verify queue commands.
+  - `pow`: optional first-contact proof-of-work challenge; `powUsed` marks it
+    consumed after the first accepted enqueue.
 - The queue creator generates an Ed25519 key pair, sends `signingPublicKey` to
   the relay, and puts the private `signingKey` in the invite. The relay stores
   only the public key. Legacy queues created without a `signingPublicKey` remain
   unsigned for compatibility.
+- If the invite carries a `pow` challenge, the sender solves it once and
+  includes the solution in the first `enqueue`. The relay verifies the solution
+  and marks the challenge used; later sends on that queue do not need PoW.
 - The raw relay API still supports a legacy single queue with both tokens; using
   it for both directions reintroduces linkability. Pairing is the supported path.
 - Pairing removes the shared queue ID, but the relay/proxy can still correlate
@@ -80,9 +85,14 @@ creates a legacy unsigned queue; an invalid key returns `INVALID_SIGNING_KEY`.
 The direct create response does not return the signing key because the creator
 already holds it.
 
+The creator may also include a `pow` challenge:
+`{challenge: base64url, difficulty: 1..24}`. The relay binds it to the queue
+and requires a matching `pow` solution on the first enqueue. Invalid difficulty
+or malformed challenge returns `INVALID_POW_CHALLENGE`.
+
 `ProxyAnonTransport.createQueue` generates the signing key pair locally, sends
-`signingPublicKey` inside the sealed `create` command, and receives the queue
-credentials in a response sealed to an ephemeral reply key.
+`signingPublicKey` (and optional `pow`) inside the sealed `create` command, and
+receives the queue credentials in a response sealed to an ephemeral reply key.
 
 ### Signed commands
 
@@ -97,13 +107,16 @@ The signed message is the UTF-8 JSON of:
 
 ```json
 {"v":1,"action":"enqueue","queueId":"q_...","token":"...",
- "signedAt":1700000000000,"commandNonce":"...","packet":"..."}
+ "signedAt":1700000000000,"commandNonce":"...","packet":"...",
+ "pow":{"nonce":123,"digest":"..."}}
 ```
 
 Field order is fixed. `token` is the relevant bearer token. Action-specific
 fields are `packet` for `enqueue`, `limit` for `poll`, `packetIds` for `ack`,
-and none for `delete_queue`. `signedAt` must be within 5 minutes of relay time
-and no more than 60 seconds in the future. A reused `commandNonce` is rejected.
+and none for `delete_queue`. `pow` is included for `enqueue` only when the
+invite carries a challenge and the queue has not consumed it. `signedAt` must be
+within 5 minutes of relay time and no more than 60 seconds in the future. A
+reused `commandNonce` is rejected.
 
 ### enqueue
 
@@ -114,6 +127,9 @@ Rules:
 
 - validate sender token against its stored hash;
 - verify the queue-key signature, timestamp, and command nonce;
+- if the queue has an unused `pow` challenge, require a valid solution and mark
+  it used; missing solution returns `POW_REQUIRED`, bad solution
+  `INVALID_POW`;
 - reject if queue is expired or missing;
 - require the decoded packet length to be exactly 4096, 16384, or 65536 bytes;
 - store ciphertext only;
@@ -165,11 +181,12 @@ the relay's routing key. An `enqueue` plaintext looks like:
 ```json
 {"v":1,"iat":1700000000000,"nonce":"...","action":"enqueue",
  "queueId":"q_...","token":"...","packet":"...",
- "signature":"...","signedAt":1700000000000,"commandNonce":"..."}
+ "signature":"...","signedAt":1700000000000,"commandNonce":"...",
+ "pow":{"nonce":123,"digest":"..."}}
 ```
 
-A `create` plaintext carries `ttlMs`, `replyPublicKey`, and
-`signingPublicKey` instead of queue credentials. The relay creates the queue and
+A `create` plaintext carries `ttlMs`, `replyPublicKey`,
+`signingPublicKey`, and optional `pow` instead of queue credentials. The relay creates the queue and
 returns `{ok:true,envelope}`, where `envelope` is sealed to `replyPublicKey` and
 contains `{action:"create",queueId,senderToken,recipientToken,expiresAt}`. The
 proxy cannot read either side.
@@ -205,9 +222,10 @@ legacy.
 - The reference server is in-memory (`anonQueues` in `server.js`); queues are
   lost on restart.
 - Per queue it stores `queueId`, `senderTokenHash`, `recipientTokenHash`,
-  `signingPublicKey`, `createdAt`, `expiresAt`, and packets (`packetId`, base64
-  payload, `createdAt`, `expiresAt`). Each queue is one inbox; the relay does not
-  store a sender/recipient queue pair.
+  `signingPublicKey`, optional `pow` challenge, `powUsed`, `createdAt`,
+  `expiresAt`, and packets (`packetId`, base64 payload, `createdAt`,
+  `expiresAt`). Each queue is one inbox; the relay does not store a
+  sender/recipient queue pair.
 - Queue TTL: 14 days default, 21 days maximum. Packet TTL: 24 hours.
 - Per-queue cap: 200 packets.
 - Routing nonces are cached in memory for 5 minutes to reject envelope replay.
@@ -224,6 +242,8 @@ legacy.
 - Sender and recipient tokens are generated with 32 bytes of CSPRNG output.
 - Queue signing keys are Ed25519; private keys stay in invites, public keys at
   the relay.
+- First-contact PoW is SHA-256 with 1-24 leading zero bits over
+  `challenge || nonce`; the relay verifies it before accepting queued data.
 - Queue IDs are 16 bytes of CSPRNG output.
 - Relay must not log request bodies.
 - Client should use TLS to relay (and proxy/Tor in later phases). Invite decoding
@@ -247,6 +267,9 @@ legacy.
 - `INVALID_SENDER_TOKEN`
 - `INVALID_RECIPIENT_TOKEN`
 - `INVALID_SIGNING_KEY`
+- `INVALID_POW_CHALLENGE`
+- `POW_REQUIRED`
+- `INVALID_POW`
 - `MISSING_SIGNATURE`
 - `STALE_COMMAND`
 - `REPLAYED_COMMAND`
@@ -273,8 +296,8 @@ Current blockers before this protocol can be called anonymous v1:
 - The app must use sealed create plus `pairing.ts`; the direct create endpoint and
   legacy single-queue usage still exist.
 - Clients must pin the relay routing public key; key distribution is not automated.
-- One-time invites and PoW must be enforced server-side; queue-key signatures
-  are enforced for new queues.
+- One-time invites must be enforced server-side; queue-key signatures and
+  first-contact PoW are enforced for new queues.
 - Invite decoding enforces expiry and HTTPS/localhost; direct transport config
   must apply the same policy when the app is wired.
 - The transport must be wired into the app with durable storage.

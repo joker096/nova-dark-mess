@@ -11,7 +11,6 @@ import {
 import { isQueuePrivateKey, isQueuePublicKey } from './signing';
 import {
   createPowChallenge,
-  isPowChallenge,
   POW_MAX_DIFFICULTY,
   POW_MIN_DIFFICULTY,
   type PowChallenge,
@@ -34,6 +33,7 @@ export interface LocalInbox {
   signingPublicKey: string;
   recipientPublicKey: string;
   recipientPrivateKey: string;
+  pow?: PowChallenge;
   createdAt: number;
   expiresAt: number;
 }
@@ -65,6 +65,7 @@ export function inviteFromInbox(inbox: LocalInbox): AnonInvite {
     signingKey: inbox.signingKey,
     recipientPublicKey: inbox.recipientPublicKey,
     expiresAt: inbox.expiresAt,
+    ...(inbox.pow ? { pow: inbox.pow } : {}),
   };
 }
 
@@ -72,9 +73,21 @@ export async function createInvitation(
   transport: InboxTransport,
   relayUrl: string,
   ttlMs?: number,
+  powDifficulty?: number,
 ): Promise<Invitation | null> {
   if (!isAllowedRelayUrl(relayUrl)) return null;
-  const created = await transport.createQueue(ttlMs);
+  let pow: PowChallenge | undefined;
+  if (powDifficulty !== undefined) {
+    if (
+      !Number.isInteger(powDifficulty) ||
+      powDifficulty < POW_MIN_DIFFICULTY ||
+      powDifficulty > POW_MAX_DIFFICULTY
+    ) {
+      return null;
+    }
+    pow = createPowChallenge(powDifficulty);
+  }
+  const created = await transport.createQueue(ttlMs, pow);
   if (
     !created ||
     !isQueueId(created.queueId) ||
@@ -98,6 +111,7 @@ export async function createInvitation(
     signingPublicKey: created.signingPublicKey,
     recipientPublicKey: bufferToBase64(x25519.getPublicKey(secret)),
     recipientPrivateKey: bufferToBase64(secret),
+    ...(pow ? { pow } : {}),
     createdAt: Date.now(),
     expiresAt: created.expiresAt,
   };
@@ -136,7 +150,12 @@ export async function acceptInvitation(
   invite: AnonInvite,
 ): Promise<{ contact: Contact; offerSent: boolean } | null> {
   if (!isAnonInvite(invite)) return null;
-  const own = await createInvitation(transport, invite.relayUrl);
+  const own = await createInvitation(
+    transport,
+    invite.relayUrl,
+    undefined,
+    invite.pow?.difficulty,
+  );
   if (!own) return null;
   const offerSent = await sendContactOffer(transport, invite, own.inbox);
   return {

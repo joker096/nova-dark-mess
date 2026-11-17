@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { InMemoryAnonRelay } from './relay';
 import { encodeFixedPacket } from './packet';
+import { createPowChallenge, solvePow } from './spam';
 
 describe('anon relay', () => {
   it('creates a queue with separate sender and recipient tokens', () => {
@@ -68,5 +69,34 @@ describe('anon relay', () => {
     expect(() => relay.enqueue(queueId, tokens.senderToken, btoa('x'))).toThrow(
       'Missing command signature',
     );
+  });
+
+  it('requires proof of work once when the queue has a challenge', async () => {
+    const relay = new InMemoryAnonRelay();
+    const pow = createPowChallenge(8);
+    const { queueId, tokens, signingKey } = relay.createQueue(undefined, pow);
+    const packet = btoa('x');
+    expect(() => relay.enqueue(queueId, tokens.senderToken, packet, signingKey)).toThrow(
+      'Invalid proof of work',
+    );
+
+    const solution = await solvePow(pow);
+    const first = relay.enqueue(queueId, tokens.senderToken, packet, signingKey, solution);
+    expect(first.packetId).toBeTruthy();
+
+    const second = relay.enqueue(queueId, tokens.senderToken, packet, signingKey);
+    expect(second.packetId).toBeTruthy();
+  });
+
+  it('rejects an invalid proof of work', () => {
+    const relay = new InMemoryAnonRelay();
+    const pow = createPowChallenge(8);
+    const { queueId, tokens, signingKey } = relay.createQueue(undefined, pow);
+    expect(() =>
+      relay.enqueue(queueId, tokens.senderToken, btoa('x'), signingKey, {
+        nonce: 0,
+        digest: 'A'.repeat(43),
+      }),
+    ).toThrow('Invalid proof of work');
   });
 });

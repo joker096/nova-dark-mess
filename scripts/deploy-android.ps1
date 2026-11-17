@@ -20,7 +20,12 @@ param(
   [string]$KeyPassword = '',
 
   [switch]$SkipTests,
-  [switch]$SkipLint
+  [switch]$SkipLint,
+
+  # Fingerprint of the run against the existing upload.jks. Play rejects any AAB
+  # signed with another key, so the build refuses to run on a foreign key unless
+  # you pass -AllowKeyChange (only after requesting an upload key reset in Play).
+  [switch]$AllowKeyChange
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,8 +35,14 @@ $CARGO_TOML = Join-Path $ROOT 'src-tauri\Cargo.toml'
 $RELEASE_NOTES = Join-Path $ROOT 'RELEASE_NOTES.md'
 $ANDROID_DIR = Join-Path $ROOT 'src-tauri\gen\android'
 $KEYSTORE_PROPS = Join-Path $ANDROID_DIR 'keystore.properties'
-$DEFAULT_KEYSTORE = Join-Path $ANDROID_DIR 'keystore\upload.jks'
+$DEFAULT_KEYSTORE = Join-Path $ROOT 'play-upload-key.jks'
 $ARTIFACTS = Join-Path $ROOT 'dist\android'
+
+# Google Play upload key (alias `messandanger`). Every AAB uploaded so far was
+# signed with it, and Play ties the next upload to this SHA-1.
+$EXPECTED_UPLOAD_SHA1 = '5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4'
+$EXPECTED_UPLOAD_SHA256 = '13:36:84:83:A8:79:06:AD:1A:61:97:86:91:03:9A:BA:DE:F0:70:E7:1C:9B:52:8E:E4:73:A2:73:A3:9F:86:3D'
+$EXPECTED_UPLOAD_ALIAS = 'messandanger'
 
 $keystoreProps = @{}
 if (Test-Path -LiteralPath $KEYSTORE_PROPS) {
@@ -48,6 +59,8 @@ if ($propsStoreFile) {
   $propsKeystorePath = if ([IO.Path]::IsPathRooted($propsStoreFile)) {
     $propsStoreFile
   } else {
+    # Relative storeFile is resolved the same way Gradle's rootProject.file()
+    # does it: against src-tauri/gen/android, NOT the app/ module dir.
     Join-Path $ANDROID_DIR $propsStoreFile
   }
   $propsKeystorePath = [IO.Path]::GetFullPath($propsKeystorePath)
@@ -121,6 +134,13 @@ Write-Host "║  Nova Dark Messenger — Android Deploy ($Channel)              
 Write-Host "║  Версия: $Version                                              ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 
+# Gradle (app/build.gradle.kts) reads keystore.properties with rootProject.file(),
+# i.e. relative to src-tauri/gen/android. An absolute storeFile would make Gradle
+# open a different key than the one verified above, so warn early.
+if ($Channel -eq 'release' -and $propsStoreFile -and [IO.Path]::IsPathRooted($propsStoreFile) -and $propsKeystorePath -ne $resolvedKeystorePath) {
+  Write-Warning "keystore.properties uses an absolute storeFile ($propsStoreFile). Gradle будет вынужден взять $resolvedKeystorePath через ANDROID_KEYSTORE_PATH; лучше хранить относительный путь."
+}
+
 # ── 1. Проверка окружения ─────────────────────────────────────────
 Write-Host "`n[1/7] Проверка окружения..." -ForegroundColor Yellow
 
@@ -158,10 +178,26 @@ if ($Channel -eq 'release') {
     Write-Error "Пароль keystore не задан. Задайте ANDROID_KEYSTORE_PASSWORD или KEYSTORE_PASSWORD."
     exit 1
   }
-  $keytoolCheck = & keytool -list -keystore $resolvedKeystorePath -storepass $resolvedKeystorePassword -alias $resolvedKeyAlias 2>&1
-  if ($LASTEXITCODE -ne 0) {
-    Write-Error "Не удалось открыть keystore/alias '$resolvedKeyAlias'. Проверьте путь, пароль и alias."
+  # keytool writes its JKS-format warnings to stderr. Capture via a temp file
+  # instead of 2>&1: in PowerShell 5.1 a redirected native stderr line becomes an
+  # ErrorRecord, and $ErrorActionPreference='Stop' would abort the build.
+  $keytoolOut = Join-Path ([IO.Path]::GetTempPath()) "nova-keytool-$PID.txt"
+  cmd /c "keytool -list -v -keystore `"$resolvedKeystorePath`" -storepass $resolvedKeystorePassword -alias $resolvedKeyAlias > `"$keytoolOut`" 2>&1" | Out-Null
+  $keytoolExit = $LASTEXITCODE
+  $keytoolCheck = if (Test-Path -LiteralPath $keytoolOut) { Get-Content -LiteralPath $keytoolOut } else { @() }
+  Remove-Item -LiteralPath $keytoolOut -Force -ErrorAction SilentlyContinue
+  if ($keytoolExit -ne 0) {
+    Write-Error "Не удалось открыть keystore/alias '$resolvedKeyAlias'. Проверьте путь, пароль и alias (alias Play-ключа: '$EXPECTED_UPLOAD_ALIAS')."
     exit 1
+  }
+  $selectedSha1 = (($keytoolCheck | Select-String -Pattern 'SHA1:' | Select-Object -First 1).Line -replace '^.*SHA1:\s*', '').Trim().ToUpperInvariant()
+  Write-Host "   SHA-1 ключа: $selectedSha1" -ForegroundColor Green
+  if ($selectedSha1 -ne $EXPECTED_UPLOAD_SHA1) {
+    if (-not $AllowKeyChange) {
+      Write-Error "Выбран НЕ Play upload-ключ ($resolvedKeystorePath, alias '$resolvedKeyAlias'). Play примет только SHA-1 $EXPECTED_UPLOAD_SHA1 (alias '$EXPECTED_UPLOAD_ALIAS'), а у этого ключа $selectedSha1. Укажите -KeystorePath play-upload-key.jks -KeyAlias messandanger (пароль: BUBBLEWRAP_KEYSTORE_PASSWORD) или, если ключ действительно меняется, запросите upload key reset в Play Console и повторите с -AllowKeyChange."
+      exit 1
+    }
+    Write-Warning "Ключ не совпадает с Play upload-ключом ($selectedSha1). Сборка продолжена из-за -AllowKeyChange; Play отклонит AAB, пока ключ не сброшен."
   }
   # Export the canonical names consumed by app/build.gradle.kts, so Gradle
   # signs the release bundle with the same key this script verifies.
@@ -287,6 +323,11 @@ if ($Channel -eq 'release') {
 
   if ($artifactFingerprint -ne $keyFingerprint) {
     Write-Error "AAB подписан не тем ключом. artifact=$artifactFingerprint expected=$keyFingerprint. Проверьте ANDROID_KEYSTORE_* / keystore.properties; не переподписывайте Play-релиз чужим ключом."
+    exit 1
+  }
+
+  if (-not $AllowKeyChange -and $artifactFingerprint -ne $EXPECTED_UPLOAD_SHA256) {
+    Write-Error "AAB подписан не Play upload-ключом (artifact=$artifactFingerprint, ожидался $EXPECTED_UPLOAD_SHA256). Play ответит 'Набор App Bundle подписан с помощью неправильного ключа'. Артефакт не скопирован в $ARTIFACTS."
     exit 1
   }
 
