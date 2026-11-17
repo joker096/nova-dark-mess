@@ -112,18 +112,21 @@ export class ProxyAnonTransport implements AnonTransport {
     senderToken: string,
     packet: string,
     signingKey?: string,
+    pow?: PowSolution,
   ): Promise<EnqueueResult | null> {
     const route: RoutingRequest = {
       action: 'enqueue',
       queueId,
       token: senderToken,
       packet,
+      ...(pow ? { pow } : {}),
     };
     if (signingKey) Object.assign(route, signQueueCommand(signingKey, {
       action: 'enqueue',
       queueId,
       token: senderToken,
       packet,
+      pow,
     }));
     const result = await this.sendRoute<{ ok: boolean; packetId: string; expiresAt: number }>(route);
     if (!result?.packetId) return null;

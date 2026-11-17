@@ -1,6 +1,8 @@
 import { generateQueueId, generateQueueToken } from './ids';
 import { generateQueueSigningKeyPair, signQueueCommand, verifyQueueCommand } from './signing';
 import type { QueueCommandAction, QueueCommandAuth } from './signing';
+import { isPowChallenge, isPowSolution, verifyPow } from './spam';
+import type { PowChallenge, PowSolution } from './spam';
 import type { AnonPacket, EnqueueResult, PollResult, QueueTokens } from './types';
 
 const COMMAND_MAX_AGE_MS = 5 * 60 * 1000;
@@ -10,6 +12,8 @@ export interface InMemoryQueue {
   queueId: string;
   tokens: QueueTokens;
   signingPublicKey: string;
+  pow?: PowChallenge;
+  powUsed: boolean;
   createdAt: number;
   expiresAt: number;
   packets: Map<string, { packet: AnonPacket; acked: boolean }>;
@@ -19,7 +23,10 @@ export class InMemoryAnonRelay {
   private readonly queues = new Map<string, InMemoryQueue>();
   private readonly commandNonces = new Map<string, number>();
 
-  createQueue(ttlMs = 14 * 24 * 60 * 60 * 1000): {
+  createQueue(
+    ttlMs = 14 * 24 * 60 * 60 * 1000,
+    pow?: PowChallenge,
+  ): {
     queueId: string;
     tokens: QueueTokens;
     senderToken: string;
@@ -28,6 +35,9 @@ export class InMemoryAnonRelay {
     signingPublicKey: string;
     expiresAt: number;
   } {
+    if (pow !== undefined && !isPowChallenge(pow)) {
+      throw new Error('Invalid proof-of-work challenge');
+    }
     const queueId = generateQueueId();
     const tokens = { senderToken: generateQueueToken(), recipientToken: generateQueueToken() };
     const signing = generateQueueSigningKeyPair();
@@ -37,6 +47,8 @@ export class InMemoryAnonRelay {
       queueId,
       tokens,
       signingPublicKey: signing.publicKey,
+      pow,
+      powUsed: false,
       createdAt: now,
       expiresAt,
       packets: new Map(),
@@ -58,6 +70,7 @@ export class InMemoryAnonRelay {
     payload: string,
     signingKey?: string,
     ttlMs = 24 * 60 * 60 * 1000,
+    pow?: PowSolution,
   ): EnqueueResult {
     const queue = this.getQueue(queueId);
     if (queue.tokens.senderToken !== senderToken) throw new Error('Invalid sender token');
@@ -68,9 +81,11 @@ export class InMemoryAnonRelay {
           queueId,
           token: senderToken,
           packet: payload,
+          pow,
         })
       : undefined;
-    this.verifyAuth(queue, 'enqueue', { queueId, token: senderToken, packet: payload }, auth);
+    this.verifyAuth(queue, 'enqueue', { queueId, token: senderToken, packet: payload, pow }, auth);
+    this.verifyPow(queue, pow);
     const packetId = `p_${crypto.randomUUID().replace(/-/g, '')}`;
     const now = Date.now();
     queue.packets.set(packetId, {
@@ -178,7 +193,14 @@ export class InMemoryAnonRelay {
   private verifyAuth(
     queue: InMemoryQueue,
     action: QueueCommandAction,
-    fields: { queueId: string; token: string; packet?: string; limit?: number; packetIds?: string[] },
+    fields: {
+      queueId: string;
+      token: string;
+      packet?: string;
+      pow?: PowSolution;
+      limit?: number;
+      packetIds?: string[];
+    },
     auth?: QueueCommandAuth,
   ): void {
     if (!queue.signingPublicKey) return;
@@ -210,6 +232,14 @@ export class InMemoryAnonRelay {
     );
     if (!valid) throw new Error('Invalid command signature');
     this.commandNonces.set(auth.commandNonce, now + COMMAND_MAX_AGE_MS);
+  }
+
+  private verifyPow(queue: InMemoryQueue, pow?: PowSolution): void {
+    if (!queue.pow || queue.powUsed) return;
+    if (!isPowSolution(pow) || !verifyPow(queue.pow, pow)) {
+      throw new Error('Invalid proof of work');
+    }
+    queue.powUsed = true;
   }
 
   private getQueue(queueId: string): InMemoryQueue {

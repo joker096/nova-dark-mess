@@ -1,3 +1,4 @@
+import type { PowSolution } from './spam';
 import type { AnonTransport, EnqueueResult, PollResult } from './types';
 
 export interface JitterOptions {
@@ -42,10 +43,11 @@ export class JitteredTransport implements AnonTransport {
     senderToken: string,
     packet: string,
     signingKey?: string,
+    pow?: PowSolution,
   ): Promise<EnqueueResult | null> {
     const delay = between(this.options.sendMinMs, this.options.sendMaxMs, this.options.random);
     if (delay > 0) await this.options.sleep(delay);
-    return this.inner.enqueue(queueId, senderToken, packet, signingKey);
+    return this.inner.enqueue(queueId, senderToken, packet, signingKey, pow);
   }
 
   async poll(

@@ -9,10 +9,20 @@ import {
   type AnonInvite,
 } from './session';
 import { isQueuePrivateKey, isQueuePublicKey } from './signing';
+import {
+  createPowChallenge,
+  isPowChallenge,
+  POW_MAX_DIFFICULTY,
+  POW_MIN_DIFFICULTY,
+  type PowChallenge,
+} from './spam';
 import type { AnonTransport, CreatedQueue } from './types';
 
 export interface InboxTransport extends AnonTransport {
-  createQueue(ttlMs?: number): CreatedQueue | null | Promise<CreatedQueue | null>;
+  createQueue(
+    ttlMs?: number,
+    pow?: PowChallenge,
+  ): CreatedQueue | null | Promise<CreatedQueue | null>;
 }
 
 export interface LocalInbox {
