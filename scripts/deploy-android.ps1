@@ -275,7 +275,9 @@ if (-not $SkipTests) {
 
 # ── 6. Сборка фронтенда + Tauri ────────────────────────────────────
 Write-Host "`n[6/7] Сборка фронтенда и Tauri Android..." -ForegroundColor Yellow
-  & npm --prefix $ROOT run build
+& npm --prefix $ROOT run build
+# npm on PowerShell 5.1 writes vite warnings to stderr, which PS wraps into an
+# ErrorRecord; rely on npm's exit code, not on $? / stderr.
 if ($LASTEXITCODE -ne 0) { Write-Error "Сборка фронтенда не удалась."; exit 1 }
 
 $tauriArgs = @()
