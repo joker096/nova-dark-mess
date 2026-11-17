@@ -275,23 +275,36 @@ if (-not $SkipTests) {
 
 # ── 6. Сборка фронтенда + Tauri ────────────────────────────────────
 Write-Host "`n[6/7] Сборка фронтенда и Tauri Android..." -ForegroundColor Yellow
-& npm --prefix $ROOT run build
-# npm on PowerShell 5.1 writes vite warnings to stderr, which PS wraps into an
-# ErrorRecord; rely on npm's exit code, not on $? / stderr.
-if ($LASTEXITCODE -ne 0) { Write-Error "Сборка фронтенда не удалась."; exit 1 }
+
+# npm/npx on Windows are .ps1 shims: with $ErrorActionPreference='Stop' the vite
+# "chunks are larger than 500 kB" warning is written to stderr, wrapped into a
+# NativeCommandError and kills the script even though the build succeeded. Run
+# them with 'Continue' and judge success by $LASTEXITCODE only.
+$ps1Shims = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+try {
+  & npm --prefix $ROOT run build
+  $buildExit = $LASTEXITCODE
+} finally {
+  $ErrorActionPreference = $ps1Shims
+}
+if ($buildExit -ne 0) { Write-Error "Сборка фронтенда не удалась."; exit 1 }
 
 $tauriArgs = @()
 if ($Channel -eq 'debug') { $tauriArgs += @('--debug') }
 
 Push-Location $ROOT
+$ErrorActionPreference = 'Continue'
 try {
   $tauriBin = Join-Path $ROOT 'node_modules\.bin\tauri.cmd'
   & $tauriBin android build @tauriArgs
-  if ($LASTEXITCODE -ne 0) { Write-Error "Tauri Android сборка не удалась."; exit 1 }
-  Write-Host "   Tauri сборка завершена." -ForegroundColor Green
+  $tauriExit = $LASTEXITCODE
 } finally {
+  $ErrorActionPreference = $ps1Shims
   Pop-Location
 }
+if ($tauriExit -ne 0) { Write-Error "Tauri Android сборка не удалась."; exit 1 }
+Write-Host "   Tauri сборка завершена." -ForegroundColor Green
 
 # ── 7. Подпись и артефакты ─────────────────────────────────────────
 Write-Host "`n[7/7] Подготовка артефактов..." -ForegroundColor Yellow
