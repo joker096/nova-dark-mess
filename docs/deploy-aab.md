@@ -65,12 +65,16 @@ git push origin v$VERSION
 
 ## Способ 4 — локальная сборка (без CI)
 
-Требуется: JDK 17, Android SDK (`ANDROID_HOME`) и upload key.
+Требуется: JDK 17, Android SDK (`ANDROID_HOME`), Android NDK и upload key.
 Скрипт сам читает `src-tauri/gen/android/keystore.properties` (gitignored);
 явные параметры или `ANDROID_KEYSTORE_*` / `KEYSTORE_*` перекрывают его.
+Перед сборкой скрипт выставляет `CARGO_TARGET_*_LINKER`/`CC_*` на NDK-clang —
+иначе cargo на Windows берёт первый `cc` из PATH (MinGW) и падает с
+`ld.exe: unrecognized option '--eh-frame-hdr'`.
 
 ```powershell
-# 1. Один раз создать upload key (если ещё нет). Пароль сохранится в gitignored properties.
+# 1. Один раз создать новый upload key — ТОЛЬКО если Play ещё не принимал ваши AAB.
+#    Если Play уже принимал, используйте существующий ключ (см. ниже).
 npm run android:keystore
 
 # 2. Собрать (lint + тесты + подпись включены)
@@ -84,9 +88,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -
 `keystore.properties`/`ANDROID_KEYSTORE_PATH`, и отказывается молча
 переподписывать релиз другим ключом.
 
-Канонический ключ: `src-tauri/gen/android/keystore/upload.jks` (alias `upload`).
-Файлы `messandanger-keystore.jks` и `play-upload-key.jks` в корне — legacy;
-не используйте их без явного `-KeystorePath`.
+### Ключ, который принимает Play (важно)
+
+Play привязывает загрузки к SHA-1 `5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4`
+(alias `messandanger`, файл `play-upload-key.jks` в корне репозитория).
+Любой другой ключ даёт ошибку «Набор App Bundle подписан с помощью неправильного ключа».
+
+- `keystore.properties` указывает именно на него (`storeFile=../../../play-upload-key.jks`).
+- `src-tauri/gen/android/keystore/upload.jks` (alias `upload`, SHA-1 `37:A1:1C:8B:…:59:32`) —
+  созданный позже ключ, которым был подписан отклонённый AAB 1.0.49; **не используйте его**.
+- `messandanger-keystore.jks` в корне — третий, посторонний ключ.
+- Скрипт падает с понятной ошибкой, если выбран не Play-ключ; обойти можно только
+  осознанно — `-AllowKeyChange` (и только после upload key reset в Play Console).
+
+Переподписать уже собранный AAB правильным ключом:
+
+```powershell
+jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore play-upload-key.jks `
+  -storepass $env:KEYSTORE_PASSWORD -keypass $env:KEY_PASSWORD `
+  dist\android\NovaDarkMessenger-<ver>.aab messandanger
+keytool -printcert -jarfile dist\android\NovaDarkMessenger-<ver>.aab   # SHA1 = 5E:1B:…:90:E4
+```
 
 ---
 

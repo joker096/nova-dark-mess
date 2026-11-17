@@ -279,8 +279,9 @@ Acceptance:
 - Client can operate with at least two relays.
 - Relay outage degrades gracefully.
 
-Status (2026-11-16): helper-only. Relay selection and rotation predicates
-exist; no queue migration, failover, or app configuration.
+Status (2026-11-17): partial. Relay selection and rotation predicates
+exist; inbox rotation is wired through `rotateInbox`. No queue migration,
+failover, or app configuration yet.
 
 ## 11. Phase I — Optional strong anonymity transports
 

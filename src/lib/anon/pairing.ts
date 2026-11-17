@@ -16,6 +16,12 @@ import {
   type PowChallenge,
 } from './spam';
 import type { AnonTransport, CreatedQueue } from './types';
+import {
+  nextRelay,
+  shouldRotateQueue,
+  DEFAULT_QUEUE_ROTATION_MS,
+  type RelayEndpoint,
+} from './relays';
 
 export interface InboxTransport extends AnonTransport {
   createQueue(
@@ -36,6 +42,7 @@ export interface LocalInbox {
   pow?: PowChallenge;
   createdAt: number;
   expiresAt: number;
+  relays?: RelayEndpoint[];
 }
 
 export interface Invitation {
@@ -118,6 +125,42 @@ export async function createInvitation(
   const invite = inviteFromInbox(inbox);
   if (!isAnonInvite(invite)) return null;
   return { inbox, invite };
+}
+
+export async function rotateInbox(
+  transport: InboxTransport,
+  inbox: LocalInbox,
+  now: number = Date.now(),
+): Promise<LocalInbox | null> {
+  const relays = inbox.relays;
+  if (!relays || relays.length < 2) return null;
+  if (!shouldRotateQueue(inbox.createdAt, now, DEFAULT_QUEUE_ROTATION_MS)) return null;
+  const current: RelayEndpoint =
+    relays.find((relay) => relay.url === inbox.relayUrl) ?? { id: inbox.relayUrl, url: inbox.relayUrl };
+  const next = nextRelay(current, relays);
+  if (!next) return null;
+  const created = await transport.createQueue(
+    Math.max(0, inbox.expiresAt - now),
+    createPowChallenge(inbox.pow?.difficulty ?? POW_MIN_DIFFICULTY),
+  );
+  if (!created) return null;
+  const secret = x25519.utils.randomSecretKey();
+  const publicKey = x25519.getPublicKey(secret);
+  const rotated: LocalInbox = {
+    ...inbox,
+    relayUrl: next.url,
+    queueId: created.queueId,
+    senderToken: created.senderToken,
+    recipientToken: created.recipientToken,
+    signingKey: created.signingKey,
+    signingPublicKey: created.signingPublicKey,
+    recipientPublicKey: bufferToBase64(publicKey),
+    recipientPrivateKey: bufferToBase64(secret),
+    pow: createPowChallenge(inbox.pow?.difficulty ?? POW_MIN_DIFFICULTY),
+    createdAt: now,
+    expiresAt: created.expiresAt,
+  };
+  return rotated;
 }
 
 export function encodeContactOffer(invite: AnonInvite): string {
