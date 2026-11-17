@@ -22,7 +22,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const { t, language, changeLanguage, languages } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const { identity, restoreIdentityFromMnemonic, setPin } = useSecurity();
-  const { account, updateAccount } = useAccount();
+  const { updateAccount } = useAccount();
 
   const [step, setStep] = useState<Step>('language');
   const [path, setPath] = useState<OnboardingPath | null>(null);
@@ -36,7 +36,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
   const words = useMemo(
     () => (identity?.mnemonic ? identity.mnemonic.split(' ') : []),
-    [identity?.mnemonic],
+    [identity],
   );
   const stepIndex = STEP_ORDER.indexOf(step) + 1;
 

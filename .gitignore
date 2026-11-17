@@ -33,3 +33,7 @@ tools/gitleaks/
 .e2e/bugbash/**/artifacts/
 .e2e/bugbash/**/report.json
 .andromity/
+
+# Android build artifacts (copied to root by scripts/copy-android-bundle.mjs)
+*.aab
+*.apk

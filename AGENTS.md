@@ -4,37 +4,57 @@
 ### ./
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| ea74c4fc-4d22-41e6-9ae6-28203eebbc23 | 🟣 feature | Landing mobile-only: Play Store link, responsive fixes, deploy bundle | 2026-11-15 |
+| 9b0c3ae0-2106-4bbb-a005-97b67a6beabe | 🟣 feature | Sealed create-via-proxy and independent inbox queue pairing | 2026-11-16 |
+| 52c6ea58-c226-4131-b11e-1d1769c38aa1 | ⚖️ decision | Sealed X25519 routing envelopes replace proxy-visible anon tokens | 2026-11-16 |
+| f1f1df92-b107-48e2-9485-8a30872678a9 | 🔵 discovery | Anonymity roadmap audit: anon scaffolding exists, proxy leaks queue tokens, single queue links peers | 2026-11-16 |
 
-**Key concepts:** landing, mobile-only, google-play, responsive, i18n, publish-landing, deploy-bundle
+**Key concepts:** anonymity, queue-pairing, sealed-create, proxy-hop, unlinkable-queues, contact-offer, x25519, metadata-privacy, sealed-routing-envelope, aes-gcm
 
-### landing/
+**Recent decisions:** Sealed X25519 routing envelopes replace proxy-visible anon tokens
+
+### .github\workflows/
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| ea74c4fc-4d22-41e6-9ae6-28203eebbc23 | 🟣 feature | Landing mobile-only: Play Store link, responsive fixes, deploy bundle | 2026-11-15 |
+| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
 
-**Key concepts:** landing, mobile-only, google-play, responsive, i18n, publish-landing, deploy-bundle
+**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification
 
-### landing-deploy\landing\releases/
+### docs/
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| ea74c4fc-4d22-41e6-9ae6-28203eebbc23 | 🟣 feature | Landing mobile-only: Play Store link, responsive fixes, deploy bundle | 2026-11-15 |
+| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
+| 9b0c3ae0-2106-4bbb-a005-97b67a6beabe | 🟣 feature | Sealed create-via-proxy and independent inbox queue pairing | 2026-11-16 |
+| 52c6ea58-c226-4131-b11e-1d1769c38aa1 | ⚖️ decision | Sealed X25519 routing envelopes replace proxy-visible anon tokens | 2026-11-16 |
+| f1f1df92-b107-48e2-9485-8a30872678a9 | 🔵 discovery | Anonymity roadmap audit: anon scaffolding exists, proxy leaks queue tokens, single queue links peers | 2026-11-16 |
 
-**Key concepts:** landing, mobile-only, google-play, responsive, i18n, publish-landing, deploy-bundle
+**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification, anonymity, queue-pairing, sealed-create
 
-### landing\releases/
-| ID | Type | Title | Date |
-|----|------|-------|------|
-| ea74c4fc-4d22-41e6-9ae6-28203eebbc23 | 🟣 feature | Landing mobile-only: Play Store link, responsive fixes, deploy bundle | 2026-11-15 |
-
-**Key concepts:** landing, mobile-only, google-play, responsive, i18n, publish-landing, deploy-bundle
+**Recent decisions:** Sealed X25519 routing envelopes replace proxy-visible anon tokens
 
 ### scripts/
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| ea74c4fc-4d22-41e6-9ae6-28203eebbc23 | 🟣 feature | Landing mobile-only: Play Store link, responsive fixes, deploy bundle | 2026-11-15 |
+| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
 
-**Key concepts:** landing, mobile-only, google-play, responsive, i18n, publish-landing, deploy-bundle
+**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification
+
+### src-tauri\gen\android\app/
+| ID | Type | Title | Date |
+|----|------|-------|------|
+| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
+
+**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification
+
+### src\lib\anon/
+| ID | Type | Title | Date |
+|----|------|-------|------|
+| 9b0c3ae0-2106-4bbb-a005-97b67a6beabe | 🟣 feature | Sealed create-via-proxy and independent inbox queue pairing | 2026-11-16 |
+| 52c6ea58-c226-4131-b11e-1d1769c38aa1 | ⚖️ decision | Sealed X25519 routing envelopes replace proxy-visible anon tokens | 2026-11-16 |
+| f1f1df92-b107-48e2-9485-8a30872678a9 | 🔵 discovery | Anonymity roadmap audit: anon scaffolding exists, proxy leaks queue tokens, single queue links peers | 2026-11-16 |
+
+**Key concepts:** anonymity, queue-pairing, sealed-create, proxy-hop, unlinkable-queues, contact-offer, x25519, metadata-privacy, sealed-routing-envelope, aes-gcm
+
+**Recent decisions:** Sealed X25519 routing envelopes replace proxy-visible anon tokens
 
 💡 *Use `mem-find` to search full details. Use `mem-create` to save important decisions.*
 <!-- /open-mem-context -->
