@@ -37,6 +37,8 @@ function fail(message) {
 if (fs.existsSync(propsPath) && !force) {
   const props = fs.readFileSync(propsPath, "utf8");
   const storeFile = props.match(/^storeFile=(.+)$/m)?.[1]?.trim();
+  // Gradle resolves a relative storeFile against src-tauri/gen/android
+  // (rootProject.file), not against the app/ module dir.
   const configuredPath = storeFile
     ? path.resolve(androidDir, storeFile)
     : null;

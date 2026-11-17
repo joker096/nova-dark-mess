@@ -168,6 +168,39 @@ if (-not (Test-Path $cmdlineTools)) {
   Write-Warning "sdkmanager не найден. Установите Android SDK Command-line Tools."
 }
 
+# Cargo must link the Android .so files with the NDK toolchain. Without explicit
+# CC/linker/CARGO_TARGET_*_LINKER on a Windows host, cargo falls back to the
+# first `cc` on PATH (e.g. MinGW gcc) and the build dies with
+# "x86_64-w64-mingw32/bin/ld.exe: unrecognized option '--eh-frame-hdr'".
+if (-not $env:ANDROID_NDK_HOME -or -not (Test-Path $env:ANDROID_NDK_HOME)) {
+  $env:ANDROID_NDK_HOME = Get-ChildItem -Path (Join-Path $env:ANDROID_HOME 'ndk') -Directory -ErrorAction SilentlyContinue |
+    Sort-Object { [version]($_.Name -replace '[^0-9.].*$', '') } -Descending |
+    Select-Object -First 1 -ExpandProperty FullName
+}
+$ndkBin = if ($env:ANDROID_NDK_HOME) { Join-Path $env:ANDROID_NDK_HOME 'toolchains\llvm\prebuilt\windows-x86_64\bin' } else { $null }
+if (-not $ndkBin -or -not (Test-Path (Join-Path $ndkBin 'clang.exe'))) {
+  Write-Error "Android NDK не найден (ANDROID_HOME\ndk). Установите NDK 26+: sdkmanager --install 'ndk;27.0.12077973'."
+  exit 1
+}
+$ndkTriples = @{
+  'aarch64-linux-android'   = 'aarch64-linux-android24-clang'
+  'armv7-linux-androideabi' = 'armv7a-linux-androideabi24-clang'
+  'i686-linux-android'      = 'i686-linux-android24-clang'
+  'x86_64-linux-android'    = 'x86_64-linux-android24-clang'
+}
+foreach ($target in $ndkTriples.Keys) {
+  $wrapper = Join-Path $ndkBin ($ndkTriples[$target] + '.cmd')
+  $envVarName = 'CARGO_TARGET_' + ($target.ToUpperInvariant() -replace '[-.]', '_') + '_LINKER'
+  Set-Item -Path "env:$envVarName" -Value $wrapper
+}
+# cc crate also honours CC_<target>; keep the generic CC out of the way so that
+# globally installed MinGW clang/gcc cannot hijack the Android link step.
+$env:CC_aarch64_linux_android = Join-Path $ndkBin 'aarch64-linux-android24-clang.cmd'
+$env:CC_armv7_linux_androideabi = Join-Path $ndkBin 'armv7a-linux-androideabi24-clang.cmd'
+$env:CC_i686_linux_android = Join-Path $ndkBin 'i686-linux-android24-clang.cmd'
+$env:CC_x86_64_linux_android = Join-Path $ndkBin 'x86_64-linux-android24-clang.cmd'
+Write-Host "   NDK: $env:ANDROID_NDK_HOME" -ForegroundColor Green
+
 if ($Channel -eq 'release') {
   Write-Host "   Upload key: $resolvedKeystorePath (alias: $resolvedKeyAlias)" -ForegroundColor Green
   if (-not (Test-Path -LiteralPath $resolvedKeystorePath)) {
