@@ -1,4 +1,5 @@
 import { generateQueueSigningKeyPair, signQueueCommand } from './signing';
+import type { PowChallenge, PowSolution } from './spam';
 import type { CreatedQueue, EnqueueResult, PollResult } from './types';
 
 export interface AnonHttpRelayConfig {
@@ -28,6 +29,7 @@ async function postJson<T>(config: AnonHttpRelayConfig, path: string, body: unkn
 export async function createAnonQueue(
   config: AnonHttpRelayConfig,
   ttlMs?: number,
+  pow?: PowChallenge,
 ): Promise<CreatedQueue | null> {
   const signing = generateQueueSigningKeyPair();
   const result = await postJson<{
@@ -38,6 +40,7 @@ export async function createAnonQueue(
     expiresAt: number;
   }>(config, '/api/anon/queues', {
     ...(ttlMs ? { ttlMs } : {}),
+    ...(pow ? { pow } : {}),
     signingPublicKey: signing.publicKey,
   });
   if (!result?.queueId || !result.senderToken || !result.recipientToken) return null;
@@ -57,14 +60,17 @@ export async function enqueueAnonPacket(
   senderToken: string,
   packet: string,
   signingKey?: string,
+  pow?: PowSolution,
 ): Promise<EnqueueResult | null> {
   const body: Record<string, unknown> = { queueId, senderToken, packet };
+  if (pow) body.pow = pow;
   if (signingKey) {
     Object.assign(body, signQueueCommand(signingKey, {
       action: 'enqueue',
       queueId,
       token: senderToken,
       packet,
+      pow,
     }));
   }
   const result = await postJson<{ ok: boolean; packetId: string; expiresAt: number }>(
@@ -146,11 +152,17 @@ export class AnonQueueTransport {
   constructor(config: AnonHttpRelayConfig) {
     this.config = config;
   }
-  createQueue(ttlMs?: number) {
-    return createAnonQueue(this.config, ttlMs);
+  createQueue(ttlMs?: number, pow?: PowChallenge) {
+    return createAnonQueue(this.config, ttlMs, pow);
   }
-  enqueue(queueId: string, senderToken: string, packet: string, signingKey?: string) {
-    return enqueueAnonPacket(this.config, queueId, senderToken, packet, signingKey);
+  enqueue(
+    queueId: string,
+    senderToken: string,
+    packet: string,
+    signingKey?: string,
+    pow?: PowSolution,
+  ) {
+    return enqueueAnonPacket(this.config, queueId, senderToken, packet, signingKey, pow);
   }
   poll(queueId: string, recipientToken: string, limit?: number, signingKey?: string) {
     return pollAnonQueue(this.config, queueId, recipientToken, limit, signingKey);

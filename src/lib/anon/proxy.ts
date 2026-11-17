@@ -7,6 +7,7 @@ import {
   type RoutingRequest,
 } from './routing';
 import { generateQueueSigningKeyPair, signQueueCommand } from './signing';
+import type { PowChallenge, PowSolution } from './spam';
 import type { AnonTransport, CreatedQueue, EnqueueResult, PollResult } from './types';
 
 /**
@@ -68,7 +69,7 @@ export class ProxyAnonTransport implements AnonTransport {
     });
   }
 
-  async createQueue(ttlMs?: number): Promise<CreatedQueue | null> {
+  async createQueue(ttlMs?: number, pow?: PowChallenge): Promise<CreatedQueue | null> {
     const reply = generateRoutingKeyPair();
     const signing = generateQueueSigningKeyPair();
     const result = await this.sendRoute<{ ok: boolean; envelope: RoutingEnvelope }>({
@@ -76,6 +77,7 @@ export class ProxyAnonTransport implements AnonTransport {
       ttlMs,
       replyPublicKey: reply.publicKey,
       signingPublicKey: signing.publicKey,
+      ...(pow ? { pow } : {}),
     });
     if (!result?.envelope) return null;
     try {

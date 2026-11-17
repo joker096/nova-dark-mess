@@ -1,3 +1,5 @@
+import type { PowChallenge, PowSolution } from './spam';
+
 export const ROUTING_VERSION: 1;
 export const ROUTING_INFO: Uint8Array;
 
@@ -20,6 +22,7 @@ export type RoutingRequest =
     queueId: string;
     token: string;
     packet: string;
+    pow?: PowSolution;
   } & RoutingCommandAuth)
   | ({
     action: 'poll';
@@ -38,6 +41,7 @@ export type RoutingRequest =
     ttlMs?: number;
     replyPublicKey: string;
     signingPublicKey?: string;
+    pow?: PowChallenge;
   };
 
 export type RoutingPlaintext = RoutingRequest & {
