@@ -30,6 +30,15 @@ import {
 } from '../lib/anon/blocks';
 import { queueSigningPublicKey } from '../lib/anon/signing';
 import { createAnonTransport } from '../lib/anon/transport';
+import { DummyTrafficScheduler } from '../lib/anon/jitter';
+import {
+  coverTrafficIntervalMs,
+  loadPrivacyPrefs,
+  readBatteryStatus,
+  shouldEmitCoverTraffic,
+  type BatteryStatus,
+  type PrivacyPrefs,
+} from '../lib/network/privacyMode';
 import { clearPendingPremiumGiftOrder, purchasePremiumGiftCode } from '../lib/premium';
 
 const STORAGE_KEY = 'anon_messenger_state_v1';
@@ -331,6 +340,9 @@ export const AnonymousMessengerScreen: React.FC<{
   const [error, setError] = useState('');
   const pollingRef = useRef(false);
   const checkInboxRef = useRef<(() => Promise<void>) | null>(null);
+  const [privacyPrefs] = useState<PrivacyPrefs>(loadPrivacyPrefs);
+  const [battery, setBattery] = useState<BatteryStatus>({ level: null, charging: true });
+  const dummyTrafficRef = useRef<DummyTrafficScheduler | null>(null);
 
   useEffect(() => {
     if (!isInitialized) return;
@@ -689,6 +701,55 @@ export const AnonymousMessengerScreen: React.FC<{
     }, 10_000);
     return () => window.clearInterval(timer);
   }, [isBusy, pendingInboxForPolling, transport]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void readBatteryStatus().then((status) => {
+      if (!cancelled) setBattery(status);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const activeCoverTraffic = shouldEmitCoverTraffic(privacyPrefs, battery);
+    const interval = activeCoverTraffic ? coverTrafficIntervalMs(privacyPrefs, battery) : null;
+
+    if (dummyTrafficRef.current) {
+      dummyTrafficRef.current.stop();
+      dummyTrafficRef.current = null;
+    }
+
+    if (!interval || !transport) return;
+
+    const queueIds: string[] = [];
+    const senderTokens: Record<string, string> = {};
+    const addQueue = (inbox: LocalInbox) => {
+      if (!queueIds.includes(inbox.queueId)) {
+        queueIds.push(inbox.queueId);
+        senderTokens[inbox.queueId] = inbox.senderToken;
+      }
+    };
+    if (state.pendingInbox) addQueue(state.pendingInbox);
+    for (const entry of state.contacts) addQueue(entry.contact.inbox);
+
+    if (queueIds.length === 0) return;
+
+    const scheduler = new DummyTrafficScheduler({
+      queueIds,
+      senderTokens,
+      intervalMs: interval,
+      enabled: true,
+    });
+    scheduler.start(transport);
+    dummyTrafficRef.current = scheduler;
+
+    return () => {
+      scheduler.stop();
+      dummyTrafficRef.current = null;
+    };
+  }, [privacyPrefs, battery, transport, state.pendingInbox, state.contacts]);
 
   const toggleSelectedContactBlock = () => {
     if (!selectedSigningPublicKey) return;
