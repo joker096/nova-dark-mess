@@ -84,14 +84,16 @@ does not meet full Phase B/C acceptance.
 | Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers. | No migration, failover, or app configuration. |
 | Tor/mixnet | `src/lib/anon/tor.ts` validates `.onion` endpoints. | No native SOCKS wiring, mixnet, or UX. |
 | Fuzzing | `src/lib/anon/fuzz.test.ts` covers packet parsing. | No relay-command fuzzing or independent audit. |
-| App integration | `AnonymousMessengerScreen` is reachable from the new-conversation dialog through an explicit add-contact action. It supports manually pinned proxy configuration, invite create/accept, text messaging, manual inbox checks, local blocking, and encrypted IndexedDB persistence of queue secrets and history. Incoming packets are persisted before ACK. Explicit abuse-report submissions send only hashes and a category inside the sealed proxy envelope. The screen explains the relay setup and invite/accept/check-inbox steps. | Experimental screen is separate from ordinary chat history; text-only, manual polling, single-relay setup, and no background sync. |
+| App integration | `AnonymousMessengerScreen` is reachable from the new-conversation dialog through an explicit add-contact action. It supports manually pinned proxy configuration, invite create/accept, text messaging, manual inbox checks, local blocking, battery-aware cover traffic via `DummyTrafficScheduler` (opt-in, off by default), and encrypted IndexedDB persistence of queue secrets and history. Incoming packets are persisted before ACK. Explicit abuse-report submissions send only hashes and a category inside the sealed proxy envelope. The screen explains the relay setup and invite/accept/check-inbox steps. | Experimental screen is separate from ordinary chat history; text-only, manual polling, single-relay setup, and no background sync. |
 | Threat model | Not updated for the anonymous queue layer. | Add before public relay use. |
 
 Current phase status: A-B partial (protocol, fixed packets, sealed session,
 relay server, client transport, transport factory, inbox pairing, Ed25519 queue
 command signing, one-time invite tokens); C mostly met
 (sealed routing envelope hides queue metadata and create credentials from the
-proxy; proxy-list failover with cooldowns); D partial (fixed framing + jitter + dummy-traffic scheduler); E partial (fan-out helper wired to
+proxy; proxy-list failover with cooldowns); D met (fixed framing + jitter +
+battery-aware dummy traffic integrated in `AnonymousMessengerScreen`; metadata
+size audit in `src/lib/anon/metadata.test.ts`); E partial (fan-out helper wired to
 AnonTransport); F stub (types/sanitizer only); G partial (rate limits + first-contact PoW verified server-side; one-time
 invites, local block lists, in-app blocking, and hash-only reports through the
 sealed proxy route); H helper
@@ -203,13 +205,15 @@ Acceptance:
 - Dummy traffic can be enabled/disabled in settings.
 - Tests assert no variable-length relay packets.
 
-Status (2026-11-17): partial. Fixed framing and packet-size tests exist;
-`packet.ts` now splits/reassembles file bytes into fixed-profile packets, and
-the packet encoder pads in-band receipt/control payloads like other payloads.
-File transfer is not wired into the app, chunk metadata must be carried inside
-the encrypted application payload, and HTTP relay ACK/control operations still
-have variable-length request bodies. Integrated dummy traffic and the full
-metadata audit are missing.
+Status (2026-11-18): met for the v1 minimum. Fixed framing and packet-size
+tests exist; `packet.ts` splits/reassembles file bytes into fixed-profile
+packets, and the encoder pads receipt/control payloads like other payloads.
+Dummy traffic is integrated in `AnonymousMessengerScreen` (opt-in, battery-aware
+via `privacyMode`, off by default) and runs on each contact/pending-inbox queue.
+Metadata size audit tests cover all three profiles for messages, receipts and
+control payloads in `src/lib/anon/metadata.test.ts`. Remaining: file transfer
+is not wired into the app, and HTTP relay ACK/control request bodies remain
+variable-length.
 
 ## 7. Phase E — Groups
 
