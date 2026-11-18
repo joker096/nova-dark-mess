@@ -1,6 +1,9 @@
+mod anon_net;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    .invoke_handler(tauri::generate_handler![anon_net::anon_socks_request])
     .on_permission_request(|_, kind| match kind {
       tauri::webview::PermissionKind::Camera
       | tauri::webview::PermissionKind::Microphone => {

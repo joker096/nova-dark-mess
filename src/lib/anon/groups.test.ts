@@ -5,8 +5,16 @@ import {
   createGroupSession,
   rotateGroupSession,
   openGroupMessage,
+  parseGroupPayload,
+  adoptGroupKey,
+  sessionFromGroupKeyDistribution,
+  sealGroupMessage,
 } from './groupSession';
-import { sendEncryptedGroupMessage } from './groups';
+import {
+  MAX_FANOUT_MEMBERS,
+  distributeGroupSession,
+  sendEncryptedGroupMessage,
+} from './groups';
 import { receiveAnonMessages } from './session';
 
 function b64(bytes: Uint8Array): string {
@@ -83,8 +91,7 @@ describe('encrypted group fan-out', () => {
     }
   });
 
-  it('a removed member cannot open messages sealed after rotation', async () => {
-    const relay = new InMemoryAnonRelay();
+  it('a removed member cannot open messages sealed after rotation', async () => {    const relay = new InMemoryAnonRelay();
     const alice = memberFor(relay);
     const bob = memberFor(relay);
     const eve = memberFor(relay);
@@ -130,5 +137,60 @@ describe('encrypted group fan-out', () => {
         expect(opened).toBeNull();
       }
     }
+  });
+
+  it('distributes a rotated key to remaining members as personal messages', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = memberFor(relay);
+    const bob = memberFor(relay);
+    const eve = memberFor(relay);
+
+    const session = await createGroupSession([alice.queueId, bob.queueId, eve.queueId]);
+    const rotated = await rotateGroupSession(session, [alice.queueId, bob.queueId]);
+
+    const result = await distributeGroupSession(
+      () => relay,
+      [
+        { memberId: 'alice', invite: alice.invite },
+        { memberId: 'bob', invite: bob.invite },
+      ],
+      rotated,
+    );
+    expect(result.delivered.sort()).toEqual(['alice', 'bob']);
+    expect(result.failed).toEqual([]);
+
+    const bobMessages = await memberInbox(relay, bob);
+    expect(bobMessages).toHaveLength(1);
+    const parsed = parseGroupPayload(bobMessages[0]);
+    expect(parsed?.kind).toBe('key');
+    if (parsed?.kind !== 'key') return;
+    expect(parsed.distribution.version).toBe(rotated.version);
+    const adopted = adoptGroupKey(session, parsed.distribution);
+    expect(adopted?.version).toBe(rotated.version);
+
+    const envelope = await sealGroupMessage(rotated, 'post rotation group');
+    expect(await openGroupMessage(adopted!, envelope)).toBe('post rotation group');
+
+    // Eve did not receive the rotated key.
+    const eveMessages = await memberInbox(relay, eve);
+    expect(eveMessages.some((body) => parseGroupPayload(body)?.kind === 'key')).toBe(false);
+
+    // A distributed key can also build a fresh receiver-side session.
+    const fresh = sessionFromGroupKeyDistribution(parsed.distribution);
+    expect(fresh?.id).toBe(session.id);
+    expect(fresh?.members).toEqual([]);
+  });
+
+  it('refuses fan-out beyond the member cap', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = memberFor(relay);
+    const session = await createGroupSession([alice.queueId]);
+    const tooMany = Array.from({ length: MAX_FANOUT_MEMBERS + 1 }, (_, index) => ({
+      memberId: `m${index}`,
+      invite: alice.invite,
+    }));
+    const result = await sendEncryptedGroupMessage(relay, tooMany, session, 'hello');
+    expect(result.delivered).toEqual([]);
+    expect(result.failed).toHaveLength(MAX_FANOUT_MEMBERS + 1);
   });
 });

@@ -6,6 +6,8 @@ import {
   openGroupMessage,
   rotateGroupSession,
   sealGroupMessage,
+  parseGroupPayload,
+  adoptGroupKey,
 } from './groupSession';
 
 describe('group session', () => {
@@ -76,6 +78,38 @@ describe('group session', () => {
   it('rejects malformed group key distributions', () => {
     expect(decodeGroupKeyDistribution('not json')).toBeNull();
     expect(decodeGroupKeyDistribution(JSON.stringify({ type: 'wrong' }))).toBeNull();
+    expect(
+      decodeGroupKeyDistribution(
+        JSON.stringify({ type: 'nova-anon-group-key', groupId: 'g_x', version: 1, keyJwk: {} }),
+      ),
+    ).toBeNull();
+  });
+
+  it('parses group messages and ignores ordinary text', async () => {
+    const session = await createGroupSession(['q_a']);
+    const envelope = await sealGroupMessage(session, 'hello');
+    const parsed = parseGroupPayload(JSON.stringify(envelope));
+    expect(parsed?.kind).toBe('message');
+    if (parsed?.kind === 'message') {
+      expect(await openGroupMessage(session, parsed.envelope)).toBe('hello');
+    }
+    expect(parseGroupPayload('just text')).toBeNull();
+    expect(parseGroupPayload('{"type":"nova-anon-group"}')).toBeNull();
+  });
+
+  it('adopts newer keys but never rolls back or switches group', async () => {
+    const session = await createGroupSession(['q_a']);
+    const rotated = await rotateGroupSession(session, ['q_a']);
+    const newer = decodeGroupKeyDistribution(encodeGroupKeyDistribution(rotated))!;
+    const older = decodeGroupKeyDistribution(encodeGroupKeyDistribution(session))!;
+
+    expect(adoptGroupKey(session, newer)?.version).toBe(rotated.version);
+    expect(adoptGroupKey(rotated, older)?.version).toBe(rotated.version);
+    expect(adoptGroupKey(rotated, newer)?.version).toBe(rotated.version);
+
+    const other = await createGroupSession(['q_b']);
+    const foreign = decodeGroupKeyDistribution(encodeGroupKeyDistribution(other))!;
+    expect(adoptGroupKey(session, foreign)).toBeNull();
   });
 
   it('cost estimate scales linearly with members', () => {

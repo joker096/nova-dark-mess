@@ -15,6 +15,7 @@
 const GROUP_ALGORITHM = { name: 'AES-GCM', length: 256 };
 const NONCE_BYTES = 12;
 const GROUP_KEY_MESSAGE_TYPE = 'nova-anon-group-key';
+const GROUP_ID_RE = /^g_[0-9a-f]{32}$/;
 
 export interface GroupSession {
   /** Random group id, prefixed with `g_`. */
@@ -172,9 +173,11 @@ export function decodeGroupKeyDistribution(body: string): GroupKeyDistribution |
     if (
       parsed.type !== GROUP_KEY_MESSAGE_TYPE ||
       typeof parsed.groupId !== 'string' ||
+      !GROUP_ID_RE.test(parsed.groupId) ||
       typeof parsed.version !== 'number' ||
-      !parsed.keyJwk ||
-      typeof parsed.keyJwk !== 'object'
+      !Number.isInteger(parsed.version) ||
+      parsed.version < 1 ||
+      !isValidGroupKeyJwk(parsed.keyJwk)
     ) {
       return null;
     }
@@ -182,4 +185,84 @@ export function decodeGroupKeyDistribution(body: string): GroupKeyDistribution |
   } catch {
     return null;
   }
+}
+
+function isValidGroupKeyJwk(value: unknown): value is JsonWebKey {
+  if (!value || typeof value !== 'object') return false;
+  const jwk = value as Record<string, unknown>;
+  if (jwk.kty !== 'oct' || typeof jwk.k !== 'string') return false;
+  return fromBase64Url(jwk.k)?.length === 32;
+}
+
+export type GroupInboundPayload =
+  | { kind: 'key'; distribution: GroupKeyDistribution }
+  | { kind: 'message'; envelope: GroupMessageEnvelope };
+
+/**
+ * Classify a plaintext received from a queue as a group key distribution or a
+ * group message envelope. Returns null for ordinary 1:1 text.
+ */
+export function parseGroupPayload(body: string): GroupInboundPayload | null {
+  if (!body.startsWith('{')) return null;
+  try {
+    const parsed = JSON.parse(body) as Record<string, unknown>;
+    if (parsed.type === GROUP_KEY_MESSAGE_TYPE) {
+      const distribution = decodeGroupKeyDistribution(body);
+      return distribution ? { kind: 'key', distribution } : null;
+    }
+    if (
+      parsed.type === 'nova-anon-group' &&
+      typeof parsed.groupId === 'string' &&
+      GROUP_ID_RE.test(parsed.groupId) &&
+      typeof parsed.version === 'number' &&
+      Number.isInteger(parsed.version) &&
+      parsed.version >= 1 &&
+      typeof parsed.iv === 'string' &&
+      typeof parsed.ciphertext === 'string'
+    ) {
+      return { kind: 'message', envelope: parsed as unknown as GroupMessageEnvelope };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/** Build a receiver-side session from a distributed key (members unknown). */
+export function sessionFromGroupKeyDistribution(
+  distribution: GroupKeyDistribution,
+): GroupSession | null {
+  if (
+    !GROUP_ID_RE.test(distribution.groupId) ||
+    !Number.isInteger(distribution.version) ||
+    distribution.version < 1 ||
+    !isValidGroupKeyJwk(distribution.keyJwk)
+  ) {
+    return null;
+  }
+  const now = Date.now();
+  return {
+    id: distribution.groupId,
+    version: distribution.version,
+    keyJwk: distribution.keyJwk,
+    members: [],
+    createdAt: now,
+    rotatedAt: now,
+  };
+}
+
+/**
+ * Adopt a distributed key if it is the first one or strictly newer than the
+ * current version. Older keys are ignored (the current session is returned, so
+ * a replayed distribution cannot roll the key back); equal versions are
+ * idempotent; foreign-group keys are rejected.
+ */
+export function adoptGroupKey(
+  current: GroupSession | null,
+  distribution: GroupKeyDistribution,
+): GroupSession | null {
+  if (current && current.id !== distribution.groupId) return null;
+  if (current && distribution.version < current.version) return current;
+  if (current && distribution.version === current.version) return current;
+  return sessionFromGroupKeyDistribution(distribution);
 }

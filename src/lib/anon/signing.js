@@ -60,6 +60,43 @@ export function isQueuePrivateKey(value) {
   }
 }
 
+export const IDENTITY_BINDING_VERSION = 1;
+
+/**
+ * Canonical string that binds the stable contact identity (the first queue
+ * key) to the queue key it currently uses. Rotated invites carry a signature
+ * by the identity key over this message, so a peer can tell an honest rotation
+ * from a queue that merely claims someone else's identity.
+ */
+export function identityBindingMessage(identityKey, signingPublicKey) {
+  return JSON.stringify({
+    v: IDENTITY_BINDING_VERSION,
+    type: 'nova-anon-identity-binding',
+    identityKey,
+    signingPublicKey,
+  });
+}
+
+export function signIdentityBinding(privateKey, identityKey, signingPublicKey) {
+  const signature = ed25519.sign(
+    encoder.encode(identityBindingMessage(identityKey, signingPublicKey)),
+    fromBase64Url(privateKey),
+  );
+  return toBase64Url(signature);
+}
+
+export function verifyIdentityBinding(identityKey, signingPublicKey, signature) {
+  try {
+    return ed25519.verify(
+      fromBase64Url(signature),
+      encoder.encode(identityBindingMessage(identityKey, signingPublicKey)),
+      fromBase64Url(identityKey),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function queueCommandMessage(command) {
   if (!command || typeof command !== 'object') throw new Error('Invalid command');
   const out = {

@@ -24,7 +24,11 @@ target. Do not use in production until the blockers in §8 are resolved.
   `signingKey`, `recipientPublicKey`, `relayUrl`, `expiresAt`, optional `pow`,
   optional `identityKey` — the public signing key of that inbox's first queue,
   kept across relay rotation and used only for local block lists and contact
-  recognition; it is self-asserted, not signed). The invitee
+  recognition — plus optional `identitySignature`, an Ed25519 signature by
+  `identityKey` over the current queue signing key and a fixed domain string).
+  A first invite can omit the signature because its identity is its own queue
+  key; a rotated invite is honoured only when the signature verifies, otherwise
+  the peer falls back to the queue key. The invitee
   creates its own inbox and sends a sealed `contact_offer` containing its invite
   to the inviter's queue. Each side then writes to the peer's inbox.
 - Each queue record has:
@@ -282,8 +286,9 @@ legacy.
 - Queue IDs are 16 bytes of CSPRNG output.
 - Relay must not log request bodies.
 - Client should use TLS to relay (and proxy/Tor in later phases). Invite decoding
-  rejects non-HTTPS relay URLs except localhost; direct transport config should
-  enforce the same.
+  rejects non-HTTPS relay URLs except loopback and `http://` `.onion` hosts
+  (which are authenticated/encrypted by the onion circuit); direct transport
+  config should enforce the same.
 - The proxy sees the destination relay id and request timing, but not queue ids,
   tokens, or packet contents. Pairing uses independent queue IDs; the relay can
   still correlate timing, and direct transports leak IPs. Use proxy/Tor for IP
@@ -293,6 +298,14 @@ legacy.
   a human identity: anyone who receives an invite also receives its signing key
   and can inject messages. Sealed sender gives confidentiality but not sender
   authentication.
+- Push (phase F): `POST /api/anon/push/register` stores only
+  `pushToken -> queueId`; `GET /api/anon/push/hint` returns the bound queue id
+  and an empty hint. The client derives one opaque token per queue, so the
+  notification service never learns that two queues belong to one device. When
+  `ANON_PUSH_WEBHOOK_URL` is set, the relay POSTs `{ "token": "..." }` (no queue
+  id, sender, or content) to the bridge. The app polls on a hint and verifies
+  everything as usual; push registration is disabled while a proxy is
+  configured.
 
 ## 7. Error codes
 

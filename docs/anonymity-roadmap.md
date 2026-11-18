@@ -1,6 +1,6 @@
 # Nova Dark Messenger — Anonymity Roadmap
 
-Last updated: 2026-11-17
+Last updated: 2026-11-18
 
 This roadmap turns the proposed anonymous-messenger architecture into an
 implementable plan. It is intentionally incremental: each phase must ship
@@ -71,7 +71,7 @@ does not meet full Phase B/C acceptance.
 
 | Area | Current state | Blocker / missing |
 |---|---|---|
-| Packet framing | `src/lib/anon/packet.ts` implements 4/16/64 KiB profiles with random padding and fixed-profile file chunk/reassembly helpers; tests cover packet sizes and malformed chunks. | No golden vectors; file transfer is not wired into the app. |
+| Packet framing | `src/lib/anon/packet.ts` implements 4/16/64 KiB profiles with random padding and fixed-profile file chunk/reassembly helpers; tests cover packet sizes and malformed chunks, and `vectors.test.ts` pins golden queue-id/token, packet-hash and file-chunk vectors. | File transfer is not wired into the app. |
 | IDs and tokens | `src/lib/anon/ids.ts` generates 16-byte queue IDs and 32-byte tokens; `pairing.ts` creates independent inbox queues; every queue carries a one-time invite token burned by the relay on first enqueue. | Invite token is transmitted inside the invite blob (secret, not hashed at rest on the client). |
 | Relay core | `src/lib/anon/relay.ts` has in-memory queues, TTL, ACK, delete and signed-command checks. | RAM only; no HTTP integration tests. |
 | Command signing | `src/lib/anon/signing.js` + `signing.d.ts` implement Ed25519 queue keys, canonical command signing, signature verification, timestamp and nonce replay checks; tests pass. | Legacy queues remain unsigned; invite holders can still sign. |
@@ -79,13 +79,13 @@ does not meet full Phase B/C acceptance.
 | Sealed payload | `src/lib/anon/session.ts` puts sealed-sender JSON into fixed packets. | Invite `expiresAt` not enforced; no sender authentication. |
 | Proxy hop | `src/lib/anon/proxy.ts` seals commands and queue creation to a pinned relay X25519 key; the proxy forwards opaque envelopes. Failover across a proxy list (`fallbackProxies`) with per-proxy failure cooldowns is implemented client-side. | Routing-key pinning is still client config; timing correlation remains. |
 | Spam controls | `src/lib/anon/spam.js` + `spam.d.ts` provide PoW and one-time invite tokens (`createInviteToken`, `isInviteToken`); `server.js` verifies first-contact challenges, burns invite tokens on first enqueue, and accepts hash-only reports through sealed routing. `src/lib/anon/blocks.ts` keeps reports locally and makes uploads retryable; `pairing.ts` rejects invitations and filters offers from blocked senders. | Reports persist on the relay (one hash-only file per report id, TTL cleanup, reloaded at boot); creation is limited per signing key (10/hour) and blocked at 3 live spam reports for that key, while enqueueing on existing queues is unaffected. Report counts are unauthenticated hash-only, so blocking is a speed bump, not a ban. |
-| Groups | `src/lib/anon/groups.ts` is a fan-out helper with `sendEncryptedGroupMessage` (AES-256-GCM group envelope under a shared key, one copy per member queue). `src/lib/anon/groupSession.ts` adds key generation/rotation and encrypt/open for group messages; a removed member cannot open messages sealed after rotation. | No MLS, no app UI, not wired into `AnonymousMessengerScreen` contacts/threads. |
-| Push | `src/lib/anon/push.ts` has types, a sanitizer, `registerPush` / `fetchPushHint` client transport, and server endpoints `POST /api/anon/push/register` (stores only `pushToken -> queueId`) + `GET /api/anon/push/hint` (empty "check the relay"). Rate-limited, TTL'd, and cleaned up server-side. | No provider integration (FCM/APNs/UnifiedPush), no app UI to register a token, and no background polling triggered by a hint. |
-| Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers; `src/lib/anon/relayHealth.ts` counts consecutive transport failures per relay and `failoverInbox` moves a live queue to the next relay before its rotation window, announcing the new invite to contacts; `rotateInbox(transportFor, …)` creates the rotated queue on the *next* relay, `migrateInbox` sends the new invite to every contact over that contact's existing queue, and an invite now carries an `identityKey` (the first queue's public key) that rotation preserves, so local blocks and contact recognition survive the move. | The app still configures one relay and builds one transport, so neither rotation nor failover is reachable from the screen, and the failure counters are in-memory only (a restart forgets them); `identityKey` is self-asserted, so a sender who starts a fresh inbox is still a new identity for block lists. |
-| Tor/mixnet | `src/lib/anon/tor.ts` validates `.onion` endpoints. | No native SOCKS wiring, mixnet, or UX. |
-| Fuzzing | `src/lib/anon/fuzz.test.ts` covers packet parsing. | No relay-command fuzzing or independent audit. |
-| App integration | `AnonymousMessengerScreen` is reachable from the new-conversation dialog through an explicit add-contact action. It supports manually pinned proxy configuration, invite create/accept, text messaging, manual inbox checks, local blocking, battery-aware cover traffic via `DummyTrafficScheduler` (opt-in, off by default), and encrypted IndexedDB persistence of queue secrets and history. Incoming packets are persisted before ACK. Explicit abuse-report submissions send only hashes and a category inside the sealed proxy envelope. The screen explains the relay setup and invite/accept/check-inbox steps. | Experimental screen is separate from ordinary chat history; text-only, manual polling, single-relay setup, and no background sync. |
-| Threat model | Not updated for the anonymous queue layer. | Add before public relay use. |
+| Groups | `src/lib/anon/groups.ts` is a fan-out helper with `sendEncryptedGroupMessage` (AES-256-GCM group envelope under a shared key, one copy per member queue, capped at `MAX_FANOUT_MEMBERS`) and `distributeGroupSession` (sends the current/rotated key as a 1:1 sealed message). `src/lib/anon/groupSession.ts` adds key generation/rotation, encrypt/open, strict parsing and monotonic adoption; a removed member cannot open messages sealed after rotation. | No MLS, no dedicated group relay, no app UI/integration, and no post-compromise security/per-sender ratchet. |
+| Push | `src/lib/anon/push.ts` has types, a sanitizer, `registerPush` / `fetchPushHint`, a per-queue token helper (`pushTokenForQueue`) and a hint poller (`createPushHintPoller`) that respects visibility/online state and backs off per token; `AnonymousMessengerScreen` registers one opaque token per queue and polls hints for pending and contact queues. Server endpoints `POST /api/anon/push/register` (stores only `pushToken -> queueId`) + `GET /api/anon/push/hint` (empty "check the relay") are rate-limited, TTL'd, and cleaned up; `ANON_PUSH_WEBHOOK_URL` forwards a wake-up containing only the provider token (no queue, sender or content) to a UnifiedPush/FCM/APNs bridge. | No native FCM/APNs SDK in the app and no Android background receiver, so delivery requires an operator bridge or UnifiedPush distributor and the app must poll on wake; push is disabled when a proxy is configured to avoid leaking the direct IP. |
+| Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers; `src/lib/anon/relayHealth.ts` counts consecutive transport failures per relay and `failoverInbox` moves a live queue to the next relay before its rotation window, announcing the new invite to contacts; `rotateInbox(transportFor, …)` creates the rotated queue on the *next* relay, `migrateInbox` sends the new invite to every contact over that contact's existing queue, and an invite now carries an `identityKey` (the first queue's public key) that rotation preserves, so local blocks and contact recognition survive the move. | App-triggered scheduled rotation moves due queues to the next relay on each inbox check (`rotateQueuesIfDue`, announced to contacts via `migrateInbox`); failover still covers outages. Failure counters are in-memory and reset on restart, and a contact that misses a notice keeps writing to the old queue until it expires; `identityKey` is now bound to the queue key by an Ed25519 `identitySignature` (unsigned or forged claims fall back to the queue key), but a sender who starts a fresh inbox is still a new identity for block lists. |
+| Tor/mixnet | `src/lib/anon/tor.ts` validates `.onion` endpoints and builds a fetch-compatible Tor client (`createTorFetch`) that sends requests through a loopback SOCKS5 bridge implemented in `src-tauri/src/anon_net.rs`; `createAnonTransport({ tor: true })` routes the direct and proxy transports through it, tests cover URL rules, port forwarding, failures and end-to-end queue creation, and the app has a Tor toggle that validates `.onion` relay/proxy URLs and disables push while active. | No mixnet; plain `http://` onion endpoints only (Tor authenticates and encrypts the onion circuit itself); requires a running Tor SOCKS listener and the Tauri shell. |
+| Fuzzing | `src/lib/anon/fuzz.test.ts` covers packet parsing; `src/lib/anon/fuzz.relay.test.ts` fuzzes relay commands, tokens, limits and signatures with a seeded PRNG, and `src/lib/anon/storage.test.ts` pins storage/TTL/ACK invariants and command timestamp/nonce binding. | No independent audit. |
+| App integration | `AnonymousMessengerScreen` is reachable from the new-conversation dialog through an explicit add-contact action. It supports manually pinned proxy configuration, invite create/accept, text messaging, manual inbox checks, local blocking, battery-aware cover traffic via `DummyTrafficScheduler` (opt-in, off by default), and encrypted IndexedDB persistence of queue secrets and history. Incoming packets are persisted before ACK. Explicit abuse-report submissions send only hashes and a category inside the sealed proxy envelope. The screen explains the relay setup and invite/accept/check-inbox steps. | Experimental screen is separate from ordinary chat history; text-only, manual polling, no background sync, and no scheduled rotation (only failover on repeated relay failures). |
+| Threat model | `docs/threat-model.md` now has an "Anonymous queue layer" section with per-component visibility and honest limits; `docs/anonymity-audit.md` records the detailed per-party table, severity-tagged findings, storage invariants and a reproducible relay-build recipe. | The audit is internal, not independent. |
 
 Current phase status: A-B partial (protocol, fixed packets, sealed session,
 relay server, client transport, transport factory, inbox pairing, Ed25519 queue
@@ -94,13 +94,18 @@ command signing, one-time invite tokens); C mostly met
 proxy; proxy-list failover with cooldowns); D met (fixed framing + jitter +
 battery-aware dummy traffic integrated in `AnonymousMessengerScreen`; metadata
 size audit in `src/lib/anon/metadata.test.ts`); E partial (fan-out helper wired to
-AnonTransport); F partial (types/sanitizer + client register/hint + server register/hint endpoints); G partial (rate limits + first-contact PoW verified server-side; one-time
+AnonTransport); F met (per-queue tokens, hint poller with visibility/online and
+backoff, app UI registration, token-only provider webhook; no native
+FCM/APNs/background receiver); G partial (rate limits + first-contact PoW verified server-side; one-time
 invites, local block lists, in-app blocking, and hash-only reports through the
 sealed proxy route, verified report targets, per-key creation budget); H helper
 (selection/rotation plus `migrateInbox` that moves a queue to the next relay and
-notifies contacts over their existing queues; failure counters plus `failoverInbox`
-for a live queue; no UI or wiring for a relay list yet); I
-partial (Tor endpoint selector); J partial (fuzz + docs).
+notifies contacts over their existing queues; relay list and per-relay transports
+in the app; failure counters plus `failoverInbox` wired to polling; scheduled rotation triggered on each inbox check); I
+partial (Tor endpoint selector plus a native SOCKS5 bridge and a Tor fetch client
+in `createAnonTransport`; no app toggle or mixnet); J partial (packet and
+relay-command fuzz, storage invariants, internal metadata audit with a
+reproducible build recipe and residual-risk disclosure; no independent audit).
 
 ## 3. Phase A — Protocol specification and test vectors (no UI)
 
@@ -119,6 +124,11 @@ Acceptance:
 - Unit tests for serialization/padding pass.
 - No app-visible behavior changes yet; the server-side `/api/anon/*` scaffold
   exists but is not wired to the client.
+
+Status (2026-11-18): met. `src/lib/anon/vectors.test.ts` pins queue-id/token
+encoding, a SHA-256 packet vector, deterministic padding offsets and profile
+file chunks (the encoder accepts an injectable randomness source for vectors);
+the anonymous layer is now covered in `docs/threat-model.md`.
 
 ## 4. Phase B — v1 anonymous 1:1 (single self-hosted relay)
 
@@ -155,12 +165,14 @@ Acceptance:
   correlation remains outside the proxy/Tor model.
 - ACK removes stored ciphertext.
 
-Status (2026-11-17): partial. Transport, fixed packets, sealed sender, TTL,
-ACK, rate limits, independent inbox pairing (`pairing.ts`), Ed25519 queue
-command signatures, first-contact PoW, sealed create via proxy, and one-time
-invite tokens (created per queue, hashed server-side, burned on first enqueue
-in both the direct and routed paths) exist. App integration is experimental
-and isolated; direct mode still leaks IP, and the relay remains RAM-only.
+Status (2026-11-18): acceptance met for the anonymous 1:1 core. Transport,
+fixed packets, sealed sender, TTL, ACK, rate limits, independent inbox pairing
+(`pairing.ts`), Ed25519 queue command signatures, first-contact PoW, sealed
+create via proxy, and one-time invite tokens (created per queue, hashed
+server-side, burned on first enqueue in both the direct and routed paths) exist.
+Relay stays in RAM (allowed); reports are hash-only. Residual: direct mode still
+leaks IP (use proxy/Tor), and timing/IP correlation remains outside the
+proxy/Tor model.
 
 ## 5. Phase C — IP hiding (two-hop delivery)
 
@@ -207,15 +219,21 @@ Acceptance:
 - Dummy traffic can be enabled/disabled in settings.
 - Tests assert no variable-length relay packets.
 
-Status (2026-11-18): met for the v1 minimum. Fixed framing and packet-size
-tests exist; `packet.ts` splits/reassembles file bytes into fixed-profile
-packets, and the encoder pads receipt/control payloads like other payloads.
-Dummy traffic is integrated in `AnonymousMessengerScreen` (opt-in, battery-aware
-via `privacyMode`, off by default) and runs on each contact/pending-inbox queue.
-Metadata size audit tests cover all three profiles for messages, receipts and
-control payloads in `src/lib/anon/metadata.test.ts`. Remaining: file transfer
-is not wired into the app, and HTTP relay ACK/control request bodies remain
-variable-length.
+Status (2026-11-18): met. Fixed framing and packet-size tests exist;
+`packet.ts` splits/reassembles file bytes into fixed-profile packets, and the
+encoder pads receipt/control payloads like other payloads.
+`src/lib/anon/fileTransfer.ts` adds chunk envelopes with whole-file SHA-256 and
+reassembly checks (2 MB cap, 40 KiB chunks sent with the `large` profile), and
+the app sends/receives files in the anonymous conversation (attachment button,
+download link, encrypted-at-rest storage). Direct HTTP control bodies are padded
+to fixed sizes (4 KiB control, 8 KiB ACK, profile-sized enqueue) and sealed
+proxy routes are padded before encryption, with tests in
+`src/lib/anon/httpRelay.test.ts`. Dummy traffic is integrated in
+`AnonymousMessengerScreen` (opt-in, battery-aware via `privacyMode`, off by
+default) and runs on each contact/pending-inbox queue. Metadata size audit
+tests cover all three profiles for messages, receipts and control payloads in
+`src/lib/anon/metadata.test.ts`. Remaining: pads are best-effort when a command
+already exceeds its target, and an observer still sees request timing.
 
 ## 7. Phase E — Groups
 
@@ -235,11 +253,19 @@ Acceptance:
 - Member removal rotates group keys.
 
 Status (2026-11-18): partial. Fan-out helper `sendEncryptedGroupMessage` writes
-one sealed AES-256-GCM envelope per member queue; `src/lib/anon/groupSession.ts`
-implements group key generation, rotation on membership change (a removed member
-cannot open messages sealed after rotation), and encrypt/open. Missing: MLS,
-group relay, app UI/integration, key distribution to new members via personal
-message. Tests in `src/lib/anon/groups.test.ts` and `src/lib/anon/groupSession.test.ts`.
+one sealed AES-256-GCM envelope per member queue (capped at
+`MAX_FANOUT_MEMBERS`); `src/lib/anon/groupSession.ts` implements group key
+generation, rotation on membership change (a removed member cannot open messages
+sealed after rotation), encrypt/open, strict payload parsing, and monotonic key
+adoption (`adoptGroupKey` never rolls back to an older version).
+`distributeGroupSession` sends the current/rotated key to each remaining member
+as an ordinary personal sealed message over that member's relay, so the relay
+sees only 1:1 queue writes; the receiving side classifies key distributions and
+group envelopes with `parseGroupPayload`. Tests in
+`src/lib/anon/groups.test.ts` and `src/lib/anon/groupSession.test.ts`.
+Missing: MLS (the shared-key scheme gives no post-compromise security and no
+per-sender ratchet), a dedicated group relay for large groups, and app
+UI/integration in `AnonymousMessengerScreen`.
 
 ## 8. Phase F — Push notifications (least leaky possible)
 
@@ -256,11 +282,16 @@ Acceptance:
 - Push payload contains no message content or sender identity.
 - Token and queue ID are the only server-side notification data.
 
-Status (2026-11-18): partial. Push types, sanitizer, client `registerPush` /
-`fetchPushHint` transport, and server endpoints `POST /api/anon/push/register`
-(store only `pushToken -> queueId`) + `GET /api/anon/push/hint` (empty "check
-the relay") exist. Missing: provider integration (FCM/APNs/UnifiedPush), app UI
-to register a token, and background polling triggered by a hint.
+Status (2026-11-18): acceptance met. Push types, sanitizer, client
+`registerPush` / `fetchPushHint`, per-queue token derivation and a hint poller
+(visibility/online aware, per-token backoff) exist; the app registers one token
+per queue and polls on hints. Server endpoints store only `pushToken -> queueId`
+and `ANON_PUSH_WEBHOOK_URL` forwards a token-only wake-up to a provider bridge.
+Residual: no native FCM/APNs SDK or Android background receiver, so real
+background delivery needs a UnifiedPush distributor or an operator bridge, and
+the app still polls on wake; Apple/Google see a notification event (documented
+in `docs/anonymity-protocol.md` and the privacy page). Push is disabled while a
+proxy is configured.
 
 ## 9. Phase G — Spam and abuse resistance without identity
 
@@ -303,8 +334,11 @@ report ids for a single queue still count once. Enqueueing on queues the
 signing key already owns is deliberately untouched. Reports are durable: one
 JSON file per report id under `ANON_REPORTS_DIR` (default `./anon-reports`),
 reloaded at boot into the same store and spam index, deleted on expiry, and
-memory-only with a warning when the disk is unwritable. Still missing: operator
-review tooling, and the queue table is RAM-only, so a report about a queue this
+memory-only with a warning when the disk is unwritable. Operator tooling is
+`scripts/anon-reports.mjs` (`list`, `list --json`, `purge-expired`,
+`remove <id>`); it works on the durable files, so a manually removed report
+needs a relay restart to leave the in-memory store. The queue table is RAM-only,
+so a report about a queue this
 process no longer remembers is rejected — the block it already earned survives,
 but new reports only count for queues created since the last restart.
 
@@ -332,6 +366,14 @@ relay and not on the first. Rotation also had a latent bug: it generated two
 proof-of-work challenges, kept one on the relay and advertised the other in the
 invite, so every first contact to a rotated inbox would have failed with
 `Invalid proof of work`; one challenge is now reused for both.
+The app side of Phase H is wired too: `RelaySettings.extraRelays` takes a list
+of relays, every queue records `relays` when it is created, `getTransport(url)`
+keeps one transport per relay URL, and adding a contact no longer switches the
+relay used for the user's own invite — each queue stays on the relay that
+issued it. Polling counts consecutive failures per relay through
+`relayHealth`, and after `FAILOVER_AFTER_FAILURES` the screen calls
+`failoverInbox` for that one queue (notify list = the contacts that write to
+it), persists the new invite and reports it; unrelated contacts stay put.
 `migrateInbox` rotates and then sends the new invite to each contact inside a
 normal sealed contact offer on that contact's own queue, returning the rotated
 inbox plus `notified`/`failed` counts — a partial notification is reported, not
@@ -346,13 +388,22 @@ a fresh queue key, and local block checks (`contactIdentity`,
 written before the field existed. The experimental screen now blocks and shows
 block state by that identity, while abuse reports deliberately still send the
 current queue signing key, because the relay verifies reports against the key
-that created the queue. `identityKey` is self-asserted: it fixes honest
-rotation, and a sender who starts a brand new inbox is still a stranger, so
+that created the queue.
+
+The identity claim is now bound to the queue key: `LocalInbox` keeps
+`identitySigningKey`, `inviteFromInbox` emits an `identitySignature`
+(Ed25519 by the identity key over the current queue signing key), and
+`contactIdentity` honours `identityKey` only when it equals the queue key
+(first invite) or the binding verifies. A forged or stripped signature falls
+back to the current queue key, so a rotated offer cannot borrow an identity
+without holding its private half. `pairingIdentity.test.ts` covers first
+invites, rotation re-signing, forged signatures, unsigned claims and the legacy
+fallback. A sender who creates a brand new inbox is still a stranger, so
 blocking remains a speed bump rather than a ban.
 
-Missing: failover of a live queue (a dead relay just means creating a new inbox
-elsewhere), app configuration for a relay list, and any signature binding
-`identityKey` to the queue key it claims to continue.
+Missing: a contact that misses a rotation or failover notice keeps writing to
+the old queue until it expires. Failure counters now persist across restart
+(`anon_relay_failures_v1`) and are cleared on a single successful probe.
 
 ## 11. Phase I — Optional strong anonymity transports
 
@@ -369,8 +420,23 @@ Acceptance:
 - Mixnet mode is optional and documented.
 - Users can choose privacy/performance trade-off.
 
-Status (2026-11-16): partial. Tor endpoint validation exists (`tor.ts`); no
-native SOCKS transport, mixnet, or UX yet.
+Status (2026-11-18): partial. Tor endpoint validation exists (`tor.ts`), and
+the transport can now actually run over Tor: `createTorFetch` is a
+fetch-compatible client that forwards each request to the Tauri command
+`anon_socks_request`, implemented in `src-tauri/src/anon_net.rs` as a dependency
+free SOCKS5 CONNECT + HTTP/1.1 client. It only accepts plain `http://` `.onion`
+URLs (a v3 onion service is authenticated and encrypted inside the Tor circuit),
+never falls back to clearnet, and is wired into `createAnonTransport` through
+`tor: true | { socksPort?, invoke? }`, so the direct relay and proxy transports
+both work unchanged. Four Rust unit tests cover URL validation/parsing,
+chunked bodies and status parsing; seven TypeScript tests cover the URL rules,
+command payload, custom port, bridge failure, queue creation end to end and
+error responses. The app has a Tor toggle in the advanced network settings: it
+requires `.onion` relay/proxy URLs (plain `http://` onion is now accepted by
+`isAllowedRelayUrl`), passes `tor: true` to every per-relay transport, and
+disables push registration/polling while active. Residual: no mixnet and no
+measured battery/latency copy beyond the toggle hint; Tor needs a running
+SOCKS listener and the native Tauri shell.
 
 ## 12. Phase J — Verification, audit and release
 
@@ -391,8 +457,17 @@ Acceptance:
 - All critical/high findings fixed or documented.
 - Residual risks clearly disclosed.
 
-Status (2026-11-16): partial. Fuzz tests for packet parser, protocol doc and
-roadmap exist; no independent audit, reproducible relay build, or red-team.
+Status (2026-11-18): partial, with the in-repo items done. Packet parsing and
+relay commands are fuzzed (`fuzz.test.ts` plus seeded `fuzz.relay.test.ts`);
+storage and timing invariants are pinned in `storage.test.ts` (stored packet
+shape, TTL, ACK deletion, queue expiry, command timestamp/nonce binding).
+`docs/anonymity-audit.md` is the internal red-team record: per-party visibility,
+eleven severity-tagged findings, the test matrix and a reproducible relay-build
+recipe (pinned Node + `npm ci --omit=dev` + lockfile/`server.js` hashes +
+container sketch). Residual risks are now disclosed in `landing/privacy.html`
+and in the in-app Privacy Policy (`src/lib/legal.ts`, "Anonymous mode").
+Still missing: independent audit, a red-team run against a deployed
+relay/proxy, second-party build verification, and a formal audit report.
 
 ## 13. Suggested delivery order
 
@@ -456,3 +531,12 @@ treat this list as a plan, not a record of what happened.
 - Sealed sender provides confidentiality but not sender authentication.
 - Invite expiry is enforced in `pairing.ts`/`decodeInvite`, but direct transport
   configuration can still bypass invite validation.
+- The Tor transport trusts a local SOCKS listener: if that port is not actually
+  Tor, the destination is neither anonymized nor authenticated at the network
+  layer. Only plain `http://` `.onion` URLs are accepted, and the bridge never
+  falls back to clearnet, but the app does not yet check that Tor is running.
+- The native bridge is deliberately dependency-free; it validates HTTP framing
+  and status codes only. Packet signatures and sealed payloads remain the
+  security boundary.
+- Tor is a transport option (`createAnonTransport({ tor: … })`), not a visible
+  setting in `AnonymousMessengerScreen` yet.
