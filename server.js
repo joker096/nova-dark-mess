@@ -934,6 +934,9 @@ const ANON_MAX_PACKETS_PER_QUEUE = 200;
 const ANON_REPORT_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 const ANON_MAX_REPORTS = 10000;
 const ANON_PACKET_PROFILES = new Set([4096, 16384, 65536]);
+const ANON_CREATE_PER_SIGNING_KEY = 10; // queues per signing key per hour
+const ANON_CREATE_WINDOW_MS = 60 * 60 * 1000;
+const anonCreateBySigningKey = new Map();
 
 // Push split (phase F): the notification server stores only pushToken -> queueId.
 // Push bodies are empty ("check the relay"); no sender, no content ever leaves
