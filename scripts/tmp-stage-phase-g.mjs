@@ -31,7 +31,7 @@ const pairs = [
       '\n' +
       '// Per-signing-key creation budget. Keyed on the hash so the bucket map never\n' +
       '// holds a reusable public key, and separate from the per-IP/proxy-client limit\n' +
-      '// so clients sharing one proxy do not spend each other\u2019s budget.\n' +
+      "// so clients sharing one proxy do not spend each other's budget.\n" +
       'function anonCreateRateLimitForKey(signingPublicKey) {\n' +
       '  const key = anonHash(signingPublicKey);\n' +
       '  const now = Date.now();\n' +
