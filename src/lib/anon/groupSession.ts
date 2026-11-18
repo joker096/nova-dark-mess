@@ -56,7 +56,8 @@ function fromBase64Url(value: string): Uint8Array | null {
   const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((value.length + 3) % 4);
   try {
     const binary = atob(padded);
-    const out = new Uint8Array(binary.length);
+    const buffer = new ArrayBuffer(binary.length);
+    const out = new Uint8Array(buffer);
     for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
     return out;
   } catch {
@@ -140,9 +141,9 @@ export async function openGroupMessage(
   if (!iv || !ciphertext) return null;
   try {
     const plaintext = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv },
+      { name: 'AES-GCM', iv: iv as unknown as ArrayBuffer },
       key,
-      ciphertext,
+      ciphertext as unknown as ArrayBuffer,
     );
     return new TextDecoder().decode(plaintext);
   } catch {
