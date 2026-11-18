@@ -21,7 +21,10 @@ target. Do not use in production until the blockers in §8 are resolved.
   one-way inbox queue; no queue ID is shared between directions.
 - Current implementation: `src/lib/anon/pairing.ts` creates an independent
   inbox queue per party. The inviter shares an invite (`queueId`, `senderToken`,
-  `signingKey`, `recipientPublicKey`, `relayUrl`, `expiresAt`, optional `pow`). The invitee
+  `signingKey`, `recipientPublicKey`, `relayUrl`, `expiresAt`, optional `pow`,
+  optional `identityKey` — the public signing key of that inbox's first queue,
+  kept across relay rotation and used only for local block lists and contact
+  recognition; it is self-asserted, not signed). The invitee
   creates its own inbox and sends a sealed `contact_offer` containing its invite
   to the inviter's queue. Each side then writes to the peer's inbox.
 - Each queue record has:
@@ -206,7 +209,21 @@ client-supplied timestamp. The relay accepts retries idempotently, limits
 reports per proxy client key, caps the in-memory report store, and expires
 reports after 90 days. The report id and report contents are encrypted from the
 proxy; the relay sees the proxy's address and the hashed target. Reports are
-not yet persisted or used to automatically penalize queues.
+persisted as one hash-only JSON file per report id (`ANON_REPORTS_DIR`,
+default `./anon-reports`), reloaded at boot and deleted when they expire, and
+they are no longer inert: queue creation is limited to 10
+queues per hour per signing key (bucketed on the key hash, independent of the
+per-client limit), and a signing key with at least 3 live `spam`-reported queues
+is refused creation with `SIGNING_KEY_BLOCKED` until those reports expire.
+`harassment` and `illegal` reports are stored but do not affect creation.
+A report only counts when its queue hash names a queue the relay itself issued
+for that signing key; anything else gets `UNVERIFIED_REPORT`. The threshold
+counts distinct queues, not report ids, so padding one queue with many ids does
+nothing. Queue ownership is remembered for 7 days past the queue's expiry, and
+since the queue table lives in RAM a report about a queue from before the last
+restart is rejected.
+Enqueueing on existing queues is not restricted by reports: a blocked key keeps
+the contacts it already made.
 
 The relay opens the envelope with `ANON_ROUTING_PRIVATE_KEY`, rejects envelopes
 older than 5 minutes or more than 60 seconds in the future, and rejects a

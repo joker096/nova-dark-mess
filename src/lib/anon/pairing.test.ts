@@ -6,10 +6,15 @@ import {
   acceptInvitation,
   ackInboxPackets,
   contactFromOffer,
+  contactIdentity,
+  isBlockedContact,
   createInvitation,
   receiveInboxPackets,
   receiveContactMessages,
   receiveContactOffers,
+  failoverInbox,
+  inviteFromInbox,
+  migrateInbox,
   receiveInboxMessages,
   rotateInbox,
   sendContactMessage,
@@ -152,9 +157,10 @@ describe('anonymous contact pairing', () => {
     await expect(createInvitation(relay, 'http://localhost', undefined, 1.5)).resolves.toBeNull();
   });
 
-  it('rotates an inbox queue to the next relay after the rotation window', async () => {
-    const relay = new InMemoryAnonRelay();
-    const alice = await createInvitation(relay, 'https://r1.example', undefined, 8);
+  it('creates the rotated queue on the next relay, not the current one', async () => {
+    const r1 = new InMemoryAnonRelay();
+    const r2 = new InMemoryAnonRelay();
+    const alice = await createInvitation(r1, 'https://r1.example', undefined, 8);
     const inbox = {
       ...alice!.inbox,
       relays: [
@@ -165,12 +171,23 @@ describe('anonymous contact pairing', () => {
     inbox.createdAt = Date.now() - (8 * 24 * 60 * 60 * 1000);
     inbox.expiresAt = Date.now() + 60_000;
 
-    const rotated = await rotateInbox(relay, inbox, Date.now());
+    const rotated = await rotateInbox(
+      (relayUrl) => (relayUrl === 'https://r2.example' ? r2 : r1),
+      inbox,
+      Date.now(),
+    );
     expect(rotated).not.toBeNull();
     expect(rotated!.relayUrl).toBe('https://r2.example');
     expect(rotated!.queueId).not.toBe(inbox.queueId);
     expect(rotated!.createdAt).toBeGreaterThanOrEqual(Date.now() - 1000);
     expect(rotated!.expiresAt).toBeGreaterThan(Date.now());
+    // The new queue has to live on r2: polling it there works, r1 never saw it.
+    expect(() =>
+      r2.poll(rotated!.queueId, rotated!.recipientToken, 32, rotated!.signingKey),
+    ).not.toThrow();
+    expect(() =>
+      r1.poll(rotated!.queueId, rotated!.recipientToken, 32, rotated!.signingKey),
+    ).toThrow();
   });
 
   it('does not rotate an inbox queue before the rotation window', async () => {
@@ -184,7 +201,7 @@ describe('anonymous contact pairing', () => {
       ],
     };
 
-    const rotated = await rotateInbox(relay, inbox, Date.now());
+    const rotated = await rotateInbox(() => relay, inbox, Date.now());
     expect(rotated).toBeNull();
   });
 
@@ -196,7 +213,189 @@ describe('anonymous contact pairing', () => {
       relays: [{ id: 'r1', url: 'https://r1.example' }],
     };
 
-    const rotated = await rotateInbox(relay, inbox, Date.now());
+    const rotated = await rotateInbox(() => relay, inbox, Date.now());
+    expect(rotated).toBeNull();
+  });
+
+  it('moves a contact to the new relay via a migration offer', async () => {
+    const r1 = new InMemoryAnonRelay();
+    const r2 = new InMemoryAnonRelay();
+    const transportFor = (relayUrl: string) => (relayUrl === 'https://r2.example' ? r2 : r1);
+
+    const alice = await createInvitation(r1, 'https://r1.example', undefined, 8);
+    const aliceInbox = {
+      ...alice!.inbox,
+      relays: [
+        { id: 'r1', url: 'https://r1.example' },
+        { id: 'r2', url: 'https://r2.example' },
+      ],
+    };
+    const bob = await acceptInvitation(r1, alice!.invite);
+    expect(bob).not.toBeNull();
+
+    // Alice learns Bob's inbox from the offer he posted on her queue.
+    const [offer] = await receiveContactOffers(r1, aliceInbox);
+    const aliceContact = contactFromOffer(aliceInbox, offer)!;
+    expect(aliceContact).not.toBeNull();
+
+    aliceInbox.createdAt = Date.now() - 8 * 24 * 60 * 60 * 1000;
+    aliceInbox.expiresAt = Date.now() + 60_000;
+    const migration = await migrateInbox(transportFor, aliceInbox, [aliceContact], Date.now());
+    expect(migration).not.toBeNull();
+    expect(migration!.notified).toBe(1);
+    expect(migration!.failed).toBe(0);
+    expect(migration!.inbox.relayUrl).toBe('https://r2.example');
+
+    // Bob picks the new invite up from his own queue: it points at r2.
+    const [moved] = await receiveContactOffers(r1, bob!.contact.inbox);
+    expect(moved).not.toBeNull();
+    expect(moved.queueId).toBe(migration!.inbox.queueId);
+    expect(moved.relayUrl).toBe('https://r2.example');
+
+    const bobUpdated = contactFromOffer(bob!.contact.inbox, moved)!;
+    await sendContactMessage(r2, bobUpdated, 'still here');
+
+    const movedContact = { ...aliceContact, inbox: migration!.inbox };
+    const messages = await receiveContactMessages(r2, movedContact);
+    expect(messages.map((message) => message.body)).toEqual(['still here']);
+    // Nothing was left behind on the old relay for this queue.
+    expect(() => r1.poll(migration!.inbox.queueId, migration!.inbox.recipientToken)).toThrow();
+  });
+
+  it('moves a live queue off a relay that failed before its rotation window', async () => {
+    const r1 = new InMemoryAnonRelay();
+    const r2 = new InMemoryAnonRelay();
+    const transportFor = (relayUrl: string) => (relayUrl === 'https://r2.example' ? r2 : r1);
+
+    const alice = await createInvitation(r1, 'https://r1.example', undefined, 8);
+    const aliceInbox = {
+      ...alice!.inbox,
+      relays: [
+        { id: 'r1', url: 'https://r1.example' },
+        { id: 'r2', url: 'https://r2.example' },
+      ],
+    };
+    const bob = await acceptInvitation(r1, alice!.invite);
+    const [bobOffer] = await receiveContactOffers(r1, aliceInbox);
+    const aliceContact = contactFromOffer(aliceInbox, bobOffer)!;
+
+    // The queue is fresh, so a scheduled rotation would refuse to move it.
+    expect(await rotateInbox(transportFor, aliceInbox, Date.now())).toBeNull();
+
+    const migration = await failoverInbox(transportFor, aliceInbox, [aliceContact], Date.now());
+    expect(migration).not.toBeNull();
+    expect(migration!.notified).toBe(1);
+    expect(migration!.inbox.relayUrl).toBe('https://r2.example');
+    expect(migration!.inbox.queueId).not.toBe(aliceInbox.queueId);
+    // Identity survives failover, so contacts and block lists still match.
+    expect(contactIdentity(inviteFromInbox(migration!.inbox))).toBe(contactIdentity(alice!.invite));
+    expect(migration!.inbox.signingKey).not.toBe(aliceInbox.signingKey);
+
+    // Bob is told over his own queue and keeps writing to the new relay.
+    const [moved] = await receiveContactOffers(r1, bob!.contact.inbox);
+    expect(moved.relayUrl).toBe('https://r2.example');
+    await sendContactMessage(r2, contactFromOffer(bob!.contact.inbox, moved)!, 'after failover');
+    const messages = await receiveContactMessages(r2, {
+      ...aliceContact,
+      inbox: migration!.inbox,
+    });
+    expect(messages.map((message) => message.body)).toEqual(['after failover']);
+  });
+
+  it('keeps a blocked contact blocked after it moves to another relay', async () => {
+    const r1 = new InMemoryAnonRelay();
+    const r2 = new InMemoryAnonRelay();
+    const alice = await createInvitation(r1, 'https://r1.example', undefined, 8);
+    const bob = await acceptInvitation(r1, alice!.invite);
+    expect(bob).not.toBeNull();
+
+    const [bobOffer] = await receiveContactOffers(r1, alice!.inbox);
+    const aliceContact = contactFromOffer(alice!.inbox, bobOffer)!;
+    // Alice blocks Bob; the entry is keyed on his identity, not his queue key.
+    const bobIdentity = contactIdentity(aliceContact.peerInvite);
+    expect(blockSender(bobIdentity)).toBe(true);
+    expect(isBlockedContact(bobOffer)).toBe(true);
+
+    // Bob moves his inbox to r2 and announces the new invite.
+    const bobInbox = {
+      ...bob!.contact.inbox,
+      relays: [
+        { id: 'r1', url: 'https://r1.example' },
+        { id: 'r2', url: 'https://r2.example' },
+      ],
+    };
+    bobInbox.createdAt = Date.now() - 8 * 24 * 60 * 60 * 1000;
+    const migration = await migrateInbox(
+      (relayUrl) => (relayUrl === 'https://r2.example' ? r2 : r1),
+      bobInbox,
+      // Bob notifies Alice by writing into the queue he already has for her.
+      [bob!.contact],
+      Date.now(),
+    );
+    expect(migration).not.toBeNull();
+    expect(migration!.notified).toBe(1);
+
+    const [movedBob] = await receiveInboxMessages(r1, alice!.inbox).then((messages) =>
+      messages.flatMap((message) => (message.offer ? [message.offer] : [])),
+    );
+    expect(movedBob.queueId).toBe(migration!.inbox.queueId);
+    expect(queueSigningPublicKey(movedBob.signingKey)).not.toBe(queueSigningPublicKey(bobOffer.signingKey));
+    // Different queue key, same identity: the block still applies and pairing stays refused.
+    expect(contactIdentity(movedBob)).toBe(bobIdentity);
+    expect(isBlockedContact(movedBob)).toBe(true);
+    expect(await acceptInvitation(r1, movedBob)).toBeNull();
+  });
+
+  it('falls back to the queue key for invites without an identity key', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = await createInvitation(relay, 'http://localhost');
+    const legacy = { ...alice!.invite } as Record<string, unknown>;
+    delete legacy.identityKey;
+
+    expect(contactIdentity(legacy as never)).toBe(
+      queueSigningPublicKey(alice!.invite.signingKey),
+    );
+    expect(blockSender(contactIdentity(legacy as never))).toBe(true);
+    expect(isBlockedContact(legacy as never)).toBe(true);
+  });
+
+  it('reports contacts it could not notify instead of hiding them', async () => {
+    const r1 = new InMemoryAnonRelay();
+    const r2 = new InMemoryAnonRelay();
+    const alice = await createInvitation(r1, 'https://r1.example', undefined, 8);
+    const inbox = {
+      ...alice!.inbox,
+      relays: [
+        { id: 'r1', url: 'https://r1.example' },
+        { id: 'r2', url: 'https://r2.example' },
+      ],
+    };
+    inbox.createdAt = Date.now() - 8 * 24 * 60 * 60 * 1000;
+
+    const migration = await migrateInbox(
+      (relayUrl) => (relayUrl === 'https://r2.example' ? r2 : r1),
+      inbox,
+      [{ inbox, peerInvite: { v: 1 } as never, createdAt: Date.now() }],
+      Date.now(),
+    );
+    expect(migration).not.toBeNull();
+    expect(migration!.notified).toBe(0);
+    expect(migration!.failed).toBe(1);
+  });
+
+  it('does not call a second entry with the same URL a rotation', async () => {
+    const relay = new InMemoryAnonRelay();
+    const alice = await createInvitation(relay, 'https://r1.example', undefined, 8);
+    const inbox = {
+      ...alice!.inbox,
+      relays: [
+        { id: 'r1', url: 'https://r1.example' },
+        { id: 'r1-mirror', url: 'https://r1.example' },
+      ],
+    };
+    inbox.createdAt = Date.now() - 8 * 24 * 60 * 60 * 1000;
+
+    const rotated = await rotateInbox(() => relay, inbox, Date.now());
     expect(rotated).toBeNull();
   });
 });

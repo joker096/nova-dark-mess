@@ -48,6 +48,11 @@ export interface LocalInbox {
   /** One-time invite token the first sender must present; burned by the relay. */
   inviteToken: string;
   displayName?: string;
+  /**
+   * Public signing key of this inbox's first queue. Rotation replaces the queue
+   * key, so contacts and local block lists track this instead.
+   */
+  identityKey?: string;
   createdAt: number;
   expiresAt: number;
   relays?: RelayEndpoint[];
@@ -61,7 +66,24 @@ export interface Invitation {
 export interface Contact {
   inbox: LocalInbox;
   peerInvite: AnonInvite;
+  /** Stable label for the peer across queue rotation; defaults to its current key. */
+  identityKey?: string;
   createdAt: number;
+}
+
+/**
+ * Identity a peer keeps when it rotates its inbox: the first queue public key
+ * it advertised. Offers that predate this field fall back to the current key,
+ * which is exactly the behaviour they had before.
+ */
+export function contactIdentity(invite: AnonInvite): string {
+  return invite.identityKey ?? queueSigningPublicKey(invite.signingKey);
+}
+
+/** Blocks are keyed on that identity, not on the rotating queue key. */
+export function isBlockedContact(invite: AnonInvite): boolean {
+  if (isBlocked(contactIdentity(invite))) return true;
+  return isBlocked(queueSigningPublicKey(invite.signingKey));
 }
 
 export interface InboxMessage {
@@ -75,6 +97,12 @@ export interface InboxPacket extends InboxMessage {
 
 export const CONTACT_OFFER_TYPE = 'nova-anon-contact-offer';
 
+function inboxIdentityKey(inbox: LocalInbox): string | undefined {
+  if (inbox.identityKey) return inbox.identityKey;
+  if (!isQueuePrivateKey(inbox.signingKey)) return undefined;
+  return queueSigningPublicKey(inbox.signingKey);
+}
+
 export function inviteFromInbox(inbox: LocalInbox): AnonInvite {
   return {
     v: 1,
@@ -84,6 +112,8 @@ export function inviteFromInbox(inbox: LocalInbox): AnonInvite {
     signingKey: inbox.signingKey,
     recipientPublicKey: inbox.recipientPublicKey,
     inviteToken: inbox.inviteToken,
+    // A pending inbox can exist before its keys are issued, hence the guard.
+    ...(inboxIdentityKey(inbox) ? { identityKey: inboxIdentityKey(inbox) } : {}),
     ...(inbox.displayName ? { displayName: inbox.displayName } : {}),
     expiresAt: inbox.expiresAt,
     ...(inbox.pow ? { pow: inbox.pow } : {}),
@@ -134,6 +164,7 @@ export async function createInvitation(
     recipientPublicKey: bufferToBase64(x25519.getPublicKey(secret)),
     recipientPrivateKey: bufferToBase64(secret),
     inviteToken: created.inviteToken,
+    identityKey: created.signingPublicKey,
     ...(displayName?.trim() ? { displayName: displayName.trim().slice(0, 64) } : {}),
     ...(pow ? { pow } : {}),
     createdAt: Date.now(),
@@ -144,22 +175,39 @@ export async function createInvitation(
   return { inbox, invite };
 }
 
+/**
+ * Moves an inbox to the next configured relay once its rotation window passed.
+ *
+ * `transportFor` must build a transport for the given relay URL: rotation is
+ * only meaningful if the new queue is created on the *next* relay, so the
+ * caller decides how a URL becomes a transport (direct, proxied, or test
+ * double). The returned inbox carries a fresh invite; contacts keep their
+ * identity because the contact id is the sender's signing key, not the queue.
+ */
 export async function rotateInbox(
-  transport: InboxTransport,
+  transportFor: (relayUrl: string) => InboxTransport | Promise<InboxTransport>,
   inbox: LocalInbox,
   now: number = Date.now(),
+  options: { force?: boolean } = {},
 ): Promise<LocalInbox | null> {
   const relays = inbox.relays;
   if (!relays || relays.length < 2) return null;
-  if (!shouldRotateQueue(inbox.createdAt, now, DEFAULT_QUEUE_ROTATION_MS)) return null;
+  if (!options.force && !shouldRotateQueue(inbox.createdAt, now, DEFAULT_QUEUE_ROTATION_MS)) {
+    return null;
+  }
   const current: RelayEndpoint =
     relays.find((relay) => relay.url === inbox.relayUrl) ?? { id: inbox.relayUrl, url: inbox.relayUrl };
   const next = nextRelay(current, relays);
-  if (!next) return null;
-  const created = await transport.createQueue(
-    Math.max(0, inbox.expiresAt - now),
-    createPowChallenge(inbox.pow?.difficulty ?? POW_MIN_DIFFICULTY),
-  );
+  if (!next || next.url === inbox.relayUrl) return null;
+  const transport = await transportFor(next.url);
+  // One challenge, used both for the relay and for the invite. Creating two
+  // made the advertised challenge differ from the stored one, so every first
+  // contact to a rotated inbox failed with "Invalid proof of work".
+  const pow = createPowChallenge(inbox.pow?.difficulty ?? POW_MIN_DIFFICULTY);
+  // Keep the remaining lifetime when it is meaningful, otherwise let the relay
+  // apply its own default: a failed-over queue is often already past it.
+  const remaining = inbox.expiresAt - now;
+  const created = await transport.createQueue(remaining > 60_000 ? remaining : undefined, pow);
   if (!created) return null;
   const secret = x25519.utils.randomSecretKey();
   const publicKey = x25519.getPublicKey(secret);
@@ -174,11 +222,85 @@ export async function rotateInbox(
     recipientPublicKey: bufferToBase64(publicKey),
     recipientPrivateKey: bufferToBase64(secret),
     inviteToken: created.inviteToken,
-    pow: createPowChallenge(inbox.pow?.difficulty ?? POW_MIN_DIFFICULTY),
+    identityKey: inboxIdentityKey(inbox),
+    pow,
     createdAt: now,
     expiresAt: created.expiresAt,
   };
   return rotated;
+}
+
+/**
+ * Tells one contact where our inbox moved by sending the new invite over its
+ * existing queue. The peer sees a normal contact offer, so nothing outside the
+ * sealed message reveals the move.
+ */
+export async function sendInboxMigration(
+  transport: AnonTransport,
+  contact: Contact,
+  inbox: LocalInbox,
+): Promise<boolean> {
+  if (!isAnonInvite(contact.peerInvite)) return false;
+  const ownInvite = inviteFromInbox(inbox);
+  if (!isAnonInvite(ownInvite)) return false;
+  const result = await sendAnonMessage(transport, contact.peerInvite, encodeContactOffer(ownInvite));
+  return Boolean(result);
+}
+
+export interface InboxMigration {
+  inbox: LocalInbox;
+  /** Contacts that received the new invite and will reach the new relay. */
+  notified: number;
+  /** Contacts still pointed at the old queue; retry before it expires. */
+  failed: number;
+}
+
+/**
+ * Rotates an inbox to the next relay and announces the new invite to every
+ * contact, so the move does not depend on the peer noticing a new queue. If the
+ * rotation itself is not due (or no other relay is configured) this is a no-op;
+ * a partial notification is reported instead of hidden, because an unnotified
+ * contact keeps writing to the old queue until it expires.
+ */
+export async function migrateInbox(
+  transportFor: (relayUrl: string) => InboxTransport | Promise<InboxTransport>,
+  inbox: LocalInbox,
+  contacts: Contact[],
+  now: number = Date.now(),
+  options: { force?: boolean } = {},
+): Promise<InboxMigration | null> {
+  const rotated = await rotateInbox(transportFor, inbox, now, options);
+  if (!rotated) return null;
+  const transports = new Map<string, InboxTransport>();
+  let notified = 0;
+  for (const contact of contacts) {
+    const peerRelay = contact.peerInvite?.relayUrl;
+    if (!peerRelay) continue;
+    let transport = transports.get(peerRelay);
+    if (!transport) {
+      transport = await transportFor(peerRelay);
+      transports.set(peerRelay, transport);
+    }
+    if (await sendInboxMigration(transport, contact, rotated)) notified += 1;
+  }
+  return { inbox: rotated, notified, failed: contacts.length - notified };
+}
+
+/**
+ * Moves a live queue off a relay that stopped answering, without waiting for
+ * the rotation window, and announces the new invite to every contact.
+ *
+ * The old queue stays where it was and simply expires: nothing is deleted on a
+ * relay that cannot be reached anyway, and a contact that missed the notice
+ * still has a working queue until then.
+ */
+export function failoverInbox(
+  transportFor: (relayUrl: string) => InboxTransport | Promise<InboxTransport>,
+  inbox: LocalInbox,
+  contacts: Contact[],
+  now: number = Date.now(),
+): Promise<InboxMigration | null> {
+  return migrateInbox(transportFor, inbox, contacts, now, { force: true });
 }
 
 export function encodeContactOffer(invite: AnonInvite): string {
@@ -224,7 +346,7 @@ export async function prepareInvitationAcceptance(
 ): Promise<Contact | null> {
   if (!isAnonInvite(invite)) return null;
   // Locally blocked senders cannot re-open contact through their old queue.
-  if (isBlocked(queueSigningPublicKey(invite.signingKey))) return null;
+  if (isBlockedContact(invite)) return null;
   const own = await createInvitation(
     transport,
     invite.relayUrl,
@@ -233,12 +355,17 @@ export async function prepareInvitationAcceptance(
     displayName,
   );
   if (!own) return null;
-  return { inbox: own.inbox, peerInvite: invite, createdAt: Date.now() };
+  return {
+    inbox: own.inbox,
+    peerInvite: invite,
+    identityKey: contactIdentity(invite),
+    createdAt: Date.now(),
+  };
 }
 
 export function contactFromOffer(inbox: LocalInbox, offer: AnonInvite): Contact | null {
   if (!isAnonInvite(offer) || offer.queueId === inbox.queueId) return null;
-  return { inbox, peerInvite: offer, createdAt: Date.now() };
+  return { inbox, peerInvite: offer, identityKey: contactIdentity(offer), createdAt: Date.now() };
 }
 
 export async function receiveInboxMessages(
@@ -301,7 +428,7 @@ export async function receiveContactOffers(
   return messages.flatMap((message) => {
     if (!message.offer) return [];
     // Drop offers from locally blocked senders before they reach the UI.
-    if (isBlocked(queueSigningPublicKey(message.offer.signingKey))) return [];
+    if (isBlockedContact(message.offer)) return [];
     return [message.offer];
   });
 }

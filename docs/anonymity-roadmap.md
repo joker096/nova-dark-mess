@@ -78,10 +78,10 @@ does not meet full Phase B/C acceptance.
 | HTTP relay | `server.js` implements direct `/api/anon/*`, sealed `/api/anon/route` (including create and hash-only report submission), and `/api/anon/hop`. | RAM only; bearer tokens plus Ed25519 command signatures; ACK/delete not rate-limited. |
 | Sealed payload | `src/lib/anon/session.ts` puts sealed-sender JSON into fixed packets. | Invite `expiresAt` not enforced; no sender authentication. |
 | Proxy hop | `src/lib/anon/proxy.ts` seals commands and queue creation to a pinned relay X25519 key; the proxy forwards opaque envelopes. Failover across a proxy list (`fallbackProxies`) with per-proxy failure cooldowns is implemented client-side. | Routing-key pinning is still client config; timing correlation remains. |
-| Spam controls | `src/lib/anon/spam.js` + `spam.d.ts` provide PoW and one-time invite tokens (`createInviteToken`, `isInviteToken`); `server.js` verifies first-contact challenges, burns invite tokens on first enqueue, and accepts hash-only reports through sealed routing. `src/lib/anon/blocks.ts` keeps reports locally and makes uploads retryable; `pairing.ts` rejects invitations and filters offers from blocked senders. | Reports are volatile on the relay, not yet used for reputation decisions; rate limits are shared by clients behind one proxy. |
+| Spam controls | `src/lib/anon/spam.js` + `spam.d.ts` provide PoW and one-time invite tokens (`createInviteToken`, `isInviteToken`); `server.js` verifies first-contact challenges, burns invite tokens on first enqueue, and accepts hash-only reports through sealed routing. `src/lib/anon/blocks.ts` keeps reports locally and makes uploads retryable; `pairing.ts` rejects invitations and filters offers from blocked senders. | Reports persist on the relay (one hash-only file per report id, TTL cleanup, reloaded at boot); creation is limited per signing key (10/hour) and blocked at 3 live spam reports for that key, while enqueueing on existing queues is unaffected. Report counts are unauthenticated hash-only, so blocking is a speed bump, not a ban. |
 | Groups | `src/lib/anon/groups.ts` is a fan-out helper with `sendEncryptedGroupMessage` (AES-256-GCM group envelope under a shared key, one copy per member queue). `src/lib/anon/groupSession.ts` adds key generation/rotation and encrypt/open for group messages; a removed member cannot open messages sealed after rotation. | No MLS, no app UI, not wired into `AnonymousMessengerScreen` contacts/threads. |
 | Push | `src/lib/anon/push.ts` has types, a sanitizer, `registerPush` / `fetchPushHint` client transport, and server endpoints `POST /api/anon/push/register` (stores only `pushToken -> queueId`) + `GET /api/anon/push/hint` (empty "check the relay"). Rate-limited, TTL'd, and cleaned up server-side. | No provider integration (FCM/APNs/UnifiedPush), no app UI to register a token, and no background polling triggered by a hint. |
-| Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers. | No migration, failover, or app configuration. |
+| Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers; `src/lib/anon/relayHealth.ts` counts consecutive transport failures per relay and `failoverInbox` moves a live queue to the next relay before its rotation window, announcing the new invite to contacts; `rotateInbox(transportFor, …)` creates the rotated queue on the *next* relay, `migrateInbox` sends the new invite to every contact over that contact's existing queue, and an invite now carries an `identityKey` (the first queue's public key) that rotation preserves, so local blocks and contact recognition survive the move. | The app still configures one relay and builds one transport, so neither rotation nor failover is reachable from the screen, and the failure counters are in-memory only (a restart forgets them); `identityKey` is self-asserted, so a sender who starts a fresh inbox is still a new identity for block lists. |
 | Tor/mixnet | `src/lib/anon/tor.ts` validates `.onion` endpoints. | No native SOCKS wiring, mixnet, or UX. |
 | Fuzzing | `src/lib/anon/fuzz.test.ts` covers packet parsing. | No relay-command fuzzing or independent audit. |
 | App integration | `AnonymousMessengerScreen` is reachable from the new-conversation dialog through an explicit add-contact action. It supports manually pinned proxy configuration, invite create/accept, text messaging, manual inbox checks, local blocking, battery-aware cover traffic via `DummyTrafficScheduler` (opt-in, off by default), and encrypted IndexedDB persistence of queue secrets and history. Incoming packets are persisted before ACK. Explicit abuse-report submissions send only hashes and a category inside the sealed proxy envelope. The screen explains the relay setup and invite/accept/check-inbox steps. | Experimental screen is separate from ordinary chat history; text-only, manual polling, single-relay setup, and no background sync. |
@@ -96,9 +96,11 @@ battery-aware dummy traffic integrated in `AnonymousMessengerScreen`; metadata
 size audit in `src/lib/anon/metadata.test.ts`); E partial (fan-out helper wired to
 AnonTransport); F partial (types/sanitizer + client register/hint + server register/hint endpoints); G partial (rate limits + first-contact PoW verified server-side; one-time
 invites, local block lists, in-app blocking, and hash-only reports through the
-sealed proxy route); H helper
-(selection/rotation, no migration); I partial (Tor endpoint selector); J
-partial (fuzz + docs).
+sealed proxy route, verified report targets, per-key creation budget); H helper
+(selection/rotation plus `migrateInbox` that moves a queue to the next relay and
+notifies contacts over their existing queues; failure counters plus `failoverInbox`
+for a live queue; no UI or wiring for a relay list yet); I
+partial (Tor endpoint selector); J partial (fuzz + docs).
 
 ## 3. Phase A — Protocol specification and test vectors (no UI)
 
@@ -274,7 +276,9 @@ Implement:
 Acceptance:
 
 - Spammers cannot create unlimited queues cheaply.
-- Blocked senders cannot bypass local filters.
+- Blocked senders cannot bypass local filters. (Met for queue rotation: blocks
+  key on the contact's `identityKey`, which the invite carries across relay
+  moves. Not met against a sender who abandons the inbox entirely.)
 - No phone/email/account required.
 
 Status (2026-11-17): partial. Server rate limits exist. First-contact PoW is
@@ -286,9 +290,23 @@ a second contact. Local block lists (`blocks.ts`, keyed on the sender's queue
 signing public key) are enforced in `pairing.ts` on `acceptInvitation` and
 contact offers. The experimental screen supports blocking/unblocking and
 explicit hash-only report upload through its pinned proxy route. The relay keeps
-reports in a bounded, 90-day in-memory store and deduplicates retries. Still
-missing: durable report storage, reputation calculation/enforcement, and
-operator review tooling.
+reports in a bounded, 90-day in-memory store and deduplicates retries. Queue
+creation has its own budget per signing key (`ANON_CREATE_PER_SIGNING_KEY`,
+10/hour, bucketed on the key hash and independent of the per-IP/proxy-client
+limit), and a signing key with at least `ANON_SPAM_BLOCK_QUEUES` (3) live
+reported queues gets `403 SIGNING_KEY_BLOCKED` on both the direct and the sealed
+create paths; the block lifts as those reports expire. A report is only counted
+when its `queueIdHash` names a queue this relay really issued for that signing
+key (`403 UNVERIFIED_REPORT` otherwise, remembered for 7 days past the queue's
+expiry), and the count is distinct queues rather than report ids, so three
+report ids for a single queue still count once. Enqueueing on queues the
+signing key already owns is deliberately untouched. Reports are durable: one
+JSON file per report id under `ANON_REPORTS_DIR` (default `./anon-reports`),
+reloaded at boot into the same store and spam index, deleted on expiry, and
+memory-only with a warning when the disk is unwritable. Still missing: operator
+review tooling, and the queue table is RAM-only, so a report about a queue this
+process no longer remembers is rejected — the block it already earned survives,
+but new reports only count for queues created since the last restart.
 
 ## 10. Phase H — Multi-relay and rotation
 
@@ -306,9 +324,35 @@ Acceptance:
 - Client can operate with at least two relays.
 - Relay outage degrades gracefully.
 
-Status (2026-11-17): partial. Relay selection and rotation predicates
-exist; inbox rotation is wired through `rotateInbox`. No queue migration,
-failover, or app configuration yet.
+Status (2026-11-18): partial, rotation works end to end in the library.
+`rotateInbox(transportFor, inbox, now)` picks the next relay from the inbox's
+`relays` list, builds a transport for that URL through the caller's factory, and
+creates the new queue there; a test asserts the queue exists on the second
+relay and not on the first. Rotation also had a latent bug: it generated two
+proof-of-work challenges, kept one on the relay and advertised the other in the
+invite, so every first contact to a rotated inbox would have failed with
+`Invalid proof of work`; one challenge is now reused for both.
+`migrateInbox` rotates and then sends the new invite to each contact inside a
+normal sealed contact offer on that contact's own queue, returning the rotated
+inbox plus `notified`/`failed` counts — a partial notification is reported, not
+hidden, because an unnotified contact keeps writing to the old queue until it
+expires. A test pairs two contacts across two relays, migrates, and delivers a
+message on the new relay.
+
+Contact identity across rotation: invites carry an optional `identityKey`, the
+public signing key of that inbox's first queue. Rotation keeps it while issuing
+a fresh queue key, and local block checks (`contactIdentity`,
+`isBlockedContact`) run against it, falling back to the queue key for invites
+written before the field existed. The experimental screen now blocks and shows
+block state by that identity, while abuse reports deliberately still send the
+current queue signing key, because the relay verifies reports against the key
+that created the queue. `identityKey` is self-asserted: it fixes honest
+rotation, and a sender who starts a brand new inbox is still a stranger, so
+blocking remains a speed bump rather than a ban.
+
+Missing: failover of a live queue (a dead relay just means creating a new inbox
+elsewhere), app configuration for a relay list, and any signature binding
+`identityKey` to the queue key it claims to continue.
 
 ## 11. Phase I — Optional strong anonymity transports
 
