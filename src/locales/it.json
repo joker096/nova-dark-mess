@@ -15,6 +15,8 @@
     "locationError": "Impossibile determinare la posizione. Verifica che la posizione sia attiva e che Nova abbia l’autorizzazione, poi riprova."
   },
   "common": {
+    "unlockWithBiometric": "Sblocca con impronta",
+    "biometricFailed": "Impronta non riconosciuta",
     "search": "Cerca",
     "searchChats": "Cerca chat",
     "searchMessages": "Cerca messaggi",
@@ -43,7 +45,7 @@
     "retry": "Riprova",
     "reset": "Ripristina",
     "ok": "Va bene",
-    "backspace": "Indietro",
+    "backspace": "Cancella",
     "yes": "Sì",
     "no": "No",
     "copy": "Copia",
@@ -578,6 +580,14 @@
     "sharedToClipboard": "Condiviso negli appunti"
   },
   "settings": {
+    "biometricUnlock": "Sblocco con impronta",
+    "biometricHint": "Sblocca Nova con il sensore di impronte o del volto di questo dispositivo.",
+    "biometricEnabled": "Sblocco con impronta attivato",
+    "biometricDisabled": "Sblocco con impronta disattivato",
+    "biometricUnavailable": "Questo dispositivo non ha un sensore di impronte o del volto.",
+    "lockOnHide": "Blocca quando esci dall'app",
+    "pinLength": "Lunghezza del codice",
+    "lockLocalNote": "Il codice e la verifica dell'impronta restano su questo dispositivo. Nulla viene inviato a un server.",
     "joinOutbox": "Partecipa alla consegna della richiesta",
     "joinOutboxPending": "{{count}} in attesa di un peer",
     "joinOutboxEmpty": "Niente in coda",

@@ -303,8 +303,14 @@ servers, no paid services.
   storage engines and flash wear-leveling may retain old pages, and the app
   currently uses IndexedDB rather than SQLite/WAL. PIN throttling is stored in
   origin-local storage, so clearing app data or using developer tools can reset
-  it; it is not tamper-resistant. Remaining work: assess a native secure-storage
-  design and document/validate the platform-specific deletion guarantees.
+  it; it is not tamper-resistant. The assessment is now written down in
+  `docs/secure-storage.md`: today's at-rest layout (encrypted IndexedDB records,
+  master key and PIN hash still in origin-local storage), what deletion can and
+  cannot guarantee on each WebView (engines delete records, flash wear leveling
+  keeps pages, Android auto-backup is still on by default), and the recommended
+  order — deny platform backups, then move the master key into the OS credential
+  store, then consider an encrypted SQLite file. Remaining work: implement and
+  verify those steps on real devices.
 - [ ] **Plan Phase 1.8/1.9 — WebView XSS pass + CI dependency scanning
   (partial).** The only raw-HTML rendering sites sanitize translated markup;
   the allowlist now rebuilds permitted tags without attributes, and escapes

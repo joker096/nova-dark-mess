@@ -35,6 +35,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const [backupPassphrase, setBackupPassphrase] = useState('');
   const [backupPassphraseConfirm, setBackupPassphraseConfirm] = useState('');
   const [error, setError] = useState('');
+  const [afterNickname, setAfterNickname] = useState<Step | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -55,7 +56,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     setBusy(true);
     setError('');
     try {
-      const accountNickname = normalizeNickname(nickname);
+      // A restored identity can reach this screen without a nickname, so send the
+      // user back to pick one instead of failing on save.
+      const accountNickname = normalizedNickname;
+      if (!accountNickname) {
+        setStep('nickname');
+        setAfterNickname('done');
+        return;
+      }
       updateAccount({
         displayName: accountNickname.slice(1),
         nickname: accountNickname,
@@ -270,7 +278,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 type="button"
                 className={primaryBtn}
                 disabled={!normalizedNickname}
-                onClick={() => setStep('welcome')}
+                onClick={() => {
+                  const next = afterNickname ?? 'welcome';
+                  setAfterNickname(null);
+                  setStep(next);
+                }}
               >
                 {t('onboarding.continue')}
                 <ArrowRight className="w-4 h-4" />

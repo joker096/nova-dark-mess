@@ -31,6 +31,10 @@ vi.mock('../hooks/useSecurity', () => ({
   useSecurity: () => ({ isInitialized: true }),
 }));
 
+vi.mock('../hooks/useAccount', () => ({
+  useAccount: () => ({ account: { nickname: '@nova' } }),
+}));
+
 vi.mock('../lib/storage/db', () => ({ dbInstance: mocks.db }));
 
 vi.mock('../lib/anon/transport', () => ({

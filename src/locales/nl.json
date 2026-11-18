@@ -15,6 +15,8 @@
     "locationError": "Je locatie kon niet worden bepaald. Controleer of locatie is ingeschakeld en Nova toestemming heeft, en probeer het opnieuw."
   },
   "common": {
+    "unlockWithBiometric": "Ontgrendelen met vingerafdruk",
+    "biometricFailed": "Vingerafdruk niet herkend",
     "search": "Zoeken",
     "searchChats": "Zoek chats",
     "searchMessages": "Zoek berichten",
@@ -578,6 +580,14 @@
     "sharedToClipboard": "Gedeeld op klembord"
   },
   "settings": {
+    "biometricUnlock": "Ontgrendelen met vingerafdruk",
+    "biometricHint": "Ontgrendel Nova met de vingerafdruk- of gezichtssensor van dit apparaat.",
+    "biometricEnabled": "Ontgrendelen met vingerafdruk aan",
+    "biometricDisabled": "Ontgrendelen met vingerafdruk uit",
+    "biometricUnavailable": "Dit apparaat heeft geen vingerafdruk- of gezichtssensor.",
+    "lockOnHide": "Vergrendelen als je de app verlaat",
+    "pinLength": "Lengte van de code",
+    "lockLocalNote": "De code en de vingerafdrukcontrole blijven op dit apparaat. Er wordt niets naar een server gestuurd.",
     "joinOutbox": "Sluit u aan bij de levering van verzoeken",
     "joinOutboxPending": "{{count}} wacht op een peer",
     "joinOutboxEmpty": "Niets in de wachtrij",
