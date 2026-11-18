@@ -49,3 +49,57 @@ export function sanitizePushRegistration(value: unknown): PushRegistration | nul
   if (!isValidPushRegistration(value)) return null;
   return { pushToken: value.pushToken, queueId: value.queueId };
 }
+
+export interface PushTransportConfig {
+  baseUrl: string;
+  fetchImpl?: typeof fetch;
+}
+
+function normalizeBase(baseUrl: string): string {
+  return baseUrl.replace(/\/+$/, '');
+}
+
+async function pushFetch<T>(config: PushTransportConfig, path: string, init?: RequestInit): Promise<T | null> {
+  const fetchFn = config.fetchImpl || fetch;
+  try {
+    const res = await fetchFn(`${normalizeBase(config.baseUrl)}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...init,
+      signal: init?.signal ?? AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Tell the notification server to wake this device when the queue has traffic.
+ * The server stores only `pushToken -> queueId`: no sender, no content.
+ */
+export async function registerPush(
+  config: PushTransportConfig,
+  pushToken: string,
+  queueId: string,
+): Promise<boolean> {
+  const result = await pushFetch<{ ok: boolean }>(config, '/api/anon/push/register', {
+    method: 'POST',
+    body: JSON.stringify({ pushToken, queueId }),
+  });
+  return Boolean(result?.ok);
+}
+
+/**
+ * Fetch the empty push hint ("check the relay"). The device must poll the relay
+ * to learn anything; the hint itself carries no sender or content.
+ */
+export async function fetchPushHint(
+  config: PushTransportConfig,
+  pushToken: string,
+): Promise<{ queueId: string } | null> {
+  const url = new URL(`${normalizeBase(config.baseUrl)}/api/anon/push/hint`);
+  url.searchParams.set('pushToken', pushToken);
+  const result = await pushFetch<{ ok: boolean; queueId: string; hint: string }>(config, url.toString());
+  return result?.ok ? { queueId: result.queueId } : null;
+}

@@ -934,6 +934,13 @@ const ANON_MAX_PACKETS_PER_QUEUE = 200;
 const ANON_REPORT_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 const ANON_MAX_REPORTS = 10000;
 const ANON_PACKET_PROFILES = new Set([4096, 16384, 65536]);
+
+// Push split (phase F): the notification server stores only pushToken -> queueId.
+// Push bodies are empty ("check the relay"); no sender, no content ever leaves
+// the device through this path.
+const ANON_PUSH_TTL_DEFAULT_MS = 30 * 24 * 60 * 60 * 1000;
+const anonPushRegistrations = new Map();
+const PUSH_QUEUE_ID_RE = /^q_[0-9a-f]{32}$/;
 const ANON_ROUTING_MAX_AGE_MS = 5 * 60 * 1000;
 const ANON_ROUTING_FUTURE_SKEW_MS = 60 * 1000;
 const ANON_COMMAND_MAX_AGE_MS = 5 * 60 * 1000;
@@ -1228,6 +1235,47 @@ function anonDeleteQueue(queueId, recipientToken, auth) {
   return { status: 200, body: { ok: true } };
 }
 
+// Push registration (phase F): store only pushToken -> queueId. The token is
+// opaque to the relay; the queue id is already a random 16-byte id, not an
+// identity. A registration is overwritten when the same token re-registers
+// (device reinstalls rotate the token), and expires after the TTL.
+function anonPushRegister(pushToken, queueId) {
+  if (typeof pushToken !== 'string' || pushToken.length === 0 || pushToken.length > 4096) {
+    return { status: 400, body: { ok: false, reason: 'INVALID_PUSH_TOKEN' } };
+  }
+  if (typeof queueId !== 'string' || !PUSH_QUEUE_ID_RE.test(queueId)) {
+    return { status: 400, body: { ok: false, reason: 'INVALID_QUEUE_ID' } };
+  }
+  const now = Date.now();
+  anonPushRegistrations.set(pushToken, {
+    queueId,
+    registeredAt: now,
+    expiresAt: now + ANON_PUSH_TTL_DEFAULT_MS,
+  });
+  return { status: 200, body: { ok: true } };
+}
+
+function anonPushHint(pushToken) {
+  if (typeof pushToken !== 'string' || pushToken.length === 0) {
+    return { status: 400, body: { ok: false, reason: 'INVALID_PUSH_TOKEN' } };
+  }
+  const reg = anonPushRegistrations.get(pushToken);
+  if (!reg || Date.now() > reg.expiresAt) {
+    anonPushRegistrations.delete(pushToken);
+    return { status: 404, body: { ok: false, reason: 'PUSH_TOKEN_NOT_FOUND' } };
+  }
+  // Empty body by design: the device must poll the relay to learn anything.
+  return { status: 200, body: { ok: true, queueId: reg.queueId, hint: '' } };
+}
+
+function anonPushCleanup() {
+  const now = Date.now();
+  for (const [token, reg] of anonPushRegistrations) {
+    if (now > reg.expiresAt) anonPushRegistrations.delete(token);
+  }
+}
+setInterval(anonPushCleanup, 60 * 1000).unref?.();
+
 app.post('/api/anon/queues', (req, res) => {
   anonCleanup();
   if (!anonRateLimit(`create:${anonClientKey(req)}`, 20, 60 * 60 * 1000)) {
@@ -1284,6 +1332,29 @@ app.post('/api/anon/queues/delete', (req, res) => {
     signedAt,
     commandNonce,
   });
+  return res.status(result.status).json(result.body);
+});
+
+// Push registration (phase F): the notification provider posts only the device
+// push token and the queue id it should wake. No sender, no content.
+app.post('/api/anon/push/register', (req, res) => {
+  anonPushCleanup();
+  if (!anonRateLimit(`push-register:${anonClientKey(req)}`, 60, 60 * 1000)) {
+    return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
+  }
+  const { pushToken, queueId } = req.body || {};
+  const result = anonPushRegister(pushToken, queueId);
+  return res.status(result.status).json(result.body);
+});
+
+// Empty push hint: "check the relay". No sender, no message text, ever.
+app.get('/api/anon/push/hint', (req, res) => {
+  anonPushCleanup();
+  if (!anonRateLimit(`push-hint:${anonClientKey(req)}`, 120, 60 * 1000)) {
+    return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
+  }
+  const { pushToken } = req.query || {};
+  const result = anonPushHint(typeof pushToken === 'string' ? pushToken : undefined);
   return res.status(result.status).json(result.body);
 });
 

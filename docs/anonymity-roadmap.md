@@ -80,7 +80,7 @@ does not meet full Phase B/C acceptance.
 | Proxy hop | `src/lib/anon/proxy.ts` seals commands and queue creation to a pinned relay X25519 key; the proxy forwards opaque envelopes. Failover across a proxy list (`fallbackProxies`) with per-proxy failure cooldowns is implemented client-side. | Routing-key pinning is still client config; timing correlation remains. |
 | Spam controls | `src/lib/anon/spam.js` + `spam.d.ts` provide PoW and one-time invite tokens (`createInviteToken`, `isInviteToken`); `server.js` verifies first-contact challenges, burns invite tokens on first enqueue, and accepts hash-only reports through sealed routing. `src/lib/anon/blocks.ts` keeps reports locally and makes uploads retryable; `pairing.ts` rejects invitations and filters offers from blocked senders. | Reports are volatile on the relay, not yet used for reputation decisions; rate limits are shared by clients behind one proxy. |
 | Groups | `src/lib/anon/groups.ts` is a fan-out helper. | No MLS, no key rotation, not wired to the transport. |
-| Push | `src/lib/anon/push.ts` has types and a sanitizer only. | No notification server or push transport. |
+| Push | `src/lib/anon/push.ts` has types, a sanitizer, `registerPush` / `fetchPushHint` client transport, and server endpoints `POST /api/anon/push/register` (stores only `pushToken -> queueId`) + `GET /api/anon/push/hint` (empty "check the relay"). Rate-limited, TTL'd, and cleaned up server-side. | No provider integration (FCM/APNs/UnifiedPush), no app UI to register a token, and no background polling triggered by a hint. |
 | Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers. | No migration, failover, or app configuration. |
 | Tor/mixnet | `src/lib/anon/tor.ts` validates `.onion` endpoints. | No native SOCKS wiring, mixnet, or UX. |
 | Fuzzing | `src/lib/anon/fuzz.test.ts` covers packet parsing. | No relay-command fuzzing or independent audit. |
@@ -94,7 +94,7 @@ command signing, one-time invite tokens); C mostly met
 proxy; proxy-list failover with cooldowns); D met (fixed framing + jitter +
 battery-aware dummy traffic integrated in `AnonymousMessengerScreen`; metadata
 size audit in `src/lib/anon/metadata.test.ts`); E partial (fan-out helper wired to
-AnonTransport); F stub (types/sanitizer only); G partial (rate limits + first-contact PoW verified server-side; one-time
+AnonTransport); F partial (types/sanitizer + client register/hint + server register/hint endpoints); G partial (rate limits + first-contact PoW verified server-side; one-time
 invites, local block lists, in-app blocking, and hash-only reports through the
 sealed proxy route); H helper
 (selection/rotation, no migration); I partial (Tor endpoint selector); J
@@ -251,8 +251,11 @@ Acceptance:
 - Push payload contains no message content or sender identity.
 - Token and queue ID are the only server-side notification data.
 
-Status (2026-11-16): stub. Push types and sanitizer only; no notification
-server, push transport, or UnifiedPush integration.
+Status (2026-11-18): partial. Push types, sanitizer, client `registerPush` /
+`fetchPushHint` transport, and server endpoints `POST /api/anon/push/register`
+(store only `pushToken -> queueId`) + `GET /api/anon/push/hint` (empty "check
+the relay") exist. Missing: provider integration (FCM/APNs/UnifiedPush), app UI
+to register a token, and background polling triggered by a hint.
 
 ## 9. Phase G — Spam and abuse resistance without identity
 
