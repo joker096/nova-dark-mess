@@ -40,6 +40,9 @@ describe('group session', () => {
     expect(rotated.version).toBe(session.version + 1);
     expect(rotated.keyJwk).not.toEqual(session.keyJwk);
 
+    const stillOpened = await openGroupMessage(session, before);
+    expect(stillOpened).toBe('before rotation');
+
     const after = await sealGroupMessage(rotated, 'after rotation');
     const stillSealed = await openGroupMessage(session, after);
     expect(stillSealed).toBeNull();

@@ -79,7 +79,7 @@ does not meet full Phase B/C acceptance.
 | Sealed payload | `src/lib/anon/session.ts` puts sealed-sender JSON into fixed packets. | Invite `expiresAt` not enforced; no sender authentication. |
 | Proxy hop | `src/lib/anon/proxy.ts` seals commands and queue creation to a pinned relay X25519 key; the proxy forwards opaque envelopes. Failover across a proxy list (`fallbackProxies`) with per-proxy failure cooldowns is implemented client-side. | Routing-key pinning is still client config; timing correlation remains. |
 | Spam controls | `src/lib/anon/spam.js` + `spam.d.ts` provide PoW and one-time invite tokens (`createInviteToken`, `isInviteToken`); `server.js` verifies first-contact challenges, burns invite tokens on first enqueue, and accepts hash-only reports through sealed routing. `src/lib/anon/blocks.ts` keeps reports locally and makes uploads retryable; `pairing.ts` rejects invitations and filters offers from blocked senders. | Reports are volatile on the relay, not yet used for reputation decisions; rate limits are shared by clients behind one proxy. |
-| Groups | `src/lib/anon/groups.ts` is a fan-out helper. | No MLS, no key rotation, not wired to the transport. |
+| Groups | `src/lib/anon/groups.ts` is a fan-out helper with `sendEncryptedGroupMessage` (AES-256-GCM group envelope under a shared key, one copy per member queue). `src/lib/anon/groupSession.ts` adds key generation/rotation and encrypt/open for group messages; a removed member cannot open messages sealed after rotation. | No MLS, no app UI, not wired into `AnonymousMessengerScreen` contacts/threads. |
 | Push | `src/lib/anon/push.ts` has types, a sanitizer, `registerPush` / `fetchPushHint` client transport, and server endpoints `POST /api/anon/push/register` (stores only `pushToken -> queueId`) + `GET /api/anon/push/hint` (empty "check the relay"). Rate-limited, TTL'd, and cleaned up server-side. | No provider integration (FCM/APNs/UnifiedPush), no app UI to register a token, and no background polling triggered by a hint. |
 | Multi-relay | `src/lib/anon/relays.ts` has selection/rotation helpers. | No migration, failover, or app configuration. |
 | Tor/mixnet | `src/lib/anon/tor.ts` validates `.onion` endpoints. | No native SOCKS wiring, mixnet, or UX. |
@@ -232,9 +232,12 @@ Acceptance:
 - Relay cannot identify group membership or size beyond traffic volume.
 - Member removal rotates group keys.
 
-Status (2026-11-16): partial. Fan-out helper exists and is wired to an
-`AnonTransport`; sealed per-member copies work. Missing: MLS, group relay,
-key rotation, app integration.
+Status (2026-11-18): partial. Fan-out helper `sendEncryptedGroupMessage` writes
+one sealed AES-256-GCM envelope per member queue; `src/lib/anon/groupSession.ts`
+implements group key generation, rotation on membership change (a removed member
+cannot open messages sealed after rotation), and encrypt/open. Missing: MLS,
+group relay, app UI/integration, key distribution to new members via personal
+message. Tests in `src/lib/anon/groups.test.ts` and `src/lib/anon/groupSession.test.ts`.
 
 ## 8. Phase F — Push notifications (least leaky possible)
 
