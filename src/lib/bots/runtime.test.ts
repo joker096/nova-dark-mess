@@ -109,6 +109,13 @@ describe('bot registry storage', () => {
     await expect(setBotEnabled('echo', true, storage)).rejects.toThrow(BotInstallError);
   });
 
+  it('rejects invalid manifests, duplicates and taken usernames (valid case passes)', async () => {
+    await expect(installBot({ ...manifest, username: 'bad name' }, [], storage)).rejects.toThrow(BotInstallError);
+    await expect(installBot({ ...manifest, username: 'dup_bot', gatewayUrl: undefined, entryPoint: undefined }, [], storage)).rejects.toThrow(BotInstallError);
+    const ok = await installBot({ ...manifest, id: 'other', username: 'other_bot' }, [], storage);
+    expect(ok.manifest.username).toBe('other_bot');
+  });
+
   it('reports pending consent for newly requested permissions', async () => {
     const installed = await installBot(manifest, ['send_messages'], storage);
     expect(pendingConsent(installed)).toEqual(['inline_keyboard', 'read_messages']);
@@ -216,13 +223,15 @@ describe('BotRuntime permission gate', () => {
     expect(registry.bots[0].manifest.commands[0].command).toBe('help');
 
     const failing = new BotRuntime(makeInstalledBot(), makeSink(), new InMemoryBotStorage()).createContext();
-    await expect(failing.setCommands([{ command: 'BAD CMD', description: 'x' }])).rejects.toThrow();
+    await expect(failing.setCommands([{ command: 'has space', description: 'x' }])).rejects.toThrow();
   });
 });
 
 describe('update delivery', () => {
   it('delivers updates to the registered handler only when enabled', async () => {
-    const runtime = new BotRuntime(makeInstalledBot(), makeSink(), new InMemoryBotStorage());
+    const sink = makeSink();
+    const bot = makeInstalledBot();
+    const runtime = new BotRuntime(bot, sink, new InMemoryBotStorage());
     const ctx = runtime.createContext();
     const received: BotUpdate[] = [];
     ctx.onUpdate((u) => {
@@ -233,8 +242,7 @@ describe('update delivery', () => {
     expect(await runtime.deliverUpdate(makeMessageUpdate())).toBe(true);
     expect(received).toHaveLength(1);
 
-    await setBotEnabled('echo', false, new InMemoryBotStorage()); // different storage: runtime holds its own bot object
-    runtime['bot'].enabled = false;
+    bot.enabled = false;
     expect(await runtime.deliverUpdate(makeMessageUpdate())).toBe(false);
   });
 
@@ -251,7 +259,10 @@ describe('update delivery', () => {
     );
     const ctx = runtime.createContext();
     const received: BotUpdate[] = [];
-    ctx.onUpdate((u) => received.push(u));
+    ctx.onUpdate((u) => {
+      received.push(u);
+      return Promise.resolve();
+    });
 
     expect(await runtime.deliverUpdate(makeMessageUpdate({ text: 'plain chat' }))).toBe(false);
     expect(await runtime.deliverUpdate(makeMessageUpdate({ text: '/start', isCommand: true }))).toBe(true);

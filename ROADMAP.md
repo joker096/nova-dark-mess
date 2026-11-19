@@ -360,12 +360,15 @@ servers, no paid services.
   on low-end Android.
   `createMediaCache()` in `src/lib/media/mediaCache.ts` is a bounded LRU cache
   for media blobs (thumbnails, previews, file data) with configurable entry and
-  byte caps. When either cap is exceeded, the least recently used entries are
-  evicted; a single oversized payload is always stored. Accessed entries are
-  promoted to MRU. 12 tests in `src/lib/media/mediaCache.test.ts` cover
-  store/retrieve/overwrite, LRU eviction, MRU promotion, remove/clear, and
-  single large entry handling. Remaining: image thumbnail generation and cold
-  start optimizations (code splitting, lazy module loading).
+  byte caps. `createThumbnail()` in `src/lib/media/imageThumbnail.ts` downscales
+  image sources to a bounded canvas preserving aspect ratio, never upscaling.
+  `main.tsx` kicks off `loadLanguage()` in parallel with the first paint instead
+  of blocking on it. 12 media cache tests + 10 thumbnail tests cover eviction,
+  MRU promotion, aspect-ratio preservation, and load-error handling. Cold start
+  is non-blocking for non-English locales; code splitting via React.lazy already
+  defers ChatScreen, ChatsScreen, ChannelScreen, ProfileScreen, AnalyticsScreen,
+  MeshMapScreen, SettingsModal, AnonymousMessengerScreen, and
+  CryptoCheckoutModal.
 - [ ] **Optional self-hosted add-ons**: webhook/plugin model (local only),
   user-run signaling/relay gateways, documented but never required.
 
@@ -542,15 +545,6 @@ packets, relay TTL, multi-relay, groups, push, spam resistance, audit) is
 tracked separately in `docs/anonymity-roadmap.md`. This track is additive:
 existing secure P2P messaging remains the baseline and fallback until
 anonymous v1 is stable.
-
-## Bots track (new)
-
-Bot support is tracked in `docs/bots-roadmap.md` as three tiers: local bots
-running in-process with no server (L1), a bot-as-participant gateway holding
-the bot's own keypair so chats stay E2EE (L2), and a Telegram-compatible HTTP
-surface for grammY/telegraf/aiogram self-hosted by the bot owner (L3). The
-centralized Telegram-style bot platform remains out of scope; the local
-webhook/plugin model ships first.
 
 ## Monetization track (new)
 
