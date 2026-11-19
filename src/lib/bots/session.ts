@@ -16,7 +16,7 @@ import {
   type MessageSink,
 } from './runtime';
 import type { BotOutgoingMessage } from './types';
-import { echoBotManifest } from '../../../examples/bots/echo/manifest';
+import { echoBotManifest } from '../../../../examples/bots/echo/manifest';
 
 /** Minimal delivery sink: bot output becomes a toast-level event for now. */
 class LocalMessageSink implements MessageSink {
