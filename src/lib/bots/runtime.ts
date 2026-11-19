@@ -286,17 +286,15 @@ export class BotRuntime {
         if (!Array.isArray(commands) || commands.length > 100) {
           throw new PermissionDeniedError('setCommands: up to 100 commands');
         }
-        if (!commands.every((c) => isValidCommand(c.command) && typeof c.description === 'string')) {
+        const normalized = commands.map((c) => ({ command: c.command.toLowerCase(), description: c.description }));
+        if (!normalized.every((c) => isValidCommand(c.command) && typeof c.description === 'string')) {
           throw new PermissionDeniedError('setCommands: invalid command');
         }
         // setCommands updates the *installed* manifest, not the source module.
         const registry = await this.storage.load();
         const installed = registry.bots.find((b) => b.manifest.id === manifest.id);
         if (installed) {
-          installed.manifest.commands = commands.slice(0, COMMAND_MAX).map((c) => ({
-            command: c.command.toLowerCase(),
-            description: c.description,
-          }));
+          installed.manifest.commands = normalized.slice(0, COMMAND_MAX);
           await this.storage.save(registry);
         }
       },

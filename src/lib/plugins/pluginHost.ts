@@ -136,14 +136,14 @@ export function createPluginHost(options: {
 
     const ctx = contextFor(plugin.name);
     if (plugin.onRegister && ctx) {
-      void Promise.resolve().then(() => plugin.onRegister!(ctx));
+      plugin.onRegister(ctx);
     }
 
     return {
       name: plugin.name,
       unregister: () => {
         if (plugin.onUnregister) {
-          void Promise.resolve().then(() => plugin.onUnregister!());
+          plugin.onUnregister();
         }
         plugins.delete(plugin.name);
         pluginConfigs.delete(plugin.name);

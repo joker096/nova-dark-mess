@@ -90,8 +90,8 @@ describe('bot registry storage', () => {
 
   it('rejects invalid manifests, duplicates and taken usernames', async () => {
     await installBot(manifest, [], storage);
-    await expect(installBot({ ...manifest, id: 'other' }, [], storage)).rejects.toThrow(BotInstallError);
-    await expect(installBot({ ...manifest, id: 'other', username: 'other_bot' }, [], storage)).rejects.toThrow(BotInstallError);
+    await expect(installBot({ ...manifest, id: 'other', username: 'echo_bot' }, [], storage)).rejects.toThrow(BotInstallError);
+    await expect(installBot({ ...manifest, id: 'other', username: 'not valid' }, [], storage)).rejects.toThrow(BotInstallError);
     await expect(installBot({ ...manifest, version: undefined }, [], storage)).rejects.toThrow(BotInstallError);
   });
 
@@ -224,6 +224,9 @@ describe('BotRuntime permission gate', () => {
 
     const failing = new BotRuntime(makeInstalledBot(), makeSink(), new InMemoryBotStorage()).createContext();
     await expect(failing.setCommands([{ command: 'has space', description: 'x' }])).rejects.toThrow();
+    const okRuntime = new BotRuntime(makeInstalledBot(), makeSink(), storage);
+    await okRuntime.createContext().setCommands([{ command: 'UPPER_OK', description: 'x' }]);
+    expect((await storage.load()).bots[0].manifest.commands[0].command).toBe('upper_ok');
   });
 });
 

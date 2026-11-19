@@ -44,18 +44,13 @@ describe('createPluginHost', () => {
 
   it('unregisters a plugin', () => {
     const host = createPluginHost({ fetchImpl: fetchMock });
-    host.register(makePlugin('temp'));
+    const handle1 = host.register(makePlugin('temp'));
     expect(host.list()).toContain('temp');
-    host.list().forEach((name) => {
-      if (name === 'temp') {
-        // unregister by name via handle lookup is not exposed; use the handle
-      }
-    });
-    // The handle returned from register is what unregisters:
-    const handle = host.register(makePlugin('temp2'));
+    const handle2 = host.register(makePlugin('temp2'));
     expect(host.list()).toContain('temp2');
-    handle.unregister();
-    expect(host.list()).not.toContain('temp2');
+    handle1.unregister();
+    expect(host.list()).not.toContain('temp');
+    handle2.unregister();
     expect(host.list()).toEqual([]);
   });
 
