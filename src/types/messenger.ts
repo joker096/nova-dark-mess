@@ -87,6 +87,8 @@ export interface ChatItem {
   time: string;
   unreadCount?: number;
   isPinned?: boolean;
+  pinnedAt?: number;
+  isArchived?: boolean;
   isChannel?: boolean;
   type: 'direct' | 'group' | 'channel';
   category?: string;

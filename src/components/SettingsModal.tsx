@@ -30,6 +30,7 @@ import { loadSoundId, playSound, saveSoundId, SOUND_IDS, SOUNDS, type SoundId } 
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { CryptoCheckoutModal } from './CryptoCheckoutModal';
+import { NovaButton, NovaIconButton } from '../lib/ui';
 import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import {
@@ -863,13 +864,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             )}
 
-            <button
+            <NovaButton
+              variant={premium ? 'accent' : 'ghost'}
+              block
+              size="md"
               onClick={checkout}
-              className={`w-full py-2.5 px-4 rounded-xl border transition cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-md ${
-                premium
-                  ? 'bg-[var(--nova-accent-color)] text-white border-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/25'
-                  : 'bg-white/[0.03] border-transparent text-white/60 hover:bg-white/[0.06] hover:border-[var(--nova-accent-color)]/30'
-              }`}
+              loading={loading}
               disabled={loading || premium}
             >
               {loading ? (
@@ -888,16 +888,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </span>
                 </>
               )}
-            </button>
-            <button
-              type="button"
+            </NovaButton>
+            <NovaButton
+              variant="ghost"
+              block
+              size="md"
               onClick={() => setCryptoModalOpen(true)}
               disabled={premium}
-              className="w-full py-2 rounded-xl border border-white/10 text-white/60 hover:bg-white/5 hover:text-white text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+              aria-label={t('premium.cryptoTitle')}
             >
               <DollarSign className="w-3.5 h-3.5 mr-1.5" />
               {t('premium.cryptoTitle')}
-            </button>
+            </NovaButton>
           </div>
 
           <SectionHeader
@@ -1260,12 +1262,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             enabled={prefs.autoDownload}
             onToggle={() => updatePref('autoDownload', !prefs.autoDownload)}
           />
-          <button
+          <NovaButton
+            variant="ghost"
+            block
+            size="md"
             onClick={handleClearCache}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-[var(--nova-accent-color)]/20 border border-white/10 text-[12px] font-medium text-white/80 hover:text-white transition cursor-pointer active:scale-[0.98]"
+            aria-label={t('settings.clearCache')}
           >
             <span>{t('settings.clearCache')}</span>
-          </button>
+          </NovaButton>
           {cacheMsg && (
             <div className="text-[11px] px-1 text-[var(--nova-accent-color)]" role="status">
               {cacheMsg}
@@ -1273,30 +1278,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
-          <button
+          <NovaButton
+            variant="ghost"
+            block
+            size="md"
             onClick={() => {
               setCloudUrl(loadSavedCloudUrl());
               setBackupModal({ open: true, mode: 'export' });
             }}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-[var(--nova-accent-color)]/20 border border-white/10 text-[12px] font-medium text-white/80 hover:text-white transition cursor-pointer active:scale-[0.98]"
+            aria-label={t('settings.exportBackup')}
           >
             <Download className="w-4 h-4" />
             <span>{t('settings.exportBackup')}</span>
-          </button>
-          <button
+          </NovaButton>
+          <NovaButton
+            variant="ghost"
+            block
+            size="md"
             onClick={() => {
               setCloudUrl(loadSavedCloudUrl());
               setBackupModal({ open: true, mode: 'import' });
             }}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-[var(--nova-accent-color)]/20 border border-white/10 text-[12px] font-medium text-white/80 hover:text-white transition cursor-pointer active:scale-[0.98]"
+            aria-label={t('settings.importBackup')}
           >
             <Upload className="w-4 h-4" />
             <span>{t('settings.importBackup')}</span>
-          </button>
+          </NovaButton>
 
           <SectionHeader icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
           <div className="space-y-2 px-1 py-2">
             <button
+              type="button"
               onClick={handleClearAllData}
               disabled={clearDataConfirm}
               className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-white/[0.03] border border-white/10 text-[12px] font-medium text-white/60 hover:bg-red-500/5 hover:border-red-500/20 hover:text-red-400 transition active:scale-95"
@@ -1321,25 +1333,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   />
                 )}
                 <div className="flex gap-2">
-                  <button
+                  <NovaButton
+                    variant="accent-ghost"
+                    className="flex-1 rounded-xl py-1.5 text-[11px] font-medium"
                     type="button"
                     onClick={handleClearAllData}
                     disabled={pinEnabled && clearDataPin.length < 4}
-                    className="flex-1 py-1.5 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {t('common.delete')}
-                  </button>
-                  <button
+                  </NovaButton>
+                  <NovaButton
+                    variant="ghost"
+                    className="flex-1 rounded-xl py-1.5 text-[11px] font-medium"
                     type="button"
                     onClick={() => {
                       setClearDataConfirm(false);
                       setClearDataPin('');
                       setPinMsg(null);
                     }}
-                    className="flex-1 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] font-medium text-white/60 hover:bg-white/[0.1] transition active:scale-95"
                   >
                     {t('common.cancel')}
-                  </button>
+                  </NovaButton>
                 </div>
                 {pinMsg && (
                   <div className="text-[11px] px-1 text-red-400">{pinMsg}</div>
@@ -1491,16 +1505,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {backupModal.mode === 'import' && (
                 <div className="space-y-2">
                   <label className="block text-[11px] font-medium text-white/70">Backup file</label>
-                  <button
+                  <NovaButton
+                    variant="ghost"
+                    block
+                    size="md"
                     onClick={() => {
                       const input = document.getElementById('backup-file-input') as HTMLInputElement | null;
                       input?.click();
                     }}
-                    className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-[var(--nova-accent-color)]/20 border border-white/10 text-[12px] font-medium text-white/80 hover:text-white transition cursor-pointer"
+                    aria-label={importFile ? importFile.name : t('settings.importBackup')}
                   >
                     <FileText className="w-4 h-4" />
                     <span>{importFile ? importFile.name : t('settings.importBackup')}</span>
-                  </button>
+                  </NovaButton>
                   <input
                     id="backup-file-input"
                     type="file"
@@ -1541,18 +1558,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   Only the encrypted .nova-backup blob is uploaded. Keys stay on this device.
                 </p>
                 {backupModal.mode === 'import' && (
-                  <button
+                  <NovaButton
+                    variant="ghost"
+                    block
+                    size="md"
                     onClick={handleDownloadFromCloud}
+                    loading={backupBusy}
                     disabled={backupBusy || !cloudUrl.trim()}
-                    className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-[12px] font-medium transition cursor-pointer ${
-                      backupBusy || !cloudUrl.trim()
-                        ? 'bg-white/[0.03] border-white/10 text-white/40 cursor-not-allowed'
-                        : 'bg-white/[0.05] hover:bg-[var(--nova-accent-color)]/20 border-white/10 text-white/80 hover:text-white'
-                    }`}
+                    aria-label={backupBusy ? 'Downloading...' : 'Download from cloud'}
                   >
                     <Download className="w-4 h-4" />
                     <span>{backupBusy ? 'Downloading...' : 'Download from cloud'}</span>
-                  </button>
+                  </NovaButton>
                 )}
               </div>
               {backupModal.mode === 'export' && cloudUrl.trim() && (
@@ -1571,28 +1588,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               )}
             </div>
             <div className="p-4 border-t border-white/5 flex gap-2">
-              <button
+              <NovaButton
+                variant="ghost"
                 onClick={() => setBackupModal(null)}
-                className="flex-1 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-[12px] font-medium text-white/60 hover:bg-white/[0.1] transition cursor-pointer"
               >
                 Cancel
-              </button>
-              <button
+              </NovaButton>
+              <NovaButton
+                variant="accent"
                 onClick={backupModal.mode === 'export' ? handleExportBackup : handleImportBackup}
+                loading={backupBusy}
                 disabled={
                   backupBusy ||
                   (backupModal.mode === 'import' &&
                     (!importFile && !importCloudBlob || importPassphrase.length < 8)) ||
                   (backupModal.mode === 'export' && exportPassphrase.trim().length < 8)
                 }
-                className={`flex-1 py-2 rounded-xl text-[12px] font-medium text-white transition cursor-pointer ${
-                  backupBusy ||
-                  (backupModal.mode === 'import' &&
-                    (!importFile && !importCloudBlob || importPassphrase.length < 8)) ||
-                  (backupModal.mode === 'export' && exportPassphrase.trim().length < 8)
-                    ? 'bg-white/[0.05] border border-white/10 text-white/40 cursor-not-allowed'
-                    : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2e)] border border-[var(--nova-accent-color)]/30 shadow-md shadow-[var(--nova-accent-color)]/25'
-                }`}
               >
                 {backupBusy
                   ? 'Processing...'
@@ -1601,7 +1612,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       ? 'Upload'
                       : 'Export'
                     : 'Import'}
-              </button>
+              </NovaButton>
             </div>
           </div>
         </div>
@@ -1636,19 +1647,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ))}
               </div>
               <div className="flex gap-2">
-                <button
+                <NovaButton
+                  variant="accent-ghost"
+                  className="flex-1 rounded-xl px-3 py-2 text-[11px] font-medium"
                   onClick={handleCopySeedPhrase}
-                  className="flex-1 py-2 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95 flex items-center justify-center gap-1"
                 >
                   {seedPhraseCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   {seedPhraseCopied ? t('common.copied') : t('common.copy')}
-                </button>
-                <button
+                </NovaButton>
+                <NovaButton
+                  variant="ghost"
+                  className="flex-1 rounded-xl px-3 py-2 text-[11px] font-medium"
                   onClick={() => setShowSeedPhraseModal(false)}
-                  className="flex-1 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-[11px] font-medium text-white/60 hover:bg-white/[0.1] transition active:scale-95"
                 >
                   {t('common.close')}
-                </button>
+                </NovaButton>
               </div>
               <p className="text-[10px] text-[#8c919d] italic">
                 {t('settings.seedPhraseWarning')}
@@ -1684,13 +1697,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="bg-[#12131c] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-white/5 shrink-0">
               <h3 className="font-bold text-sm text-white">{t('bot.title')}</h3>
-              <button
-                onClick={() => setBotsOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+              <NovaIconButton
+                label={t('common.close')}
+                icon={<X className="w-4 h-4" />}
+                size={36}
+                variant="ghost"
                 aria-label={t('common.close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
+                onClick={() => setBotsOpen(false)}
+              />
             </div>
             <div className="p-4 space-y-2">
               {getBots().length === 0 ? (
@@ -1720,31 +1734,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                         <div className="flex items-center gap-1">
                           {pending.length > 0 ? (
-                            <button
+                            <NovaButton
+                              variant="accent-ghost"
                               type="button"
                               onClick={() => requestInstall(bot.manifest)}
-                              className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[10px] font-medium hover:bg-[var(--nova-accent-color)]/20 transition active:scale-95"
+                              className="px-2 py-1 rounded-lg text-[10px] font-medium"
                             >
                               {t('bot.permissionsRequired')}
-                            </button>
+                            </NovaButton>
                           ) : (
                             <>
-                              <button
-                                type="button"
-                                onClick={() => toggleBot(bot.manifest.id, !bot.enabled)}
-                                className="w-7 h-7 rounded-full border border-white/10 flex items-center justify-center transition cursor-pointer active:scale-95"
+                              <NovaIconButton
+                                label={bot.enabled ? t('bot.disable') : t('bot.enable')}
+                                icon={bot.enabled ? <Ban className="w-3 h-3 text-red-400" /> : <Check className="w-3 h-3 text-emerald-400" />}
+                                size={32}
+                                variant="ghost"
                                 title={bot.enabled ? t('bot.disable') : t('bot.enable')}
-                              >
-                                {bot.enabled ? <Ban className="w-3 h-3 text-red-400" /> : <Check className="w-3 h-3 text-emerald-400" />}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => uninstallBot(bot.manifest.id)}
-                                className="w-7 h-7 rounded-full border border-white/10 flex items-center justify-center transition cursor-pointer active:scale-95 text-red-400 hover:text-red-300"
+                                onClick={() => toggleBot(bot.manifest.id, !bot.enabled)}
+                              />
+                              <NovaIconButton
+                                label={t('bot.revoke')}
+                                icon={<X className="w-3 h-3" />}
+                                size={32}
+                                variant="ghost"
+                                className="text-red-400 hover:text-red-300"
                                 title={t('bot.revoke')}
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
+                                onClick={() => uninstallBot(bot.manifest.id)}
+                              />
                             </>
                           )}
                         </div>
@@ -1778,13 +1794,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="bg-[#12131c] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-white/5 shrink-0">
               <h3 className="font-bold text-sm text-white">{t('bot.install')}</h3>
-              <button
-                onClick={() => setInstallOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+              <NovaIconButton
+                label={t('common.close')}
+                icon={<X className="w-4 h-4" />}
+                size={36}
+                variant="ghost"
                 aria-label={t('common.close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
+                onClick={() => setInstallOpen(false)}
+              />
             </div>
             <div className="p-4 space-y-4">
               <div>
@@ -1824,25 +1841,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ))}
               </div>
               <div className="flex gap-2">
-                <button
+                <NovaButton
+                  variant="ghost"
                   type="button"
                   onClick={() => setInstallOpen(false)}
-                  className="flex-1 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-[11px] font-medium text-white/60 hover:bg-white/[0.1] transition cursor-pointer"
+                  className="flex-1 rounded-xl py-2 text-[11px] font-medium"
                 >
                   {t('bot.cancel')}
-                </button>
-                <button
+                </NovaButton>
+                <NovaButton
+                  variant="accent"
                   type="button"
                   disabled={installingBot.granted.length === 0}
                   onClick={confirmInstall}
-                  className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-white transition cursor-pointer ${
-                    installingBot.granted.length === 0
-                      ? 'bg-white/[0.03] border-white/10 text-white/40 cursor-not-allowed'
-                      : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
-                  }`}
+                  className="flex-1 rounded-xl py-2 text-[11px] font-medium"
                 >
                   {t('bot.grantAll')}
-                </button>
+                </NovaButton>
               </div>
             </div>
             <div className="p-4 border-t border-white/5 flex gap-2">

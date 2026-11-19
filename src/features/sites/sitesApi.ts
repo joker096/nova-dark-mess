@@ -223,3 +223,131 @@ export async function releaseUsername(siteId: string): Promise<void> {
   });
   if (!r.ok) throw new Error('release username failed');
 }
+
+export async function updateSiteSettings(siteId: string, settings: Record<string, any>): Promise<void> {
+  const r = await fetch(`${GATEWAY_URL}/v1/owner/sites/${encodeURIComponent(siteId)}`, {
+    method: 'PATCH',
+    headers: headers(),
+    body: JSON.stringify({ settings }),
+  });
+  if (!r.ok) throw new Error('update site settings failed');
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Bot tokens (owner)
+// ───────────────────────────────────────────────────────────────────────────
+
+export interface BotToken {
+  token: string;
+  site_id: string;
+  created_at: number;
+}
+
+export async function createBotTokenApi(siteId: string): Promise<BotToken> {
+  const r = await fetch(`${GATEWAY_URL}/v1/bot/tokens`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ site_id: siteId }),
+  });
+  if (!r.ok) throw new Error('create bot token failed');
+  return r.json();
+}
+
+export async function fetchBotTokens(siteId: string): Promise<BotToken[]> {
+  const r = await fetch(`${GATEWAY_URL}/v1/bot/tokens?site_id=${encodeURIComponent(siteId)}`, { headers: headers() });
+  if (!r.ok) throw new Error('fetch bot tokens failed');
+  const j = await r.json();
+  return j.tokens ?? [];
+}
+
+export async function deleteBotTokenApi(token: string): Promise<void> {
+  const r = await fetch(`${GATEWAY_URL}/v1/bot/tokens/${encodeURIComponent(token)}`, {
+    method: 'DELETE',
+    headers: headers(),
+  });
+  if (!r.ok) throw new Error('delete bot token failed');
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// User notifications (notify scope)
+// ───────────────────────────────────────────────────────────────────────────
+
+export interface UserNotification {
+  id: string;
+  site_id: string;
+  title: string;
+  text: string;
+  url: string | null;
+  created_at: number;
+  read: boolean;
+}
+
+export async function fetchUserNotifications(userId: string, siteId?: string): Promise<UserNotification[]> {
+  const url = `${GATEWAY_URL}/v1/user/notifications?user_id=${encodeURIComponent(userId)}` +
+    (siteId ? `&site_id=${encodeURIComponent(siteId)}` : '');
+  const r = await fetch(url, { headers: headers() });
+  if (!r.ok) throw new Error('fetch user notifications failed');
+  const j = await r.json();
+  return j.notifications ?? [];
+}
+
+export async function markUserNotificationReadApi(userId: string, notifId: string): Promise<void> {
+  const r = await fetch(`${GATEWAY_URL}/v1/user/notifications/${encodeURIComponent(notifId)}/read`, {
+    method: 'PATCH',
+    headers: headers(),
+    body: JSON.stringify({ user_id: userId }),
+  });
+  if (!r.ok) throw new Error('mark user notification read failed');
+}
+
+export async function muteSiteApi(siteId: string, userId: string): Promise<void> {
+  const r = await fetch(`${GATEWAY_URL}/v1/user/sites/${encodeURIComponent(siteId)}/mute`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ user_id: userId }),
+  });
+  if (!r.ok) throw new Error('mute site failed');
+}
+
+export async function unmuteSiteApi(siteId: string, userId: string): Promise<void> {
+  const r = await fetch(`${GATEWAY_URL}/v1/user/sites/${encodeURIComponent(siteId)}/mute`, {
+    method: 'DELETE',
+    headers: headers(),
+    body: JSON.stringify({ user_id: userId }),
+  });
+  if (!r.ok) throw new Error('unmute site failed');
+}
+
+export async function fetchMutedSites(userId: string): Promise<string[]> {
+  const r = await fetch(`${GATEWAY_URL}/v1/user/muted-sites?user_id=${encodeURIComponent(userId)}`, { headers: headers() });
+  if (!r.ok) throw new Error('fetch muted sites failed');
+  const j = await r.json();
+  return j.sites ?? [];
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// OAuth 2.0 («Войти через Mess»)
+// ───────────────────────────────────────────────────────────────────────────
+
+export async function buildOAuthAuthorizeUrl(siteId: string, redirectUri: string, state: string, codeVerifier: string, scope = 'notify'): Promise<string> {
+  const codeChallenge = await sha256Base64Url(codeVerifier);
+  const params = new URLSearchParams({
+    client_id: siteId,
+    redirect_uri: redirectUri,
+    state,
+    code_challenge: codeChallenge,
+    code_challenge_method: 'S256',
+    scope,
+  });
+  return `${GATEWAY_URL}/oauth/authorize?${params.toString()}`;
+}
+
+async function sha256Base64Url(str: string): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return btoa(String.fromCharCode.apply(null, new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export async function generateCodeVerifier(): Promise<string> {
+  const arr = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode.apply(null, arr)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}

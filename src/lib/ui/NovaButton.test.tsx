@@ -84,4 +84,28 @@ describe('NovaButton', () => {
     expect(btn).toBeDisabled();
     expect(btn.className).toContain('disabled:opacity-50');
   });
+
+  it('defaults type to button', () => {
+    render(<NovaButton onClick={vi.fn()}>Click me</NovaButton>);
+    expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
+  });
+
+  it('sets aria-label', () => {
+    render(<NovaButton aria-label="Close chat" onClick={vi.fn()}>X</NovaButton>);
+    expect(screen.getByRole('button')).toHaveAttribute('aria-label', 'Close chat');
+  });
+
+  it('shows loading spinner and disables button when loading', () => {
+    render(<NovaButton loading onClick={vi.fn()}>Saving</NovaButton>);
+    const btn = screen.getByRole('button');
+    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByText('Saving')).not.toBeInTheDocument();
+    expect(btn.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('loading combined with explicit disabled', () => {
+    render(<NovaButton loading disabled onClick={vi.fn()}>Saving</NovaButton>);
+    expect(screen.getByRole('button')).toBeDisabled();
+  });
 });

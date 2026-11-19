@@ -369,6 +369,10 @@ describe('ChatScreen - send button interactions', () => {
     renderChat();
     const sentVoiceBubblesBefore = screen.queryAllByTestId(/^bubble-m-/).length;
 
+    // Ensure input is empty so VoiceMemoInput is rendered (not send button)
+    const input = screen.getByRole('textbox', { name: /message/i });
+    fireEvent.change(input, { target: { value: '' } });
+
     fireEvent.click(screen.getByTestId('test-send-voice-note'));
 
     expect(screen.getAllByTestId(/^bubble-m-/)).toHaveLength(sentVoiceBubblesBefore + 1);

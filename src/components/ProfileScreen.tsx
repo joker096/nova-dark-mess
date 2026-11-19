@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   Camera,
   Crown,
+  AlertTriangle,
 } from 'lucide-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import {
@@ -89,7 +90,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     .slice(0, 2);
   const { t } = useLanguage();
   const premium = isPremium();
-  const { identity } = useSecurity();
+  const { identity, isDemoPeer } = useSecurity();
   const ownHandle = identity
     ? createHandle(identity.signingPublicKey, account.displayName).handle
     : null;
@@ -118,6 +119,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [showSafetyModal, setShowSafetyModal] = useState(false);
   const [peerSafetyInput, setPeerSafetyInput] = useState('');
   const [safetyQrUrl, setSafetyQrUrl] = useState<string | null>(null);
+  const [isSafetyDemoPeer, setIsSafetyDemoPeer] = useState(false);
   const [showDeviceLinkModal, setShowDeviceLinkModal] = useState(false);
   const qrDialogRef = useFocusTrap<HTMLDivElement>(showQrModal, () => setShowQrModal(false));
   const safetyDialogRef = useFocusTrap<HTMLDivElement>(showSafetyModal, () =>
@@ -1031,7 +1033,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </div>
               </div>
               <button
-                onClick={() => setShowSafetyModal(true)}
+                onClick={() => {
+                  // Check if this chat uses a demo peer (local fallback)
+                  const demo = isDemoPeer(profileId);
+                  setIsSafetyDemoPeer(demo);
+                  setShowSafetyModal(true);
+                }}
                 className="p-2.5 text-white/50 hover:text-white transition cursor-pointer"
                 title={t('profile.safetyNumber')}
                 aria-label={t('profile.safetyNumber')}
@@ -1652,7 +1659,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[#181922] border border-white/10 rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-white">Safety number</h3>
+            <div className="flex items-center justify-center gap-2">
+              <h3 className="font-bold text-lg text-white">Safety number</h3>
+              {isSafetyDemoPeer && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-semibold border border-amber-400/40 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3" />
+                  Demo
+                </span>
+              )}
+            </div>
             <div className="bg-white p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
                 <img src={safetyQrUrl} alt="Safety QR" className="w-44 h-44 rounded-lg" />

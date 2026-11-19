@@ -16,6 +16,9 @@ import {
   Megaphone,
   UserRound,
   Sparkles,
+  Archive,
+  MoreHorizontal,
+  VolumeX,
 } from 'lucide-react';
 import {
   MOCK_STORIES,
@@ -108,6 +111,14 @@ export const DEFAULT_FOLDERS: ChatFolder[] = [
     icon: 'star',
     isDefault: true,
   },
+  {
+    id: 'archived',
+    name: 'Archived',
+    filterType: 'custom',
+    chatIds: [],
+    icon: 'archive',
+    isDefault: true,
+  },
 ];
 
 registerCreatedGroups();
@@ -163,6 +174,54 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ChatFolder | null>(null);
 
+  // Archive & Pin state (persisted to localStorage)
+  const ARCHIVED_CHATS_KEY = 'nova_archived_chats_v1';
+  const PINNED_CHATS_KEY = 'nova_pinned_chats_v1';
+
+  const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem(ARCHIVED_CHATS_KEY);
+      if (saved) return new Set(JSON.parse(saved));
+    } catch { void 0; }
+    return new Set();
+  });
+
+  const [pinnedChatIds, setPinnedChatIds] = useState<Map<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem(PINNED_CHATS_KEY);
+      if (saved) return new Map(JSON.parse(saved));
+    } catch { void 0; }
+    return new Map();
+  });
+
+  const toggleArchiveChat = (chatId: string) => {
+    setArchivedChatIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(chatId)) next.delete(chatId);
+      else next.add(chatId);
+      try { localStorage.setItem(ARCHIVED_CHATS_KEY, JSON.stringify([...next])); } catch { void 0; }
+      return next;
+    });
+  };
+
+  const togglePinChat = (chatId: string) => {
+    setPinnedChatIds((prev) => {
+      const next = new Map(prev);
+      if (next.has(chatId)) next.delete(chatId);
+      else {
+        // Max 5 pinned chats
+        if (next.size >= 5) {
+          // Remove oldest pinned
+          const oldest = [...next.entries()].sort((a, b) => a[1] - b[1])[0];
+          if (oldest) next.delete(oldest[0]);
+        }
+        next.set(chatId, Date.now());
+      }
+      try { localStorage.setItem(PINNED_CHATS_KEY, JSON.stringify([...next])); } catch { void 0; }
+      return next;
+    });
+  };
+
   useImperativeHandle(ref, () => ({
     openFolderModal: () => {
       setEditingFolder(null);
@@ -170,6 +229,23 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     },
   }));
   const [folderToast, setFolderToast] = useState<string | null>(null);
+
+  // Context menu for chat actions (archive, pin, mute, etc.)
+  const [chatActionMenu, setChatActionMenu] = useState<{ chatId: string; x: number; y: number } | null>(null);
+
+  const openChatActionMenu = (chatId: string, x: number, y: number) => {
+    setChatActionMenu({ chatId, x, y });
+  };
+
+  const closeChatActionMenu = () => {
+    setChatActionMenu(null);
+  };
+
+  useEffect(() => {
+    const handleClick = () => closeChatActionMenu();
+    window.addEventListener('click', handleClick);
+    return () => window.removeEventListener('click', handleClick);
+  }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFilter, setSearchFilter] = useState<'all' | 'chats' | 'messages'>('all');
@@ -290,20 +366,35 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   // Filter chats by active folder when not searching
   const categoryChats = useMemo(() => {
+    let baseChats = MOCK_CHATS;
+
     if (!currentFolder || currentFolder.id === 'all' || currentFolder.filterType === 'all') {
-      return MOCK_CHATS;
+      baseChats = MOCK_CHATS;
+    } else if (currentFolder.filterType === 'direct') {
+      baseChats = MOCK_CHATS.filter((c) => c.type === 'direct');
+    } else if (currentFolder.filterType === 'channels') {
+      baseChats = MOCK_CHATS.filter((c) => c.isChannel || c.type === 'channel');
+    } else if (currentFolder.filterType === 'groups') {
+      baseChats = MOCK_CHATS.filter((c) => c.type === 'group');
+    } else {
+      baseChats = MOCK_CHATS.filter((c) => currentFolder.chatIds.includes(c.id));
     }
-    if (currentFolder.filterType === 'direct') {
-      return MOCK_CHATS.filter((c) => c.type === 'direct');
+
+    // Filter out archived chats (except when viewing "Archived" folder)
+    if (currentFolder?.id !== 'archived') {
+      baseChats = baseChats.filter((c) => !archivedChatIds.has(c.id));
     }
-    if (currentFolder.filterType === 'channels') {
-      return MOCK_CHATS.filter((c) => c.isChannel || c.type === 'channel');
-    }
-    if (currentFolder.filterType === 'groups') {
-      return MOCK_CHATS.filter((c) => c.type === 'group');
-    }
-    return MOCK_CHATS.filter((c) => currentFolder.chatIds.includes(c.id));
-  }, [currentFolder, groupVersion]);
+
+    // Sort: pinned first (by pinnedAt desc), then by last activity
+    return baseChats.sort((a, b) => {
+      const aPinned = pinnedChatIds.get(a.id);
+      const bPinned = pinnedChatIds.get(b.id);
+      if (aPinned && !bPinned) return -1;
+      if (!aPinned && bPinned) return 1;
+      if (aPinned && bPinned) return bPinned - aPinned;
+      return 0; // keep original order for non-pinned
+    });
+  }, [currentFolder, groupVersion, archivedChatIds, pinnedChatIds]);
 
   // Calculate badge (unread or count) for each folder tab
   const getFolderBadge = (folder: ChatFolder) => {
@@ -1095,6 +1186,19 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             {unreadCount}
                           </div>
                         )}
+                        {/* Chat Actions Menu */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                            openChatActionMenu(chat.id, rect.left, rect.top);
+                          }}
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition cursor-pointer group"
+                          aria-label={t('chats.chatActions') ?? 'Chat actions'}
+                        >
+                          <MoreHorizontal className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
 
@@ -1357,6 +1461,55 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 Cancel
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Chat Actions Context Menu */}
+      {chatActionMenu && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="fixed z-[60] animate-in zoom-in-90 fade-in duration-150"
+          style={{ left: chatActionMenu.x, top: chatActionMenu.y }}
+        >
+          <div className="bg-[#181921] border border-white/10 rounded-xl shadow-2xl shadow-black/80 p-1 min-w-[160px]">
+            <button
+              type="button"
+              onClick={() => {
+                toggleArchiveChat(chatActionMenu.chatId);
+                closeChatActionMenu();
+              }}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-white/90 hover:bg-white/10 text-sm transition cursor-pointer"
+            >
+              <Archive className="w-4 h-4 shrink-0" />
+              {archivedChatIds.has(chatActionMenu.chatId)
+                ? t('chats.unarchive') ?? 'Unarchive'
+                : t('chats.archive') ?? 'Archive'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                togglePinChat(chatActionMenu.chatId);
+                closeChatActionMenu();
+              }}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-white/90 hover:bg-white/10 text-sm transition cursor-pointer"
+            >
+              <Pin className="w-4 h-4 shrink-0" />
+              {pinnedChatIds.has(chatActionMenu.chatId)
+                ? t('chats.unpin') ?? 'Unpin'
+                : t('chats.pin') ?? 'Pin'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                // TODO: Mute functionality
+                closeChatActionMenu();
+              }}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-white/90 hover:bg-white/10 text-sm transition cursor-pointer"
+            >
+              <VolumeX className="w-4 h-4 shrink-0" />
+              {t('chats.mute') ?? 'Mute'}
+            </button>
           </div>
         </div>
       )}

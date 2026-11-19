@@ -466,3 +466,177 @@ export function getStats(siteId, dateFrom, dateTo) {
 export function getStatsAll(dateFrom, dateTo) {
   return stats.list().filter((s) => s.date >= dateFrom && s.date <= dateTo);
 }
+
+/** ──────────────────────────────────────────────────────────────────────
+ * Bot token store (in-memory, v1)
+ * ────────────────────────────────────────────────────────────────────── */
+
+const botTokens = new Map(); // token → { site_id, created_at }
+
+export function createBotToken(siteId) {
+  const token = randomToken(24);
+  botTokens.set(token, { site_id: siteId, created_at: Date.now() });
+  return token;
+}
+
+export function getBotToken(token) {
+  const entry = botTokens.get(token);
+  if (!entry) return null;
+  return entry;
+}
+
+export function deleteBotToken(token) {
+  botTokens.delete(token);
+}
+
+export function listBotTokens(siteId) {
+  return [...botTokens.entries()].filter(([, e]) => e.site_id === siteId).map(([t, e]) => ({ token: t, ...e }));
+}
+
+/** ──────────────────────────────────────────────────────────────────────
+ * OAuth 2.0 («Войти через Mess») — authorization code + PKCE
+ * ────────────────────────────────────────────────────────────────────── */
+
+const OAUTH_CODE_TTL_MS = 60 * 1000; // 60 seconds
+
+const oauthCodes = new Map(); // code → { site_id, user_id, redirect_uri, code_challenge, scope, created_at, used }
+const userConsents = new Map(); // `${site_id}|${user_id}` → { scopes: string[], granted_at }
+
+export function createOAuthCode(siteId, userId, redirectUri, codeChallenge, scope) {
+  const code = randomToken(24);
+  oauthCodes.set(code, {
+    site_id: siteId,
+    user_id: userId,
+    redirect_uri: redirectUri,
+    code_challenge: codeChallenge,
+    scope: scope || '',
+    created_at: Date.now(),
+    used: false,
+  });
+  setTimeout(() => oauthCodes.delete(code), OAUTH_CODE_TTL_MS).unref?.();
+  return code;
+}
+
+export function getOAuthCode(code) {
+  const entry = oauthCodes.get(code);
+  if (!entry) return null;
+  if (Date.now() - entry.created_at > OAUTH_CODE_TTL_MS) {
+    oauthCodes.delete(code);
+    return null;
+  }
+  if (entry.used) return null;
+  return entry;
+}
+
+export function consumeOAuthCode(code) {
+  const entry = oauthCodes.get(code);
+  if (!entry) return null;
+  if (Date.now() - entry.created_at > OAUTH_CODE_TTL_MS) {
+    oauthCodes.delete(code);
+    return null;
+  }
+  if (entry.used) return null;
+  entry.used = true;
+  return entry;
+}
+
+export function hasUserConsent(siteId, userId, scope) {
+  const key = `${siteId}|${userId}`;
+  const entry = userConsents.get(key);
+  if (!entry) return false;
+  const scopes = scope.split(' ').filter(Boolean);
+  return scopes.every((s) => entry.scopes.includes(s));
+}
+
+export function grantUserConsent(siteId, userId, scope) {
+  const key = `${siteId}|${userId}`;
+  const entry = userConsents.get(key) || { scopes: [], granted_at: Date.now() };
+  const scopes = [...new Set([...entry.scopes, ...scope.split(' ').filter(Boolean)])];
+  userConsents.set(key, { scopes, granted_at: Date.now() });
+  return entry;
+}
+
+export function revokeUserConsent(siteId, userId) {
+  userConsents.delete(`${siteId}|${userId}`);
+}
+
+export function listUserConsents(userId) {
+  return [...userConsents.entries()]
+    .filter(([key]) => key.endsWith(`|${userId}`))
+    .map(([key, entry]) => ({ site_id: key.split('|')[0], scopes: entry.scopes, granted_at: entry.granted_at }));
+}
+
+/** ──────────────────────────────────────────────────────────────────────
+ * Site → user notifications (notify scope)
+ * ────────────────────────────────────────────────────────────────────── */
+
+const NOTIFY_DAILY_LIMIT = 5;
+
+const userNotifications = new Map(); // user_id → [{ id, site_id, title, text, url, created_at, read }]
+const notifyRateLimit = new Map(); // `${site_id}|${user_id}|${date}` → count
+const mutedSites = new Set(); // `${site_id}|${user_id}`
+
+export function createUserNotification(userId, siteId, title, text, url) {
+  const id = randomToken(16);
+  const n = {
+    id,
+    site_id: siteId,
+    title,
+    text,
+    url: url || null,
+    created_at: Date.now(),
+    read: false,
+  };
+  const arr = userNotifications.get(userId) || [];
+  arr.unshift(n);
+  userNotifications.set(userId, arr);
+  return n;
+}
+
+export function getUserNotifications(userId, siteId) {
+  const arr = userNotifications.get(userId) || [];
+  if (siteId) return arr.filter((n) => n.site_id === siteId);
+  return arr;
+}
+
+export function markUserNotificationRead(userId, notifId) {
+  const arr = userNotifications.get(userId) || [];
+  const n = arr.find((x) => x.id === notifId);
+  if (n) n.read = true;
+  return n;
+}
+
+export function isNotifyRateLimited(siteId, userId) {
+  const today = new Date().toISOString().slice(0, 10);
+  const key = `${siteId}|${userId}|${today}`;
+  const count = notifyRateLimit.get(key) || 0;
+  return count >= NOTIFY_DAILY_LIMIT;
+}
+
+export function incrementNotifyRateLimit(siteId, userId) {
+  const today = new Date().toISOString().slice(0, 10);
+  const key = `${siteId}|${userId}|${today}`;
+  notifyRateLimit.set(key, (notifyRateLimit.get(key) || 0) + 1);
+}
+
+export function isSiteMuted(siteId, userId) {
+  return mutedSites.has(`${siteId}|${userId}`);
+}
+
+export function muteSite(siteId, userId) {
+  mutedSites.add(`${siteId}|${userId}`);
+}
+
+export function unmuteSite(siteId, userId) {
+  mutedSites.delete(`${siteId}|${userId}`);
+}
+
+export function listMutedSites(userId) {
+  return [...mutedSites]
+    .filter((k) => k.endsWith(`|${userId}`))
+    .map((k) => k.split('|')[0]);
+}
+
+export function getNotifyRateLimit() {
+  return NOTIFY_DAILY_LIMIT;
+}

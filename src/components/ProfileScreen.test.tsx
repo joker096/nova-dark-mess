@@ -37,7 +37,10 @@ const securityState = vi.hoisted(() => ({
 const premiumState = vi.hoisted(() => ({ active: false }));
 
 vi.mock('../hooks/useSecurity', () => ({
-  useSecurity: () => ({ identity: securityState.identity }),
+  useSecurity: () => ({
+    identity: securityState.identity,
+    isDemoPeer: vi.fn(() => false),
+  }),
 }));
 vi.mock('../lib/premium', () => ({
   isPremium: () => premiumState.active,

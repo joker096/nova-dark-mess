@@ -1110,6 +1110,18 @@
     "statsOpened": "{{count}} открытий",
     "statsFirstMsg": "{{count}} первых сообщений",
     "statsOwnerReplied": "{{count}} ответов владельца",
-    "statsHandoffCompleted": "{{count}} переходов в мессенджер"
+    "statsHandoffCompleted": "{{count}} переходов в мессенджер",
+    "botTitle": "Настройка бота",
+    "botWebhookUrl": "Webhook URL бота",
+    "botSecret": "Секрет бота",
+    "botSecretHint": "Используется для подписи вебхуков (HMAC-SHA256)",
+    "botSave": "Сохранить",
+    "botTokens": "Токены бота",
+    "botTokensEmpty": "Токенов нет",
+    "botRevoke": "Отозвать",
+    "botCreateToken": "Создать токен",
+    "oauthTitle": "Войти через Mess",
+    "oauthDesc": "Авторизация сайта через OAuth 2.0. Скопируйте ссылку и перейдите по ней в приложении.",
+    "oauthCopy": "Копировать ссылку"
   }
 }

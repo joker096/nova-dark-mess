@@ -1,0 +1,9 @@
+{
+  "thread_id": "d5184176daea48619b301d9b26dbea0a",
+  "sender": "guest",
+  "ciphertext": "guest-ct",
+  "nonce": "guest-nonce",
+  "ephemeral_pubkey": "guest-ephem",
+  "created_at": "2026-11-19T08:39:33.581Z",
+  "id": "b3fad9b63c7f4f04881a7fdca43c133f"
+}

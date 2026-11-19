@@ -29,11 +29,18 @@ import {
   createNotification, getNotification, listNotifications, markNotificationRead, listUnreadNotifications,
   createHandoffToken, getHandoffToken, consumeHandoffToken, listHandoffTokens,
   recordStat, getStats, getStatsAll, HANDOFF_TTL_MS, getSiteByUsername,
+  createBotToken, getBotToken, deleteBotToken, listBotTokens,
+  createOAuthCode, getOAuthCode, consumeOAuthCode,
+  hasUserConsent, grantUserConsent, revokeUserConsent, listUserConsents,
+  createUserNotification, getUserNotifications, markUserNotificationRead,
+  isNotifyRateLimited, incrementNotifyRateLimit,
+  isSiteMuted, muteSite, unmuteSite, listMutedSites, getNotifyRateLimit,
 } from './store.js';
 import {
   generateX25519KeyPair, sharedSecret, deriveAesKey,
   encryptAes256Gcm, decryptAes256Gcm, randomToken, safeEqual,
 } from './crypto.js';
+import { x25519 } from '@noble/curves/ed25519.js';
 
 dotenv.config();
 
@@ -53,6 +60,27 @@ const CORS_ORIGINS = new Set(
 const POW_DIFFICULTY = parseInt(process.env.POW_DIFFICULTY || '16', 10);
 const MESSAGE_RETENTION_MS = parseInt(process.env.MESSAGE_RETENTION_DAYS || '30', 10) * 24 * 60 * 60 * 1000;
 const MAX_MESSAGE_BYTES = parseInt(process.env.MAX_MESSAGE_BYTES || '4096', 10);
+
+// ───────────────────────────────────────────────────────────────────────────
+// OAuth 2.0 signing key (Ed25519) for ID tokens
+// ───────────────────────────────────────────────────────────────────────────
+
+const OAUTH_ISSUER = 'https://mess.cvr.name';
+const oauthKeyPair = x25519.utils.randomSecretKey();
+const oauthPublicKey = x25519.getPublicKey(oauthKeyPair);
+
+function base64UrlUInt8(bytes) {
+  return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function signJwtEdDSA(payloadObj) {
+  const header = base64UrlUInt8(new TextEncoder().encode(JSON.stringify({ alg: 'EdDSA', typ: 'JWT' })));
+  const payload = base64UrlUInt8(new TextEncoder().encode(JSON.stringify(payloadObj)));
+  const signingInput = new TextEncoder().encode(`${header}.${payload}`);
+  const sig = x25519.sign(oauthKeyPair, signingInput);
+  const signature = base64UrlUInt8(sig);
+  return `${header}.${payload}.${signature}`;
+}
 
 if (!SITE_OWNER_TOKEN) {
   console.warn('[site-gateway] SITE_OWNER_TOKEN not set — owner endpoints are open (dev only)');
@@ -388,6 +416,9 @@ app.post('/v1/guest/session', (req, res) => {
       });
     }
     trackStat(site_id, 'opened');
+    sendBotWebhook(site_id, 'thread.new', {
+      thread_id: thread.id, guest_id: guest.id, created_at: thread.created_at,
+    });
   }
 
   return json(res, 200, {
@@ -434,6 +465,19 @@ app.get('/v1/owner/sites', (req, res) => {
   if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
   const sitesList = listAllSites();
   return json(res, 200, { ok: true, sites: sitesList.map((s) => ({ id: s.id, name: s.name, domains: s.domains, kind: s.kind, username: s.username, created_at: s.created_at })) });
+});
+
+app.patch('/v1/owner/sites/:id', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { id } = req.params;
+  const { settings } = req.body || {};
+  if (!settings) return json(res, 400, { ok: false, reason: 'SETTINGS_REQUIRED' });
+  const siteRec = getSite(id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  updateSite(id, { settings: { ...siteRec.settings, ...settings } });
+  return json(res, 200, { ok: true });
 });
 
 app.get('/v1/owner/threads', (req, res) => {
@@ -486,6 +530,11 @@ app.post('/v1/owner/messages', (req, res) => {
   // Notify guests in thread + subscribed owner clients
   broadcastToThreadClients(thread_id, {
     type: 'message.new', message_id: message.id, sender: 'owner', created_at: message.created_at,
+    ciphertext, nonce, ephemeral_pubkey,
+  });
+
+  sendBotWebhook(threadRec.site_id, 'message.new', {
+    thread_id, message_id: message.id, sender: 'owner', created_at: message.created_at,
     ciphertext, nonce, ephemeral_pubkey,
   });
 
@@ -653,6 +702,320 @@ app.post('/v1/stats/track', (req, res) => {
   trackStat(site, event);
   return json(res, 200, { ok: true });
 });
+
+// ───────────────────────────────────────────────────────────────────────────
+// Bot token management (owner)
+// ───────────────────────────────────────────────────────────────────────────
+
+app.post('/v1/bot/tokens', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { site_id } = req.body || {};
+  if (!site_id) return json(res, 400, { ok: false, reason: 'SITE_REQUIRED' });
+  const siteRec = getSite(site_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  const token = createBotToken(site_id);
+  return json(res, 201, { ok: true, token });
+});
+
+app.get('/v1/bot/tokens', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { site_id } = req.query;
+  if (!site_id) return json(res, 400, { ok: false, reason: 'SITE_REQUIRED' });
+  const siteRec = getSite(site_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  const tokens = listBotTokens(site_id);
+  return json(res, 200, { ok: true, tokens });
+});
+
+app.delete('/v1/bot/tokens/:token', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { token } = req.params;
+  const entry = getBotToken(token);
+  if (!entry) return json(res, 404, { ok: false, reason: 'TOKEN_NOT_FOUND' });
+  const siteRec = getSite(entry.site_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  deleteBotToken(token);
+  return json(res, 200, { ok: true });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Bot message API (bot token auth)
+// ───────────────────────────────────────────────────────────────────────────
+
+app.post('/v1/bot/threads/:thread_id/messages', (req, res) => {
+  const siteId = requireBotToken(req);
+  if (!siteId) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  if (!apiLimiter(`bot-msg:${siteId}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
+
+  const { thread_id } = req.params;
+  const { ciphertext, nonce, ephemeral_pubkey } = req.body || {};
+  if (!thread_id || !ciphertext || !nonce || !ephemeral_pubkey) {
+    return json(res, 400, { ok: false, reason: 'MISSING_FIELDS' });
+  }
+
+  const threadRec = getThread(thread_id);
+  if (!threadRec) return json(res, 404, { ok: false, reason: 'THREAD_NOT_FOUND' });
+  if (threadRec.site_id !== siteId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+
+  const msgSize = Buffer.byteLength(ciphertext) + Buffer.byteLength(nonce) + Buffer.byteLength(ephemeral_pubkey);
+  if (msgSize > MAX_MESSAGE_BYTES) return json(res, 413, { ok: false, reason: 'MESSAGE_TOO_LARGE' });
+
+  const message = createMessage({
+    thread_id,
+    sender: 'bot',
+    ciphertext,
+    nonce,
+    ephemeral_pubkey,
+    created_at: new Date().toISOString(),
+  });
+  updateThread(thread_id, { last_message_at: new Date().toISOString() });
+
+  broadcastToThreadClients(thread_id, {
+    type: 'message.new', message_id: message.id, sender: 'bot', created_at: message.created_at,
+    ciphertext, nonce, ephemeral_pubkey,
+  });
+
+  return json(res, 201, { ok: true, message_id: message.id });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// OAuth 2.0 — «Войти через Mess» (authorization code + PKCE)
+// ───────────────────────────────────────────────────────────────────────────
+
+const SCOPE_NOTIFY = 'notify';
+
+function validatePkceChallenge(challenge) {
+  return /^[A-Za-z0-9\-._~]{43,128}$/.test(challenge);
+}
+
+function sha256Base64Url(str) {
+  const hash = crypto.createHash('sha256').update(str).digest();
+  return base64UrlUInt8(hash);
+}
+
+// GET /oauth/authorize — consent + issue authorization code
+app.get('/oauth/authorize', (req, res) => {
+  const { client_id, redirect_uri, state, code_challenge, code_challenge_method, scope } = req.query;
+
+  if (!client_id || !redirect_uri || !state || !code_challenge) {
+    return json(res, 400, { ok: false, reason: 'MISSING_PARAMS' });
+  }
+  if (code_challenge_method !== 'S256') {
+    return json(res, 400, { ok: false, reason: 'PKCE_REQUIRED' });
+  }
+  if (!validatePkceChallenge(code_challenge)) {
+    return json(res, 400, { ok: false, reason: 'INVALID_CODE_CHALLENGE' });
+  }
+
+  const siteRec = getSite(client_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+
+  // redirect_uri must exactly match a site domain
+  const allowed = (siteRec.domains || []).some((d) => {
+    try { return new URL(redirect_uri).origin === new URL(d).origin; } catch { return false; }
+  });
+  if (!allowed) {
+    return json(res, 400, { ok: false, reason: 'INVALID_REDIRECT_URI' });
+  }
+
+  // Simulated consent: auto-approve (in real app, user sees prompt in messenger)
+  const userId = 'user_' + randomToken(8); // pseudonymous user id
+  grantUserConsent(client_id, userId, scope || '');
+
+  const code = createOAuthCode(client_id, userId, redirect_uri, code_challenge, scope || '');
+
+  const redirectUrl = new URL(redirect_uri);
+  redirectUrl.searchParams.set('code', code);
+  redirectUrl.searchParams.set('state', state);
+  res.redirect(redirectUrl.toString());
+});
+
+// POST /oauth/token — exchange code for access_token + id_token
+app.post('/oauth/token', (req, res) => {
+  const { grant_type, code, redirect_uri, code_verifier, client_id } = req.body || {};
+
+  if (grant_type !== 'authorization_code') {
+    return json(res, 400, { ok: false, reason: 'UNSUPPORTED_GRANT_TYPE' });
+  }
+  if (!code || !redirect_uri || !code_verifier || !client_id) {
+    return json(res, 400, { ok: false, reason: 'MISSING_PARAMS' });
+  }
+
+  const siteRec = getSite(client_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+
+  const entry = consumeOAuthCode(code);
+  if (!entry) return json(res, 400, { ok: false, reason: 'INVALID_OR_EXPIRED_CODE' });
+  if (entry.site_id !== client_id || entry.redirect_uri !== redirect_uri) {
+    return json(res, 400, { ok: false, reason: 'CODE_MISMATCH' });
+  }
+
+  // PKCE: code_challenge = base64url(sha256(code_verifier))
+  const verifierChallenge = sha256Base64Url(code_verifier);
+  if (!safeEqual(verifierChallenge, entry.code_challenge)) {
+    return json(res, 400, { ok: false, reason: 'PKCE_MISMATCH' });
+  }
+
+  const accessToken = randomToken(24);
+  const now = Math.floor(Date.now() / 1000);
+  const idToken = signJwtEdDSA({
+    iss: OAUTH_ISSUER,
+    sub: `site:${client_id}:user:${entry.user_id}`,
+    name: siteRec.name,
+    aud: client_id,
+    iat: now,
+    exp: now + 3600,
+    scope: entry.scope,
+  });
+
+  return json(res, 200, {
+    ok: true,
+    access_token: accessToken,
+    token_type: 'Bearer',
+    expires_in: 3600,
+    id_token: idToken,
+  });
+});
+
+// GET /.well-known/jwks.json — public key for ID token verification
+app.get('/.well-known/jwks.json', (_req, res) => {
+  const jwk = {
+    kty: 'OKP',
+    crv: 'Ed25519',
+    x: base64UrlUInt8(oauthPublicKey),
+    alg: 'EdDSA',
+    kid: 'mess-oauth-v1',
+    use: 'sig',
+  };
+  res.json({ keys: [jwk] });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Site → messenger notifications (notify scope)
+// ───────────────────────────────────────────────────────────────────────────
+
+app.post('/v1/notify', (req, res) => {
+  const siteId = requireBotToken(req);
+  if (!siteId) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  if (!apiLimiter(`notify:${siteId}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
+
+  const { sub, title, text, url } = req.body || {};
+  if (!sub || !title || !text) return json(res, 400, { ok: false, reason: 'MISSING_FIELDS' });
+  if (text.length > 500) return json(res, 400, { ok: false, reason: 'TEXT_TOO_LONG' });
+
+  // Parse sub: site:{siteId}:user:{userId}
+  const subMatch = sub.match(/^site:([^:]+):user:(.+)$/);
+  if (!subMatch) return json(res, 400, { ok: false, reason: 'INVALID_SUB' });
+  const [, subSiteId, userId] = subMatch;
+  if (subSiteId !== siteId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+
+  // Check user granted notify scope
+  if (!hasUserConsent(siteId, userId, SCOPE_NOTIFY)) {
+    return json(res, 403, { ok: false, reason: 'NO_NOTIFY_CONSENT' });
+  }
+
+  // Check mute
+  if (isSiteMuted(siteId, userId)) {
+    return json(res, 200, { ok: true, muted: true });
+  }
+
+  // Rate limit: 5 per day per user per site
+  if (isNotifyRateLimited(siteId, userId)) {
+    return json(res, 429, { ok: false, reason: 'NOTIFY_RATE_LIMITED' });
+  }
+
+  const n = createUserNotification(userId, siteId, title, text, url);
+  incrementNotifyRateLimit(siteId, userId);
+
+  return json(res, 200, { ok: true, notification_id: n.id });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// User notifications (notify scope) — user endpoints
+// ───────────────────────────────────────────────────────────────────────────
+
+app.get('/v1/user/notifications', (req, res) => {
+  const { user_id: userId, site_id: siteId } = req.query;
+  if (!userId) return json(res, 400, { ok: false, reason: 'USER_ID_REQUIRED' });
+  const notes = getUserNotifications(userId, siteId || undefined);
+  return json(res, 200, { ok: true, notifications: notes });
+});
+
+app.patch('/v1/user/notifications/:id/read', (req, res) => {
+  const { id } = req.params;
+  const { user_id: userId } = req.body || {};
+  if (!userId) return json(res, 400, { ok: false, reason: 'USER_ID_REQUIRED' });
+  const n = markUserNotificationRead(userId, id);
+  if (!n) return json(res, 404, { ok: false, reason: 'NOTIFICATION_NOT_FOUND' });
+  return json(res, 200, { ok: true });
+});
+
+app.post('/v1/user/sites/:site_id/mute', (req, res) => {
+  const { site_id: siteId } = req.params;
+  const { user_id: userId } = req.body || {};
+  if (!userId) return json(res, 400, { ok: false, reason: 'USER_ID_REQUIRED' });
+  muteSite(siteId, userId);
+  return json(res, 200, { ok: true });
+});
+
+app.delete('/v1/user/sites/:site_id/mute', (req, res) => {
+  const { site_id: siteId } = req.params;
+  const { user_id: userId } = req.body || {};
+  if (!userId) return json(res, 400, { ok: false, reason: 'USER_ID_REQUIRED' });
+  unmuteSite(siteId, userId);
+  return json(res, 200, { ok: true });
+});
+
+app.get('/v1/user/muted-sites', (req, res) => {
+  const { user_id: userId } = req.query;
+  if (!userId) return json(res, 400, { ok: false, reason: 'USER_ID_REQUIRED' });
+  const sites = listMutedSites(userId);
+  return json(res, 200, { ok: true, sites });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Bot webhooks (signed HMAC-SHA256)
+// ───────────────────────────────────────────────────────────────────────────
+
+function sendBotWebhook(siteId, event, data) {
+  const siteRec = getSite(siteId);
+  if (!siteRec) return;
+  const settings = siteRec.settings || {};
+  const webhookUrl = settings.bot_webhook_url;
+  const secret = settings.bot_secret;
+  if (!webhookUrl || !secret) return;
+
+  const payload = JSON.stringify({ event, ...data, ts: new Date().toISOString() });
+  const signature = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+
+  try {
+    fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Mess-Signature': signature,
+        'X-Mess-Timestamp': new Date().toISOString(),
+      },
+      body: payload,
+    }).catch(() => {}); // fire-and-forget
+  } catch {}
+}
+
+/* ───── Bot token auth ───── */
+
+function requireBotToken(req) {
+  const auth = req.headers.authorization || '';
+  const token = auth.replace(/^Bearer\s+/i, '');
+  if (!token) return null;
+  const entry = getBotToken(token);
+  return entry ? entry.site_id : null;
+}
 
 // ───────────────────────────────────────────────────────────────────────────
 // Public profile (username) — reuses site + guest + relay
@@ -935,6 +1298,11 @@ function handleGuestMessage(ws, session, parsed) {
         preview: '[новое сообщение]',
       });
     }
+
+    sendBotWebhook(session.site_id, 'message.new', {
+      thread_id, message_id: message.id, guest_id: session.guest_id, created_at: message.created_at,
+      ciphertext, nonce, ephemeral_pubkey,
+    });
 
     sendWs(ws, { type: 'message.sent', message_id: message.id, created_at: message.created_at });
     broadcastToThreadClients(thread_id, {

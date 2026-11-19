@@ -7,11 +7,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAccount } from '../../hooks/useAccount';
-import { ArrowLeft, Plus, Lock, ShieldAlert, CheckCheck, Clock, MessageSquare, MoreVertical, X, Ban, Bell, BellOff, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Plus, Lock, ShieldAlert, CheckCheck, Clock, MessageSquare, MoreVertical, X, Ban, Bell, BellOff, BarChart3, Bot, Link2 } from 'lucide-react';
 import {
   fetchSites, createSite, fetchThreads, fetchMessages, sendMessage, closeThread, blockGuest,
   fetchNotifications, fetchUnreadNotifications, markNotificationRead, type Notification,
   fetchStats, type DailyStat,
+  createBotTokenApi, fetchBotTokens, deleteBotTokenApi, updateSiteSettings, type BotToken,
+  buildOAuthAuthorizeUrl, generateCodeVerifier,
   connectWs, subscribeSites,
   type Site, type Thread, type Message,
 } from './sitesApi';
@@ -155,6 +157,14 @@ export default function SitesScreen({
   const [stats, setStats] = useState<DailyStat[]>([]);
   const [statsDays, setStatsDays] = useState<7 | 30>(7);
   const [statsPanelOpen, setStatsPanelOpen] = useState(false);
+
+  const [botPanelOpen, setBotPanelOpen] = useState(false);
+  const [botSiteId, setBotSiteId] = useState('');
+  const [botWebhookUrl, setBotWebhookUrl] = useState('');
+  const [botSecret, setBotSecret] = useState('');
+  const [botTokens, setBotTokens] = useState<BotToken[]>([]);
+  const [oauthUrl, setOauthUrl] = useState('');
+  const [oauthShowing, setOauthShowing] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const sitePrivKeyRef = useRef<Uint8Array | null>(null);
@@ -381,6 +391,44 @@ export default function SitesScreen({
     } catch {}
   }
 
+  async function openBotPanel(site: Site) {
+    setBotSiteId(site.id);
+    setBotWebhookUrl((site.settings && site.settings.bot_webhook_url) || '');
+    setBotSecret((site.settings && site.settings.bot_secret) || '');
+    try {
+      const tokens = await fetchBotTokens(site.id);
+      setBotTokens(tokens);
+    } catch {}
+    setBotPanelOpen(true);
+  }
+
+  async function saveBotConfig() {
+    if (!botSiteId) return;
+    try {
+      await updateSiteSettings(botSiteId, { bot_webhook_url: botWebhookUrl, bot_secret: botSecret });
+      setBotPanelOpen(false);
+    } catch (err: any) {
+      setError(err.message || 'Failed to save bot config');
+    }
+  }
+
+  async function revokeBotToken(token: string) {
+    try {
+      await deleteBotTokenApi(token);
+      setBotTokens(botTokens.filter((t) => t.token !== token));
+    } catch {}
+  }
+
+  async function createOAuthLink() {
+    if (!selectedSite) return;
+    const verifier = await generateCodeVerifier();
+    const state = await generateCodeVerifier();
+    const redirectUri = window.location.origin + '/oauth-callback';
+    const url = await buildOAuthAuthorizeUrl(selectedSite.id, redirectUri, state, verifier, 'notify');
+    setOauthUrl(url);
+    setOauthShowing(true);
+  }
+
   const wizardContent = wizardModal(
     wizardStep, wizardSite, wizardForm, setWizardForm, closeWizard, handleWizardSubmit, t
   );
@@ -391,11 +439,11 @@ export default function SitesScreen({
       <>
         <div className="h-full flex flex-col bg-[#0c0d11] text-white">
           <header className="flex items-center gap-2 px-4 py-3 border-b border-white/[0.06] shrink-0">
-            <button onClick={onBack} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]">
+            <button onClick={onBack} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]" aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
             <h1 className="font-semibold text-[15px]">{t('sites.title')}</h1>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08] relative ${unreadCount > 0 ? 'text-[#ff4e18]' : ''}`}>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08] relative ${unreadCount > 0 ? 'text-[#ff4e18]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
@@ -426,6 +474,12 @@ export default function SitesScreen({
                       <div className="text-[11px] text-[#8c919d] truncate">{site.domains.join(', ')}</div>
                     </div>
                     <div className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                    <button onClick={(e) => { e.stopPropagation(); openBotPanel(site); }} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#8c919d] hover:text-white hover:bg-white/[0.1]" aria-label={t('sites.manageBot')}>
+                      <Bot size={16} />
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); createOAuthLink(); }} className="w-6 h-6 rounded-lg flex items-center justify-center text-[#8c919d] hover:text-[#ff4e18] hover:bg-white/[0.1]" aria-label={t('sites.createOAuthLink')}>
+                      <Link2 size={16} />
+                    </button>
                   </button>
                 ))}
               </div>
@@ -452,18 +506,18 @@ export default function SitesScreen({
       <>
         <div className="h-full flex flex-col bg-[#0c0d11] text-white">
           <header className="flex items-center gap-2 px-4 py-3 border-b border-white/[0.06] shrink-0">
-            <button onClick={() => { setSelectedSite(null); setView('sites'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]">
+            <button onClick={() => { setSelectedSite(null); setView('sites'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]" aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
             <h1 className="font-semibold text-[15px] truncate flex-1">{selectedSite?.name}</h1>
-            <button onClick={openWizard} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]">
+            <button onClick={openWizard} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]" aria-label={t('sites.connectSite')}>
               <Plus size={16} />
             </button>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08] relative ${unreadCount > 0 ? 'text-[#ff4e18]' : ''}`}>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08] relative ${unreadCount > 0 ? 'text-[#ff4e18]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
-            <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]">
+            <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]" aria-label={t('sites.analytics')}>
               <BarChart3 size={18} />
             </button>
           </header>
@@ -557,6 +611,62 @@ export default function SitesScreen({
             </div>
           </div>
         )}
+        {botPanelOpen && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setBotPanelOpen(false)}>
+            <div className="w-full max-w-md bg-[#151621] border border-white/15 rounded-3xl shadow-2xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+              <h2 className="font-semibold text-white text-lg">{t('sites.botTitle')}</h2>
+              <form onSubmit={(e) => { e.preventDefault(); saveBotConfig(); }} className="mt-4 space-y-3">
+                <div>
+                  <label className="text-[11px] text-[#8c919d] block mb-1">{t('sites.botWebhookUrl')}</label>
+                  <input value={botWebhookUrl} onChange={(e) => setBotWebhookUrl(e.target.value)} placeholder="https://your-server.com/webhook" className="w-full px-3 py-2 rounded-lg bg-white/[0.05] border border-white/[0.1] text-white focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
+                </div>
+                <div>
+                  <label className="text-[11px] text-[#8c919d] block mb-1">{t('sites.botSecret')}</label>
+                  <input value={botSecret} onChange={(e) => setBotSecret(e.target.value)} placeholder="random-secret" className="w-full px-3 py-2 rounded-lg bg-white/[0.05] border border-white/[0.1] text-white focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
+                  <p className="text-[10px] text-[#8c919d] mt-1">{t('sites.botSecretHint')}</p>
+                </div>
+                <div className="flex justify-between">
+                  <button type="button" onClick={() => setBotPanelOpen(false)} className="px-4 py-2 rounded-lg text-[#8c919d] hover:text-white text-sm">{t('common.cancel')}</button>
+                  <button type="submit" className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-semibold">{t('sites.botSave')}</button>
+                </div>
+              </form>
+              <div className="mt-4 border-t border-white/[0.1] pt-3 space-y-2">
+                <h3 className="text-xs text-[#8c919d]">{t('sites.botTokens')}</h3>
+                {botTokens.length === 0 ? (
+                  <div className="text-center py-4 text-[#8c919d] text-xs">{t('sites.botTokensEmpty')}</div>
+                ) : (
+                  <div className="space-y-1">
+                    {botTokens.map((bt) => (
+                      <div key={bt.token} className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.05]">
+                        <span className="text-[10px] text-[#8c919d] truncate">{bt.token}</span>
+                        <button onClick={(e) => { e.stopPropagation(); revokeBotToken(bt.token); }} className="text-[#ff4e18] text-[10px] hover:underline">{t('sites.botRevoke')}</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <button onClick={async () => {
+                  try {
+                    const t = await createBotTokenApi(botSiteId);
+                    setBotTokens([...botTokens, t]);
+                  } catch {}
+                }} className="w-full px-4 py-2 rounded-lg border border-white/[0.1] text-[#8c919d] text-xs hover:bg-white/[0.05]">{t('sites.botCreateToken')}</button>
+              </div>
+            </div>
+          </div>
+        )}
+        {oauthShowing && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setOauthShowing(false)}>
+            <div className="w-full max-w-md bg-[#151621] border border-white/15 rounded-3xl shadow-2xl p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+              <h2 className="font-semibold text-white text-lg">{t('sites.oauthTitle')}</h2>
+              <p className="text-[#8c919d] text-xs">{t('sites.oauthDesc')}</p>
+              <div className="bg-[#0c0d11] border border-white/[0.1] rounded-lg p-3 text-[11px] text-[#8c919d] break-all mb-3">{oauthUrl}</div>
+              <div className="flex gap-2">
+                <button onClick={() => { navigator.clipboard.writeText(oauthUrl); setOauthShowing(false); }} className="flex-1 px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-semibold">{t('sites.oauthCopy')}</button>
+                <button onClick={() => setOauthShowing(false)} className="px-4 py-2 rounded-lg text-[#8c919d] hover:text-white text-sm">{t('common.close')}</button>
+              </div>
+            </div>
+          </div>
+        )}
       </>
     );
   }
@@ -566,7 +676,7 @@ export default function SitesScreen({
     <>
       <div className="h-full flex flex-col bg-[#090a0e] text-white">
         <header className="flex items-center gap-2 px-4 py-3 border-b border-white/[0.06] shrink-0">
-          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]">
+          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]" aria-label={t('common.back')}>
             <ArrowLeft size={18} />
           </button>
           <div className="flex-1 min-w-0">
@@ -574,7 +684,7 @@ export default function SitesScreen({
             <div className="text-[11px] text-[#8c919d]">{online ? t('sites.online') : t('sites.offline')}</div>
           </div>
           {!online && <ShieldAlert className="w-5 h-5 text-[#8c919d]" />}
-          <button onClick={() => setActionsOpen(!actionsOpen)} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]">
+          <button onClick={() => setActionsOpen(!actionsOpen)} className="w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08]" aria-label={t('sites.threadActions')}>
             <MoreVertical size={18} />
           </button>
           {actionsOpen && (

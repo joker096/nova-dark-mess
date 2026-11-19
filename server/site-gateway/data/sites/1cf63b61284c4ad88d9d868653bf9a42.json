@@ -1,0 +1,19 @@
+{
+  "owner_user_id": "u1",
+  "name": "Test Site",
+  "domains": [
+    "http://localhost:3000"
+  ],
+  "site_pubkey": "Iw07tgk0hlmoWjVB8wBS-V3UmFwKxlzsbKH_wSeE6Q4",
+  "settings": {
+    "color": "#007aff",
+    "greeting": "Hello! How can I help?",
+    "language": "en",
+    "position": "bottom-right"
+  },
+  "created_at": "2026-11-19T08:43:38.050Z",
+  "kind": "site",
+  "username": null,
+  "confirmed": false,
+  "id": "1cf63b61284c4ad88d9d868653bf9a42"
+}
