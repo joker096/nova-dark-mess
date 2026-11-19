@@ -30,6 +30,8 @@ import {
 
 export type { BotUpdate, BotUpdateType } from './types';
 
+/** Feature flag: L1 local bots are on by default; gateway pieces off. */
+export const NOVA_BOTS = (import.meta.env.VITE_NOVA_BOTS ?? 'true') !== 'false';
 // ---------------------------------------------------------------------------
 // Encrypted registry storage
 // ---------------------------------------------------------------------------
@@ -171,6 +173,22 @@ export async function setBotEnabled(botId: string, enabled: boolean, storage: Bo
   const bot = registry.bots.find((b) => b.manifest.id === botId);
   if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
   bot.enabled = enabled;
+  await storage.save(registry);
+}
+
+/** Attach or detach an L2 gateway URL for a bot (Phase B6 / NovaFather). */
+export async function setGatewayUrl(
+  botId: string,
+  gatewayUrl: string | undefined,
+  storage: BotStorage,
+): Promise<void> {
+  const registry = await storage.load();
+  const bot = registry.bots.find((b) => b.manifest.id === botId);
+  if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+  if (gatewayUrl !== undefined) {
+    try { new URL(gatewayUrl); } catch { throw new BotInstallError('Gateway URL must be a valid URL'); }
+  }
+  bot.manifest.gatewayUrl = gatewayUrl;
   await storage.save(registry);
 }
 

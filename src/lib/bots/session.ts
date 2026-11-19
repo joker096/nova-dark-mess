@@ -8,14 +8,21 @@
  * outgoing messages through the encrypted MessageSink instead of local echo.
  */
 import {
+  BotInstallError,
   BotRuntime,
   InMemoryBotStorage,
   type BotRegistry,
   type InstalledBot,
   type MessageSink,
+  NOVA_BOTS,
+  installBot,
+  setBotEnabled,
+  uninstallBot,
 } from './runtime';
+import type { BotPermission } from './types';
 import type { BotOutgoingMessage } from './types';
 import { echoBotManifest } from '../../../examples/bots/echo/manifest';
+import { novafatherManifest } from '../../../examples/bots/novafather/manifest';
 
 /** Minimal delivery sink: bot output becomes a toast-level event for now. */
 class LocalMessageSink implements MessageSink {
@@ -47,6 +54,7 @@ export class BotSession {
 
   /** Idempotent session init: installs the dev fixture bot once. */
   public async ensureReady(): Promise<void> {
+    if (!NOVA_BOTS) return;
     if (!this.ready) {
       this.ready = this.initialize();
     }
@@ -54,19 +62,36 @@ export class BotSession {
   }
 
   private async initialize(): Promise<void> {
-    if (!this.registry.bots.some((b) => b.manifest.id === echoBotManifest.id)) {
-      const installed: InstalledBot = {
-        manifest: { ...echoBotManifest, commands: echoBotManifest.commands.map((c) => ({ ...c })) },
-        grantedPermissions: [...echoBotManifest.requestedPermissions],
-        installedAt: Date.now(),
-        enabled: true,
-      };
-      this.registry = { bots: [installed, ...this.registry.bots] };
-      await this.storage.save(this.registry);
+    if (!NOVA_BOTS) return;
+    const devFixtures = [echoBotManifest, novafatherManifest];
+    for (const manifest of devFixtures) {
+      if (!this.registry.bots.some((b) => b.manifest.id === manifest.id)) {
+        const installed: InstalledBot = {
+          manifest: { ...manifest, commands: manifest.commands.map((c) => ({ ...c })) },
+          grantedPermissions: [...manifest.requestedPermissions],
+          installedAt: Date.now(),
+          enabled: true,
+        };
+        this.registry = { bots: [installed, ...this.registry.bots] };
+        await this.storage.save(this.registry);
+      }
     }
     this.runtimes = new Map(
       this.registry.bots.map((bot) => [bot.manifest.id, new BotRuntime(bot, this.sink, this.storage)]),
     );
+  }
+
+  /** Gateway URL management (Phase B6 / NovaFather). */
+  public async setGatewayUrl(botId: string, gatewayUrl: string | undefined): Promise<void> {
+    await this.ensureReady();
+    const registry = await this.storage.load();
+    const bot = registry.bots.find((b) => b.manifest.id === botId);
+    if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+    if (gatewayUrl !== undefined) {
+      try { new URL(gatewayUrl); } catch { throw new BotInstallError('Gateway URL must be a valid URL'); }
+    }
+    bot.manifest.gatewayUrl = gatewayUrl;
+    await this.storage.save(registry);
   }
 
   public listBots(): readonly InstalledBot[] {
@@ -96,6 +121,33 @@ export class BotSession {
       },
     });
     return true;
+  }
+
+  /** Install a bot with explicit per-permission consent (Phase B3). */
+  public async installBot(
+    manifestInput: unknown,
+    granted: readonly BotPermission[],
+  ): Promise<InstalledBot> {
+    await this.ensureReady();
+    const installed = await installBot(manifestInput, granted, this.storage);
+    this.registry = await this.storage.load();
+    this.runtimes = new Map(
+      this.registry.bots.map((bot) => [bot.manifest.id, new BotRuntime(bot, this.sink, this.storage)]),
+    );
+    return installed;
+  }
+
+  public async setBotEnabled(botId: string, enabled: boolean): Promise<void> {
+    await this.ensureReady();
+    await setBotEnabled(botId, enabled, this.storage);
+    this.registry = await this.storage.load();
+  }
+
+  public async uninstallBot(botId: string): Promise<void> {
+    await this.ensureReady();
+    await uninstallBot(botId, this.storage);
+    this.registry = await this.storage.load();
+    this.runtimes.delete(botId);
   }
 }
 

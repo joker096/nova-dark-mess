@@ -112,6 +112,28 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: '64kb' }));
 
+/* ───── static widget files (same-origin, no external deps) ───── */
+import { join as pathJoin } from 'path';
+
+const WIDGET_DIR = pathResolve(__dirname, '../../packages/widget');
+const CURVES_FILE = pathResolve(__dirname, '../../node_modules/@noble/curves/ed25519.js');
+
+app.get('/widget/loader.js', (_req, res) => {
+  res.type('application/javascript').sendFile(pathJoin(WIDGET_DIR, 'loader.js'));
+});
+app.get('/widget/chat.html', (_req, res) => {
+  res.type('text/html').sendFile(pathJoin(WIDGET_DIR, 'chat.html'));
+});
+app.get('/widget/chat.js', (_req, res) => {
+  res.type('application/javascript').sendFile(pathJoin(WIDGET_DIR, 'chat.js'));
+});
+app.get('/widget/chat.css', (_req, res) => {
+  res.type('text/css').sendFile(pathJoin(WIDGET_DIR, 'chat.css'));
+});
+app.get('/widget/curves.js', (_req, res) => {
+  res.type('application/javascript').sendFile(CURVES_FILE);
+});
+
 function json(res, status, body) {
   res.status(status).json(body);
 }
@@ -228,7 +250,7 @@ app.post('/v1/sites', (req, res) => {
     owner_user_id,
     name,
     domains,
-    site_pubkey,
+    site_pubkey: sitePubkey,
     settings: { color: '#007aff', greeting: 'Hello! How can I help?', language: 'en', position: 'bottom-right', ...(settings || {}) },
     created_at: new Date().toISOString(),
   });
@@ -236,7 +258,7 @@ app.post('/v1/sites', (req, res) => {
   return json(res, 201, {
     ok: true,
     site_id: site.id,
-    site_pubkey,
+    site_pubkey: sitePubkey,
     site_private_key: sitePrivkey,
     snippet: `<script async src="/widget/loader.js" data-site="${site.id}"></script>`,
   });
@@ -394,11 +416,10 @@ app.post('/v1/owner/messages', (req, res) => {
   });
   updateThread(thread_id, { last_message_at: new Date().toISOString() });
 
-  broadcastOwnerEvent(threadRec.site_id, {
-    type: 'message.new', thread_id, message_id: message.id, sender: 'owner', created_at: message.created_at,
-  });
+  // Notify guests in thread + subscribed owner clients
   broadcastToThreadClients(thread_id, {
     type: 'message.new', message_id: message.id, sender: 'owner', created_at: message.created_at,
+    ciphertext, nonce, ephemeral_pubkey,
   });
 
   return json(res, 201, { ok: true, message_id: message.id });
@@ -468,11 +489,13 @@ function handleGuestMessage(ws, session, parsed) {
     broadcastOwnerEvent(session.site_id, {
       type: 'message.new', thread_id, message_id: message.id, sender: 'guest',
       guest_id: session.guest_id, created_at: message.created_at,
+      ciphertext, nonce, ephemeral_pubkey,
     });
 
     sendWs(ws, { type: 'message.sent', message_id: message.id, created_at: message.created_at });
     broadcastToThreadClients(thread_id, {
       type: 'message.new', message_id: message.id, sender: 'guest', created_at: message.created_at,
+      ciphertext, nonce, ephemeral_pubkey,
     });
 
   } else if (type === 'ack') {
@@ -549,11 +572,6 @@ wss.on('connection', (ws, req) => {
 // ───────────────────────────────────────────────────────────────────────────
 
 const server = createServer(app);
-server.on('upgrade', (req, socket, head) => {
-  wss.handleUpgrade(req, socket, head, (ws) => {
-    wss.emit('connection', ws, req);
-  });
-});
 
 setInterval(() => purgeExpiredMessages(MESSAGE_RETENTION_MS), 60 * 60 * 1000).unref?.();
 
@@ -561,6 +579,11 @@ const isMainModule =
   typeof process.argv[1] === 'string' && pathResolve(process.argv[1]) === pathResolve(__filename);
 
 if (isMainModule) {
+  server.on('upgrade', (req, socket, head) => {
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit('connection', ws, req);
+    });
+  });
   server.listen(PORT, () => {
     console.log(`Site Gateway on :${PORT}`);
     console.log(`  REST   →  http://localhost:${PORT}/v1/...`);
@@ -569,4 +592,4 @@ if (isMainModule) {
   });
 }
 
-export { app };
+export { app, server, wss };

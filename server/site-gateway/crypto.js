@@ -42,7 +42,7 @@ function requireLength(bytes, length, label) {
 
 /** Generate an X25519 key pair. Returns base64url-encoded private + public key. */
 export function generateX25519KeyPair() {
-  const privateKey = x25519.utils.randomPrivateKey();
+  const privateKey = x25519.utils.randomSecretKey();
   const publicKey = x25519.getPublicKey(privateKey);
   return {
     privateKey: toBase64Url(privateKey),

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Чат</title>
+<link rel="stylesheet" href="/widget/chat.css">
+</head>
+<body>
+<div id="mwa-chat" role="application" aria-label="Чат с сайтом">
+  <div class="mwa-header" role="header">
+    <div class="mwa-title" id="mwa-title">Чат</div>
+    <div class="mwa-status" id="mwa-status" aria-live="polite">Подключение…</div>
+    <button class="mwa-close" id="mwa-close" aria-label="Закрыть чат">×</button>
+  </div>
+  <div class="mwa-messages" id="mwa-messages" role="log" aria-live="polite"></div>
+  <div class="mwa-typing" id="mwa-typing" aria-live="polite"></div>
+  <form class="mwa-composer" id="mwa-composer" role="form">
+    <input type="text" id="mwa-input" placeholder="Напишите сообщение…" autocomplete="off" aria-label="Сообщение">
+    <button type="submit" id="mwa-send" disabled>Отправить</button>
+  </form>
+  <div class="mwa-branding">
+    Работает на <a href="https://mess.cvr.name/?utm_source=widget&utm_medium=referral&utm_campaign=<SITE_ID>" target="_blank" rel="noopener noreferrer">Mess&Anger</a>
+  </div>
+</div>
+<script type="module" src="/widget/chat.js"></script>
+</body>
+</html>
