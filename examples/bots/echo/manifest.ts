@@ -15,5 +15,5 @@ export const echoBotManifest: BotManifest = {
     { command: 'help', description: 'What can this bot do?' },
   ],
   requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard'],
-  entryPoint: '/examples/bots/echo/index.js',
+  entryPoint: '/examples/bots/echo/index.ts',
 };
