@@ -20,7 +20,7 @@ export const manifest = {
   ],
   requestedPermissions: ['read_messages', 'send_messages', 'inline_keyboard'],
   entryPoint: '/examples/bots/echo/index.js',
-} as const;
+};
 
 const echoBot: BotModule = {
   init(ctx: BotContext): void {
