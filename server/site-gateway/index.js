@@ -18,6 +18,7 @@ import { createServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { dirname, resolve as pathResolve } from 'path';
 import dotenv from 'dotenv';
 
 import {
@@ -38,7 +39,7 @@ dotenv.config();
 // ───────────────────────────────────────────────────────────────────────────
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = require('path').dirname(__filename);
+const __dirname = dirname(__filename);
 
 const PORT = parseInt(process.env.PORT || '8081', 10);
 const SITE_OWNER_TOKEN = (process.env.SITE_OWNER_TOKEN || '').trim();
@@ -557,7 +558,7 @@ server.on('upgrade', (req, socket, head) => {
 setInterval(() => purgeExpiredMessages(MESSAGE_RETENTION_MS), 60 * 60 * 1000).unref?.();
 
 const isMainModule =
-  typeof process.argv[1] === 'string' && require('path').resolve(process.argv[1]) === require('path').resolve(__filename);
+  typeof process.argv[1] === 'string' && pathResolve(process.argv[1]) === pathResolve(__filename);
 
 if (isMainModule) {
   server.listen(PORT, () => {

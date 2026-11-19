@@ -1,12 +1,33 @@
-file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:41
-const __dirname = require('path').dirname(__filename);
-                  ^
-
-ReferenceError: require is not defined in ES module scope, you can use import instead
-This file is being treated as an ES module because it has a '.js' file extension and 'F:\AISTUDIO\nova-dark-messenger\server\site-gateway\package.json' contains "type": "module". To treat it as a CommonJS script, rename it to use the '.cjs' file extension.
-    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:41:19
-    at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:116:5)
-
-Node.js v22.15.0
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3

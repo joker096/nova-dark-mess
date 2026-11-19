@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Sparkles, DollarSign, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
@@ -41,10 +41,14 @@ import {
   readAppTheme,
 } from '../lib/ui/appearance';
 
+import type { BotSession } from '../lib/bots/session';
+
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenAnalytics?: () => void;
+  /** Bot session for Settings → Bots management (Phase B3). */
+  getBotSession?: () => BotSession;
 }
 
 const SETTINGS_STORAGE_KEY = 'nova_messenger_settings';
@@ -221,15 +225,71 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
   const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
   const [moderationOpen, setModerationOpen] = useState(false);
 
-  useEffect(() => {
-    applyAppTheme(appTheme);
-    applyFontSize(prefs.fontSize);
-    applyAccentColor(ACCENT_COLORS[chatColorTheme]);
+  // --- Bots (Phase B3) ---
+  const [botsOpen, setBotsOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
+  const [installingBot, setInstallingBot] = useState<{ manifest: import('../lib/bots/runtime').InstalledBot['manifest']; granted: import('../lib/bots/runtime').BotPermission[] } | null>(null);
+  const [installError, setInstallError] = useState<string | null>(null);
+
+  const getBots = useCallback(() => {
+    const session = getBotSession?.();
+    return session ? session.listBots() : [];
+  }, [getBotSession]);
+
+  const toggleBot = useCallback(
+    (botId: string, enabled: boolean) => {
+      const session = getBotSession?.();
+      if (!session) return;
+      void session.setBotEnabled(botId, enabled).catch((err) => {
+        console.error('Failed to toggle bot:', err);
+      });
+    },
+    [getBotSession],
+  );
+
+  const uninstallBot = useCallback(
+    (botId: string) => {
+      const session = getBotSession?.();
+      if (!session) return;
+      void session.uninstallBot(botId).catch((err) => {
+        console.error('Failed to uninstall bot:', err);
+      });
+    },
+    [getBotSession],
+  );
+
+  const requestInstall = useCallback(
+    (manifest: import('../lib/bots/runtime').InstalledBot['manifest']) => {
+      const session = getBotSession?.();
+      if (!session) return;
+      const installed = session.listBots().find((b) => b.manifest.id === manifest.id);
+      if (installed) {
+        setInstallingBot(null);
+        return;
+      }
+      const requested = manifest.requestedPermissions.slice();
+      setInstallingBot({ manifest, granted: [] });
+      setInstallOpen(true);
+      setInstallError(null);
+      // Pre-select all requested permissions; user can toggle below.
+      setInstallingBot((prev) => (prev ? { ...prev, granted: requested } : null));
+    },
+    [getBotSession],
+  );
+
+  const confirmInstall = useCallback(async () => {
+    if (!installingBot) return;
+    const session = getBotSession?.();
+    if (!session) return;
+    setInstallError(null);
     try {
-      localStorage.setItem(APP_THEME_KEY, appTheme);
-      localStorage.setItem(FONT_SIZE_KEY, prefs.fontSize);
-    } catch { void 0; }
-  }, [appTheme, chatColorTheme, prefs.fontSize]);
+      await session.installBot(installingBot.manifest, installingBot.granted);
+      setInstallOpen(false);
+      setInstallingBot(null);
+    } catch (err) {
+      setInstallError(err instanceof Error ? err.message : 'Install failed');
+    }
+  }, [installingBot, getBotSession]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -243,11 +303,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
         setShowSeedPhraseModal(false);
         return;
       }
+      if (botsOpen) {
+        setBotsOpen(false);
+        return;
+      }
+      if (installOpen) {
+        setInstallOpen(false);
+        return;
+      }
       onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, backupModal, showSeedPhraseModal, onClose]);
+  }, [isOpen, backupModal, showSeedPhraseModal, botsOpen, installOpen, onClose]);
+
+  useEffect(() => {
+    applyAppTheme(appTheme);
+    applyFontSize(prefs.fontSize);
+    applyAccentColor(ACCENT_COLORS[chatColorTheme]);
+    try {
+      localStorage.setItem(APP_THEME_KEY, appTheme);
+      localStorage.setItem(FONT_SIZE_KEY, prefs.fontSize);
+    } catch { void 0; }
+  }, [appTheme, chatColorTheme, prefs.fontSize]);
 
   useEffect(() => {
     if (!isOpen || !privacyPrefs.metadataMinimization) return;
