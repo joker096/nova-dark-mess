@@ -66,6 +66,7 @@ import { VideoCallOverlay } from './VideoCallOverlay';
 import { SharedMediaSection } from './SharedMediaSection';
 import { FileSelectionModal } from './FileSelectionModal';
 import { PollCreateModal } from './PollCreateModal';
+import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { NovaIconButton, NovaMenu, NovaTooltip } from '../lib/ui';
 import { PollBubble } from './chat/PollBubble';
 import { LocationPickerModal } from './LocationPickerModal';
@@ -135,6 +136,11 @@ interface ChatScreenProps {
   chatId: string;
   onBack: () => void;
   onOpenProfile: () => void;
+  /**
+   * Bot callback dispatcher wired by App.tsx (bots Phase B2/B4). Returns
+   * true when the update was dispatched to an installed bot runtime.
+   */
+  onBotCallback?: (botId: string, chatId: string, messageId: string, callbackData: string) => boolean;
 }
 
 interface ScheduledMessageItem {
@@ -164,7 +170,7 @@ type RoomEnvelope =
   | { v: 1; kind: 'group'; payload: GroupPayload }
   | { v: 1; kind: 'file'; message: FileTransferMessage };
 
-export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenProfile }) => {
+export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenProfile, onBotCallback }) => {
   const { t } = useLanguage();
   const { encryptAndSendMessage, checkPeerKey, identity } = useSecurity();
   const { checkout, canUse } = usePremium();
@@ -1779,6 +1785,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     );
 
     setActiveReactionMsgId(null);
+  };
+
+  /**
+   * Inline-button press: emits a callback_query update to the bot runtime
+   * (docs/bots-roadmap.md §B2). The bot's answerCallbackQuery surfaces as a
+   * toast. Bot dispatch goes through the session bot runtime (B1); without
+   * one installed, the press is a no-op with a hint toast.
+   */
+  const handleBotCallback = (botId: string, messageId: string, callbackData: string) => {
+    const dispatched = onBotCallback?.(botId, chatId, messageId, callbackData);
+    if (!dispatched) {
+      triggerPinnedToast(t('chat.callbackToast', { text: callbackData }));
+    }
   };
 
   const handleCopyMessage = (msg: ChatMessage) => {
@@ -4303,6 +4322,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                         </button>
                       ))}
                     </div>
+                  )}
+
+                  {/* Bot inline keyboard (docs/bots-roadmap.md §B2) — rendered from the message itself. */}
+                  {msg.botKeyboard && msg.botKeyboard.length > 0 && msg.botId && (
+                    <MessageInlineKeyboard
+                      keyboard={msg.botKeyboard}
+                      botId={msg.botId}
+                      messageId={msg.id}
+                      onCallback={handleBotCallback}
+                    />
                   )}
                 </div>
               </div>

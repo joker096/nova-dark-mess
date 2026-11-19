@@ -157,6 +157,8 @@ export interface LocationData {
   duration?: string;
 }
 
+import type { InlineKeyboard } from '../lib/bots/types';
+
 export interface ChatMessage {
   id: string;
   senderId: 'me' | 'other';
@@ -195,6 +197,10 @@ export interface ChatMessage {
     senderName: string;
   };
   forwardedFrom?: string;
+  /** Inline keyboard attached by a bot (docs/bots-roadmap.md §B2). */
+  botKeyboard?: InlineKeyboard;
+  /** Id of the bot that sent this message, for callback routing. */
+  botId?: string;
 }
 
 export interface ChannelComment {
