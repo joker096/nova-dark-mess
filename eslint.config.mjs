@@ -39,6 +39,16 @@ export default [
     },
   },
   {
+    // The anon protocol helpers are plain ESM JavaScript that runs in the
+    // browser and in the relay, so they need the browser globals explicitly.
+    files: ['src/lib/anon/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.browser },
+    },
+  },
+  {
     files: ['**/*.{test.ts,test.tsx}'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',

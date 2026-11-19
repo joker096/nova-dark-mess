@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   sendContactMessage: vi.fn(),
   failoverInbox: vi.fn(),
   migrateInbox: vi.fn(),
+  checkTorRunning: vi.fn(),
   toDataURL: vi.fn(),
   purchasePremiumGiftCode: vi.fn(),
   clearPendingPremiumGiftOrder: vi.fn(),
@@ -55,6 +56,14 @@ vi.mock('../lib/anon/pairing', async (importOriginal) => {
     sendContactMessage: mocks.sendContactMessage,
     failoverInbox: mocks.failoverInbox,
     migrateInbox: mocks.migrateInbox,
+  };
+});
+
+vi.mock('../lib/anon/tor', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/anon/tor')>();
+  return {
+    ...actual,
+    checkTorRunning: mocks.checkTorRunning,
   };
 });
 
@@ -119,6 +128,7 @@ describe('AnonymousMessengerScreen', () => {
     mocks.sendContactMessage.mockResolvedValue({ ok: true });
     mocks.failoverInbox.mockResolvedValue(null);
     mocks.migrateInbox.mockResolvedValue(null);
+    mocks.checkTorRunning.mockResolvedValue({ ok: true, port: 9050 });
     mocks.toDataURL.mockResolvedValue('data:image/png;base64,qr');
     mocks.purchasePremiumGiftCode.mockResolvedValue({
       ok: true,
@@ -217,6 +227,66 @@ describe('AnonymousMessengerScreen', () => {
       undefined,
       undefined,
       '@nova',
+    );
+  });
+
+  it('saves Tor settings only when the local SOCKS listener answers', async () => {
+    mocks.db.loadSetting.mockResolvedValue({
+      settings: {
+        relayUrl: 'http://abcdefghijklmnopqrstuvwxyz234567.onion',
+        extraRelays: '',
+        proxyUrl: '',
+        relayId: '',
+        relayPublicKey: '',
+        pushToken: '',
+        tor: true,
+      },
+      contacts: [],
+    });
+
+    render(<AnonymousMessengerScreen onBack={vi.fn()} />);
+    await screen.findByRole('heading', { name: 'Contacts' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save connection' }));
+
+    await waitFor(() => expect(mocks.checkTorRunning).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(mocks.db.saveSetting).toHaveBeenCalledWith(
+        'anon_messenger_state_v1',
+        expect.objectContaining({ settings: expect.objectContaining({ tor: true }) }),
+      ),
+    );
+  });
+
+  it('rejects Tor settings when the SOCKS listener is not reachable', async () => {
+    mocks.db.loadSetting.mockResolvedValue({
+      settings: {
+        relayUrl: 'http://abcdefghijklmnopqrstuvwxyz234567.onion',
+        extraRelays: '',
+        proxyUrl: '',
+        relayId: '',
+        relayPublicKey: '',
+        pushToken: '',
+        tor: true,
+      },
+      contacts: [],
+    });
+
+    mocks.checkTorRunning.mockResolvedValueOnce({
+      ok: false,
+      port: 9050,
+      error: 'connection refused',
+    });
+
+    render(<AnonymousMessengerScreen onBack={vi.fn()} />);
+    await screen.findByRole('heading', { name: 'Contacts' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save connection' }));
+
+    await waitFor(() => expect(mocks.checkTorRunning).toHaveBeenCalledTimes(1));
+    expect(mocks.db.saveSetting).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.getByText(/Tor is not answering on 127.0.0.1:9050/)).toBeInTheDocument(),
     );
   });
 
@@ -370,7 +440,7 @@ describe('AnonymousMessengerScreen', () => {
   });
 
   it('seeds relay failures from storage and fails over sooner', async () => {
-    const { contact, state } = stateWithContact('peer');
+    const { state } = stateWithContact('peer');
     const stateWithRelays = {
       ...state,
       contacts: [

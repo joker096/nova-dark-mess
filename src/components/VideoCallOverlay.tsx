@@ -412,7 +412,11 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
       {/* TOP RIGHT: SELF VIEW / PICTURE-IN-PICTURE (PIP) CAMERA */}
       {!isVoiceCall && (
-        <div className="absolute top-16 right-4 z-30 w-28 h-40 bg-[#161722]/90 rounded-2xl border-2 border-white/20 shadow-2xl overflow-hidden backdrop-blur-md transition-all duration-300">
+        <div
+          data-testid="self-view"
+          aria-label="Your camera preview"
+          className="absolute top-16 right-4 z-30 w-28 h-40 bg-[#161722]/90 rounded-2xl border-2 border-white/20 shadow-2xl overflow-hidden backdrop-blur-md transition-all duration-300"
+        >
           {isCameraOn ? (
             <div className="w-full h-full relative group">
               {/* Local camera preview (real stream) or simulated selfie fallback */}

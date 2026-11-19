@@ -4,57 +4,49 @@
 ### ./
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| 9b0c3ae0-2106-4bbb-a005-97b67a6beabe | 🟣 feature | Sealed create-via-proxy and independent inbox queue pairing | 2026-11-16 |
-| 52c6ea58-c226-4131-b11e-1d1769c38aa1 | ⚖️ decision | Sealed X25519 routing envelopes replace proxy-visible anon tokens | 2026-11-16 |
-| f1f1df92-b107-48e2-9485-8a30872678a9 | 🔵 discovery | Anonymity roadmap audit: anon scaffolding exists, proxy leaks queue tokens, single queue links peers | 2026-11-16 |
+| 893e8348-8fa9-4da2-b31d-b35e87d15d29 | ✅ change | Fix roadmap F0 complete, F1 interim done | 2026-11-18 |
 
-**Key concepts:** anonymity, queue-pairing, sealed-create, proxy-hop, unlinkable-queues, contact-offer, x25519, metadata-privacy, sealed-routing-envelope, aes-gcm
-
-**Recent decisions:** Sealed X25519 routing envelopes replace proxy-visible anon tokens
-
-### .github\workflows/
-| ID | Type | Title | Date |
-|----|------|-------|------|
-| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
-
-**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification
+**Key concepts:** fix-roadmap, F0, F1, anonymity, ESLint, npm-audit, i18n, demo-label, packet-profiles
 
 ### docs/
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
-| 9b0c3ae0-2106-4bbb-a005-97b67a6beabe | 🟣 feature | Sealed create-via-proxy and independent inbox queue pairing | 2026-11-16 |
-| 52c6ea58-c226-4131-b11e-1d1769c38aa1 | ⚖️ decision | Sealed X25519 routing envelopes replace proxy-visible anon tokens | 2026-11-16 |
-| f1f1df92-b107-48e2-9485-8a30872678a9 | 🔵 discovery | Anonymity roadmap audit: anon scaffolding exists, proxy leaks queue tokens, single queue links peers | 2026-11-16 |
+| 893e8348-8fa9-4da2-b31d-b35e87d15d29 | ✅ change | Fix roadmap F0 complete, F1 interim done | 2026-11-18 |
+| 5164e23a-2c78-45b2-8d2b-0c020ed13f43 | ✅ change | Anonymity roadmap: Phase I Tor check + measured latency | 2026-11-18 |
+| 3ac53e68-88c3-491d-b44d-051515f5143e | ✅ change | Anonymity roadmap: Phase H scheduled rotation + failure counters persisted | 2026-11-18 |
 
-**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification, anonymity, queue-pairing, sealed-create
+**Key concepts:** fix-roadmap, F0, F1, anonymity, ESLint, npm-audit, i18n, demo-label, packet-profiles, tor
 
-**Recent decisions:** Sealed X25519 routing envelopes replace proxy-visible anon tokens
-
-### scripts/
+### src-tauri\src/
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
+| 5164e23a-2c78-45b2-8d2b-0c020ed13f43 | ✅ change | Anonymity roadmap: Phase I Tor check + measured latency | 2026-11-18 |
 
-**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification
+**Key concepts:** anonymity, tor, latency-measurement, relay-health, roadmap, tests
 
-### src-tauri\gen\android\app/
+### src\components/
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| 9c07e1f3-87df-4c4a-b20a-33b4a4d57e99 | 🔴 bugfix | AAB deploy script npm flag bug and full release build verification | 2026-11-17 |
+| 893e8348-8fa9-4da2-b31d-b35e87d15d29 | ✅ change | Fix roadmap F0 complete, F1 interim done | 2026-11-18 |
+| 5164e23a-2c78-45b2-8d2b-0c020ed13f43 | ✅ change | Anonymity roadmap: Phase I Tor check + measured latency | 2026-11-18 |
+| 3ac53e68-88c3-491d-b44d-051515f5143e | ✅ change | Anonymity roadmap: Phase H scheduled rotation + failure counters persisted | 2026-11-18 |
 
-**Key concepts:** android, aab, deploy-android, npm-prefix, tauri, upload-key, verification
+**Key concepts:** fix-roadmap, F0, F1, anonymity, ESLint, npm-audit, i18n, demo-label, packet-profiles, tor
 
 ### src\lib\anon/
 | ID | Type | Title | Date |
 |----|------|-------|------|
-| 9b0c3ae0-2106-4bbb-a005-97b67a6beabe | 🟣 feature | Sealed create-via-proxy and independent inbox queue pairing | 2026-11-16 |
-| 52c6ea58-c226-4131-b11e-1d1769c38aa1 | ⚖️ decision | Sealed X25519 routing envelopes replace proxy-visible anon tokens | 2026-11-16 |
-| f1f1df92-b107-48e2-9485-8a30872678a9 | 🔵 discovery | Anonymity roadmap audit: anon scaffolding exists, proxy leaks queue tokens, single queue links peers | 2026-11-16 |
+| 893e8348-8fa9-4da2-b31d-b35e87d15d29 | ✅ change | Fix roadmap F0 complete, F1 interim done | 2026-11-18 |
+| 5164e23a-2c78-45b2-8d2b-0c020ed13f43 | ✅ change | Anonymity roadmap: Phase I Tor check + measured latency | 2026-11-18 |
 
-**Key concepts:** anonymity, queue-pairing, sealed-create, proxy-hop, unlinkable-queues, contact-offer, x25519, metadata-privacy, sealed-routing-envelope, aes-gcm
+**Key concepts:** fix-roadmap, F0, F1, anonymity, ESLint, npm-audit, i18n, demo-label, packet-profiles, tor
 
-**Recent decisions:** Sealed X25519 routing envelopes replace proxy-visible anon tokens
+### src\locales/
+| ID | Type | Title | Date |
+|----|------|-------|------|
+| 893e8348-8fa9-4da2-b31d-b35e87d15d29 | ✅ change | Fix roadmap F0 complete, F1 interim done | 2026-11-18 |
+
+**Key concepts:** fix-roadmap, F0, F1, anonymity, ESLint, npm-audit, i18n, demo-label, packet-profiles
 
 💡 *Use `mem-find` to search full details. Use `mem-create` to save important decisions.*
 <!-- /open-mem-context -->

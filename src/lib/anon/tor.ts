@@ -20,12 +20,20 @@ export interface TorEndpoint {
 
 /** Tauri command implemented in `src-tauri/src/anon_net.rs`. */
 export const TAURI_TOR_COMMAND = 'anon_socks_request';
+/** Tauri command that probes whether a local Tor SOCKS listener answers. */
+export const TAURI_TOR_CHECK_COMMAND = 'anon_tor_check';
 /** Default Tor SOCKS listener (`tor` daemon, Tor Browser, Orbot). */
 export const DEFAULT_TOR_SOCKS_PORT = 9050;
 
 export interface TorHttpResponse {
   status: number;
   body: string;
+}
+
+export interface TorCheckResult {
+  ok: boolean;
+  port: number;
+  error?: string;
 }
 
 export type TorInvoke = (command: string, args: Record<string, unknown>) => Promise<unknown>;
@@ -70,6 +78,24 @@ export function describeTransport(endpoint: TorEndpoint): string {
 
 function socksPortLabel(port?: number): boolean {
   return typeof port === 'number' && port > 0;
+}
+
+/**
+ * Probes the local SOCKS listener through the native bridge and reports
+ * whether Tor (or a Tor-compatible proxy) is actually reachable. The app uses
+ * this before enabling Tor mode so a misconfigured port fails loud instead of
+ * breaking every relay request silently.
+ */
+export async function checkTorRunning(
+  options: { socksPort?: number; invoke?: TorInvoke } = {},
+): Promise<TorCheckResult> {
+  const socksPort = options.socksPort ?? DEFAULT_TOR_SOCKS_PORT;
+  const invoke = options.invoke ?? invokeTauri;
+  const result = (await invoke(TAURI_TOR_CHECK_COMMAND, { socksPort })) as TorCheckResult | null;
+  if (!result || typeof result.ok !== 'boolean' || typeof result.port !== 'number') {
+    throw new Error('Tor check returned an invalid response');
+  }
+  return result;
 }
 
 /**

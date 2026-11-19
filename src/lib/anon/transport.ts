@@ -2,6 +2,7 @@ import { AnonQueueTransport } from './httpRelay';
 import { ProxyAnonTransport } from './proxy';
 import { JitteredTransport } from './jitter';
 import { createTorFetch, type TorFetchOptions } from './tor';
+import { recordRelayLatency } from './relayLatency';
 import type { AnonTransport, CreatedQueue } from './types';
 import type { PowChallenge } from './spam';
 import type { AbuseReportSubmission } from './blocks';
@@ -62,11 +63,30 @@ export function createAnonTransport(config: TransportConfig): AnonInboxTransport
     ...config.jitterOptions,
   });
 
+  const relayUrl = config.proxy ? config.proxy.proxyUrl : config.relayUrl || '';
+
+  /**
+   * Times one transport round trip and records the latency for the relay the
+   * client talks to, so the user can see the cost of the chosen mode.
+   */
+  const measure = <T>(call: () => T): T => {
+    const start = Date.now();
+    const result = call() as any;
+    if (result instanceof Promise) {
+      return result.then((value) => {
+        recordRelayLatency(relayUrl, Date.now() - start);
+        return value;
+      }) as any;
+    }
+    recordRelayLatency(relayUrl, Date.now() - start);
+    return result as any;
+  };
+
   return {
-  createQueue: (ttlMs, pow) => base.createQueue(ttlMs, pow),
-  enqueue: (...args) => transport.enqueue(...args),
-  poll: (...args) => transport.poll(...args),
-  ack: (...args) => transport.ack(...args),
+  createQueue: (ttlMs, pow) => measure(() => base.createQueue(ttlMs, pow)),
+  enqueue: (...args) => measure(() => transport.enqueue(...args)),
+  poll: (...args) => measure(() => transport.poll(...args)),
+  ack: (...args) => measure(() => transport.ack(...args)),
   ...(base instanceof ProxyAnonTransport
     ? { submitAbuseReport: (report: AbuseReportSubmission) => base.submitAbuseReport(report) }
     : {}),

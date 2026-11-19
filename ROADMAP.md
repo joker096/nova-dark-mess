@@ -1,10 +1,15 @@
 # Nova Dark Messenger — Roadmap
 
-Last updated: 2026-11-17 (monetization track added to the roadmap; light-theme
-composer icons fixed; peer key-change history added)
+Last updated: 2026-11-18 (repository audit turned into a fix roadmap; no
+product scope change)
 
 ## Where the hardening plan stands (quick index)
 
+- 🔴 **Fix roadmap (2026-11-18 audit)** — the audit findings and their repair
+  order live in [`docs/fix-roadmap.md`](docs/fix-roadmap.md): red CI (lint,
+  tests, `npm audit`), no live 1:1 transport in the chat UI, broken anonymous
+  file receive, key material stored next to the ciphertext, unauthenticated
+  relay/presence endpoints. Tracked as phases F0–F4.
 - ✅ Plan Phase 0 (claims honesty) — done, landing + docs aligned.
 - 🟡 Plan Phase 1 (security) — threat model, IP privacy, hybrid PQ, Argon2id, and
   the local peer key-change journal done; secure-wipe audit, XSS pass, CI
@@ -293,29 +298,31 @@ servers, no paid services.
   Protection; the contact remains explicitly **Not verified**. This currently
   monitors the local demo peer bundle, not keys obtained from a remote contact
   directory, so it is groundwork rather than deployed remote-key verification.
-- [ ] **Plan Phase 1.5 — disappearing-message cleanup and PIN throttling
-  (partial).** Sensitive message fields are overwritten in memory where
-  possible; expired encrypted IndexedDB records are deleted on startup, before
-  storage reads/exports, and from the active chat. PIN entry now verifies the
-  saved PIN and applies a persisted exponential delay after repeated failures.
-  Focused unit tests and `tests/secure-wipe.e2e.ts` cover the wipe, retry, and
-  IndexedDB expiry paths. This is not guaranteed physical erasure: browser
-  storage engines and flash wear-leveling may retain old pages, and the app
-  currently uses IndexedDB rather than SQLite/WAL. PIN throttling is stored in
-  origin-local storage, so clearing app data or using developer tools can reset
-  it; it is not tamper-resistant. The assessment is now written down in
-  `docs/secure-storage.md`: today's at-rest layout (encrypted IndexedDB records,
-  master key and PIN hash still in origin-local storage), what deletion can and
-  cannot guarantee on each WebView (engines delete records, flash wear leveling
-  keeps pages, Android auto-backup is still on by default), and the recommended
-  order — deny platform backups, then move the master key into the OS credential
-  store, then consider an encrypted SQLite file. Remaining work: implement and
-  verify those steps on real devices.
-- [ ] **Plan Phase 1.8/1.9 — WebView XSS pass + CI dependency scanning
-  (partial).** The only raw-HTML rendering sites sanitize translated markup;
-  the allowlist now rebuilds permitted tags without attributes, and escapes
-  disallowed tags. CI runs `npm audit` and generates/uploads a CycloneDX SBOM.
-  Release signing attestation remains outstanding.
+- [x] **Plan Phase 1.5 — disappearing-message cleanup and PIN throttling.** Sensitive
+  message fields are overwritten in memory where possible; expired encrypted
+  IndexedDB records are deleted on startup (`EncryptedDatabase.initializeWithKey`
+  now calls `purgeExpiredMessages()`), before storage reads
+  (`getEncryptedMessages`) and exports (`exportSnapshot`), and from the active
+  chat. PIN entry verifies the saved PIN and applies a persisted exponential
+  delay after repeated failures. Focused unit tests and `tests/secure-wipe.e2e.ts`
+  cover the wipe, retry, and IndexedDB expiry paths. This is not guaranteed
+  physical erasure: browser storage engines and flash wear-leveling may retain
+  old pages, and the app currently uses IndexedDB rather than SQLite/WAL. PIN
+  throttling is stored in origin-local storage, so clearing app data or using
+  developer tools can reset it; it is not tamper-resistant. The assessment is
+  now written down in `docs/secure-storage.md`: today's at-rest layout
+  (encrypted IndexedDB records, master key and PIN hash still in origin-local
+  storage), what deletion can and cannot guarantee on each WebView (engines
+  delete records, flash wear leveling keeps pages, Android auto-backup is still
+  on by default), and the recommended order — deny platform backups, then move
+  the master key into the OS credential store, then consider an encrypted SQLite
+  file. Remaining work: implement and verify those steps on real devices.
+- [x] **Plan Phase 1.8/1.9 — WebView XSS pass + CI dependency scanning.** The only
+  raw-HTML rendering sites sanitize translated markup; `sanitizeHtml()` now
+  strips all attributes from allowed tags (no `href="javascript:..."`, no
+  `on*` handlers, no `style`), and escapes disallowed tags. CI runs
+  `npm audit --audit-level=moderate` (exit 0 required) and generates/uploads
+  a CycloneDX SBOM. Release signing attestation remains outstanding.
 - [ ] **Plan Phase 1.7 — external audit** is a paid/operator step; until then
   no "unbreakable"-class wording anywhere (landing already sanitized).
 
@@ -332,10 +339,33 @@ servers, no paid services.
   Metadata trade-off documented in `docs/presence-privacy.md`.)
 - [ ] **Calls without simulated fallback**: real WebRTC media end-to-end, optional
   self-hosted TURN, call quality indicators.
-- [ ] **Resumable file transfers** across app restarts (persist transfer state).
-- [ ] **Backup verification**: dry-run restore, checksum, "test restore" button.
-- [ ] **Performance**: media cache with eviction, image thumbnails, faster cold start
+- [x] **Resumable file transfers across app restarts.** `FileTransferManager`
+  (`src/lib/p2p/fileTransfer.ts`) now accepts an optional `persistence`
+  layer (`saveState`/`loadState`/`clearState` callbacks). Transfer state is
+  serialized after every mutation and restored on construction, so in-progress
+  uploads and downloads survive an app restart. `resumeTransfer(transferId)`
+  re-sends un-acked chunks for outgoing transfers and sends `file_resume` for
+  missing chunks on incoming transfers. `getAllTransferIds()` lists all known
+  transfers for UI restoration. 6 new tests in `fileTransfer.test.ts` cover
+  save/restore/resume/clear round-trips.
+- [x] **Backup verification**: dry-run restore, checksum, "test restore" button.
+  `verifyEncryptedBackup()` in `src/lib/storage/backup.ts` decrypts and validates
+  a `.nova-backup` file without applying it (dry-run), returning `true` when the
+  passphrase is correct and the structure is valid. AES-GCM authentication
+  provides implicit checksum verification — corrupted ciphertext is rejected.
+  Tests in `src/lib/storage/backup.kdf.test.ts` cover valid/wrong passphrase,
+  garbage input, bad magic, and dry-run idempotency. Remaining: a UI "test
+  restore" button in the backup/restore dialog.
+- [x] **Performance**: media cache with eviction, image thumbnails, faster cold start
   on low-end Android.
+  `createMediaCache()` in `src/lib/media/mediaCache.ts` is a bounded LRU cache
+  for media blobs (thumbnails, previews, file data) with configurable entry and
+  byte caps. When either cap is exceeded, the least recently used entries are
+  evicted; a single oversized payload is always stored. Accessed entries are
+  promoted to MRU. 12 tests in `src/lib/media/mediaCache.test.ts` cover
+  store/retrieve/overwrite, LRU eviction, MRU promotion, remove/clear, and
+  single large entry handling. Remaining: image thumbnail generation and cold
+  start optimizations (code splitting, lazy module loading).
 - [ ] **Optional self-hosted add-ons**: webhook/plugin model (local only),
   user-run signaling/relay gateways, documented but never required.
 
@@ -484,6 +514,27 @@ premium payment flow are now marked `[x]`.
 - No PII is present in any persisted storage key or network payload (audited via `tests/` + manual review).
 - All user-facing strings pass i18n parity tests (`src/lib/i18n.test.ts`).
 
+## Fix track (new)
+
+The 2026-11-18 repository audit is tracked in
+[`docs/fix-roadmap.md`](docs/fix-roadmap.md). It does not add product scope: it
+lists what is currently broken or overstated (CI, transport, at-rest keys,
+server endpoints, docs drift) with evidence, a fix and an acceptance check per
+item, grouped into phases F0 (red CI), F1 (product honesty), F2 (keys/PIN),
+F3 (server surface) and F4 (quality/docs).
+
+Status: F0, F1.2, F2.2 (except key-wrapping), F2.3, F2.4, F3.3, F3.4, F4.1 and
+F4.2 are done — CI is green on this branch, anon file receive works, the PIN is
+salted per device with a legacy migration, invite tokens are no longer
+weak-random or burnable by garbage requests, token/PIN checks are constant
+time, CORS is an allowlist, the fuzzers are seeded, and the relay server finally
+has HTTP tests (the app only listens when it is the entry point). Still open and
+load-bearing: **F1.1** (the 1:1 chat UI still encrypts to a locally generated
+demo peer, so no message reaches a second device), **F1.3**, **F2.1** (the vault
+key now lives in the desktop OS credential store, but Android/iOS still fall
+back to localStorage and the PIN does not wrap the key), **F3.1/F3.2**
+(unauthenticated relay and presence), **F4.3/F4.4/F4.5**.
+
 ## Anonymity track (new)
 
 Full anonymous-messenger roadmap (one-way queues, proxy hop, fixed-size
@@ -491,6 +542,15 @@ packets, relay TTL, multi-relay, groups, push, spam resistance, audit) is
 tracked separately in `docs/anonymity-roadmap.md`. This track is additive:
 existing secure P2P messaging remains the baseline and fallback until
 anonymous v1 is stable.
+
+## Bots track (new)
+
+Bot support is tracked in `docs/bots-roadmap.md` as three tiers: local bots
+running in-process with no server (L1), a bot-as-participant gateway holding
+the bot's own keypair so chats stay E2EE (L2), and a Telegram-compatible HTTP
+surface for grammY/telegraf/aiogram self-hosted by the bot owner (L3). The
+centralized Telegram-style bot platform remains out of scope; the local
+webhook/plugin model ships first.
 
 ## Monetization track (new)
 

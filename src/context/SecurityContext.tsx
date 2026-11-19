@@ -29,7 +29,7 @@ import {
   loadStoredIdentity,
   saveStoredIdentity,
 } from '../lib/storage/identityStore';
-import { deriveKeyFromRandomSecret, deriveKeyFromPassphrase } from '../lib/storage/kdf';
+import { deriveKeyFromRandomSecret } from '../lib/storage/kdf';
 import { generateTOTPSecret, verifyTOTPCode } from '../lib/p2p/totp';
 import { getPeerKeyChanges, observePeerKey, type PeerKeyChange } from '../lib/security/peerKeyJournal';
 import {
@@ -37,6 +37,19 @@ import {
   getPinLockoutUntil,
   recordPinFailure,
 } from '../lib/security/pinAttemptLimiter';
+import { createKeychain } from '../lib/storage/keychain';
+import { checkPin, hashPin } from '../lib/security/pinHash';
+import {
+  wrapMasterKey,
+  unwrapMasterKey,
+  storeWrappedMasterKey,
+  removeWrappedMasterKey,
+  hasWrappedMasterKey,
+} from '../lib/security/vaultKey';
+import { P2PManager } from '../lib/p2p/p2pManager';
+
+const KEYCHAIN_SERVICE = 'nova-dark-messenger';
+const PIN_SALT_KEY = 'pin_salt';
 import {
   clearBiometricCredential,
   getBiometricCredentialId,
@@ -61,11 +74,20 @@ export interface SecurityContextType {
   lockOnHide: boolean;
   /** Required passcode length in digits (4 or 6). */
   pinLength: number;
+  /** Optional P2P transport manager for real 1:1 message delivery (F1.1). */
+  p2pManager: P2PManager | null;
+  /** True when a PIN-wrapped master key exists at rest (F2.2). */
+  vaultWrapped: boolean;
   enableBiometric: () => Promise<boolean>;
   disableBiometric: () => void;
   unlockWithBiometric: () => Promise<boolean>;
+  /** Decrypts the PIN-wrapped master key into memory. Returns false on wrong PIN. */
+  unlockVault: (pin: string) => Promise<boolean>;
+  /** Returns the decrypted master key passphrase, or null if the vault is locked. */
+  getUnwrappedMasterKey: () => string | null;
   setLockOnHide: (enabled: boolean) => void;
   setPinLength: (length: number) => void;
+  setP2PManager: (manager: P2PManager) => void;
   isLocked: boolean;
   ratchetSessions: Record<string, RatchetState>;
   regenerateIdentity: () => Promise<UserIdentity>;
@@ -81,7 +103,13 @@ export interface SecurityContextType {
   checkPeerKey: (chatId: string) => Promise<{
     peerFingerprint: string;
     history: PeerKeyChange[];
+    isDemoPeer: boolean;
   }>;
+  /** True when this chat still uses the locally generated demo peer bundle instead of a key received over the real P2P transport. */
+  isDemoPeer: (chatId: string) => boolean;
+  setPeerFingerprint: (chatId: string, fingerprint: string) => void;
+  /** chatId → peer fingerprint known to the real P2P transport (empty until a peer is added). */
+  peerFingerprintsByChat: Record<string, string>;
   decryptIncomingMessage: (chatId: string, payload: RatchetMessagePayload) => Promise<string>;
   enable2FA: (secret: string, inputCode: string) => Promise<boolean>;
   disable2FA: () => void;
@@ -109,6 +137,9 @@ const PIN_LENGTH_KEY = 'nova_pin_length';
 
 export { PIN_HASH_KEY, PIN_ENABLED_KEY };
 
+/** Decrypted master key (passphrase) held in memory only after a correct PIN. */
+let unwrappedMasterKey: string | null = null;
+
 function randomBase64(length: number): string {
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(length))));
 }
@@ -122,24 +153,38 @@ function base64ToBytes(value: string): Uint8Array {
   return bytes;
 }
 
-function bufferToHex(bytes: Uint8Array): string {
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function getOrCreateStorageCredentials(): { passphrase: string; salt: Uint8Array } {
-  let passphrase = localStorage.getItem(STORAGE_SECRET_KEY);
-  if (!passphrase) {
-    passphrase = randomBase64(32);
-    localStorage.setItem(STORAGE_SECRET_KEY, passphrase);
-  }
-
-  let salt = localStorage.getItem(STORAGE_SALT_KEY);
+async function getOrCreateStorageCredentials(): Promise<{ passphrase: string; salt: Uint8Array }> {
+  const kc = createKeychain();
+  let salt = await kc.get(KEYCHAIN_SERVICE, STORAGE_SALT_KEY);
   if (!salt) {
     salt = randomBase64(16);
-    localStorage.setItem(STORAGE_SALT_KEY, salt);
+    await kc.set(KEYCHAIN_SERVICE, STORAGE_SALT_KEY, salt);
+  }
+
+  // When the vault is unlocked (PIN entered), use the in-memory decrypted
+  // passphrase instead of reading the raw master key from the keychain
+  // (F2.2: PIN wraps the vault key).
+  if (unwrappedMasterKey) {
+    return { passphrase: unwrappedMasterKey, salt: base64ToBytes(salt) };
+  }
+
+  let passphrase = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+  if (!passphrase) {
+    passphrase = randomBase64(32);
+    await kc.set(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY, passphrase);
   }
 
   return { passphrase, salt: base64ToBytes(salt) };
+}
+
+async function ensurePinSalt(): Promise<string> {
+  const kc = createKeychain();
+  let salt = await kc.get(KEYCHAIN_SERVICE, PIN_SALT_KEY);
+  if (!salt) {
+    salt = randomBase64(16);
+    await kc.set(KEYCHAIN_SERVICE, PIN_SALT_KEY, salt);
+  }
+  return salt;
 }
 
 function identityIsConsistent(identity: UserIdentity): boolean {
@@ -184,11 +229,16 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [pinEnabled, setPinEnabled] = useState(false);
   const [pinHash, setPinHash] = useState<string | null>(null);
   const [pinLockoutUntil, setPinLockoutUntil] = useState<number | null>(null);
+  const [vaultWrappedState, setVaultWrappedState] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [lockOnHide, setLockOnHideState] = useState(true);
-  const [pinLength, setPinLengthState] = useState(4);
+  const [pinLength, setPinLengthState] = useState(6);
+  const [p2pManager, setP2pManagerState] = useState<P2PManager | null>(null);
+  const [peerFingerprintsByChat, setPeerFingerprintsByChatState] = useState<Record<string, string>>(
+    {},
+  );
 
   const sessionsRef = useRef<Record<string, RatchetState>>({});
   const storageReadyRef = useRef(false);
@@ -216,7 +266,29 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const checkPeerKey = useCallback(
     (chatId: string) =>
       runSerialized(async () => {
-        const bundle = await getOrCreateDemoPeerBundle(chatId);
+        let bundle: PreKeyBundle;
+        let isDemo = true;
+
+        // When a real P2P transport is wired and we know the peer fingerprint for
+        // this chat, use the bundle received over the transport instead of the
+        // locally generated demo peer bundle. This is what makes safety numbers
+        // verify a remote contact's key rather than a key this device generated
+        // itself (F1.3).
+        if (p2pManager) {
+          const fingerprint = peerFingerprintsByChat[chatId];
+          if (fingerprint) {
+            const realBundle = p2pManager.getPeerBundle(fingerprint);
+            if (realBundle) {
+              bundle = realBundle;
+              isDemo = false;
+            }
+          }
+        }
+
+        if (isDemo) {
+          bundle = await getOrCreateDemoPeerBundle(chatId);
+        }
+
         if (!verifyPreKeyBundle(bundle)) {
           throw new Error('Peer pre-key bundle failed verification.');
         }
@@ -230,9 +302,10 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return {
           peerFingerprint: bundle.fingerprint,
           history: getPeerKeyChanges(chatId),
+          isDemoPeer: isDemo,
         };
       }),
-    [runSerialized]
+    [runSerialized, p2pManager, peerFingerprintsByChat]
   );
 
   useEffect(() => {
@@ -262,7 +335,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       try {
-        const { passphrase, salt } = getOrCreateStorageCredentials();
+        const { passphrase, salt } = await getOrCreateStorageCredentials();
         const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
         await dbInstance.initializeWithKey(masterKey);
         await dbInstance.purgeExpiredMessages();
@@ -296,20 +369,24 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     readyPromiseRef.current = readyPromise;
 
     void readyPromise
-      .then(({ identity: readyIdentity, secret, enabled }) => {
+      .then(async ({ identity: readyIdentity, secret, enabled }) => {
         if (cancelled) return;
         setIdentity(readyIdentity);
         setTotpSecret(secret);
         setIs2FAEnabled(enabled);
         try {
-          const storedPinHash = localStorage.getItem(PIN_HASH_KEY);
+          const kc = createKeychain();
+          // New installs keep the hash in the keychain; the localStorage copy is
+          // only read to keep a PIN that predates that move working.
+          const storedPinHash =
+            (await kc.get(KEYCHAIN_SERVICE, PIN_HASH_KEY)) ??
+            localStorage.getItem(PIN_HASH_KEY);
           if (storedPinHash) setPinHash(storedPinHash);
           const enabledPin = Boolean(storedPinHash);
           setPinEnabled(enabledPin);
           setIsLocked(enabledPin);
           setPinLockoutUntil(getPinLockoutUntil());
-          const storedLength = Number(localStorage.getItem(PIN_LENGTH_KEY) ?? '4');
-          setPinLengthState(storedLength === 6 ? 6 : 4);
+          setPinLengthState(6);
           setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
           setBiometricEnabled(Boolean(getBiometricCredentialId()));
         } catch (error) {
@@ -355,6 +432,24 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const activeIdentity =
           identity ?? (readyPromiseRef.current ? (await readyPromiseRef.current).identity : null);
         if (!activeIdentity) throw new Error('Identity not initialized');
+
+        // F1.1: if a real P2PManager is wired, deliver through it instead of the
+        // local demo peer. The demo path (getOrCreateDemoPeerBundle) stays as
+        // the offline showcase fallback behind an explicit demo flag.
+        if (p2pManager) {
+          const ok = await p2pManager.sendMessage(chatId, text);
+          if (!ok) throw new Error(`P2P transport could not dispatch to ${chatId}`);
+          if (storageReadyRef.current) {
+            await dbInstance.saveEncryptedMessageWithSession(
+              chatId,
+              options?.messageId ?? `msg_${Date.now()}`,
+              JSON.stringify({ type: 'p2p', text, from: activeIdentity.fingerprint, to: chatId }),
+              null,
+              options?.expiresAt,
+            );
+          }
+          return { encryptedPayload: null as unknown as RatchetMessagePayload, plaintext: text };
+        }
 
         const bundle = await getOrCreateDemoPeerBundle(chatId);
         if (!verifyPreKeyBundle(bundle)) {
@@ -521,24 +616,26 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     []
   );
 
-  const pinHashSalt = 'nova-pin-v1';
-
-  const hashPin = useCallback(async (pin: string): Promise<string> => {
-    const salt = new TextEncoder().encode(pinHashSalt);
-    const key = await deriveKeyFromPassphrase(pin, salt as unknown as Uint8Array, undefined, true);
-    const raw = await crypto.subtle.exportKey('raw', key);
-    return bufferToHex(new Uint8Array(raw));
-  }, []);
-
   const setPin = useCallback(async (pin: string): Promise<void> => {
-    const hash = await hashPin(pin);
+    const salt = await ensurePinSalt();
+    const hash = await hashPin(pin, salt);
     clearPinFailures();
-    localStorage.setItem(PIN_HASH_KEY, hash);
-    localStorage.setItem(PIN_ENABLED_KEY, 'true');
+    const kc = createKeychain();
+    await kc.set(KEYCHAIN_SERVICE, PIN_HASH_KEY, hash);
+    await kc.set(KEYCHAIN_SERVICE, PIN_ENABLED_KEY, 'true');
     setPinHash(hash);
     setPinEnabled(true);
     setPinLockoutUntil(null);
-  }, [hashPin]);
+
+    // F2.2: wrap the raw master key with a key derived from the PIN, then drop
+    // the unwrapped copy from the keychain so it cannot be read at rest.
+    const currentMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+    if (currentMasterKey) {
+      const wrapped = await wrapMasterKey(pin, currentMasterKey);
+      await storeWrappedMasterKey(wrapped);
+      await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+    }
+  }, []);
 
   const verifyPin = useCallback(
     (pin: string): Promise<boolean> =>
@@ -548,23 +645,62 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setPinLockoutUntil(lockedUntil);
         if (lockedUntil !== null) return false;
 
-        const hash = await hashPin(pin);
-        if (hash === pinHash) {
-          clearPinFailures();
-          setPinLockoutUntil(null);
-          return true;
+        const kc = createKeychain();
+        const salt = await kc.get(KEYCHAIN_SERVICE, PIN_SALT_KEY);
+        const result = await checkPin(
+          { pin, pinHash, salt },
+          () => randomBase64(16),
+        );
+
+        if (!result.ok) {
+          setPinLockoutUntil(recordPinFailure());
+          return false;
         }
 
-        setPinLockoutUntil(recordPinFailure());
-        return false;
+        if (result.migrated && result.hash) {
+          // A PIN set before the random salt existed is migrated in place.
+          await kc.set(KEYCHAIN_SERVICE, PIN_HASH_KEY, result.hash);
+          await kc.set(KEYCHAIN_SERVICE, PIN_ENABLED_KEY, 'true');
+          try {
+            localStorage.removeItem(PIN_HASH_KEY);
+            localStorage.removeItem(PIN_ENABLED_KEY);
+          } catch {
+            /* storage may be unavailable */
+          }
+          setPinHash(result.hash);
+        }
+
+        clearPinFailures();
+        setPinLockoutUntil(null);
+
+        // F2.2: unwrap the PIN-wrapped master key into memory so message
+        // decryption can proceed. The plaintext passphrase lives only in RAM.
+        if (await hasWrappedMasterKey()) {
+          const unwrapped = await unwrapMasterKey(pin);
+          if (unwrapped) {
+            unwrappedMasterKey = unwrapped;
+          }
+        }
+
+        return true;
       }),
-    [hashPin, pinHash, runSerialized]
+    [pinHash, runSerialized]
   );
 
   const removePin = useCallback(async (): Promise<void> => {
     clearPinFailures();
-    localStorage.removeItem(PIN_HASH_KEY);
-    localStorage.removeItem(PIN_ENABLED_KEY);
+    const kc = createKeychain();
+    await kc.remove(KEYCHAIN_SERVICE, PIN_HASH_KEY);
+    await kc.remove(KEYCHAIN_SERVICE, PIN_ENABLED_KEY);
+    await kc.remove(KEYCHAIN_SERVICE, PIN_SALT_KEY);
+    await removeWrappedMasterKey();
+    unwrappedMasterKey = null;
+    try {
+      localStorage.removeItem(PIN_HASH_KEY);
+      localStorage.removeItem(PIN_ENABLED_KEY);
+    } catch {
+      /* storage may be unavailable */
+    }
     setPinHash(null);
     setPinEnabled(false);
     setPinLockoutUntil(null);
@@ -608,6 +744,36 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setPinLengthState(next);
   }, []);
 
+  const setP2PManager = useCallback((manager: P2PManager): void => {
+    setP2pManagerState(manager);
+  }, []);
+
+  const setPeerFingerprint = useCallback((chatId: string, fingerprint: string): void => {
+    setPeerFingerprintsByChatState((prev) => ({ ...prev, [chatId]: fingerprint }));
+  }, []);
+
+  const isDemoPeer = useCallback((chatId: string): boolean => {
+    // When no real P2P transport is wired, every chat uses the locally generated
+    // demo peer bundle, so its keys cannot be verified against a remote contact.
+    if (!p2pManager) return true;
+    const fingerprint = peerFingerprintsByChat[chatId];
+    if (!fingerprint) return true;
+    // A real bundle is registered for this peer: not a demo peer.
+    return p2pManager.getPeerBundle(fingerprint) === null;
+  }, [p2pManager, peerFingerprintsByChat]);
+
+  const unlockVault = useCallback(async (pin: string): Promise<boolean> => {
+    if (!(await hasWrappedMasterKey())) return false;
+    const unwrapped = await unwrapMasterKey(pin);
+    if (!unwrapped) return false;
+    unwrappedMasterKey = unwrapped;
+    return true;
+  }, []);
+
+  const getUnwrappedMasterKey = useCallback((): string | null => {
+    return unwrappedMasterKey;
+  }, []);
+
   const clearLocalEncryptedData = useCallback(async () => {
     if (storageReadyRef.current) {
       await dbInstance.clearAll();
@@ -619,6 +785,18 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setTotpSecret(generateTOTPSecret());
     await removePin();
   }, [removePin]);
+
+  // Keep the vault-wrapped flag in sync with whether a PIN-wrapped master key
+  // exists at rest (F2.2).
+  useEffect(() => {
+    let cancelled = false;
+    void hasWrappedMasterKey().then((wrapped) => {
+      if (!cancelled) setVaultWrappedState(wrapped);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pinEnabled]);
 
   return (
     <SecurityContext.Provider
@@ -647,6 +825,14 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setLockOnHide,
         pinLength,
         setPinLength,
+        p2pManager,
+        setP2PManager: setP2pManagerState,
+        peerFingerprintsByChat,
+        setPeerFingerprint,
+        isDemoPeer,
+        vaultWrapped: vaultWrappedState,
+        unlockVault,
+        getUnwrappedMasterKey,
         encryptAndSendMessage,
         checkPeerKey,
         decryptIncomingMessage,

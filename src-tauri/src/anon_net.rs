@@ -45,6 +45,51 @@ pub async fn anon_socks_request(request: SocksHttpRequest) -> Result<SocksHttpRe
         .map_err(|err| format!("Tor request task failed: {err}"))?
 }
 
+#[derive(Debug, Serialize)]
+pub struct TorCheckResponse {
+    pub ok: bool,
+    pub port: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+/** Lightweight liveness probe: opens a TCP connection to the local SOCKS
+ * listener and completes the unauthenticated SOCKS5 greeting. Returns ok only
+ * when a Tor-compatible proxy actually answers, so the app can refuse Tor mode
+ * instead of silently failing every request. */
+#[tauri::command]
+pub async fn anon_tor_check(socks_port: Option<u16>) -> Result<TorCheckResponse, String> {
+    let port = socks_port.unwrap_or(DEFAULT_SOCKS_PORT);
+    if port == 0 {
+        return Ok(TorCheckResponse { ok: false, port, error: Some("invalid SOCKS port".into()) });
+    }
+    match TcpStream::connect(("127.0.0.1", port)) {
+        Ok(mut stream) => {
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+            let _ = stream.set_write_timeout(Some(Duration::from_secs(3)));
+            match socks5_greeting(&mut stream) {
+                Ok(()) => Ok(TorCheckResponse { ok: true, port, error: None }),
+                Err(err) => Ok(TorCheckResponse { ok: false, port, error: Some(err) }),
+            }
+        }
+        Err(err) => Ok(TorCheckResponse { ok: false, port, error: Some(format!("{err}")) }),
+    }
+}
+
+fn socks5_greeting(stream: &mut TcpStream) -> Result<(), String> {
+    stream
+        .write_all(&[0x05, 0x01, 0x00])
+        .map_err(|err| format!("SOCKS greeting failed: {err}"))?;
+    let mut reply = [0u8; 2];
+    stream
+        .read_exact(&mut reply)
+        .map_err(|err| format!("SOCKS greeting reply failed: {err}"))?;
+    if reply != [0x05, 0x00] {
+        return Err("proxy does not accept unauthenticated connections".into());
+    }
+    Ok(())
+}
+
 struct Target {
     host: String,
     port: u16,

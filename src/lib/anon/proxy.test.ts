@@ -145,13 +145,12 @@ describe('proxy transport', () => {
   it('fails over to the next proxy when the primary is down', async () => {
     const pair = generateRoutingKeyPair();
     const tried: string[] = [];
-    const fn = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const fn = (async (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = String(input);
       tried.push(url);
       if (url.startsWith('https://primary.example')) {
         throw new Error('connection refused');
       }
-      const body = JSON.parse(String(init?.body));
       return {
         ok: true,
         json: async () => ({ ok: true, packetId: 'p_failover', expiresAt: 123 }),
@@ -315,6 +314,7 @@ describe('proxy transport', () => {
       queueIdHash: 'b'.repeat(64),
       signingKeyHash: 'c'.repeat(64),
       category: 'harassment' as const,
+      reportedAt: 1000,
     };
 
     await expect(transport.submitAbuseReport(report)).resolves.toBe(true);

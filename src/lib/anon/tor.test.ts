@@ -1,5 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createTorFetch, DEFAULT_TOR_SOCKS_PORT, TAURI_TOR_COMMAND } from './tor';
+import {
+  checkTorRunning,
+  createTorFetch,
+  DEFAULT_TOR_SOCKS_PORT,
+  TAURI_TOR_CHECK_COMMAND,
+  TAURI_TOR_COMMAND,
+} from './tor';
 import { createAnonTransport } from './transport';
 
 const ONION = 'http://abcdefghijklmnopqrstuvwxyz234567.onion';
@@ -87,5 +93,29 @@ describe('Tor transport (phase I)', () => {
     const invoke = vi.fn().mockResolvedValue({ status: 503, body: '{"error":"busy"}' });
     const transport = createAnonTransport({ relayUrl: ONION, tor: { invoke }, jitter: false });
     await expect(transport.createQueue()).resolves.toBeNull();
+  });
+
+  it('checkTorRunning reports ok when the SOCKS greeting succeeds', async () => {
+    const invoke = vi.fn().mockResolvedValue({ ok: true, port: DEFAULT_TOR_SOCKS_PORT });
+    const result = await checkTorRunning({ invoke });
+    expect(result).toEqual({ ok: true, port: DEFAULT_TOR_SOCKS_PORT });
+    expect(invoke).toHaveBeenCalledWith(TAURI_TOR_CHECK_COMMAND, { socksPort: DEFAULT_TOR_SOCKS_PORT });
+  });
+
+  it('checkTorRunning reports not ok with the bridge error', async () => {
+    const invoke = vi.fn().mockResolvedValue({
+      ok: false,
+      port: 9150,
+      error: 'Tor SOCKS proxy is not reachable on 127.0.0.1:9150: connection refused',
+    });
+    const result = await checkTorRunning({ socksPort: 9150, invoke });
+    expect(result.ok).toBe(false);
+    expect(result.port).toBe(9150);
+    expect(result.error).toContain('connection refused');
+  });
+
+  it('checkTorRunning throws on an invalid bridge response', async () => {
+    const invoke = vi.fn().mockResolvedValue(null);
+    await expect(checkTorRunning({ invoke })).rejects.toThrow('invalid response');
   });
 });

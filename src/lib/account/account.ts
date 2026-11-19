@@ -30,7 +30,7 @@ function defaultAccount(): AccountProfile {
 export function normalizeNickname(value: string): string {
   const cleaned = value
     .normalize('NFKC')
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
+    .replace(/\p{Cc}/gu, '')
     .trim()
     .replace(/^@+/u, '')
     .trim()

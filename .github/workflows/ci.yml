@@ -1,10 +1,10 @@
 name: CI
 
 on:
+  # Every branch, not just master: work happens on long-lived feature branches
+  # and regressions there used to stay invisible until merge.
   push:
-    branches: [master, main]
   pull_request:
-    branches: [master, main]
 
 jobs:
   lint-and-test:
@@ -24,7 +24,16 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: npm sbom --sbom-format=cyclonedx --sbom-type=application > dependency-sbom.cdx.json
 
-      - name: Audit dependencies
+      # The dependency tree that ships (server.js runtime deps) must be clean.
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+
+      # Build/test tooling still reports the unpatched picomatch ReDoS
+      # (GHSA via vite/tinyglobby/@typescript-eslint). No fixed release exists
+      # yet, so it is reported but does not block the build. Remove
+      # continue-on-error once picomatch publishes a patched 4.x.
+      - name: Audit build-time dependencies (non-blocking)
+        continue-on-error: true
         run: npm audit --audit-level=moderate
 
       - name: TypeScript check

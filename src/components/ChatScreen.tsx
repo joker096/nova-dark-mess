@@ -1536,8 +1536,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: replyingTo
         ? {
             id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: replyingTo.senderId === 'me' ? 'You' : profile.name,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -1546,58 +1546,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
-    if (isGroupChat) {
-      setTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-        );
-      }, 500);
-      appendConversationHistory(chatId, [newMessage]);
-      return;
-    }
-
-    // Transition read status after 1.8s
-    setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
-    }, 500);
-
-    const shouldVoiceReply = Math.random() > 0.4;
-    setTimeout(() => {
-      setTypingActivity(shouldVoiceReply ? 'recording' : 'typing');
-      setIsTyping(true);
-    }, 750);
-
-    setTimeout(() => {
-      setIsTyping(false);
-      setTypingActivity('typing');
-      if (shouldVoiceReply) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: 'm-' + (Date.now() + 1),
-            senderId: 'other',
-            voiceNote: {
-              duration: '0:12',
-              durationSeconds: 12,
-              waveform: [30, 45, 70, 95, 80, 60, 40, 75, 90, 85, 65, 50, 70, 85, 60, 45, 30, 20],
-            },
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ]);
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: 'm-' + (Date.now() + 1),
-            senderId: 'other',
-            text: "Got your voice message! Sounds great, let's meet up soon!",
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ]);
-      }
-    }, 2800);
+    appendConversationHistory(chatId, [newMessage]);
   };
 
   const handleCycleChatTheme = () => {
@@ -1850,7 +1799,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
     voiceMemoRef.current?.cancelRecording();
     setIsAttachmentMenuOpen(false);
     setIsEmojiPickerOpen(false);
-    const preview = msg.text || (msg.voiceNote ? `Voice message (${msg.voiceNote.duration})` : 'Photo attachment');
+    const preview = msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'));
     const sender = msg.senderId === 'me' ? 'myself' : profile.name;
     triggerPinnedToast(`Replying to ${sender}: "${preview.slice(0, 26)}${preview.length > 26 ? '...' : ''}"`);
     setHighlightedMsgId(msg.id);
@@ -2003,7 +1952,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       ...m,
       id: 'fwd-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
       senderId: 'me' as const,
-      forwardedFrom: m.senderId === 'me' ? 'You' : profile.name,
+      forwardedFrom: m.senderId === 'me' ? t('common.you') : profile.name,
       text: m.deleted ? undefined : m.text,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: false,
@@ -2066,8 +2015,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: replyingTo
         ? {
             id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: replyingTo.senderId === 'me' ? 'You' : profile.name,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -2123,8 +2072,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: replyingTo
         ? {
             id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: replyingTo.senderId === 'me' ? 'You' : profile.name,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -2244,8 +2193,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: replyingTo
         ? {
             id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: replyingTo.senderId === 'me' ? 'You' : profile.name,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -2284,8 +2233,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: replyingTo
         ? {
             id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: replyingTo.senderId === 'me' ? 'You' : profile.name,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -2313,8 +2262,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: replyingTo
         ? {
             id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: replyingTo.senderId === 'me' ? 'You' : profile.name,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -2379,8 +2328,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: replyingTo
         ? {
             id: replyingTo.id,
-            text: replyingTo.text || (replyingTo.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: replyingTo.senderId === 'me' ? 'You' : profile.name,
+            text: replyingTo.text || (replyingTo.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -2454,8 +2403,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                     id: lastUserMsg.id,
                     text:
                       lastUserMsg.text ||
-                      (lastUserMsg.document ? `Document: ${lastUserMsg.document.name}` : 'Photo attachment'),
-                    senderName: 'You',
+                      (lastUserMsg.document ? t('chat.documentPreview', { name: lastUserMsg.document.name }) : t('chat.photoAttachment')),
+                    senderName: t('common.you'),
                   }
                 : undefined,
           },
@@ -2486,8 +2435,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       replyTo: activeReply
         ? {
             id: activeReply.id,
-            text: activeReply.text || (activeReply.voiceNote ? 'Voice message' : 'Photo attachment'),
-            senderName: activeReply.senderId === 'me' ? 'You' : profile.name,
+            text: activeReply.text || (activeReply.voiceNote ? t('chat.voiceMessage') : t('chat.photoAttachment')),
+            senderName: activeReply.senderId === 'me' ? t('common.you') : profile.name,
           }
         : undefined,
     };
@@ -2507,21 +2456,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
             m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m
           )
         );
-        // Simulated delivery → read lifecycle (real transport replaces these timers).
-        setTimeout(() => {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === messageId ? { ...m, deliveryStatus: 'delivered' as const } : m
-            )
-          );
-        }, 700);
-        setTimeout(() => {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === messageId ? { ...m, deliveryStatus: 'read' as const, isRead: true } : m
-            )
-          );
-        }, 1400);
       }).catch((err) => {
         console.warn('Message send failed:', err);
         setMessages((prev) =>
@@ -2548,62 +2482,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       appendConversationHistory(chatId, [newMessage]);
       return;
     }
-
-    // Katie begins real-time typing after 750ms
-    setTimeout(() => {
-      setTypingActivity('typing');
-      setIsTyping(true);
-    }, 750);
-
-    setTimeout(() => {
-      setIsTyping(false);
-      setTypingActivity('typing');
-      const responses = currentAttachment?.images
-        ? [
-            "Love these photos! Looks so fun ✨",
-            "Awesome shots, saving these right away! 📸",
-            "Can't wait to catch up, thanks for sharing!",
-          ]
-        : currentAttachment?.document
-        ? [
-            "Got the document! Reviewing it now 📄",
-            "Thanks for sharing this file, looks great!",
-            "Saved it, see you Sunday!",
-          ]
-        : [
-            "Sounds awesome! Let's definitely do that.",
-            "Perfect, I'll text John now and let you know what he says!",
-            "Can't wait to catch up, it's been way too long! 🎉",
-            "Deal! Let's meet at 7pm then.",
-          ];
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-      setMessages((prev) => {
-        const lastUserMsg = prev[prev.length - 1];
-        return [
-          ...prev,
-          {
-            id: 'm-' + (Date.now() + 1),
-            senderId: 'other',
-            text: randomResponse,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            replyTo:
-              lastUserMsg && lastUserMsg.senderId === 'me'
-                ? {
-                    id: lastUserMsg.id,
-                    text:
-                      lastUserMsg.text ||
-                      (lastUserMsg.document
-                        ? `Document: ${lastUserMsg.document.name}`
-                        : lastUserMsg.voiceNote
-                        ? 'Voice message'
-                        : 'Photo attachment'),
-                    senderName: 'You',
-                  }
-                : undefined,
-          },
-        ];
-      });
-    }, 2600);
   };
 
   const handleRetrySend = (messageId: string) => {
@@ -2761,7 +2639,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       : null;
 
   return (
-    <div className="flex flex-col h-full bg-[#0b0c10] text-white relative select-none overflow-hidden">
+    <div className="nova-chat-surface flex flex-col h-full bg-[#0b0c10] text-white relative select-none overflow-hidden">
       {/* Dynamic Background Wallpaper with session persistence */}
       <DoodleBackground wallpaperId={wallpaperId} intensity={wallpaperIntensity} />
 
@@ -2793,7 +2671,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
 
       {/* Floating Header Pill */}
       <div className="p-2 shrink-0 relative z-20">
-        <div className="bg-[#14151c]/90 backdrop-blur-xl border border-white/10 rounded-2xl px-2.5 py-1.5 flex items-center justify-between shadow-xl shadow-black/60 min-h-[44px]">
+        <div className="@container bg-[#14151c]/90 backdrop-blur-xl border border-white/10 rounded-2xl px-2.5 py-1.5 flex items-center justify-between shadow-xl shadow-black/60 min-h-[44px]">
           {isSearchOpen ? (
             /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
             <div className="flex items-center gap-1.5 w-full animate-in fade-in duration-200">
@@ -2933,7 +2811,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                     )}
                   </span>
                   <span className="flex flex-col items-start min-w-0">
-                    <span className="font-bold text-[14.5px] text-white tracking-tight group-hover:text-[var(--nova-accent-color, #ff4e18)] transition truncate">
+                    <span className="max-w-full font-bold text-[14.5px] text-white tracking-tight group-hover:text-[var(--nova-accent-color, #ff4e18)] transition truncate">
                       {profile.name}
                     </span>
                     {isTyping ? (
@@ -2968,7 +2846,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                         {isProfileOnline && (
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]" />
                         )}
-                        <span className="text-[10px] text-[#868b98] font-normal leading-none">
+                        <span className="max-w-[140px] truncate whitespace-nowrap text-[10px] text-[#868b98] font-normal leading-none">
                           {profile.status}
                         </span>
                       </div>
@@ -2977,7 +2855,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                 </button>
 
                 {/* Header Menu Tabs: [ Chat | Gallery ] */}
-                <div className="flex items-center gap-0.5 p-0.5 bg-[#181922] rounded-lg border border-white/5 select-none shrink-0">
+                <div className="hidden @min-[440px]:flex items-center gap-0.5 p-0.5 bg-[#181922] rounded-lg border border-white/5 select-none shrink-0">
                   <button
                     onClick={() => setActiveHeaderTab('chat')}
                     className={`px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition cursor-pointer ${
@@ -3010,7 +2888,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                   <span
                     data-testid="p2p-peer-count"
                     title={`P2P · ${roomPeerCount}`}
-                    className="px-1.5 py-0.5 rounded-full text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30"
+                    className="hidden @min-[400px]:inline-flex px-1.5 py-0.5 rounded-full text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30"
                   >
                     P2P · {roomPeerCount}
                   </span>
@@ -3033,7 +2911,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                 <button
                   onClick={() => setIsProtectionOpen(true)}
                   data-testid="e2ee-badge"
-                  className="w-7 h-7 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 flex items-center justify-center transition cursor-pointer active:scale-95"
+                  className="hidden @min-[380px]:flex w-7 h-7 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 items-center justify-center transition cursor-pointer active:scale-95"
                   title={t('chat.e2eeBadgeTitle')}
                   aria-label={t('chat.e2eeCardTitle')}
                 >
@@ -3218,10 +3096,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
                   <p className="text-xs font-semibold text-white">
                     {t('chat.e2eeVerification')}
                   </p>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/20">
+                    {t('chat.e2eeDemo')}
+                  </span>
                   <span
                     data-testid="protection-verified"
                     className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-[var(--nova-warning-text)] border border-amber-500/30"
@@ -3368,14 +3249,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                     </div>
                   ) : (
                     <div className="w-9 h-9 rounded-lg bg-[#252836] border border-white/5 flex items-center justify-center text-xs font-bold text-white/80 shrink-0">
-                      {currentPinnedMsg.senderId === 'me' ? 'You' : 'KR'}
+                      {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                     </div>
                   )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[11px] font-semibold text-[var(--nova-accent-color, #ff4e18)]">
-                        {currentPinnedMsg.senderId === 'me' ? 'You' : profile.name}
+                        {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                       </span>
                       <span className="text-[10px] text-white/40">
                         {currentPinnedMsg.time}
@@ -3389,8 +3270,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
 
                     <p className="text-xs text-white/90 truncate mt-0.5 font-normal">
                       {currentPinnedMsg.voiceNote
-                        ? `Voice message (${currentPinnedMsg.voiceNote.duration})`
-                        : currentPinnedMsg.text || 'Photo attachment'}
+                        ? t('voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
+                        : currentPinnedMsg.text || t('chat.photoAttachment')}
                     </p>
                   </div>
                 </div>
@@ -4259,7 +4140,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className="bg-[#171824]/95 border border-white/10 text-[#e5e7eb] rounded-[22px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
+                      <div className="bg-[#171824]/95 border border-white/10 text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
                         {msg.replyTo && (
                           <div
                             onPointerDown={(e) => e.stopPropagation()}
@@ -4288,14 +4169,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                       </div>
                     ) : msg.location ? (
 
-                      <div className="bg-[#171824]/95 border border-white/10 text-[#e5e7eb] rounded-[22px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
+                      <div className="bg-[#171824]/95 border border-white/10 text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
                         <LocationBubble location={msg.location} />
                         <div className="flex items-center justify-end text-[10px] text-[#717682] mt-2 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-[#181921]/95 border border-white/5 text-[#e5e7eb] rounded-[22px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[14px] leading-relaxed">
+                      <div className="bg-[#181921]/95 border border-white/5 text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[14px] leading-relaxed">
                       {msg.forwardedFrom && (
                         <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-white/5 border-l-2 border-[var(--nova-accent-color, #ff4e18)]/70 text-[10px] text-[#868b98]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color, #ff4e18)]/70" />
@@ -4575,7 +4456,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
                 <span className="text-[10px] text-white/40">· Click to jump</span>
               </div>
               <p className="text-[#868b98] truncate text-[11px] mt-0.5 font-normal">
-                {replyingTo.text || (replyingTo.voiceNote ? `Voice note (${replyingTo.voiceNote.duration})` : 'Photo attachment')}
+                {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
               </p>
             </div>
           </div>
@@ -5318,7 +5199,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({ chatId, onBack, onOpenPr
       {/* SCHEDULE MESSAGE MODAL */}
       <ScheduleMessageModal
         isOpen={isScheduleModalOpen}
-        messageText={inputText || (recordedVoiceNote ? `Voice note (${recordedVoiceNote.duration})` : '')}
+        messageText={inputText || (recordedVoiceNote ? t('voiceMessage', { duration: recordedVoiceNote.duration }) : '')}
         onSchedule={handleScheduleMessage}
         onClose={() => setIsScheduleModalOpen(false)}
       />

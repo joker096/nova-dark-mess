@@ -25,6 +25,7 @@ import { decodeInvite, encodeInvite, isAllowedRelayUrl } from '../lib/anon/sessi
 import { buildContactInviteUrl, parseDeepLink, parseDeepLinkFromHash } from '../lib/network/deepLinks';
 import {
   blockSender,
+  createAbuseReportSubmission,
   isAbuseCategory,
   isBlocked,
   markAbuseReportUploaded,
@@ -35,7 +36,7 @@ import {
 import { queueSigningPublicKey } from '../lib/anon/signing';
 import { createAnonTransport } from '../lib/anon/transport';
 import { createPushHintPoller, pushTokenForQueue, registerPush } from '../lib/anon/push';
-import { isOnionUrl } from '../lib/anon/tor';
+import { checkTorRunning, isOnionUrl } from '../lib/anon/tor';
 import { sendAnonMessage } from '../lib/anon/session';
 import { uint8ToBase64 } from '../lib/anon/packet';
 import {
@@ -304,6 +305,8 @@ export const AnonymousMessengerScreen: React.FC<{
         torRouting: 'Подключение через Tor (.onion)',
         torHint:
           'Все адреса relay и proxy должны быть http://…onion. Нужен запущенный Tor (порт 9050) и нативное приложение Tauri.',
+        torUnavailable:
+          'Tor не отвечает на 127.0.0.1:9050. Запустите Tor (Tor Browser, Orbot или демон) и повторите сохранение.',
         attachFile: 'Отправить файл',
         fileFailed: 'Файл повреждён или не прошёл проверку SHA-256.',
         fileTooLarge: 'Файл слишком большой для анонимной передачи (до 2 МБ).',
@@ -374,6 +377,8 @@ export const AnonymousMessengerScreen: React.FC<{
         torRouting: 'Route through Tor (.onion)',
         torHint:
           'All relay and proxy URLs must be http://…onion. Requires a running Tor (port 9050) and the native Tauri app.',
+        torUnavailable:
+          'Tor is not answering on 127.0.0.1:9050. Start Tor (Tor Browser, Orbot, or a local daemon) and retry saving.',
         attachFile: 'Send a file',
         fileFailed: 'The file was corrupted or failed its SHA-256 check.',
         fileTooLarge: 'File is too large for anonymous transfer (2 MB max).',
@@ -444,6 +449,9 @@ export const AnonymousMessengerScreen: React.FC<{
   const [privacyPrefs] = useState<PrivacyPrefs>(loadPrivacyPrefs);
   const [battery, setBattery] = useState<BatteryStatus>({ level: null, charging: true });
   const dummyTrafficRef = useRef<DummyTrafficScheduler | null>(null);
+  // Declared before the loading effect below: that effect seeds the baseline
+  // used to skip redundant failure-map writes.
+  const lastPersistedRef = useRef<RelayFailureMap | null>(null);
 
   useEffect(() => {
     if (!isInitialized) return;
@@ -501,7 +509,6 @@ export const AnonymousMessengerScreen: React.FC<{
     setState(next);
   }, []);
 
-  const lastPersistedRef = useRef<RelayFailureMap | null>(null);
   const persistFailures = useCallback(async (next: RelayFailureMap) => {
     if (!dbInstance.isReady()) return;
     if (
@@ -598,6 +605,13 @@ export const AnonymousMessengerScreen: React.FC<{
         'Enter a valid HTTPS relay URL. If using a proxy, also enter its URL, relay ID, and 32-byte base64url key.',
       );
       return;
+    }
+    if (nextSettings.tor) {
+      const torCheck = await checkTorRunning({});
+      if (!torCheck.ok) {
+        setError(labels.torUnavailable);
+        return;
+      }
     }
     setIsBusy(true);
     try {
@@ -1220,13 +1234,12 @@ export const AnonymousMessengerScreen: React.FC<{
         setStatus(labels.reportUploadFailed);
         return;
       }
-      const uploaded = await transport.submitAbuseReport({
-        v: 1,
-        reportId: report.reportId,
-        queueIdHash: report.queueIdHash,
-        signingKeyHash: report.signingKeyHash,
-        category: report.category,
-      });
+      const submission = await createAbuseReportSubmission(report);
+      if (!submission) {
+        setStatus(labels.reportUploadFailed);
+        return;
+      }
+      const uploaded = await transport.submitAbuseReport(submission);
       if (!uploaded) {
         setStatus(labels.reportUploadFailed);
         return;
