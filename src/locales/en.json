@@ -422,6 +422,7 @@
     "groupMessageFailed": "Group message failed",
     "typeMessage": "Type a message...",
     "send": "Send",
+    "callbackToast": "{{text}}",
     "attach": "Attach",
     "voice": "Voice",
     "videoCall": "Video Call",
@@ -1045,6 +1046,7 @@
     "installDesc": "Install a bot from a nova://bot/... link or a local manifest file",
     "permissionsRequired": "This bot requests the following permissions:",
     "grantAll": "Grant all",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "commandMenu": "Bot commands"
   }
 }

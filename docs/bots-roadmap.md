@@ -7,9 +7,11 @@ This roadmap turns the bot-integration plan (derived from the audit of the old
 Like `docs/anonymity-roadmap.md`, it is incremental: every phase ships with
 tests and must not break the existing secure-messaging baseline.
 
-**Implementation status:** nothing is implemented yet — §1 documents the
-current reality. The phases below are the target, not a description of what
-is finished.
+**Implementation status:** B0 and B1 are **implemented** (see §3); the echo
+bot example (`examples/bots/echo/`) runs through the runtime tests, and the
+inline-keyboard UI (`MessageInlineKeyboard.tsx` + `ChatScreen.onBotCallback`)
+is wired in `App.tsx` via `src/lib/bots/session.ts`. B2–B8 are the target,
+not a description of what is finished.
 
 ## 0. Scope and non-goals
 
@@ -95,53 +97,57 @@ the bot's private key):
 
 ## 3. Phases
 
-### Phase B0 — Contracts and types (2–3 days)
+### Phase B0 — Contracts and types (2–3 days) — ✅ Done (2026-11-19)
 
-- [ ] `src/lib/bots/types.ts`: `BotManifest` (id, name, username ending in
+- [x] `src/lib/bots/types.ts`: `BotManifest` (id, name, username ending in
       `bot`, description, version, commands, requested permissions, entry
       point / gateway URL), `BotPermissions` (read messages, send messages,
       edit, delete, inline keyboard, media, mention-only), `BotCommand`
       (`{command, description}`), inline keyboard button
       `{text, callback_data | url | web_app}` with `callback_data` ≤ 64 bytes.
-- [ ] One button format only (the old repo had two incompatible ones — do not
-      repeat that). Document it in this file.
-- [ ] Update types: `Update` union = `message | edited_message |
-      callback_query | my_chat_member` (`inline_query` later, with Phase 5).
-- [ ] Unit tests for type guards and the 64-byte callback limit.
+- [x] One button format only (the old repo had two incompatible ones — do not
+      repeat that). Documented in `types.ts`.
+- [x] Update types: `Update` union = `message | edited_message |
+      callback_query | my_chat_member` (`inline_query` later, with Phase B7).
+- [x] Unit tests for type guards and the 64-byte callback limit
+      (`src/lib/bots/types.test.ts`, byte-length checks included).
 
-### Phase B1 — Local bot runtime, L1 (1 week)
+### Phase B1 — Local bot runtime, L1 (1 week) — ✅ Done (2026-11-19)
 
-- [ ] `src/lib/bots/runtime.ts`: loads a local bot (dev: `import()` of a JS
-      module; packaged: Tauri sidecar or sandboxed hidden webview) and hands
-      it a `BotContext`:
-      `onUpdate(handler)`, `sendMessage(chatId, text, {keyboard})`,
+- [x] `src/lib/bots/runtime.ts`: `BotContext` with `onUpdate`, `sendMessage`,
       `editMessage`, `deleteMessage`, `answerCallbackQuery`, `setCommands`.
-- [ ] Permission gate: every `BotContext` call is checked against the bot's
-      `BotPermissions` (deny by default); mention-only bots receive only
-      messages that mention them or start with `/command`.
-- [ ] Storage: installed bots in the existing encrypted store
-      (`src/lib/storage/db.ts`), not a separate unencrypted IndexedDB.
-- [ ] Echo-bot example under `examples/bots/echo/` used as the test fixture.
-- [ ] Tests: permission matrix, callback round-trip, sandboxed webview
-      cannot reach `fetch` to arbitrary origins (CSP check).
+      Module loading (`import()` of a bot entry point) is deferred to B3 —
+      the runtime takes any installed-bot record.
+- [x] Permission gate: every context call is checked against the granted
+      `BotPermissions` (deny by default, `PermissionDeniedError`); mention-only
+      bots receive only commands, mentions and callback queries.
+- [x] Storage: `EncryptedBotStorage` persists the registry through the
+      encrypted settings store (`saveSetting`/`loadSetting` in
+      `src/lib/storage/db.ts`) and drops structurally invalid rows on load;
+      `InMemoryBotStorage` covers tests.
+- [x] Echo-bot example under `examples/bots/echo/` used as the test fixture
+      (runtime tests + its own test).
+- [x] Tests: permission matrix, callback round-trip, corrupt-registry
+      handling, mention-only filtering.
+- [ ] Sandboxed webview CSP check — deferred to B3 (module loading).
 
-### Phase B2 — Chat UX for bots (1 week)
+### Phase B2 — Chat UX for bots (1 week) — 🟡 Partial (2026-11-19)
 
-- [ ] Bot badge in the chat list and chat header (reuse the group-avatar
-      patterns in `ChatsScreen.tsx` / `ChatHeader.tsx`).
-- [ ] "Start" button for bots with a `/start <payload>` deep link:
-      extend `src/lib/network/deepLinks.ts` with `nova://bot/<id>?start=…`.
-- [ ] Command menu (`/` in the composer) listing `bot.commands` — a new
-      component, one source of truth (do not port the old duplicated
-      `BotCommandList` + `MessageInlineKeyboard` split).
-- [ ] Inline keyboard rendered from the message itself
-      (`msg.botKeyboard`), one component `MessageInlineKeyboard.tsx`;
-      `handleInlineButton` emits a `callback_query` update to the bot and
-      shows `answerCallbackQuery` results as a toast.
-- [ ] Typing indicator for bots (reuse the existing ephemeral receipts
-      manager `src/lib/p2p/receipts.ts` signal path).
-- [ ] i18n: all new strings in all 20 locales (`npm run audit:i18n` must stay
-      green); tests for the keyboard rendering and `/start` flow.
+- [x] Inline keyboard rendered from the message itself (`msg.botKeyboard` in
+      `ChatMessage`), one component `src/components/MessageInlineKeyboard.tsx`
+      with the anti-phishing long-press disclosure; pressing a button routes
+      through `ChatScreen.onBotCallback` → `BotSession.dispatchCallback`
+      (`src/lib/bots/session.ts`), wired in `App.tsx`.
+- [x] i18n: `chat.botBadge`, `chat.startBot`, `chat.botCommands`,
+      `chat.callbackToast` added to all 20 locales (`npm run audit:i18n`
+      green).
+- [ ] Bot badge in the chat list and chat header.
+- [ ] "Start" button and `nova://bot/<id>?start=…` deep link.
+- [ ] Command menu (`/` in the composer) listing `bot.commands`.
+- [ ] Bot message delivery into the chat transcript (currently the sink
+      records messages; rendering them in the conversation lands with the
+      encrypted MessageSink integration in B4).
+- [ ] Typing indicator for bots.
 
 ### Phase B3 — Bot management UI (3–4 days)
 

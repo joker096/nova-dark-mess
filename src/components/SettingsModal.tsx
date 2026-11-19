@@ -49,6 +49,25 @@ interface SettingsModalProps {
 
 const SETTINGS_STORAGE_KEY = 'nova_messenger_settings';
 
+const CLOUD_URL_STORAGE_KEY = 'nova_backup_cloud_url';
+
+function loadSavedCloudUrl(): string {
+  try {
+    return localStorage.getItem(CLOUD_URL_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function saveCloudUrl(url: string): void {
+  try {
+    if (url) localStorage.setItem(CLOUD_URL_STORAGE_KEY, url);
+    else localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 interface Prefs {
   notificationSound: boolean;
   vibration: boolean;
@@ -327,6 +346,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
       setBackupMsg('Cloud URL must start with http:// or https://');
       return;
     }
+    saveCloudUrl(cloudUrl.trim());
     setBackupBusy(true);
     setBackupMsg(null);
     try {
@@ -369,6 +389,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
     setBackupBusy(true);
     setBackupMsg(null);
     try {
+      saveCloudUrl(cloudUrl.trim());
       const blob = await downloadEncryptedBackup(cloudTarget());
       setImportCloudBlob(blob);
       setImportFile(null);
@@ -394,6 +415,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
     setBackupMsg(null);
     try {
       const text = await source.text();
+      if (!text.includes('NOVA_BACKUP')) {
+        throw new Error('This is not a .nova-backup file');
+      }
       await importEncryptedBackup(text, importPassphrase);
       setBackupMsg('Backup imported');
       setBackupModal(null);
@@ -1165,14 +1189,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, o
 
           <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
           <button
-            onClick={() => setBackupModal({ open: true, mode: 'export' })}
+            onClick={() => {
+              setCloudUrl(loadSavedCloudUrl());
+              setBackupModal({ open: true, mode: 'export' });
+            }}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-[var(--nova-accent-color)]/20 border border-white/10 text-[12px] font-medium text-white/80 hover:text-white transition cursor-pointer active:scale-[0.98]"
           >
             <Download className="w-4 h-4" />
             <span>{t('settings.exportBackup')}</span>
           </button>
           <button
-            onClick={() => setBackupModal({ open: true, mode: 'import' })}
+            onClick={() => {
+              setCloudUrl(loadSavedCloudUrl());
+              setBackupModal({ open: true, mode: 'import' });
+            }}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-[var(--nova-accent-color)]/20 border border-white/10 text-[12px] font-medium text-white/80 hover:text-white transition cursor-pointer active:scale-[0.98]"
           >
             <Upload className="w-4 h-4" />

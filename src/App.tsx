@@ -420,7 +420,10 @@ export default function App() {
         navigate('profile-katie', { profileId: target.id });
         return;
       }
-      if (channels.some((channel) => channel.id === target.id)) {
+      if (
+        target.type === 'channel' &&
+        channels.some((channel) => channel.id === target.id)
+      ) {
         setActiveChannelId(target.id);
         setPendingCommentsPostId(
           target.postId && target.comments ? target.postId : null,
@@ -553,15 +556,22 @@ export default function App() {
         );
       case 'chat-katie':
       case 'chats':
-      default:
+      default: {
+        const botId = getBotSession().isBot(activeChatId) ? activeChatId : undefined;
+        const botCommands = botId
+          ? getBotSession().listBots().find((b) => b.manifest.id === botId)?.manifest.commands ?? []
+          : [];
         return (
           <ChatScreen
             chatId={activeChatId}
             onBack={goBack}
             onOpenProfile={() => openProfile(activeChatId)}
+            botId={botId}
+            botCommands={botCommands}
             onBotCallback={handleBotCallback}
           />
         );
+      }
     }
   };
 
@@ -592,15 +602,22 @@ export default function App() {
             onToggleStoryReaction={toggleStoryReaction}
           />
         );
-      case 'chat-katie':
+      case 'chat-katie': {
+        const botId = getBotSession().isBot(activeChatId) ? activeChatId : undefined;
+        const botCommands = botId
+          ? getBotSession().listBots().find((b) => b.manifest.id === botId)?.manifest.commands ?? []
+          : [];
         return (
           <ChatScreen
             chatId={activeChatId}
             onBack={goBack}
             onOpenProfile={() => openProfile(activeChatId)}
+            botId={botId}
+            botCommands={botCommands}
             onBotCallback={handleBotCallback}
           />
         );
+      }
       case 'channel-kyiv':
         return (
           <ChannelScreen

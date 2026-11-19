@@ -291,7 +291,8 @@
     "e2eeVerifyDesc": "Сравните код безопасности с контактом при встрече или по доверенному каналу.",
     "e2eeDisappearing": "Исчезающие сообщения",
     "e2eeDisappearingOff": "Выкл.",
-    "e2eeKeyChanged": "Код безопасности изменён"
+    "e2eeKeyChanged": "Код безопасности изменён",
+    "callbackToast": "{{text}}"
   },
   "stories": {
     "title": "Истории",
@@ -1051,6 +1052,7 @@
     "installDesc": "Install a bot from a nova://bot/... link or a local manifest file",
     "permissionsRequired": "This bot requests the following permissions:",
     "grantAll": "Grant all",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "commandMenu": "Bot commands"
   }
 }
