@@ -1,0 +1,16 @@
+{
+  "owner_user_id": "u1",
+  "name": "E2E Site",
+  "domains": [
+    "http://localhost:3000"
+  ],
+  "site_pubkey": "5ljZnDPJ1mECp3e1ixTqZQBVwB31TRFerGAwqwK3M1k",
+  "settings": {
+    "color": "#007aff",
+    "greeting": "Hello! How can I help?",
+    "language": "en",
+    "position": "bottom-right"
+  },
+  "created_at": "2026-11-19T05:25:21.758Z",
+  "id": "830460d5d11b486d854379ea203855d6"
+}

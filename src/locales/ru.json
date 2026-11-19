@@ -1083,7 +1083,27 @@
       "created": "Сайт подключён",
       "siteId": "ID сайта",
       "pubkey": "Публичный ключ",
-      "snippet": "Встраиваемый код"
-    }
+      "snippet": "Встраиваемый код",
+      "dnd": "Не беспокоить"
+    },
+    "actionCloseThread": "Закрыть тред",
+    "actionBlockGuest": "Заблокировать гостя",
+    "confirmCloseTitle": "Закрыть тред?",
+    "confirmCloseBody": "Тред будет закрыт, новые сообщения приниматься не будут.",
+    "confirmBlockTitle": "Заблокировать гостя?",
+    "confirmBlockBody": "Гость не сможет начать новые сессии на этом сайте.",
+    "notConfirmed": "Сайт не подтверждён",
+    "notConfirmedDesc": "Добавьте сниппет на сайт и откройте страницу с разрешённого домена, чтобы подтвердить установку.",
+    "notificationsTitle": "Уведомления",
+    "notificationsEmpty": "Уведомлений нет",
+    "notificationNew": "Новое уведомление",
+    "statsTitle": "Статистика сайта",
+    "statsEmpty": "Пока нет данных",
+    "statsDays": "дней",
+    "statsLoaded": "{{count}} загрузок",
+    "statsOpened": "{{count}} открытий",
+    "statsFirstMsg": "{{count}} первых сообщений",
+    "statsOwnerReplied": "{{count}} ответов владельца",
+    "statsHandoffCompleted": "{{count}} переходов в мессенджер"
   }
 }

@@ -23,7 +23,7 @@
  *   index/sites-by-domain/{domain}.json   — siteId
  */
 
-import { createHash } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, unlinkSync, renameSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -45,6 +45,10 @@ function indexDir(name) {
 
 function safeId(id) {
   return String(id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+}
+
+function randomToken(bytes = 24) {
+  return randomBytes(bytes).toString('base64url');
 }
 
 function writeAtomic(file, data) {
@@ -167,11 +171,17 @@ const sites = new EntityStore('sites');
 export function createSite(data) {
   const site = sites.create({
     ...data,
+    kind: data.kind || 'site',
+    username: data.username || null,
+    confirmed: data.confirmed !== undefined ? data.confirmed : false,
     created_at: data.created_at || nowIso(),
   });
   pushIndex('sites-by-owner', site.owner_user_id, site.id);
   for (const domain of data.domains || []) {
     writeIndex('sites-by-domain', domain, site.id);
+  }
+  if (site.username) {
+    writeIndex('sites-by-username', site.username, site.id);
   }
   return site;
 }
@@ -180,11 +190,20 @@ export function getSite(id) {
   return sites.get(id);
 }
 
+export function getSiteByUsername(username) {
+  const siteId = readIndex('sites-by-username', username);
+  if (!siteId) return null;
+  return sites.get(siteId);
+}
+
 export function updateSite(id, patch) {
   const site = sites.set(id, patch);
   // Rebuild domain indexes when domains change
   if (patch.domains) {
     // Note: stale domain entries are not purged here; acceptable for v1.
+  }
+  if (patch.username && patch.username !== (sites.get(id) || {}).username) {
+    writeIndex('sites-by-username', patch.username, id);
   }
   return site;
 }
@@ -261,7 +280,7 @@ export function updateThread(id, patch) {
 export function listThreadsBySite(siteId, opts = {}) {
   const ids = readIndex('threads-by-site', siteId, []);
   let out = ids.map((id) => threads.get(id)).filter(Boolean);
-  if (opts.status) out = out.filter((t) => t.status === opts.status);
+  if (opts.status && !opts.includeClosed) out = out.filter((t) => t.status === opts.status);
   out.sort((a, b) => new Date(b.last_message_at || b.created_at) - new Date(a.last_message_at || a.created_at));
   return out;
 }
@@ -329,4 +348,121 @@ export function purgeExpiredMessages(retentionMs) {
     }
   }
   return removed;
+}
+
+/** ──────────────────────────────────────────────────────────────────────
+ * Notification store (in-app notifications for owner)
+ * ────────────────────────────────────────────────────────────────────── */
+
+const notifications = new EntityStore('notifications');
+
+export function createNotification(data) {
+  const n = notifications.create({
+    ...data,
+    read: false,
+    created_at: data.created_at || nowIso(),
+  });
+  pushIndex('notifications-by-site', n.site_id, n.id);
+  pushIndex('notifications-by-owner', n.owner_user_id, n.id);
+  return n;
+}
+
+export function getNotification(id) {
+  return notifications.get(id);
+}
+
+export function listNotifications(siteId, opts = {}) {
+  const ids = readIndex('notifications-by-site', siteId, []);
+  let out = ids.map((id) => notifications.get(id)).filter(Boolean);
+  if (typeof opts.unread === 'boolean') out = out.filter((n) => n.read === !opts.unread);
+  out.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  if (typeof opts.limit === 'number') out = out.slice(0, opts.limit);
+  return out;
+}
+
+export function markNotificationRead(id) {
+  return notifications.set(id, { read: true });
+}
+
+export function listUnreadNotifications(ownerUserId) {
+  const ids = readIndex('notifications-by-owner', ownerUserId, []);
+  return ids.map((id) => notifications.get(id)).filter((n) => n && !n.read);
+}
+
+/** ──────────────────────────────────────────────────────────────────────
+ * Handoff token store (in-memory, v1)
+ * ────────────────────────────────────────────────────────────────────── */
+
+const HANDOFF_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+export { HANDOFF_TTL_MS };
+
+const handoffTokens = new Map(); // token → { thread_id, guest_id, site_id, created_at, used, consumed_at }
+
+export function createHandoffToken(threadId, guestId, siteId) {
+  const token = randomToken(24);
+  handoffTokens.set(token, {
+    thread_id: threadId,
+    guest_id: guestId,
+    site_id: siteId,
+    created_at: Date.now(),
+    used: false,
+    consumed_at: null,
+  });
+  setTimeout(() => handoffTokens.delete(token), HANDOFF_TTL_MS).unref?.();
+  return token;
+}
+
+export function getHandoffToken(token) {
+  const entry = handoffTokens.get(token);
+  if (!entry) return null;
+  if (Date.now() - entry.created_at > HANDOFF_TTL_MS) {
+    handoffTokens.delete(token);
+    return null;
+  }
+  if (entry.used) return null;
+  return entry;
+}
+
+export function consumeHandoffToken(token) {
+  const entry = handoffTokens.get(token);
+  if (!entry) return null;
+  if (Date.now() - entry.created_at > HANDOFF_TTL_MS) {
+    handoffTokens.delete(token);
+    return null;
+  }
+  if (entry.used) return null;
+  entry.used = true;
+  entry.consumed_at = Date.now();
+  return entry;
+}
+
+export function listHandoffTokens() {
+  return [...handoffTokens.entries()].map(([t, e]) => ({ token: t, ...e }));
+}
+
+/** ──────────────────────────────────────────────────────────────────────
+ * Metrics store: site_stats_daily (aggregates per site per day)
+ * ────────────────────────────────────────────────────────────────────── */
+
+const stats = new EntityStore('stats');
+
+export function recordStat(siteId, date, event, increment = 1) {
+  const key = `${siteId}|${date}`;
+  let row = stats.get(key);
+  if (!row) {
+    row = { site_id: siteId, date, loaded: 0, opened: 0, first_message: 0, owner_replied: 0, handoff_shown: 0, handoff_clicked: 0, handoff_completed: 0, created_at: nowIso() };
+    stats.create({ ...row, id: key });
+  }
+  row[event] = (row[event] || 0) + increment;
+  stats.set(key, row);
+  return row;
+}
+
+export function getStats(siteId, dateFrom, dateTo) {
+  return stats.list().filter((s) => s.site_id === siteId && s.date >= dateFrom && s.date <= dateTo);
+}
+
+export function getStatsAll(dateFrom, dateTo) {
+  return stats.list().filter((s) => s.date >= dateFrom && s.date <= dateTo);
 }

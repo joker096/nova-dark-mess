@@ -19,8 +19,21 @@
     <input type="text" id="mwa-input" placeholder="Напишите сообщение…" autocomplete="off" aria-label="Сообщение">
     <button type="submit" id="mwa-send" disabled>Отправить</button>
   </form>
+  <div class="mwa-handoff" id="mwa-handoff" style="display:none">
+    <div class="mwa-handoff-title">Получите ответ в мессенджере, даже если закроете сайт</div>
+    <div class="mwa-handoff-actions">
+      <button class="mwa-handoff-btn" id="mwa-handoff-qr" aria-label="Показать QR-код">QR-код</button>
+      <button class="mwa-handoff-btn mwa-handoff-btn-link" id="mwa-handoff-link" aria-label="Открыть ссылку">Открыть в мессенджере</button>
+    </div>
+    <div class="mwa-handoff-qr" id="mwa-handoff-qr-container" style="display:none"></div>
+    <div class="mwa-handoff-done" id="mwa-handoff-done" style="display:none">
+      <div class="mwa-handoff-done-icon">✓</div>
+      <div class="mwa-handoff-done-title">Переписка продолжается в мессенджере</div>
+      <div class="mwa-handoff-done-desc">Ваш чат перенесён в приложение Mess&Anger.</div>
+    </div>
+  </div>
   <div class="mwa-branding">
-    Работает на <a href="https://mess.cvr.name/?utm_source=widget&utm_medium=referral&utm_campaign=<SITE_ID>" target="_blank" rel="noopener noreferrer">Mess&Anger</a>
+    Работает на <a id="mwa-branding-link" href="#" target="_blank" rel="noopener noreferrer">Mess&Anger</a>
   </div>
 </div>
 <script type="module" src="/widget/chat.js"></script>

@@ -1,0 +1,9 @@
+{
+  "thread_id": "5b9a138832154f53823a05a6a44ecf37",
+  "sender": "owner",
+  "ciphertext": "dGVzdC1jaXBoZXJ0ZXh0LXBhZGRpbmctZm9yLTMyLWJ5dGVzLWxlbmd0aC1jaGVjaw",
+  "nonce": "AAAAAAAAAAAAAAAA",
+  "ephemeral_pubkey": "s3dM4hq78Np4S_vcRNSK7bCTX7ywbSDBxY2hz5Y8dkQ",
+  "created_at": "2026-11-19T06:23:27.711Z",
+  "id": "f6a27e1c27c04546a6e917bcacb6c634"
+}

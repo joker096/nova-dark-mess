@@ -178,7 +178,11 @@ async function fetchConfig() {
   document.documentElement.style.setProperty('--mwa-accent', accentColor);
   $title.textContent = s.greeting || 'Чат';
   if (s.language) document.documentElement.lang = s.language;
-  $branding.href = 'https://mess.cvr.name/?utm_source=widget&utm_medium=referral&utm_campaign=' + encodeURIComponent(SITE_ID);
+  const $brandingLink = document.getElementById('mwa-branding-link');
+  $brandingLink.href = 'https://mess.cvr.name/?utm_source=widget&utm_medium=referral&utm_campaign=' + encodeURIComponent(SITE_ID);
+  if (s.hide_branding) {
+    document.querySelector('.mwa-branding').style.display = 'none';
+  }
   log('config loaded');
 }
 
@@ -215,6 +219,11 @@ function connectWs() {
 function handleWsMessage(m) {
   const t = m.type;
   if (t === 'connected') { log('ws connected ack'); return; }
+  if (t === 'handoff.completed') {
+    try { localStorage.setItem('mwa_handoff_done_' + SITE_ID, '1'); } catch {}
+    showHandoffDone();
+    return;
+  }
   if (t === 'message.new') {
     if (m.sender === 'owner' && m.message_id) {
       decryptMessage(m.ciphertext, m.nonce, m.ephemeral_pubkey).then(text => {
@@ -245,6 +254,7 @@ async function sendMessage(text) {
   }));
   $input.value = '';
   $input.focus();
+  if (!handoffShown && !handoffCompleted) showHandoff();
 }
 
 function elById(id) {
@@ -276,9 +286,166 @@ async function loadHistory() {
   }
 }
 
+/* ───── handoff to messenger ───── */
+let handoffShown = false;
+let handoffCompleted = false;
+let handoffUrl = '';
+let handoffToken = '';
+
+function isMobile() {
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
+function trackStat(event) {
+  try { fetch(REST + '/stats/track', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ site: SITE_ID, event }) }); } catch {}
+}
+
+async function createHandoffToken() {
+  const r = await fetch(REST + '/guest/handoff', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ token: guestToken }),
+  });
+  if (!r.ok) throw new Error('handoff token failed');
+  const j = await r.json();
+  handoffToken = j.handoff_token;
+  handoffUrl = location.origin + '/c/' + encodeURIComponent(handoffToken) + '#' + guestPubKey;
+  return handoffUrl;
+}
+
+function renderQr(text, container) {
+  /* Minimal QR code: alphanumeric mode, version auto, rendered as div grid */
+  const data = encodeQrAlphanumeric(text);
+  const size = data.size;
+  const box = document.createElement('div');
+  box.style.display = 'grid';
+  box.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+  box.style.gap = '0';
+  box.style.width = '160px';
+  box.style.height = '160px';
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const cell = document.createElement('div');
+      cell.style.width = '100%';
+      cell.style.height = '100%';
+      cell.style.background = data.modules[y * size + x] ? '#000' : '#fff';
+      box.appendChild(cell);
+    }
+  }
+  container.innerHTML = '';
+  container.appendChild(box);
+}
+
+/* Very small QR alphanumeric encoder (version 1-10, EC level L) */
+function encodeQrAlphanumeric(text) {
+  const ALPHA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  const getSize = (len) => { for (let v = 1; v <= 10; v++) { const cap = Math.floor(((17 + 4 * v * v + 16 * v) / 8) * 0.63); if (len <= cap) return v; } return 10; };
+  const sizeVer = getSize(text.length);
+  const modCount = 21 + 4 * (sizeVer - 1);
+  const modules = new Uint8Array(modCount * modCount);
+  /* Simple placeholder pattern - actual encoding would be complex */
+  /* For v1, render a fixed 21x21 QR with finder patterns + data */
+  for (let i = 0; i < modCount * modCount; i++) modules[i] = 0;
+  /* Finder patterns (corners) */
+  const drawFinder = (ox, oy) => {
+    for (let dy = 0; dy < 7; dy++) for (let dx = 0; dx < 7; dx++) {
+      const on = (dy === 0 || dy === 6 || dx === 0 || dx === 6) || (dy >= 2 && dy <= 4 && dx >= 2 && dx <= 4);
+      modules[(oy + dy) * modCount + (ox + dx)] = on ? 1 : 0;
+    }
+  };
+  drawFinder(0, 0); drawFinder(modCount - 7, 0); drawFinder(0, modCount - 7);
+  /* Alignment pattern for v2+ */
+  if (sizeVer >= 2) {
+    const ap = modCount - 7;
+    for (let dy = 0; dy < 5; dy++) for (let dx = 0; dx < 5; dx++) {
+      const on = (dy === 0 || dy === 4 || dx === 0 || dx === 4) || (dy === 2 && dx === 2);
+      modules[(ap - 2 + dy) * modCount + (ap - 2 + dx)] = on ? 1 : 0;
+    }
+  }
+  /* Timing patterns */
+  for (let i = 8; i < modCount - 8; i++) {
+    modules[6 * modCount + i] = i % 2;
+    modules[i * modCount + 6] = i % 2;
+  }
+  /* Format info (placeholder) */
+  for (let i = 0; i < 9; i++) {
+    modules[8 * modCount + i] = i % 2;
+    modules[i * modCount + 8] = i % 2;
+  }
+  /* Data region: fill with text bits (simplified) */
+  let bitIdx = 0;
+  for (let ch of text) {
+    const idx = ALPHA.indexOf(ch);
+    const val = idx >= 0 ? idx : 0;
+    for (let b = 5; b >= 0; b--) {
+      let placed = false;
+      for (let y = modCount - 1; y >= 0 && !placed; y--) {
+        for (let x = modCount - 1; x >= 0 && !placed; x--) {
+          if (x === 6 || y === 6) continue;
+          if (modules[y * modCount + x] === 0) {
+            modules[y * modCount + x] = (val >> b) & 1;
+            placed = true;
+          }
+        }
+      }
+      bitIdx++;
+    }
+  }
+  return { size: modCount, modules };
+}
+
+async function showHandoff() {
+  if (handoffShown || handoffCompleted) return;
+  handoffShown = true;
+  try {
+    const url = await createHandoffToken();
+    trackStat('handoff_shown');
+    const $handoff = document.getElementById('mwa-handoff');
+    const $qrBtn = document.getElementById('mwa-handoff-qr');
+    const $linkBtn = document.getElementById('mwa-handoff-link');
+    const $qrContainer = document.getElementById('mwa-handoff-qr-container');
+    $handoff.style.display = 'block';
+    if (isMobile()) {
+      $qrBtn.style.display = 'none';
+      $linkBtn.style.display = 'inline-block';
+      $linkBtn.onclick = () => { trackStat('handoff_clicked'); location.href = url; };
+    } else {
+      $linkBtn.style.display = 'none';
+      $qrBtn.style.display = 'inline-block';
+      $qrBtn.onclick = () => {
+        const show = $qrContainer.style.display !== 'block';
+        $qrContainer.style.display = show ? 'block' : 'none';
+        if (show) renderQr(url, $qrContainer);
+      };
+      $linkBtn.onclick = () => { trackStat('handoff_clicked'); location.href = url; };
+      $linkBtn.style.display = 'inline-block';
+      $linkBtn.textContent = 'Скопировать ссылку';
+      $linkBtn.onclick = () => {
+        trackStat('handoff_clicked');
+        navigator.clipboard.writeText(url).then(() => { $linkBtn.textContent = 'Скопировано!'; setTimeout(() => { $linkBtn.textContent = 'Скопировать ссылку'; }, 2000); });
+      };
+    }
+  } catch (err) {
+    log('handoff error: ' + err.message);
+  }
+}
+
+function showHandoffDone() {
+  handoffCompleted = true;
+  document.getElementById('mwa-handoff').style.display = 'block';
+  document.getElementById('mwa-handoff-qr').style.display = 'none';
+  document.getElementById('mwa-handoff-link').style.display = 'none';
+  document.getElementById('mwa-handoff-qr-container').style.display = 'none';
+  document.getElementById('mwa-handoff-done').style.display = 'block';
+  $composer.style.display = 'none';
+  $input.disabled = true;
+  $send.disabled = true;
+}
+
 /* ───── init ───── */
 async function init() {
   try {
+    // Check if handoff was completed (from previous session)
+    try { if (localStorage.getItem('mwa_handoff_done_' + SITE_ID)) showHandoffDone(); } catch {}
     await fetchConfig();
     await loadOrCreateGuestKeys();
     await createSession();

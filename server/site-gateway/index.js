@@ -26,6 +26,9 @@ import {
   createGuest, getGuest, updateGuest, listGuestsBySite,
   createThread, getThread, updateThread, listThreadsBySite, findThreadByGuestAndSite,
   createMessage, getMessage, updateMessage, listMessagesByThread, listUndeliveredBefore, purgeExpiredMessages,
+  createNotification, getNotification, listNotifications, markNotificationRead, listUnreadNotifications,
+  createHandoffToken, getHandoffToken, consumeHandoffToken, listHandoffTokens,
+  recordStat, getStats, getStatsAll, HANDOFF_TTL_MS, getSiteByUsername,
 } from './store.js';
 import {
   generateX25519KeyPair, sharedSecret, deriveAesKey,
@@ -119,23 +122,40 @@ const WIDGET_DIR = pathResolve(__dirname, '../../packages/widget');
 const CURVES_FILE = pathResolve(__dirname, '../../node_modules/@noble/curves/ed25519.js');
 
 app.get('/widget/loader.js', (_req, res) => {
+  securityHeaders(res);
   res.type('application/javascript').sendFile(pathJoin(WIDGET_DIR, 'loader.js'));
 });
 app.get('/widget/chat.html', (_req, res) => {
+  securityHeaders(res);
   res.type('text/html').sendFile(pathJoin(WIDGET_DIR, 'chat.html'));
 });
 app.get('/widget/chat.js', (_req, res) => {
+  securityHeaders(res);
   res.type('application/javascript').sendFile(pathJoin(WIDGET_DIR, 'chat.js'));
 });
 app.get('/widget/chat.css', (_req, res) => {
+  securityHeaders(res);
   res.type('text/css').sendFile(pathJoin(WIDGET_DIR, 'chat.css'));
 });
 app.get('/widget/curves.js', (_req, res) => {
+  securityHeaders(res);
   res.type('application/javascript').sendFile(CURVES_FILE);
 });
 
 function json(res, status, body) {
   res.status(status).json(body);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+}
+
+function securityHeaders(res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  // X-Frame-Options intentionally omitted: widget is embedded cross-origin in site iframes.
+  // frame-ancestors should be configured per-site at the reverse proxy (see SECURITY.md).
+  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'self'; frame-ancestors 'self';");
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -147,6 +167,10 @@ function requireOwner(req) {
   const token = auth.replace(/^Bearer\s+/i, '');
   if (!SITE_OWNER_TOKEN || !token || token !== SITE_OWNER_TOKEN) return false;
   return true;
+}
+
+function requireOwnerUser(req) {
+  return process.env.SITE_OWNER_USER_ID || 'u1';
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -202,7 +226,7 @@ function verifyPowSolution(challenge, solution) {
   buffer.writeBigUInt64BE(BigInt(solution.nonce), prefix.length);
   const digest = crypto.createHash('sha256').update(buffer).digest();
   const digestB64 = digest.toString('base64url');
-  if (digestB64 !== solution.digest) return false;
+  if (!safeEqual(digestB64, solution.digest)) return false;
   // count leading zero bits
   let bits = 0;
   for (const byte of digest) {
@@ -273,11 +297,24 @@ app.get('/v1/widget/config', (req, res) => {
   if (!site || typeof site !== 'string') return json(res, 400, { ok: false, reason: 'SITE_REQUIRED' });
   const siteRec = getSite(site);
   if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+
+  // Origin check: only allow config from allowed domains (localhost only in dev)
+  const origin = req.headers.origin;
+  if (origin && !isOriginAllowed(siteRec, origin)) {
+    return json(res, 403, { ok: false, reason: 'ORIGIN_NOT_ALLOWED' });
+  }
+  if (origin && !siteRec.confirmed) {
+    updateSite(siteRec.id, { confirmed: true, confirmed_at: new Date().toISOString() });
+  }
+
+  trackStat(siteRec.id, 'loaded');
+
   return json(res, 200, {
     ok: true,
     site_id: siteRec.id,
     site_pubkey: siteRec.site_pubkey,
     settings: siteRec.settings,
+    confirmed: siteRec.confirmed,
   });
 });
 
@@ -332,10 +369,26 @@ app.post('/v1/guest/session', (req, res) => {
     updateGuest(guest.id, {});
   }
 
+  const existingThread = findThreadByGuestAndSite(guest.id, site_id);
   const thread = threadForGuestSite(guest.id, site_id);
+  const isNewThread = !existingThread;
 
   const guest_token = randomToken(24);
-  guestTokens.set(guest_token, { guest_id: guest.id, site_id, thread_id: thread.id });
+  guestTokens.set(guest_token, { guest_id: guest.id, site_id, thread_id: thread.id, createdAt: Date.now() });
+
+  // Notify owner of new thread (or queue if offline)
+  if (isNewThread) {
+    const delivered = broadcastOwnerEvent(site_id, {
+      type: 'thread.new', thread_id: thread.id, guest_id: guest.id, created_at: thread.created_at,
+    });
+    if (!delivered) {
+      queueNotification(site_id, 'thread.new', {
+        thread_id: thread.id, guest_id: guest.id, created_at: thread.created_at,
+        preview: 'Новый чат от гостя',
+      });
+    }
+    trackStat(site_id, 'opened');
+  }
 
   return json(res, 200, {
     ok: true,
@@ -346,7 +399,16 @@ app.post('/v1/guest/session', (req, res) => {
 });
 
 // Guest token → session mapping (in-memory, v1)
-const guestTokens = new Map(); // token → { guest_id, site_id, thread_id }
+const guestTokens = new Map(); // token → { guest_id, site_id, thread_id, createdAt }
+const GUEST_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+function sweepGuestTokens() {
+  const now = Date.now();
+  for (const [token, session] of guestTokens) {
+    if (now - session.createdAt > GUEST_TOKEN_TTL_MS) guestTokens.delete(token);
+  }
+}
+setInterval(sweepGuestTokens, 60 * 60 * 1000).unref?.();
 
 // ───────────────────────────────────────────────────────────────────────────
 // REST: GET /v1/guest/history — thread history for a guest
@@ -371,16 +433,17 @@ app.get('/v1/guest/history', (req, res) => {
 app.get('/v1/owner/sites', (req, res) => {
   if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
   const sitesList = listAllSites();
-  return json(res, 200, { ok: true, sites: sitesList.map((s) => ({ id: s.id, name: s.name, domains: s.domains, created_at: s.created_at })) });
+  return json(res, 200, { ok: true, sites: sitesList.map((s) => ({ id: s.id, name: s.name, domains: s.domains, kind: s.kind, username: s.username, created_at: s.created_at })) });
 });
 
 app.get('/v1/owner/threads', (req, res) => {
   if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
-  const { site } = req.query;
+  const { site, status } = req.query;
   if (!site) return json(res, 400, { ok: false, reason: 'SITE_REQUIRED' });
   const siteRec = getSite(site);
   if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
-  const threads = listThreadsBySite(site, { status: 'open' });
+  const includeClosed = status === 'all';
+  const threads = listThreadsBySite(site, { status: 'open', includeClosed });
   return json(res, 200, { ok: true, threads });
 });
 
@@ -416,6 +479,10 @@ app.post('/v1/owner/messages', (req, res) => {
   });
   updateThread(thread_id, { last_message_at: new Date().toISOString() });
 
+  // Track owner_replied: first owner message in this thread
+  const priorOwnerMsgs = listMessagesByThread(thread_id).filter((m) => m.sender === 'owner' && m.id !== message.id);
+  if (priorOwnerMsgs.length === 0) trackStat(threadRec.site_id, 'owner_replied');
+
   // Notify guests in thread + subscribed owner clients
   broadcastToThreadClients(thread_id, {
     type: 'message.new', message_id: message.id, sender: 'owner', created_at: message.created_at,
@@ -423,6 +490,308 @@ app.post('/v1/owner/messages', (req, res) => {
   });
 
   return json(res, 201, { ok: true, message_id: message.id });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Notifications (owner)
+// ───────────────────────────────────────────────────────────────────────────
+
+app.get('/v1/owner/notifications', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { site } = req.query;
+  if (!site) return json(res, 400, { ok: false, reason: 'SITE_REQUIRED' });
+  const siteRec = getSite(site);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  const notes = listNotifications(site, { limit: 50 });
+  return json(res, 200, { ok: true, notifications: notes });
+});
+
+app.get('/v1/owner/notifications/unread', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const ownerUserId = requireOwnerUser(req);
+  const notes = listUnreadNotifications(ownerUserId);
+  return json(res, 200, { ok: true, notifications: notes, count: notes.length });
+});
+
+app.patch('/v1/owner/notifications/:id/read', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { id } = req.params;
+  const n = notificationsGet(id);
+  if (!n) return json(res, 404, { ok: false, reason: 'NOTIFICATION_NOT_FOUND' });
+  const siteRec = getSite(n.site_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  markNotificationRead(id);
+  return json(res, 200, { ok: true, notification_id: id, read: true });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Thread close / guest block (owner actions)
+// ───────────────────────────────────────────────────────────────────────────
+
+app.patch('/v1/owner/threads/:id/close', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { id } = req.params;
+  const threadRec = getThread(id);
+  if (!threadRec) return json(res, 404, { ok: false, reason: 'THREAD_NOT_FOUND' });
+  const siteRec = getSite(threadRec.site_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  updateThread(id, { status: 'closed', closed_at: new Date().toISOString() });
+  broadcastOwnerEvent(threadRec.site_id, { type: 'thread.closed', thread_id: id, closed_at: new Date().toISOString() });
+  broadcastToThreadClients(id, { type: 'thread.closed', thread_id: id, closed_at: new Date().toISOString() });
+  return json(res, 200, { ok: true, thread_id: id, status: 'closed' });
+});
+
+app.patch('/v1/owner/guests/:id/block', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { id } = req.params;
+  const guestRec = getGuest(id);
+  if (!guestRec) return json(res, 404, { ok: false, reason: 'GUEST_NOT_FOUND' });
+  const siteRec = getSite(guestRec.site_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  updateGuest(id, { blocked: true, blocked_at: new Date().toISOString() });
+  broadcastOwnerEvent(guestRec.site_id, { type: 'guest.blocked', guest_id: id });
+  return json(res, 200, { ok: true, guest_id: id, blocked: true });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Handoff tokens (guest → messenger transition)
+// ───────────────────────────────────────────────────────────────────────────
+
+// Guest requests a handoff token for their thread
+app.post('/v1/guest/handoff', (req, res) => {
+  const { token: guestToken } = req.body || {};
+  if (!guestToken) return json(res, 400, { ok: false, reason: 'GUEST_TOKEN_REQUIRED' });
+  const session = guestTokens.get(guestToken);
+  if (!session) return json(res, 403, { ok: false, reason: 'INVALID_GUEST_TOKEN' });
+
+  const handoffToken = createHandoffToken(session.thread_id, session.guest_id, session.site_id);
+  trackStat(session.site_id, 'handoff_shown');
+
+  return json(res, 200, {
+    ok: true,
+    handoff_token: handoffToken,
+    thread_id: session.thread_id,
+    expires_in: HANDOFF_TTL_MS,
+  });
+});
+
+// Validate a handoff token (public, no auth — used by landing page)
+// Returns thread info but NOT the guest key (key is in URL fragment only)
+app.get('/v1/guest/handoff/:token/validate', (req, res) => {
+  const { token } = req.params;
+  const entry = getHandoffToken(token);
+  if (!entry) return json(res, 404, { ok: false, reason: 'INVALID_OR_EXPIRED_TOKEN' });
+  const threadRec = getThread(entry.thread_id);
+  if (!threadRec) return json(res, 404, { ok: false, reason: 'THREAD_NOT_FOUND' });
+  const siteRec = getSite(entry.site_id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  return json(res, 200, {
+    ok: true,
+    thread_id: entry.thread_id,
+    site_id: entry.site_id,
+    site_name: siteRec.name,
+    guest_id: entry.guest_id,
+  });
+});
+
+// Consume a handoff token (marks it used, thread handed off to messenger)
+app.post('/v1/guest/handoff/:token/consume', (req, res) => {
+  const { token } = req.params;
+  const entry = consumeHandoffToken(token);
+  if (!entry) return json(res, 404, { ok: false, reason: 'INVALID_OR_EXPIRED_TOKEN' });
+  trackStat(entry.site_id, 'handoff_completed');
+
+  // Notify guest WS (if connected) that handoff completed
+  for (const [ws, session] of guestClients) {
+    if (session.guest_id === entry.guest_id && session.site_id === entry.site_id && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'handoff.completed', thread_id: entry.thread_id }));
+    }
+  }
+  // Notify owner WS
+  broadcastOwnerEvent(entry.site_id, { type: 'handoff.completed', thread_id: entry.thread_id, guest_id: entry.guest_id });
+
+  return json(res, 200, {
+    ok: true,
+    thread_id: entry.thread_id,
+    site_id: entry.site_id,
+    consumed_at: entry.consumed_at,
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Stats / metrics (owner)
+// ───────────────────────────────────────────────────────────────────────────
+
+app.get('/v1/owner/stats', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { site, from, to } = req.query;
+  if (!site) return json(res, 400, { ok: false, reason: 'SITE_REQUIRED' });
+  const siteRec = getSite(site);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  const dateFrom = from || todayIso();
+  const dateTo = to || todayIso();
+  const stats = getStats(site, dateFrom, dateTo);
+  return json(res, 200, { ok: true, site_id: site, from: dateFrom, to: dateTo, stats });
+});
+
+// Client-reported stats tracking (e.g. handoff_clicked from widget)
+app.post('/v1/stats/track', (req, res) => {
+  const { site, event } = req.body || {};
+  if (!site || !event) return json(res, 400, { ok: false, reason: 'SITE_AND_EVENT_REQUIRED' });
+  const siteRec = getSite(site);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  trackStat(site, event);
+  return json(res, 200, { ok: true });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Public profile (username) — reuses site + guest + relay
+// ───────────────────────────────────────────────────────────────────────────
+
+const RESERVED_USERNAMES = new Set([
+  'admin','support','api','docs','login','brand','messanger','messanger',
+  'mess','anger','nova','connect','widget','embed','c','u','embed',
+]);
+
+app.post('/v1/owner/sites/:id/username', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { id } = req.params;
+  const { username } = req.body || {};
+  if (!username || typeof username !== 'string') return json(res, 400, { ok: false, reason: 'USERNAME_REQUIRED' });
+  if (!/^[a-z0-9_]{3,32}$/.test(username)) return json(res, 400, { ok: false, reason: 'USERNAME_INVALID' });
+  if (RESERVED_USERNAMES.has(username)) return json(res, 400, { ok: false, reason: 'USERNAME_RESERVED' });
+
+  const siteRec = getSite(id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+
+  const existing = getSiteByUsername(username);
+  if (existing && existing.id !== id) return json(res, 409, { ok: false, reason: 'USERNAME_TAKEN' });
+
+  updateSite(id, { username, kind: siteRec.kind === 'site' ? 'profile' : siteRec.kind });
+  return json(res, 200, { ok: true, username, profile_url: 'https://mess.cvr.name/u/' + encodeURIComponent(username) });
+});
+
+app.delete('/v1/owner/sites/:id/username', (req, res) => {
+  if (!requireOwner(req)) return json(res, 401, { ok: false, reason: 'UNAUTHORIZED' });
+  const { id } = req.params;
+  const siteRec = getSite(id);
+  if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  const ownerUserId = requireOwnerUser(req);
+  if (siteRec.owner_user_id !== ownerUserId) return json(res, 403, { ok: false, reason: 'FORBIDDEN' });
+  updateSite(id, { username: null, kind: 'site' });
+  return json(res, 200, { ok: true });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Public profile page: /u/<username> — server-rendered with Open Graph tags
+// ───────────────────────────────────────────────────────────────────────────
+
+app.get('/u/:username', (req, res) => {
+  const { username } = req.params;
+  const siteRec = getSiteByUsername(username);
+  if (!siteRec || siteRec.kind !== 'profile') {
+    res.status(404).send('Profile not found');
+    return;
+  }
+  const profileUrl = 'https://mess.cvr.name/u/' + encodeURIComponent(username);
+  const siteName = siteRec.name || username;
+  const greeting = (siteRec.settings && siteRec.settings.greeting) || 'Напишите мне';
+  const desc = siteRec.settings && siteRec.settings.description ? siteRec.settings.description : 'Свяжитесь со мной через защищённый чат Mess&Anger';
+  const ogImage = 'https://mess.cvr.name/og-image.png';
+
+  const html = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(siteName)} — Мессенджер Mess&Anger</title>
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="${escapeHtml(profileUrl)}">
+<meta property="og:title" content="${escapeHtml(siteName)}">
+<meta property="og:description" content="${escapeHtml(desc)}">
+<meta property="og:image" content="${escapeHtml(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Mess&Anger">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(siteName)}">
+<meta name="twitter:description" content="${escapeHtml(desc)}">
+<meta name="twitter:image" content="${escapeHtml(ogImage)}">
+
+<link rel="icon" href="/favicon.ico">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0b0f; color: #eaeaea; }
+  .wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  .card { background: #151621; border: 1px solid #2a2a2a; border-radius: 20px; padding: 32px 24px; max-width: 420px; width: 100%; }
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: #ff4e18; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  p { font-size: 14px; opacity: .8; margin-bottom: 24px; line-height: 1.5; }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 12px; text-decoration: none; }
+  .btn-primary { background: #ff4e18; color: #fff; }
+  .btn-primary:hover { background: #e03d12; }
+  .btn-outline { background: transparent; color: #eaeaea; border: 1px solid #3a3a3a; }
+  .btn-outline:hover { background: #1a1b21; }
+  .hint { font-size: 12px; opacity: .6; margin-top: 16px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="avatar">👤</div>
+    <h1>${escapeHtml(siteName)}</h1>
+    <p>${escapeHtml(desc)}</p>
+    <a href="#" class="btn btn-primary" id="c-btn-chat">Написать</a>
+    <a href="https://play.google.com/store/apps/details?id=com.messanger.e2e" class="btn btn-outline" id="c-btn-android">Скачать для Android</a>
+    <div class="hint" id="c-hint">Чат откроется в виджете на этой странице</div>
+    <div id="mwa-widget-root" style="margin-top:24px"></div>
+  </div>
+</div>
+<script>
+  (function(){
+    var siteId = '${escapeHtml(siteRec.id)}';
+    var btn = document.getElementById('c-btn-chat');
+    var root = document.getElementById('mwa-widget-root');
+    var hint = document.getElementById('c-hint');
+
+    // Load the widget loader dynamically
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = '/widget/loader.js';
+    s.setAttribute('data-site', siteId);
+    document.head.appendChild(s);
+
+    btn.onclick = function(e) {
+      e.preventDefault();
+      // Widget opens on its own via loader; just hint
+      hint.textContent = 'Чат загружается ниже…';
+    };
+  })();
+</script>
+</body>
+</html>`;
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(html);
 });
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -460,8 +829,71 @@ function broadcastToThreadClients(threadId, data) {
 
 function broadcastOwnerEvent(siteId, data) {
   const payload = JSON.stringify(data);
+  let delivered = false;
   for (const [ws, session] of ownerClients) {
-    if (session.site_ids.includes(siteId) && ws.readyState === WebSocket.OPEN) ws.send(payload);
+    if (session.site_ids.includes(siteId) && ws.readyState === WebSocket.OPEN) {
+      ws.send(payload);
+      delivered = true;
+    }
+  }
+  return delivered;
+}
+
+function isOwnerOnline(siteId) {
+  for (const [ws, session] of ownerClients) {
+    if (session.site_ids.includes(siteId) && ws.readyState === WebSocket.OPEN) return true;
+  }
+  return false;
+}
+
+function inDnDWindow(siteRec) {
+  const dnd = siteRec.settings && siteRec.settings.dnd;
+  if (!dnd || !dnd.enabled) return false;
+  const now = new Date();
+  const hhmm = now.getHours() * 100 + now.getMinutes();
+  const start = parseTime(dnd.start);
+  const end = parseTime(dnd.end);
+  if (start <= end) return hhmm >= start && hhmm < end;
+  return hhmm >= start || hhmm < end;
+}
+
+function parseTime(hhmm) {
+  const [h, m] = String(hhmm).split(':').map(Number);
+  return h * 100 + (m || 0);
+}
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function trackStat(siteId, event) {
+  try { recordStat(siteId, todayIso(), event, 1); } catch {}
+}
+
+function queueNotification(siteId, type, data) {
+  const siteRec = getSite(siteId);
+  if (!siteRec) return;
+  const ownerUserId = siteRec.owner_user_id;
+  if (inDnDWindow(siteRec)) {
+    // Still store, but mark as dnd-suppressed so it can be delivered later
+    data.suppressed_by_dnd = true;
+  }
+  createNotification({
+    site_id: siteId,
+    owner_user_id: ownerUserId,
+    type,
+    ...data,
+    created_at: new Date().toISOString(),
+  });
+}
+
+function deliverPendingNotifications(ws, siteIds) {
+  for (const siteId of siteIds) {
+    const notes = listNotifications(siteId, { unread: true, limit: 50 });
+    for (const n of notes) {
+      ws.send(JSON.stringify({ type: 'notification', ...n }));
+      markNotificationRead(n.id);
+    }
   }
 }
 
@@ -470,6 +902,7 @@ function handleGuestMessage(ws, session, parsed) {
   if (type === 'message') {
     const { thread_id, ciphertext, nonce, ephemeral_pubkey } = parsed;
     if (!thread_id || !ciphertext || !nonce || !ephemeral_pubkey) return;
+    if (thread_id !== session.thread_id) return;
     const threadRec = getThread(thread_id);
     if (!threadRec || threadRec.site_id !== session.site_id) return;
 
@@ -486,11 +919,22 @@ function handleGuestMessage(ws, session, parsed) {
     });
     updateThread(thread_id, { last_message_at: new Date().toISOString() });
 
-    broadcastOwnerEvent(session.site_id, {
+    // Track first_message metric: count prior guest messages in this thread
+    const priorMsgs = listMessagesByThread(thread_id).filter((m) => m.sender === 'guest' && m.id !== message.id);
+    if (priorMsgs.length === 0) trackStat(session.site_id, 'first_message');
+
+    const delivered = broadcastOwnerEvent(session.site_id, {
       type: 'message.new', thread_id, message_id: message.id, sender: 'guest',
       guest_id: session.guest_id, created_at: message.created_at,
       ciphertext, nonce, ephemeral_pubkey,
     });
+    if (!delivered) {
+      queueNotification(session.site_id, 'message.new', {
+        thread_id, message_id: message.id, sender: 'guest',
+        guest_id: session.guest_id, created_at: message.created_at,
+        preview: '[новое сообщение]',
+      });
+    }
 
     sendWs(ws, { type: 'message.sent', message_id: message.id, created_at: message.created_at });
     broadcastToThreadClients(thread_id, {
@@ -546,7 +990,9 @@ wss.on('connection', (ws, req) => {
     ws.on('error', () => guestClients.delete(ws));
 
   } else if (path === '/v1/owner/ws') {
-    if (!requireOwner(req)) { ws.close(1008, 'UNAUTHORIZED'); return; }
+    const url = new URL(req.url || '', `http://${req.headers.host}`);
+    const token = url.searchParams.get('token');
+    if (!token || token !== SITE_OWNER_TOKEN) { ws.close(1008, 'UNAUTHORIZED'); return; }
     ownerClients.set(ws, { site_ids: [] });
     sendWs(ws, { type: 'connected' });
 
@@ -555,7 +1001,10 @@ wss.on('connection', (ws, req) => {
         const parsed = JSON.parse(raw.toString());
         if (parsed.type === 'subscribe' && Array.isArray(parsed.site_ids)) {
           const session = ownerClients.get(ws);
-          if (session) session.site_ids = parsed.site_ids;
+          if (session) {
+            session.site_ids = parsed.site_ids;
+            deliverPendingNotifications(ws, parsed.site_ids);
+          }
         }
       } catch { /* ignore */ }
     });
