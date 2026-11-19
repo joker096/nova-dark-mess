@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Bot session bridge — connects the ChatScreen UI to bot runtimes
  * (docs/bots-roadmap.md, Phases B1/B2).
  *
@@ -10,13 +10,12 @@
 import {
   BotRuntime,
   InMemoryBotStorage,
-  installBot,
   type BotRegistry,
   type InstalledBot,
   type MessageSink,
 } from './runtime';
 import type { BotOutgoingMessage } from './types';
-import { echoBotManifest } from '../../../../examples/bots/echo/manifest';
+import { echoBotManifest } from '../../../examples/bots/echo/manifest';
 
 /** Minimal delivery sink: bot output becomes a toast-level event for now. */
 class LocalMessageSink implements MessageSink {
@@ -99,3 +98,4 @@ export class BotSession {
     return true;
   }
 }
+

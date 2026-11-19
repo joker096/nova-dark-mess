@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import echoBot, { manifest } from './index';
+import { echoBotManifest } from './manifest';
 import { BotRuntime, InMemoryBotStorage, type MessageSink } from '../../../src/lib/bots/runtime';
 import type { BotOutgoingMessage } from '../../../src/lib/bots/types';
 
@@ -52,7 +53,7 @@ describe('echo bot example', () => {
     const sink = makeSink();
     const runtime = new BotRuntime(
       {
-        manifest: { ...manifest, commands: [...manifest.commands] },
+        manifest: echoBotManifest,
         grantedPermissions: ['read_messages', 'send_messages', 'inline_keyboard'],
         installedAt: 0,
         enabled: true,
