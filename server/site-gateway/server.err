@@ -31,3 +31,564 @@ PayloadTooLargeError: request entity too large
     at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
     at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
     at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
+PayloadTooLargeError: request entity too large
+    at readStream (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:163:17)
+    at getRawBody (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\raw-body\index.js:116:12)
+    at read (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\read.js:80:3)
+    at jsonParser (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\body-parser\lib\types\json.js:142:5)
+    at Layer.handle [as handle_request] (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\layer.js:95:5)
+    at trim_prefix (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:328:13)
+    at F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:286:9
+    at Function.process_params (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:346:12)
+    at next (F:\AISTUDIO\nova-dark-messenger\server\site-gateway\node_modules\express\lib\router\index.js:280:10)
+    at file:///F:/AISTUDIO/nova-dark-messenger/server/site-gateway/index.js:110:3
