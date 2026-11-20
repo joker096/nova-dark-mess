@@ -21,6 +21,8 @@ interface Movie {
   description: string;
   posterUrl?: string;
   streamUrls: StreamSource[];
+  // Localized content (optional)
+  translations?: Partial<Record<SupportedLang, { title: string; description: string; genre: string[] }>>;
 }
 
 interface StreamSource {
@@ -406,26 +408,40 @@ function createGenresKeyboard(page = 0): any[][] {
   return keyboard;
 }
 
-function createPopularKeyboard(page = 0): any[][] {
-  const perPage = 5;
-  const start = page * perPage;
-  const movies = MOVIES.slice(start, start + perPage);
-
-  const keyboard: any[][] = [];
-  movies.forEach(movie => {
-    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
-  }
-
-  const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
-  if (start + perPage < MOVIES.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
-  if (nav.length > 0) keyboard.push(nav);
-
-  keyboard.push([{ text: '🏠 Main Menu', callback_data: 'main_menu' }]);
-  return keyboard;
+function addFilterButtons(keyboard: any[][], baseCallback: string, lang: string = 'en'): void {
+  keyboard.push([
+    { text: '📅 Year: All', callback_data: `${baseCallback}_filter:year:all` },
+    { text: '⭐ Rating: All', callback_data: `${baseCallback}_filter:rating:all` },
+  ]);
+  keyboard.push([
+    { text: '📅 2020+', callback_data: `${baseCallback}_filter:year:2020` },
+    { text: '📅 2010-2019', callback_data: `${baseCallback}_filter:year:2010-2019` },
+    { text: '📅 2000-2009', callback_data: `${baseCallback}_filter:year:2000-2009` },
+    { text: '📅 <2000', callback_data: `${baseCallback}_filter:year:pre2000` },
+  ]);
+  keyboard.push([
+    { text: '⭐ 8.5+', callback_data: `${baseCallback}_filter:rating:8.5` },
+    { text: '⭐ 8.0+', callback_data: `${baseCallback}_filter:rating:8.0` },
+    { text: '⭐ 7.5+', callback_data: `${baseCallback}_filter:rating:7.5` },
+    { text: '⭐ 7.0+', callback_data: `${baseCallback}_filter:rating:7.0` },
+  ]);
 }
 
-function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0): any[][] {
+function createPopularKeyboard(page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
+  let movies = MOVIES.slice();
+  
+  if (filters.year) {
+    switch (filters.year) {
+      case '2020': movies = getMoviesByYearRange(2020); break;
+      case '2010-2019': movies = getMoviesByYearRange(2010, 2019); break;
+      case '2000-2009': movies = getMoviesByYearRange(2000, 2009); break;
+      case 'pre2000': movies = getMoviesByYearRange(undefined, 1999); break;
+    }
+  }
+  if (filters.rating) {
+    movies = getMoviesByRating(filters.rating);
+  }
+
   const perPage = 5;
   const start = page * perPage;
   const pageMovies = movies.slice(start, start + perPage);
@@ -436,10 +452,45 @@ function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0): 
   }
 
   const nav: any[] = [];
-  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
-  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
+  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
   if (nav.length > 0) keyboard.push(nav);
 
+  addFilterButtons(keyboard, 'popular', lang);
+  keyboard.push([{ text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createSearchResultsKeyboard(movies: Movie[], query: string, page = 0, filters: { year?: string; rating?: number } = {}, lang: string = 'en'): any[][] {
+  let filteredMovies = movies.slice();
+  
+  if (filters.year) {
+    switch (filters.year) {
+      case '2020': filteredMovies = getMoviesByYearRange(2020); break;
+      case '2010-2019': filteredMovies = getMoviesByYearRange(2010, 2019); break;
+      case '2000-2009': filteredMovies = getMoviesByYearRange(2000, 2009); break;
+      case 'pre2000': filteredMovies = getMoviesByYearRange(undefined, 1999); break;
+    }
+  }
+  if (filters.rating) {
+    filteredMovies = getMoviesByRating(filters.rating);
+  }
+
+  const perPage = 5;
+  const start = page * perPage;
+  const pageMovies = filteredMovies.slice(start, start + perPage);
+
+  const keyboard: any[][] = [];
+  pageMovies.forEach(movie => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+  }
+
+  const nav: any[] = [];
+  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
+  if (start + perPage < filteredMovies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (nav.length > 0) keyboard.push(nav);
+
+  addFilterButtons(keyboard, `search:${encodeURIComponent(query)}`, lang);
   keyboard.push([{ text: '🔍 New Search', callback_data: 'search' }, { text: '🏠 Main Menu', callback_data: 'main_menu' }]);
   return keyboard;
 }
@@ -1021,7 +1072,19 @@ const movieCatalogBot: BotModule = {
         }
 
         if (cmd === 'random') {
-          const movie = getRandomMovie();
+          const args = update.payload.text.split(' ').slice(1).join(' ').trim().toLowerCase();
+          let movie: Movie;
+          if (args.startsWith('genre:')) {
+            const genre = args.replace('genre:', '').trim();
+            const genreMovies = getMoviesByGenre(genre);
+            if (genreMovies.length === 0) {
+              await ctx.sendMessage(chatId, `No movies found for genre "${genre}".`);
+              return;
+            }
+            movie = genreMovies[Math.floor(Math.random() * genreMovies.length)];
+          } else {
+            movie = getRandomMovie();
+          }
           await addToHistory(ctx, userId, movie.id);
           await ctx.sendMessage(chatId,
             formatMovieCard(movie) + '\n\n🎲 <b>Random pick!</b>',
@@ -1218,10 +1281,30 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data.startsWith('popular_page:')) {
-          const page = parseInt(data.split(':')[1], 10);
+          const parts = data.split(':');
+          const page = parseInt(parts[1], 10);
+          const filters: { year?: string; rating?: number } = {};
+          if (parts[2] === 'filter') {
+            if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
+            if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
+          }
           await ctx.editMessage(chat.id, messageId,
             `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
-            { keyboard: createTranslatedPopularKeyboard(page, lang) }
+            { keyboard: createPopularKeyboard(page, filters, lang) }
+          );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('popular_filter:')) {
+          const parts = data.split(':');
+          const page = parseInt(parts[1], 10);
+          const filters: { year?: string; rating?: number } = {};
+          if (parts[2] === 'year' && parts[3] !== 'all') filters.year = parts[3];
+          if (parts[2] === 'rating' && parts[3] !== 'all') filters.rating = parseFloat(parts[3]);
+          await ctx.editMessage(chat.id, messageId,
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            { keyboard: createPopularKeyboard(page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1238,13 +1321,34 @@ const movieCatalogBot: BotModule = {
         }
 
         if (data.startsWith('search_page:')) {
-          const [, pageStr, queryEncoded] = data.split(':');
-          const page = parseInt(pageStr, 10);
-          const query = decodeURIComponent(queryEncoded);
+          const parts = data.split(':');
+          const page = parseInt(parts[1], 10);
+          const query = decodeURIComponent(parts[2]);
+          const filters: { year?: string; rating?: number } = {};
+          if (parts[3] === 'filter') {
+            if (parts[4] === 'year' && parts[5] !== 'all') filters.year = parts[5];
+            if (parts[4] === 'rating' && parts[5] !== 'all') filters.rating = parseFloat(parts[5]);
+          }
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
             `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createTranslatedSearchResultsKeyboard(results, query, page, lang) }
+            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
+          );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data.startsWith('search_filter:')) {
+          const parts = data.split(':');
+          const page = parseInt(parts[1], 10);
+          const query = decodeURIComponent(parts[2]);
+          const filters: { year?: string; rating?: number } = {};
+          if (parts[3] === 'year' && parts[4] !== 'all') filters.year = parts[4];
+          if (parts[3] === 'rating' && parts[4] !== 'all') filters.rating = parseFloat(parts[4]);
+          const results = searchMovies(query);
+          await ctx.editMessage(chat.id, messageId,
+            `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
+            { keyboard: createSearchResultsKeyboard(results, query, page, filters, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;

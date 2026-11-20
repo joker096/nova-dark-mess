@@ -72,6 +72,8 @@ import { useSecurity } from './hooks/useSecurity';
 import { P2PManager } from './lib/p2p/p2pManager';
 import { P2PSignalingClient } from './lib/p2p/signaling';
 import { MeshRelay } from './lib/p2p/relay';
+import { TransportManager } from './lib/network/TransportManager';
+import type { TransportBackend } from './lib/network/TransportManager';
 import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
 import { KYIV_CHANNEL_ID } from './lib/social/store';
@@ -137,14 +139,47 @@ export default function App() {
     let manager: P2PManager | null = null;
     let signaling: P2PSignalingClient | null = null;
     let relay: MeshRelay | null = null;
+    let transportManager: TransportManager | null = null;
     const start = async () => {
       signaling = new P2PSignalingClient();
       relay = new MeshRelay(identity.fingerprint);
       relayRef.current = relay;
+
+      // Multi-backend transport manager: WebRTC DataChannel is handled per-peer
+      // directly by P2PManager (channel.sendData). TransportManager provides the
+      // fallback mesh relay (BroadcastChannel) plus auto-probing, latency
+      // tracking and failover, and is extensible to WebSocket/TOR backends.
+      const meshBackend: TransportBackend = {
+        id: 'mesh',
+        name: 'Mesh Relay',
+        priority: 1,
+        isAvailable: true,
+        isBlocked: false,
+        latency: 0,
+        lastProbe: null,
+        async connect() { /* mesh relay is connectionless */ },
+        async disconnect() { /* no-op */ },
+        async send(data: Uint8Array) {
+          const payload = JSON.parse(new TextDecoder().decode(data));
+          if (!relay!.send(identity.fingerprint, payload)) {
+            throw new Error('Mesh relay send failed');
+          }
+        },
+      };
+
+      const transportManager = new TransportManager({
+        backends: [meshBackend],
+        autoProbeInterval: 30_000,
+        probeTimeout: 5_000,
+        failoverThreshold: 3,
+      });
+      await transportManager.connect();
+
       manager = new P2PManager({ 
         identity, 
         signaling, 
         relay,
+        transportManager,
         // B4 (L2 gateway transport): route incoming P2P/relay messages to bots
         // so they receive updates even when the chat screen is not mounted.
         onMessage: (fromFingerprint, text) => {
@@ -175,6 +210,7 @@ export default function App() {
     void start();
     return () => {
       manager?.close();
+      transportManager?.disconnect();
       signaling?.close();
       relay?.close();
     };
