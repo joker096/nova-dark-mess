@@ -284,12 +284,23 @@ export class BotRuntime {
           }
           keyboard = options.keyboard;
         }
+        // Handle photo (requires 'media' permission)
+        if (options?.photo) {
+          require('media');
+          try {
+            new URL(options.photo);
+          } catch {
+            throw new PermissionDeniedError('sendMessage: photo must be a valid URL');
+          }
+        }
         const message: BotOutgoingMessage = {
           messageId: `bot_${manifest.id}_${Date.now()}_${Math.floor(Math.random() * 1e6)}`,
           chat: { id: chatId, kind: 'direct' },
           text,
           keyboard,
           timestamp: Date.now(),
+          photo: options?.photo,
+          caption: options?.caption,
         };
         // Rate limit: ~20 msg/sec per bot.
         const now = Date.now();

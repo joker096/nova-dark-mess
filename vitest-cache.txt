@@ -1,0 +1,2160 @@
+﻿
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90mF:/AISTUDIO/nova-dark-messenger[39m
+
+node.exe : [90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [2
+2m[2mrenders message bubbles with ids for gesture targeting
+At C:\Program Files\nodejs\npx.ps1:29 char:3
++   & $NODE_EXE $NPX_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90mstderr[2m...sture targeting:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the render method of `VirtualizedList`. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `VirtualizedList`. See https://react.dev/link/warning-keys for more information.
+In HTML, <p> cannot be a descendant of <p>.
+This will cause a hydration error.
+
+  <ChatScreen chatId="katie" onBack={function Mock} onOpenProfile={function Mock}>
+    <div className="nova-chat-...">
+      <Mock>
+      <div>
+      <div>
+      <div>
+      <div ref={{current:null}} className="flex-1 fle...">
+        <VirtualizedList items={[...]} itemHeight={72} height={600} containerRef={{current:null}} ...>
+          <div ref={function ref} className="flex-1 px-..." style={{overflow:"..."}} onScroll={function} ...>
+            <div style={{height:864, ...}}>
+              <div style={{...}}>
+                <div>
+                <div ref={function ref} className="pb-3">
+                  <div id="msg-m1" className={"flex fle..."}>
+                    <div className="flex items...">
+                      <div data-testid="bubble-m1" onPointerDown={function onPointerDown} ...>
+                        <div>
+                        <div className="bg-[#18192...">
+>                         <p>
+>                           <p className={"my-2 "}>
+                          ...
+                ...
+      ...
+      ...
+
+<p> cannot contain a nested <p>.
+See this log for the ancestor stack trace.
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2mrende
+rs message bubbles with ids for gesture targeting
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/AnonymousMessengerScreen.test.tsx[2m > [22m[2mAnonymousMessengerScreen[2m > [22m
+[2msaves proxy-only settings encrypted and creates a shareable invite
+[22m[39mA component is changing an uncontrolled input to be controlled. This is likely caused by the value changing f
+rom undefined to a defined value, which should not happen. Decide between using a controlled or uncontrolled input elem
+ent for the lifetime of the component. More info: https://react.dev/link/controlled-components
+
+ [32m✓[39m packages/bot-gateway/src/index.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1930[2mms[22m[39m
+   [32m✓[39m BotGateway [2m(3)[22m
+     [33m[2m✓[22m[39m exposes its fingerprint and prekey bundle[33m 620[2mms[22m[39m
+     [33m[2m✓[22m[39m sends an encrypted 1:1 message to a peer over the relay[33m 954[2mms[22m[39m
+     [33m[2m✓[22m[39m closes cleanly[33m 352[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2mrende
+rs multiple message bubbles for katie conversation
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.transfer.test.tsx[2m > [22m[2mChatScreen file transfer wiring[2m > [22
+m[2mruns attachments through the transfer pipeline and reports SHA-256 verification
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the render method of `VirtualizedList`. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the render method of `VirtualizedList`. See https://react.dev/link/warning-keys for more information.
+In HTML, <p> cannot be a descendant of <p>.
+This will cause a hydration error.
+
+  <ChatScreen chatId="katie" onBack={function Mock} onOpenProfile={function Mock}>
+    <div className="nova-chat-...">
+      <Mock>
+      <div>
+      <div>
+      <div>
+      <div ref={{current:null}} className="flex-1 fle...">
+        <VirtualizedList items={[...]} itemHeight={72} height={600} containerRef={{current:null}} ...>
+          <div ref={function ref} className="flex-1 px-..." style={{overflow:"..."}} onScroll={function} ...>
+            <div style={{height:864, ...}}>
+              <div style={{...}}>
+                <div>
+                <div ref={function ref} className="pb-3">
+                  <div id="msg-m1" className={"flex fle..."}>
+                    <div className="flex items...">
+                      <div data-testid="bubble-m1" onPointerDown={function onPointerDown} ...>
+                        <div>
+                        <div className="bg-[#18192...">
+>                         <p>
+>                           <p className={"my-2 "}>
+                          ...
+                ...
+      ...
+      ...
+
+<p> cannot contain a nested <p>.
+See this log for the ancestor stack trace.
+
+ [32m✓[39m src/lib/anon/pairing.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 2401[2mms[22m[39m
+   [32m✓[39m anonymous contact pairing [2m(19)[22m
+     [33m[2m✓[22m[39m pairs two independent one-way inbox queues[33m 530[2mms[22m[39m
+     [33m[2m✓[22m[39m moves a contact to the new relay via a migration offer[33m 408[2mms[22m[39m
+     [33m[2m✓[22m[39m moves a live queue off a relay that failed before its rotation window[33m 366[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps a blocked contact blocked after it moves to another relay[33m 332[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/p2pManager.bundles.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 2434[2mms[22m[39m
+   [32m✓[39m P2PManager prekey bundle freshness [2m(2)[22m
+     [33m[2m✓[22m[39m refreshes the peer bundle before re-keying, so a rotated signed prekey is used[33m 1368[2mms[22m[39m
+     [33m[2m✓[22m[39m still wins when no refresh is possible by keeping the previous signed prekey[33m 1061[2mms[22m[39m
+ [32m✓[39m src/lib/anon/fuzz.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 2870[2mms[22m[39m
+   [32m✓[39m anon packet fuzz [2m(3)[22m
+     [33m[2m✓[22m[39m never throws an uncaught error on arbitrary bytes[33m 2021[2mms[22m[39m
+     [33m[2m✓[22m[39m round-trips random payloads of every legal size[33m 842[2mms[22m[39m
+ [32m✓[39m src/components/ChatScreen.transfer.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1992[2mms[22m[39m
+   [32m✓[39m ChatScreen file transfer wiring [2m(1)[22m
+     [33m[2m✓[22m[39m runs attachments through the transfer pipeline and reports SHA-256 verification[33m 1986[2mms[22m[39m
+ [32m✓[39m src/lib/anon/fuzz.relay.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3089[2mms[22m[39m
+   [32m✓[39m anon relay command fuzz [2m(4)[22m
+     [33m[2m✓[22m[39m mutated valid signatures are always rejected, never throw[33m 1262[2mms[22m[39m
+     [33m[2m✓[22m[39m random command bodies never corrupt a queue[33m 1672[2mms[22m[39m
+[90mstderr[2m | src/components/ChatsScreen.test.tsx[2m > [22m[2mChatsScreen - forwardRef openFolderModal[2m > [2
+2m[2mcalling ref openFolderModal renders folder modal
+[22m[39mAn update to ForwardRef inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/App.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 2910[2mms[22m[39m
+   [32m✓[39m App - desktop navigation rail [2m(12)[22m
+     [33m[2m✓[22m[39m shows the onboarding wizard on a fresh install[33m 763[2mms[22m[39m
+     [33m[2m✓[22m[39m opens a channel from a deep link hash[33m 416[2mms[22m[39m
+     [33m[2m✓[22m[39m opens a profile from a universal deep link hash[33m 359[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the mesh map from the desktop rail and closes it from the mobile header[33m 548[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 3469[2mms[22m[39m
+   [32m✓[39m AnonymousMessengerScreen [2m(14)[22m
+     [33m[2m✓[22m[39m starts with a link and QR flow without requiring network setup[33m 733[2mms[22m[39m
+     [33m[2m✓[22m[39m saves proxy-only settings encrypted and creates a shareable invite[33m 366[2mms[22m[39m
+     [33m[2m✓[22m[39m moves a queue to the next relay only after its relay keeps failing[33m 304[2mms[22m[39m
+     [33m[2m✓[22m[39m stores a hash-only report locally and applies sender blocking[33m 375[2mms[22m[39m
+ [32m✓[39m src/components/ChatsScreen.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 3377[2mms[22m[39m
+   [32m✓[39m ChatsScreen - mobile bottom navigation (localized) [2m(7)[22m
+     [33m[2m✓[22m[39m renders six bottom-nav tabs with localized keys and moves analytics to settings[33m 830[2mms[22m[39m
+     [33m[2m✓[22m[39m clears a chat unread badge when that conversation is opened[33m 378[2mms[22m[39m
+   [32m✓[39m ChatsScreen - join request indicators [2m(4)[22m
+     [33m[2m✓[22m[39m lets an admin approve and decline requests straight from the list[33m 434[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2mshows
+ a double check for a read message without a seen label or avatar
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/lib/security/vaultKey.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 5587[2mms[22m[39m
+   [32m✓[39m vault key wrapping [2m(7)[22m
+     [33m[2m✓[22m[39m wraps and unwraps a master key with a PIN[33m 1233[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a wrong PIN[33m 763[2mms[22m[39m
+     [33m[2m✓[22m[39m persists the wrapped key through storeWrappedMasterKey[33m 1607[2mms[22m[39m
+     [33m[2m✓[22m[39m removeWrappedMasterKey deletes the wrapped key[33m 746[2mms[22m[39m
+     [33m[2m✓[22m[39m different PINs produce different wrapped blobs[33m 1222[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2mopens
+ message photos in a dismissible media viewer
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2mopens
+ video attachments with native playback controls
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2mrende
+rs chat action menu in a top-level portal and closes it from the menu
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2mrende
+rs reply and forward quick actions on messages
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/lib/security/pinHash.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 8997[2mms[22m[39m
+   [32m✓[39m pinHash [2m(4)[22m
+     [33m[2m✓[22m[39m is deterministic for the same PIN and salt, and salt-specific[33m 1990[2mms[22m[39m
+     [33m[2m✓[22m[39m accepts the right PIN and rejects a wrong one[33m 2434[2mms[22m[39m
+     [33m[2m✓[22m[39m verifies a legacy fixed-salt hash and migrates it to a random salt[33m 3313[2mms[22m[39m
+     [33m[2m✓[22m[39m does not migrate when the legacy hash does not match[33m 1254[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message rendering[2m > [22m[2muses 
+a subtle highlight instead of an outer frame when replying to a message
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - swipe-to-reply gesture[2m > [22m[2m
+shows the reply indicator while dragging horizontally
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/FolderModal.test.tsx[2m > [22m[2mFolderModal - open/close[2m > [22m[2mrenders no
+thing when closed
+[22m[39mAn update to FolderModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - swipe-to-reply gesture[2m > [22m[2m
+starts a reply when the swipe crosses the threshold
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/FolderModal.test.tsx[2m > [22m[2mFolderModal - create folder save[2m > [22m[2msh
+ows error and does not call onSave when name is empty
+[22m[39mAn update to FolderModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/OnboardingWizard.test.tsx[2m > [22m[2mOnboardingWizard[2m > [22m[2mdoes not fini
+sh onboarding when profile persistence fails
+[22m[39monboarding: finish failed Error: storage is unavailable
+    at F:/AISTUDIO/nova-dark-messenger/src/components/OnboardingWizard.test.tsx:130:13
+    at Mock [90m(file:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/spy.BO0hTE3G.js
+:377:25[90m)[39m
+    at finish (F:/AISTUDIO/nova-dark-messenger/src/components/OnboardingWizard.tsx:67:7)
+    at executeDispatch [90m(F:\AISTUDIO\nova-dark-messenger\[39mnode_modules\[4mreact-dom[24m\cjs\react-dom-client.
+development.js:20804:9[90m)[39m
+    at runWithFiberInDEV [90m(F:\AISTUDIO\nova-dark-messenger\[39mnode_modules\[4mreact-dom[24m\cjs\react-dom-clien
+t.development.js:1048:13[90m)[39m
+    at processDispatchQueue [90m(F:\AISTUDIO\nova-dark-messenger\[39mnode_modules\[4mreact-dom[24m\cjs\react-dom-cl
+ient.development.js:20854:19[90m)[39m
+    at [90mF:\AISTUDIO\nova-dark-messenger\[39mnode_modules\[4mreact-dom[24m\cjs\react-dom-client.development.js:21
+423:9
+    at batchedUpdates$1 [90m(F:\AISTUDIO\nova-dark-messenger\[39mnode_modules\[4mreact-dom[24m\cjs\react-dom-client
+.development.js:3437:40[90m)[39m
+    at dispatchEventForPluginEventSystem [90m(F:\AISTUDIO\nova-dark-messenger\[39mnode_modules\[4mreact-dom[24m\cjs
+\react-dom-client.development.js:21008:7[90m)[39m
+    at dispatchEvent [90m(F:\AISTUDIO\nova-dark-messenger\[39mnode_modules\[4mreact-dom[24m\cjs\react-dom-client.de
+velopment.js:26142:11[90m)[39m
+
+ [32m✓[39m src/lib/p2p/p2pManager.rekey.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1273[2mms[22m[39m
+   [32m✓[39m P2PManager re-keying after edit/delete [2m(2)[22m
+     [33m[2m✓[22m[39m keeps the conversation working across a re-key and rejects a stale reset[33m 1000[2mms[22m[39m
+[90mstderr[2m | src/components/FolderModal.test.tsx[2m > [22m[2mFolderModal - create folder save[2m > [22m[2mca
+lls onSave with folder object when name provided
+[22m[39mAn update to FolderModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/FolderModal.test.tsx[2m > [22m[2mFolderModal - manage tab[2m > [22m[2mlists fold
+ers and shows default badge
+[22m[39mAn update to FolderModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/FolderModal.test.tsx[2m > [22m[2mFolderModal - manage tab[2m > [22m[2mcalls onDe
+lete for non-default folder
+[22m[39mAn update to FolderModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/FolderModal.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1392[2mms[22m[39m
+   [32m✓[39m FolderModal - create folder save [2m(2)[22m
+     [33m[2m✓[22m[39m shows error and does not call onSave when name is empty[33m 551[2mms[22m[39m
+ [32m✓[39m src/components/SponsoredPostCard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1262[2mms[22m[39m
+   [32m✓[39m SponsoredPostCard [2m(5)[22m
+     [33m[2m✓[22m[39m renders a native card with a visible ad label and no overlay media[33m 730[2mms[22m[39m
+ [32m✓[39m src/components/OnboardingWizard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1453[2mms[22m[39m
+   [32m✓[39m OnboardingWizard [2m(5)[22m
+     [33m[2m✓[22m[39m renders the language selection step first[33m 463[2mms[22m[39m
+     [33m[2m✓[22m[39m requires a Unicode nickname before identity setup and saves it without a phone number[33m 331[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/p2pManager.e2e.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1335[2mms[22m[39m
+   [32m✓[39m P2PManager end-to-end: two peers exchange a message [2m(2)[22m
+     [33m[2m✓[22m[39m delivers an encrypted message from alice to bob over the relay[33m 1000[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a message to an unknown peer without a bundle[33m 332[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - swipe-to-reply gesture[2m > [22m[2m
+does not start a reply below the threshold
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/ScheduleMessageModal.visual.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1257[2mms[22m[39m
+   [32m✓[39m ScheduleMessageModal visual snapshot [2m(11)[22m
+     [33m[2m✓[22m[39m renders header with accent clock chip and close button[33m 494[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - swipe-to-reply gesture[2m > [22m[2m
+cancels the gesture on pointer cancel
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/ContactShareModal.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1077[2mms[22m[39m
+   [32m✓[39m ContactShareModal - privacy & consent [2m(7)[22m
+     [33m[2m✓[22m[39m requires consent before sharing but always allows cancelling[33m 374[2mms[22m[39m
+ [32m✓[39m src/lib/crypto/ratchet.pq.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1149[2mms[22m[39m
+   [32m✓[39m hybrid PQ X3DH (ML-KEM-768) [2m(6)[22m
+     [33m[2m✓[22m[39m establishes a working session with a PQ bundle and round-trips a message[33m 471[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - swipe-to-reply gesture[2m > [22m[2m
+does not turn mouse hover after a click into a swipe
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/ProfileScreen.test.tsx [2m([22m[2m45 tests[22m[2m)[22m[33m 12389[2mms[22m[39m
+   [32m✓[39m ProfileScreen - header and avatar [2m(6)[22m
+     [33m[2m✓[22m[39m keeps avatar edit and remove buttons outside the clipped avatar circle[33m 556[2mms[22m[39m
+   [32m✓[39m ProfileScreen - quick actions [2m(5)[22m
+     [33m[2m✓[22m[39m opens and closes the audio call overlay[33m 439[2mms[22m[39m
+   [32m✓[39m ProfileScreen - inline field editing [2m(4)[22m
+     [33m[2m✓[22m[39m edits the nickname and persists it locally[33m 317[2mms[22m[39m
+     [33m[2m✓[22m[39m edits the additional phone number[33m 355[2mms[22m[39m
+   [32m✓[39m ProfileScreen - contact options [2m(8)[22m
+     [33m[2m✓[22m[39m edits a contact through the modal and persists every field[33m 618[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels contact editing without persisting[33m 431[2mms[22m[39m
+     [33m[2m✓[22m[39m copies the contact ID and shows feedback[33m 312[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the share modal from the menu[33m 383[2mms[22m[39m
+     [33m[2m✓[22m[39m closes the menu with Escape and with an outside click[33m 308[2mms[22m[39m
+   [32m✓[39m ProfileScreen - media tabs and lightbox [2m(7)[22m
+     [33m[2m✓[22m[39m filters photos and videos[33m 426[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the lightbox, navigates with buttons and closes with Escape[33m 466[2mms[22m[39m
+     [33m[2m✓[22m[39m swipes between media items on touch devices[33m 403[2mms[22m[39m
+     [33m[2m✓[22m[39m shares media through the clipboard fallback and downloads it[33m 478[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the chat from the lightbox[33m 309[2mms[22m[39m
+     [33m[2m✓[22m[39m downloads files, copies links and plays voice notes[33m 794[2mms[22m[39m
+   [32m✓[39m ProfileScreen - device linking [2m(4)[22m
+     [33m[2m✓[22m[39m completes the two-device handshake through link and reply codes[33m 608[2mms[22m[39m
+     [33m[2m✓[22m[39m runs live encrypted history transfer across linked devices[33m 694[2mms[22m[39m
+ [32m✓[39m src/lib/storage/backup.kdf.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 13802[2mms[22m[39m
+   [32m✓[39m .nova-backup KDF [2m(11)[22m
+     [33m[2m✓[22m[39m writes new backups with Argon2id params (v2 file)[33m 887[2mms[22m[39m
+     [33m[2m✓[22m[39m round-trips a v2 Argon2id backup[33m 1993[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a wrong passphrase on an Argon2id backup[33m 1982[2mms[22m[39m
+     [33m[2m✓[22m[39m still restores legacy PBKDF2 v1 files[33m 1312[2mms[22m[39m
+     [32m✓[39m verifyEncryptedBackup (dry-run restore) [2m(5)[22m
+       [33m[2m✓[22m[39m returns true for a valid backup with correct passphrase[33m 2019[2mms[22m[39m
+       [33m[2m✓[22m[39m returns false for a valid backup with wrong passphrase[33m 1781[2mms[22m[39m
+       [33m[2m✓[22m[39m does not mutate any state (dry-run)[33m 3818[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - swipe-to-reply gesture[2m > [22m[2m
+does not start a reply while forward selection is active
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - send button interactions[2m > [22m[
+2msends the typed message on keyboard activation (click with detail 0)
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/CommunitiesPanel.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1260[2mms[22m[39m
+   [32m✓[39m CommunitiesPanel [2m(4)[22m
+     [33m[2m✓[22m[39m creates a community linking a channel and a discussion group[33m 716[2mms[22m[39m
+     [33m[2m✓[22m[39m edits the linked channel and deletes the community[33m 312[2mms[22m[39m
+ [32m✓[39m src/components/SettingsModal.test.tsx [2m([22m[2m32 tests[22m[2m)[22m[33m 14422[2mms[22m[39m
+   [32m✓[39m SettingsModal [2m(32)[22m
+     [33m[2m✓[22m[39m renders an accessible dialog[33m 657[2mms[22m[39m
+     [33m[2m✓[22m[39m toggles notification preferences and persists them[33m 372[2mms[22m[39m
+     [33m[2m✓[22m[39m offers light mode and applies a high-contrast accent palette[33m 325[2mms[22m[39m
+     [33m[2m✓[22m[39m applies and persists the selected font size[33m 338[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the dialog open after changing language[33m 337[2mms[22m[39m
+     [33m[2m✓[22m[39m always allows selecting the default theme[33m 348[2mms[22m[39m
+     [33m[2m✓[22m[39m clears cached chats and shows feedback[33m 342[2mms[22m[39m
+     [33m[2m✓[22m[39m deletes all data without a PIN after confirmation[33m 396[2mms[22m[39m
+     [33m[2m✓[22m[39m requires a valid PIN before deleting data when a passcode is enabled[33m 938[2mms[22m[39m
+     [33m[2m✓[22m[39m requires the current passcode before removing it[33m 1191[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the Terms and Privacy documents instead of a placeholder[33m 593[2mms[22m[39m
+     [33m[2m✓[22m[39m requires an 8 character passphrase before exporting a backup[33m 710[2mms[22m[39m
+     [33m[2m✓[22m[39m persists the metadata minimization opt-in and reports cover traffic state[33m 384[2mms[22m[39m
+     [33m[2m✓[22m[39m uploads the encrypted backup to a cloud endpoint instead of saving locally[33m 970[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects a cloud endpoint without an http scheme[33m 620[2mms[22m[39m
+     [33m[2m✓[22m[39m restores a backup downloaded from the cloud[33m 996[2mms[22m[39m
+     [33m[2m✓[22m[39m never restores a backup with an implicit default passphrase[33m 520[2mms[22m[39m
+     [33m[2m✓[22m[39m copies the recovery phrase and shows confirmation[33m 567[2mms[22m[39m
+     [33m[2m✓[22m[39m shows local ad preferences and resets them[33m 461[2mms[22m[39m
+     [33m[2m✓[22m[39m restores one hidden ad and unblocks one advertiser[33m 606[2mms[22m[39m
+     [33m[2m✓[22m[39m surfaces undelivered join requests with a manual retry[33m 405[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - send button interactions[2m > [22m[
+2mdoes not send on right click
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - send button interactions[2m > [22m[
+2madds a recorded voice note to the conversation when sent
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - long press and double tap[2m > [22m
+[2mopens the reaction picker after a long press
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - long press and double tap[2m > [22m
+[2mcancels the long press when the pointer moves vertically
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstdout[2m | src/server.test.ts
+[22m[39m◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+[anon] routing public key: BqJkTs0Awg6FeDjmi7R3_8h5PXLcsyek1uDj_DOJkXE
+
+[90mstderr[2m | src/server.test.ts
+[22m[39m[anon] ANON_ROUTING_PRIVATE_KEY not set; generated an ephemeral routing key. Set it for stable proxy mode.
+
+(node:19392) TimeoutOverflowWarning: 2592000000 does not fit into a 32-bit signed integer.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - long press and double tap[2m > [22m
+[2mdoes not open the reaction picker via long press in forward-select mode
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/server.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 8481[2mms[22m[39m
+ [32m✓[39m src/components/PinLockScreen.visual.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1435[2mms[22m[39m
+   [32m✓[39m PinLockScreen visual snapshot [2m(13)[22m
+     [33m[2m✓[22m[39m shows a fingerprint button only when biometric unlock is enabled[33m 504[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - long press and double tap[2m > [22m
+[2mopens the reaction picker on double tap
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/lib/p2p/groupManager.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 902[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - long press and double tap[2m > [22m
+[2mignores taps that land on interactive message controls
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/ChannelCreateModal.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1156[2mms[22m[39m
+   [32m✓[39m ChannelCreateModal - visibility [2m(2)[22m
+     [33m[2m✓[22m[39m creates a public channel by default[33m 813[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a private channel when the private option is selected[33m 336[2mms[22m[39m
+ [32m✓[39m src/components/ChannelListPanel.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1213[2mms[22m[39m
+   [32m✓[39m ChannelListPanel [2m(7)[22m
+     [33m[2m✓[22m[39m renders only channels and marks the active one[33m 820[2mms[22m[39m
+ [32m✓[39m src/components/MeshRadar.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 1103[2mms[22m[39m
+   [32m✓[39m MeshRadar [2m(9)[22m
+     [33m[2m✓[22m[39m renders mesh radar with default nodes and links[33m 322[2mms[22m[39m
+ [32m✓[39m src/components/ChannelScreen.ads.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1240[2mms[22m[39m
+   [32m✓[39m ChannelScreen sponsored slot [2m(3)[22m
+     [33m[2m✓[22m[39m places one native ad after the first posts, not in the first card[33m 724[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - long press and double tap[2m > [22m
+[2mcloses the reaction picker on Escape
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/SanctionScreen.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 972[2mms[22m[39m
+   [32m✓[39m SanctionScreen [2m(5)[22m
+     [33m[2m✓[22m[39m submits one appeal and shows its status[33m 463[2mms[22m[39m
+ [32m✓[39m src/components/ReportSheet.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 914[2mms[22m[39m
+   [32m✓[39m ReportSheet [2m(2)[22m
+     [33m[2m✓[22m[39m requires a reason, then queues the report and shows the case id[33m 713[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - long press and double tap[2m > [22m
+[2mreacting to a message does not auto-scroll the conversation to the bottom
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/lib/ui/NovaCalendar.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1076[2mms[22m[39m
+   [32m✓[39m NovaCalendar [2m(2)[22m
+     [33m[2m✓[22m[39m selects a day and preserves the time of day[33m 788[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 1032[2mms[22m[39m
+   [32m✓[39m UI visual snapshot - NovaButton [2m(3)[22m
+     [33m[2m✓[22m[39m matches default ghost visual snapshot[33m 464[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaPrimitives.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 893[2mms[22m[39m
+   [32m✓[39m NovaIconButton [2m(3)[22m
+     [33m[2m✓[22m[39m exposes the label as its accessible name and title[33m 488[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - horizontal lists hide scrollbar[2m > 
+[22m[2mquick search chips list uses no-scrollbar when search opened
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - horizontal lists hide scrollbar[2m > 
+[22m[2memoji quick bar uses no-scrollbar when emoji picker opened
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - horizontal lists hide scrollbar[2m > 
+[22m[2msmart replies list uses no-scrollbar by default
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/PostCommentsSheet.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 864[2mms[22m[39m
+   [32m✓[39m PostCommentsSheet [2m(6)[22m
+     [33m[2m✓[22m[39m lists the comments and counts them in the title[33m 543[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - smart replies[2m > [22m[2mhides sug
+gestions when the last message is outgoing
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - smart replies[2m > [22m[2mshows sug
+gestions after an incoming message
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/lib/ui/NovaReaction.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 920[2mms[22m[39m
+   [32m✓[39m NovaReactionPill [2m(3)[22m
+     [33m[2m✓[22m[39m marks the pill as pressed only when the user reacted[33m 427[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message edit[2m > [22m[2medits an o
+wn message and marks it as edited
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders full-screen overlay with dark bg and animate-in
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders connecting state with amber ping dot
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mtransitions to connected state with green pulse after timer
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders top bar controls: minimize, encryption badge, quality badge
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message edit[2m > [22m[2mcancels ed
+iting without changing the message
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders self view PIP with camera on and viewfinder brackets
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders camera off state with VideoOff icon
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders filter notification pill when filter active
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders bottom dock with camera, mic, flip, speaker, filter, end call
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mtoggles mic to off state with red bg
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+ [32m✓[39m src/components/WallpaperSettingsModal.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 791[2mms[22m[39m
+   [32m✓[39m WallpaperSettingsModal premium gating [2m(3)[22m
+     [33m[2m✓[22m[39m marks premium wallpapers as locked and opens checkout instead of applying[33m 476[2mms[22m[39m
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mdisables flip camera when camera off
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 879[2mms[22m[39m
+ [32m✓[39m src/lib/anon/groups.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 909[2mms[22m[39m
+   [32m✓[39m encrypted group fan-out [2m(4)[22m
+     [33m[2m✓[22m[39m delivers one sealed group message per member queue and every member opens it[33m 528[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message delete[2m > [22m[2mdeletes 
+an own message from the more menu and removes it entirely after the animation
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/MeshMap.privacy.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 963[2mms[22m[39m
+   [32m✓[39m MeshMap location privacy [2m(1)[22m
+     [33m[2m✓[22m[39m does not request GPS on mount and pauses external tiles while showing a precise fix[33m 955[2mms[22m[39m
+ [32m✓[39m src/components/VoiceMemoInput.visual.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 706[2mms[22m[39m
+   [32m✓[39m VoiceMemoInput visual snapshot [2m(4)[22m
+     [33m[2m✓[22m[39m does not send a simulated voice note when microphone access is denied[33m 424[2mms[22m[39m
+ [32m✓[39m src/components/MessageInlineKeyboard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 801[2mms[22m[39m
+   [32m✓[39m MessageInlineKeyboard [2m(4)[22m
+     [33m[2m✓[22m[39m renders callback and url buttons[33m 578[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaColorChip.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 692[2mms[22m[39m
+   [32m✓[39m NovaColorChip [2m(8)[22m
+     [33m[2m✓[22m[39m applies selected state styles[33m 422[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaInput.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 617[2mms[22m[39m
+   [32m✓[39m NovaInput [2m(9)[22m
+     [33m[2m✓[22m[39m shows error message when provided[33m 355[2mms[22m[39m
+ [32m✓[39m src/lib/anon/session.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 608[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - message delete[2m > [22m[2moffers a
+n Undo toast that brings the message back
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/lib/ui/NovaSelectableButton.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 601[2mms[22m[39m
+   [32m✓[39m NovaSelectableButton [2m(8)[22m
+     [33m[2m✓[22m[39m renders button with label and icon[33m 454[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaButton.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 626[2mms[22m[39m
+   [32m✓[39m NovaButton [2m(11)[22m
+     [33m[2m✓[22m[39m renders button with default ghost variant and sm size[33m 397[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaModal.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 595[2mms[22m[39m
+   [32m✓[39m NovaModal [2m(8)[22m
+     [33m[2m✓[22m[39m renders dialog with role and aria-modal when open[33m 366[2mms[22m[39m
+ [32m✓[39m src/lib/crypto/senderKeys.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 513[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaToggle.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 737[2mms[22m[39m
+   [32m✓[39m NovaToggle [2m(8)[22m
+     [33m[2m✓[22m[39m renders toggle with role switch and unchecked state[33m 536[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaNavButton.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 636[2mms[22m[39m
+   [32m✓[39m NovaNavButton [2m(7)[22m
+     [33m[2m✓[22m[39m renders nav button with icon and label[33m 484[2mms[22m[39m
+ [32m✓[39m src/lib/anon/proxy.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 501[2mms[22m[39m
+ [32m✓[39m src/lib/anon/relay.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 594[2mms[22m[39m
+ [32m✓[39m src/lib/anon/fileTransfer.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 403[2mms[22m[39m
+   [32m✓[39m anonymous file transfer [2m(4)[22m
+     [33m[2m✓[22m[39m rejects oversized files and malformed envelopes[33m 311[2mms[22m[39m
+ [32m✓[39m src/lib/anon/anonymity.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 472[2mms[22m[39m
+   [32m✓[39m group fan-out [2m(1)[22m
+     [33m[2m✓[22m[39m delivers one sealed copy per member queue[33m 400[2mms[22m[39m
+ [32m✓[39m src/components/chat/CommandMenu.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 545[2mms[22m[39m
+   [32m✓[39m CommandMenu [2m(3)[22m
+     [33m[2m✓[22m[39m renders a menu item per command with slash prefix[33m 465[2mms[22m[39m
+ [32m✓[39m src/components/JoinRequestNotice.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 606[2mms[22m[39m
+   [32m✓[39m JoinRequestNotice [2m(3)[22m
+     [33m[2m✓[22m[39m opens the group or dismisses the notice[33m 470[2mms[22m[39m
+ [32m✓[39m src/components/AudioWaveformPlayer.visual.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 617[2mms[22m[39m
+ [32m✓[39m src/lib/anon/pairingIdentity.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 548[2mms[22m[39m
+ [32m✓[39m src/components/MiniAppIframe.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 599[2mms[22m[39m
+ [32m✓[39m src/components/LanguageSwitcher.visual.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 318[2mms[22m[39m
+ [32m✓[39m src/components/SanctionGate.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 365[2mms[22m[39m
+ [32m✓[39m src/lib/anon/storage.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 512[2mms[22m[39m
+ [32m✓[39m src/lib/anon/blocks.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 430[2mms[22m[39m
+ [32m✓[39m src/lib/anon/signing.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 285[2mms[22m[39m
+ [32m✓[39m src/lib/anon/routing.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 295[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/webrtc.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 389[2mms[22m[39m
+ [32m✓[39m packages/bot-gateway/src/http.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 276[2mms[22m[39m
+ [32m✓[39m src/lib/anon/jitter.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 285[2mms[22m[39m
+ [32m✓[39m src/lib/anon/metadata.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 267[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/deviceLinking.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 224[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/fileTransfer.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaAvatar.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[32m 236[2mms[22m[39m
+ [32m✓[39m src/components/DesignTokensModal.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 191[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - group chat and P2P wiring[2m > [22m
+[2mtoggles view-once mode from the send options
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/lib/anon/tor.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/roomChannel.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 222[2mms[22m[39m
+[90mstderr[2m | src/components/ChatScreen.test.tsx[2m > [22m[2mChatScreen - group chat and P2P wiring[2m > [22m
+[2msets a disappearing timer from the send options
+[22m[39mAn update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+An update to ChatScreen inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/w
+rap-tests-with-act
+
+ [32m✓[39m src/components/ChatScreen.test.tsx [2m([22m[2m47 tests[22m[2m)[22m[33m 46993[2mms[22m[39m
+   [32m✓[39m ChatScreen - message rendering [2m(10)[22m
+     [33m[2m✓[22m[39m renders message bubbles with ids for gesture targeting[33m 680[2mms[22m[39m
+     [33m[2m✓[22m[39m renders multiple message bubbles for katie conversation[33m 478[2mms[22m[39m
+     [33m[2m✓[22m[39m surfaces changed peer keys in the chat and protection history[33m 1279[2mms[22m[39m
+     [33m[2m✓[22m[39m marks incoming messages read when opening the conversation[33m 630[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a double check for a read message without a seen label or avatar[33m 562[2mms[22m[39m
+     [33m[2m✓[22m[39m opens message photos in a dismissible media viewer[33m 1334[2mms[22m[39m
+     [33m[2m✓[22m[39m opens video attachments with native playback controls[33m 677[2mms[22m[39m
+     [33m[2m✓[22m[39m renders chat action menu in a top-level portal and closes it from the menu[33m 1628[2mms[22m[39m
+     [33m[2m✓[22m[39m renders reply and forward quick actions on messages[33m 438[2mms[22m[39m
+     [33m[2m✓[22m[39m uses a subtle highlight instead of an outer frame when replying to a message[33m 706[2mms[22m[39m
+   [32m✓[39m ChatScreen - swipe-to-reply gesture [2m(6)[22m
+     [33m[2m✓[22m[39m shows the reply indicator while dragging horizontally[33m 634[2mms[22m[39m
+     [33m[2m✓[22m[39m starts a reply when the swipe crosses the threshold[33m 840[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start a reply below the threshold[33m 888[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels the gesture on pointer cancel[33m 839[2mms[22m[39m
+     [33m[2m✓[22m[39m does not turn mouse hover after a click into a swipe[33m 453[2mms[22m[39m
+     [33m[2m✓[22m[39m does not start a reply while forward selection is active[33m 844[2mms[22m[39m
+   [32m✓[39m ChatScreen - send button interactions [2m(3)[22m
+     [33m[2m✓[22m[39m sends the typed message on keyboard activation (click with detail 0)[33m 905[2mms[22m[39m
+     [33m[2m✓[22m[39m does not send on right click[33m 802[2mms[22m[39m
+     [33m[2m✓[22m[39m adds a recorded voice note to the conversation when sent[33m 646[2mms[22m[39m
+   [32m✓[39m ChatScreen - long press and double tap [2m(7)[22m
+     [33m[2m✓[22m[39m opens the reaction picker after a long press[33m 756[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels the long press when the pointer moves vertically[33m 514[2mms[22m[39m
+     [33m[2m✓[22m[39m does not open the reaction picker via long press in forward-select mode[33m 831[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the reaction picker on double tap[33m 831[2mms[22m[39m
+     [33m[2m✓[22m[39m ignores taps that land on interactive message controls[33m 676[2mms[22m[39m
+     [33m[2m✓[22m[39m closes the reaction picker on Escape[33m 904[2mms[22m[39m
+     [33m[2m✓[22m[39m reacting to a message does not auto-scroll the conversation to the bottom[33m 997[2mms[22m[39m
+   [32m✓[39m ChatScreen - horizontal lists hide scrollbar [2m(3)[22m
+     [33m[2m✓[22m[39m quick search chips list uses no-scrollbar when search opened[33m 735[2mms[22m[39m
+     [33m[2m✓[22m[39m emoji quick bar uses no-scrollbar when emoji picker opened[33m 776[2mms[22m[39m
+   [32m✓[39m ChatScreen - smart replies [2m(2)[22m
+     [33m[2m✓[22m[39m hides suggestions when the last message is outgoing[33m 612[2mms[22m[39m
+   [32m✓[39m ChatScreen - message edit [2m(2)[22m
+     [33m[2m✓[22m[39m edits an own message and marks it as edited[33m 1464[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels editing without changing the message[33m 1232[2mms[22m[39m
+   [32m✓[39m ChatScreen - message delete [2m(2)[22m
+     [33m[2m✓[22m[39m deletes an own message from the more menu and removes it entirely after the animation[33m 1203[2mms[22m[39m
+     [33m[2m✓[22m[39m offers an Undo toast that brings the message back[33m 1562[2mms[22m[39m
+   [32m✓[39m ChatScreen - group chat and P2P wiring [2m(12)[22m
+     [33m[2m✓[22m[39m sends group messages through the sender-key group manager[33m 571[2mms[22m[39m
+     [33m[2m✓[22m[39m manages group members from the header dialog[33m 2147[2mms[22m[39m
+     [33m[2m✓[22m[39m promotes and demotes group members[33m 2870[2mms[22m[39m
+     [33m[2m✓[22m[39m adds system messages for roster and role changes[33m 2120[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps an invitee pending instead of making them an admin[33m 1426[2mms[22m[39m
+     [33m[2m✓[22m[39m badges pending join requests and approves them[33m 1657[2mms[22m[39m
+     [33m[2m✓[22m[39m lets a declined invitee ask again[33m 916[2mms[22m[39m
+     [33m[2m✓[22m[39m blocks roster edits for members who are not admins[33m 1443[2mms[22m[39m
+     [33m[2m✓[22m[39m generates and copies a group invite link[33m 1945[2mms[22m[39m
+     [33m[2m✓[22m[39m toggles view-once mode from the send options[33m 1299[2mms[22m[39m
+     [33m[2m✓[22m[39m sets a disappearing timer from the send options[33m 1508[2mms[22m[39m
+ [32m✓[39m src/lib/anon/transport.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 184[2mms[22m[39m
+ [32m✓[39m src/lib/ui/NovaCard.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 134[2mms[22m[39m
+ [32m✓[39m src/components/AppIcon.visual.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+ [32m✓[39m src/lib/messaging/sealedSender.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 168[2mms[22m[39m
+ [32m✓[39m src/lib/anon/httpRelay.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 173[2mms[22m[39m
+ [32m✓[39m src/lib/network/deepLinks.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 165[2mms[22m[39m
+ [32m✓[39m src/lib/i18n.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 115[2mms[22m[39m
+ [32m✓[39m src/lib/plugins/pluginHost.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m src/lib/ui/ScrollableRow.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 159[2mms[22m[39m
+ [32m✓[39m src/lib/anon/packet.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 146[2mms[22m[39m
+[90mstderr[2m | src/lib/bots/runtime.test.ts[2m > [22m[2mBotRuntime resilience[2m > [22m[2misolates handler err
+ors: one throwing handler does not break others
+[22m[39mBot echo handler error: Error: boom
+    at F:/AISTUDIO/nova-dark-messenger/src/lib/bots/runtime.test.ts:321:32
+    at BotRuntime.deliverUpdate (F:/AISTUDIO/nova-dark-messenger/src/lib/bots/runtime.ts:384:15)
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+    at F:/AISTUDIO/nova-dark-messenger/src/lib/bots/runtime.test.ts:323:20
+
+ [32m✓[39m src/lib/bots/runtime.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mescapes plain text
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders bold **text**
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders italic *text*
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders code `text`
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders strikethrough ~~text~~
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders links [text](url)
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders blockquote > text
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders headers # text
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mrenders list - item
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+[90mstderr[2m | src/lib/markdown.test.ts[2m > [22m[2mrenderMarkdown[2m > [22m[2mcombines multiple formats
+[22m[39mEach child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+Each child in a list should have a unique "key" prop.
+
+Check the top-level render call using <Fragment>. See https://react.dev/link/warning-keys for more information.
+
+ [32m✓[39m src/lib/markdown.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/liveLocation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/lib/premium.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m src/lib/anon/groupSession.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 48[2mms[22m[39m
+ [32m✓[39m src/lib/messaging/MessageEnvelope.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/lib/ui/formatCount.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m src/lib/anti-censorship/anti-censorship.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m src/lib/anon/push.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/network/TransportManager.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m src/lib/social/joinRequestRelay.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/lib/contacts/vcfParser.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/presence.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/lib/storage/keychain.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/lib/storage/relayBackup.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/MeshRoutingTable.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/crypto/safetyNumbers.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/lib/media/mediaCache.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/bots/miniApp.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+[90mstderr[2m | src/lib/account/account.test.ts[2m > [22m[2maccount store[2m > [22m[2msurfaces storage failures
+ instead of reporting a successful save
+[22m[39maccount: failed to persist profile Error: storage is unavailable
+    at F:/AISTUDIO/nova-dark-messenger/src/lib/account/account.test.ts:66:26
+    at [90mfile:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:1695:
+35
+    at [90mfile:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:2864:
+26
+    at [90mfile:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3402:
+20
+    at new Promise (<anonymous>)
+    at runWithCancel [90m(file:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/run.zB
+hXlcZQ.js:3397:10[90m)[39m
+    at [90mfile:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3381:
+20
+    at new Promise (<anonymous>)
+    at runWithTimeout [90m(file:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/run.z
+BhXlcZQ.js:3339:10[90m)[39m
+    at [90mfile:///F:/AISTUDIO/nova-dark-messenger/[39mnode_modules/[4mvitest[24m/dist/chunks/run.zBhXlcZQ.js:3989:
+64
+
+ [32m✓[39m src/lib/account/account.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m src/lib/social/groupJoinRequests.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/stickers.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/messaging/MessageQueue.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/media/imageThumbnail.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/lib/social/store.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m src/lib/security/peerKeyJournal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/lib/deeplinks.test.ts [2m([22m[2m27 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/meshMapNodes.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/lib/network/privacyMode.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/notifications/sounds.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/network/offlineQueue.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/moderation/store.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/mediaCall.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/lib/social/communities.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/search/globalSearch.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/httpRelay.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/anon/vectors.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/lib/contacts/contactOverrides.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m src/lib/anon/relayFailureStore.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/social/groupInvites.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/lib/security/secureWipe.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/ads/localAds.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/security/sanitize.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/storage/cloudBackup.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/bots/types.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/social/groupRoles.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/lib/network/offlineRelay.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/search/buildSearchIndex.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/lib/anon/spam.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [31m❯[39m src/lib/security/pinAttemptLimiter.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 29[2mms[22m[39m
+   [31m❯[39m PIN attempt limiter [2m(3)[22m
+     [32m✓[39m applies increasing lockouts after repeated incorrect PINs[32m 8[2mms[22m[39m
+     [32m✓[39m clears the retry state only when explicitly reset[32m 3[2mms[22m[39m
+[31m     [31m×[31m refuses to silently reset corrupted retry state[39m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/messaging/messageLifecycle.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/crypto/handles.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/anon/ids.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/anon/relayLatency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/broadcastManager.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/lib/network/tauriDeepLinks.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/analytics/localAnalytics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/lib/social/channelSubscriptions.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/p2p/receipts.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/anon/relayHealth.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/network/metadataMinimization.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/crypto/constantTime.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/lib/security/pinAttemptLimiter.test.ts[2m > [22mPIN attempt limiter[2m > [22mrefuses 
+to silently reset corrupted retry state
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m
+null
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m src/lib/security/pinAttemptLimiter.test.ts:[2m37:40[22m[39m
+    [90m 35|[39m   [34mit[39m([32m'refuses to silently reset corrupted retry state'[39m[33m,[39m () [33m=>[39
+m {
+    [90m 36|[39m     localStorage[33m.[39m[34msetItem[39m([32m'nova_pin_attempts_v1'[39m[33m,[39m [32m'{inva
+lid'[39m)[33m;[39m
+    [90m 37|[39m     [34mexpect[39m(() [33m=>[39m [34mgetPinLockoutUntil[39m())[33m.[39m[34mtoThrow[39m([3
+2m'corrupted'[39m)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m 38|[39m     expect(localStorage.getItem('nova_pin_attempts_v1')).toBe('{invali…
+    [90m 39|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m149 passed[39m[22m[90m (150)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1205 passed[39m[22m[90m (1206)[39m
+[2m   Start at [22m 13:45:17
+[2m   Duration [22m 93.63s[2m (environment 67%, setup 16%, tests 14%, import 2%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 150 times[39m[2m · 870.99s total, 67% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

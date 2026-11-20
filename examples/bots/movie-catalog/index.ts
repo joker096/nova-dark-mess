@@ -21,6 +21,8 @@ interface Movie {
   description: string;
   posterUrl?: string;
   streamUrls: StreamSource[];
+  director?: string;
+  actors?: string[];
   // Localized content (optional)
   translations?: Partial<Record<SupportedLang, { title: string; description: string; genre: string[] }>>;
 }
@@ -74,6 +76,8 @@ const MOVIES: Movie[] = [
     rating: 9.3,
     description: 'Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg',
+    director: 'Frank Darabont',
+    actors: ['Tim Robbins', 'Morgan Freeman', 'Bob Gunton'],
     streamUrls: [
       { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=6hB3S9bIaco', source: 'youtube', verified: true },
       { name: 'Internet Archive', url: 'https://archive.org/details/TheShawshankRedemption', source: 'archive', verified: true },
@@ -87,6 +91,8 @@ const MOVIES: Movie[] = [
     rating: 9.2,
     description: 'The aging patriarch of an organized crime dynasty transfers control of his clandestine empire to his reluctant youngest son.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/3bhkrj58Vtu7enYsRolD1fZdja1.jpg',
+    director: 'Francis Ford Coppola',
+    actors: ['Marlon Brando', 'Al Pacino', 'James Caan'],
     streamUrls: [
       { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=sY1S34973zA', source: 'youtube', verified: true },
       { name: 'Internet Archive', url: 'https://archive.org/details/TheGodfather_202301', source: 'archive', verified: true },
@@ -100,6 +106,8 @@ const MOVIES: Movie[] = [
     rating: 7.9,
     description: 'A group of people hide from bloodthirsty zombies in a rural Pennsylvania farmhouse. Public domain classic.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/akZz1YdqBQ3lML1Lq3DBGCKpk13.jpg',
+    director: 'George A. Romero',
+    actors: ['Duane Jones', 'Judith O\'Dea', 'Karl Hardman'],
     streamUrls: [
       { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/NightOfTheLivingDead', source: 'public_domain', verified: true },
       { name: 'YouTube Movies (Free)', url: 'https://www.youtube.com/watch?v=7QkC5r4nY8U', source: 'youtube', verified: true },
@@ -113,6 +121,8 @@ const MOVIES: Movie[] = [
     rating: 8.0,
     description: 'A newspaper editor uses every trick in the book to keep his ace reporter ex-wife from remarrying. Public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
+    director: 'Howard Hawks',
+    actors: ['Cary Grant', 'Rosalind Russell', 'Ralph Bellamy'],
     streamUrls: [
       { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/HisGirlFriday', source: 'public_domain', verified: true },
     ],
@@ -125,6 +135,8 @@ const MOVIES: Movie[] = [
     rating: 8.4,
     description: 'Dictator Adenoid Hynkel tries to expand his empire while a poor Jewish barber tries to avoid persecution. Public domain.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
+    director: 'Charlie Chaplin',
+    actors: ['Charlie Chaplin', 'Paulette Goddard', 'Jack Oakie'],
     streamUrls: [
       { name: 'Internet Archive (Public Domain)', url: 'https://archive.org/details/TheGreatDictator', source: 'public_domain', verified: true },
     ],
@@ -137,6 +149,8 @@ const MOVIES: Movie[] = [
     rating: 8.3,
     description: 'In a futuristic urban dystopia, the wealthy elite rule over the working class. Silent film masterpiece, public domain in some regions.',
     posterUrl: 'https://image.tmdb.org/t/p/w300/8mHdQZ8NQZ8NQZ8NQZ8NQZ8NQZ8.jpg',
+    director: 'Fritz Lang',
+    actors: ['Brigitte Helm', 'Alfred Abel', 'Gustav Fröhlich'],
     streamUrls: [
       { name: 'Internet Archive', url: 'https://archive.org/details/Metropolis', source: 'archive', verified: true },
     ],
@@ -304,11 +318,44 @@ function getRandomMovie(): Movie {
 function searchMovies(query: string): Movie[] {
   const q = query.toLowerCase().trim();
   if (!q) return [];
-  return MOVIES.filter(m =>
-    m.title.toLowerCase().includes(q) ||
-    m.genre.some(g => g.toLowerCase().includes(q)) ||
-    m.description.toLowerCase().includes(q)
-  );
+  
+  // Support special search operators: director:<name>, actor:<name>, year:<year>, rating:<min>
+  const directorMatch = q.match(/director:(\S+)/);
+  const actorMatch = q.match(/actor:(\S+)/);
+  const yearMatch = q.match(/year:(\d{4})/);
+  const ratingMatch = q.match(/rating:(\d+\.?\d*)/);
+  
+  // Remove operators from query for general search
+  const generalQuery = q
+    .replace(/director:\S+/g, '')
+    .replace(/actor:\S+/g, '')
+    .replace(/year:\d{4}/g, '')
+    .replace(/rating:\d+\.?\d*/g, '')
+    .trim();
+  
+  return MOVIES.filter(m => {
+    // General text search
+    const generalMatch = !generalQuery || 
+      m.title.toLowerCase().includes(generalQuery) ||
+      m.genre.some(g => g.toLowerCase().includes(generalQuery)) ||
+      m.description.toLowerCase().includes(generalQuery) ||
+      (m.director && m.director.toLowerCase().includes(generalQuery)) ||
+      (m.actors && m.actors.some(a => a.toLowerCase().includes(generalQuery)));
+    
+    // Director filter
+    const directorFilter = !directorMatch || (m.director && m.director.toLowerCase().includes(directorMatch[1].toLowerCase()));
+    
+    // Actor filter
+    const actorFilter = !actorMatch || (m.actors && m.actors.some(a => a.toLowerCase().includes(actorMatch[1].toLowerCase())));
+    
+    // Year filter
+    const yearFilter = !yearMatch || m.year === parseInt(yearMatch[1], 10);
+    
+    // Rating filter
+    const ratingFilter = !ratingMatch || m.rating >= parseFloat(ratingMatch[1]);
+    
+    return generalMatch && directorFilter && actorFilter && yearFilter && ratingFilter;
+  });
 }
 
 function getMoviesByGenre(genre: string): Movie[] {
@@ -1092,6 +1139,28 @@ function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][
   return keyboard;
 }
 
+function formatMovieCaption(movie: Movie, lang: SupportedLang): string {
+  const localized = getLocalizedMovie(movie, lang);
+  const genres = localized.genre.join(', ');
+  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
+    `⭐ ${movie.rating}/10 | ${genres}\n` +
+    `📖 ${localized.description}\n\n` +
+    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+}
+
+async function sendMovieAsPhoto(ctx: BotContext, chatId: string, movie: Movie, lang: SupportedLang): Promise<void> {
+  if (!movie.posterUrl) {
+    // Fallback to text message if no poster
+    await ctx.sendMessage(chatId, formatLocalizedMovieCard(movie, lang), { keyboard: createLocalizedMovieKeyboard(movie, lang) });
+    return;
+  }
+  await ctx.sendMessage(chatId, formatMovieCaption(movie, lang), {
+    photo: movie.posterUrl,
+    keyboard: createLocalizedMovieKeyboard(movie, lang),
+  });
+}
+
 function t(key: string, lang: string): string {
   const translation = TRANSLATIONS[key];
   if (!translation) return key;
@@ -1457,10 +1526,8 @@ const movieCatalogBot: BotModule = {
             movie = getRandomMovie();
           }
           await addToHistory(ctx, userId, movie.id);
-          await ctx.sendMessage(chatId,
-            formatLocalizedMovieCard(movie, lang) + '\n\n🎲 <b>Random pick!</b>',
-            { keyboard: createLocalizedMovieKeyboard(movie, lang) }
-          );
+          await sendMovieAsPhoto(ctx, chatId, movie, lang);
+          await ctx.sendMessage(chatId, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           return;
         }
 
@@ -1553,10 +1620,8 @@ const movieCatalogBot: BotModule = {
         if (data === 'random') {
           const movie = getRandomMovie();
           await addToHistory(ctx, userId, movie.id);
-          await ctx.editMessage(chat.id, messageId,
-            formatLocalizedMovieCard(movie, lang) + '\n\n🎲 <b>Random pick!</b>',
-            { keyboard: createLocalizedMovieKeyboard(movie, lang) }
-          );
+          await sendMovieAsPhoto(ctx, chat.id, movie, lang);
+          await ctx.sendMessage(chat.id, '🎲 <b>Random pick!</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           await ctx.answerCallbackQuery(queryId);
           return;
         }
@@ -1749,10 +1814,8 @@ const movieCatalogBot: BotModule = {
           const movie = MOVIES.find(m => m.id === movieId);
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
-            await ctx.editMessage(chat.id, messageId,
-              formatLocalizedMovieCard(movie, lang) + '\n\n▶️ <b>Select a legal source to watch:</b>',
-              { keyboard: createLocalizedMovieKeyboard(movie, lang) }
-            );
+            await sendMovieAsPhoto(ctx, chat.id, movie, lang);
+            await ctx.sendMessage(chat.id, '▶️ <b>Select a legal source to watch:</b>', { keyboard: createLocalizedMovieKeyboard(movie, lang) });
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
           }
