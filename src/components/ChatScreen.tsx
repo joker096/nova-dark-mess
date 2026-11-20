@@ -233,6 +233,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   });
   const [botTyping, setBotTyping] = useState(false);
 
+  // Check if this is a new bot chat (no messages yet)
+  const isNewBotChat = botId && messages.length === 0 && !pendingBotStart;
+
   // Wire the bot session's MessageSink into this chat so bot outgoing
   // messages are rendered in the transcript (docs/bots-roadmap.md §B4).
   // Local (L1) bots use a local sink that renders into the transcript.
