@@ -1129,7 +1129,7 @@ const movieCatalogBot: BotModule = {
         if (data === 'faq') {
           await ctx.editMessage(chat.id, messageId,
             '❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:',
-            { keyboard: createFAQKeyboard() }
+            { keyboard: createTranslatedFAQKeyboard(undefined, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1139,8 +1139,8 @@ const movieCatalogBot: BotModule = {
           const categoryId = data.split(':')[1];
           const cat = FAQ_CATEGORIES.find(c => c.id === categoryId);
           await ctx.editMessage(chat.id, messageId,
-            `❓ <b>${cat?.label || 'FAQ'}</b>\n\nSelect a question:`,
-            { keyboard: createFAQKeyboard(categoryId) }
+            `❓ <b>${getFAQCategoryLabel(categoryId, lang)}</b>\n\nSelect a question:`,
+            { keyboard: createTranslatedFAQKeyboard(categoryId, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1153,8 +1153,8 @@ const movieCatalogBot: BotModule = {
           const faq = questions[index];
           if (faq) {
             await ctx.editMessage(chat.id, messageId,
-              formatFAQAnswer(faq, categoryId, index),
-              { keyboard: createFAQKeyboard(categoryId) }
+              formatTranslatedFAQAnswer(faq, categoryId, index, lang),
+              { keyboard: createTranslatedFAQKeyboard(categoryId, lang) }
             );
           }
           await ctx.answerCallbackQuery(queryId);
@@ -1164,20 +1164,20 @@ const movieCatalogBot: BotModule = {
         if (data === 'watchlist_clear') {
           await clearWatchlist(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
-            '⭐ <b>Watchlist cleared</b>',
-            { keyboard: [[{ text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+            `⭐ <b>${t('watchlist_cleared', lang)}</b>`,
+            { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
           );
-          await ctx.answerCallbackQuery(queryId, { text: 'Watchlist cleared' });
+          await ctx.answerCallbackQuery(queryId, { text: t('watchlist_cleared', lang) });
           return;
         }
 
         if (data === 'history_clear') {
           await clearHistory(ctx, userId);
           await ctx.editMessage(chat.id, messageId,
-            '📜 <b>History cleared</b>',
-            { keyboard: [[{ text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+            `📜 <b>${t('history_cleared', lang)}</b>`,
+            { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
           );
-          await ctx.answerCallbackQuery(queryId, { text: 'History cleared' });
+          await ctx.answerCallbackQuery(queryId, { text: t('history_cleared', lang) });
           return;
         }
 
@@ -1186,7 +1186,7 @@ const movieCatalogBot: BotModule = {
           const added = await addToWatchlist(ctx, userId, movieId);
           const movie = MOVIES.find(m => m.id === movieId);
           await ctx.answerCallbackQuery(queryId, {
-            text: added ? `Added "${movie?.title}" to watchlist` : 'Already in watchlist',
+            text: added ? `${t('added_watchlist', lang)}: ${movie?.title}` : t('already_watchlist', lang),
             showAlert: false,
           });
           return;
@@ -1195,8 +1195,8 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('popular_page:')) {
           const page = parseInt(data.split(':')[1], 10);
           await ctx.editMessage(chat.id, messageId,
-            '🔥 <b>Popular Movies</b>\n\nTop rated free movies:',
-            { keyboard: createPopularKeyboard(page) }
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            { keyboard: createTranslatedPopularKeyboard(page, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1205,8 +1205,8 @@ const movieCatalogBot: BotModule = {
         if (data.startsWith('genres_page:')) {
           const page = parseInt(data.split(':')[1], 10);
           await ctx.editMessage(chat.id, messageId,
-            '🎭 <b>Browse by Genre</b>\n\nSelect a genre:',
-            { keyboard: createGenresKeyboard(page) }
+            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            { keyboard: createTranslatedGenresKeyboard(page, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1219,7 +1219,7 @@ const movieCatalogBot: BotModule = {
           const results = searchMovies(query);
           await ctx.editMessage(chat.id, messageId,
             `🔍 <b>Search Results for "${query}"</b> (${results.length} found):`,
-            { keyboard: createSearchResultsKeyboard(results, query, page) }
+            { keyboard: createTranslatedSearchResultsKeyboard(results, query, page, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1235,7 +1235,7 @@ const movieCatalogBot: BotModule = {
           const keyboard: any[][] = movies.map(m => [
             { text: `🎬 ${m.title} (${m.year}) ⭐${m.rating}`, callback_data: `movie:${m.id}` }
           ]);
-          keyboard.push([{ text: '🏠 Main Menu', callback_data: 'main_menu' }]);
+          keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
           await ctx.editMessage(chat.id, messageId,
             `🎭 <b>${genre.charAt(0).toUpperCase() + genre.slice(1)} Movies</b> (${movies.length} found):`,
             { keyboard }
@@ -1251,7 +1251,7 @@ const movieCatalogBot: BotModule = {
             await addToHistory(ctx, userId, movie.id);
             await ctx.editMessage(chat.id, messageId,
               formatMovieCard(movie) + '\n\n▶️ <b>Select a legal source to watch:</b>',
-              { keyboard: createMovieKeyboard(movie) }
+              { keyboard: createTranslatedMovieKeyboard(movie, lang) }
             );
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
@@ -1266,6 +1266,7 @@ const movieCatalogBot: BotModule = {
       if (update.type === 'inline_query') {
         const query = update.payload.query.trim().toLowerCase();
         const results = query ? searchMovies(query) : MOVIES.slice(0, 20);
+        const lang = update.payload.language || 'en';
 
         await ctx.answerInlineQuery(update.payload.id, results.slice(0, 20).map(movie => ({
           type: 'article',
@@ -1276,7 +1277,7 @@ const movieCatalogBot: BotModule = {
             message_text: formatMovieCard(movie),
             parse_mode: 'HTML',
           },
-          reply_markup: { inline_keyboard: createMovieKeyboard(movie) },
+          reply_markup: { inline_keyboard: createTranslatedMovieKeyboard(movie, lang) },
           thumbnail_url: movie.posterUrl,
         })));
         return;
