@@ -20,7 +20,7 @@ import { encodePqSecret, generatePqKemKeyPair } from '../crypto/postQuantum';
 import { P2PConnectionState, P2PMessengerChannel } from './webrtc';
 import { P2PSignalingClient, SignalingMessage } from './signaling';
 import { MeshRelay } from './relay';
-import { TransportManager, TransportStatus } from '../network/TransportManager';
+import { TransportManager } from '../network/TransportManager';
 
 export interface P2PStorage {
   loadPreKeyStore<T>(owner: string): Promise<T | null>;

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { mediaCache } from '../lib/media/mediaCache';
 
 export interface LazyMediaProps {
@@ -24,11 +24,11 @@ export interface LazyMediaProps {
  * instead of re-fetching. On load failure the component renders `placeholder`.
  * Falls back to eager loading when `IntersectionObserver` is unavailable (jsdom).
  */
-export function LazyMedia({ src, alt, className, placeholder, eager, onError, onClick, draggable, 'data-testid': dataTestid, imgRef, style }: LazyMediaProps) {
+export function LazyMedia({ src, alt, className, eager, onError, onClick, draggable, 'data-testid': dataTestid, imgRef, style }: LazyMediaProps) {
   const ref = useRef<HTMLImageElement>(null);
   const [visible, setVisible] = useState(!!eager);
   const [error, setError] = useState(false);
-  const [srcUrl, setSrcUrl] = useState<string | undefined>(eager ? src : undefined);
+  const [srcUrl] = useState<string | undefined>(eager ? src : undefined);
   const objectUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -62,7 +62,6 @@ export function LazyMedia({ src, alt, className, placeholder, eager, onError, on
   }, [visible, error, eager]);
 
   const cached = mediaCache.get(src);
-  const isCached = cached !== null;
 
   const renderSrc = eager ? src : srcUrl;
 

@@ -1,7 +1,7 @@
 const READ_CHATS_KEY = 'nova_read_chats_v1';
 export const CHAT_READ_EVENT = 'nova:chat-read';
 
-import { getCachedItem, setCachedItem, invalidateCachedItem } from '../storage/localStorageCache';
+import { getCachedItem, setCachedItem } from '../storage/localStorageCache';
 
 export function loadReadChats(): Set<string> {
   try {

@@ -3058,7 +3058,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                         alt={profile.name}
                         className="w-full h-full object-cover"
                       />
-                    {isProfileOnline && !isTyping && (
+                      {isProfileOnline && !isTyping && (
                       <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#12131b] shadow-sm shadow-emerald-500/50" />
                     )}
                   </span>
@@ -3689,9 +3689,33 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         )}
       </div>
 
-      {/* Messages Scroll Area (virtualized) */}
-      <div ref={messagesListWrapperRef} className="flex-1 flex flex-col min-h-0 relative z-10">
-        <VirtualizedList
+      {/* Welcome screen for new bot chats */}
+        {isNewBotChat && (
+          <div className="flex-1 flex flex-col items-center justify-center px-4">
+            <div className="text-center max-w-xs">
+              <div className="w-20 h-20 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 flex items-center justify-center mx-auto mb-6">
+                <Bot className="w-10 h-10 text-[var(--nova-accent-color)]" />
+              </div>
+              <h2 className="text-xl font-bold text-white mb-2">{t('chat.botWelcomeTitle', { defaultValue: 'Welcome to the bot!' })}</h2>
+              <p className="text-white/70 text-sm mb-8">{t('chat.botWelcomeText', { defaultValue: 'This bot is ready to help you. Tap Start to begin.' })}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  handleSendMessage('/start');
+                  setInputText('');
+                }}
+                className="w-full px-6 py-3 bg-[var(--nova-accent-color)] text-white font-semibold rounded-xl hover:brightness-110 active:scale-95 transition"
+              >
+                {t('chat.startBot', { defaultValue: 'Start' })}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Messages Scroll Area (virtualized) */}
+        {!isNewBotChat && (
+          <div ref={messagesListWrapperRef} className="flex-1 flex flex-col min-h-0 relative z-10">
+            <VirtualizedList
           items={renderedMessages}
           itemHeight={72}
           height={messagesViewportHeight}
