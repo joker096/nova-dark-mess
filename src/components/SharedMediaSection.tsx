@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
+import { LazyMedia } from './LazyMedia';
+import { mediaCache } from '../lib/media/mediaCache';
 
 interface SharedMediaSectionProps {
   messages: ChatMessage[];
@@ -369,11 +371,10 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                       className="group relative aspect-square rounded-xl overflow-hidden bg-[#181922] border border-white/5 hover:border-[var(--nova-accent-color)]/60 cursor-pointer shadow-md transition-all duration-200 active:scale-[0.97]"
                     >
                       {/* Media Image / Thumbnail */}
-                      <img
+                      <LazyMedia
                         src={item.thumbnail || item.url}
                         alt={item.caption || 'Shared media'}
                         className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300"
-                        loading="lazy"
                       />
 
                       {/* Video Indicator Overlay */}
@@ -517,7 +518,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                   }}
                   className="flex items-center justify-center"
                 >
-                  <img
+                  <LazyMedia
                     src={activeLightboxItem.url}
                     alt={activeLightboxItem.caption || 'Shared photo'}
                     className="max-h-[75vh] max-w-full object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"

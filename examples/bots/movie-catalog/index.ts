@@ -568,7 +568,262 @@ const FAQ_CATEGORIES = [
   { id: 'troubleshooting', label: '🔧 Troubleshooting', emoji: '🔧' },
 ];
 
-function createFAQKeyboard(categoryId?: string): any[][] {
+// ──────────────────────────────────────────────────────────────────────────────
+// Translation Helper (supports all app languages)
+// ──────────────────────────────────────────────────────────────────────────────
+
+type SupportedLang = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'ja' | 'ko' | 'hi';
+
+const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
+  // Main Menu
+  'welcome': {
+    en: '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\nBrowse <b>free & legal</b> movies from verified sources:\n• YouTube Movies (Free with ads)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAll links are manually verified for safety. No pirated content.',
+    ru: '🎬 <b>Добро пожаловать в Movie Catalog Bot!</b>\n\nСмотрите <b>бесплатные и законные</b> фильмы из проверенных источников:\n• YouTube Movies (Бесплатно с рекламой)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nВсе ссылки проверены вручную. Никакого пиратского контента.',
+    uk: '🎬 <b>Ласкаво просимо до Movie Catalog Bot!</b>\n\nПереглядайте <b>безкоштовні та легальні</b> фільми з перевірених джерел:\n• YouTube Movies (Безкоштовно з рекламою)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nУсі посилання перевірені вручну. Жодного піратського контенту.',
+    de: '🎬 <b>Willkommen beim Movie Catalog Bot!</b>\n\nDurchsuchen Sie <b>kostenlose & legale</b> Filme aus verifizierten Quellen:\n• YouTube Movies (Kostenlos mit Werbung)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle Links sind manuell geprüft. Keine piratierten Inhalte.',
+    es: '🎬 <b>¡Bienvenido a Movie Catalog Bot!</b>\n\nExplora <b>películas gratis y legales</b> de fuentes verificadas:\n• YouTube Movies (Gratis con anuncios)\n• Internet Archive (Dominio público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos los enlaces están verificados manualmente. Sin contenido pirateado.',
+    tr: '🎬 <b>Movie Catalog Bot\'a Hoş Geldiniz!</b>\n\nDoğrulanmış kaynaklardan <b>ücretsiz ve yasal</b> filmler göz atın:\n• YouTube Movies (Reklamlı Ücretsiz)\n• Internet Archive (Kamu Malı)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTüm linkler manuel olarak doğrulandı. Hızır içerik yok.',
+    id: '🎬 <b>Selamat Datang di Movie Catalog Bot!</b>\n\nJelajahi <b>film gratis & legal</b> dari sumber terverifikasi:\n• YouTube Movies (Gratis dengan iklan)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nSemua link diverifikasi manual. Tidak ada konten bajakan.',
+    vi: '🎬 <b>Chào mừng đến với Movie Catalog Bot!</b>\n\nDuyệt <b>phim miễn phí & hợp pháp</b> từ các nguồn đã xác minh:\n• YouTube Movies (Miễn phí có quảng cáo)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTất cả link được xác minh thủ công. Không có nội dung vi phạm bản quyền.',
+    ar: '🎬 <b>مرحباً بك في Movie Catalog Bot!</b>\n\nتصفح <b>أفلام مجانية وقانونية</b> من مصادر موثوقة:\n• YouTube Movies (مجاني مع إعلانات)\n• Internet Archive (الملكية العامة)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nتم التحقق من جميع الروابط يدوياً. لا يوجد محتوى مقرصن.',
+    th: '🎬 <b>ยินดีต้อนรับสู่ Movie Catalog Bot!</b>\n\nค้นหา <b>หนังฟรีและถูกกฎหมาย</b> จากแหล่งที่ตรวจสอบแล้ว:\n• YouTube Movies (ฟรีมีโฆษณา)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nลิงก์ทั้งหมดได้รับการตรวจสอบด้วยตนเอง ไม่มีเนื้อหาลักลอบ',
+    fr: '🎬 <b>Bienvenue sur Movie Catalog Bot!</b>\n\nParcourez des <b>films gratuits et légaux</b> depuis des sources vérifiées:\n• YouTube Movies (Gratuit avec pub)\n• Internet Archive (Domaine public)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTous les liens sont vérifiés manuellement. Aucun contenu piraté.',
+    pt: '🎬 <b>Bem-vindo ao Movie Catalog Bot!</b>\n\nNavegue por <b>filmes grátis e legais</b> de fontes verificadas:\n• YouTube Movies (Grátis com anúncios)\n• Internet Archive (Domínio Público)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTodos os links são verificados manualmente. Sem conteúdo pirata.',
+    it: '🎬 <b>Benvenuto in Movie Catalog Bot!</b>\n\nSfoglia <b>film gratis e legali</b> da fonti verificate:\n• YouTube Movies (Gratis con pubblicità)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nTutti i link sono verificati manualmente. Nessun contenuto pirata.',
+    pl: '🎬 <b>Witaj w Movie Catalog Bot!</b>\n\nPrzeglądaj <b>darmowe i legalne</b> filmy ze zweryfikowanych źródeł:\n• YouTube Movies (Darmowe z reklamami)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nWszystkie linki są weryfikowane ręcznie. Brak treści piratowanych.',
+    nl: '🎬 <b>Welkom bij Movie Catalog Bot!</b>\n\nBrowse <b>gratis & legale</b> films uit geverifieerde bronnen:\n• YouTube Movies (Gratis met advertenties)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlle links zijn handmatig gecontroleerd. Geen gepirateerde content.',
+    sv: '🎬 <b>Välkommen till Movie Catalog Bot!</b>\n\nBläddra <b>gratis & lagliga</b> filmer från verifierade källor:\n• YouTube Movies (Gratis med annonser)\n• Internet Archive (Public Domain)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nAlla länkar är manuellt verifierade. Inget piratmaterial.',
+    zh: '🎬 <b>欢迎使用 Movie Catalog Bot!</b>\n\n浏览来自验证来源的 <b>免费合法</b> 电影：\n• YouTube Movies (免费含广告)\n• Internet Archive (公共领域)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n所有链接均为人工验证。无盗版内容。',
+    ja: '🎬 <b>Movie Catalog Botへようこそ！</b>\n\n検証済みソースから <b>無料&合法</b> な映画をブラウズ:\n• YouTube Movies (広告付き無料)\n• Internet Archive (パブリックドメイン)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nすべてのリンクは手動で検証済み。海賊版コンテンツなし。',
+    ko: '🎬 <b>Movie Catalog Bot에 오신 것을 환영합니다!</b>\n\n검증된 소스에서 <b>무료 & 합법</b> 영화를 둘러보세요:\n• YouTube Movies (광고 포함 무료)\n• Internet Archive (퍼블릭 도메인)\n• Tubi, Pluto TV, Crackle, Plex Free\n\n모든 링크는 수동으로 검증되었습니다. 불법 콘텐츠 없음.',
+    hi: '🎬 <b>Movie Catalog Bot में आपका स्वागत है!</b>\n\nसत्यापित स्रोतों से <b>मुफ़्त और कानूनी</b> फिल्में ब्राउज़ करें:\n• YouTube Movies (विज्ञापन के साथ मुफ़्त)\n• Internet Archive (पब्लिक डोमेन)\n• Tubi, Pluto TV, Crackle, Plex Free\n\nसभी लिंक मैन्युअली वेरिफाइड हैं। कोई पायरेटेड कंटेंट नहीं।',
+  },
+  'help': {
+    en: '🎬 <b>Movie Catalog Bot — Commands</b>\n\n/start — Open main menu\n/popular — Top rated movies\n/genres — Browse by genre\n/search <query> — Search movies\n/random — Random recommendation\n/watchlist — Your saved movies\n/history — Recently viewed\n/faq — FAQ & Help\n/help — This help\n\n💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n⚖️ <b>Legal notice:</b> All links point to authorized free sources. We don\'t host content — we only index legal free streams.',
+    ru: '🎬 <b>Movie Catalog Bot — Команды</b>\n\n/start — Главное меню\n/popular — Топ фильмов\n/genres — По жанрам\n/search <запрос> — Поиск\n/random — Случайная рекомендация\n/watchlist — Ваши сохраненные фильмы\n/history — История просмотров\n/faq — FAQ и помощь\n/help — Эта помощь\n\n💡 <b>Инлайн-режим:</b> Напишите @moviecatalog_bot <запрос> в любом чате\n\n⚖️ <b>Юридическое уведомление:</b> Все ссылки ведут на авторизованные бесплатные источники. Мы не хостим контент — только индексируем легальные бесплатные стримы.',
+    uk: '🎬 <b>Movie Catalog Bot — Команди</b>\n\n/start — Головне меню\n/popular — Топ фільмів\n/genres — За жанрами\n/search <запит> — Пошук\n/random — Випадкова рекомендація\n/watchlist — Ваші збережені фільми\n/history — Історія переглядів\n/faq — FAQ та допомога\n/help — Ця довідка\n\n💡 <b>Інлайн-режим:</b> Напишіть @moviecatalog_bot <запит> у будь-якому чаті\n\n⚖️ <b>Правове повідомлення:</b> Усі посилання ведуть на авторизовані безкоштовні джерела. Ми не хостимо контент — лише індексуємо легальні безкоштовні стріми.',
+    de: '🎬 <b>Movie Catalog Bot — Befehle</b>\n\n/start — Hauptmenü\n/popular — Top-Filme\n/genres — Nach Genre\n/search <query> — Suchen\n/random — Zufällige Empfehlung\n/watchlist — Ihre gespeicherten Filme\n/history — Kürzlich angesehen\n/faq — FAQ & Hilfe\n/help — Diese Hilfe\n\n💡 <b>Inline-Modus:</b> @moviecatalog_bot <query> in jedem Chat eingeben\n\n⚖️ <b>Rechtlicher Hinweis:</b> Alle Links verweisen auf autorisierte kostenlose Quellen. Wir hosten keine Inhalte — wir indexieren nur legale kostenlose Streams.',
+    es: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menú principal\n/popular — Películas mejor valoradas\n/genres — Por género\n/search <consulta> — Buscar\n/random — Recomendación aleatoria\n/watchlist — Tus películas guardadas\n/history — Vistos recientemente\n/faq — FAQ y Ayuda\n/help — Esta ayuda\n\n💡 <b>Modo Inline:</b> Escribe @moviecatalog_bot <consulta> en cualquier chat\n\n⚖️ <b>Aviso legal:</b> Todos los enlaces apuntan a fuentes gratuitas autorizadas. No alojamos contenido — solo indexamos streams legales gratuitos.',
+    tr: '🎬 <b>Movie Catalog Bot — Komutlar</b>\n\n/start — Ana menü\n/popular — En popüler filmler\n/genres — Türüne göre\n/search <sorgu> — Ara\n/random — Rastgele öneri\n/watchlist — Kaydedilen filmleriniz\n/history — Son izlenenler\n/faq — SSS ve Yardım\n/help — Bu yardım\n\n💡 <b>Inline Modu:</b> Herhangi bir sohbette @moviecatalog_bot <sorgu> yazın\n\n⚖️ <b>Yasal Uyarı:</b> Tüm linkler yetkili ücretsiz kaynakları işaret eder. İçerik barındırmazız — sadece yasal ücretsiz yayınları indeksleriz.',
+    id: '🎬 <b>Movie Catalog Bot — Perintah</b>\n\n/start — Menu utama\n/popular — Film terpopuler\n/genres — Berdasar genre\n/search <kueri> — Cari\n/random — Rekomendasi acak\n/watchlist — Film tersimpan\n/history — Baru dilihat\n/faq — FAQ & Bantuan\n/help — Bantuan ini\n\n💡 <b>Mode Inline:</b> Ketik @moviecatalog_bot <kueri> di chat manapun\n\n⚖️ <b>Pemberitahuan Hukum:</b> Semua link mengarah ke sumber gratis resmi. Kami tidak hosting konten — hanya mengindeks stream legal gratis.',
+    vi: '🎬 <b>Movie Catalog Bot — Lệnh</b>\n\n/start — Menu chính\n/popular — Phim hàng đầu\n/genres — Theo thể loại\n/search <truy vấn> — Tìm kiếm\n/random — Đề xuất ngẫu nhiên\n/watchlist — Phim đã lưu\n/history — Đã xem gần đây\n/faq — FAQ & Trợ giúp\n/help — Trợ giúp này\n\n💡 <b>Chế độ Inline:</b> Gõ @moviecatalog_bot <truy vấn> trong bất kỳ chat nào\n\n⚖️ <b>Thông báo pháp lý:</b> Tất cả link trỏ đến nguồn miễn phí được ủy quyền. Chúng tôi không lưu trữ nội dung — chỉ lập chỉ mục các stream hợp pháp miễn phí.',
+    ar: '🎬 <b>Movie Catalog Bot — الأوامر</b>\n\n/start — القائمة الرئيسية\n/popular — أعلى الأفلام تقييمًا\n/genres — حسب النوع\n/search <استعلام> — بحث\n/random — توصية عشوائية\n/watchlist — أفلامك المحفوظة\n/history — المشاهدة الأخيرة\n/faq — الأسئلة الشائعة والمساعدة\n/help — هذه المساعدة\n\n💡 <b>الوضع المضمن:</b> اكتب @moviecatalog_bot <استعلام> في أي دردشة\n\n⚖️ <b>إشعار قانوني:</b> جميع الروابط تشير إلى مصادر مجانية معتمدة. نحن لا نستضيف المحتوى — نكتفي بفهرسة التدفقات المجانية القانونية.',
+    th: '🎬 <b>Movie Catalog Bot — คำสั่ง</b>\n\n/start — เมนูหลัก\n/popular — หนังยอดนิยม\n/genres — จัดตามแนวหนัง\n/search <คำค้น> — ค้นหา\n/random — แนะนำแบบสุ่ม\n/watchlist — หนังที่บันทึก\n/history — ดูล่าสุด\n/faq — คำถามพบบ่อยและช่วยเหลือ\n/help — ช่วยเหลือนี้\n\n💡 <b>โหมด Inline:</b> พิมพ์ @moviecatalog_bot <คำค้น> ในแชทใดก็ได้\n\n⚖️ <b>ข้อความทางกฎหมาย:</b> ลิงก์ทั้งหมดชี้ไปยังแหล่งฟรีที่ได้รับอนุญาต เราไม่โฮสต์เนื้อหา — เราเพียงแค่จัดทำดัชนีสตรีมฟรีที่合法',
+    fr: '🎬 <b>Movie Catalog Bot — Commandes</b>\n\n/start — Menu principal\n/popular — Films les mieux notés\n/genres — Par genre\n/search <requête> — Rechercher\n/random — Recommandation aléatoire\n/watchlist — Vos films sauvegardés\n/history — Vus récemment\n/faq — FAQ et Aide\n/help — Cette aide\n\n💡 <b>Mode Inline:</b> Tapez @moviecatalog_bot <requête> dans n\'importe quel chat\n\n⚖️ <b>Mention légale:</b> Tous les liens pointent vers des sources gratuites autorisées. Nous n\'hébergeons pas de contenu — nous indexons seulement les streams légaux gratuits.',
+    pt: '🎬 <b>Movie Catalog Bot — Comandos</b>\n\n/start — Menu principal\n/popular — Filmes mais bem avaliados\n/genres — Por gênero\n/search <consulta> — Buscar\n/random — Recomendação aleatória\n/watchlist — Seus filmes salvos\n/history — Vistos recentemente\n/faq — FAQ e Ajuda\n/help — Esta ajuda\n\n💡 <b>Modo Inline:</b> Digite @moviecatalog_bot <consulta> em qualquer chat\n\n⚖️ <b>Aviso legal:</b> Todos os links apontam para fontes gratuitas autorizadas. Não hospedamos conteúdo — apenas indexamos streams legais gratuitos.',
+    it: '🎬 <b>Movie Catalog Bot — Comandi</b>\n\n/start — Menu principale\n/popular — Film più votati\n/genres — Per genere\n/search <query> — Cerca\n/random — Consigli casuali\n/watchlist — I tuoi film salvati\n/history — Visti di recente\n/faq — FAQ e Aiuto\n/help — Questo aiuto\n\n💡 <b>Modalità Inline:</b> Scrivi @moviecatalog_bot <query> in qualsiasi chat\n\n⚖️ <b>Avviso legale:</b> Tutti i link puntano a fonti gratuite autorizzate. Non ospitiamo contenuti — indicizziamo solo stream legali gratuiti.',
+    pl: '🎬 <b>Movie Catalog Bot — Komendy</b>\n\n/start — Menu główne\n/popular — Najlepiej oceniane filmy\n/genres — Według gatunku\n/search <zapytanie> — Szukaj\n/random — Losowa rekomendacja\n/watchlist — Twoje zapisane filmy\n/history — Ostatnio oglądane\n/faq — FAQ i Pomoc\n/help — Ta pomoc\n\n💡 <b>Tryb Inline:</b> Wpisz @moviecatalog_bot <zapytanie> w dowolnym czacie\n\n⚖️ <b>Uwaga prawna:</b> Wszystkie linki prowadzą do autoryzowanych darmowych źródeł. Nie hostujemy treści — tylko indeksujemy darmowe streamy legalne.',
+    nl: '🎬 <b>Movie Catalog Bot — Commando\'s</b>\n\n/start — Hoofdmenu\n/popular — Top films\n/genres — Per genre\n/search <query> — Zoeken\n/random — Willekeurige aanbeveling\n/watchlist — Je opgeslagen films\n/history — Recent bekeken\n/faq — FAQ & Hulp\n/help — Deze hulp\n\n💡 <b>Inline modus:</b> Typ @moviecatalog_bot <query> in elke chat\n\n⚖️ <b>Legale mededeling:</b> Alle links wijzen naar geautoriseerde gratis bronnen. We hosten geen content — we indexeren alleen legale gratis streams.',
+    sv: '🎬 <b>Movie Catalog Bot — Kommandon</b>\n\n/start — Huvudmeny\n/popular — Mest populära filmer\n/genres — Efter genre\n/search <fråga> — Sök\n/random — Slumpmässig rekommendation\n/watchlist — Dina sparade filmer\n/history — Senast sedda\n/faq — FAQ & Hjälp\n/help — Denna hjälp\n\n💡 <b>Inlineläge:</b> Skriv @moviecatalog_bot <fråga> i vilken chatt som helst\n\n⚖️ <b>Rättslig meddelande:</b> Alla länkar pekar på auktoriserade gratis källor. Vi värdar inte innehåll — vi indexerar bara legala gratis strömmar.',
+    zh: '🎬 <b>Movie Catalog Bot — 命令</b>\n\n/start — 打开主菜单\n/popular — 热门电影\n/genres — 按类型浏览\n/search <查询> — 搜索电影\n/random — 随机推荐\n/watchlist — 你的收藏\n/history — 观看历史\n/faq — 常见问题/帮助\n/help — 此帮助\n\n💡 <b>内联模式:</b> 在任意聊天中输入 @moviecatalog_bot <查询>\n\n⚖️ <b>法律声明:</b> 所有链接指向授权免费来源。我们不托管内容 — 仅索引合法免费流。',
+    ja: '🎬 <b>Movie Catalog Bot — コマンド</b>\n\n/start — メインメニューを開く\n/popular — 人気映画\n/genres — ジャンルで探す\n/search <クエリ> — 映画を検索\n/random — ランダムなおすすめ\n/watchlist — 保存した映画\n/history — 最近見た映画\n/faq — FAQとヘルプ\n/help — このヘルプ\n\n💡 <b>インラインモード:</b> どのチャットでも @moviecatalog_bot <クエリ> と入力\n\n⚖️ <b>法的通知:</b> すべてのリンクは認可された無料ソースを指します。コンテンツはホストせず、合法的な無料ストリームのみをインデックスしています。',
+    ko: '🎬 <b>Movie Catalog Bot — 명령어</b>\n\n/start — 메인 메뉴\n/popular — 인기 영화\n/genres — 장르별 탐색\n/search <검색어> — 영화 검색\n/random — 랜덤 추천\n/watchlist — 저장한 영화\n/history — 최근 본 영화\n/faq — FAQ와 도움말\n/help — 이 도움말\n\n💡 <b>인라인 모드:</b> 아무 채팅에서나 @moviecatalog_bot <검색어> 입력\n\n⚖️ <b>법적 고지:</b> 모든 링크는 승인된 무료 소스를 가리킵니다. 콘텐츠를 호스팅하지 않으며, 합법적인 무료 스트림만 인덱싱합니다.',
+    hi: '🎬 <b>Movie Catalog Bot — कमांड</b>\n\n/start — मुख्य मेनू\n/popular — टॉप रेटेड फिल्में\n/genres — शैली के अनुसार\n/search <क्वेरी> — फिल्में खोजें\n/random — रैंडम सिफारिश\n/watchlist — आपके सहेजे गए फिल्में\n/history — हाल ही में देखी गई\n/faq — अक्सर पूछे जाने वाले प्रश्न और मदद\n/help — यह मदद\n\n💡 <b>इनलाइन मोड:</b> किसी भी चैट में @moviecatalog_bot <क्वेरी> टाइप करें\n\n⚖️ <b>कानूनी नोटिस:</b> सभी लिंक अधिकृत मुफ्त स्रोतों को इंगित करते हैं। हम कंटेंट होस्ट नहीं करते — केवल कानूनी मुफ्त स्ट्रीम को इंडेक्स करते हैं।',
+  },
+  // FAQ category labels
+  'faq_getting_started': { en: '🚀 Getting Started', ru: '🚀 Начало работы', uk: '🚀 Початок роботи', de: '🚀 Erste Schritte', es: '🚀 Primeros Pasos', tr: '🚀 Başlangıç', id: '🚀 Memulai', vi: '🚀 Bắt Đầu', ar: '🚀 البدء', th: '🚀 เริ่มต้นใช้งาน', fr: '🚀 Premiers Pas', pt: '🚀 Primeiros Passos', it: '🚀 Primi Passi', pl: '🚀 Pierwsze Kroki', nl: '🚀 Aan de Slag', sv: '🚀 Komma Igång', zh: '🚀 入门指南', ja: '🚀 はじめに', ko: '🚀 시작하기', hi: '🚀 शुरुआत' },
+  'faq_watching': { en: '🎬 Watching Movies', ru: '🎬 Просмотр фильмов', uk: '🎬 Перегляд фільмів', de: '🎬 Filme Ansehen', es: '🎬 Ver Películas', tr: '🎬 Film İzleme', id: '🎬 Menonton Film', vi: '🎬 Xem Phim', ar: '🎬 مشاهدة الأفلام', th: '🎬 ดูหนัง', fr: '🎬 Regarder des Films', pt: '🎬 Assistir Filmes', it: '🎬 Guardare Film', pl: '🎬 Oglądanie Filmów', nl: '🎬 Films Kijken', sv: '🎬 Titta på Filmer', zh: '🎬 观看电影', ja: '🎬 映画を見る', ko: '🎬 영화 보기', hi: '🎬 फिल्में देखना' },
+  'faq_features': { en: '⭐ Features', ru: '⭐ Функции', uk: '⭐ Функції', de: '⭐ Funktionen', es: '⭐ Funciones', tr: '⭐ Özellikler', id: '⭐ Fitur', vi: '⭐ Tính Năng', ar: '⭐ الميزات', th: '⭐ คุณสมบัติ', fr: '⭐ Fonctionnalités', pt: '⭐ Recursos', it: '⭐ Funzionalità', pl: '⭐ Funkcje', nl: '⭐ Functies', sv: '⭐ Funktioner', zh: '⭐ 功能', ja: '⭐ 機能', ko: '⭐ 기능', hi: '⭐ सुविधाएं' },
+  'faq_legal_safety': { en: '⚖️ Legal & Safety', ru: '⚖️ Законность и безопасность', uk: '⚖️ Законність та безпека', de: '⚖️ Recht & Sicherheit', es: '⚖️ Legalidad y Seguridad', tr: '⚖️ Yasal ve Güvenlik', id: '⚖️ Legalitas & Keamanan', vi: '⚖️ Pháp Lý & An Toàn', ar: '⚖️ القانون والسلامة', th: '⚖️ กฎหมายและความปลอดภัย', fr: '⚖️ Légal et Sécurité', pt: '⚖️ Legal e Segurança', it: '⚖️ Legalità e Sicurezza', pl: '⚖️ Prawo i Bezpieczeństwo', nl: '⚖️ Juridisch & Veiligheid', sv: '⚖️ Juridik & Säkerhet', zh: '⚖️ 法律与安全', ja: '⚖️ 法的事項と安全性', ko: '⚖️ 법적 사항 및 안전', hi: '⚖️ कानूनी और सुरक्षा' },
+  'faq_troubleshooting': { en: '🔧 Troubleshooting', ru: '🔧 Решение проблем', uk: '🔧 Вирішення проблем', de: '🔧 Fehlerbehebung', es: '🔧 Solución de Problemas', tr: '🔧 Sorun Giderme', id: '🔧 Pemecahan Masalah', vi: '🔧 Khắc Phục Sự Cố', ar: '🔧 استكشاف الأخطاء', th: '🔧 การแก้ไขปัญหา', fr: '🔧 Dépannage', pt: '🔧 Solução de Problemas', it: '🔧 Risoluzione Problemi', pl: '🔧 Rozwiązywanie Problemów', nl: '🔧 Probleemoplossing', sv: '🔧 Felsökning', zh: '🔧 故障排除', ja: '🔧 トラブルシューティング', ko: '🔧 문제 해결', hi: '🔧 समस्या निवारण' },
+  // Common buttons
+  'main_menu': { en: '🏠 Main Menu', ru: '🏠 Главное меню', uk: '🏠 Головне меню', de: '🏠 Hauptmenü', es: '🏠 Menú Principal', tr: '🏠 Ana Menü', id: '🏠 Menu Utama', vi: '🏠 Menu Chính', ar: '🏠 القائمة الرئيسية', th: '🏠 เมนูหลัก', fr: '🏠 Menu Principal', pt: '🏠 Menu Principal', it: '🏠 Menu Principale', pl: '🏠 Menu Główne', nl: '🏠 Hoofdmenu', sv: '🏠 Huvudmeny', zh: '🏠 主菜单', ja: '🏠 メインメニュー', ko: '🏠 메인 메뉴', hi: '🏠 मुख्य मेनू' },
+  'back_categories': { en: '⬅️ Back to Categories', ru: '⬅️ Назад к категориям', uk: '⬅️ Назад до категорій', de: '⬅️ Zurück zu Kategorien', es: '⬅️ Volver a Categorías', tr: '⬅️ Kategorilere Geri', id: '⬅️ Kembali ke Kategori', vi: '⬅️ Quay Lại Danh Mục', ar: '⬅️ العودة للأقسام', th: '⬅️ กลับไปยังหมวดหมู่', fr: '⬅️ Retour aux Catégories', pt: '⬅️ Voltar às Categorias', it: '⬅️ Torna alle Categorie', pl: '⬅️ Powrót do Kategorii', nl: '⬅️ Terug naar Categorieën', sv: '⬅️ Tillbaka till Kategorier', zh: '⬅️ 返回分类', ja: '⬅️ カテゴリに戻る', ko: '⬅️ 카테고리로 돌아가기', hi: '⬅️ श्रेणियों पर वापस' },
+  'watchlist_btn': { en: '➕ Watchlist', ru: '➕ В закладки', uk: '➕ У закладки', de: '➕ Merkliste', es: '➕ Lista de Seguimiento', tr: '➕ İzleme Listesi', id: '➕ Daftar Tontonan', vi: '➕ Danh Sách Theo Dõi', ar: '➕ قائمة المشاهدة', th: '➕ รายการดู', fr: '➕ Liste de Lecture', pt: '➕ Lista de Assistir', it: '➕ Lista da Guardare', pl: '➕ Lista Obserwowanych', nl: '➕ Watchlist', sv: '➕ Bevakningslista', zh: '➕ 观看清单', ja: '➕ ウォッチリスト', ko: '➕ 시청목록', hi: '➕ वॉचलिस्ट' },
+  'random_btn': { en: '🎲 Random', ru: '🎲 Случайно', uk: '🎲 Випадково', de: '🎲 Zufällig', es: '🎲 Aleatorio', tr: '🎲 Rastgele', id: '🎲 Acak', vi: '🎲 Ngẫu Nhiên', ar: '🎲 عشوائي', th: '🎲 สุ่ม', fr: '🎲 Aléatoire', pt: '🎲 Aleatório', it: '🎲 Casuale', pl: '🎲 Losowe', nl: '🎲 Willekeurig', sv: '🎲 Slumpmässigt', zh: '🎲 随机', ja: '🎲 ランダム', ko: '🎲 랜덤', hi: '🎲 यादृच्छिक' },
+  'search_btn': { en: '🔍 Search', ru: '🔍 Поиск', uk: '🔍 Пошук', de: '🔍 Suchen', es: '🔍 Buscar', tr: '🔍 Ara', id: '🔍 Cari', vi: '🔍 Tìm Kiếm', ar: '🔍 بحث', th: '🔍 ค้นหา', fr: '🔍 Rechercher', pt: '🔍 Procurar', it: '🔍 Cerca', pl: '🔍 Szukaj', nl: '🔍 Zoeken', sv: '🔍 Sök', zh: '🔍 搜索', ja: '🔍 検索', ko: '🎲 검색', hi: '🔍 खोज' },
+  'popular_btn': { en: '🔥 Popular', ru: '🔥 Популярное', uk: '🔥 Популярне', de: '🔥 Beliebt', es: '🔥 Popular', tr: '🔥 Popüler', id: '🔥 Populer', vi: '🔥 Phổ Biến', ar: '🔥 الشائع', th: '🔥 ยอดนิยม', fr: '🔥 Populaire', pt: '🔥 Popular', it: '🔥 Popolare', pl: '🔥 Popularne', nl: '🔥 Populair', sv: '🔥 Populärt', zh: '🔥 热门', ja: '🔥 人気', ko: '🔥 인기', hi: '🔥 लोकप्रिय' },
+  'genres_btn': { en: '🎭 Genres', ru: '🎭 Жанры', uk: '🎭 Жанри', de: '🎭 Genres', es: '🎭 Géneros', tr: '🎭 Türler', id: '🎭 Genre', vi: '🎭 Thể Loại', ar: '🎭 الأنواع', th: '🎭 แนวหนัง', fr: '🎭 Genres', pt: '🎭 Gêneros', it: '🎭 Generi', pl: '🎭 Gatunki', nl: '🎭 Genres', sv: '🎭 Genrer', zh: '🎭 类型', ja: '🎭 ジャンル', ko: '🎭 장르', hi: '🎭 शैलियाँ' },
+  'watchlist_menu': { en: '⭐ My Watchlist', ru: '⭐ Мои закладки', uk: '⭐ Мої закладки', de: '⭐ Meine Merkliste', es: '⭐ Mi Lista de Seguimiento', tr: '⭐ İzleme Listem', id: '⭐ Daftar Tontonan Saya', vi: '⭐ Danh Sách Theo Dõi Của Tôi', ar: '⭐ قائمة مراقبتي', th: '⭐ รายการดูของฉัน', fr: '⭐ Ma Liste de Lecture', pt: '⭐ Minha Lista de Assistir', it: '⭐ La Mia Lista da Guardare', pl: '⭐ Moja Lista Obserwowanych', nl: '⭐ Mijn Watchlist', sv: '⭐ Min Bevakningslista', zh: '⭐ 我的观看清单', ja: '⭐ マイウォッチリスト', ko: '⭐ 내 시청목록', hi: '⭐ मेरी वॉचलिस्ट' },
+  'history_menu': { en: '📜 History', ru: '📜 История', uk: '📜 Історія', de: '📜 Verlauf', es: '📜 Historial', tr: '📜 Geçmiş', id: '📜 Riwayat', vi: '📜 Lịch Sử', ar: '📜 التاريخ', th: '📜 ประวัติ', fr: '📜 Historique', pt: '📜 Histórico', it: '📜 Cronologia', pl: '📜 Historia', nl: '📜 Geschiedenis', sv: '📜 Historik', zh: '📜 历史记录', ja: '📜 履歴', ko: '📜 기록', hi: '📜 इतिहास' },
+  'faq_menu': { en: '❓ FAQ / Help', ru: '❓ FAQ / Помощь', uk: '❓ FAQ / Допомога', de: '❓ FAQ / Hilfe', es: '❓ FAQ / Ayuda', tr: '❓ SSS / Yardım', id: '❓ FAQ / Bantuan', vi: '❓ Câu Hỏi Thường Gặp / Trợ Giúp', ar: '❓ الأسئلة الشائعة / مساعدة', th: '❓ คำถามพบบ่อย / ช่วยเหลือ', fr: '❓ FAQ / Aide', pt: '❓ FAQ / Ajuda', it: '❓ FAQ / Aiuto', pl: '❓ FAQ / Pomoc', nl: '❓ FAQ / Hulp', sv: '❓ FAQ / Hjälp', zh: '❓ 常见问题/帮助', ja: '❓ よくある質問/ヘルプ', ko: '❓ 자주 묻는 질문/도움말', hi: '❓ अक्सर पूछे जाने वाले प्रश्न/मदद' },
+  'clear_watchlist': { en: '🗑 Clear Watchlist', ru: '🗑 Очистить закладки', uk: '🗑 Очистити закладки', de: '🗑 Merkliste leeren', es: '🗑 Limpiar Lista', tr: '🗑 Listeyi Temizle', id: '🗑 Hapus Daftar', vi: '🗑 Xóa Danh Sách', ar: '🗑 مسح القائمة', th: '🗑 ล้างรายการ', fr: '🗑 Vider la Liste', pt: '🗑 Limpar Lista', it: '🗑 Svuota Lista', pl: '🗑 Wyczyść Listę', nl: '🗑 Wissen Lijst', sv: '🗑 Rensa Lista', zh: '🗑 清空观看清单', ja: '🗑 ウォッチリストをクリア', ko: '🗑 시청목록 비우기', hi: '🗑 वॉचलिस्ट साफ़ करें' },
+  'clear_history': { en: '🗑 Clear History', ru: '🗑 Очистить историю', uk: '🗑 Очистити історію', de: '🗑 Verlauf leeren', es: '🗑 Limpiar Historial', tr: '🗑 Geçmişi Temizle', id: '🗑 Hapus Riwayat', vi: '🗑 Xóa Lịch Sử', ar: '🗑 مسح التاريخ', th: '🗑 ล้างประวัติ', fr: '🗑 Vider l\'Historique', pt: '🗑 Limpar Histórico', it: '🗑 Svuota Cronologia', pl: '🗑 Wyczyść Historię', nl: '🗑 Geschiedenis Wissen', sv: '🗑 Rensa Historik', zh: '🗑 清空历史', ja: '🗑 履歴をクリア', ko: '🗑 기록 지우기', hi: '🗑 इतिहास साफ़ करें' },
+  'added_watchlist': { en: 'Added to watchlist', ru: 'Добавлено в закладки', uk: 'Додано до закладок', de: 'Zur Merkliste hinzugefügt', es: 'Añadido a la lista', tr: 'Listeye eklendi', id: 'Ditambahkan ke daftar', vi: 'Đã thêm vào danh sách', ar: 'تم الإضافة للقائمة', th: 'เพิ่มในรายการแล้ว', fr: 'Ajouté à la liste', pt: 'Adicionado à lista', it: 'Aggiunto alla lista', pl: 'Dodano do listy', nl: 'Toegevoegd aan lijst', sv: 'Tillagd i lista', zh: '已加入观看清单', ja: 'ウォッチリストに追加', ko: '시청목록에 추가됨', hi: 'वॉचलिस्ट में जोड़ा गया' },
+  'already_watchlist': { en: 'Already in watchlist', ru: 'Уже в закладках', uk: 'Вже в закладках', de: 'Bereits in Merkliste', es: 'Ya en la lista', tr: 'Zaten listede', id: 'Sudah di daftar', vi: 'Đã có trong danh sách', ar: 'موجود في القائمة بالفعل', th: 'อยู่ในรายการแล้ว', fr: 'Déjà dans la liste', pt: 'Já na lista', it: 'Già in lista', pl: 'Już na liście', nl: 'Al in lijst', sv: 'Redan i lista', zh: '已在观看清单中', ja: 'ウォッチリストに既にあります', ko: '이미 시청목록에 있음', hi: 'पहले से वॉचलिस्ट में है' },
+  'watchlist_cleared': { en: 'Watchlist cleared', ru: 'Закладки очищены', uk: 'Закладки очищені', de: 'Merkliste geleert', es: 'Lista limpiada', tr: 'Liste temizlendi', id: 'Daftar dibersihkan', vi: 'Danh sách đã xóa', ar: 'تم مسح القائمة', th: 'ล้างรายการแล้ว', fr: 'Liste vidée', pt: 'Lista limpa', it: 'Lista svuotata', pl: 'Lista wyczyszczona', nl: 'Lijst gewist', sv: 'Lista rensad', zh: '观看清单已清空', ja: 'ウォッチリストをクリアしました', ko: '시청목록이 비워짐', hi: 'वॉचलिस्ट साफ़ हो गई' },
+  'history_cleared': { en: 'History cleared', ru: 'История очищена', uk: 'Історія очищена', de: 'Verlauf geleert', es: 'Historial limpiado', tr: 'Geçmiş temizlendi', id: 'Riwayat dibersihkan', vi: 'Lịch sử đã xóa', ar: 'تم مسح التاريخ', th: 'ล้างประวัติแล้ว', fr: 'Historique vidé', pt: 'Histórico limpo', it: 'Cronologia svuotata', pl: 'Historia wyczyszczona', nl: 'Geschiedenis gewist', sv: 'Historik rensad', zh: '历史记录已清空', ja: '履歴をクリアしました', ko: '기록이 지워짐', hi: 'इतिहास साफ़ हो गया' },
+};
+
+function t(key: string, lang: string): string {
+  const translation = TRANSLATIONS[key];
+  if (!translation) return key;
+  return translation[lang as SupportedLang] || translation.en || key;
+}
+
+function getFAQCategoryLabel(categoryId: string, lang: string): string {
+  const key = `faq_${categoryId}`;
+  return t(key, lang);
+}
+
+function createTranslatedFAQKeyboard(categoryId?: string, lang: string = 'en'): any[][] {
+  const keyboard: any[][] = [];
+
+  if (!categoryId) {
+    FAQ_CATEGORIES.forEach(cat => {
+      keyboard.push([{ text: `${cat.emoji} ${getFAQCategoryLabel(cat.id, lang)}`, callback_data: `faq_cat:${cat.id}` }]);
+    });
+    keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+    return keyboard;
+  }
+
+  const questions = FAQ_DATA.filter(f => f.category === categoryId);
+  const cat = FAQ_CATEGORIES.find(c => c.id === categoryId);
+  const catLabel = cat ? getFAQCategoryLabel(cat.id, lang) : 'FAQ';
+
+  questions.forEach((faq, index) => {
+    const shortQ = faq.question.length > 40 ? faq.question.slice(0, 37) + '…' : faq.question;
+    keyboard.push([{ text: `❓ ${shortQ}`, callback_data: `faq_q:${categoryId}:${index}` }]);
+  });
+
+  keyboard.push([{ text: t('back_categories', lang), callback_data: 'faq' }]);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function formatTranslatedFAQAnswer(faq: FAQEntry, categoryId: string, index: number, lang: string): string {
+  const cat = FAQ_CATEGORIES.find(c => c.id === categoryId);
+  const catLabel = cat ? getFAQCategoryLabel(cat.id, lang) : categoryId;
+  const total = FAQ_DATA.filter(f => f.category === categoryId).length;
+  return `❓ <b>${faq.question}</b>\n\n${faq.answer}\n\n` +
+    `<i>Category: ${catLabel} | Question ${index + 1}/${total}</i>`;
+}
+
+function createTranslatedMainKeyboard(lang: string): any[][] {
+  return [
+    [{ text: t('popular_btn', lang), callback_data: 'popular' }],
+    [{ text: t('genres_btn', lang), callback_data: 'genres' }],
+    [{ text: t('search_btn', lang), callback_data: 'search' }],
+    [{ text: t('random_btn', lang), callback_data: 'random' }],
+    [{ text: t('watchlist_menu', lang), callback_data: 'watchlist' }],
+    [{ text: t('history_menu', lang), callback_data: 'history' }],
+    [{ text: t('faq_menu', lang), callback_data: 'faq' }],
+  ];
+}
+
+function createTranslatedMovieKeyboard(movie: Movie, lang: string): any[][] {
+  const keyboard: any[][] = [];
+  const safeSources = sanitizeStreamSources(movie.streamUrls);
+
+  safeSources.forEach(source => {
+    const icon = source.source === 'youtube' ? '▶️' :
+                 source.source === 'archive' ? '📚' :
+                 source.source === 'public_domain' ? '🆓' : '📺';
+    keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
+  });
+
+  keyboard.push([
+    { text: t('watchlist_btn', lang), callback_data: `watchlist_add:${movie.id}` },
+    { text: t('random_btn', lang), callback_data: 'random' },
+  ]);
+  keyboard.push([
+    { text: t('search_btn', lang), callback_data: 'search' },
+    { text: t('main_menu', lang), callback_data: 'main_menu' },
+  ]);
+
+  return keyboard;
+}
+
+function createTranslatedWatchlistKeyboard(watchlist: string[], lang: string): any[][] {
+  if (watchlist.length === 0) {
+    return [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]];
+  }
+  const keyboard: any[][] = [];
+  watchlist.slice(0, 10).forEach(id => {
+    const movie = MOVIES.find(m => m.id === id);
+    if (movie) {
+      keyboard.push([{ text: `⭐ ${movie.title} (${movie.year})`, callback_data: `movie:${movie.id}` }]);
+    }
+  });
+  keyboard.push([{ text: t('clear_watchlist', lang), callback_data: 'watchlist_clear' }]);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTranslatedHistoryKeyboard(history: HistoryEntry[], lang: string): any[][] {
+  if (history.length === 0) {
+    return [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]];
+  }
+  const keyboard: any[][] = [];
+  [...history].reverse().slice(0, 10).forEach(entry => {
+    const movie = MOVIES.find(m => m.id === entry.movieId);
+    if (movie) {
+      const date = new Date(entry.timestamp).toLocaleDateString(lang);
+      keyboard.push([{ text: `📜 ${movie.title} (${movie.year}) — ${date}`, callback_data: `movie:${movie.id}` }]);
+    }
+  });
+  keyboard.push([{ text: t('clear_history', lang), callback_data: 'history_clear' }]);
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTranslatedPopularKeyboard(page = 0, lang: string = 'en'): any[][] {
+  const perPage = 5;
+  const start = page * perPage;
+  const movies = MOVIES.slice(start, start + perPage);
+
+  const keyboard: any[][] = [];
+  movies.forEach(movie => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+  }
+
+  const nav: any[] = [];
+  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `popular_page:${page - 1}` });
+  if (start + perPage < MOVIES.length) nav.push({ text: 'Next ➡️', callback_data: `popular_page:${page + 1}` });
+  if (nav.length > 0) keyboard.push(nav);
+
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTranslatedGenresKeyboard(page = 0, lang: string = 'en'): any[][] {
+  const perPage = 8;
+  const start = page * perPage;
+  const end = start + perPage;
+  const pageGenres = GENRES.slice(start, end);
+
+  const keyboard: any[][] = [];
+  for (let i = 0; i < pageGenres.length; i += 2) {
+    const row = pageGenres.slice(i, i + 2).map(g => ({
+      text: g,
+      callback_data: `genre:${g.toLowerCase()}`,
+    }));
+    keyboard.push(row);
+  }
+
+  const nav: any[] = [];
+  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `genres_page:${page - 1}` });
+  if (end < GENRES.length) nav.push({ text: 'Next ➡️', callback_data: `genres_page:${page + 1}` });
+  if (nav.length > 0) keyboard.push(nav);
+
+  keyboard.push([{ text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+function createTranslatedSearchResultsKeyboard(movies: Movie[], query: string, page = 0, lang: string = 'en'): any[][] {
+  const perPage = 5;
+  const start = page * perPage;
+  const pageMovies = movies.slice(start, start + perPage);
+
+  const keyboard: any[][] = [];
+  pageMovies.forEach(movie => {
+    keyboard.push([{ text: `🎬 ${movie.title} (${movie.year}) ⭐${movie.rating}`, callback_data: `movie:${movie.id}` }]);
+  }
+
+  const nav: any[] = [];
+  if (page > 0) nav.push({ text: '⬅️ Prev', callback_data: `search_page:${page - 1}:${encodeURIComponent(query)}` });
+  if (start + perPage < movies.length) nav.push({ text: 'Next ➡️', callback_data: `search_page:${page + 1}:${encodeURIComponent(query)}` });
+  if (nav.length > 0) keyboard.push(nav);
+
+  keyboard.push([{ text: t('search_btn', lang), callback_data: 'search' }, { text: t('main_menu', lang), callback_data: 'main_menu' }]);
+  return keyboard;
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Storage Helpers (per-user, using bot context storage)
+// ──────────────────────────────────────────────────────────────────────────────
+
+const STORAGE_KEY = 'movie_catalog_user_';
   const keyboard: any[][] = [];
 
   if (!categoryId) {
@@ -671,63 +926,47 @@ const movieCatalogBot: BotModule = {
     ctx.onUpdate(async (update) => {
       const chatId = update.payload.chat.id;
       const userId = update.payload.from;
+      const lang = ctx.language || 'en';
 
       if (update.type === 'message' && update.payload.isCommand) {
         const cmd = update.payload.command;
 
         if (cmd === 'start') {
           await ctx.sendMessage(chatId,
-            '🎬 <b>Welcome to Movie Catalog Bot!</b>\n\n' +
-            'Browse <b>free & legal</b> movies from verified sources:\n' +
-            '• YouTube Movies (Free with ads)\n' +
-            '• Internet Archive (Public Domain)\n' +
-            '• Tubi, Pluto TV, Crackle, Plex Free\n\n' +
-            'All links are manually verified for safety. No pirated content.',
-            { keyboard: createMainKeyboard() }
+            t('welcome', lang),
+            { keyboard: createTranslatedMainKeyboard(lang) }
           );
           return;
         }
 
         if (cmd === 'help') {
           await ctx.sendMessage(chatId,
-            '🎬 <b>Movie Catalog Bot — Commands</b>\n\n' +
-            '/start — Open main menu\n' +
-            '/popular — Top rated movies\n' +
-            '/genres — Browse by genre\n' +
-            '/search <query> — Search movies\n' +
-            '/random — Random recommendation\n' +
-            '/watchlist — Your saved movies\n' +
-            '/history — Recently viewed\n' +
-            '/faq — FAQ & Help\n' +
-            '/help — This help\n\n' +
-            '💡 <b>Inline mode:</b> Type @moviecatalog_bot <query> in any chat\n\n' +
-            '⚖️ <b>Legal notice:</b> All links point to authorized free sources. ' +
-            'We don\'t host content — we only index legal free streams.',
-            { keyboard: createMainKeyboard() }
+            t('help', lang),
+            { keyboard: createTranslatedMainKeyboard(lang) }
           );
           return;
         }
 
         if (cmd === 'faq') {
           await ctx.sendMessage(chatId,
-            '❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:',
-            { keyboard: createFAQKeyboard() }
+            `❓ <b>FAQ & Help</b>\n\nSelect a category to browse common questions:`,
+            { keyboard: createTranslatedFAQKeyboard(undefined, lang) }
           );
           return;
         }
 
         if (cmd === 'popular') {
           await ctx.sendMessage(chatId,
-            '🔥 <b>Popular Movies</b>\n\nTop rated free movies:',
-            { keyboard: createPopularKeyboard(0) }
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           return;
         }
 
         if (cmd === 'genres') {
           await ctx.sendMessage(chatId,
-            '🎭 <b>Browse by Genre</b>\n\nSelect a genre:',
-            { keyboard: createGenresKeyboard(0) }
+            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           return;
         }
@@ -736,8 +975,8 @@ const movieCatalogBot: BotModule = {
           const query = update.payload.text.split(' ').slice(1).join(' ').trim();
           if (!query) {
             await ctx.sendMessage(chatId,
-              '🔍 <b>Search Movies</b>\n\nUse: <code>/search <title></code>\n\nOr click the button below:',
-              { keyboard: [[{ text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+              `🔍 <b>Search Movies</b>\n\nUse: <code>/search <title></code>\n\nOr click the button below:`,
+              { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
             );
             return;
           }
@@ -761,7 +1000,7 @@ const movieCatalogBot: BotModule = {
           await addToHistory(ctx, userId, movie.id);
           await ctx.sendMessage(chatId,
             formatMovieCard(movie) + '\n\n🎲 <b>Random pick!</b>',
-            { keyboard: createMovieKeyboard(movie) }
+            { keyboard: createTranslatedMovieKeyboard(movie, lang) }
           );
           return;
         }
@@ -771,8 +1010,8 @@ const movieCatalogBot: BotModule = {
           await ctx.sendMessage(chatId,
             data.watchlist.length > 0
               ? `⭐ <b>Your Watchlist</b> (${data.watchlist.length} movies):`
-              : '⭐ <b>Your Watchlist</b>\n\nEmpty. Add movies with the ➕ button.',
-            { keyboard: createWatchlistKeyboard(data.watchlist) }
+              : `⭐ <b>Your Watchlist</b>\n\nEmpty. Add movies with the ${t('watchlist_btn', lang)} button.`,
+            { keyboard: createTranslatedWatchlistKeyboard(data.watchlist, lang) }
           );
           return;
         }
@@ -783,12 +1022,12 @@ const movieCatalogBot: BotModule = {
             data.history.length > 0
               ? `📜 <b>Viewing History</b> (${data.history.length} entries):`
               : '📜 <b>Viewing History</b>\n\nEmpty.',
-            { keyboard: createHistoryKeyboard(data.history) }
+            { keyboard: createTranslatedHistoryKeyboard(data.history, lang) }
           );
           return;
         }
 
-        await ctx.sendMessage(chatId, 'Unknown command. Use /help to see available commands.');
+        await ctx.sendMessage(chatId, `Unknown command. Use /help to see available commands.`);
         return;
       }
 
@@ -799,12 +1038,12 @@ const movieCatalogBot: BotModule = {
           if (results.length > 0) {
             await ctx.sendMessage(chatId,
               `🔍 <b>Search Results for "${text}"</b> (${results.length} found):`,
-              { keyboard: createSearchResultsKeyboard(results, text, 0) }
+              { keyboard: createTranslatedSearchResultsKeyboard(results, text, 0, lang) }
             );
           } else {
             await ctx.sendMessage(chatId,
               `No movies found for "<b>${text}</b>". Try /popular or /genres.`,
-              { keyboard: createMainKeyboard() }
+              { keyboard: createTranslatedMainKeyboard(lang) }
             );
           }
         }
@@ -814,11 +1053,12 @@ const movieCatalogBot: BotModule = {
       if (update.type === 'callback_query') {
         const data = update.payload.data;
         const { id: queryId, chat, messageId } = update.payload;
+        const lang = ctx.language || 'en';
 
         if (data === 'main_menu') {
           await ctx.editMessage(chat.id, messageId,
             '🎬 <b>Movie Catalog Bot</b>\n\nBrowse free & legal movies:',
-            { keyboard: createMainKeyboard() }
+            { keyboard: createTranslatedMainKeyboard(lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -826,8 +1066,8 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'popular') {
           await ctx.editMessage(chat.id, messageId,
-            '🔥 <b>Popular Movies</b>\n\nTop rated free movies:',
-            { keyboard: createPopularKeyboard(0) }
+            `${t('popular_btn', lang)} <b>Movies</b>\n\nTop rated free movies:`,
+            { keyboard: createTranslatedPopularKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -835,8 +1075,8 @@ const movieCatalogBot: BotModule = {
 
         if (data === 'genres') {
           await ctx.editMessage(chat.id, messageId,
-            '🎭 <b>Browse by Genre</b>\n\nSelect a genre:',
-            { keyboard: createGenresKeyboard(0) }
+            `${t('genres_btn', lang)} <b>Browse by Genre</b>\n\nSelect a genre:`,
+            { keyboard: createTranslatedGenresKeyboard(0, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -845,7 +1085,7 @@ const movieCatalogBot: BotModule = {
         if (data === 'search') {
           await ctx.editMessage(chat.id, messageId,
             '🔍 <b>Search Movies</b>\n\nType a movie title or use /search <query>',
-            { keyboard: [[{ text: '🏠 Main Menu', callback_data: 'main_menu' }]] }
+            { keyboard: [[{ text: t('main_menu', lang), callback_data: 'main_menu' }]] }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -856,7 +1096,7 @@ const movieCatalogBot: BotModule = {
           await addToHistory(ctx, userId, movie.id);
           await ctx.editMessage(chat.id, messageId,
             formatMovieCard(movie) + '\n\n🎲 <b>Random pick!</b>',
-            { keyboard: createMovieKeyboard(movie) }
+            { keyboard: createTranslatedMovieKeyboard(movie, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -868,7 +1108,7 @@ const movieCatalogBot: BotModule = {
             userData.watchlist.length > 0
               ? `⭐ <b>Your Watchlist</b> (${userData.watchlist.length} movies):`
               : '⭐ <b>Your Watchlist</b>\n\nEmpty.',
-            { keyboard: createWatchlistKeyboard(userData.watchlist) }
+            { keyboard: createTranslatedWatchlistKeyboard(userData.watchlist, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -880,7 +1120,7 @@ const movieCatalogBot: BotModule = {
             userData.history.length > 0
               ? `📜 <b>Viewing History</b> (${userData.history.length} entries):`
               : '📜 <b>Viewing History</b>\n\nEmpty.',
-            { keyboard: createHistoryKeyboard(userData.history) }
+            { keyboard: createTranslatedHistoryKeyboard(userData.history, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;

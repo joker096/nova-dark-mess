@@ -89,6 +89,7 @@ import { playSound } from './lib/notifications/sounds';
 import { buildLiveMeshSnapshot, clearLastGpsFix, GPS_FIX_EVENT } from './lib/p2p/meshMapNodes';
 import { heartbeatPresence, fetchPresence, resolvePresenceIds } from './lib/p2p/presence';
 import { loadPrivacyPrefs } from './lib/network/privacyMode';
+import { flushOfflineQueueViaRelay } from './lib/network/offlineRelay';
 import { markJoinPending } from './lib/social/groupJoinRequests';
 import { applyContactOverrides } from './lib/contacts/contactOverrides';
 import { isGroupAdmin, loadGroupRoles } from './lib/social/groupRoles';
@@ -107,7 +108,7 @@ const OnboardingWizard = lazy(() =>
 type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites';
 
 export default function App() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { account } = useAccount();
   const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const premium = isPremium();
@@ -121,6 +122,7 @@ export default function App() {
   // Keep the latest fingerprint→chatId map so P2PManager.onMessage can route
   // incoming messages to the right bot without recreating the transport.
   const peerFingerprintsRef = useRef(peerFingerprintsByChat);
+  const relayRef = useRef<MeshRelay | null>(null);
   useEffect(() => {
     peerFingerprintsRef.current = peerFingerprintsByChat;
   }, [peerFingerprintsByChat]);
@@ -138,6 +140,7 @@ export default function App() {
     const start = async () => {
       signaling = new P2PSignalingClient();
       relay = new MeshRelay(identity.fingerprint);
+      relayRef.current = relay;
       manager = new P2PManager({ 
         identity, 
         signaling, 
@@ -161,6 +164,7 @@ export default function App() {
               mentionsBot: false,
               from: 'other',
               timestamp: Date.now(),
+              language,
             },
           });
         },
@@ -176,6 +180,30 @@ export default function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [identity, setP2PManager]);
+
+  // Auto-flush the offline message queue when connectivity returns or on a
+  // periodic tick, so messages sent while offline are delivered without the
+  // user having to open Settings → Join Outbox → Retry.
+  useEffect(() => {
+    const flush = async () => {
+      const relay = relayRef.current;
+      if (!relay) return;
+      try {
+        await flushOfflineQueueViaRelay(relay);
+      } catch {
+        /* relay flush failures are retried on the next tick */
+      }
+    };
+
+    const onOnline = () => void flush();
+    window.addEventListener('online', onOnline);
+
+    const interval = window.setInterval(flush, 30_000);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.clearInterval(interval);
+    };
+  }, []);
   const {
     stories,
     channels,

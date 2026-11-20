@@ -64,6 +64,7 @@ import { HttpMessageSink } from '../lib/bots/httpSink';
 import { DoodleBackground } from './DoodleBackground';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { VirtualizedList } from './VirtualizedList';
+import { LazyMedia } from './LazyMedia';
 import { VoiceMemoInput, VoiceMemoInputHandle } from './VoiceMemoInput';
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import { ScheduleMessageModal } from './ScheduleMessageModal';
@@ -209,7 +210,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onBotCallback,
   getBotSession,
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer } = useSecurity();
   const { checkout, canUse } = usePremium();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
@@ -2659,6 +2660,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           mentionsBot: false,
           from: 'me',
           timestamp: Date.now(),
+          language,
         },
       });
     }
@@ -3047,12 +3049,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   className="flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none group"
                   aria-label={t('common.profile')}
                 >
-                  <span className="relative w-10 h-10 rounded-full overflow-hidden border border-white/10 ring-2 ring-[var(--nova-accent-color, #ff4e18)]/20 shrink-0">
-                    <img
-                      src={profile.avatar}
-                      alt={profile.name}
-                      className="w-full h-full object-cover"
-                    />
+                    <span className="relative w-10 h-10 rounded-full overflow-hidden border border-white/10 ring-2 ring-[var(--nova-accent-color, #ff4e18)]/20 shrink-0">
+                      <LazyMedia
+                        src={profile.avatar}
+                        alt={profile.name}
+                        className="w-full h-full object-cover"
+                      />
                     {isProfileOnline && !isTyping && (
                       <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#12131b] shadow-sm shadow-emerald-500/50" />
                     )}
@@ -3520,7 +3522,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
                     <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-white/10">
-                      <img
+                      <LazyMedia
                         src={currentPinnedMsg.images[0]}
                         alt=""
                         className="w-full h-full object-cover"
