@@ -313,12 +313,37 @@ function getMoviesByGenre(genre: string): Movie[] {
   return MOVIES.filter(m => m.genre.some(g => g.toLowerCase() === genre.toLowerCase()));
 }
 
+function getMoviesByYearRange(minYear?: number, maxYear?: number): Movie[] {
+  return MOVIES.filter(m => {
+    if (minYear && m.year < minYear) return false;
+    if (maxYear && m.year > maxYear) return false;
+    return true;
+  });
+}
+
+function getMoviesByRating(minRating?: number): Movie[] {
+  return MOVIES.filter(m => !minRating || m.rating >= minRating);
+}
+
+function getMoviesByGenreAndFilters(genre: string, minYear?: number, maxYear?: number, minRating?: number): Movie[] {
+  return MOVIES.filter(m => {
+    const genreMatch = m.genre.some(g => g.toLowerCase() === genre.toLowerCase());
+    if (!genreMatch) return false;
+    if (minYear && m.year < minYear) return false;
+    if (maxYear && m.year > maxYear) return false;
+    if (minRating && m.rating < minRating) return false;
+    return true;
+  });
+}
+
 function formatMovieCard(movie: Movie): string {
   const genres = movie.genre.join(', ');
   const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">Poster</a>\n` : '';
   return `🎬 <b>${movie.title}</b> (${movie.year})\n` +
     `⭐ ${movie.rating}/10 | ${genres}\n` +
-    `📖 ${movie.description}\n\n` +
+    `📖 ${movie.description}\n` +
+    posterLine +
     `🔗 <b>Legal free sources:</b>\n${sources}`;
 }
 

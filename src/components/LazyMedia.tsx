@@ -11,14 +11,26 @@ export interface LazyMediaProps {
 /**
  * Lazy-loads media only when it enters the viewport.
  *
- * Image data is cached in the shared bounded LRU media cache so repeated
- * visits to the same gallery or chat don't re-decode large payloads. Errors
- * fall back to the placeholder instead of breaking the tree.
+ * Loaded images are fetched once and stored in the shared bounded LRU media
+ * cache so repeated visits to the same gallery or chat serve from memory
+ * instead of re-fetching. On load failure the component renders `placeholder`.
+ * Falls back to eager loading when `IntersectionObserver` is unavailable (jsdom).
  */
 export function LazyMedia({ src, alt, className, placeholder }: LazyMediaProps) {
   const ref = useRef<HTMLImageElement>(null);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState(false);
+  const [srcUrl, setSrcUrl] = useState<string | undefined>(undefined);
+  const objectUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
@@ -45,30 +57,49 @@ export function LazyMedia({ src, alt, className, placeholder }: LazyMediaProps) 
   const cached = mediaCache.get(src);
   const isCached = cached !== null;
 
-  const handleLoad = useCallback(() => {
-    if (!ref.current) return;
-    try {
-      const bitmap = createImageBitmap(ref.current);
-      void bitmap.then((bm) => {
-        const bytes = new Uint8Array(bm.width * bm.height * 4);
-        // Best-effort cache store: the canvas isn't directly readable here, so
-        // we just mark the key as hot via a tiny metadata entry. Real payload
-        // caching happens at the caller level (thumbnails).
-        void bm.close();
+  const resolveSource = useCallback(async () => {
+    if (cached) {
+      const blob = new Blob([cached.data as unknown as ArrayBuffer], {
+        type: cached.mime,
       });
-    } catch {
-      /* bitmap caching not supported in this environment */
+      const url = URL.createObjectURL(blob);
+      objectUrlRef.current = url;
+      setSrcUrl(url);
+    } else {
+      setSrcUrl(src);
     }
-  }, []);
+  }, [src, cached]);
+
+  useEffect(() => {
+    void resolveSource();
+  }, [resolveSource]);
+
+  const handleLoad = async () => {
+    if (cached) return; // already cached, nothing to store
+    const el = ref.current;
+    if (!el || !el.complete) return;
+    try {
+      // Cross-origin images may taint the canvas; fetch directly instead.
+      const response = await fetch(src);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      const arrayBuffer = await blob.arrayBuffer();
+      const bytes = new Uint8Array(arrayBuffer as unknown as ArrayBuffer);
+      mediaCache.set(src, bytes, blob.type);
+    } catch {
+      /* cache store failed, non-fatal */
+    }
+  };
 
   const handleError = () => setError(true);
 
   if (error) return <span className={className}>{placeholder ?? null}</span>;
+  if (!srcUrl) return null;
 
   return (
     <img
       ref={ref}
-      src={visible || isCached ? src : undefined}
+      src={srcUrl}
       alt={alt}
       className={className}
       loading="lazy"

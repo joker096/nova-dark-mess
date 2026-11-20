@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
   X,
   Play,
@@ -18,7 +18,7 @@ import {
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
 import { LazyMedia } from './LazyMedia';
-import { mediaCache } from '../lib/media/mediaCache';
+import { createThumbnail } from '../lib/media/imageThumbnail';
 
 interface SharedMediaSectionProps {
   messages: ChatMessage[];
@@ -44,6 +44,8 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  // Thumbnails generated on demand for chat-shared images that lack one.
+  const generatedThumbnailsRef = useRef<Map<string, string>>(new Map());
 
   const showToast = (text: string) => {
     setToastMessage(text);
@@ -99,6 +101,38 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
 
     return list;
   }, [messages]);
+
+  // Generate thumbnails on demand for images missing one, so the gallery
+  // renders small previews instead of full-resolution photos.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      for (const item of allMediaItems) {
+        if (cancelled) return;
+        if (item.type !== 'image' || item.thumbnail) continue;
+        if (generatedThumbnailsRef.current.has(item.url)) continue;
+        try {
+          const thumb = await createThumbnail(item.url, {
+            maxWidth: 200,
+            maxHeight: 200,
+            quality: 0.6,
+          });
+          if (!cancelled) generatedThumbnailsRef.current.set(item.url, thumb);
+        } catch {
+          /* cross-origin or decode failure: fall back to full url */
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [allMediaItems]);
+
+  const getThumbnailUrl = useCallback(
+    (item: SharedMediaItem) =>
+      generatedThumbnailsRef.current.get(item.url) ?? item.thumbnail ?? item.url,
+    [],
+  );
 
   // 2. Filter by type (all / photos / videos) and search query
   const filteredMedia = useMemo(() => {
@@ -372,7 +406,7 @@ export const SharedMediaSection: React.FC<SharedMediaSectionProps> = ({
                     >
                       {/* Media Image / Thumbnail */}
                       <LazyMedia
-                        src={item.thumbnail || item.url}
+                        src={getThumbnailUrl(item)}
                         alt={item.caption || 'Shared media'}
                         className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-300"
                       />
