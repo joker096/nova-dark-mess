@@ -38,6 +38,7 @@ vi.mock('../hooks/useSecurity', () => ({
       history: [],
     }),
     identity: { fingerprint: 'nova_pk_test1234567890' },
+    isDemoPeer: vi.fn(() => true),
   }),
 }));
 vi.mock('../hooks/usePremium', () => ({
@@ -368,10 +369,6 @@ describe('ChatScreen - send button interactions', () => {
   it('adds a recorded voice note to the conversation when sent', () => {
     renderChat();
     const sentVoiceBubblesBefore = screen.queryAllByTestId(/^bubble-m-/).length;
-
-    // Ensure input is empty so VoiceMemoInput is rendered (not send button)
-    const input = screen.getByRole('textbox', { name: /message/i });
-    fireEvent.change(input, { target: { value: '' } });
 
     fireEvent.click(screen.getByTestId('test-send-voice-note'));
 

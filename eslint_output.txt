@@ -1,0 +1,82 @@
+
+> nova-dark-messenger@1.0.52 lint:eslint
+> eslint src/ --ext .ts,.tsx
+
+
+F:\AISTUDIO\nova-dark-messenger\src\App.tsx
+  303:5  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
+  322:5  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
+  335:5  warning  React Hook useMemo has an unnecessary dependency: 'meshTick'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\components\ChannelScreen.tsx
+  539:6  warning  React Hook useMemo has a missing dependency: 'postCreatedAt'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  549:6  warning  React Hook useMemo has a missing dependency: 'postCreatedAt'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\components\ChatScreen.tsx
+   294:5  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
+   448:5  warning  React Hook useMemo has missing dependencies: 'appendSystemMessage', 'botId', 'getBotSession', 'triggerPinnedToast', and 'updateMembership'. Either include them or remove the dependency array. If 'getBotSession' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+   486:6  warning  React Hook useMemo has a missing dependency: 'triggerPinnedToast'. Either include it or remove the dependency array                                                                                                                                                                                                      react-hooks/exhaustive-deps
+   557:6  warning  React Hook useEffect has a missing dependency: 'triggerPinnedToast'. Either include it or remove the dependency array                                                                                                                                                                                                    react-hooks/exhaustive-deps
+  1080:6  warning  React Hook useEffect has a missing dependency: 'scrollToBottom'. Either include it or remove the dependency array                                                                                                                                                                                                        react-hooks/exhaustive-deps
+  1141:6  warning  React Hook useEffect has missing dependencies: 'disappearAfter', 'triggerPinnedToast', and 'viewOnceMode'. Either include them or remove the dependency array. You can also replace multiple useState variables with useReducer if 'setScheduledMessages' needs the current value of 'disappearAfter'                    react-hooks/exhaustive-deps
+  1364:6  warning  React Hook useMemo has a missing dependency: 'formatDateSeparator'. Either include it or remove the dependency array                                                                                                                                                                                                     react-hooks/exhaustive-deps
+  1421:6  warning  React Hook useEffect has a missing dependency: 'matchingMessages'. Either include it or remove the dependency array                                                                                                                                                                                                      react-hooks/exhaustive-deps
+  2816:6  warning  React Hook useMemo has a missing dependency: 'profile.sharedMedia'. Either include it or remove the dependency array                                                                                                                                                                                                     react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\components\ChatsScreen.tsx
+  277:6  warning  React Hook useMemo has unnecessary dependencies: 'activeChatId', 'groupVersion', and 'joinVersion'. Either exclude them or remove the dependency array  react-hooks/exhaustive-deps
+  323:6  warning  React Hook useMemo has an unnecessary dependency: 'groupVersion'. Either exclude it or remove the dependency array                                      react-hooks/exhaustive-deps
+  363:6  warning  React Hook useMemo has an unnecessary dependency: 'groupVersion'. Either exclude it or remove the dependency array                                      react-hooks/exhaustive-deps
+  369:5  warning  React Hook useMemo has an unnecessary dependency: 'groupVersion'. Either exclude it or remove the dependency array                                      react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\components\CommunitiesPanel.tsx
+  63:58  warning  React Hook useMemo has an unnecessary dependency: 'isCreating'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\components\LocationPickerModal.tsx
+  179:60  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+F:\AISTUDIO\nova-dark-messenger\src\components\MeshMap.tsx
+  135:9  warning  The 'allNodes' array makes the dependencies of useMemo Hook (at line 146) change on every render. To fix this, wrap the initialization of 'allNodes' in its own useMemo() Hook  react-hooks/exhaustive-deps
+  135:9  warning  The 'allNodes' array makes the dependencies of useMemo Hook (at line 156) change on every render. To fix this, wrap the initialization of 'allNodes' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\components\ProfileScreen.tsx
+  377:62  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+F:\AISTUDIO\nova-dark-messenger\src\components\SharedMediaSection.tsx
+   99:6  warning  React Hook useMemo has a missing dependency: 'profile.sharedMedia'. Either include it or remove the dependency array              react-hooks/exhaustive-deps
+  224:6  warning  React Hook useEffect has missing dependencies: 'handleNext' and 'handlePrev'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\context\SecurityContext.tsx
+  498:5  warning  React Hook useCallback has a missing dependency: 'p2pManager'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+F:\AISTUDIO\nova-dark-messenger\src\features\sites\SitesScreen.tsx
+   48:6   warning  Unexpected any. Specify a different type                                                                                                         @typescript-eslint/no-explicit-any
+  172:21  warning  Unexpected any. Specify a different type                                                                                                         @typescript-eslint/no-explicit-any
+  291:6   warning  React Hook useEffect has missing dependencies: 'decryptMessage', 'selectedSite', and 'view'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  311:19  warning  Unexpected any. Specify a different type                                                                                                         @typescript-eslint/no-explicit-any
+  343:19  warning  Unexpected any. Specify a different type                                                                                                         @typescript-eslint/no-explicit-any
+  356:19  warning  Unexpected any. Specify a different type                                                                                                         @typescript-eslint/no-explicit-any
+  371:19  warning  Unexpected any. Specify a different type                                                                                                         @typescript-eslint/no-explicit-any
+  402:19  warning  Unexpected any. Specify a different type                                                                                                         @typescript-eslint/no-explicit-any
+
+F:\AISTUDIO\nova-dark-messenger\src\features\sites\sitesApi.ts
+   19:28   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   56:124  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   86:60   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  227:83   warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+F:\AISTUDIO\nova-dark-messenger\src\lib\anon\localTransport.ts
+  140:12  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  281:54  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+F:\AISTUDIO\nova-dark-messenger\src\lib\anon\transport.ts
+  74:30  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  79:13  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  82:22  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+F:\AISTUDIO\nova-dark-messenger\src\lib\p2p\supabaseSignaling.ts
+  9:20  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 44 problems (0 errors, 44 warnings)
+  0 errors and 3 warnings potentially fixable with the `--fix` option.
+

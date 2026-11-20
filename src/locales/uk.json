@@ -292,7 +292,13 @@
     "e2eeDisappearing": "Disappearing messages",
     "e2eeDisappearingOff": "Off",
     "e2eeKeyChanged": "Security code changed",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "Сторіз",
@@ -381,6 +387,8 @@
   "settings": {
     "biometricUnlock": "Розблокування відбитком",
     "biometricHint": "Відкривайте Nova за допомогою відбитка пальця або обличчя з датчика цього пристрою.",
+    "biometricUnlockWithPin": "Розблокування відбитком/ обличчям (з кодом)",
+    "biometricHintWithPin": "Використовуйте відбиток або обличчя для входу. Код завжди потрібен як запасний варіант.",
     "biometricEnabled": "Розблокування відбитком увімкнено",
     "biometricDisabled": "Розблокування відбитком вимкнено",
     "biometricUnavailable": "На цьому пристрої немає датчика відбитка чи обличчя.",
@@ -430,6 +438,7 @@
     "activeSessions": "Активнi сесiї",
     "dataStorage": "Данi та пам'ять",
     "storageUsage": "Використання пам'ятi",
+    "storageLoading": "Loading…",
     "autoDownload": "Автозавантаження медiа",
     "clearCache": "Очистити кеш",
     "dataBackup": "Резервне копіювання",
@@ -462,6 +471,7 @@
     "passcodeSet": "Код встановлено",
     "passcodeVerified": "Код підтверджено",
     "passcodeConfirmRemove": "Введіть поточний код для видалення",
+    "changePin": "Змінити PIN",
     "chatColors": "Кольори повідомлень",
     "chatColorsDesc": "Оберіть колір вихідних повідомлень (преміум)",
     "chatColorDefault": "Оранжевий (за замовчуванням)",
@@ -752,6 +762,10 @@
     "hideSubscriberCount": "Приховати кількість підписників",
     "showSubscriberCount": "Показати кількість підписників",
     "unsubscribed": "Ви відписалися",
+    "notificationsEnabled": "Сповіщення увімкнено",
+    "notificationsDisabled": "Сповіщення вимкнено",
+    "enableNotifications": "Увімкнути сповіщення",
+    "disableNotifications": "Вимкнути сповіщення",
     "commentsCount": "{{count}} коментарів",
     "noComments": "Коментарів ще немає",
     "commentPlaceholder": "Написати коментар...",

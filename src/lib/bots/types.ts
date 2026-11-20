@@ -89,10 +89,23 @@ export interface BotCallbackQuery {
   timestamp: number;
 }
 
+/** Inline query from a Mini App / composer (Phase B7). */
+export interface BotInlineQuery {
+  id: string;
+  chat: BotChat;
+  /** The query text typed by the user. */
+  query: string;
+  /** Offset for pagination (Telegram-compatible). */
+  offset: string;
+  from: string;
+  timestamp: number;
+}
+
 export type BotUpdate =
   | { type: 'message'; payload: BotIncomingMessage }
   | { type: 'edited_message'; payload: BotIncomingMessage }
   | { type: 'callback_query'; payload: BotCallbackQuery }
+  | { type: 'inline_query'; payload: BotInlineQuery }
   | { type: 'my_chat_member'; payload: { chat: BotChat; member: string; added: boolean } };
 
 export type BotUpdateType = BotUpdate['type'];

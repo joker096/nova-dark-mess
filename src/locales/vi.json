@@ -437,7 +437,13 @@
     "e2eeDisappearing": "Disappearing messages",
     "e2eeDisappearingOff": "Off",
     "e2eeKeyChanged": "Security code changed",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "Truyện",
@@ -526,6 +532,8 @@
   "settings": {
     "biometricUnlock": "Mở khóa bằng vân tay",
     "biometricHint": "Mở Nova bằng cảm biến vân tay hoặc khuôn mặt trên thiết bị này.",
+    "biometricUnlockWithPin": "Mở khóa vân tay/khuôn mặt (có mã dự phòng)",
+    "biometricHintWithPin": "Sử dụng vân tay hoặc khuôn mặt để mở khóa. Mã luôn cần thiết làm dự phòng.",
     "biometricEnabled": "Đã bật mở khóa bằng vân tay",
     "biometricDisabled": "Đã tắt mở khóa bằng vân tay",
     "biometricUnavailable": "Thiết bị này không có cảm biến vân tay hoặc khuôn mặt.",
@@ -575,6 +583,7 @@
     "activeSessions": "Phiên hoạt động",
     "dataStorage": "Dữ liệu & Bộ nhớ",
     "storageUsage": "Dung lượng bộ nhớ",
+    "storageLoading": "Loading…",
     "autoDownload": "Tự động tải phương tiện",
     "clearCache": "Xóa bộ nhớ đệm",
     "dataBackup": "Sao lưu & Khôi phục",
@@ -607,6 +616,7 @@
     "passcodeSet": "Đã đặt mã",
     "passcodeVerified": "Đã xác minh mã",
     "passcodeConfirmRemove": "Nhập mã hiện tại để xóa",
+    "changePin": "Thay đổi PIN",
     "chatColors": "Màu tin nhắn",
     "chatColorsDesc": "Chọn màu tin nhắn đi (premium)",
     "chatColorDefault": "Cam (mặc định)",

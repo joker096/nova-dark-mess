@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BotInstallError,
   BotRuntime,
@@ -294,5 +294,54 @@ describe('update delivery', () => {
     expect(await dispatchUpdate(runtimes, 'unknown', makeMessageUpdate())).toBe(false);
     expect(await dispatchUpdate(runtimes, 'echo', makeMessageUpdate())).toBe(true);
     expect(received).toHaveLength(1);
+  });
+});
+
+describe('BotRuntime resilience', () => {
+  it('calls all registered onUpdate handlers (no overwrite)', async () => {
+    const sink = makeSink();
+    const runtime = new BotRuntime(makeInstalledBot(), sink, new InMemoryBotStorage());
+    const ctx = runtime.createContext();
+    const a: BotUpdate[] = [];
+    const b: BotUpdate[] = [];
+    ctx.onUpdate((u) => { a.push(u); });
+    ctx.onUpdate((u) => { b.push(u); });
+
+    await runtime.deliverUpdate(makeMessageUpdate());
+    expect(a).toHaveLength(1);
+    expect(b).toHaveLength(1);
+  });
+
+  it('isolates handler errors: one throwing handler does not break others', async () => {
+    const sink = makeSink();
+    const runtime = new BotRuntime(makeInstalledBot(), sink, new InMemoryBotStorage());
+    const ctx = runtime.createContext();
+    const ok: BotUpdate[] = [];
+    ctx.onUpdate((u) => { ok.push(u); });
+    ctx.onUpdate(() => { throw new Error('boom'); });
+
+    const result = await runtime.deliverUpdate(makeMessageUpdate());
+    expect(result).toBe(true);
+    expect(ok).toHaveLength(1);
+  });
+
+  it('rate limits sendMessage per bot', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    try {
+      const sink = makeSink();
+      const runtime = new BotRuntime(makeInstalledBot(), sink, new InMemoryBotStorage());
+      const ctx = runtime.createContext();
+      // 20 allowed, then rate-limited. Time is frozen so all calls share one
+      // Date.now() slot.
+      for (let i = 0; i < 20; i++) {
+        await ctx.sendMessage('c', `msg ${i}`);
+      }
+      expect(sink.sent).toHaveLength(20);
+      await expect(ctx.sendMessage('c', 'one too many')).rejects.toThrow('rate limit exceeded');
+      expect(sink.sent).toHaveLength(20);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

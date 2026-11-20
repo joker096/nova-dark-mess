@@ -87,8 +87,6 @@ export interface ChatItem {
   time: string;
   unreadCount?: number;
   isPinned?: boolean;
-  pinnedAt?: number;
-  isArchived?: boolean;
   isChannel?: boolean;
   type: 'direct' | 'group' | 'channel';
   category?: string;
@@ -159,8 +157,6 @@ export interface LocationData {
   duration?: string;
 }
 
-import type { InlineKeyboard } from '../lib/bots/types';
-
 export interface ChatMessage {
   id: string;
   senderId: 'me' | 'other';
@@ -199,9 +195,9 @@ export interface ChatMessage {
     senderName: string;
   };
   forwardedFrom?: string;
-  /** Inline keyboard attached by a bot (docs/bots-roadmap.md §B2). */
-  botKeyboard?: InlineKeyboard;
-  /** Id of the bot that sent this message, for callback routing. */
+  /** Bot inline keyboard attached to this message (docs/bots-roadmap.md §B2). */
+  botKeyboard?: { text: string; callbackData: string }[][];
+  /** Bot identifier that sent this message. */
   botId?: string;
 }
 

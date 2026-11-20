@@ -3,9 +3,10 @@
  * Stores queues and messages in localStorage for zero-config operation.
  */
 
-import { AnonInboxTransport, CreatedQueue, AnonTransport } from './types';
+import { CreatedQueue, EnqueueResult, PollResult, AnonPacket } from './types';
 import type { AbuseReportSubmission } from './blocks';
 import type { PowChallenge } from './spam';
+import type { AnonInboxTransport } from './transport';
 
 const STORAGE_PREFIX = 'anon_local_queue_';
 const MAX_QUEUE_SIZE = 1000;
@@ -13,7 +14,11 @@ const MESSAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 interface LocalQueue {
   id: string;
-  tokens: { senderToken: string; recipientToken: string };
+  senderToken: string;
+  recipientToken: string;
+  signingKey: string;
+  signingPublicKey: string;
+  inviteToken: string;
   messages: LocalMessage[];
   createdAt: number;
   expiresAt: number;
@@ -105,10 +110,16 @@ export class LocalAnonTransport implements AnonInboxTransport {
     const senderToken = generateToken();
     const recipientToken = generateToken();
     const inviteToken = generateToken().slice(0, 32);
+    const signingKey = generateToken();
+    const signingPublicKey = generateToken();
 
     const queue: LocalQueue = {
       id: queueId,
-      tokens: { senderToken, recipientToken },
+      senderToken,
+      recipientToken,
+      signingKey,
+      signingPublicKey,
+      inviteToken,
       messages: [],
       createdAt: now,
       expiresAt: now + ttlMs,
@@ -118,17 +129,17 @@ export class LocalAnonTransport implements AnonInboxTransport {
       return null;
     }
 
-    return { queueId, senderToken, recipientToken, inviteToken };
+    return { queueId, senderToken, recipientToken, expiresAt: now + ttlMs, signingKey, signingPublicKey, inviteToken };
   }
 
   enqueue(
     queueId: string,
     senderToken: string,
-    ciphertext: string,
-    _signingKey: CryptoKey,
-    _ttlMs?: number,
+    packet: string,
+    _signingKey?: string,
+    _pow?: any,
     _inviteToken?: string
-  ): string | null {
+  ): EnqueueResult | null {
     const queue = loadQueue(queueId);
     if (!queue) return null;
     if (queue.senderToken !== senderToken) return null;
@@ -137,36 +148,43 @@ export class LocalAnonTransport implements AnonInboxTransport {
     const messageId = generateId('msg_', 12);
     queue.messages.push({
       id: messageId,
-      ciphertext,
+      ciphertext: packet,
       senderToken,
       createdAt: Date.now(),
     });
 
     if (!saveQueue(queue)) return null;
-    return messageId;
+    return { packetId: messageId, expiresAt: queue.expiresAt };
   }
 
-  async dequeue(queueId: string, recipientToken: string, limit = 50): Promise<Array<{ id: string; ciphertext: string }>> {
+  async poll(queueId: string, recipientToken: string, limit = 50, _signingKey?: string): Promise<PollResult> {
     const queue = loadQueue(queueId);
-    if (!queue || queue.recipientToken !== recipientToken) return [];
+    if (!queue || queue.recipientToken !== recipientToken) return { packets: [], nextCursor: null };
 
     const messages = queue.messages
-      .filter((m) => m.senderToken !== recipientToken) // Don't return own messages
+      .filter((m) => m.senderToken !== recipientToken)
       .slice(0, limit)
-      .map((m) => ({ id: m.id, ciphertext: m.ciphertext }));
+      .map((m): AnonPacket => ({
+        version: 1,
+        queueId,
+        packetId: m.id,
+        createdAt: m.createdAt,
+        ttlMs: queue.expiresAt - m.createdAt,
+        payload: m.ciphertext,
+      }));
 
-    // Remove dequeued messages
-    queue.messages = queue.messages.filter((m) => !messages.some((dm) => dm.id === m.id));
+    // Remove polled messages
+    queue.messages = queue.messages.filter((m) => !messages.some((dm) => dm.packetId === m.id));
     saveQueue(queue);
 
-    return messages;
+    return { packets: messages, nextCursor: null };
   }
 
-  async acknowledge(queueId: string, recipientToken: string, messageIds: string[]): Promise<boolean> {
+  async ack(queueId: string, recipientToken: string, packetIds: string[], _signingKey?: string): Promise<boolean> {
     const queue = loadQueue(queueId);
     if (!queue || queue.recipientToken !== recipientToken) return false;
 
-    queue.messages = queue.messages.filter((m) => !messageIds.includes(m.id));
+    queue.messages = queue.messages.filter((m) => !packetIds.includes(m.id));
     return saveQueue(queue);
   }
 
@@ -178,7 +196,6 @@ export class LocalAnonTransport implements AnonInboxTransport {
   }
 
   async submitAbuseReport(_report: AbuseReportSubmission): Promise<boolean> {
-    // Store locally for later sync
     return true;
   }
 }
@@ -228,26 +245,22 @@ export function createAutoTransport(config: {
     return false;
   }
 
-  return {
+  const result: AnonInboxTransport & { isLocalMode: () => boolean; forceLocal: () => void; forceRemote: () => void } = {
     async createQueue(ttlMs, pow) {
       await checkRemote();
       return useLocal ? localTransport.createQueue(ttlMs, pow) : remoteTransport.createQueue(ttlMs, pow);
     },
-    async enqueue(queueId, senderToken, ciphertext, signingKey, ttlMs, inviteToken) {
+    async enqueue(queueId, senderToken, packet, signingKey, ttlMs, inviteToken) {
       await checkRemote();
-      return useLocal ? localTransport.enqueue(queueId, senderToken, ciphertext, signingKey, ttlMs, inviteToken) : remoteTransport.enqueue(queueId, senderToken, ciphertext, signingKey, ttlMs, inviteToken);
+      return useLocal ? localTransport.enqueue(queueId, senderToken, packet, signingKey, ttlMs, inviteToken) : remoteTransport.enqueue(queueId, senderToken, packet, signingKey, ttlMs, inviteToken);
     },
-    async dequeue(queueId, recipientToken, limit) {
+    async poll(queueId, recipientToken, limit, signingKey) {
       await checkRemote();
-      return useLocal ? localTransport.dequeue(queueId, recipientToken, limit) : remoteTransport.dequeue(queueId, recipientToken, limit);
+      return useLocal ? localTransport.poll(queueId, recipientToken, limit, signingKey) : remoteTransport.poll(queueId, recipientToken, limit, signingKey);
     },
-    async acknowledge(queueId, recipientToken, messageIds) {
+    async ack(queueId, recipientToken, packetIds, signingKey) {
       await checkRemote();
-      return useLocal ? localTransport.acknowledge(queueId, recipientToken, messageIds) : remoteTransport.acknowledge(queueId, recipientToken, messageIds);
-    },
-    async deleteQueue(queueId, recipientToken) {
-      await checkRemote();
-      return useLocal ? localTransport.deleteQueue(queueId, recipientToken) : remoteTransport.deleteQueue(queueId, recipientToken);
+      return useLocal ? localTransport.ack(queueId, recipientToken, packetIds, signingKey) : remoteTransport.ack(queueId, recipientToken, packetIds, signingKey);
     },
     async submitAbuseReport(report) {
       await checkRemote();
@@ -257,6 +270,7 @@ export function createAutoTransport(config: {
     forceLocal: () => { useLocal = true; },
     forceRemote: () => { useLocal = false; lastRemoteCheck = 0; },
   };
+  return result;
 }
 
 /**

@@ -445,7 +445,13 @@
     "e2eeDisappearing": "Disappearing messages",
     "e2eeDisappearingOff": "Off",
     "e2eeKeyChanged": "Security code changed",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "القصص",
@@ -534,6 +540,8 @@
   "settings": {
     "biometricUnlock": "فتح القفل ببصمة الإصبع",
     "biometricHint": "افتح Nova بمستشعر البصمة أو الوجه في هذا الجهاز.",
+    "biometricUnlockWithPin": "فتح القفل بالبصمة/الوجه (مع رمز PIN احتياطي)",
+    "biometricHintWithPin": "استخدم البصمة أو الوجه لفتح القفل. رمز PIN مطلوب دائمًا كاحتياطي.",
     "biometricEnabled": "تم تفعيل الفتح ببصمة الإصبع",
     "biometricDisabled": "تم إيقاف الفتح ببصمة الإصبع",
     "biometricUnavailable": "لا يوجد مستشعر بصمة أو وجه في هذا الجهاز.",
@@ -583,6 +591,7 @@
     "activeSessions": "الجلسات النشطة",
     "dataStorage": "البيانات والتخزين",
     "storageUsage": "استخدام التخزين",
+    "storageLoading": "Loading…",
     "autoDownload": "تحميل الوسائط تلقائياً",
     "clearCache": "مسح ذاكرة التخزين المؤقت",
     "dataBackup": "النسخ الاحتياطي والاستعادة",
@@ -615,6 +624,7 @@
     "passcodeSet": "تم تعيين الرمز",
     "passcodeVerified": "تم التحقق من الرمز",
     "passcodeConfirmRemove": "أدخل الرمز الحالي لإزالته",
+    "changePin": "تغيير PIN",
     "chatColors": "ألوان الرسائل",
     "chatColorsDesc": "اختر لون الرسائل الصادرة (مميز)",
     "chatColorDefault": "برتقالي (افتراضي)",

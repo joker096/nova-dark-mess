@@ -17,8 +17,7 @@ import {
   UserRound,
   Sparkles,
   Archive,
-  MoreHorizontal,
-  VolumeX,
+  Cloud,
 } from 'lucide-react';
 import {
   MOCK_STORIES,
@@ -31,6 +30,7 @@ import {
   saveCreatedGroupHistories,
 } from '../data/mockMessengerData';
 import { ChatItem, Story, MessageSearchResult, ChatFolder, ChannelInfo, StoryDraft } from '../types/messenger';
+import { parseVCF, ParsedContact } from '../lib/contacts/vcfParser';
 import { FolderModal } from './FolderModal';
 import { CommunitiesPanel } from './CommunitiesPanel';
 import { StoryComposerModal } from './StoryComposerModal';
@@ -72,6 +72,7 @@ interface ChatsScreenProps {
   onDeleteStory?: (storyId: string) => void;
   onViewStory?: (storyId: string) => void;
   onToggleStoryReaction?: (storyId: string, emoji: string) => void;
+  getBotSession?: () => { isBot: (id: string) => boolean };
 }
 
 const FOLDERS_STORAGE_KEY = 'nova_messenger_chat_folders';
@@ -112,8 +113,8 @@ export const DEFAULT_FOLDERS: ChatFolder[] = [
     isDefault: true,
   },
   {
-    id: 'archived',
-    name: 'Archived',
+    id: 'archive',
+    name: 'Archive',
     filterType: 'custom',
     chatIds: [],
     icon: 'archive',
@@ -144,9 +145,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     onDeleteStory,
     onViewStory,
     onToggleStoryReaction,
+    getBotSession,
   } = props;
   const { t } = useLanguage();
   const { account } = useAccount();
+  const isBotChat = (id: string) => getBotSession?.().isBot(id);
   const [readChats, setReadChats] = useState(loadReadChats);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
@@ -171,56 +174,15 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   });
 
   const [activeFolderId, setActiveFolderId] = useState<string>('all');
+  const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(new Set());
+  const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() => {
+    return new Set(MOCK_CHATS.filter((c) => c.isPinned).map((c) => c.id));
+  });
+
+  // User-imported contacts (VCF import)
+  const [userContacts, setUserContacts] = useState<ParsedContact[]>([]);
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ChatFolder | null>(null);
-
-  // Archive & Pin state (persisted to localStorage)
-  const ARCHIVED_CHATS_KEY = 'nova_archived_chats_v1';
-  const PINNED_CHATS_KEY = 'nova_pinned_chats_v1';
-
-  const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(() => {
-    try {
-      const saved = localStorage.getItem(ARCHIVED_CHATS_KEY);
-      if (saved) return new Set(JSON.parse(saved));
-    } catch { void 0; }
-    return new Set();
-  });
-
-  const [pinnedChatIds, setPinnedChatIds] = useState<Map<string, number>>(() => {
-    try {
-      const saved = localStorage.getItem(PINNED_CHATS_KEY);
-      if (saved) return new Map(JSON.parse(saved));
-    } catch { void 0; }
-    return new Map();
-  });
-
-  const toggleArchiveChat = (chatId: string) => {
-    setArchivedChatIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(chatId)) next.delete(chatId);
-      else next.add(chatId);
-      try { localStorage.setItem(ARCHIVED_CHATS_KEY, JSON.stringify([...next])); } catch { void 0; }
-      return next;
-    });
-  };
-
-  const togglePinChat = (chatId: string) => {
-    setPinnedChatIds((prev) => {
-      const next = new Map(prev);
-      if (next.has(chatId)) next.delete(chatId);
-      else {
-        // Max 5 pinned chats
-        if (next.size >= 5) {
-          // Remove oldest pinned
-          const oldest = [...next.entries()].sort((a, b) => a[1] - b[1])[0];
-          if (oldest) next.delete(oldest[0]);
-        }
-        next.set(chatId, Date.now());
-      }
-      try { localStorage.setItem(PINNED_CHATS_KEY, JSON.stringify([...next])); } catch { void 0; }
-      return next;
-    });
-  };
 
   useImperativeHandle(ref, () => ({
     openFolderModal: () => {
@@ -229,23 +191,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     },
   }));
   const [folderToast, setFolderToast] = useState<string | null>(null);
-
-  // Context menu for chat actions (archive, pin, mute, etc.)
-  const [chatActionMenu, setChatActionMenu] = useState<{ chatId: string; x: number; y: number } | null>(null);
-
-  const openChatActionMenu = (chatId: string, x: number, y: number) => {
-    setChatActionMenu({ chatId, x, y });
-  };
-
-  const closeChatActionMenu = () => {
-    setChatActionMenu(null);
-  };
-
-  useEffect(() => {
-    const handleClick = () => closeChatActionMenu();
-    window.addEventListener('click', handleClick);
-    return () => window.removeEventListener('click', handleClick);
-  }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFilter, setSearchFilter] = useState<'all' | 'chats' | 'messages'>('all');
@@ -366,35 +311,47 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   // Filter chats by active folder when not searching
   const categoryChats = useMemo(() => {
-    let baseChats = MOCK_CHATS;
-
-    if (!currentFolder || currentFolder.id === 'all' || currentFolder.filterType === 'all') {
-      baseChats = MOCK_CHATS;
+    if (!currentFolder) return MOCK_CHATS;
+    let result: ChatItem[];
+    if (currentFolder.id === 'all' || currentFolder.filterType === 'all') {
+      result = MOCK_CHATS.filter((c) => !archivedChatIds.has(c.id));
+    } else if (currentFolder.id === 'archive') {
+      result = MOCK_CHATS.filter((c) => archivedChatIds.has(c.id));
     } else if (currentFolder.filterType === 'direct') {
-      baseChats = MOCK_CHATS.filter((c) => c.type === 'direct');
+      result = MOCK_CHATS.filter((c) => c.type === 'direct');
     } else if (currentFolder.filterType === 'channels') {
-      baseChats = MOCK_CHATS.filter((c) => c.isChannel || c.type === 'channel');
+      result = MOCK_CHATS.filter((c) => c.isChannel || c.type === 'channel');
     } else if (currentFolder.filterType === 'groups') {
-      baseChats = MOCK_CHATS.filter((c) => c.type === 'group');
+      result = MOCK_CHATS.filter((c) => c.type === 'group');
     } else {
-      baseChats = MOCK_CHATS.filter((c) => currentFolder.chatIds.includes(c.id));
+      result = MOCK_CHATS.filter((c) => currentFolder.chatIds.includes(c.id));
     }
 
-    // Filter out archived chats (except when viewing "Archived" folder)
-    if (currentFolder?.id !== 'archived') {
-      baseChats = baseChats.filter((c) => !archivedChatIds.has(c.id));
+    // Append user-imported contacts as direct chats (only in 'all' folder)
+    if (currentFolder.id === 'all' || currentFolder.filterType === 'all') {
+      const contactChats: ChatItem[] = userContacts.map((c) => ({
+        id: `contact-${c.name.replace(/\s+/g, '-').toLowerCase()}`,
+        name: c.name,
+        avatar: c.avatar ?? `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=random`,
+        snippet: c.phone ?? c.email ?? 'Imported contact',
+        time: '',
+        unreadCount: 0,
+        isPinned: false,
+        type: 'direct',
+        category: 'Imported',
+      }));
+      result = [...result, ...contactChats];
     }
 
-    // Sort: pinned first (by pinnedAt desc), then by last activity
-    return baseChats.sort((a, b) => {
-      const aPinned = pinnedChatIds.get(a.id);
-      const bPinned = pinnedChatIds.get(b.id);
+    // Sort pinned chats to the top
+    return result.sort((a, b) => {
+      const aPinned = pinnedChatIds.has(a.id);
+      const bPinned = pinnedChatIds.has(b.id);
       if (aPinned && !bPinned) return -1;
       if (!aPinned && bPinned) return 1;
-      if (aPinned && bPinned) return bPinned - aPinned;
-      return 0; // keep original order for non-pinned
+      return 0;
     });
-  }, [currentFolder, groupVersion, archivedChatIds, pinnedChatIds]);
+  }, [currentFolder, groupVersion, archivedChatIds, pinnedChatIds, userContacts]);
 
   // Calculate badge (unread or count) for each folder tab
   const getFolderBadge = (folder: ChatFolder) => {
@@ -528,6 +485,51 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     } else {
       onSelectChat(chatId);
     }
+  };
+
+  const handleArchiveToggle = (chatId: string) => {
+    setArchivedChatIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(chatId)) {
+        next.delete(chatId);
+        // If viewing archive folder, switch back to 'all'
+        if (activeFolderId === 'archive') setActiveFolderId('all');
+      } else {
+        next.add(chatId);
+      }
+      return next;
+    });
+  };
+
+  const handlePinToggle = (chatId: string) => {
+    setPinnedChatIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(chatId)) next.delete(chatId);
+      else next.add(chatId);
+      return next;
+    });
+  };
+
+  const handleImportVCF = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target?.result as string;
+      const { contacts, errors } = parseVCF(text);
+      if (contacts.length > 0) {
+        setUserContacts((prev) => {
+          const existingNames = new Set(prev.map((c) => c.name));
+          const newContacts = contacts.filter((c) => !existingNames.has(c.name));
+          return [...prev, ...newContacts];
+        });
+      }
+      if (errors.length > 0) {
+        triggerFolderToast(`VCF: ${errors.length} error(s) skipped`);
+      }
+      if (contacts.length > 0) {
+        triggerFolderToast(`Imported ${contacts.length} contact(s)`);
+      }
+    };
+    reader.readAsText(file);
   };
 
   const highlightMatch = (text: string, query: string) => {
@@ -836,6 +838,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                     Contact
                                   </span>
                                 )}
+                                {isBotChat(chat.id) && (
+                                  <span className="flex h-5 items-center rounded-full bg-[#0e7490]/10 px-1.5 text-[10px] text-[#38bdf8] font-semibold border border-[#0e7490]/20 shrink-0 ml-1">
+                                    BOT
+                                  </span>
+                                )}
                               </div>
                               <span className="text-[11px] text-[#717682] font-normal shrink-0 ml-2">
                                 {chat.time}
@@ -1142,6 +1149,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         <h2 className="font-semibold text-white text-[15px] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
                           {chat.name}
                         </h2>
+                        {isBotChat(chat.id) && (
+                          <span className="flex h-5 items-center rounded-full bg-[#0e7490]/10 px-1.5 text-[10px] text-[#38bdf8] font-semibold border border-[#0e7490]/20 shrink-0">
+                            BOT
+                          </span>
+                        )}
                       </div>
                       <span className="text-[11px] text-[#717682] font-normal shrink-0 ml-2">
                         {chat.time}
@@ -1186,18 +1198,49 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             {unreadCount}
                           </div>
                         )}
-                        {/* Chat Actions Menu */}
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                            openChatActionMenu(chat.id, rect.left, rect.top);
+                            handleArchiveToggle(chat.id);
                           }}
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition cursor-pointer group"
-                          aria-label={t('chats.chatActions') ?? 'Chat actions'}
+                          className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition cursor-pointer shrink-0"
+                          aria-label={
+                            archivedChatIds.has(chat.id)
+                              ? t('actions.unarchive', { defaultValue: 'Unarchive chat' })
+                              : t('actions.archive', { defaultValue: 'Archive chat' })
+                          }
+                          title={
+                            archivedChatIds.has(chat.id)
+                              ? t('actions.unarchive', { defaultValue: 'Unarchive chat' })
+                              : t('actions.archive', { defaultValue: 'Archive chat' })
+                          }
                         >
-                          <MoreHorizontal className="w-4 h-4" />
+                          {archivedChatIds.has(chat.id) ? (
+                            <Archive className="w-3 h-3" />
+                          ) : (
+                            <Archive className="w-3 h-3 rotate-180" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePinToggle(chat.id);
+                          }}
+                          className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition cursor-pointer shrink-0"
+                          aria-label={
+                            pinnedChatIds.has(chat.id)
+                              ? t('common.unpin', { defaultValue: 'Unpin' })
+                              : t('common.pin', { defaultValue: 'Pin' })
+                          }
+                          title={
+                            pinnedChatIds.has(chat.id)
+                              ? t('actions.unpin', { defaultValue: 'Unpin chat' })
+                              : t('actions.pin', { defaultValue: 'Pin chat' })
+                          }
+                        >
+                          <Pin className={`w-3 h-3 ${pinnedChatIds.has(chat.id) ? 'fill-[var(--nova-accent-color,#ff4e18)]' : ''}`} />
                         </button>
                       </div>
                     </div>
@@ -1371,6 +1414,30 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               <span>Create Group Chat</span>
             </button>
             <button
+              type="button"
+              onClick={() => {
+                setNewChatModalOpen(false);
+                document.getElementById('vcf-file-input')?.click();
+              }}
+              className="w-full p-2.5 rounded-xl bg-[#20222b] hover:bg-[var(--nova-accent-color)] text-white text-xs font-semibold flex items-center gap-2.5 transition text-left"
+              aria-label="Import contacts from VCF file"
+            >
+              <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
+                <Cloud className="w-3.5 h-3.5" />
+              </div>
+              <span>Import Contacts (VCF)</span>
+            </button>
+            <input
+              id="vcf-file-input"
+              type="file"
+              accept=".vcf,.vcf"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target?.files?.[0];
+                if (file) handleImportVCF(file);
+              }}
+            />
+            <button
               onClick={() => setNewChatModalOpen(false)}
               className="w-full py-2 bg-white/5 hover:bg-white/10 text-white/70 font-semibold text-xs rounded-xl transition"
               aria-label={t('common.cancel')}
@@ -1461,55 +1528,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 Cancel
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Chat Actions Context Menu */}
-      {chatActionMenu && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="fixed z-[60] animate-in zoom-in-90 fade-in duration-150"
-          style={{ left: chatActionMenu.x, top: chatActionMenu.y }}
-        >
-          <div className="bg-[#181921] border border-white/10 rounded-xl shadow-2xl shadow-black/80 p-1 min-w-[160px]">
-            <button
-              type="button"
-              onClick={() => {
-                toggleArchiveChat(chatActionMenu.chatId);
-                closeChatActionMenu();
-              }}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-white/90 hover:bg-white/10 text-sm transition cursor-pointer"
-            >
-              <Archive className="w-4 h-4 shrink-0" />
-              {archivedChatIds.has(chatActionMenu.chatId)
-                ? t('chats.unarchive') ?? 'Unarchive'
-                : t('chats.archive') ?? 'Archive'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                togglePinChat(chatActionMenu.chatId);
-                closeChatActionMenu();
-              }}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-white/90 hover:bg-white/10 text-sm transition cursor-pointer"
-            >
-              <Pin className="w-4 h-4 shrink-0" />
-              {pinnedChatIds.has(chatActionMenu.chatId)
-                ? t('chats.unpin') ?? 'Unpin'
-                : t('chats.pin') ?? 'Pin'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                // TODO: Mute functionality
-                closeChatActionMenu();
-              }}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-white/90 hover:bg-white/10 text-sm transition cursor-pointer"
-            >
-              <VolumeX className="w-4 h-4 shrink-0" />
-              {t('chats.mute') ?? 'Mute'}
-            </button>
           </div>
         </div>
       )}

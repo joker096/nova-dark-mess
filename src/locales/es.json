@@ -439,7 +439,13 @@
     "e2eeDisappearing": "Disappearing messages",
     "e2eeDisappearingOff": "Off",
     "e2eeKeyChanged": "Security code changed",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "Historias",
@@ -528,6 +534,8 @@
   "settings": {
     "biometricUnlock": "Desbloqueo con huella",
     "biometricHint": "Desbloquea Nova con el sensor de huella o de rostro de este dispositivo.",
+    "biometricUnlockWithPin": "Desbloqueo con huella/rostro (con PIN de respaldo)",
+    "biometricHintWithPin": "Usa la huella o el rostro para desbloquear. El PIN siempre es necesario como respaldo.",
     "biometricEnabled": "Desbloqueo con huella activado",
     "biometricDisabled": "Desbloqueo con huella desactivado",
     "biometricUnavailable": "Este dispositivo no tiene sensor de huella ni de rostro.",
@@ -577,6 +585,7 @@
     "activeSessions": "Sesiones activas",
     "dataStorage": "Datos y almacenamiento",
     "storageUsage": "Uso de almacenamiento",
+    "storageLoading": "Loading…",
     "autoDownload": "Descarga automática de medios",
     "clearCache": "Borrar caché",
     "dataBackup": "Copia de seguridad y restauración",
@@ -609,6 +618,7 @@
     "passcodeSet": "Código establecido",
     "passcodeVerified": "Código verificado",
     "passcodeConfirmRemove": "Introduce el código actual para eliminarlo",
+    "changePin": "Cambiar PIN",
     "chatColors": "Colores de mensajes",
     "chatColorsDesc": "Elige el color de mensajes salientes (premium)",
     "chatColorDefault": "Naranja (predeterminado)",

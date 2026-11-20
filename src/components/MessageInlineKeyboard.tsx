@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import type { InlineKeyboard as KeyboardModel } from '../lib/bots/types';
+import type { InlineKeyboard as KeyboardModel, InlineKeyboardButton } from '../lib/bots/types';
 import { useLanguage } from '../context/LanguageContext';
 
 interface MessageInlineKeyboardProps {
@@ -11,6 +11,8 @@ interface MessageInlineKeyboardProps {
   /** Pressing a callback button emits a callback_query to the bot runtime. */
   onCallback: (botId: string, messageId: string, callbackData: string) => void;
   messageId: string;
+  /** Opening a `web_app` button launches the bot's Mini App (Phase B7). */
+  onOpenWebApp?: (botId: string, webAppUrl: string) => void;
   disabled?: boolean;
 }
 
@@ -26,11 +28,15 @@ export const MessageInlineKeyboard: React.FC<MessageInlineKeyboardProps> = ({
   keyboard,
   botId,
   onCallback,
+  onOpenWebApp,
   messageId,
   disabled = false,
 }) => {
   const { t } = useLanguage();
   const [revealed, setRevealed] = useState<string | null>(null);
+
+  /** A `web_app` button (Phase B7) opens the bot's Mini App iframe. */
+  const isWebAppButton = (button: InlineKeyboardButton): boolean => button.web_app !== undefined;
 
   const handleContextMenu = (event: React.MouseEvent, data?: string) => {
     event.preventDefault();
@@ -46,7 +52,17 @@ export const MessageInlineKeyboard: React.FC<MessageInlineKeyboardProps> = ({
             const isCallback = button.callback_data !== undefined;
             return (
               <div key={colIdx} className="flex-1 min-w-0 relative">
-                {isCallback ? (
+                {isWebAppButton(button) ? (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onOpenWebApp?.(botId, button.web_app!.url)}
+                    onContextMenu={(e) => handleContextMenu(e, button.web_app!.url)}
+                    className="w-full truncate rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-[var(--nova-accent-color, #ff4e18)] transition hover:bg-white/10 disabled:opacity-40"
+                  >
+                    {button.text}
+                  </button>
+                ) : isCallback ? (
                   <button
                     type="button"
                     disabled={disabled}

@@ -292,7 +292,13 @@
     "e2eeDisappearing": "Исчезающие сообщения",
     "e2eeDisappearingOff": "Выкл.",
     "e2eeKeyChanged": "Код безопасности изменён",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "Истории",
@@ -381,6 +387,8 @@
   "settings": {
     "biometricUnlock": "Разблокировка отпечатком",
     "biometricHint": "Открывайте Nova по отпечатку пальца или лицу с датчика этого устройства.",
+    "biometricUnlockWithPin": "Разблокировка отпечатком/лицом (с кодом)",
+    "biometricHintWithPin": "Используйте отпечаток или лицо для входа. Код всегда нужен как запасной вариант.",
     "biometricEnabled": "Разблокировка отпечатком включена",
     "biometricDisabled": "Разблокировка отпечатком выключена",
     "biometricUnavailable": "На этом устройстве нет датчика отпечатка или лица.",
@@ -430,6 +438,7 @@
     "activeSessions": "Активные сессии",
     "dataStorage": "Данные и память",
     "storageUsage": "Использование памяти",
+    "storageLoading": "Loading…",
     "autoDownload": "Автозагрузка медиа",
     "clearCache": "Очистить кэш",
     "dataBackup": "Бэкап и восстановление",
@@ -462,6 +471,7 @@
     "passcodeSet": "Код установлен",
     "passcodeVerified": "Код подтверждён",
     "passcodeConfirmRemove": "Введите текущий код для удаления",
+    "changePin": "Сменить PIN",
     "chatColors": "Цвета сообщений",
     "chatColorsDesc": "Выберите цвет исходящих сообщений (премиум)",
     "chatColorDefault": "Оранжевый (по умолчанию)",

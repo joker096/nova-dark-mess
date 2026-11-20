@@ -44,6 +44,7 @@ if ( ! class_exists( 'Mess_Chat' ) ) {
 			add_action( 'admin_init', array( $this, 'register_settings' ) );
 			add_action( 'admin_enqueue_scripts', array( $this, 'admin_assets' ) );
 			add_action( 'wp_enqueue_scripts', array( $this, 'frontend_assets' ) );
+			add_action( 'template_redirect', array( $this, 'serve_loader' ) );
 			add_action( 'admin_post_mess_chat_connect', array( $this, 'handle_connect' ) );
 			add_action( 'wp_privacy_personal_data_erasers', array( $this, 'privacy_eraser' ) );
 			add_filter( 'wp_add_privacy_policy_content', array( $this, 'privacy_policy_content' ) );
@@ -100,6 +101,31 @@ if ( ! class_exists( 'Mess_Chat' ) ) {
 				'messages'       => array(),
 				'done'           => true,
 			);
+		}
+
+		public function serve_loader() {
+			if ( strpos( $_SERVER['REQUEST_URI'] ?? '', '/wvc-loader.js' ) !== false ) {
+				header( 'Content-Type: application/javascript; charset=utf-8' );
+				header( 'Cache-Control: public, max-age=31536000, immutable' );
+				readfile( plugin_dir_path( __FILE__ ) . 'wvc-loader.js' );
+				exit;
+			}
+		}
+
+		public static function handle_connect() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( __( 'Unauthorized', 'mess-chat' ) );
+			}
+			check_admin_referer( Mess_Chat_Settings::CONNECT_NONCE, 'mess_chat_connect_nonce' );
+
+			$site_id = isset( $_POST['site_id'] ) ? sanitize_text_field( $_POST['site_id'] ) : '';
+			if ( empty( $site_id ) ) {
+				wp_die( __( 'Site ID is required', 'mess-chat' ) );
+			}
+
+			update_option( Mess_Chat_Settings::OPTION_SITE_ID, $site_id );
+			wp_safe_redirect( admin_url( 'options-general.php?page=mess-chat&connected=1' ) );
+			exit;
 		}
 
 		public static function uninstall() {

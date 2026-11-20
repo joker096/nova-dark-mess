@@ -437,7 +437,13 @@
     "e2eeDisappearing": "Disappearing messages",
     "e2eeDisappearingOff": "Off",
     "e2eeKeyChanged": "Security code changed",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "Hikayeler",
@@ -526,6 +532,8 @@
   "settings": {
     "biometricUnlock": "Parmak iziyle kilit açma",
     "biometricHint": "Nova'yı bu cihazın parmak izi veya yüz sensörüyle açın.",
+    "biometricUnlockWithPin": "Parmak izi/yüzle kilit açma (PIN yedeğiyle)",
+    "biometricHintWithPin": "Parmak izi veya yüzle kilidi açın. PIN her zaman yedek olarak gereklidir.",
     "biometricEnabled": "Parmak iziyle kilit açma açık",
     "biometricDisabled": "Parmak iziyle kilit açma kapalı",
     "biometricUnavailable": "Bu cihazda parmak izi veya yüz sensörü yok.",
@@ -575,6 +583,7 @@
     "activeSessions": "Aktif oturumlar",
     "dataStorage": "Veri ve depolama",
     "storageUsage": "Depolama kullanımı",
+    "storageLoading": "Loading…",
     "autoDownload": "Medya otomatik indirme",
     "clearCache": "Önbelleği temizle",
     "dataBackup": "Yedekleme ve geri yükleme",
@@ -607,6 +616,7 @@
     "passcodeSet": "Kod ayarlandı",
     "passcodeVerified": "Kod doğrulandı",
     "passcodeConfirmRemove": "Kaldırmak için mevcut kodu girin",
+    "changePin": "PIN Değiştir",
     "chatColors": "Mesaj renkleri",
     "chatColorsDesc": "Giden mesaj rengini seç (premium)",
     "chatColorDefault": "Turuncu (varsayılan)",

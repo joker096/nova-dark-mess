@@ -7,7 +7,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAccount } from '../../hooks/useAccount';
-import { ArrowLeft, Plus, Lock, ShieldAlert, CheckCheck, Clock, MessageSquare, MoreVertical, X, Ban, Bell, BellOff, BarChart3, Bot, Link2 } from 'lucide-react';
+import { ArrowLeft, Plus, Lock, ShieldAlert, CheckCheck, Clock, MessageSquare, MoreVertical, X, Ban, Bell, BarChart3, Bot, Link2 } from 'lucide-react';
 import {
   fetchSites, createSite, fetchThreads, fetchMessages, sendMessage, closeThread, blockGuest,
   fetchNotifications, fetchUnreadNotifications, markNotificationRead, type Notification,
@@ -137,11 +137,6 @@ export default function SitesScreen({
   });
   const [wizardSite, setWizardSite] = useState<{ site_id: string; site_pubkey: string; snippet: string } | null>(null);
 
-  const [quickReplies, setQuickReplies] = useState<string[]>([
-    'Здравствуйте! Чем могу помочь?',
-    'Скоро отвечу, одну минуту.',
-    'Напишите, пожалуйста, подробнее.',
-  ]);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [blockConfirm, setBlockConfirm] = useState(false);
   const [closeConfirm, setCloseConfirm] = useState(false);
@@ -150,9 +145,6 @@ export default function SitesScreen({
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifPanelOpen, setNotifPanelOpen] = useState(false);
-  const [dndEnabled, setDndEnabled] = useState(false);
-  const [dndStart, setDndStart] = useState('22:00');
-  const [dndEnd, setDndEnd] = useState('08:00');
 
   const [stats, setStats] = useState<DailyStat[]>([]);
   const [statsDays, setStatsDays] = useState<7 | 30>(7);
@@ -199,10 +191,37 @@ export default function SitesScreen({
         if (!cancelled) setUnreadCount(notes.filter((n) => !n.read).length);
         const st = await fetchStats(selectedSite.id);
         if (!cancelled) setStats(st);
-      } catch {}
+      } catch { /* ignore */ }
     })();
     return () => { cancelled = true; };
   }, [selectedSite]);
+
+  /* ───── crypto ───── */
+  async function ensureSiteKey(site: Site): Promise<Uint8Array> {
+    if (sitePrivKeyRef.current) return sitePrivKeyRef.current;
+    const stored = localStorage.getItem('mwa_site_priv_' + site.id);
+    if (stored) {
+      sitePrivKeyRef.current = fromB64u(stored);
+      return sitePrivKeyRef.current;
+    }
+    const pair = x25519.utils.randomSecretKey();
+    sitePrivKeyRef.current = pair;
+    try { localStorage.setItem('mwa_site_priv_' + site.id, b64u(pair)); } catch { /* ignore */ }
+    return pair;
+  }
+
+  async function decryptMessage(m: Message): Promise<string> {
+    const priv = await ensureSiteKey(selectedSite!);
+    const shared = x25519.getSharedSecret(priv, fromB64u(m.ephemeral_pubkey)) as BufferSource;
+    const keyMaterial = await crypto.subtle.importKey('raw', shared, 'HKDF-SHA256', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'HKDF-SHA256', salt: str2ab('site-gateway-v1') as BufferSource, info: str2ab(selectedThread!.id) as BufferSource, hash: 'SHA-256' },
+      keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+    );
+    const iv = fromB64u(m.nonce) as BufferSource;
+    const ct = fromB64u(m.ciphertext) as BufferSource;
+    return ab2str(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct));
+  }
 
   /* ───── unread count (all sites) ───── */
   useEffect(() => {
@@ -211,7 +230,7 @@ export default function SitesScreen({
       try {
         const j = await fetchUnreadNotifications();
         if (!cancelled) setUnreadCount(j.count);
-      } catch {}
+      } catch { /* ignore */ }
     })();
     return () => { cancelled = true; };
   }, []);
@@ -237,7 +256,7 @@ export default function SitesScreen({
         if (!cancelled) setMessages(decrypted);
         const stored = localStorage.getItem('mwa_site_priv_' + selectedSite!.id);
         if (stored && !sitePrivKeyRef.current) sitePrivKeyRef.current = fromB64u(stored);
-      } catch {}
+      } catch { /* ignore */ }
     };
     load();
 
@@ -270,33 +289,6 @@ export default function SitesScreen({
     wsRef.current = ws;
     return () => { cancelled = true; ws.close(); };
   }, [selectedThread]);
-
-  /* ───── crypto ───── */
-  async function ensureSiteKey(site: Site): Promise<Uint8Array> {
-    if (sitePrivKeyRef.current) return sitePrivKeyRef.current;
-    const stored = localStorage.getItem('mwa_site_priv_' + site.id);
-    if (stored) {
-      sitePrivKeyRef.current = fromB64u(stored);
-      return sitePrivKeyRef.current;
-    }
-    const pair = x25519.utils.randomSecretKey();
-    sitePrivKeyRef.current = pair;
-    try { localStorage.setItem('mwa_site_priv_' + site.id, b64u(pair)); } catch {}
-    return pair;
-  }
-
-  async function decryptMessage(m: Message): Promise<string> {
-    const priv = await ensureSiteKey(selectedSite!);
-    const shared = x25519.getSharedSecret(priv, fromB64u(m.ephemeral_pubkey)) as BufferSource;
-    const keyMaterial = await crypto.subtle.importKey('raw', shared, 'HKDF-SHA256', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey(
-      { name: 'HKDF-SHA256', salt: str2ab('site-gateway-v1') as BufferSource, info: str2ab(selectedThread!.id) as BufferSource, hash: 'SHA-256' },
-      keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
-    );
-    const iv = fromB64u(m.nonce) as BufferSource;
-    const ct = fromB64u(m.ciphertext) as BufferSource;
-    return ab2str(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct));
-  }
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
@@ -388,7 +380,7 @@ export default function SitesScreen({
       await markNotificationRead(id);
       setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
       setUnreadCount(prev => Math.max(0, prev - 1));
-    } catch {}
+    } catch { /* ignore */ }
   }
 
   async function openBotPanel(site: Site) {
@@ -398,7 +390,7 @@ export default function SitesScreen({
     try {
       const tokens = await fetchBotTokens(site.id);
       setBotTokens(tokens);
-    } catch {}
+    } catch { /* ignore */ }
     setBotPanelOpen(true);
   }
 
@@ -416,7 +408,7 @@ export default function SitesScreen({
     try {
       await deleteBotTokenApi(token);
       setBotTokens(botTokens.filter((t) => t.token !== token));
-    } catch {}
+    } catch { /* ignore */ }
   }
 
   async function createOAuthLink() {
@@ -648,7 +640,7 @@ export default function SitesScreen({
                   try {
                     const t = await createBotTokenApi(botSiteId);
                     setBotTokens([...botTokens, t]);
-                  } catch {}
+                  } catch { /* ignore */ }
                 }} className="w-full px-4 py-2 rounded-lg border border-white/[0.1] text-[#8c919d] text-xs hover:bg-white/[0.05]">{t('sites.botCreateToken')}</button>
               </div>
             </div>
@@ -717,20 +709,6 @@ export default function SitesScreen({
           </div>
           {!online && <div className="text-center py-4 text-[#8c919d] text-xs">{t('sites.ownerOffline')}</div>}
         </main>
-        {quickReplies.length > 0 && (
-          <div className="flex gap-2 mb-3">
-            {quickReplies.map((q, i) => (
-              <button
-                key={i}
-                onClick={() => setInput(q)}
-                disabled={!online}
-                className="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.1] text-[#c5c9d2] text-[11px] hover:bg-white/[0.1] hover:text-white disabled:opacity-50"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        )}
         <form onSubmit={handleSend} className="p-4 border-t border-white/[0.06] bg-[#0c0d11] shrink-0">
           <div className="flex gap-2">
             <input

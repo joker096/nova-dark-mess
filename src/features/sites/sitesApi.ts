@@ -86,7 +86,7 @@ export async function sendMessage(threadId: string, ciphertext: string, nonce: s
 export function connectWs(token: string, onMessage: (data: any) => void): WebSocket {
   const url = `${GATEWAY_URL.replace(/^http/, 'ws')}/v1/owner/ws?token=${encodeURIComponent(token)}`;
   const ws = new WebSocket(url);
-  ws.onmessage = (ev) => { try { onMessage(JSON.parse(ev.data)); } catch {} };
+  ws.onmessage = (ev) => { try { onMessage(JSON.parse(ev.data)); } catch { /* ignore */ } };
   return ws;
 }
 

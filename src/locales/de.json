@@ -437,7 +437,13 @@
     "e2eeDisappearing": "Disappearing messages",
     "e2eeDisappearingOff": "Off",
     "e2eeKeyChanged": "Security code changed",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "Stories",
@@ -526,6 +532,8 @@
   "settings": {
     "biometricUnlock": "Entsperren per Fingerabdruck",
     "biometricHint": "Nova mit dem Fingerabdruck- oder Gesichtssensor dieses Geräts entsperren.",
+    "biometricUnlockWithPin": "Entsperren per Fingerabdruck/Gesicht (mit Code-Fallback)",
+    "biometricHintWithPin": "Entsperren Sie Nova mit Fingerabdruck oder Gesicht. Der Code ist immer als Fallback erforderlich.",
     "biometricEnabled": "Entsperren per Fingerabdruck aktiviert",
     "biometricDisabled": "Entsperren per Fingerabdruck deaktiviert",
     "biometricUnavailable": "Auf diesem Gerät ist kein Fingerabdruck- oder Gesichtssensor verfügbar.",
@@ -575,6 +583,7 @@
     "activeSessions": "Aktive Sitzungen",
     "dataStorage": "Daten & Speicher",
     "storageUsage": "Speicherverbrauch",
+    "storageLoading": "Loading…",
     "autoDownload": "Automatische Mediendownload",
     "clearCache": "Cache leeren",
     "dataBackup": "Backup & Wiederherstellung",
@@ -607,6 +616,7 @@
     "passcodeSet": "Code gesetzt",
     "passcodeVerified": "Code bestätigt",
     "passcodeConfirmRemove": "Aktuellen Code eingeben, um ihn zu entfernen",
+    "changePin": "PIN ändern",
     "chatColors": "Nachrichtsfarben",
     "chatColorsDesc": "Farbe für ausgehende Nachrichten wählen (Premium)",
     "chatColorDefault": "Orange (Standard)",

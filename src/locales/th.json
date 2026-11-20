@@ -437,7 +437,13 @@
     "e2eeDisappearing": "Disappearing messages",
     "e2eeDisappearingOff": "Off",
     "e2eeKeyChanged": "Security code changed",
-    "callbackToast": "{{text}}"
+    "callbackToast": "{{text}}",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Code",
+      "strike": "Strikethrough"
+    }
   },
   "stories": {
     "title": "สตอรี่",
@@ -526,6 +532,8 @@
   "settings": {
     "biometricUnlock": "ปลดล็อกด้วยลายนิ้วมือ",
     "biometricHint": "เปิด Nova ด้วยเซ็นเซอร์ลายนิ้วมือหรือใบหน้าของอุปกรณ์นี้",
+    "biometricUnlockWithPin": "ปลดล็อกด้วยลายนิ้วมือ/ใบหน้า (มี PIN สำรอง)",
+    "biometricHintWithPin": "ใช้ลายนิ้วมือหรือใบหน้าเพื่อปลดล็อก รหัส PIN จำเป็นต้องมีเป็นสำรองเสมอ",
     "biometricEnabled": "เปิดใช้การปลดล็อกด้วยลายนิ้วมือแล้ว",
     "biometricDisabled": "ปิดใช้การปลดล็อกด้วยลายนิ้วมือแล้ว",
     "biometricUnavailable": "อุปกรณ์นี้ไม่มีเซ็นเซอร์ลายนิ้วมือหรือใบหน้า",
@@ -575,6 +583,7 @@
     "activeSessions": "เซสชันที่ใช้งาน",
     "dataStorage": "ข้อมูลและการจัดเก็บ",
     "storageUsage": "การใช้พื้นที่จัดเก็บ",
+    "storageLoading": "Loading…",
     "autoDownload": "ดาวน์โหลดสื่ออัตโนมัติ",
     "clearCache": "ล้างแคช",
     "dataBackup": "สำรองและกู้คืนข้อมูล",
@@ -607,6 +616,7 @@
     "passcodeSet": "ตั้งรหัสแล้ว",
     "passcodeVerified": "ยืนยันรหัสแล้ว",
     "passcodeConfirmRemove": "ป้อนรหัสปัจจุบันเพื่อลบ",
+    "changePin": "เปลี่ยน PIN",
     "chatColors": "สีของคำสาร",
     "chatColorsDesc": "เลือกสีของคำสารขาออก (พรีเมียม)",
     "chatColorDefault": "ส้ม (ค่าเริ่มต้น)",

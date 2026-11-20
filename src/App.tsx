@@ -13,13 +13,15 @@ import {
 import {
   NovaIconButton,
   NovaTooltip,
+  NovaBadge,
 } from './lib/ui';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SanctionGate } from './components/SanctionGate';
-import { BotSession } from './lib/bots/session';
-import { NOVA_BOTS } from './lib/bots/runtime';
+import { EncryptedBotStorage } from './lib/bots/runtime';
+import { dbInstance } from './lib/storage/db';
+import { botSession } from './lib/bots/session';
 
 // ChatScreen and ChatsScreen are the two heaviest entry points; load them on
 // demand so the initial bundle stays small. MeshMap, Settings, Profile and
@@ -107,8 +109,21 @@ type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'ana
 export default function App() {
   const { t } = useLanguage();
   const { account } = useAccount();
-  const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager } = useSecurity();
+  const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const premium = isPremium();
+
+  // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
+  const botSessionRef = useRef<typeof botSession | null>(null);
+  const getBotSession = useCallback(() => {
+    if (!botSessionRef.current) botSessionRef.current = botSession;
+    return botSessionRef.current;
+  }, []);
+  // Keep the latest fingerprint→chatId map so P2PManager.onMessage can route
+  // incoming messages to the right bot without recreating the transport.
+  const peerFingerprintsRef = useRef(peerFingerprintsByChat);
+  useEffect(() => {
+    peerFingerprintsRef.current = peerFingerprintsByChat;
+  }, [peerFingerprintsByChat]);
 
   // Wire the real P2P transport once the local identity is available. The
   // signaling client uses the in-page BroadcastChannel bus so two manager
@@ -123,7 +138,33 @@ export default function App() {
     const start = async () => {
       signaling = new P2PSignalingClient();
       relay = new MeshRelay(identity.fingerprint);
-      manager = new P2PManager({ identity, signaling, relay });
+      manager = new P2PManager({ 
+        identity, 
+        signaling, 
+        relay,
+        // B4 (L2 gateway transport): route incoming P2P/relay messages to bots
+        // so they receive updates even when the chat screen is not mounted.
+        onMessage: (fromFingerprint, text) => {
+          const chatId = Object.entries(peerFingerprintsRef.current)
+            .find(([, fp]) => fp === fromFingerprint)?.[0];
+          if (!chatId) return;
+          const session = getBotSession();
+          if (!session.isBot(chatId)) return;
+          void session.deliverMessage(chatId, {
+            type: 'message',
+            payload: {
+              messageId: 'p2p_' + Date.now(),
+              chat: { id: chatId, kind: 'direct' },
+              text,
+              isCommand: text.startsWith('/'),
+              command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
+              mentionsBot: false,
+              from: 'other',
+              timestamp: Date.now(),
+            },
+          });
+        },
+      });
       await manager.initialize();
       setP2PManager(manager);
     };
@@ -178,14 +219,26 @@ export default function App() {
   const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
 
-  // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
-  const botSessionRef = useRef<BotSession | null>(null);
-  const getBotSession = useCallback(() => {
-    if (!botSessionRef.current) botSessionRef.current = new BotSession();
-    return botSessionRef.current;
-  }, []);
   useEffect(() => {
     void getBotSession().ensureReady();
+  }, [getBotSession]);
+
+  // Switch bot registry to the encrypted vault once it is ready (SecurityContext
+  // initializes dbInstance with the user's master key). Until then the registry
+  // lives in memory and is lost on reload — acceptable for dev fixtures; real
+  // bots installed via Phase B3 UI will persist once the vault is up.
+  useEffect(() => {
+    let cancelled = false;
+    const waitForVault = async () => {
+      while (!dbInstance.isReady() && !cancelled) {
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      if (cancelled) return;
+      await getBotSession().ensureReady();
+      getBotSession().switchStorage(new EncryptedBotStorage(dbInstance));
+    };
+    void waitForVault();
+    return () => { cancelled = true; };
   }, [getBotSession]);
   const handleBotCallback = useCallback(
     (botId: string, chatId: string, messageId: string, callbackData: string) =>
@@ -581,6 +634,7 @@ export default function App() {
             onOpenProfile={() => openProfile(activeChatId)}
             botId={botId}
             botCommands={botCommands}
+            getBotSession={getBotSession}
             pendingBotStart={pendingBotStart}
             onBotStartSent={() => setPendingBotStart(null)}
             onBotCallback={handleBotCallback}
@@ -610,6 +664,7 @@ export default function App() {
             stories={stories}
             channels={channels}
             localFingerprint={identity?.fingerprint}
+            getBotSession={getBotSession}
             now={now}
             onCreateStory={createStory}
             onDeleteStory={deleteStory}
@@ -629,6 +684,7 @@ export default function App() {
             onOpenProfile={() => openProfile(activeChatId)}
             botId={botId}
             botCommands={botCommands}
+            getBotSession={getBotSession}
             pendingBotStart={pendingBotStart}
             onBotStartSent={() => setPendingBotStart(null)}
             onBotCallback={handleBotCallback}
@@ -726,117 +782,127 @@ export default function App() {
         <nav className="flex flex-col items-center gap-2.5 w-full px-2">
           {/* Chats tab */}
           <NovaTooltip label={t('common.chats')}>
-            <span className="relative inline-flex">
-              <NovaIconButton
-                label={t('common.chats')}
-                icon={<MessageSquare className="w-5 h-5" />}
-                size={44}
-                variant={isDesktopChatActive ? 'primary' : 'ghost'}
-                active={isDesktopChatActive}
-                onClick={() => {
-                  setActiveChatId('katie');
-                  setCurrentScreen('chat-katie');
-                }}
-                title={t('common.chats')}
-                badge={totalUnreadChats > 0 ? totalUnreadChats : undefined}
-              />
-              {isDesktopChatActive && (
-                <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-              )}
-            </span>
+          <button
+            onClick={() => {
+              setActiveChatId('katie');
+              setCurrentScreen('chat-katie');
+            }}
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              isDesktopChatActive
+                ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
+                : 'text-white/45 hover:text-white hover:bg-white/[0.08]'
+            }`}
+            title={t('common.chats')}
+          >
+            <MessageSquare className="w-5 h-5" />
+            {isDesktopChatActive && <span className="absolute inset-0 rounded-2xl bg-[var(--nova-accent-color)]/10" aria-hidden="true" />}
+            {totalUnreadChats > 0 && (
+              <NovaBadge value={totalUnreadChats} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
+            )}
+            {/* Active Pill Indicator on left edge */}
+            {isDesktopChatActive && (
+              <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
+            )}
+          </button>
           </NovaTooltip>
 
           {/* Kyiv Channel tab */}
           <NovaTooltip label={t('common.channels')}>
-            <span className="relative inline-flex">
-              <NovaIconButton
-                label={t('common.channels')}
-                icon={<Radio className={`w-5 h-5 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />}
-                size={44}
-                variant={isDesktopChannelActive ? 'primary' : 'ghost'}
-                active={isDesktopChannelActive}
-                onClick={() => {
-                  setActiveChatId('kyiv-channel');
-                  setCurrentScreen('channel-kyiv');
-                }}
-                title={t('common.channels')}
-                badge={totalUnreadChannels > 0 ? totalUnreadChannels : undefined}
-              />
-              {isDesktopChannelActive && (
-                <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-              )}
-            </span>
+          <button
+            onClick={() => {
+              setActiveChatId('kyiv-channel');
+              setCurrentScreen('channel-kyiv');
+            }}
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              isDesktopChannelActive
+                ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
+                : 'text-white/45 hover:text-white hover:bg-white/[0.08]'
+            }`}
+            title={t('common.channels')}
+          >
+            <Radio className={`w-5 h-5 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+            {totalUnreadChannels > 0 && (
+              <NovaBadge value={totalUnreadChannels} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
+            )}
+            {isDesktopChannelActive && (
+              <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
+            )}
+          </button>
           </NovaTooltip>
 
           {/* Folders tab */}
-          <NovaIconButton
-            label={t('folders')}
-            icon={<Folder className="w-5 h-5" />}
-            size={44}
-            variant="ghost"
-            title={t('folders')}
+          <button
             onClick={() => foldersRef.current?.openFolderModal()}
-          />
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-white/45 hover:text-white hover:bg-white/[0.08]`}
+            title={t('folders')}
+          >
+            <Folder className="w-5 h-5" />
+          </button>
 
 
 
           {/* Analytics tab */}
-          <NovaIconButton
-            label={t('analytics.title')}
-            icon={<BarChart3 className={`w-5 h-5 ${currentScreen === 'analytics' ? 'fill-[var(--nova-accent-color)]' : ''}`} />}
-            size={44}
-            variant={currentScreen === 'analytics' ? 'primary' : 'ghost'}
-            active={currentScreen === 'analytics'}
+          <button
             onClick={() => navigate('analytics')}
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              currentScreen === 'analytics'
+                ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
+                : 'text-white/45 hover:text-white hover:bg-white/[0.08]'
+            }`}
             title={t('analytics.title')}
-          />
+          >
+            <BarChart3 className={`w-5 h-5 ${currentScreen === 'analytics' ? 'fill-[var(--nova-accent-color)]' : ''}`} />
           {currentScreen === 'analytics' && (
             <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
           )}
+        </button>
 
           {/* Mesh Map tab */}
-          <NovaIconButton
-            label={t('meshMap.title')}
-            icon={<MapPin className={`w-5 h-5 ${currentScreen === 'mesh-map' ? 'fill-[var(--nova-accent-color)]' : ''}`} />}
-            size={44}
-            variant={currentScreen === 'mesh-map' ? 'primary' : 'ghost'}
-            active={currentScreen === 'mesh-map'}
-            aria-label={t('meshMap.title')}
+          <button
             onClick={() => navigate('mesh-map')}
-          />
-          {currentScreen === 'mesh-map' && (
-            <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-          )}
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              currentScreen === 'mesh-map'
+                ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
+                : 'text-white/45 hover:text-white hover:bg-white/[0.08]'
+            }`}
+            title={t('meshMap.title')}
+            aria-label={t('meshMap.title')}
+          >
+            <MapPin className={`w-5 h-5 ${currentScreen === 'mesh-map' ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+        {currentScreen === 'mesh-map' && (
+          <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
+        )}
+      </button>
 
       {/* Sites tab */}
-      <NovaIconButton
-        label={t('sites.title')}
-        icon={<MessageSquare className="w-5 h-5" />}
-        size={44}
-        variant={currentScreen === 'sites' ? 'primary' : 'ghost'}
-        active={currentScreen === 'sites'}
-        title={t('sites.title')}
+      <button
         onClick={() => { setActiveChatId(''); setCurrentScreen('sites'); }}
-      />
+        className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+          currentScreen === 'sites'
+            ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
+            : 'text-white/45 hover:text-white hover:bg-white/[0.08]'
+        }`}
+        title={t('sites.title')}
+      >
+        <MessageSquare className="w-5 h-5" />
       {currentScreen === 'sites' && (
         <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
       )}
+    </button>
   </nav>
 
         <div className="flex flex-col items-center gap-2">
           {/* Settings Trigger (language switch moved into Settings) */}
-          <NovaIconButton
-            label={t('settings.title')}
-            icon={<Settings className="w-5 h-5" />}
-            size={44}
-            variant="ghost"
-            title={t('settings.title')}
+          <button
             onClick={() => setIsSettingsOpen(true)}
-          />
+            className="w-11 h-11 rounded-2xl text-white/45 hover:text-[var(--nova-accent-color)] hover:bg-white/[0.08] flex items-center justify-center transition cursor-pointer"
+            title={t('settings.title')}
+          >
+            <Settings className="w-5 h-5" />
+          </button>
 
           {/* User Avatar with Status indicator */}
           <button
-            type="button"
             onClick={() => openProfile(account.id)}
             className="w-10 h-10 rounded-full border border-white/15 overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
@@ -890,6 +956,7 @@ export default function App() {
           stories={stories}
           channels={channels}
           localFingerprint={identity?.fingerprint}
+          getBotSession={getBotSession}
           now={now}
           onCreateStory={createStory}
           onDeleteStory={deleteStory}
