@@ -884,7 +884,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, [chatId, triggerPinnedToast]);
 
   const [inputText, setInputText] = useState('');
-  const [formatState, setFormatState] = useState<{ bold: boolean; italic: boolean; code: boolean; strike: boolean }>({
+  const [formatState, _setFormatState] = useState<{ bold: boolean; italic: boolean; code: boolean; strike: boolean }>({
     bold: false,
     italic: false,
     code: false,
@@ -2612,11 +2612,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       }
       return prev ? `${open}${prev}${close}` : prev;
     });
-    mainInputRef.current?.focus();
-  };
-
-  const toggleFormat = (fmt: keyof typeof formatState) => {
-    setFormatState((prev) => ({ ...prev, [fmt]: !prev[fmt] }));
     mainInputRef.current?.focus();
   };
 

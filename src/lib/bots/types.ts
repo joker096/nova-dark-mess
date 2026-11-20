@@ -77,6 +77,8 @@ export interface BotIncomingMessage {
   mentionsBot: boolean;
   from: string;
   timestamp: number;
+  /** User's language code (e.g., 'en', 'ru', 'uk'). */
+  language?: string;
 }
 
 export interface BotCallbackQuery {
@@ -87,6 +89,8 @@ export interface BotCallbackQuery {
   data: string;
   from: string;
   timestamp: number;
+  /** User's language code (e.g., 'en', 'ru', 'uk'). */
+  language?: string;
 }
 
 /** Inline query from a Mini App / composer (Phase B7). */
@@ -99,6 +103,8 @@ export interface BotInlineQuery {
   offset: string;
   from: string;
   timestamp: number;
+  /** User's language code (e.g., 'en', 'ru', 'uk'). */
+  language?: string;
 }
 
 export type BotUpdate =
