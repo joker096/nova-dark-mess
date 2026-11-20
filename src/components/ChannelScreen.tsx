@@ -54,6 +54,7 @@ import { PostCommentsSheet } from './PostCommentsSheet';
 import { ReportSheet } from './ReportSheet';
 import { SponsoredPostCard } from './SponsoredPostCard';
 import { getDemoCampaign } from '../lib/ads/demoCampaign';
+import { LazyMedia } from './LazyMedia';
 import {
   AD_PREFS_CHANGED_EVENT,
   isAdDismissed,
@@ -1359,7 +1360,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                     : 'aspect-square'
                                 }`}
                               >
-                                <img
+                                <LazyMedia
                                   src={src}
                                   alt={post.title}
                                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
@@ -1693,11 +1694,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           onClick={() => setLightbox(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xl animate-in fade-in"
         >
-          <img
+          <LazyMedia
             src={lightbox.images[lightbox.index]}
             alt={t('common.photo')}
-            onClick={(event) => event.stopPropagation()}
+            eager
             className="max-h-[90vh] max-w-full rounded-2xl object-contain"
+            onClick={(event) => event.stopPropagation()}
           />
           {lightbox.images.length > 1 && (
             <>

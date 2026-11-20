@@ -704,6 +704,8 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   'faq_troubleshooting': { en: '🔧 Troubleshooting', ru: '🔧 Решение проблем', uk: '🔧 Вирішення проблем', de: '🔧 Fehlerbehebung', es: '🔧 Solución de Problemas', tr: '🔧 Sorun Giderme', id: '🔧 Pemecahan Masalah', vi: '🔧 Khắc Phục Sự Cố', ar: '🔧 استكشاف الأخطاء', th: '🔧 การแก้ไขปัญหา', fr: '🔧 Dépannage', pt: '🔧 Solução de Problemas', it: '🔧 Risoluzione Problemi', pl: '🔧 Rozwiązywanie Problemów', nl: '🔧 Probleemoplossing', sv: '🔧 Felsökning', zh: '🔧 故障排除', ja: '🔧 トラブルシューティング', ko: '🔧 문제 해결', hi: '🔧 समस्या निवारण' },
   // Common buttons
   'main_menu': { en: '🏠 Main Menu', ru: '🏠 Главное меню', uk: '🏠 Головне меню', de: '🏠 Hauptmenü', es: '🏠 Menú Principal', tr: '🏠 Ana Menü', id: '🏠 Menu Utama', vi: '🏠 Menu Chính', ar: '🏠 القائمة الرئيسية', th: '🏠 เมนูหลัก', fr: '🏠 Menu Principal', pt: '🏠 Menu Principal', it: '🏠 Menu Principale', pl: '🏠 Menu Główne', nl: '🏠 Hoofdmenu', sv: '🏠 Huvudmeny', zh: '🏠 主菜单', ja: '🏠 メインメニュー', ko: '🏠 메인 메뉴', hi: '🏠 मुख्य मेनू' },
+  'poster': { en: 'Poster', ru: 'Постер', uk: 'Постер', de: 'Poster', es: 'Póster', tr: 'Afiş', id: 'Poster', vi: 'Poster', ar: 'ملصق', th: 'โปสเตอร์', fr: 'Affiche', pt: 'Cartaz', it: 'Poster', pl: 'Plakat', nl: 'Poster', sv: 'Poster', zh: '海报', ja: 'ポスター', ko: '포스터', hi: 'पोस्टर' },
+  'legalSources': { en: 'Legal free sources:', ru: 'Законные бесплатные источники:', uk: 'Законні безкоштовні джерела:', de: 'Legale kostenlose Quellen:', es: 'Fuentes legales gratuitas:', tr: 'Yasal ücretsiz kaynaklar:', id: 'Sumber legal gratis:', vi: 'Nguồn hợp pháp miễn phí:', ar: 'مصادر قانونية مجانية:', th: 'แหล่งที่มาถูกกฎหมายฟรี:', fr: 'Sources légales gratuites :', pt: 'Fontes legais gratuitas:', it: 'Fonti legali gratuite:', pl: 'Legalne darmowe źródła:', nl: 'Wettelijke gratis bronnen:', sv: 'Lagliga fria källor:', zh: '合法免费来源：', ja: '合法無料ソース：', ko: '합법적 무료 소스:', hi: 'कानूनी मुफ्त स्रोत:' },
   'back_categories': { en: '⬅️ Back to Categories', ru: '⬅️ Назад к категориям', uk: '⬅️ Назад до категорій', de: '⬅️ Zurück zu Kategorien', es: '⬅️ Volver a Categorías', tr: '⬅️ Kategorilere Geri', id: '⬅️ Kembali ke Kategori', vi: '⬅️ Quay Lại Danh Mục', ar: '⬅️ العودة للأقسام', th: '⬅️ กลับไปยังหมวดหมู่', fr: '⬅️ Retour aux Catégories', pt: '⬅️ Voltar às Categorias', it: '⬅️ Torna alle Categorie', pl: '⬅️ Powrót do Kategorii', nl: '⬅️ Terug naar Categorieën', sv: '⬅️ Tillbaka till Kategorier', zh: '⬅️ 返回分类', ja: '⬅️ カテゴリに戻る', ko: '⬅️ 카테고리로 돌아가기', hi: '⬅️ श्रेणियों पर वापस' },
   'watchlist_btn': { en: '➕ Watchlist', ru: '➕ В закладки', uk: '➕ У закладки', de: '➕ Merkliste', es: '➕ Lista de Seguimiento', tr: '➕ İzleme Listesi', id: '➕ Daftar Tontonan', vi: '➕ Danh Sách Theo Dõi', ar: '➕ قائمة المشاهدة', th: '➕ รายการดู', fr: '➕ Liste de Lecture', pt: '➕ Lista de Assistir', it: '➕ Lista da Guardare', pl: '➕ Lista Obserwowanych', nl: '➕ Watchlist', sv: '➕ Bevakningslista', zh: '➕ 观看清单', ja: '➕ ウォッチリスト', ko: '➕ 시청목록', hi: '➕ वॉचलिस्ट' },
   'random_btn': { en: '🎲 Random', ru: '🎲 Случайно', uk: '🎲 Випадково', de: '🎲 Zufällig', es: '🎲 Aleatorio', tr: '🎲 Rastgele', id: '🎲 Acak', vi: '🎲 Ngẫu Nhiên', ar: '🎲 عشوائي', th: '🎲 สุ่ม', fr: '🎲 Aléatoire', pt: '🎲 Aleatório', it: '🎲 Casuale', pl: '🎲 Losowe', nl: '🎲 Willekeurig', sv: '🎲 Slumpmässigt', zh: '🎲 随机', ja: '🎲 ランダム', ko: '🎲 랜덤', hi: '🎲 यादृच्छिक' },
@@ -720,6 +722,375 @@ const TRANSLATIONS: Record<string, Record<SupportedLang, string>> = {
   'watchlist_cleared': { en: 'Watchlist cleared', ru: 'Закладки очищены', uk: 'Закладки очищені', de: 'Merkliste geleert', es: 'Lista limpiada', tr: 'Liste temizlendi', id: 'Daftar dibersihkan', vi: 'Danh sách đã xóa', ar: 'تم مسح القائمة', th: 'ล้างรายการแล้ว', fr: 'Liste vidée', pt: 'Lista limpa', it: 'Lista svuotata', pl: 'Lista wyczyszczona', nl: 'Lijst gewist', sv: 'Lista rensad', zh: '观看清单已清空', ja: 'ウォッチリストをクリアしました', ko: '시청목록이 비워짐', hi: 'वॉचलिस्ट साफ़ हो गई' },
   'history_cleared': { en: 'History cleared', ru: 'История очищена', uk: 'Історія очищена', de: 'Verlauf geleert', es: 'Historial limpiado', tr: 'Geçmiş temizlendi', id: 'Riwayat dibersihkan', vi: 'Lịch sử đã xóa', ar: 'تم مسح التاريخ', th: 'ล้างประวัติแล้ว', fr: 'Historique vidé', pt: 'Histórico limpo', it: 'Cronologia svuotata', pl: 'Historia wyczyszczona', nl: 'Geschiedenis gewist', sv: 'Historik rensad', zh: '历史记录已清空', ja: '履歴をクリアしました', ko: '기록이 지워짐', hi: 'इतिहास साफ़ हो गया' },
 };
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Movie Content Translations (title, description, genres)
+// ──────────────────────────────────────────────────────────────────────────────
+
+const MOVIE_TRANSLATIONS: Record<string, Partial<Record<SupportedLang, { title: string; description: string; genre: string[] }>>> = {
+  '1': { // The Shawshank Redemption
+    ru: { title: 'Побег из Шоушенка', description: 'Два заключенные подружаются за долгие годы, обретая утешение и в конечном итоге избавление через акты обычной человеческой достоинности.', genre: ['Драма'] },
+    uk: { title: 'Повтежа з Шоушенка', description: 'Два ув\'язнені підружуваються задовгі роки, знаходячи утеху та остаточне визволення через акти звичайної людської гідності.', genre: ['Драма'] },
+    de: { title: 'Die Verurteilten', description: 'Zwei Gefangene freunden sich über Jahre an und finden Trost und schließlich Erlösung durch Anstand.', genre: ['Drama'] },
+    es: { title: 'Cadena Perpetua', description: 'Dos presos se hacen amigos durante años, encontrando consuelo y redención.', genre: ['Drama'] },
+    tr: { title: 'Esaretin Bedeli', description: 'İki mahpus yıllar içinde dost olur, insani gemeinsamen anstand yoluyla teselli ve nihayet kurtuluş bulur.', genre: ['Dram'] },
+    id: { title: 'The Shawshank Redemption', description: 'Dua narapidana bergaul selama bertahun-tahun, menemukan hiburan dan penebusan.', genre: ['Drama'] },
+    vi: { title: 'Nhẫn Thép Shawshank', description: 'Hai tù nhân kết bạn qua nhiều năm, tìm thấy an ủi và cứu rỗi.', genre: ['Trinh thám'] },
+    ar: { title: 'الخلاص من شاوشانك', description: 'سجينان يتصادقان على مدى سنوات، ويجدان العزاء والخلاص.', genre: ['دراما'] },
+    th: { title: 'เด็ดขาดชีวิต สถานจิต Shawshank', description: 'นักโทษสองคนทำเพื่อนกันหลายปี หาความสบายใจและการช่วยชีวิต', genre: ['ดราม่า'] },
+    fr: { title: 'Les Évadés', description: 'Deux prisonniers se lient damitié pendant des années, trouvant réconfort et rédemption.', genre: ['Drame'] },
+    pt: { title: 'Um Sonho de Liberdade', description: 'Dois prisioneiros se tornam amigos ao longo dos anos, encontrando consolo e redenção.', genre: ['Drama'] },
+    it: { title: 'Le ali della libertà', description: 'Due detenuti stringono amicizia in anni di carcere, trovando sollievo e redenzione.', genre: ['Drammatico'] },
+    pl: { title: 'Skazani na Shawshank', description: 'Dwie osoby skazane na dożywocie zaprzyjaźniają się przez lata, znajdując pocieszę i odkupienie.', genre: ['Dramat'] },
+    nl: { title: 'The Shawshank Redemption', description: 'Twee gevangenen worden vrienden gedurende jaren, vinden troost en verlossing.', genre: ['Drama'] },
+    sv: { title: 'The Shawshank Redemption', description: 'Två fångar blir vänner över många år, finner tröst och förlåtelse.', genre: ['Drama'] },
+    zh: { title: '肖申克的救赎', description: '两名囚犯在数年间结下深厚友谊，通过常人的体面行为找到慰藉并最终获得救赎。', genre: ['剧情'] },
+    ja: { title: 'ショーシャンクの空に', description: '二人の囚人が長年の歳月を共に過ごし、ささやかな人間らしい行為を通じて安らぎと贖罪を見出す。', genre: ['ドラマ'] },
+    ko: { title: '쇼생크 탈출', description: '두 수감자가 수년간 우정을 쌓으며, 평범한 품위를 통해 위안과 구원을 얻는다.', genre: ['드라마'] },
+    hi: { title: 'द शॉशंक रिडेंप्शन', description: 'दो क़ैदी कई सालों में दोस्त बनते हैं, सामान्य शालीनता के कार्यों के माध्यम से सांत्वना और अंततः मोक्ष पाते हैं।', genre: ['ड्रामा'] },
+  },
+  '2': { // The Godfather
+    ru: { title: 'Крестный отец', description: 'Старающийся патриарх криминальной династии передает управление своим нежелательным младшим сыну.', genre: ['Криминал', 'Драма'] },
+    uk: { title: 'Крещений батько', description: 'Старийся патріарх злочинної династії передає керування своєму небажаному молодшому синові.', genre: ['Кримінал', 'Драма'] },
+    de: { title: 'Der Pate', description: 'Der alternde Patriarch einer Verbrecherdynastie übergibt die Kontrolle an seinen widerstrebenden jüngsten Sohn.', genre: ['Krimi', 'Drama'] },
+    es: { title: 'El Padrino', description: 'El anciano patriarca de una dinastía criminal traspasa el control a su hijo menor reacio.', genre: ['Crimen', 'Drama'] },
+    tr: { title: 'Baba', description: 'Yaşlanan bir suç dynastisinin patriği kontrolü isteksiz en küçük oğluна devreder.', genre: ['Suç', 'Dram'] },
+    id: { title: 'The Godfather', description: 'Patriarcha tua tua dynasty kejahatan mentransfer kontrol ke anak bungsu yang enggan.', genre: ['Kejahatan', 'Drama'] },
+    vi: { title: 'Cha Già', description: 'Ông gia trưởng già nua của một triều đại tội phạm chuyển giao quyền kiểm soát cho con trai út không情愿.', genre: ['Tội phạm', 'Trinh thám'] },
+    ar: { title: 'العراب', description: 'البطريرك المسن لسلالة إجرامية ينقل السيطرة إلى ابنه الأصغر المتردد.', genre: ['جريمة', 'دراما'] },
+    th: { title: 'เดอะ กอดฟาเธอร์', description: 'บรรพบุรุษแก่ของราชวงศ์อาชญากรส่งต่ออำนาจให้ลูกชายคนเล็กที่ไม่เต็มใจ', genre: ['อาชญากรรม', 'ดราม่า'] },
+    fr: { title: 'Le Parrain', description: 'Le vieux patriarche d\'une dynastie criminelle passe le flambeau à son fils cadet réticent.', genre: ['Crime', 'Drame'] },
+    pt: { title: 'O Poderoso Chefão', description: 'O patriarca envelhecido de uma dinastia criminosa transfere o controle para seu filho mais novo relutante.', genre: ['Crime', 'Drama'] },
+    it: { title: 'Il Padrino', description: 'L\'anziano patriarca di una dinastia criminale cede il controllo al suo riluttante figlio minore.', genre: ['Crime', 'Drammatico'] },
+    pl: { title: 'Ojciec chrzestny', description: 'Starzejący się patriarcha dynastii przestępczej przekazuje władzę swojemu niechętnemu najmłodszemu synowi.', genre: ['Kryminał', 'Dramat'] },
+    nl: { title: 'De Godfather', description: 'De vergrijzende patriarch van een criminele dynastie overdraagt de controle aan zijn onwillige jongste zoon.', genre: ['Crimineel', 'Drama'] },
+    sv: { title: 'Gudfadern', description: 'Den aldrade patriarken i en kriminell dynasti överlämnar kontrollen till sin motvilliga yngste son.', genre: ['Brott', 'Drama'] },
+    zh: { title: '教父', description: '垂垂老矣的黑手党家族族长将权力交给了不情愿的幼子。', genre: ['犯罪', '剧情'] },
+    ja: { title: 'ゴッドファーザー', description: '老齢の犯罪組織の長が、嫌々ながら末息子に権力を譲る。', genre: ['犯罪', 'ドラマ'] },
+    ko: { title: '대부', description: '나이 든 범죄 가문의 수장이 마지못해 막내아들에게 권력을 넘긴다.', genre: ['범죄', '드라마'] },
+    hi: { title: 'द गॉडफादर', description: 'एक अपराध वंश के बूढ़े कुलपति अपने अनिच्छुक छोटे बेटे को नियंत्रण सौंपते हैं।', genre: ['अपराध', 'ड्रामा'] },
+  },
+  '3': { // Night of the Living Dead
+    ru: { title: 'Ночь живых мертвецов', description: 'Группа людей прячется от жаждущих крови зомби в фермерском доме в Пенсильвании. Классика общественного достояния.', genre: ['Ужасы', 'Триллер'] },
+    uk: { title: 'Ніч живих мертвеців', description: 'Група людей ховається від жадібних до крові зомбі у фермерському домі в Пенсильванії. Класика публічного достояния.', genre: ['Жахи', 'Трилер'] },
+    de: { title: 'Die Nacht der lebenden Toten', description: 'Eine Gruppe Menschen versteckt sich vor blutgierigen Zombies in einem Farmhaus in Pennsylvania. Public-Domain-Klassiker.', genre: ['Horror', 'Thriller'] },
+    es: { title: 'La noche de los muertos vivientes', description: 'Un grupo de personas se esconde de zombis sedientos de sangre en una granja de Pensilvania. Clásico de dominio público.', genre: ['Terror', 'Thriller'] },
+    tr: { title: 'Ölü Canlıların Gecesi', description: 'Bir grup insan, Pensilvanya\'daki bir çiftlik evinde kan susuz zombilerden saklanır. Kamu malı klasik.', genre: ['Korku', 'Gerilim'] },
+    id: { title: 'Night of the Living Dead', description: 'Seorang grup bersembunyi dari zombie haus darah di rumah pertanian di Pennsylvania. Klasik domain publik.', genre: ['Horor', 'Thriller'] },
+    vi: { title: 'Đêm Của Những Kẻ Sống chết', description: 'Một nhóm người trốn khỏi xác sống khát máu ở một nhà nông Pennsylvania. Kinh điển công cộng.', genre: ['Kinh dị', 'Giật gân'] },
+    ar: { title: 'ليلة الموتى الأحياء', description: 'تختبئ مجموعة من الناس من الزومبي الجائعة للدماء في منزل ريفي في بنسلفانيا. كلاسيك ملك عام.', genre: ['رعب', 'إثارة'] },
+    th: { title: 'คืนผีดิบ', description: 'กลุ่มคนหลบซอมบี้หิวความตายในบ้านฟาร์มเพนซิลเวเนีย คลาสสิคสาธารณะ', genre: ['駭人', '驚悚'] },
+    fr: { title: 'La Nuit des morts-vivants', description: 'Un groupe se cache de zombies assoiffés de sang dans une ferme en Pennsylvanie. Classique du domaine public.', genre: ['Horreur', 'Thriller'] },
+    pt: { title: 'A Noite dos Mortos-Vivos', description: 'Um grupo se esconde de zumbis sedentos de sangue em uma fazenda na Pensilvânia. Clássico de domínio público.', genre: ['Terror', 'Thriller'] },
+    it: { title: 'La notte dei morti viventi', description: 'Un gruppo si nasconde da zombi assetati di sangue in una fattoria in Pennsylvania. Classico di pubblico dominio.', genre: ['Orrore', 'Thriller'] },
+    pl: { title: 'Noc żywych trupów', description: 'Grupa ludzi chowa się przed chciwymi krwi zombie na farmie w Pensylwanii. Klasyka domeny publicznej.', genre: ['Horror', 'Thriller'] },
+    nl: { title: 'Night of the Living Dead', description: 'Een groep mensen schuilt voor bloeddorstige zombies op een boerderij in Pennsylvania. Publiek domein klassieker.', genre: ['Horror', 'Thriller'] },
+    sv: { title: 'Night of the Living Dead', description: 'En grupp människor gömmar sig från blodtörstiga zombies på en gård i Pennsylvania. Public domain-klassiker.', genre: ['Skräck', 'Thriller'] },
+    zh: { title: '活死人之夜', description: '一群人在宾夕法尼亚州的农舍里躲避嗜血僵尸。公共领域经典。', genre: ['恐怖', '惊悚'] },
+    ja: { title: 'ナイト・オブ・ザ・リビングデッド', description: '人々がペンシルベニアの農場で喰らうゾンビから隠れる。パブリックドメインの古典。', genre: ['ホラー', 'スリラー'] },
+    ko: { title: '살아있는 시체들의 밤', description: '사람들이 펜실베이니아 농장에서 피에 굶주린 좀비들을 피해 숨는다. 퍼블릭 도메인 고전.', genre: ['공포', '스릴러'] },
+    hi: { title: 'लिविंग डेड की रात', description: 'लोग पेंसिल्वेनिया के एक फार्महाउस में खून के प्यासे लाशों से छिपते हैं। सार्वजनिक डोमेन क्लासिक।', genre: ['डरावना', 'थ्रिलर'] },
+  },
+  '4': { // His Girl Friday
+    ru: { title: 'Его девушка пятая', description: 'Редактор газеты использует все уловки, чтобы удержать свою ас-репортера бывшую жену от повторного брака. Общественное достояние.', genre: ['Комедия', 'Романтика'] },
+    uk: { title: 'Його дівчина п\'ята', description: 'Редактор газети використовує всі трюки, щоб утримати свою ас-репортера колишню дружину від повторного шлюбу. Публічний дім.', genre: ['Комедія', 'Романтика'] },
+    de: { title: 'Sein Mädchen Freitag', description: 'Ein Zeitungsredakteur nutzt alle Tricks, um seine Ex-Frau vor der Wiederheirat zu bewahren. Public Domain.', genre: ['Komödie', 'Romanze'] },
+    es: { title: 'Su chica del viernes', description: 'Un editor usa todos los trucos para evitar que su ex esposa se case de nuevo. Dominio público.', genre: ['Comedia', 'Romance'] },
+    tr: { title: 'Onun Cuma Kızı', description: 'Bir gazeteci eski karısının tekrar evlenmesini engellemek için her yolu dener. Kamu malı.', genre: ['Komedi', 'Romantik'] },
+    id: { title: 'His Girl Friday', description: 'Editor koran menggunakan semua trik untuk mencekah mantan istrinya menikah lagi. Domain publik.', genre: ['Komedi', 'Romansa'] },
+    vi: { title: 'Cô Gái Của Anh Vào Thứ Sáu', description: 'Biên tập viên báo dùng mọi chiêu bài để cản cựu vợ tái hôn. Miền công cộng.', genre: ['Hài hước', 'Lãng mạn'] },
+    ar: { title: 'فتاة يوم الجمعة', description: 'محرر صحيفة يستخدم كل الحيل لمنع زوجته السابقة من الزواج مجدداً. ملكية عامة.', genre: ['كوميديا', 'رومانسية'] },
+    th: { title: 'ผู้หญิงวันศุกร์ของเขา', description: 'บรรณาธิการหนังสือพิมพ์ใช้ทุกเคล็ดลับไม่ให้ภรรยาเก่าตัดสินแต่งงานใหม่ สาธารณะ', genre: ['ตลก', 'โรแมนติก'] },
+    fr: { title: 'Sa fille du vendredi', description: 'Un rédacteur utilise tous les stratagèmes pour empêcher son ex-femme de se remarier. Domaine public.', genre: ['Comédie', 'Romance'] },
+    pt: { title: 'Sua Garota de Sexta', description: 'Um editor usa todos os truques para impedir que sua ex-esposa case novamente. Domínio público.', genre: ['Comédia', 'Romance'] },
+    it: { title: 'La sua ragazza del venerdì', description: 'Un editore usa tutti i trucchi per impedire alla sua ex-moglie di risposarsi. Pubblico dominio.', genre: ['Commedia', 'Romance'] },
+    pl: { title: 'Jej piątek', description: 'Redaktor gazety stosuje wszelkie triki, by powstrzymać byłą żonę przed ponownym wychodzeniem za mąż. Domena publiczna.', genre: ['Komedia', 'Romans'] },
+    nl: { title: 'His Girl Friday', description: 'Een krantenredacteur gebruikt alle trucs om zijn ex-vrouw te weerhouden van hertrouwen. Publiek domein.', genre: ['Komiek', 'Romantiek'] },
+    sv: { title: 'Hans tjej fredag', description: 'En tidningsredaktör använder alla knep för att hålla tillbaka sin ex-fru från att gifta sig igen. Public domain.', genre: ['Komedi', 'Romantik'] },
+    zh: { title: '星期五的女郎', description: '报纸编辑使出浑身解数阻止前妻再婚。公共领域经典。', genre: ['喜剧', '爱情'] },
+    ja: { title: '彼の金曜日の女', description: '新聞記者が元妻の再婚を阻止するためにあらゆる手を尽くす。パブリックドメイン。', genre: ['コメディ', 'ロマンス'] },
+    ko: { title: '그 여자의 금요일', description: '신문 편집장이 전 아내가 재혼하지 못하게 하려고 온갖 수를 쓴다. 퍼블릭 도메인.', genre: ['코미디', '로맨스'] },
+    hi: { title: 'उसकी शुक्रवार की लड़की', description: 'एक समाचार संपादक अपनी पूर्व पत्नी को पुनर्विवाह से रोकने के लिए सभी तरकीबें अपनाता है। सार्वजनिक डोमेन।', genre: ['कॉमेडी', 'रोमांस'] },
+  },
+  '5': { // The Great Dictator
+    ru: { title: 'Великий диктатор', description: 'Диктатор Аденоид Гинкель пытается расширить свою империю, пока бедный еврейский парикмахер пытается избежать преследования. Общественное достояние.', genre: ['Комедия', 'Драма', 'Военное'] },
+    uk: { title: 'Великий диктатор', description: 'Диктатор Аденоїд Гінкель намагається розширити свою імперію, мiж часом бiдний жидiвський перукар намагається уникнути переслiдувань. Публічний дом.', genre: ['Комедія', 'Драма', 'Вiйськове'] },
+    de: { title: 'Der große Diktator', description: 'Diktator Adenoid Hynkel versucht, sein Imperium zu erweitern, während ein armer jüdischer Friseur versucht, Verfolgung zu entgehen. Public Domain.', genre: ['Komödie', 'Drama', 'Krieg'] },
+    es: { title: 'El gran dictador', description: 'El dictador Adenoide Hynkel intenta expandir su imperio mientras un pobre barbero judío evita la persecución. Dominio público.', genre: ['Comedia', 'Drama', 'Guerra'] },
+    tr: { title: 'Büyük Diktatör', description: 'Diktatör Adenoid Hynkel imparatorluğunu genişletmeye çalışırken fakir bir Yahudi berberi takipten kaçmaya çalışır. Kamu malı.', genre: ['Komedi', 'Dram', 'Savaş'] },
+    id: { title: 'The Great Dictator', description: 'Diktator Adenoid Hynkel mencoba memperluas kekuasaannya sementara tukang cukur Yahudi miskin mencoba menghindari penganiayaan. Domain publik.', genre: ['Komedi', 'Drama', 'Perang'] },
+    vi: { title: 'Đại Độc Tài', description: 'Độc tài Adenoid Hynkel cố mở rộng đế chế trong khi một thợ cắt tóc Do Thái nghèo cố tránh bị bám đuổi. Miền công cộng.', genre: ['Hài hước', 'Trinh thám', 'Chiến tranh'] },
+    ar: { title: 'الديكتاتور العظيم', description: 'يحاول الديكتاتور أدينويد هينكل توسيع إمبراطوريته بينما يحاول حلاق يهودي فقير تجنب الاضطهاد. ملكية عامة.', genre: ['كوميديا', 'دراما', 'حرب'] },
+    th: { title: 'เดอะ กริต ดิกเทเตอร์', description: 'ดיקטเตอร์ แอดดีนอยด์ หิงเคิล พยายามขยายอาณาจักร ขณะที่ช่างตัดผมยิวจนพยายามหลบหนี การปราบปราม สาธารณะ', genre: ['ตลก', 'ดราม่า', 'สงคราม'] },
+    fr: { title: 'Le Dictateur', description: 'Le dictateur Adenoid Hynkel tente d\'étendre son empire pendant qu\'un pauvre coiffeur juif tente d\'échapper à la persécution. Domaine public.', genre: ['Comédie', 'Drame', 'Guerre'] },
+    pt: { title: 'O Grande Ditador', description: 'O ditador Adenoid Hynkel tenta expandir seu império enquanto um pobre barbeiro judeu tenta evitar perseguição. Domínio público.', genre: ['Comédia', 'Drama', 'Guerra'] },
+    it: { title: 'Il Grande Dittatore', description: 'Il dittatore Adenoid Hynkel cerca di espandere il suo impero mentre un povero barbiere ebreo cerca di sfuggire alla persecuzione. Pubblico dominio.', genre: ['Commedia', 'Drammatico', 'Guerra'] },
+    pl: { title: 'Wielki Dyktaor', description: 'Dyktator Adenoid Hynkel próbuje rozszerzyć imperium, podczas gdy ubogi żydowskie fryzjerstwo ucieka przed prześladowaniem. Domena publiczna.', genre: ['Komedia', 'Dramat', 'Wojna'] },
+    nl: { title: 'De Grote Dictator', description: 'Dictator Adenoid Hynkel probeert zijn rijk uit te breiden terwijl een arme joodse kapper vervolging probeert te ontgaan. Publiek domein.', genre: ['Komiek', 'Drama', 'Oorlog'] },
+    sv: { title: 'Den store dikten', description: 'Diktatorn Adenoid Hynkel försöker utöka sitt imperium medan en fattig judisk barberare försöker undanflykt förföljelse. Public domain.', genre: ['Komedi', 'Drama', 'Krig'] },
+    zh: { title: '大独裁者', description: '独裁者阿德诺伊德·欣克尔试图扩张帝国，而一位贫穷的犹太理发师试图逃避迫害。公共领域经典。', genre: ['喜剧', '剧情', '战争'] },
+    ja: { title: '独裁者', description: '独裁者アデノイド・ヒンクルが帝国拡大を図る一方、貧しいユダヤ人の床屋が迫害から逃れようとする。パブリックドメイン。', genre: ['コメディ', 'ドラマ', '戦争'] },
+    ko: { title: '위대한 독재자', description: '독재자 아데노이드 힌클이 제국을 확장하려 하고 가난한 유대인 이발사가 박해를 피하려 한다. 퍼블릭 도메인.', genre: ['코미디', '드라마', '전쟁'] },
+    hi: { title: 'द ग्रेट डिक्टेटर', description: 'तानाशाह एडेनॉइड हिंकल अपना साम्राज्य बढ़ाने की कोशिश करता है जबकि एक गरीब यहूदी नाई उत्पीड़न से बचने की कोशिश करता है। सार्वजनिक डोमेन।', genre: ['कॉमेडी', 'ड्रामा', 'युद्ध'] },
+  },
+  '6': { // Metropolis
+    ru: { title: 'Метрополис', description: 'В футуристическом городском антиутопии богатая элита управляет рабочим классом. Немое киношедевр, общественное достояние в некоторых регионах.', genre: ['Фантастика', 'Драма'] },
+    uk: { title: 'Метрополіс', description: 'У футуристичному міському антиутопії багата еліта керує робітничим класом. Німе кіношедевр, публічний домен у деяких регіонах.', genre: ['Фантастика', 'Драма'] },
+    de: { title: 'Metropolis', description: 'In einer futuristischen städtischen Dystopie regiert die reiche Elite über die Arbeiterklasse. Stummfilm-Meisterwerk, in manchen Regionen Public Domain.', genre: ['Sci-Fi', 'Drama'] },
+    es: { title: 'Metrópolis', description: 'En una distopía urbana futurista, la élite rica gobierna a la clase trabajadora. Obra maestra del cine mudo, dominio público en algunas regiones.', genre: ['Ciencia Ficción', 'Drama'] },
+    tr: { title: 'Metropolis', description: 'Geleceksel bir kentsel distopiyada zengin elit işçi sınıfı üzerinde hükümder. Sessiz film başyapıtı, bazı bölgelerde kamu malı.', genre: ['Bilim Kurgu', 'Dram'] },
+    id: { title: 'Metropolis', description: 'Dalam distopia urban futuristik, elit kaya menguasai kelas pekerja. Karya masterpiece film bisu, domain publik di beberapa wilayah.', genre: ['Sci-Fi', 'Drama'] },
+    vi: { title: 'Metropolis', description: 'Trong một đô thị anti-utopia tương lai, giới giàu có cai trị giai cấp công nhân. Kiệt tác phim câm, công cộng ở một số khu vực.', genre: ['Khoa học viễn tưởng', 'Trinh thám'] },
+    ar: { title: 'ميتروبوليس', description: 'في مدينة مستقبلية قمعية، النخبة الغنية تحكم الطبقة العاملة. تحفة سينمائية صامتة، ملكية عامة في بعض المناطق.', genre: ['خيال علمي', 'دراما'] },
+    th: { title: 'เมทโรพอลิส', description: 'ในนครสุรัสวดีอนาคตเฉื่อยช่า ชนชั้นนำที่รวยครองชีพชนชั้นแรงงาน อาจารยากรรมหนังโป๊บางภูมิภาค', genre: ['วิทยาศาสตร์', 'ดราม่า'] },
+    fr: { title: 'Metropolis', description: 'Dans une dystopie urbaine futuriste, l\'élite riche domine la classe ouvrière. Chef-d\'œuvre du muet, domaine public dans certaines régions.', genre: ['Science-Fiction', 'Drame'] },
+    pt: { title: 'Metrópolis', description: 'Em uma distopia urbana futurista, a elite rica governa a classe trabalhadora. Obra-prima do cinema mudo, domínio público em algumas regiões.', genre: ['Ficção Científica', 'Drama'] },
+    it: { title: 'Metropolis', description: 'In una distopia urbana futuristica, l\'élite ricca governa la classe operaia. Capolavoro del muto, pubblico dominio in alcune regioni.', genre: ['Fantascienza', 'Drammatico'] },
+    pl: { title: 'Metropolis', description: 'W futurystycznej miejskiej antytopii bogata elita rządzą klasą robotniczą. Arcydzieło kina niemego, domena publiczna w niektórych regionach.', genre: ['Sci-Fi', 'Dramat'] },
+    nl: { title: 'Metropolis', description: 'In een futuristische stedelijke dystopie heerst de rijke elite over de arbeidersklasse. Stille film meesterwerk, publiek domein in sommige regio\'s.', genre: ['Sciencefictie', 'Drama'] },
+    sv: { title: 'Metropolis', description: 'I en futuristisk urban dystopi styr den rika eliten över arbetarklassen. Tystfilmens mästverk, public domain i vissa regioner.', genre: ['Sci-Fi', 'Drama'] },
+    zh: { title: '大都会', description: '在未来都市反乌托邦中，富有的精英统治着工人阶级。无声电影杰作，部分地区属公共领域。', genre: ['科幻', '剧情'] },
+    ja: { title: 'メトロポリス', description: '未来の都市ディストピアで、富裕なエリートが労働者階級を支配する。無声映画の傑作、一部地域でパブリックドメイン。', genre: ['SF', 'ドラマ'] },
+    ko: { title: '메트로폴리스', description: '미래 도시 디스토피아에서 부유한 엘리트가 노동자 계급을 지배한다. 무성 영화 걸작, 일부 지역 퍼블릭 도메인.', genre: ['SF', '드라마'] },
+    hi: { title: 'मेट्रोपोलिस', description: 'एक भविष्यवादी शहरी डायस्टोपिया में, अमीर अभिजात वर्ग मजदूर वर्ग पर शासन करता है। मूक फिल्म उत्कृष्ट कृति, कुछ क्षेत्रों में सार्वजनिक डोमेन।', genre: ['साइ-फाई', 'ड्रामा'] },
+  },
+  '7': { // Nosferatu
+    ru: { title: 'Носферату', description: 'Вампир терроризирует экипаж парусного судна. Немой ужас-классика, общественное достояние.', genre: ['Ужасы', 'Фэнтези'] },
+    uk: { title: 'Носферату', description: 'Вампір тероризує екіпаж вітрильника. Німий жах-класика, публічний домен.', genre: ['Жахи', 'Фентезі'] },
+    de: { title: 'Nosferatu', description: 'Ein Vampir terrorisiert die Besatzung eines Segelschiffs. Stummfilm-Horror-Klassiker, Public Domain.', genre: ['Horror', 'Fantasy'] },
+    es: { title: 'Nosferatu', description: 'Un vampiro aterroriza a la tripulación de un velero. Clásico del terror mudo, dominio público.', genre: ['Terror', 'Fantasía'] },
+    tr: { title: 'Nosferatu', description: 'Bir vampir, bir yelkenli geminin mürettebatını terrorize eder. Sessiz film korku klasik, kamu malı.', genre: ['Korku', 'Fantastik'] },
+    id: { title: 'Nosferatu', description: 'Vampir menakuti-nakuti awak kapal layar. Klasik horor film bisu, domain publik.', genre: ['Horor', 'Fantasi'] },
+    vi: { title: 'Nosferatu', description: 'Ma cà rồng khủng bố phi hành đoàn tàu buồm. Kinh điển kinh dị phim câm, miền công cộng.', genre: ['Kinh dị', 'Giả tưởng'] },
+    ar: { title: 'نوسفراتو', description: 'مصاص دماء يروع طاقم سفينة شراعية. كلاسيكي رعب صامت، ملكية عامة.', genre: ['رعب', 'فانتازيا'] },
+    th: { title: 'โนสเฟอระตุ', description: 'วมไพร์ข่มขื่นลูกเรือเรือใบ คลาสสิคฮอร์รอร์หนังโป๊ สาธารณะ', genre: ['駭人', '奇幻'] },
+    fr: { title: 'Nosferatu', description: 'Un vampire terrorise l\'équipage d\'un voilier. Classique de l\'horreur muet, domaine public.', genre: ['Horreur', 'Fantastique'] },
+    pt: { title: 'Nosferatu', description: 'Um vampiro aterroriza a tripulação de um veleiro. Clássico do terror mudo, domínio público.', genre: ['Terror', 'Fantasia'] },
+    it: { title: 'Nosferatu', description: 'Un vampiro terrorizza l\'equipaggio di un veliero. Classico dell\'orrore muto, pubblico dominio.', genre: ['Orrore', 'Fantasy'] },
+    pl: { title: 'Nosferatu', description: 'Wampir terrorzuje załógę żaglowca. Klasyka niemego horroru, domena publiczna.', genre: ['Horror', 'Fantastyka'] },
+    nl: { title: 'Nosferatu', description: 'Een vampire terroriseert de bemanning van een zeilschip. Stille film horror klassieker, publiek domein.', genre: ['Horror', 'Fantasie'] },
+    sv: { title: 'Nosferatu', description: 'En vampyr terroriserar besättningen på ett segelfartyg. Tystfilmskräsckklassiker, public domain.', genre: ['Skräck', 'Fantasy'] },
+    zh: { title: '诺斯费拉图', description: '吸血鬼恐吓帆船船员。无声恐怖片经典，公共领域。', genre: ['恐怖', '奇幻'] },
+    ja: { title: 'ノスフェラトゥ', description: '吸血鬼が帆船の乗組員を脅かす。無声ホラーの古典、パブリックドメイン。', genre: ['ホラー', 'ファンタジー'] },
+    ko: { title: '노스페라투', description: '흡혈귀가 범선 선원을 위협한다. 무성 공포 영화 고전, 퍼블릭 도메인.', genre: ['공포', '판타지'] },
+    hi: { title: 'नोस्फेरातु', description: 'एक पिशाच एक नौकायन जहाज के चालक दल को आतंकित करता है। मूक डरावनी क्लासिक, सार्वजनिक डोमेन।', genre: ['डरावना', 'फंतासी'] },
+  },
+  '8': { // The General
+    ru: { title: 'Генерал', description: 'Инженер Гражданской войны преследует свою украденную локомотив. Шедевр Бастера Китона, общественное достояние.', genre: ['Боевик', 'Комедия', 'Военное'] },
+    uk: { title: 'Генерал', description: 'Інженер Громадянської війни переслідує свою вкрадену локомотив. Шедевр Бастера Кітона, публічний домен.', genre: ['Бойовик', 'Комедія', 'Військове'] },
+    de: { title: 'Der General', description: 'Ein Bürgerkriegsingenieur jagt seine gestohlene Lokomotive. Buster Keaton Meisterwerk, Public Domain.', genre: ['Action', 'Komödie', 'Krieg'] },
+    es: { title: 'El General', description: 'Un ingeniero de la Guerra Civil persigue su locomotora robada. Obra maestra de Buster Keaton, dominio público.', genre: ['Acción', 'Comedia', 'Guerra'] },
+    tr: { title: 'General', description: 'İç savaş mühendisi çalınan lokomotifini kovalar. Buster Keaton başyapıtı, kamu malı.', genre: ['Aksiyon', 'Komedi', 'Savaş'] },
+    id: { title: 'The General', description: 'Insinyur Perang Saudara mengejar lokomotif pencuriannya. Karya agung Buster Keaton, domain publik.', genre: ['Aksi', 'Komedi', 'Perang'] },
+    vi: { title: 'Chiến Thần', description: 'Kỹ sư Nội chiến truy đuổi đui đầu chiếc relating bị đánh cắp. Kiệt tác Buster Keaton, miền công cộng.', genre: ['Hành động', 'Hài hước', 'Chiến tranh'] },
+    ar: { title: 'الجنرال', description: 'مهندس الحرب الأهلية يطارد قاطرة مسروقة. تحفة باستر كيتون، ملكية عامة.', genre: ['أكشن', 'كوميديا', 'حرب'] },
+    th: { title: 'เดอะ เจเนอรัล', description: 'วิศวกรสงครามกลางเมืองไล่ตามรถไฟไอน้ำที่ถูกขโมย ผลงานเบสเตอร์ คีตัน สาธารณะ', genre: ['แอคชัน', 'ตลก', 'สงคราม'] },
+    fr: { title: 'Le Général', description: 'Un ingénieur de la Guerre de Sécession poursuit sa locomotive volée. Chef-d\'œuvre de Buster Keaton, domaine public.', genre: ['Action', 'Comédie', 'Guerre'] },
+    pt: { title: 'O General', description: 'Engenheiro da Guerra Civil persegue sua locomotiva roubada. Obra-prima de Buster Keaton, domínio público.', genre: ['Ação', 'Comédia', 'Guerra'] },
+    it: { title: 'Il Generale', description: 'Un ingegnere della Guerra Civile insegue la sua locomotiva rubata. Capolavoro di Buster Keaton, pubblico dominio.', genre: ['Azione', 'Commedia', 'Guerra'] },
+    pl: { title: 'Generał', description: 'Inżynier wojny domowej goni skradzioną Lokomotywę. Arcydzieło Buster Keatona, domena publiczna.', genre: ['Akcja', 'Komedia', 'Wojna'] },
+    nl: { title: 'De Generaal', description: 'Een burgeroorlogsinvesteerder jaagt zijn gestolen locomotief. Buster Keaton meesterwerk, publiek domein.', genre: ['Actie', 'Komiek', 'Oorlog'] },
+    sv: { title: 'General', description: 'En inborgarrkrigsingenjör jagar sin stulna lokomotiv. Buster Keatons mästerverk, public domain.', genre: ['Handling', 'Komedi', 'Krig'] },
+    zh: { title: '将军号', description: '内战工程师追踪被盗的火车头。巴斯特·基顿杰作，公共领域。', genre: ['动作', '喜剧', '战争'] },
+    ja: { title: '将軍', description: '南北戦争の技師が盗まれた機関車を追う。バスター・キートンの傑作、パブリックドメイン。', genre: ['アクション', 'コメディ', '戦争'] },
+    ko: { title: '제너럴', description: '남북전쟁 기술자가 도난당한 기관차를 추격한다. 버스터 키튼 걸작, 퍼블릭 도메인.', genre: ['액션', '코미디', '전쟁'] },
+    hi: { title: 'द जनरल', description: 'गृहयुद्ध इंजीनियर अपने चुराए गए लोकोमोटिव का पीछा करता है। बस्टर कीटन कृति, सार्वजनिक डोमेन।', genre: ['एक्शन', 'कॉमेडी', 'युद्ध'] },
+  },
+  '9': { // Safety Last!
+    ru: { title: 'Берегись автомобиля', description: 'Просто парень пытается добиться успеха в большом городе. Немой комедийный шедевр Гарольда Ллойда, общественное достояние.', genre: ['Комедия', 'Триллер'] },
+    uk: { title: 'Обережись автомобіля', description: 'Простий хлопець намагається досягти успіху в великому місті. Німа комедійна шедевр Гарольда Ллойда, публічний домен.', genre: ['Комедія', 'Трилер'] },
+    de: { title: 'Safety Last!', description: 'Ein Landei versucht, in der Großstadt Fuß zu fassen. Harold Lloyd Stummfilm-Komödie, Public Domain.', genre: ['Komödie', 'Thriller'] },
+    es: { title: '¡Seguridad ante todo!', description: 'Un chico del campo intenta triunfar en la gran ciudad. Comedia muda de Harold Lloyd, dominio público.', genre: ['Comedia', 'Thriller'] },
+    tr: { title: 'Güvenlik Son!', description: 'Bir köy çocuğu büyük şehirde ayak bulmaya çalışır. Harold Lloyd sessiz film komedi, kamu malı.', genre: ['Komedi', 'Gerilim'] },
+    id: { title: 'Safety Last!', description: 'Seorang anak desa berusaha sukses di kota besar. Komedi film bisu Harold Lloyd, domain publik.', genre: ['Komedi', 'Thriller'] },
+    vi: { title: 'An Toàn Trước Hết!', description: 'Một chàng trai quê cố gắng vươn tới thành phố lớn. Hài hước phim câm Harold Lloyd, miền công cộng.', genre: ['Hài hước', 'Giật gân'] },
+    ar: { title: 'السلامة أولاً!', description: 'فتى ريفي يحاول النجاح في المدينة الكبيرة. كوميديا صامتة لهارولد لويد، ملكية عامة.', genre: ['كوميديا', 'إثارة'] },
+    th: { title: 'เซฟตี้ ลาสท์!', description: 'เด็กชายบ้านนอกพยายามประสบความสำเร็จในกรุงเทพ คอมเมดี้หนังโป๊ ฮารอลด์ ลอยด์ สาธารณะ', genre: ['ตลก', 'ระทึกขวัญ'] },
+    fr: { title: 'Safety Last!', description: 'Un campagnard tente sa chance dans la grande ville. Comédie muette de Harold Lloyd, domaine public.', genre: ['Comédie', 'Thriller'] },
+    pt: { title: 'Segurança em Primeiro Lugar!', description: 'Um caipira tenta vencer na grande cidade. Comédia muda de Harold Lloyd, domínio público.', genre: ['Comédia', 'Thriller'] },
+    it: { title: 'Safety Last!', description: 'Un contadino cerca fortuna in città. Commedia muta di Harold Lloyd, pubblico dominio.', genre: ['Commedia', 'Thriller'] },
+    pl: { title: 'Safety Last!', description: 'Wieśniak próbuje odnieść sukces w wielkim mieście. Komedia Niema Harolda Lloyda, domena publiczna.', genre: ['Komedia', 'Thriller'] },
+    nl: { title: 'Safety Last!', description: 'Een plattelander probeert geluk te maken in de grote stad. Harold Lloyd stille film komiek, publiek domein.', genre: ['Komiek', 'Thriller'] },
+    sv: { title: 'Safety Last!', description: 'En landsbyunge försöker lyckas i storstaden. Harold Lloyds tystfilmskomedi, public domain.', genre: ['Komedi', 'Thriller'] },
+    zh: { title: '喜剧之王', description: '乡下小伙子闯荡大城市。哈罗德·劳埃德无声喜剧杰作，公共领域。', genre: ['喜剧', '惊悚'] },
+    ja: { title: '安全最後', description: '田舍の青年が大都会で成功を目指す。ハロルド・ロイドの無声喜劇傑作、パブリックドメイン。', genre: ['コメディ', 'スリラー'] },
+    ko: { title: '세이프티 라스트!', description: '시골 청년이 대도시에서 성공하려 한다. 해롤드 로이드 무성 코미디 걸작, 퍼블릭 도메인.', genre: ['코미디', '스릴러'] },
+    hi: { title: 'सेफ्टी लास्ट!', description: 'एक ग्रामीण लड़का बड़े शहर में सफल होने की कोशिश करता है। हेरोल्ड लॉयड की मूक कॉमेडी कृति, सार्वजनिक डोमेन।', genre: ['कॉमेडी', 'थ्रिलर'] },
+  },
+  '10': { // The Kid
+    ru: { title: 'Малыш', description: 'Бродяга заботится об брошенном ребенке. Шедевр Чарли Чаплина, общественное достояние.', genre: ['Комедия', 'Драма', 'Семейное'] },
+    uk: { title: 'Малюк', description: 'Бродяга дбає про покинуту дитину. Шедевр Чарлі Чапліна, публічний домен.', genre: ['Комедія', 'Драма', 'Сімейне'] },
+    de: { title: 'Der Vagabund und das Kind', description: 'Der Tramp kümmert sich um ein verlassenes Kind. Charlie Chaplin Meisterwerk, Public Domain.', genre: ['Komödie', 'Drama', 'Familie'] },
+    es: { title: 'El Chico', description: 'El vagabundo cuida a un niño abandonado. Obra maestra de Chaplin, dominio público.', genre: ['Comedia', 'Drama', 'Familiar'] },
+    tr: { title: 'Çocuk', description: 'Çapkın terk edilmiş bir çocuğa bakar. Chaplin başyapıtı, kamu malı.', genre: ['Komedi', 'Dram', 'Aile'] },
+    id: { title: 'The Kid', description: 'Kembara merawat anak yang ditinggal. Karya agung Chaplin, domain publik.', genre: ['Komedi', 'Drama', 'Keluarga'] },
+    vi: { title: 'Đứa Trẻ', description: 'Kẻ lang thang chăm sóc đứa trẻ bị遗弃. Kiệt tác Chaplin, miền công cộng.', genre: ['Hài hước', 'Trinh thám', 'Gia đình'] },
+    ar: { title: 'الولد', description: 'المتسكع يرعى طفلاً مهجوراً. تحفة تشابلن، ملكية عامة.', genre: ['كوميديا', 'دراما', 'عائلي'] },
+    th: { title: 'เดอะ คิด', description: 'นักเดินทางดูแลเด็กถูกทอด รองอัศจรรย์ของชาปลิน สาธารณะ', genre: ['ตลก', 'ดราม่า', 'ครอบครัว'] },
+    fr: { title: 'Le Kid', description: 'Le vagabond s\'occupe d\'un enfant abandonné. Chef-d\'œuvre de Chaplin, domaine public.', genre: ['Comédie', 'Drame', 'Famille'] },
+    pt: { title: 'O Menino', description: 'O vagabundo cuida de uma criança abandonada. Obra-prima de Chaplin, domínio público.', genre: ['Comédia', 'Drama', 'Familiar'] },
+    it: { title: 'Il Monello', description: 'Il vagabondo accudisce un bambino abbandonato. Capolavoro di Chaplin, pubblico dominio.', genre: ['Commedia', 'Drammatico', 'Famiglia'] },
+    pl: { title: 'Dziecko', description: 'Włóczęga opiekuje się porzuconym dzieckiem. Arcydzieło Chaplina, domena publiczna.', genre: ['Komedia', 'Dramat', 'Rodzinny'] },
+    nl: { title: 'The Kid', description: 'De landloper zorgt voor een achtergelaten kind. Chaplin meesterwerk, publiek domein.', genre: ['Komiek', 'Drama', 'Gezin'] },
+    sv: { title: 'Kid', description: 'Vagabunden tar hand om ett övergivet barn. Chaplins mästerverk, public domain.', genre: ['Komedi', 'Drama', 'Familj'] },
+    zh: { title: '淘金记', description: '流浪汉照顾被遗弃的孩子。卓别林杰作，公共领域。', genre: ['喜剧', '剧情', '家庭'] },
+    ja: { title: 'キッド', description: '放浪者が捨て子を育てる。チャップリンの傑作、パブリックドメイン。', genre: ['コメディ', 'ドラマ', '家族'] },
+    ko: { title: '키드', description: '방랑자가 버려진 아이를 돌본다. 채플린 걸작, 퍼블릭 도메인.', genre: ['코미디', '드라마', '가족'] },
+    hi: { title: 'द किड', description: 'एक आवारा एक परित्यक्त बच्चे की देखभाल करता है। चैप्लिन कृति, सार्वजनिक डोमेन।', genre: ['कॉमेडी', 'ड्रामा', 'परिवार'] },
+  },
+  '11': { // Sherlock Jr.
+    ru: { title: 'Шерлок-младший', description: 'Кинооператор мечтает, что он детектив. Классика Бастера Китона, общественное достояние.', genre: ['Комедия', 'Детектив'] },
+    uk: { title: 'Шерлок-молодший', description: 'Кінооператор мріє, що він детектив. Класика Бастера Кітона, публічний домен.', genre: ['Комедія', 'Детектив'] },
+    de: { title: 'Sherlock Jr.', description: 'Ein Filmvorführer träumt, er sei Detektiv. Buster Keaton Klassiker, Public Domain.', genre: ['Komödie', 'Mystery'] },
+    es: { title: 'Sherlock Jr.', description: 'Un proyector sueña que es detective. Clásico de Keaton, dominio público.', genre: ['Comedia', 'Misterio'] },
+    tr: { title: 'Sherlock Jr.', description: 'Bir film gösterici dedektif olduğunu hayal eder. Buster Keaton klasik, kamu malı.', genre: ['Komedi', 'Gizem'] },
+    id: { title: 'Sherlock Jr.', description: 'Seorang operator bioskop bermimpi ia detektif. Klasik Keaton, domain publik.', genre: ['Komedi', 'Misteri'] },
+    vi: { title: 'Sherlock Jr.', description: 'Một người chiếu phim mơ mình là thám tử. Kiệt tác Keaton, miền công cộng.', genre: ['Hài hước', 'Bí ẩn'] },
+    ar: { title: 'شرلوك جونيور', description: 'عامل عرض أفلام يحلم بأنه محقق. كلاسيك كيتون، ملكية عامة.', genre: ['كوميديا', 'غموض'] },
+    th: { title: 'เชอร์ล็อค จูเนียร์', description: 'คนฉายภาพฝันว่าเป็นนักสืบ คลาสสิคคีตัน สาธารณะ', genre: ['ตลก', 'สืบสวน'] },
+    fr: { title: 'Sherlock Jr.', description: 'Un projectionniste rêve d\'être détective. Classique de Keaton, domaine public.', genre: ['Comédie', 'Mystère'] },
+    pt: { title: 'Sherlock Jr.', description: 'Um projecionista sonha ser detetive. Clássico de Keaton, domínio público.', genre: ['Comédia', 'Mistério'] },
+    it: { title: 'Sherlock Jr.', description: 'Un proiettista sogna di essere un detective. Classico di Keaton, pubblico dominio.', genre: ['Commedia', 'Giallo'] },
+    pl: { title: 'Sherlock Jr.', description: 'Operator kinowy marzy, by być detektywem. Klasyk Keatona, domena publiczna.', genre: ['Komedia', 'Kryminał'] },
+    nl: { title: 'Sherlock Jr.', description: 'Een filmvorsteler droomt dat hij detective is. Keaton klassieker, publiek domein.', genre: ['Komiek', 'Mysterie'] },
+    sv: { title: 'Sherlock Jr.', description: 'En filmvisare drömmer om att vara detektiv. Keatons klassiker, public domain.', genre: ['Komedi', 'Mysterium'] },
+    zh: { title: '福尔摩斯二世', description: '放映员梦想成为侦探。基顿经典，公共领域。', genre: ['喜剧', '悬疑'] },
+    ja: { title: 'シャーロック・ジュニア', description: '映写技師が探偵になる夢を見る。キートンの古典、パブリックドメイン。', genre: ['コメディ', 'ミステリー'] },
+    ko: { title: '셜록 주니어', description: '영사기사가 탐정이 되는 꿈을 꾼다. 키튼 고전, 퍼블릭 도메인.', genre: ['코미디', '미스터리'] },
+    hi: { title: 'शरलॉक जूनियर', description: 'एक प्रोजेक्शनिस्ट सपना देखता है कि वह जासूस है। कीटन कृति, सार्वजनिक डोमेन。', genre: ['कॉमेडी', 'रहस्य'] },
+  },
+  '12': { // The Gold Rush
+    ru: { title: 'Золотая лихорадка', description: 'Геолог отправляется в Клондайк во время золотой лихорадки. Классика Чарли Чаплина.', genre: ['Комедия', 'Приключения'] },
+    uk: { title: 'Золота ліхоманка', description: 'Геолог вирушає в Клондайк під час золотої ліхоманки. Класика Чарлі Чапліна.', genre: ['Комедія', 'Пригоди'] },
+    de: { title: 'Der Goldrausch', description: 'Ein Prospektor reist zum Klondike während des Goldrauschs. Charlie Chaplin Klassiker.', genre: ['Komödie', 'Abenteuer'] },
+    es: { title: 'La fiebre del oro', description: 'Un buscador viaja al Klondike durante la fiebre del oro. Clásico de Chaplin.', genre: ['Comedia', 'Aventura'] },
+    tr: { title: 'Altın Çılgını', description: 'Bir madençi Altın Çılgını sırasında Klondike\'a gider. Chaplin klasik.', genre: ['Komedi', 'Macera'] },
+    id: { title: 'The Gold Rush', description: 'Seorang penambang pergi ke Klondike saat Gold Rush. Klasik Chaplin.', genre: ['Komedi', 'Petualangan'] },
+    vi: { title: 'Cơn Sốt Vàng', description: 'Một người tìm vàng đến Klondike trong cơn sốt vàng. Kiệt tác Chaplin.', genre: ['Hài hước', 'Phiêu lưu'] },
+    ar: { title: 'حمى الذهب', description: 'باحث عن الذهب يذهب إلى كلوندايك خلال حمى الذهب. كلاسيك تشابلن.', genre: ['كوميديا', 'مغامرة'] },
+    th: { title: 'เดอะ กอลด รัช', description: 'นักขุดทองไปคลอนไดค์ช่วงคุณทอง คลาสสิคชาปลิน', genre: ['ตลก', 'ผจญภัย'] },
+    fr: { title: 'La Ruée vers l\'or', description: 'Un chercheur d\'or part au Klondike pendant la ruée vers l\'or. Classique de Chaplin.', genre: ['Comédie', 'Aventure'] },
+    pt: { title: 'A Corrida do Ouro', description: 'Um garimpeiro vai ao Klondike durante a corrida do ouro. Clássico de Chaplin.', genre: ['Comédia', 'Aventura'] },
+    it: { title: 'La febbre dell\'oro', description: 'Un cercatore d\'oro va al Klondike durante la febbre dell\'oro. Classico di Chaplin.', genre: ['Commedia', 'Avventura'] },
+    pl: { title: 'Gorączka złota', description: 'Poszukiwacz złota jecha do Klondike podczas gorączki złota. Klasyk Chaplina.', genre: ['Komedia', 'Przygoda'] },
+    nl: { title: 'De Goudkoorts', description: 'Een goudzoeker reist naar de Klondike tijdens de goudkoorts. Chaplin klassieker.', genre: ['Komiek', 'Avontuur'] },
+    sv: { title: 'Guldfebern', description: 'En guldgrävare reser till Klondike under guldfebern. Chaplins klassiker.', genre: ['Komedi', 'Äventyr'] },
+    zh: { title: '淘金记', description: '淘金者前往克朗代克淘金。卓别林经典。', genre: ['喜剧', '冒险'] },
+    ja: { title: '黄金狂時代', description: '探鉱者がゴールドラッシュのクロンダイクへ向かう。チャップリンの古典。', genre: ['コメディ', '冒険'] },
+    ko: { title: '골드 러시', description: '금광 채굴자가 골드 러시 때 클론다이크로 간다. 채플린 고전.', genre: ['코미디', '모험'] },
+    hi: { title: 'द गोल्ड रश', description: 'एक सोने का खोजकर्ता गोल्ड रश के दौरान क्लोंडाइक जाता है। चैप्लिन क्लासिक।', genre: ['कॉमेडी', 'साहसिक'] },
+  },
+  '13': { // Modern Times
+    ru: { title: 'Новые времена', description: 'Бродяга борется в современном индустриальном обществе. Чарли Чаплин.', genre: ['Комедия', 'Драма'] },
+    uk: { title: 'Нові часи', description: 'Бродяга бореться в сучасному промисловому суспільстві. Чарлі Чаплін.', genre: ['Комедія', 'Драма'] },
+    de: { title: 'Moderne Zeiten', description: 'Der Vagabund kämpft in der modernen Industriegesellschaft. Charlie Chaplin.', genre: ['Komödie', 'Drama'] },
+    es: { title: 'Tiempos Modernos', description: 'El vagabundo lucha en la sociedad industrial moderna. Charlie Chaplin.', genre: ['Comedia', 'Drama'] },
+    tr: { title: 'Modern Zamanlar', description: 'Çapkın modern endüstriyel toplumda mücadele eder. Charlie Chaplin.', genre: ['Komedi', 'Dram'] },
+    id: { title: 'Modern Times', description: 'Kembara berjuang di masyarakat industri modern. Charlie Chaplin.', genre: ['Komedi', 'Drama'] },
+    vi: { title: 'Thời Đại Hiện Đại', description: 'Kẻ lang thang đấu tranh trong xã hội công nghiệp hiện đại. Charlie Chaplin.', genre: ['Hài hước', 'Trinh thám'] },
+    ar: { title: 'الأزمنة الحديثة', description: 'المتسكع يناضل في المجتمع الصناعي الحديث. تشابلن.', genre: ['كوميديا', 'دراما'] },
+    th: { title: 'มอเดิร์น ไทมส์', description: 'นักเดินทางต่อสู้ในสังคมอุตสาหกรรมสมัยใหม่ ชาปลิน', genre: ['ตลก', 'ดราม่า'] },
+    fr: { title: 'Les Temps Modernes', description: 'Le vagabond lutte dans la société industrielle moderne. Charlie Chaplin.', genre: ['Comédie', 'Drame'] },
+    pt: { title: 'Tempos Modernos', description: 'O vagabundo luta na sociedade industrial moderna. Charlie Chaplin.', genre: ['Comédia', 'Drama'] },
+    it: { title: 'Tempi Moderni', description: 'Il vagabondo lotta nella società industriale moderna. Charlie Chaplin.', genre: ['Commedia', 'Drammatico'] },
+    pl: { title: 'Czasy Nowoczesne', description: 'Włóczęga walczy w nowoczesnym społeczeństwie przemysłowym. Charlie Chaplin.', genre: ['Komedia', 'Dramat'] },
+    nl: { title: 'Moderne Tijden', description: 'De landloper worstelt in de moderne industriemaatschappij. Charlie Chaplin.', genre: ['Komiek', 'Drama'] },
+    sv: { title: 'Moderna Tider', description: 'Vagabunden kämpar i det moderna industriella samhället. Charlie Chaplin.', genre: ['Komedi', 'Drama'] },
+    zh: { title: '摩登时代', description: '流浪汉在现代工业社会中挣扎。卓别林。', genre: ['喜剧', '剧情'] },
+    ja: { title: 'モダン・タイムス', description: '放浪者が近代工業社会で闘う。チャップリン。', genre: ['コメディ', 'ドラマ'] },
+    ko: { title: '모던 타임즈', description: '방랑자가 현대 산업 사회에서 투쟁한다. 채플린.', genre: ['코미디', '드라마'] },
+    hi: { title: 'मॉडर्न टाइम्स', description: '一个流浪者在现代工业社会中挣扎。查普林。', genre: ['कॉमेडी', 'ड्रामा'] },
+  },
+  '14': { // City Lights
+    ru: { title: 'Огни большого города', description: 'Бродяга влюбляется в слепую девушку-продавца цветов. Шедевр Чарли Чаплина.', genre: ['Комедия', 'Романтика', 'Драма'] },
+    uk: { title: 'Вогні великого міста', description: 'Бродяга закохується в сліпу дівчину-продавчицю квітів. Шедевр Чарлі Чапліна.', genre: ['Комедія', 'Романтика', 'Драма'] },
+    de: { title: 'Lichter der Großstadt', description: 'Der Vagabund verliebt sich in ein blindes Blumenmädchen. Chaplin Meisterwerk.', genre: ['Komödie', 'Romance', 'Drama'] },
+    es: { title: 'Luces de la Ciudad', description: 'El vagabundo se enamora de una vendedora de flores ciega. Obra maestra de Chaplin.', genre: ['Comedia', 'Romance', 'Drama'] },
+    tr: { title: 'Şehir Işıkları', description: 'Çapkın kör bir çiçekçi kızına aşık olur. Chaplin başyapıtı.', genre: ['Komedi', 'Romantik', 'Dram'] },
+    id: { title: 'City Lights', description: 'Kembara jatuh cinta pada penjual bunga buta. Karya agung Chaplin.', genre: ['Komedi', 'Romansa', 'Drama'] },
+    vi: { title: 'Đèn Sân Khấu', description: 'Kẻ lang thang yêu cô gái bán hoa mù. Kiệt tác Chaplin.', genre: ['Hài hước', 'Lãng mạn', 'Trinh thám'] },
+    ar: { title: 'أضواء المدينة', description: 'المتسكع يقع في حب بائعة زهور عمياء. تحفة تشابلن。', genre: ['كوميديا', 'رومانسية', 'دراما'] },
+    th: { title: 'ซิตี้ ไลท์ส์', description: 'นักเดินทางรักผู้ขายดอกไม้ตาบอด รองอัศจรรย์ของชาปลิน', genre: ['ตลก', 'โรแมนติก', 'ดราม่า'] },
+    fr: { title: 'Les Lumières de la Ville', description: 'Le vagabond tombe amoureux d\'une fleuriste aveugle. Chef-d\'œuvre de Chaplin.', genre: ['Comédie', 'Romance', 'Drame'] },
+    pt: { title: 'Luzes da Cidade', description: 'O vagabundo apaixona-se por uma vendedora de flores cega. Obra-prima de Chaplin.', genre: ['Comédia', 'Romance', 'Drama'] },
+    it: { title: 'Luci della Ribalta', description: 'Il vagabondo s\'innamora di una fioraia cieca. Capolavoro di Chaplin.', genre: ['Commedia', 'Romance', 'Drammatico'] },
+    pl: { title: 'Światła Miasta', description: 'Włóczęga zakochuje się w niewidomej sprzedawczynie kwiatów. Arcydzieło Chaplina.', genre: ['Komedia', 'Romans', 'Dramat'] },
+    nl: { title: 'Stadslichten', description: 'De landloper verliefd zich op een blinde bloemenverkoper. Chaplin meesterwerk.', genre: ['Komiek', 'Romantiek', 'Drama'] },
+    sv: { title: 'Stadsljus', description: 'Vagabunden förälskar sig i en blind blomsterflicka. Chaplins mästerverk.', genre: ['Komedi', 'Romantik', 'Drama'] },
+    zh: { title: '城市之光', description: '流浪汉爱上盲女花贩。卓别林杰作。', genre: ['喜剧', '爱情', '剧情'] },
+    ja: { title: '街の灯', description: '放浪者が盲目の花売り娘に恋する。チャップリンの傑作。', genre: ['コメディ', 'ロマンス', 'ドラマ'] },
+    ko: { title: '시티 라이트', description: '방랑자가 맹인 꽃파는 소녀에게 반하다. 채플린 걸작。', genre: ['코미디', '로맨스', '드라마'] },
+    hi: { title: 'सिटी लाइट्स', description: 'एक आवारा एक अंधी फूल बेचने वाली लड़की से प्यार करता है। चैप्लिन कृति।', genre: ['कॉमेडी', 'रोमांस', 'ड्रामा'] },
+  },
+  '15': { // Duck Soup
+    ru: { title: 'Утиный суп', description: 'Руфус Т. Файрфлаю назначают президентом Фредонии. Классика братьев Маркс.', genre: ['Комедия', 'Военное'] },
+    uk: { title: 'Качиний суп', description: 'Руфус Т. Файрфлаю призначають президентом Фредонії. Класика братів Маркс.', genre: ['Комедія', 'Військове'] },
+    de: { title: 'Entensuppe', description: 'Rufus T. Firefly wird Präsident von Freedonia. Marx Brothers Klassiker.', genre: ['Komödie', 'Krieg'] },
+    es: { title: 'Sopa de Pato', description: 'Rufus T. Firefly es nombrado presidente de Freedonia. Clásico de los Hermanos Marx.', genre: ['Comedia', 'Guerra'] },
+    tr: { title: 'Örk Çorbası', description: 'Rufus T. Firefly Freedonia Cumhurbaşkanı atanır. Marx Kardeşler klasik.', genre: ['Komedi', 'Savaş'] },
+    id: { title: 'Duck Soup', description: 'Rufus T. Firefly ditunjuk jadi Presiden Freedonia. Klasik Marx Brothers.', genre: ['Komedi', 'Perang'] },
+    vi: { title: 'Canh Vịt', description: 'Rufus T. Firefly được bổ nhiệm Tổng thống Freedonia. Kiệt tác anh em Marx.', genre: ['Hài hước', 'Chiến tranh'] },
+    ar: { title: 'حساء البط', description: 'يتم تعيين روفوس تي فايرفلاي رئيساً لفريدونيا. كلاسيك أخوة مارك斯。', genre: ['كوميديا', 'حرب'] },
+    th: { title: 'ดัค สุป', description: 'รูฟัส ที ไฟร์ฟลาย เป็นประธานาธิบดีฟรีโดเนีย คลาสสิคมาร์คซ์ บราเธอส', genre: ['ตลก', 'สงคราม'] },
+    fr: { title: 'Soupe au Canard', description: 'Rufus T. Firefly devient président de Freedonia. Classique des Frères Marx.', genre: ['Comédie', 'Guerre'] },
+    pt: { title: 'Sopa de Pato', description: 'Rufus T. Firefly é nomeado presidente da Freedonia. Clássico dos Irmãos Marx.', genre: ['Comédia', 'Guerra'] },
+    it: { title: 'Zuppa d\'Anatra', description: 'Rufus T. Firefly diventa presidente di Freedonia. Classico dei Fratelli Marx.', genre: ['Commedia', 'Guerra'] },
+    pl: { title: 'Zupa Kaczcza', description: 'Rufus T. Firefly zostaje prezydentem Freedonii. Klasyka braci Marks.', genre: ['Komedia', 'Wojna'] },
+    nl: { title: 'Eendensoep', description: 'Rufus T. Firefly wordt president van Freedonia. Marx Brothers klassieker.', genre: ['Komiek', 'Oorlog'] },
+    sv: { title: 'Anksoppa', description: 'Rufus T. Firefly blir president i Freedonia. Marxbrödernas klassiker.', genre: ['Komedi', 'Krig'] },
+    zh: { title: '鸭汤', description: '鲁弗斯·T·费耶弗莱成为弗里多尼亚总统。马克思兄弟经典。', genre: ['喜剧', '战争'] },
+    ja: { title: 'ダック・スープ', description: 'ルーファス・T・ファイアフライがフリーダニア大統領に。マルクス兄弟の古典。', genre: ['コメディ', '戦争'] },
+    ko: { title: '덕 수프', description: '루퍼스 T. 파이어플라이가 프리도니아 대통령이 된다. 마르크스 형제 고전。', genre: ['코미디', '전쟁'] },
+    hi: { title: 'डक सूप', description: 'रूफस टी फायरफ्ले फ्रीडोनिया के अध्यक्ष बनते हैं। मार्क्स ब्रदर्स क्लासिक।', genre: ['कॉमेडी', 'युद्ध'] },
+  },
+};
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Localized Movie Content Helper
+// ──────────────────────────────────────────────────────────────────────────────
+
+function getLocalizedMovie(movie: Movie, lang: SupportedLang): { title: string; description: string; genre: string[] } {
+  const translation = MOVIE_TRANSLATIONS[movie.id]?.[lang];
+  if (translation) {
+    return { title: translation.title, description: translation.description, genre: translation.genre };
+  }
+  return { title: movie.title, description: movie.description, genre: movie.genre };
+}
+
+function formatLocalizedMovieCard(movie: Movie, lang: SupportedLang): string {
+  const localized = getLocalizedMovie(movie, lang);
+  const genres = localized.genre.join(', ');
+  const sources = movie.streamUrls.filter(s => s.verified).map(s => `✅ ${s.name}`).join('\n');
+  const posterLine = movie.posterUrl ? `🖼 <a href="${movie.posterUrl}">${t('poster', lang)}</a>\n` : '';
+  return `🎬 <b>${localized.title}</b> (${movie.year})\n` +
+    `⭐ ${movie.rating}/10 | ${genres}\n` +
+    `📖 ${localized.description}\n` +
+    posterLine +
+    `🔗 <b>${t('legalSources', lang)}</b>\n${sources}`;
+}
+
+function createLocalizedMovieKeyboard(movie: Movie, lang: SupportedLang): any[][] {
+  const keyboard: any[][] = [];
+  const safeSources = sanitizeStreamSources(movie.streamUrls);
+
+  safeSources.forEach(source => {
+    const icon = source.source === 'youtube' ? '▶️' :
+                 source.source === 'archive' ? '📚' :
+                 source.source === 'public_domain' ? '🆓' : '📺';
+    keyboard.push([{ text: `${icon} ${source.name}`, url: source.url }]);
+  });
+
+  keyboard.push([
+    { text: t('watchlist_btn', lang), callback_data: `watchlist_add:${movie.id}` },
+    { text: t('random_btn', lang), callback_data: 'random' },
+  ]);
+  keyboard.push([
+    { text: t('search_btn', lang), callback_data: 'search' },
+    { text: t('main_menu', lang), callback_data: 'main_menu' },
+  ]);
+
+  return keyboard;
+}
 
 function t(key: string, lang: string): string {
   const translation = TRANSLATIONS[key];
@@ -1087,8 +1458,8 @@ const movieCatalogBot: BotModule = {
           }
           await addToHistory(ctx, userId, movie.id);
           await ctx.sendMessage(chatId,
-            formatMovieCard(movie) + '\n\n🎲 <b>Random pick!</b>',
-            { keyboard: createTranslatedMovieKeyboard(movie, lang) }
+            formatLocalizedMovieCard(movie, lang) + '\n\n🎲 <b>Random pick!</b>',
+            { keyboard: createLocalizedMovieKeyboard(movie, lang) }
           );
           return;
         }
@@ -1183,8 +1554,8 @@ const movieCatalogBot: BotModule = {
           const movie = getRandomMovie();
           await addToHistory(ctx, userId, movie.id);
           await ctx.editMessage(chat.id, messageId,
-            formatMovieCard(movie) + '\n\n🎲 <b>Random pick!</b>',
-            { keyboard: createTranslatedMovieKeyboard(movie, lang) }
+            formatLocalizedMovieCard(movie, lang) + '\n\n🎲 <b>Random pick!</b>',
+            { keyboard: createLocalizedMovieKeyboard(movie, lang) }
           );
           await ctx.answerCallbackQuery(queryId);
           return;
@@ -1379,8 +1750,8 @@ const movieCatalogBot: BotModule = {
           if (movie) {
             await addToHistory(ctx, userId, movie.id);
             await ctx.editMessage(chat.id, messageId,
-              formatMovieCard(movie) + '\n\n▶️ <b>Select a legal source to watch:</b>',
-              { keyboard: createTranslatedMovieKeyboard(movie, lang) }
+              formatLocalizedMovieCard(movie, lang) + '\n\n▶️ <b>Select a legal source to watch:</b>',
+              { keyboard: createLocalizedMovieKeyboard(movie, lang) }
             );
           } else {
             await ctx.answerCallbackQuery(queryId, { text: 'Movie not found', showAlert: true });
@@ -1397,18 +1768,21 @@ const movieCatalogBot: BotModule = {
         const results = query ? searchMovies(query) : MOVIES.slice(0, 20);
         const lang = update.payload.language || 'en';
 
-        await ctx.answerInlineQuery(update.payload.id, results.slice(0, 20).map(movie => ({
-          type: 'article',
-          id: movie.id,
-          title: `${movie.title} (${movie.year})`,
-          description: `⭐ ${movie.rating}/10 | ${movie.genre.join(', ')}`,
-          input_message_content: {
-            message_text: formatMovieCard(movie),
-            parse_mode: 'HTML',
-          },
-          reply_markup: { inline_keyboard: createTranslatedMovieKeyboard(movie, lang) },
-          thumbnail_url: movie.posterUrl,
-        })));
+        await ctx.answerInlineQuery(update.payload.id, results.slice(0, 20).map(movie => {
+          const localized = getLocalizedMovie(movie, lang);
+          return {
+            type: 'article',
+            id: movie.id,
+            title: `${localized.title} (${movie.year})`,
+            description: `⭐ ${movie.rating}/10 | ${localized.genre.join(', ')}`,
+            input_message_content: {
+              message_text: formatLocalizedMovieCard(movie, lang),
+              parse_mode: 'HTML',
+            },
+            reply_markup: { inline_keyboard: createLocalizedMovieKeyboard(movie, lang) },
+            thumbnail_url: movie.posterUrl,
+          };
+        }));
         return;
       }
     });

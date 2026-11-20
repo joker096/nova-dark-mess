@@ -1,0 +1,128 @@
+﻿
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90mF:/AISTUDIO/nova-dark-messenger[39m
+
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders nothing when isOpen false[32m 39[2mms[22m[39m
+node.exe : [90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual sna
+pshot[2m > [22m[2mrenders full-screen overlay with dark bg and animate-in
+At C:\Program Files\nodejs\npx.ps1:29 char:3
++   & $NODE_EXE $NPX_CLI_JS $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90mstderr[2m... and animate-in:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders connecting state with amber ping dot
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mtransitions to connected state with green pulse after timer
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders minimized PiP tile with accent border and shadow[32m 83[2mms[22m[39m
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders full-screen overlay with dark bg and animate-in[32m 30[2mms[22m[39m
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders connecting state with amber ping dot[32m 19[2mms[22m[39m
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders top bar controls: minimize, encryption badge, quality badge
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders self view PIP with camera on and viewfinder brackets
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders camera off state with VideoOff icon
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mtransitions to connected state with green pulse after timer[32m 61[2mms[22m[39m
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders top bar controls: minimize, encryption badge, quality badge[32m 35[2mms[22m[39m
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders self view PIP with camera on and viewfinder brackets[32m 35[2mms[22m[39m
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders filter notification pill when filter active
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mrenders bottom dock with camera, mic, flip, speaker, filter, end call
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaButton[2m > [22mmatches default ghost visual snapshot[32m 275[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaButton[2m > [22mmatches accent variant visual snapshot[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaButton[2m > [22mmatches disabled visual snapshot[32m 18[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaCard[2m > [22mmatches default card visual snapshot[32m 7[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaCard[2m > [22mmatches accent variant visual snapshot[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaCard[2m > [22mmatches hover visual snapshot[32m 6[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaAvatar[2m > [22mmatches initials avatar visual snapshot[32m 17[2mms[22m[39m
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mtoggles mic to off state with red bg
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders camera off state with VideoOff icon[32m 59[2mms[22m[39m
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders filter notification pill when filter active[32m 43[2mms[22m[39m
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mrenders bottom dock with camera, mic, flip, speaker, filter, end call[32m 21[2mms[22m[39m
+[90mstderr[2m | src/components/VideoCallOverlay.visual.test.tsx[2m > [22m[2mVideoCallOverlay visual snapshot[2m >
+ [22m[2mdisables flip camera when camera off
+[22m[39mAn empty string ("") was passed to the src attribute. This may cause the browser to download the whole page a
+gain over the network. To fix this, either do not render the element at all or pass null to src instead of an empty str
+ing.
+
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mtoggles mic to off state with red bg[32m 42[2mms[22m[39m
+ [32m✓[39m src/components/VideoCallOverlay.visual.test.tsx[2m > [22mVideoCallOverlay visual snapshot[2m > [22mdisables flip camera when camera off[32m 32[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaAvatar[2m > [22mmatches image avatar visual snapshot[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaToggle[2m > [22mmatches off toggle visual snapshot[32m 28[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaToggle[2m > [22mmatches on toggle visual snapshot[32m 16[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaInput[2m > [22mmatches default input visual snapshot[32m 30[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaInput[2m > [22mmatches error input visual snapshot[32m 23[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaColorChip[2m > [22mmatches selected color chip visual snapshot[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaColorChip[2m > [22mmatches unselected color chip visual snapshot[32m 15[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaSelectableButton[2m > [22mmatches selected selectable button visual snapshot[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaSelectableButton[2m > [22mmatches unselected selectable button visual snapshot[32m 9[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaNavButton[2m > [22mmatches active nav button visual snapshot[32m 8[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaNavButton[2m > [22mmatches inactive nav button visual snapshot[32m 5[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaModal[2m > [22mmatches open modal visual snapshot[32m 19[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - NovaModal[2m > [22mmatches closed modal visual snapshot[32m 4[2mms[22m[39m
+ [32m✓[39m src/lib/ui/__visual__/ui.snapshot.test.tsx[2m > [22mUI visual snapshot - ScrollableRow[2m > [22mmatches no-scrollbar visual snapshot[32m 6[2mms[22m[39m
+[90mstderr[2m | src/components/AnonymousMessengerScreen.test.tsx[2m > [22m[2mAnonymousMessengerScreen[2m > [22m
+[2msaves proxy-only settings encrypted and creates a shareable invite
+[22m[39mA component is changing an uncontrolled input to be controlled. This is likely caused by the value changing f
+rom undefined to a defined value, which should not happen. Decide between using a controlled or uncontrolled input elem
+ent for the lifetime of the component. More info: https://react.dev/link/controlled-components
+
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mstarts with a link and QR flow without requiring network setup[33m 536[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mprefills the invite code supplied by a deep link[32m 24[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22msaves proxy-only settings encrypted and creates a shareable invite[32m 214[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22msaves Tor settings only when the local SOCKS listener answers[32m 57[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mrejects Tor settings when the SOCKS listener is not reachable[32m 76[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mpolls a queue on the relay that hosts it, not on the primary relay[32m 144[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mmoves a queue to the next relay only after its relay keeps failing[32m 117[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mrotates a due contact queue to the next relay on schedule[32m 119[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mseeds relay failures from storage and fails over sooner[32m 91[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mpersists decrypted messages before acknowledging relay packets[32m 124[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mretries an unsent contact offer when checking for updates[32m 82[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mpurchases a gift and sends its one-time code to the selected saved contact[32m 98[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mkeeps a paid gift for retry when encrypted delivery fails[32m 132[2mms[22m[39m
+ [32m✓[39m src/components/AnonymousMessengerScreen.test.tsx[2m > [22mAnonymousMessengerScreen[2m > [22mstores a hash-only report locally and applies sender blocking[32m 141[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m47 passed[39m[22m[90m (47)[39m
+[2m   Start at [22m 10:37:47
+[2m   Duration [22m 6.61s[2m (environment 56%, tests 19%, setup 15%, import 6%, transform 3%, worker 1%)[22m
+

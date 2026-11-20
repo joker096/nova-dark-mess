@@ -5,7 +5,15 @@ export interface LazyMediaProps {
   src: string;
   alt?: string;
   className?: string;
+  style?: React.CSSProperties;
   placeholder?: React.ReactNode;
+  /** Force eager loading for above-the-fold / critical images. Defaults to false. */
+  eager?: boolean;
+  onError?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLImageElement>) => void;
+  draggable?: boolean;
+  'data-testid'?: string;
+  imgRef?: React.RefObject<HTMLImageElement | null>;
 }
 
 /**
@@ -16,11 +24,11 @@ export interface LazyMediaProps {
  * instead of re-fetching. On load failure the component renders `placeholder`.
  * Falls back to eager loading when `IntersectionObserver` is unavailable (jsdom).
  */
-export function LazyMedia({ src, alt, className, placeholder }: LazyMediaProps) {
+export function LazyMedia({ src, alt, className, placeholder, eager, onError, onClick, draggable, 'data-testid': dataTestid, imgRef, style }: LazyMediaProps) {
   const ref = useRef<HTMLImageElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(!!eager);
   const [error, setError] = useState(false);
-  const [srcUrl, setSrcUrl] = useState<string | undefined>(undefined);
+  const [srcUrl, setSrcUrl] = useState<string | undefined>(eager ? src : undefined);
   const objectUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -35,44 +43,30 @@ export function LazyMedia({ src, alt, className, placeholder }: LazyMediaProps) 
   useEffect(() => {
     const el = ref.current;
     if (!el || visible || error) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
+    if (!eager && typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setVisible(true);
+              observer.disconnect();
+            }
           }
-        }
-      },
-      { rootMargin: '200px' },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [visible, error]);
+        },
+        { rootMargin: '200px' },
+      );
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+    setVisible(true);
+  }, [visible, error, eager]);
 
   const cached = mediaCache.get(src);
   const isCached = cached !== null;
 
-  const resolveSource = useCallback(async () => {
-    if (cached) {
-      const blob = new Blob([cached.data as unknown as ArrayBuffer], {
-        type: cached.mime,
-      });
-      const url = URL.createObjectURL(blob);
-      objectUrlRef.current = url;
-      setSrcUrl(url);
-    } else {
-      setSrcUrl(src);
-    }
-  }, [src, cached]);
+  const renderSrc = eager ? src : srcUrl;
 
-  useEffect(() => {
-    void resolveSource();
-  }, [resolveSource]);
+  if (!eager && !renderSrc) return null;
 
   const handleLoad = async () => {
     if (cached) return; // already cached, nothing to store
@@ -91,21 +85,30 @@ export function LazyMedia({ src, alt, className, placeholder }: LazyMediaProps) 
     }
   };
 
-  const handleError = () => setError(true);
-
-  if (error) return <span className={className}>{placeholder ?? null}</span>;
-  if (!srcUrl) return null;
+  const handleError = () => {
+    setError(true);
+    onError?.();
+  };
 
   return (
     <img
-      ref={ref}
-      src={srcUrl}
+      ref={(el) => {
+        ref.current = el;
+        if (imgRef && typeof imgRef === 'object') {
+          imgRef.current = el;
+        }
+      }}
+      src={renderSrc}
       alt={alt}
+      style={style}
       className={className}
       loading="lazy"
       decoding="async"
       onLoad={handleLoad}
       onError={handleError}
+      onClick={onClick}
+      draggable={draggable}
+      data-testid={dataTestid}
     />
   );
 }

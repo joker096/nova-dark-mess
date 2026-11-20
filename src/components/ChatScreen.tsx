@@ -2843,7 +2843,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   </span>
                 </>
               ) : (
-                <img
+                <LazyMedia
                   src={url}
                   alt=""
                   className="h-full w-full object-cover transition duration-300 hover:scale-105"
@@ -4966,7 +4966,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
                   {stagedAttachment.images.slice(0, 3).map((url, i) => (
-                    <img
+                    <LazyMedia
                       key={i}
                       src={url}
                       alt=""
@@ -5674,7 +5674,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   onClick={() => handleForwardToChat(chat.id)}
                   className="w-full flex items-center gap-3 p-3 hover:bg-white/5 transition cursor-pointer"
                 >
-                  <img
+                  <LazyMedia
                     src={chat.avatar}
                     alt=""
                     className="w-10 h-10 rounded-full object-cover ring-1 ring-white/10"
@@ -5883,9 +5883,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   className="max-h-[85vh] max-w-[85vw] rounded-xl bg-black"
                 />
               ) : (
-                <img
+                <LazyMedia
                   src={mediaLightbox.urls[mediaLightbox.index]}
                   alt={`Media ${mediaLightbox.index + 1}`}
+                  eager
                   className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
                 />
               )}

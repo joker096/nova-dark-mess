@@ -16,6 +16,7 @@ import {
   NovaBadge,
 } from './lib/ui';
 import { ChannelListPanel } from './components/ChannelListPanel';
+import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SanctionGate } from './components/SanctionGate';
@@ -112,6 +113,7 @@ type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'ana
 export default function App() {
   const { t, language } = useLanguage();
   const { account } = useAccount();
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const premium = isPremium();
 
@@ -971,13 +973,14 @@ export default function App() {
             className="w-10 h-10 rounded-full border border-white/15 overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
           >
-            {account.avatar && (
-              <img
+            {account.avatar && !avatarLoadFailed && (
+              <LazyMedia
                 src={account.avatar}
                 alt={account.displayName}
+                eager
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
+                onError={() => {
+                  setAvatarLoadFailed(true);
                 }}
               />
             )}
