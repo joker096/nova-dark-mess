@@ -467,14 +467,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           const toBot = Boolean(peer) && botGroupPeersRef.current.includes(peer);
           if (toBot) {
             // A bot receives the same versioned group envelope over the 1:1
-            // P2P session, encrypted as any other message.
+            // P2P session, encrypted as any other message. A bot is not in the
+            // room, so a failure must be reported rather than parked in the
+            // join outbox: the sender-key distributor retries it on next send.
+            let failure: unknown;
             try {
               const wire = wrapGroupPayload(payload);
               const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire) : false;
               if (delivered) return;
-            } catch {
-              /* fall through to the room/outbox paths */
+            } catch (error) {
+              failure = error;
             }
+            throw failure instanceof Error
+              ? failure
+              : new Error(`Group frame not delivered to bot ${peer}`);
           } else if (sendEnvelope({ v: 1, kind: 'group', payload })) {
             return;
           }
@@ -5107,8 +5113,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         </div>
       )}
 
-      {/* BOTTOM INPUT AREA */}
-      <div className="p-3 pt-1 relative z-20 shrink-0 space-y-2">
+      {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
+          bottom safe area so it never sits under the gesture bar. */}
+      <div className="chat-composer p-3 pt-1 space-y-2">
         {/* ATTACHMENT MENU DRAWER */}
         {isAttachmentMenuOpen && (
           <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[#141520]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">

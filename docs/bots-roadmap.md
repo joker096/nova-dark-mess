@@ -9,7 +9,7 @@ tests and must not break the existing secure-messaging baseline.
 
 **Implementation status:** B0–B8 are **implemented**. B6 has real bot
 management (including `/newbot`) and honest gateway/token/webhook boundaries;
-transport-level group E2E is still the main gap. B7 has an operator-controlled
+B4 now has a live gateway-in-a-group E2E. B7 has an operator-controlled
 Mini App origin allowlist wired into CSP and runtime. B8's security/release
 checks passed on 2026-11-21 (full unit suite, i18n audit, security self-tests,
 secret scan, production build and the bots E2E).
@@ -165,7 +165,7 @@ the bot's private key):
       on-device and never leave it — this is the L1 analogue of the old
       client-side `CreateBotModal`, but without any token-containing-a-key.
 
-### Phase B4 — Gateway transport, L2 (1–1.5 weeks) — 🟡 Partial
+### Phase B4 — Gateway transport, L2 (1–1.5 weeks) — ✅ Done (2026-11-21)
 
 - [x] The bot-as-participant joins via the existing transports: WebRTC
       DataChannel (`roomChannel.ts`) when on the same mesh, or the
@@ -202,11 +202,14 @@ the bot's private key):
       group join/SKDM/message exchange, removal (no further fan-out to the
       removed member), the own-echo rule and mention-only filtering;
       `src/lib/p2p/p2pManager.bundles.test.ts` proves the bundle hook fires on
-      a bot key rotation and cannot reject a bundle;      `groupWire.test.ts` pins
+      a bot key rotation and cannot reject a bundle; `groupWire.test.ts` pins
       the envelope and the mention rule. Client-side roster registration and
       pruning are covered by `src/lib/bots/groupPeers.test.ts` and the
-      ChatScreen group test; a full gateway-in-a-group E2E run is still open. Sender-key rotation on removal is
-      covered by `groupManager.test.ts` and the gateway removal case.
+      ChatScreen group test. `tests/bots-group.e2e.ts` runs a real BotGateway in
+      the page, attaches it to Echo via `/setpeer`, adds it to Thailand and
+      receives the group message over the encrypted 1:1 session. Sender-key
+      rotation on removal is covered by `groupManager.test.ts` and the gateway
+      removal case.
 
 ### Phase B5 — Telegram-shaped HTTP surface, L3 (1 week, gateway-side only) — 🟡 Partial
 
@@ -276,12 +279,12 @@ the bot's private key):
 - [x] iframe uses `sandbox="allow-scripts allow-forms"` — **no
       `allow-same-origin`** — and only HTTPS URLs are accepted.
 - [x] `frame-src` is restricted to an operator allowlist, not arbitrary
-      `https:`.      Decision: Mini Apps live under an operator-controlled host, configured
-      with `VITE_MINI_APP_ORIGINS=https://mini-apps.your-domain.com`, one path
-      per bot, because CSP is document-wide and per-bot hosts cannot be
-      expressed dynamically. `example.com` is a reserved placeholder, not a
-      working host: there is no default domain and every remote Mini App is
-      denied until the operator supplies their own. The allowlist feeds every CSP surface: `vite.config.ts`
+      `https:`. Decision: Mini Apps live under the app's landing host, one path per bot
+      (`https://mess.cvr.name/mini-apps/<bot>/`), because CSP is document-wide
+      and per-bot hosts cannot be expressed dynamically. This deployment
+      defaults to `https://mess.cvr.name`; `VITE_MINI_APP_ORIGINS` overrides it
+      and an empty value denies every remote Mini App. The Tauri CSP carries
+      the same default alongside the `{{MINI_APP_ORIGINS}}` placeholder. The allowlist feeds every CSP surface: `vite.config.ts`
       (browser build) and `src-tauri/tauri.conf.json`, whose `csp`/`devCsp`
       `frame-src` use the `{{MINI_APP_ORIGINS}}` placeholder that Tauri
       substitutes at build time. `MiniAppIframe` also refuses any URL whose
@@ -318,9 +321,8 @@ the bot's private key):
 - [x] Release verification on 2026-11-21: `npm test` (162 files, 1302 tests),
       `npm run audit:i18n` (PASSED), `npm run test:security` (16/16),
       `npm run check:secrets` (clean), `npm run lint:eslint` (0 errors,
-      46 existing warnings), `npm run build`, and the bots E2E (1/1). The
-      outstanding gap is B4's live gateway-in-a-group E2E, not a unit or
-      security failure.
+      46 existing warnings), `npm run build`, and the bots E2E (1/1).
+      `tests/bots-group.e2e.ts` now closes B4's live gateway-in-a-group gap.
 
 ## 4. Ordering and dependencies
 
