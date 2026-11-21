@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 /**
  * CSP is injected here instead of being hard-coded in index.html so dev can
@@ -13,8 +13,8 @@ import { defineConfig, type Plugin } from 'vite';
  * `connect-src` must include the IPC origins or every Tauri command is blocked.
  */
 /** Mini App hosts are an operator allowlist, never an arbitrary per-bot host. */
-function miniAppFrameOrigins(): string[] {
-  return (process.env.VITE_MINI_APP_ORIGINS ?? '')
+function miniAppFrameOrigins(raw: string | undefined): string[] {
+  return (raw ?? '')
     .split(',')
     .map((value) => {
       try {
@@ -30,22 +30,21 @@ function miniAppFrameOrigins(): string[] {
     .filter((origin): origin is string => Boolean(origin));
 }
 
-const SHARED_CSP = [
-  "default-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https: asset: http://asset.localhost",
-  "media-src 'self' blob: https: asset: http://asset.localhost",
-  "frame-src 'self' blob:" + miniAppFrameOrigins().map((origin) => ` ${origin}`).join(''),
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join('; ');
+function buildCsp(miniAppOrigins: string): string {
+  return [
+    "default-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https: asset: http://asset.localhost",
+    "media-src 'self' blob: https: asset: http://asset.localhost",
+    "frame-src 'self' blob:" + miniAppOrigins,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ');
+}
 
-const PROD_CSP = `${SHARED_CSP}; script-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss:`;
-const DEV_CSP = `${SHARED_CSP}; script-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss:`;
-
-function cspPlugin(): Plugin {
+function cspPlugin(prodCsp: string, devCsp: string): Plugin {
   return {
     name: 'nova-csp',
     transformIndexHtml(_html, ctx) {
@@ -54,7 +53,7 @@ function cspPlugin(): Plugin {
           tag: 'meta',
           attrs: {
             'http-equiv': 'Content-Security-Policy',
-            content: ctx.server ? DEV_CSP : PROD_CSP,
+            content: ctx.server ? devCsp : prodCsp,
           },
           injectTo: 'head-prepend',
         },
@@ -63,9 +62,17 @@ function cspPlugin(): Plugin {
   };
 }
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const frameOrigins = miniAppFrameOrigins(env.VITE_MINI_APP_ORIGINS)
+    .map((origin) => ` ${origin}`)
+    .join('');
+  const sharedCsp = buildCsp(frameOrigins);
+  const prodCsp = `${sharedCsp}; script-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss:`;
+  const devCsp = `${sharedCsp}; script-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss:`;
+
   return {
-    plugins: [react(), tailwindcss(), cspPlugin()],
+    plugins: [react(), tailwindcss(), cspPlugin(prodCsp, devCsp)],
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),

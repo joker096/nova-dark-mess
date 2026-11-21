@@ -1,30 +1,26 @@
-/// Fills `{{MINI_APP_ORIGINS}}` in `tauri.conf.json` with the operator's
-/// Mini App allowlist (`VITE_MINI_APP_ORIGINS=https://a.example,...`), the
-/// same list `vite.config.ts` puts in the browser CSP. Unset or invalid entries
-/// leave the placeholder empty, so `frame-src` keeps only `'self'` and `blob:`.
-fn mini_app_origins() {
-  println!("cargo:rerun-if-env-changed=VITE_MINI_APP_ORIGINS");
-  let raw = std::env::var("VITE_MINI_APP_ORIGINS").unwrap_or_default();
-  let origins: Vec<String> = raw
-    .split(',')
-    .filter_map(|value| {
-      let value = value.trim();
-      let (scheme, rest) = value.split_once("://")?;
-      if scheme != "https" && scheme != "http" {
-        return None;
-      }
-      // Reject credentials and anything with a path/query/fragment.
-      let host = rest.trim_end_matches('/');
-      if host.is_empty() || host.contains(['/', '?', '#', '@', ' ']) {
-        return None;
-      }
-      Some(format!("{scheme}://{host}"))
-    })
-    .collect();
-  println!("cargo:rustc-env=MINI_APP_ORIGINS={}", origins.join(" "));
-}
+// Mini App origin allowlist (docs/bots-roadmap.md B7).
+//
+// `frame-src` in tauri.conf.json is `'self' blob: {{MINI_APP_ORIGINS}}`. The
+// Tauri CLI expands `{{VAR}}` from an environment variable of that name at
+// build time, so a *normalized* `MINI_APP_ORIGINS` (space-separated CSP source
+// list) must be set in the environment before the CLI reads the config.
+//
+// Unlike `VITE_*` variables, which Vite inlines into the JS bundle, this one
+// is read by the CLI itself, so the release/deploy scripts must normalize it
+// in the shell that launches the CLI, e.g. PowerShell:
+//
+//   $env:MINI_APP_ORIGINS = ($env:VITE_MINI_APP_ORIGINS -split ',' |
+//       ForEach-Object { $_.Trim().TrimEnd('/') } |
+//       Where-Object { $_ -match '^https?://[^/@?#]+$' }) -join ' '
+//   npx tauri build
+//
+// Unset or an invalid list leaves the placeholder empty: `frame-src` keeps
+// only `'self'` and `blob:`, so every remote Mini App is refused (which is
+// also what `MiniAppIframe`/`miniAppOrigins.ts` enforce at runtime).
 
 fn main() {
-  mini_app_origins();
+  println!("cargo:rerun-if-env-changed=MINI_APP_ORIGINS");
+  println!("cargo:rerun-if-env-changed=VITE_MINI_APP_ORIGINS");
+  println!("cargo:rerun-if-changed=tauri.conf.json");
   tauri_build::build()
 }

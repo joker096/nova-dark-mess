@@ -7,11 +7,12 @@ This roadmap turns the bot-integration plan (derived from the audit of the old
 Like `docs/anonymity-roadmap.md`, it is incremental: every phase ships with
 tests and must not break the existing secure-messaging baseline.
 
-**Implementation status:** B0–B7 are **implemented**. B6 has real bot
+**Implementation status:** B0–B8 are **implemented**. B6 has real bot
 management (including `/newbot`) and honest gateway/token/webhook boundaries;
-transport-level group E2E is still missing. B7 now has an operator-controlled
-Mini App origin allowlist wired into CSP and runtime. B8 is in progress: the
-security checklist is complete, release verification remains.
+transport-level group E2E is still the main gap. B7 has an operator-controlled
+Mini App origin allowlist wired into CSP and runtime. B8's security/release
+checks passed on 2026-11-21 (full unit suite, i18n audit, security self-tests,
+secret scan, production build and the bots E2E).
 
 ## 0. Scope and non-goals
 
@@ -289,7 +290,7 @@ the bot's private key):
 - [x] `web_app` button type opens the Mini App; `inline_query` updates are
       accepted by the runtime and routed from the bridge.
 
-### Phase B8 — Security review & release (1 week) — 🟡 In progress
+### Phase B8 — Security review & release (1 week) — ✅ Done (2026-11-21)
 
 - [x] Threat model addendum in `docs/threat-model.md`: malicious bot requesting
       broad permissions, phishing via inline buttons (button text vs action
@@ -312,6 +313,12 @@ the bot's private key):
       `nova://bot/...` deep links and routes no P2P traffic into bot runtimes.
       The flag is a runtime switch, not a compile-time removal — the docs no
       longer claim the code is tree-shaken out.
+- [x] Release verification on 2026-11-21: `npm test` (162 files, 1302 tests),
+      `npm run audit:i18n` (PASSED), `npm run test:security` (16/16),
+      `npm run check:secrets` (clean), `npm run lint:eslint` (0 errors,
+      46 existing warnings), `npm run build`, and the bots E2E (1/1). The
+      outstanding gap is B4's live gateway-in-a-group E2E, not a unit or
+      security failure.
 
 ## 4. Ordering and dependencies
 
