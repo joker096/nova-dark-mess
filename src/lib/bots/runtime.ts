@@ -45,6 +45,23 @@ export interface InstalledBot {
   installedAt: number;
   /** False when the user disabled the bot without uninstalling it. */
   enabled: boolean;
+  /**
+   * True when the user blocked the bot (Phase B8). Blocking is stronger than
+   * disabling: the bot gets no updates, and the UI asks before unblocking.
+   */
+  blocked?: boolean;
+  /**
+   * Per-install HMAC secret used to sign Mini App `initData` (Phase B7).
+   * Lives only in the encrypted registry; the Mini App receives the signature,
+   * never this value.
+   */
+  webAppSecret?: string;
+  /**
+   * Mesh fingerprint of an L2/L3 bot, learned from its gateway (`getMe`/CLI).
+   * Used to address group frames to the bot over an encrypted 1:1 session
+   * instead of the WebRTC room broadcast (Phase B4).
+   */
+  peerFingerprint?: string;
 }
 
 export interface BotRegistry {
@@ -53,6 +70,13 @@ export interface BotRegistry {
 
 export function emptyBotRegistry(): BotRegistry {
   return { bots: [] };
+}
+
+/** 32 random bytes as hex; used as a per-bot Mini App signing secret. */
+export function generateBotSecret(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // Storage abstraction so tests can run without IndexedDB while production
@@ -144,6 +168,7 @@ export async function installBot(
     grantedPermissions: [...grantedSet],
     installedAt: now,
     enabled: true,
+    webAppSecret: generateBotSecret(),
   };
   await storage.save({ bots: [...registry.bots, installed] });
   return installed;
@@ -176,6 +201,19 @@ export async function setBotEnabled(botId: string, enabled: boolean, storage: Bo
   await storage.save(registry);
 }
 
+/** Block or unblock a bot. A blocked bot receives no updates (Phase B8). */
+export async function setBotBlocked(
+  botId: string,
+  blocked: boolean,
+  storage: BotStorage,
+): Promise<void> {
+  const registry = await storage.load();
+  const bot = registry.bots.find((b) => b.manifest.id === botId);
+  if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+  bot.blocked = blocked;
+  await storage.save(registry);
+}
+
 /** Attach or detach an L2 gateway URL for a bot (Phase B6 / NovaFather). */
 export async function setGatewayUrl(
   botId: string,
@@ -189,6 +227,29 @@ export async function setGatewayUrl(
     try { new URL(gatewayUrl); } catch { throw new BotInstallError('Gateway URL must be a valid URL'); }
   }
   bot.manifest.gatewayUrl = gatewayUrl;
+  await storage.save(registry);
+}
+
+/** Mesh fingerprint format accepted for bot peers. */
+export function isValidPeerFingerprint(value: string): boolean {
+  return /^[A-Za-z0-9_-]{8,128}$/.test(value);
+}
+
+/** Attach or clear the mesh fingerprint of a gateway bot (Phase B4). */
+export async function setPeerFingerprint(
+  botId: string,
+  peerFingerprint: string | undefined,
+  storage: BotStorage,
+): Promise<void> {
+  const registry = await storage.load();
+  const bot = registry.bots.find((b) => b.manifest.id === botId);
+  if (!bot) throw new BotInstallError(`Bot not installed: ${botId}`);
+  const trimmed = peerFingerprint?.trim();
+  if (trimmed !== undefined && !isValidPeerFingerprint(trimmed)) {
+    throw new BotInstallError('Peer fingerprint must be 8-128 URL-safe characters');
+  }
+  if (trimmed) bot.peerFingerprint = trimmed;
+  else delete bot.peerFingerprint;
   await storage.save(registry);
 }
 
@@ -206,11 +267,53 @@ export interface MessageSink {
   edit(edit: BotMessageEdit): Promise<boolean>;
   del(chatId: string, messageId: string): Promise<boolean>;
   answerCallback(queryId: string, options?: AnswerCallbackQueryOptions): Promise<void>;
+  /** Send a typing indicator for the bot in a chat. */
+  sendTyping(chatId: string, isTyping: boolean): Promise<void>;
 }
 
 export interface BotModule {
   /** Entry hook: the module registers its update handler here. */
   init(ctx: BotContext): void | Promise<void>;
+}
+
+/**
+ * Local bot entry points are bundled at build time: a manifest's `entryPoint`
+ * is a virtual path, not something `import()` can resolve at runtime. Only
+ * modules under `examples/bots/` are accepted for L1 bots.
+ */
+const LOCAL_BOT_MODULES = import.meta.glob<{
+  default?: BotModule;
+  init?: BotModule['init'];
+}>([
+  '/examples/bots/echo/index.ts',
+  '/examples/bots/novafather/index.ts',
+  '/examples/bots/movie-catalog/index.ts',
+]);
+
+/**
+ * Administrative operations for system bots (NovaFather). Supplied by
+ * BotSession; every method additionally requires the `manage_bots` grant.
+ */
+/** Fields collected from chat by NovaFather's /newbot flow (Phase B6). */
+export interface BotManifestDraft {
+  entryPoint: string;
+  name: string;
+  username: string;
+  description?: string;
+  commands?: BotCommand[];
+  permissions: BotPermission[];
+}
+
+export interface BotAdminApi {
+  listBots(): readonly InstalledBot[];
+  installBot(manifest: unknown, granted: readonly BotPermission[]): Promise<InstalledBot>;
+  installBotFromDraft(draft: BotManifestDraft): Promise<InstalledBot>;
+  setBotEnabled(botId: string, enabled: boolean): Promise<void>;
+  setGatewayUrl(botId: string, gatewayUrl: string | undefined): Promise<void>;
+  setPeerFingerprint(botId: string, peerFingerprint: string | undefined): Promise<void>;
+  setBotCommands(botId: string, commands: BotCommand[]): Promise<void>;
+  setBotDescription(botId: string, description: string | undefined): Promise<void>;
+  uninstallBot(botId: string): Promise<void>;
 }
 
 export interface BotContext {
@@ -224,6 +327,36 @@ export interface BotContext {
   deleteMessage(chatId: string, messageId: string): Promise<boolean>;
   answerCallbackQuery(queryId: string, options?: AnswerCallbackQueryOptions): Promise<void>;
   setCommands(commands: BotCommand[]): Promise<void>;
+  /** Send a typing indicator for the bot in a chat. */
+  sendTyping(chatId: string, isTyping: boolean): Promise<void>;
+  /**
+   * Bot-scoped key/value state (localStorage on this device). Keys are namespaced
+   * by bot id, so one bot cannot read another bot's state. No secrets here:
+   * manifests/permissions stay in the encrypted registry.
+   */
+  readonly storage: {
+    get(key: string): Promise<string | null>;
+    set(key: string, value: string): Promise<void>;
+    remove(key: string): Promise<void>;
+  };
+  /** Installed bots (requires `manage_bots`). */
+  listBots(): Promise<InstalledBot[]>;
+  /** Install a bot manifest (requires `manage_bots`). */
+  installBot(manifest: unknown, granted: readonly BotPermission[]): Promise<InstalledBot>;
+  /** Install from fields collected in chat; the id comes from the username (requires `manage_bots`). */
+  installBotFromDraft(draft: BotManifestDraft): Promise<InstalledBot>;
+  /** Enable/disable an installed bot (requires `manage_bots`). */
+  setBotEnabled(botId: string, enabled: boolean): Promise<void>;
+  /** Attach or clear an L2/L3 gateway URL (requires `manage_bots`). */
+  setGatewayUrl(botId: string, gatewayUrl: string | undefined): Promise<void>;
+  /** Attach or clear the gateway bot's mesh fingerprint (requires `manage_bots`). */
+  setPeerFingerprint(botId: string, peerFingerprint: string | undefined): Promise<void>;
+  /** Replace the command list of an installed bot (requires `manage_bots`). */
+  setBotCommands(botId: string, commands: BotCommand[]): Promise<void>;
+  /** Update the description of an installed bot (requires `manage_bots`). */
+  setBotDescription(botId: string, description: string | undefined): Promise<void>;
+  /** Remove an installed bot (requires `manage_bots`). */
+  uninstallBot(botId: string): Promise<void>;
 }
 
 export class PermissionDeniedError extends Error { }
@@ -240,11 +373,13 @@ export class BotRuntime {
   private readonly rateLimit = new Map<number, { count: number; reset: number }>();
   private readonly RATE_LIMIT = 20; // messages per second
   private currentLanguage = 'en';
+  private moduleLoaded = false;
 
   constructor(
     private readonly bot: InstalledBot,
     private readonly sink: MessageSink,
     private readonly storage: BotStorage,
+    private readonly admin?: BotAdminApi,
   ) { }
 
   /** Build the sandboxed context for this bot (all calls permission-gated). */
@@ -258,14 +393,53 @@ export class BotRuntime {
     };
 
     const self = this;
+    const stateKey = (key: string) => `nova_bot_state_${manifest.id}_${key}`;
+    const requireAdmin = (): BotAdminApi => {
+      require('manage_bots');
+      if (!self.admin) throw new PermissionDeniedError('Bot management is unavailable in this session');
+      return self.admin;
+    };
     return {
       manifest,
+      storage: {
+        get: async (key) => {
+          try {
+            return localStorage.getItem(stateKey(key));
+          } catch {
+            return null;
+          }
+        },
+        set: async (key, value) => {
+          try {
+            localStorage.setItem(stateKey(key), value);
+          } catch {
+            /* quota/disabled storage: keep the bot running without state */
+          }
+        },
+        remove: async (key) => {
+          try {
+            localStorage.removeItem(stateKey(key));
+          } catch {
+            /* ignore */
+          }
+        },
+      },
       get grantedPermissions() {
         return [...permissions()];
       },
       get language() {
         return self.currentLanguage;
       },
+      listBots: async () => [...requireAdmin().listBots()],
+      installBot: async (manifestInput, granted) => requireAdmin().installBot(manifestInput, granted),
+      installBotFromDraft: async (draft) => requireAdmin().installBotFromDraft(draft),
+      setBotEnabled: async (botId, enabled) => requireAdmin().setBotEnabled(botId, enabled),
+      setGatewayUrl: async (botId, gatewayUrl) => requireAdmin().setGatewayUrl(botId, gatewayUrl),
+      setPeerFingerprint: async (botId, peerFingerprint) =>
+        requireAdmin().setPeerFingerprint(botId, peerFingerprint),
+      setBotCommands: async (botId, commands) => requireAdmin().setBotCommands(botId, commands),
+      setBotDescription: async (botId, description) => requireAdmin().setBotDescription(botId, description),
+      uninstallBot: async (botId) => requireAdmin().uninstallBot(botId),
       onUpdate: (handler) => {
         const arr = this.handlers.get(manifest.id) ?? [];
         arr.push(handler);
@@ -331,6 +505,10 @@ export class BotRuntime {
       answerCallbackQuery: async (queryId, options) => {
         require('send_messages');
         await this.sink.answerCallback(queryId, options);
+      },
+      sendTyping: async (chatId, isTyping) => {
+        require('send_messages');
+        await this.sink.sendTyping(chatId, isTyping);
       },
       setCommands: async (commands) => {
         if (!Array.isArray(commands) || commands.length > 100) {
@@ -401,11 +579,23 @@ export class BotRuntime {
 
   /** Load the bot's entry-point module and run init(ctx) to register onUpdate handlers. */
   public async loadModule(): Promise<void> {
+    if (this.moduleLoaded) return;
+    this.moduleLoaded = true;
     const entryPoint = this.bot.manifest.entryPoint;
     if (!entryPoint) return;
     try {
-      const mod = await import(entryPoint);
-      const init = mod.default ?? mod.init;
+      const normalized = entryPoint.replace(/^\.?\//, '');
+      const loader = Object.entries(LOCAL_BOT_MODULES).find(
+        ([path]) => path.replace(/^\//, '') === normalized,
+      )?.[1];
+      if (!loader) {
+        console.error(`Bot ${this.bot.manifest.id} entryPoint is not a bundled local bot: ${entryPoint}`);
+        return;
+      }
+      const mod = await loader();
+      // Modules may export `init` directly or a BotModule object as default.
+      const exported = mod.default ?? mod.init;
+      const init = typeof exported === 'function' ? exported : exported?.init;
       if (typeof init === 'function') {
         await init(this.createContext());
       }

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
   MessageSquare,
   Radio,
@@ -20,7 +20,7 @@ import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SanctionGate } from './components/SanctionGate';
-import { EncryptedBotStorage } from './lib/bots/runtime';
+import { EncryptedBotStorage, NOVA_BOTS } from './lib/bots/runtime';
 import { dbInstance } from './lib/storage/db';
 import { botSession } from './lib/bots/session';
 
@@ -72,6 +72,7 @@ import { useAccount } from './hooks/useAccount';
 import { useSecurity } from './hooks/useSecurity';
 import { P2PManager } from './lib/p2p/p2pManager';
 import { P2PSignalingClient } from './lib/p2p/signaling';
+import { observePeerKey } from './lib/security/peerKeyJournal';
 import { MeshRelay } from './lib/p2p/relay';
 import { TransportManager } from './lib/network/TransportManager';
 import type { TransportBackend } from './lib/network/TransportManager';
@@ -118,13 +119,16 @@ export default function App() {
   const premium = isPremium();
 
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
+  // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
+  // is absent rather than merely inert.
+  const botsEnabled = NOVA_BOTS;
   const botSessionRef = useRef<typeof botSession | null>(null);
   const getBotSession = useCallback(() => {
     if (!botSessionRef.current) botSessionRef.current = botSession;
     return botSessionRef.current;
   }, []);
   // Keep the latest fingerprint→chatId map so P2PManager.onMessage can route
-  // incoming messages to the right bot without recreating the transport.
+  // incoming messages to the right bot or chat UI without recreating the transport.
   const peerFingerprintsRef = useRef(peerFingerprintsByChat);
   const relayRef = useRef<MeshRelay | null>(null);
   useEffect(() => {
@@ -182,28 +186,75 @@ export default function App() {
         signaling, 
         relay,
         transportManager,
-        // B4 (L2 gateway transport): route incoming P2P/relay messages to bots
-        // so they receive updates even when the chat screen is not mounted.
+        // B4: every bundle the transport accepts (including a bot's) goes
+        // through the key-change journal, so a rotated bot key is recorded the
+        // same way a contact's is.
+        onPeerBundle: (fingerprint, bundle) => {
+          const chatId = Object.entries(peerFingerprintsRef.current)
+            .find(([, fp]) => fp === fingerprint)?.[0] ?? fingerprint;
+          void observePeerKey(chatId, {
+            fingerprint: bundle.fingerprint,
+            signingKey: bundle.signingKey,
+            identityKey: bundle.identityKey,
+          }).catch(() => undefined);
+        },
+        // B4 (L2 gateway transport): route incoming P2P/relay messages.
+        // Encrypted ratchet payloads arrive here already decrypted as plain
+        // text. They are either: (a) receipt signals (type: delivered/read/typing/…),
+        // (b) file-transfer chunks (type: file_meta/…), or (c) plain chat text.
+        // Non-bot chat text is forwarded to the active chat UI via a ref so
+        // ChatScreen can render it without remounting this effect.
         onMessage: (fromFingerprint, text) => {
           const chatId = Object.entries(peerFingerprintsRef.current)
             .find(([, fp]) => fp === fromFingerprint)?.[0];
           if (!chatId) return;
+
+          let parsed: unknown;
+          try {
+            parsed = JSON.parse(text);
+          } catch {
+            parsed = null;
+          }
+
+          const signal = parsed as { type?: string; [key: string]: unknown } | null;
+          const isReceipt = signal && typeof signal.type === 'string'
+            && /^(delivered|read|typing|typing_stop)$/.test(signal.type);
+          const isFile = signal && typeof signal.type === 'string'
+            && /^(file_meta|file_chunk|file_ack|file_resume|file_complete|file_abort)$/.test(signal.type);
+
+          if (isReceipt && signal) {
+            window.dispatchEvent(new CustomEvent('nova:p2p:receipt', { detail: { signal } }));
+            return;
+          }
+          if (isFile && signal) {
+            window.dispatchEvent(new CustomEvent('nova:p2p:file', { detail: { peerFingerprint: fromFingerprint, message: signal } }));
+            return;
+          }
+
+          if (!botsEnabled) return;
           const session = getBotSession();
-          if (!session.isBot(chatId)) return;
-          void session.deliverMessage(chatId, {
-            type: 'message',
-            payload: {
-              messageId: 'p2p_' + Date.now(),
-              chat: { id: chatId, kind: 'direct' },
-              text,
-              isCommand: text.startsWith('/'),
-              command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
-              mentionsBot: false,
-              from: 'other',
-              timestamp: Date.now(),
-              language,
-            },
-          });
+          if (session.isBot(chatId)) {
+            void session.deliverMessage(chatId, {
+              type: 'message',
+              payload: {
+                messageId: 'p2p_' + Date.now(),
+                chat: { id: chatId, kind: 'direct' },
+                text,
+                isCommand: text.startsWith('/'),
+                command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
+                mentionsBot: false,
+                from: 'other',
+                timestamp: Date.now(),
+                language,
+              },
+            });
+            return;
+          }
+
+          // Regular chat message for a human contact: broadcast to chat UI.
+          window.dispatchEvent(new CustomEvent('nova:p2p:message', {
+            detail: { chatId, fromFingerprint, text },
+          }));
         },
       });
       await manager.initialize();
@@ -284,16 +335,19 @@ export default function App() {
   );
   const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
+  const [pendingBotInstall, setPendingBotInstall] = useState<{ id: string; startPayload?: string } | null>(null);
 
   useEffect(() => {
+    if (!botsEnabled) return;
     void getBotSession().ensureReady();
-  }, [getBotSession]);
+  }, [botsEnabled, getBotSession]);
 
   // Switch bot registry to the encrypted vault once it is ready (SecurityContext
   // initializes dbInstance with the user's master key). Until then the registry
   // lives in memory and is lost on reload — acceptable for dev fixtures; real
   // bots installed via Phase B3 UI will persist once the vault is up.
   useEffect(() => {
+    if (!botsEnabled) return;
     let cancelled = false;
     const waitForVault = async () => {
       while (!dbInstance.isReady() && !cancelled) {
@@ -305,11 +359,13 @@ export default function App() {
     };
     void waitForVault();
     return () => { cancelled = true; };
-  }, [getBotSession]);
+  }, [botsEnabled, getBotSession]);
   const handleBotCallback = useCallback(
-    (botId: string, chatId: string, messageId: string, callbackData: string) =>
-      getBotSession().dispatchCallback(botId, chatId, messageId, callbackData),
-    [getBotSession],
+    (botId: string, chatId: string, messageId: string, callbackData: string) => {
+      if (!botsEnabled) return false;
+      return getBotSession().dispatchCallback(botId, chatId, messageId, callbackData);
+    },
+    [botsEnabled, getBotSession],
   );
   const pendingInviteRef = useFocusTrap<HTMLDivElement>(
     Boolean(pendingInvite),
@@ -544,10 +600,20 @@ export default function App() {
         return;
       }
       if (target.type === 'bot') {
-        // Open the bot's chat and, if the link carried a start payload, send
-        // /start <payload> once the chat mounts (docs/bots-roadmap.md §B2).
-        setPendingBotStart(target.startPayload ? { chatId: target.id, payload: target.startPayload } : null);
-        navigate('chat-katie', { chatId: target.id });
+        if (!botsEnabled) return;
+        // Check if bot is installed
+        const session = getBotSession();
+        const bot = session.listBots().find((b) => b.manifest.id === target.id);
+        
+        if (bot) {
+          // Bot is installed - open chat and send /start if payload provided
+          setPendingBotStart(target.startPayload ? { chatId: target.id, payload: target.startPayload } : null);
+          navigate('chat-katie', { chatId: target.id });
+        } else {
+          // Bot not installed - open Settings → Bots with install prompt
+          setPendingBotInstall({ id: target.id, startPayload: target.startPayload });
+          setIsSettingsOpen(true);
+        }
         return;
       }
       if (
@@ -561,7 +627,7 @@ export default function App() {
         navigate('channel-kyiv', { channelId: target.id });
       }
     },
-    [channels, navigate],
+    [botsEnabled, channels, getBotSession, navigate],
   );
 
   // Deep links (`#nova://chat/<id>`, `#nova://channel/<id>`, universal links)
@@ -689,7 +755,7 @@ export default function App() {
       case 'chat-katie':
       case 'chats':
       default: {
-        const botId = getBotSession().isBot(activeChatId) ? activeChatId : undefined;
+        const botId = botsEnabled && getBotSession().isBot(activeChatId) ? activeChatId : undefined;
         const botCommands = botId
           ? getBotSession().listBots().find((b) => b.manifest.id === botId)?.manifest.commands ?? []
           : [];
@@ -700,7 +766,7 @@ export default function App() {
             onOpenProfile={() => openProfile(activeChatId)}
             botId={botId}
             botCommands={botCommands}
-            getBotSession={getBotSession}
+            getBotSession={botsEnabled ? getBotSession : undefined}
             pendingBotStart={pendingBotStart}
             onBotStartSent={() => setPendingBotStart(null)}
             onBotCallback={handleBotCallback}
@@ -730,7 +796,7 @@ export default function App() {
             stories={stories}
             channels={channels}
             localFingerprint={identity?.fingerprint}
-            getBotSession={getBotSession}
+            getBotSession={botsEnabled ? getBotSession : undefined}
             now={now}
             onCreateStory={createStory}
             onDeleteStory={deleteStory}
@@ -739,7 +805,7 @@ export default function App() {
           />
         );
       case 'chat-katie': {
-        const botId = getBotSession().isBot(activeChatId) ? activeChatId : undefined;
+        const botId = botsEnabled && getBotSession().isBot(activeChatId) ? activeChatId : undefined;
         const botCommands = botId
           ? getBotSession().listBots().find((b) => b.manifest.id === botId)?.manifest.commands ?? []
           : [];
@@ -750,7 +816,7 @@ export default function App() {
             onOpenProfile={() => openProfile(activeChatId)}
             botId={botId}
             botCommands={botCommands}
-            getBotSession={getBotSession}
+            getBotSession={botsEnabled ? getBotSession : undefined}
             pendingBotStart={pendingBotStart}
             onBotStartSent={() => setPendingBotStart(null)}
             onBotCallback={handleBotCallback}
@@ -1023,7 +1089,7 @@ export default function App() {
           stories={stories}
           channels={channels}
           localFingerprint={identity?.fingerprint}
-          getBotSession={getBotSession}
+          getBotSession={botsEnabled ? getBotSession : undefined}
           now={now}
           onCreateStory={createStory}
           onDeleteStory={deleteStory}
@@ -1082,7 +1148,7 @@ export default function App() {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color, #ff4e18)]/15 border border-[var(--nova-accent-color, #ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color, #ff4e18)]">
+              <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
                 <Users className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -1111,7 +1177,7 @@ export default function App() {
                   navigate('chat-katie', { chatId: pendingInvite.chatId });
                   setPendingInvite(null);
                 }}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color, #ff4e18)] hover:bg-[var(--nova-accent-color, #ff5d2b)] text-xs font-semibold text-white transition cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-xs font-semibold text-white transition cursor-pointer"
               >
                 {t('chat.joinAccept')}
               </button>
@@ -1126,7 +1192,13 @@ export default function App() {
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
           onOpenAnalytics={openAnalytics}
-          getBotSession={getBotSession}
+          getBotSession={botsEnabled ? getBotSession : undefined}
+          pendingBotInstall={pendingBotInstall}
+          onBotInstallHandled={() => setPendingBotInstall(null)}
+          onOpenBotChat={(botId) => {
+            setPendingBotStart({ chatId: botId, payload: '' });
+            navigate('chat-katie', { chatId: botId });
+          }}
         />
       </Suspense>
 

@@ -13,7 +13,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Maximize, Send } from 'lucide-react';
 import type { FromMiniAppMessage, ToMiniAppMessage } from '../lib/bots/miniApp';
-import { createInitData, iframeOrigin, serializeInitData } from '../lib/bots/miniApp';
+import { createInitData, DEFAULT_THEME_PARAMS, iframeOrigin, serializeInitData } from '../lib/bots/miniApp';
+import { isAllowedMiniAppUrl } from '../lib/bots/miniAppOrigins';
 
 interface MiniAppIframeProps {
   /** Bot id (used in initData). */
@@ -52,6 +53,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
   const readyRef = useRef<boolean>(false);
 
   const origin = iframeOrigin(webAppUrl);
+  const allowed = origin !== null && isAllowedMiniAppUrl(webAppUrl);
 
   // Send a postMessage to the iframe once it is ready.
   const post = useCallback(
@@ -60,7 +62,10 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
       const target = targetOriginRef.current;
       if (!iframe || !target || !readyRef.current) return false;
       try {
-        (iframe.contentWindow as Window).postMessage(message, target);
+        // The sandbox has no `allow-same-origin`, so the document has an opaque
+        // origin and only a `*` target is delivered. The receiving side is
+        // still checked by the `event.source === iframe.contentWindow` guard.
+        (iframe.contentWindow as Window).postMessage(message, '*');
         return true;
       } catch {
         return false;
@@ -74,7 +79,9 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
     (event: MessageEvent) => {
       const iframe = iframeRef.current;
       if (!iframe || event.source !== iframe.contentWindow) return;
-      if (targetOriginRef.current && event.origin !== targetOriginRef.current) return;
+      // A sandboxed frame reports origin "null"; the source identity above is
+      // the real boundary. Any other origin must match the declared HTTPS URL.
+      if (event.origin !== 'null' && event.origin !== targetOriginRef.current) return;
 
       const data = event.data as FromMiniAppMessage | null;
       if (!data || typeof data.type !== 'string') return;
@@ -83,6 +90,11 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
         case 'mini_app.ready':
           readyRef.current = true;
           setState((s) => ({ ...s, loaded: true, error: null }));
+          post({
+            type: 'mini_app.ready',
+            initData: serializeInitData(createInitData(botId, userId, secret)),
+            themeParams: DEFAULT_THEME_PARAMS,
+          });
           break;
         case 'mini_app.close_requested':
           onClose();
@@ -95,7 +107,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
           break;
       }
     },
-    [onClose, onInlineQuery, onMainButtonClick],
+    [botId, onClose, onInlineQuery, onMainButtonClick, post, secret, userId],
   );
 
   useEffect(() => {
@@ -107,6 +119,11 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
   useEffect(() => {
     if (!origin) {
       setState({ loaded: false, error: 'Mini App URL must be HTTPS' });
+      return;
+    }
+    if (!isAllowedMiniAppUrl(webAppUrl)) {
+      targetOriginRef.current = null;
+      setState({ loaded: false, error: 'Mini App origin is not allowed' });
       return;
     }
     targetOriginRef.current = origin;
@@ -145,15 +162,17 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
 
       {/* Sandboxed iframe — no allow-same-origin. */}
       <div className="flex-1 min-h-0 relative overflow-hidden bg-[#0b0c10]">
-        <iframe
-          ref={iframeRef}
-          className="w-full h-full block"
-          src={`${webAppUrl}#${serializeInitData(createInitData(botId, userId, secret))}`}
-          title={`Nova Mini App: ${botId}`}
-          sandbox="allow-scripts allow-forms"
-          referrerPolicy="no-referrer"
-          loading="eager"
-        />
+        {origin && allowed ? (
+          <iframe
+            ref={iframeRef}
+            className="w-full h-full block"
+            src={`${webAppUrl}#${serializeInitData(createInitData(botId, userId, secret))}`}
+            title={`Nova Mini App: ${botId}`}
+            sandbox="allow-scripts allow-forms"
+            referrerPolicy="no-referrer"
+            loading="eager"
+          />
+        ) : null}
         {!state.loaded && !state.error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-white/60">
             <span className="animate-pulse">Loading Mini App…</span>

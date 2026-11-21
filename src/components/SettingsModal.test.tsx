@@ -109,6 +109,17 @@ describe('SettingsModal', () => {
     expect(screen.getByText('settings.title')).toBeTruthy();
   });
 
+  it('hides the Bots section when no bot session is supplied', () => {
+    const { unmount } = renderSettings();
+    expect(screen.queryByText('bot.title')).toBeNull();
+    unmount();
+
+    render(
+      <SettingsModal isOpen onClose={vi.fn()} getBotSession={() => ({}) as never} />,
+    );
+    expect(screen.getAllByText('bot.title').length).toBeGreaterThan(0);
+  });
+
   it('toggles notification preferences and persists them', () => {
     renderSettings();
     const toggle = screen.getByRole('switch', { name: 'settings.notificationSound' });
@@ -128,7 +139,7 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#c2410c');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#f9551c');
     expect(document.body.style.backgroundColor).toBe('var(--nova-canvas)');
   });
 
@@ -362,6 +373,12 @@ describe('SettingsModal', () => {
       presenceHashing: true,
       presenceTtl: 'normal',
       webrtcRelayOnly: false,
+      relayEndpoints: [],
+      turnServers: [],
+      torEnabled: false,
+      torSocksPort: 9050,
+      analyticsConsent: false,
+      crashReports: false,
     });
     delete (navigator as Navigator & { getBattery?: unknown }).getBattery;
   });

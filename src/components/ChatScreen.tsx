@@ -45,6 +45,9 @@ import {
   VolumeX,
   RefreshCw,
   Bell,
+  ShieldAlert,
+  Flag,
+  Bot,
 } from 'lucide-react';
 import {
   CONVERSATION_HISTORIES,
@@ -57,10 +60,17 @@ import {
   saveCreatedGroups,
 } from '../data/mockMessengerData';
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
-import type { BotCommand } from '../lib/bots/types';
+import type { BotCommand, BotMessageEdit, BotOutgoingMessage } from '../lib/bots/types';
 import { BotSession } from '../lib/bots/session';
+import {
+  loadBotGroupPeers,
+  registerBotGroupPeer,
+  syncBotGroupPeers,
+  unregisterBotGroupPeer,
+} from '../lib/bots/groupPeers';
 import type { MessageSink } from '../lib/bots/runtime';
 import { HttpMessageSink } from '../lib/bots/httpSink';
+import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../lib/bots/reports';
 import { DoodleBackground } from './DoodleBackground';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { VirtualizedList } from './VirtualizedList';
@@ -85,9 +95,18 @@ import { PollBubble } from './chat/PollBubble';
 import { LocationPickerModal } from './LocationPickerModal';
 import { LocationBubble } from './chat/LocationBubble';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
+import { NovaAvatar } from '../lib/ui/NovaAvatar';
+import { useAccount } from '../hooks/useAccount';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { StickerMedia } from './chat/StickerMedia';
+import {
+  MEDIA_PREFERENCES_EVENT,
+  loadMediaPreferences,
+  resolveStickerSize,
+  type MediaPreferences,
+} from '../lib/ui/mediaPreferences';
 import { secureWipeMessage } from '../lib/security/secureWipe';
+import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
 import {
   WALLPAPER_OPTIONS,
@@ -101,6 +120,7 @@ import { usePremium } from '../hooks/usePremium';
 import { P2PMediaCall, MediaCallMode, MediaCallStatus } from '../lib/p2p/mediaCall';
 import { loadPrivacyPrefs } from '../lib/network/privacyMode';
 import { GroupChatManager, type GroupPayload } from '../lib/p2p/groupManager';
+import { wrapGroupPayload } from '../lib/p2p/groupWire';
 import { RoomDataChannel, isRoomChannelSupported } from '../lib/p2p/roomChannel';
 import type { FileTransferMessage } from '../lib/p2p/fileTransfer';
 import { getOrCreateGroupInvite, regenerateGroupInviteToken, buildGroupInviteLink } from '../lib/social/groupInvites';
@@ -124,7 +144,7 @@ import {
   type GroupRoles,
 } from '../lib/social/groupRoles';
 import { FileTransferManager } from '../lib/p2p/fileTransfer';
-import { ReceiptManager } from '../lib/p2p/receipts';
+import { ReceiptManager, type ReceiptSignal } from '../lib/p2p/receipts';
 import { enqueueJoinPayload, JOIN_REQUESTS_CHANGED_EVENT } from '../lib/social/joinRequestRelay';
 import { getThreadMessages } from '../lib/messaging/threads';
 import { editMessage } from '../lib/messaging/messageLifecycle';
@@ -187,7 +207,7 @@ const isVideoMediaUrl = (url: string) =>
 
 // Premium outgoing bubble themes (additive — default theme keeps the current design untouched)
 const PREMIUM_THEMES: Record<string, { label: string; grad: string; shadow: string; border: string }> = {
-  default: { label: 'Default', grad: 'from-[var(--nova-accent-color, #ff521a)] to-[var(--nova-accent-color, #ff3b00)]', shadow: 'shadow-[var(--nova-accent-color, #ff4e18)]/25', border: 'border-[var(--nova-accent-color, #ff4e18)]/45' },
+  default: { label: 'Default', grad: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]', shadow: 'shadow-[var(--nova-accent-color,#ff4e18)]/25', border: 'border-[var(--nova-accent-color,#ff4e18)]/45' },
   sapphire: { label: 'Sapphire', grad: 'from-[#1E3A8A] to-[#3B82F6]', shadow: 'shadow-[#3B82F6]/25', border: 'border-[#3B82F6]/60' },
   amethyst: { label: 'Amethyst', grad: 'from-[#4C1D95] to-[#8B5CF6]', shadow: 'shadow-[#8B5CF6]/25', border: 'border-[#8B5CF6]/60' },
   emerald: { label: 'Emerald', grad: 'from-[#064E3B] to-[#10B981]', shadow: 'shadow-[#10B981]/25', border: 'border-[#10B981]/60' },
@@ -198,6 +218,17 @@ const CHAT_THEME_KEY = 'nova_chat_theme';
 type RoomEnvelope =
   | { v: 1; kind: 'group'; payload: GroupPayload }
   | { v: 1; kind: 'file'; message: FileTransferMessage };
+
+/**
+ * Bot output is broadcast to every mounted ChatScreen (desktop and mobile are
+ * both in the tree); each instance keeps only events for its own chatId.
+ */
+const BOT_UI_EVENTS = {
+  message: 'nova:bot:message',
+  edit: 'nova:bot:edit',
+  delete: 'nova:bot:delete',
+  typing: 'nova:bot:typing',
+} as const;
 
 export const ChatScreen: React.FC<ChatScreenProps> = ({
   chatId,
@@ -210,11 +241,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onBotCallback,
   getBotSession,
 }) => {
-  const { t, language } = useLanguage();
-  const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer } = useSecurity();
+  const { t } = useLanguage();
+  const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
   const { checkout, canUse } = usePremium();
+  const { account } = useAccount();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
+  const groupMembersKey = (isGroupChat ? chatItem?.members ?? [] : []).join('|');
   const localFingerprint = identity?.fingerprint ?? 'nova_pk_local_group';
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
@@ -233,9 +266,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   });
   const [botTyping, setBotTyping] = useState(false);
 
-  // Check if this is a new bot chat (no messages yet)
-  const isNewBotChat = botId && messages.length === 0 && !pendingBotStart;
-
   // Wire the bot session's MessageSink into this chat so bot outgoing
   // messages are rendered in the transcript (docs/bots-roadmap.md §B4).
   // Local (L1) bots use a local sink that renders into the transcript.
@@ -251,58 +281,92 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       ? new HttpMessageSink({ gatewayUrl })
       : {
           send: async (msg) => {
-            if (msg.chat.id !== chatId) return;
-            setMessages((prev) => [
-              ...prev,
-              {
-                id: msg.messageId,
-                senderId: 'other',
-                text: msg.text,
-                time: new Date(msg.timestamp).toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                }),
-                createdAt: msg.timestamp,
-                isRead: true,
-                botId,
-                system: false,
-              } as ChatMessage,
-            ]);
-            playSound('incoming');
-            vibrate();
-            // Bot has responded: stop the typing indicator after a brief
-            // pause so the "typing" bubble is visible to the user.
-            setTimeout(() => setBotTyping(false), 800);
+            window.dispatchEvent(new CustomEvent(BOT_UI_EVENTS.message, { detail: msg }));
+          },
+          sendTyping: async (targetChatId, isTyping) => {
+            window.dispatchEvent(
+              new CustomEvent(BOT_UI_EVENTS.typing, { detail: { chatId: targetChatId, isTyping } }),
+            );
           },
           edit: async (edit) => {
-            let applied = false;
-            setMessages((prev) => {
-              applied = prev.some((m) => m.id === edit.messageId && m.botId === botId);
-              return prev.map((m) =>
-                m.id === edit.messageId && m.botId === botId
-                  ? { ...m, text: edit.text, editedAt: Date.now() }
-                  : m
-              );
-            });
-            return applied;
+            window.dispatchEvent(new CustomEvent(BOT_UI_EVENTS.edit, { detail: edit }));
+            return true;
           },
-          del: async (_chatId, messageId) => {
-            let applied = false;
-            setMessages((prev) => {
-              applied = prev.some((m) => m.id === messageId && m.botId === botId);
-              return prev.map((m) =>
-                m.id === messageId && m.botId === botId
-                  ? { ...m, deleted: true, deletedForEveryone: true }
-                  : m
-              );
-            });
-            return applied;
+          del: async (targetChatId, messageId) => {
+            window.dispatchEvent(
+              new CustomEvent(BOT_UI_EVENTS.delete, { detail: { chatId: targetChatId, messageId } }),
+            );
+            return true;
           },
           answerCallback: async () => {},
         };
     session.setMessageSink(sink);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getBotSession, chatId, botId]);
+
+  // Local bot output is broadcast; only the instance owning this chat applies it.
+  useEffect(() => {
+    const onMessage = (event: Event) => {
+      const msg = (event as CustomEvent<BotOutgoingMessage>).detail;
+      if (msg.chat.id !== chatId) return;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: msg.messageId,
+          senderId: 'other',
+          text: msg.text,
+          time: new Date(msg.timestamp).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+          createdAt: msg.timestamp,
+          isRead: true,
+          botId,
+          botKeyboard: msg.keyboard,
+          system: false,
+        } as ChatMessage,
+      ]);
+      playSound('incoming');
+      vibrate();
+      setTimeout(() => setBotTyping(false), 800);
+    };
+    const onEdit = (event: Event) => {
+      const edit = (event as CustomEvent<BotMessageEdit>).detail;
+      if (edit.chat.id !== chatId) return;
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === edit.messageId && message.botId === botId
+            ? { ...message, text: edit.text, editedAt: Date.now() }
+            : message,
+        ),
+      );
+    };
+    const onDelete = (event: Event) => {
+      const detail = (event as CustomEvent<{ chatId: string; messageId: string }>).detail;
+      if (detail.chatId !== chatId) return;
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === detail.messageId && message.botId === botId
+            ? { ...message, deleted: true, deletedForEveryone: true }
+            : message,
+        ),
+      );
+    };
+    const onTyping = (event: Event) => {
+      const detail = (event as CustomEvent<{ chatId: string; isTyping: boolean }>).detail;
+      if (detail.chatId === chatId) setBotTyping(detail.isTyping);
+    };
+    window.addEventListener(BOT_UI_EVENTS.message, onMessage);
+    window.addEventListener(BOT_UI_EVENTS.edit, onEdit);
+    window.addEventListener(BOT_UI_EVENTS.delete, onDelete);
+    window.addEventListener(BOT_UI_EVENTS.typing, onTyping);
+    return () => {
+      window.removeEventListener(BOT_UI_EVENTS.message, onMessage);
+      window.removeEventListener(BOT_UI_EVENTS.edit, onEdit);
+      window.removeEventListener(BOT_UI_EVENTS.delete, onDelete);
+      window.removeEventListener(BOT_UI_EVENTS.typing, onTyping);
+    };
+  }, [chatId, botId]);
   const [fileTransfer, setFileTransfer] = useState<{
     id: string;
     fileName: string;
@@ -340,10 +404,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const roomChannelRef = useRef<RoomDataChannel | null>(null);
   const groupManagerRef = useRef<GroupChatManager | null>(null);
   const fileManagerRef = useRef<FileTransferManager | null>(null);
+  // Bots added to this group as P2P participants: group frames must be
+  // addressed to them directly because the room broadcast only reaches
+  // WebRTC room peers (docs/bots-roadmap.md B4).
+  const botGroupPeersRef = useRef<string[]>(loadBotGroupPeers(chatId));
+  // Drop uninstalled bots and members who left from the direct-delivery list.
+  useEffect(() => {
+    const bots = getBotSession?.().listBots() ?? [];
+    botGroupPeersRef.current = syncBotGroupPeers(chatId, groupMembers, bots);
+  }, [chatId, groupMembers, getBotSession]);
+  const fingerprintSetRef = useRef<Set<string>>(new Set());
   const [roomPeerCount, setRoomPeerCount] = useState(0);
   const messagesRef = useRef(messages);
   const [peerKeyChanges, setPeerKeyChanges] = useState<PeerKeyChange[]>([]);
-  const [peerFingerprint, setPeerFingerprint] = useState<string | null>(null);
+  const [peerFingerprint, setLocalPeerFingerprint] = useState<string | null>(null);
   const [isDemo, setIsDemo] = useState<boolean | null>(() => {
     if (!identity || chatItem?.type !== 'direct') return null;
     return isDemoPeer(chatId);
@@ -351,12 +425,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [loadedMessagesChatId, setLoadedMessagesChatId] = useState(chatId);
 
   /** Mini App currently opened from a `web_app` button (Phase B7). */
-  const [openMiniApp, setOpenMiniApp] = useState<{ botId: string; webAppUrl: string } | null>(null);
+  const [openMiniApp, setOpenMiniApp] = useState<{ botId: string; webAppUrl: string; secret: string } | null>(null);
 
   /** Open a bot's Mini App from an inline `web_app` button. */
-  const handleOpenWebApp = useCallback((bId: string, webAppUrl: string) => {
-    setOpenMiniApp({ botId: bId, webAppUrl });
-  }, []);
+  const handleOpenWebApp = useCallback(async (bId: string, webAppUrl: string) => {
+    if (!getBotSession) return;
+    const secret = await getBotSession().getWebAppSecret(bId);
+    if (!secret) return;
+    setOpenMiniApp({ botId: bId, webAppUrl, secret });
+  }, [getBotSession]);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -385,9 +462,22 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       new GroupChatManager({
         groupId: chatId,
         localFingerprint,
-        members: chatItem?.type === 'group' ? chatItem.members ?? [] : [],
-        sendToPeer: async (_peer, payload) => {
-          if (sendEnvelope({ v: 1, kind: 'group', payload })) return;
+        members: isGroupChat ? groupMembersKey.split('|').filter(Boolean) : [],
+        sendToPeer: async (peer, payload) => {
+          const toBot = Boolean(peer) && botGroupPeersRef.current.includes(peer);
+          if (toBot) {
+            // A bot receives the same versioned group envelope over the 1:1
+            // P2P session, encrypted as any other message.
+            try {
+              const wire = wrapGroupPayload(payload);
+              const delivered = p2pManager ? await p2pManager.sendMessage(peer, wire) : false;
+              if (delivered) return;
+            } catch {
+              /* fall through to the room/outbox paths */
+            }
+          } else if (sendEnvelope({ v: 1, kind: 'group', payload })) {
+            return;
+          }
           // Join traffic must survive a closed group: park it in the on-device
           // outbox so the session relay delivers it once a peer is around.
           if (enqueueJoinPayload(payload)) return;
@@ -455,18 +545,30 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           triggerPinnedToast(`${t('chat.groupMessageFailed')}: ${error.message}`);
         },
       }),
-    [chatId, chatItem, localFingerprint, sendEnvelope, t],
+    [chatId, groupMembersKey, isGroupChat, localFingerprint, sendEnvelope, p2pManager, t],
   );
   groupManagerRef.current = groupManager;
+
+
 
   // The demo shell has no remote transport, so files travel through a local
   // loopback that still runs the real chunking, acknowledgement and SHA-256
   // verification pipeline. Progress and completion feed the chat UI.
   const fileTransferManager = useMemo(() => {
     const manager: FileTransferManager = new FileTransferManager({
-      sendToPeer: async (_peer, message) => {
-        if (sendEnvelope({ v: 1, kind: 'file', message })) return;
-        await manager.handleIncoming('nova_local_delivery', message);
+      sendToPeer: async (peerFingerprint, message) => {
+        if (!p2pManager) {
+          // Нет P2P-менеджера: локальный loopback (тестовое окружение / офлайн).
+          await manager.handleIncoming('nova_local_delivery', message);
+          return;
+        }
+        try {
+          // Реальная P2P-доставка чанков файла (шифруется как ratchet-сообщение).
+          await p2pManager.sendMessage(peerFingerprint, JSON.stringify(message));
+        } catch {
+          // P2P недоступен: локальный loopback как fallback.
+          await manager.handleIncoming('nova_local_delivery', message);
+        }
       },
       onProgress: (progress) => {
         setFileTransfer({
@@ -493,7 +595,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       },
     });
     return manager;
-  }, [sendEnvelope, t]);
+  }, [sendEnvelope, p2pManager, t]);
   fileManagerRef.current = fileTransferManager;
 
   useEffect(() => {
@@ -630,6 +732,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     }
     const member = newMemberFingerprint.trim();
     if (!member || groupMembers.includes(member)) return;
+    botGroupPeersRef.current = registerBotGroupPeer(
+      chatId,
+      member,
+      getBotSession?.().listBots() ?? [],
+    );
     await groupManager.addMember(member);
     const nextRoles = setMemberRole(chatId, member, 'member');
     setGroupRoles(nextRoles);
@@ -647,6 +754,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       triggerPinnedToast(t('chat.adminOnly'));
       return;
     }
+    botGroupPeersRef.current = registerBotGroupPeer(
+      chatId,
+      member,
+      getBotSession?.().listBots() ?? [],
+    );
     await groupManager.addMember(member);
     const nextRoles = setMemberRole(chatId, member, 'member');
     setGroupRoles(nextRoles);
@@ -675,6 +787,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       triggerPinnedToast(t('chat.adminOnly'));
       return;
     }
+    botGroupPeersRef.current = unregisterBotGroupPeer(chatId, member);
     await groupManager.removeMember(member);
     const members = groupManager.getMembers();
     setGroupMembers(members);
@@ -708,7 +821,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     () =>
       new ReceiptManager({
         localFingerprint: identity?.fingerprint ?? 'nova_pk_local',
-        sendToPeer: async () => undefined,
+        sendToPeer: async (peerFingerprint, signal) => {
+          if (!p2pManager) return;
+          try {
+            // Реальная P2P-доставка квитанции (шифруется как ratchet-сообщение).
+            await p2pManager.sendMessage(peerFingerprint, JSON.stringify(signal));
+          } catch {
+            /* квитанции fire-and-forget: ошибка доставки не критична */
+          }
+        },
         onSignal: (signal) => {
           if (signal.type === 'typing') {
             setIsTyping(true);
@@ -721,8 +842,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           }
         },
       }),
-    [identity],
+    [identity, p2pManager],
   );
+  const botManifest = botId
+    ? getBotSession?.()
+        .listBots()
+        .find((entry) => entry.manifest.id === botId)?.manifest
+    : null;
   const profile =
     CONTACT_PROFILES[chatId] ||
     (chatItem?.type === 'group'
@@ -738,13 +864,26 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           voiceCount: 0,
           mediaItems: [],
         }
-      : CONTACT_PROFILES['katie']);
+      : botManifest
+        ? {
+            name: botManifest.name,
+            avatar: '',
+            status: 'Bot',
+            phone: '—',
+            nickname: botManifest.username,
+            mediaCount: 0,
+            filesCount: 0,
+            linksCount: 0,
+            voiceCount: 0,
+            mediaItems: [],
+          }
+        : CONTACT_PROFILES['katie']);
   const isProfileOnline = /^online$/i.test((profile.status ?? '').trim());
 
   useEffect(() => {
     registerCreatedGroups();
     setPeerKeyChanges([]);
-    setPeerFingerprint(null);
+    setLocalPeerFingerprint(null);
     setMessages((CONVERSATION_HISTORIES[chatId] || CONVERSATION_HISTORIES['katie']).map((msg, idx) => {
       if (idx === 1) {
         return {
@@ -770,7 +909,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         if (!active) return;
 
         setIsDemo(isDemoResult);
-        setPeerFingerprint((current) => (current === fingerprint ? current : fingerprint));
+        setLocalPeerFingerprint((current) => (current === fingerprint ? current : fingerprint));
+        // Регистрируем отпечаток собеседника в глобальной карте, чтобы
+        // checkPeerKey использовал реальный бандл вместо демо-ключа (F1.1).
+        if (!isDemoResult && fingerprint && !fingerprintSetRef.current.has(chatId)) {
+          setPeerFingerprint?.(chatId, fingerprint);
+          fingerprintSetRef.current.add(chatId);
+        }
         setPeerKeyChanges((current) =>
           current.length === history.length &&
           current.every((change, index) => change.id === history[index]?.id)
@@ -830,8 +975,77 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     checkPeerKey,
     identity,
     keyChangedLabel,
+    setPeerFingerprint,
     triggerPinnedToast,
   ]);
+
+  // Входящие P2P-сообщения из App.tsx (реальная доставка, без фейковой симуляции).
+  useEffect(() => {
+    if (!identity || chatItem?.type !== 'direct') return;
+
+    const onMessage = (event: CustomEvent<{ chatId: string; fromFingerprint: string; text: string }>) => {
+      if (event.detail.chatId !== chatId) return;
+      const { text } = event.detail;
+      const messageId = 'p2p-' + Date.now();
+      playSound('incoming');
+      vibrate();
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: messageId,
+          senderId: 'other',
+          text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: Date.now(),
+          isRead: false,
+        },
+      ]);
+      appendConversationHistory(chatId, [
+        {
+          id: messageId,
+          senderId: 'other',
+          text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: Date.now(),
+          isRead: false,
+        },
+      ]);
+      // Доставить ботам, если это чат с ботом.
+      if (botId && getBotSession) {
+        void getBotSession().deliverMessage(botId, {
+          type: 'message',
+          payload: {
+            messageId,
+            chat: { id: chatId, kind: 'direct' },
+            text,
+            isCommand: text.startsWith('/'),
+            command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
+            mentionsBot: false,
+            from: 'other',
+            timestamp: Date.now(),
+          },
+        });
+      }
+    };
+
+    const onReceipt = (event: CustomEvent<{ signal: ReceiptSignal }>) => {
+      void receiptManager.handleIncoming(event.detail.signal);
+    };
+
+    const onFile = (event: CustomEvent<{ peerFingerprint: string; message: FileTransferMessage }>) => {
+      void fileManagerRef.current?.handleIncoming(event.detail.peerFingerprint, event.detail.message);
+    };
+
+    window.addEventListener('nova:p2p:message', onMessage as EventListener);
+    window.addEventListener('nova:p2p:receipt', onReceipt as EventListener);
+    window.addEventListener('nova:p2p:file', onFile as EventListener);
+
+    return () => {
+      window.removeEventListener('nova:p2p:message', onMessage as EventListener);
+      window.removeEventListener('nova:p2p:receipt', onReceipt as EventListener);
+      window.removeEventListener('nova:p2p:file', onFile as EventListener);
+    };
+  }, [chatId, chatItem?.type, identity, botId, getBotSession, receiptManager]);
 
   useEffect(() => {
     if (loadedMessagesChatId !== chatId) return;
@@ -887,7 +1101,59 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     };
   }, [chatId, triggerPinnedToast]);
 
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(() => getDraft(chatId));
+
+  useEffect(() => {
+    setInputText(getDraft(chatId));
+  }, [chatId]);
+
+  // One-handed Edge Swipe-to-Back gesture states
+  const [edgeSwipeOffset, setEdgeSwipeOffset] = useState(0);
+  const [isEdgeSwiping, setIsEdgeSwiping] = useState(false);
+  const touchStartXRef = useRef(0);
+  const touchStartYRef = useRef(0);
+  const isEligibleEdgeSwipeRef = useRef(false);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    touchStartXRef.current = touch.clientX;
+    touchStartYRef.current = touch.clientY;
+    // Edge zone: touches starting within 44px of the left screen edge
+    if (touch.clientX <= 44) {
+      isEligibleEdgeSwipeRef.current = true;
+    } else {
+      isEligibleEdgeSwipeRef.current = false;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isEligibleEdgeSwipeRef.current || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - touchStartXRef.current;
+    const dy = Math.abs(touch.clientY - touchStartYRef.current);
+
+    if (dy > dx && dx < 24) {
+      isEligibleEdgeSwipeRef.current = false;
+      setIsEdgeSwiping(false);
+      setEdgeSwipeOffset(0);
+      return;
+    }
+
+    if (dx > 0) {
+      setIsEdgeSwiping(true);
+      setEdgeSwipeOffset(Math.min(dx, 160));
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (isEligibleEdgeSwipeRef.current && edgeSwipeOffset > 75) {
+      onBack();
+    }
+    isEligibleEdgeSwipeRef.current = false;
+    setIsEdgeSwiping(false);
+    setEdgeSwipeOffset(0);
+  };
   const [formatState, _setFormatState] = useState<{ bold: boolean; italic: boolean; code: boolean; strike: boolean }>({
     bold: false,
     italic: false,
@@ -897,6 +1163,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const [typingActivity, setTypingActivity] = useState<'typing' | 'recording'>('typing');
   const [activeReactionMsgId, setActiveReactionMsgId] = useState<string | null>(null);
+  const [pickerPosition, setPickerPosition] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+  } | null>(null);
+  const pickerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
@@ -915,6 +1187,27 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       window.removeEventListener('offline', onOffline);
     };
   }, []);
+
+  // Position the reaction picker so it never overflows the viewport edges.
+  // Measures the trigger element on first open and clamps to screen bounds.
+  useLayoutEffect(() => {
+    if (!activeReactionMsgId || !pickerTriggerRef.current) {
+      setPickerPosition(null);
+      return;
+    }
+    const rect = pickerTriggerRef.current.getBoundingClientRect();
+    const viewportWidth = window.innerWidth;
+    const pickerWidth = 260;
+    const viewportHeight = window.innerHeight;
+
+    let left = rect.left + rect.width / 2 - pickerWidth / 2;
+    left = Math.min(Math.max(left, 8), viewportWidth - pickerWidth - 8);
+
+    const openUpwards = rect.bottom + 10 > viewportHeight - 8;
+    setPickerPosition(openUpwards
+      ? { bottom: viewportHeight - rect.top + 6, left }
+      : { top: rect.bottom + 6, left });
+  }, [activeReactionMsgId]);
 
   // Premium chat theme (persisted). 'default' keeps the existing design exactly as-is.
   const [chatTheme, setChatTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => {
@@ -968,9 +1261,32 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   });
   const [isWallpaperModalOpen, setIsWallpaperModalOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [isReportBotOpen, setIsReportBotOpen] = useState(false);
+  const [isBlockBotConfirm, setIsBlockBotConfirm] = useState(false);
+  const [botBlocked, setBotBlocked] = useState(false);
+
+  // Reflect the persisted block state so the menu offers Unblock and the
+  // header can say the bot is blocked (Phase B8).
+  useEffect(() => {
+    if (!getBotSession || !botId) {
+      setBotBlocked(false);
+      return;
+    }
+    setBotBlocked(getBotSession().isBlocked(botId));
+  }, [getBotSession, botId]);
+  const [_toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimer = useRef<number | null>(null);
   const [chatNotificationsEnabled, setChatNotificationsEnabled] = useState<boolean>(() =>
     isNotificationsEnabled(chatId),
   );
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    if (toastTimer.current !== null) {
+      window.clearTimeout(toastTimer.current);
+    }
+    toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
+  };
 
   const toggleChatNotifications = () => {
     const next = !chatNotificationsEnabled;
@@ -1023,6 +1339,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isPollModalOpen, setIsPollModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isStickerDrawerOpen, setIsStickerDrawerOpen] = useState(false);
+  // Sticker view settings live on the device: keep them in sync with the picker
+  // so bubbles and channel posts follow what the user chose.
+  const [mediaPreferences, setMediaPreferences] = useState(loadMediaPreferences);
+  const stickerPx = resolveStickerSize(mediaPreferences.stickerSize);
   const [stagedAttachment, setStagedAttachment] = useState<{
     images?: string[];
     document?: DocumentAttachment;
@@ -1143,33 +1463,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           triggerPinnedToast(
             `Scheduled message sent: "${item.text?.slice(0, 24) || 'Voice note'}"`
           );
-
-          // Simulated recipient read receipt: transitions to double checks
-          setTimeout(() => {
-            setMessages((msgs) =>
-              msgs.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-            );
-          }, 600);
-
-          // Simulate Katie's real-time reply
-          setTimeout(() => {
-            setTypingActivity('typing');
-            setIsTyping(true);
-          }, 850);
-
-          setTimeout(() => {
-            setIsTyping(false);
-            setTypingActivity('typing');
-            setMessages((msgs) => [
-              ...msgs,
-              {
-                id: 'm-' + (Date.now() + 1),
-                senderId: 'other',
-                text: "Got your message! Perfect timing, talk to you soon 🙌",
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              },
-            ]);
-          }, 2700);
         });
 
         return prev.filter((item) => item.targetTimestamp > now);
@@ -1201,6 +1494,17 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
       if (sendLongPressTimerRef.current) clearTimeout(sendLongPressTimerRef.current);
     };
+  }, []);
+
+  // Sticker size changes in the picker apply to the bubbles immediately, and
+  // to any other open screen that listens for the same event.
+  useEffect(() => {
+    const onPreferences = (event: Event) => {
+      const detail = (event as CustomEvent<MediaPreferences>).detail;
+      if (detail) setMediaPreferences(detail);
+    };
+    window.addEventListener(MEDIA_PREFERENCES_EVENT, onPreferences);
+    return () => window.removeEventListener(MEDIA_PREFERENCES_EVENT, onPreferences);
   }, []);
 
   // Escape dismisses transient gesture-driven overlays
@@ -1483,7 +1787,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           className={
             isActiveMessageMatch
               ? 'bg-gradient-to-r from-[#ff551d] to-[#ff3800] text-white font-bold rounded px-1.5 py-0.5 shadow-[0_0_14px_rgba(255,78,24,0.9)] ring-1 ring-white/90 scale-105 inline-block transition-transform duration-200'
-              : 'bg-[var(--nova-accent-color, #ff4e18)]/35 text-white font-semibold rounded px-1 py-0.5 border border-[var(--nova-accent-color, #ff4e18)]/40'
+              : 'bg-[var(--nova-accent-color,#ff4e18)]/35 text-white font-semibold rounded px-1 py-0.5 border border-[var(--nova-accent-color,#ff4e18)]/40'
           }
         >
           {match}
@@ -1551,13 +1855,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       return;
     }
 
+    const privacyPrefs = loadPrivacyPrefs();
     const call = new P2PMediaCall({
       localFingerprint,
       peerFingerprint,
       mode,
       // Relay-only ICE hides the local IP from the peer; the user opts in via
       // Settings → Privacy (WebRTC IP privacy) and needs a TURN server.
-      icePolicy: loadPrivacyPrefs().webrtcRelayOnly ? 'relay-only' : 'direct',
+      icePolicy: privacyPrefs.webrtcRelayOnly ? 'relay-only' : 'direct',
+      iceServers: privacyPrefs.turnServers.length > 0 ? privacyPrefs.turnServers : undefined,
     });
     mediaCallRef.current = call;
     setCallConnectionStatus('connecting');
@@ -2227,25 +2533,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       setIsTyping(true);
     }, 850);
 
-    setTimeout(() => {
-      setIsTyping(false);
-      setTypingActivity('typing');
-      const attachmentResponses = [
-        "Love this! Looks amazing ✨",
-        "Got your attachment, opening it right now! 📄",
-        "Saved it, thank you! 🙌",
-      ];
-      const randomResponse = attachmentResponses[Math.floor(Math.random() * attachmentResponses.length)];
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: 'm-' + (Date.now() + 1),
-          senderId: 'other',
-          text: randomResponse,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        },
-      ]);
-    }, 2600);
+    // Квитанция о прочтении приходит по реальному P2P-каналу (через receiptManager),
+    // а не симулируется через setTimeout.
   };
 
   const handleCreatePoll = (poll: PollData) => {
@@ -2288,26 +2577,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       );
     }, 600);
 
-    // Simulated contact response voting in the poll
-    setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => {
-          if (m.id !== messageId || !m.poll) return m;
-          const options = m.poll.options.map((opt, idx) => {
-            if (idx === 0) {
-              return { ...opt, votes: opt.votes + 1 };
-            }
-            return opt;
-          });
-          const total = options.reduce((s, o) => s + o.votes, 0);
-          return {
-            ...m,
-            poll: { ...m.poll, options, totalVotes: total },
-          };
-        })
-      );
-      triggerPinnedToast(t('poll.votedNotification', { name: profile.name, defaultValue: `${profile.name} voted in your poll` }));
-    }, 2200);
+    // Голоса в опросе приходят по реальному P2P-каналу, а не симулируются.
   };
 
   const handleVotePoll = (pollId: string, optionId: string) => {
@@ -2366,6 +2636,18 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         };
       })
     );
+  };
+
+  /**
+   * "Insert, don't send" mode: drop the sticker into the composer so it can be
+   * sent together with text. The picker closes and the keyboard comes back.
+   */
+  const handleInsertStickerText = (sticker: StickerData) => {
+    const snippet = `${sticker.emoji} ${sticker.name}`;
+    setInputText((prev) => (prev.trim() ? `${prev} ${snippet}` : snippet));
+    setIsStickerDrawerOpen(false);
+    setIsEmojiPickerOpen(false);
+    mainInputRef.current?.focus();
   };
 
   const handleSendSticker = (sticker: StickerData) => {
@@ -2558,49 +2840,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       setIsTyping(true);
     }, 750);
 
-    setTimeout(() => {
-      setIsTyping(false);
-      setTypingActivity('typing');
-      const responses = payload.images
-        ? [
-            "Love these photos! Looks so fun ✨",
-            "Awesome shots, saving these right away! 📸",
-            "Can't wait to catch up, thanks for sharing!",
-          ]
-        : payload.document
-        ? [
-            "Got the document! Reviewing it now 📄",
-            "Thanks for sharing this file, looks great!",
-            "Saved it, see you Sunday!",
-          ]
-        : [
-            "Sounds awesome! Let's definitely do that.",
-            "Can't wait to catch up! 🎉",
-          ];
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-      setMessages((prev) => {
-        const lastUserMsg = prev[prev.length - 1];
-        return [
-          ...prev,
-          {
-            id: 'm-' + (Date.now() + 1),
-            senderId: 'other',
-            text: randomResponse,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            replyTo:
-              lastUserMsg && lastUserMsg.senderId === 'me'
-                ? {
-                    id: lastUserMsg.id,
-                    text:
-                      lastUserMsg.text ||
-                      (lastUserMsg.document ? t('chat.documentPreview', { name: lastUserMsg.document.name }) : t('chat.photoAttachment')),
-                    senderName: t('common.you'),
-                  }
-                : undefined,
-          },
-        ];
-      });
-    }, 2600);
+    // Ответы собеседника приходят по реальному P2P-каналу (nova:p2p:message),
+    // а не симулируются через setTimeout.
   };
 
   const wrapSelection = (open: string, close: string) => {
@@ -2663,7 +2904,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           mentionsBot: false,
           from: 'me',
           timestamp: Date.now(),
-          language,
         },
       });
     }
@@ -2702,6 +2942,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       setTimeout(() => setBotTyping(false), 1800);
     }
     void receiptManager.sendReceipt(chatId, chatId, 'typing_stop');
+    clearDraft(chatId);
     if (!customText) {
       setInputText('');
     }
@@ -2789,7 +3030,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               e.stopPropagation();
               handleRetrySend(msg.id);
             }}
-            className="flex items-center gap-1 text-[var(--nova-accent-color, #ff4e18)] hover:text-[var(--nova-accent-color, #ff5d2b)] transition cursor-pointer"
+            className="flex items-center gap-1 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer"
             title={t('common.retry')}
             aria-label={`${t('common.retry')}: ${msg.text ?? ''}`}
           >
@@ -2883,14 +3124,33 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       : null;
 
   return (
-    <div className="nova-chat-surface flex flex-col h-full bg-[#0b0c10] text-white relative overflow-hidden">
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+      style={{
+        transform: edgeSwipeOffset > 0 ? `translateX(${edgeSwipeOffset}px)` : undefined,
+        transition: isEdgeSwiping ? 'none' : 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
+      }}
+      className="nova-chat-surface flex flex-col h-full bg-[#0b0c10] text-white relative overflow-hidden"
+    >
+      {/* Edge Swipe Back Gesture Indicator for One-Handed Operation */}
+      {edgeSwipeOffset > 10 && (
+        <div
+          style={{ opacity: Math.min(1, edgeSwipeOffset / 50) }}
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
+        >
+          <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+        </div>
+      )}
       {/* Dynamic Background Wallpaper with session persistence */}
       <DoodleBackground wallpaperId={wallpaperId} intensity={wallpaperIntensity} />
 
       {/* Toast Notification */}
       {pinnedToast && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#1e202a]/95 border border-[var(--nova-accent-color, #ff4e18)]/50 text-white text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#1e202a]/95 border border-[var(--nova-accent-color,#ff4e18)]/50 text-white text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
           <span>{pinnedToast}</span>
         </div>
       )}
@@ -2914,7 +3174,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <button
             type="button"
             onClick={handleUndoDelete}
-            className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--nova-accent-color, #ff4e18)] hover:bg-white/[0.08] cursor-pointer"
+            className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--nova-accent-color,#ff4e18)] hover:bg-white/[0.08] cursor-pointer"
           >
             {t('common.undo')}
           </button>
@@ -2935,8 +3195,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <ArrowLeft className="w-4 h-4" />
               </button>
 
-              <div className="flex-1 bg-[#1a1b26] border border-[var(--nova-accent-color, #ff4e18)]/50 focus-within:border-[var(--nova-accent-color, #ff4e18)] rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 shadow-inner min-w-0">
-                <Search className="w-4 h-4 text-[var(--nova-accent-color, #ff4e18)] shrink-0" />
+              <div className="flex-1 bg-[#1a1b26] border border-[var(--nova-accent-color,#ff4e18)]/50 focus-within:border-[var(--nova-accent-color,#ff4e18)] rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 shadow-inner min-w-0">
+                <Search className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -2977,7 +3237,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
                 {/* Match counter badge */}
                 {searchQuery.trim() && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)]/20 text-[var(--nova-accent-color, #ff4e18)] shrink-0 border border-[var(--nova-accent-color, #ff4e18)]/30 font-semibold whitespace-nowrap">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30 font-semibold whitespace-nowrap">
                     {matchingMessages.length > 0
                       ? `${activeMatchIndex + 1}/${matchingMessages.length}`
                       : '0/0'}
@@ -2990,14 +3250,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <div className="flex items-center gap-0.5 bg-[#1a1b26] border border-white/10 rounded-xl p-0.5 shrink-0">
                   <button
                     onClick={handlePrevMatch}
-                    className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/80 hover:text-[var(--nova-accent-color, #ff4e18)] transition cursor-pointer active:scale-95"
+                    className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/80 hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
                     title={t('common.previous')}
                   >
                     <ChevronUp className="w-4 h-4" />
                   </button>
                   <button
                     onClick={handleNextMatch}
-                    className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/80 hover:text-[var(--nova-accent-color, #ff4e18)] transition cursor-pointer active:scale-95"
+                    className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/80 hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
                     title={t('common.next')}
                   >
                     <ChevronDown className="w-4 h-4" />
@@ -3015,7 +3275,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   }
                   className={`w-8 h-8 rounded-xl flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
                     searchFilterMode === 'filtered'
-                      ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/30 border border-[var(--nova-accent-color, #ff4e18)]'
+                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]'
                       : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white border border-white/10'
                   }`}
                   title={
@@ -3052,19 +3312,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   className="flex items-center gap-2.5 min-w-0 cursor-pointer focus:outline-none group"
                   aria-label={t('common.profile')}
                 >
-                    <span className="relative w-10 h-10 rounded-full overflow-hidden border border-white/10 ring-2 ring-[var(--nova-accent-color, #ff4e18)]/20 shrink-0">
+                  <span className="relative w-10 h-10 rounded-full overflow-hidden border border-white/10 ring-2 ring-[var(--nova-accent-color,#ff4e18)]/20 shrink-0">
                       <LazyMedia
                         src={profile.avatar}
                         alt={profile.name}
                         className="w-full h-full object-cover"
                       />
-                      {isProfileOnline && !isTyping && (
+                    {isProfileOnline && !isTyping && (
                       <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#12131b] shadow-sm shadow-emerald-500/50" />
                     )}
                   </span>
                   <span className="flex flex-col items-start min-w-0">
                     <div className="flex items-center gap-1">
-                      <span className="max-w-full font-bold text-[14.5px] text-white tracking-tight group-hover:text-[var(--nova-accent-color, #ff4e18)] transition truncate">
+                      <span className="max-w-full font-bold text-[14.5px] text-white tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
                         {profile.name}
                       </span>
                       {botId && (
@@ -3085,28 +3345,28 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       )}
                     </div>
                     {(isTyping || botTyping) ? (
-                      <div className="flex items-center gap-1 mt-0.5 px-1.5 py-px rounded-full bg-[var(--nova-accent-color, #ff4e18)]/15 border border-[var(--nova-accent-color, #ff4e18)]/30 animate-in fade-in zoom-in-95 duration-200 shadow-sm shadow-[var(--nova-accent-color, #ff4e18)]/20 select-none">
+                      <div className="flex items-center gap-1 mt-0.5 px-1.5 py-px rounded-full bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 animate-in fade-in zoom-in-95 duration-200 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/20 select-none">
                         <span className="relative flex h-1.5 w-1.5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--nova-accent-color, #ff4e18)] opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--nova-accent-color, #ff4e18)]"></span>
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--nova-accent-color,#ff4e18)] opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[var(--nova-accent-color,#ff4e18)]"></span>
                         </span>
                         {typingActivity === 'recording' ? (
                           <>
-                            <Mic className="w-2 h-2 text-[var(--nova-accent-color, #ff4e18)] animate-pulse" />
-                            <span className="text-[10px] font-semibold text-[var(--nova-accent-color, #ff4e18)] tracking-tight">recording</span>
+                            <Mic className="w-2 h-2 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
+                            <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-tight">recording</span>
                             <div className="flex items-center gap-0.5 h-1.5">
-                              <span className="w-0.5 bg-[var(--nova-accent-color, #ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-0.5" />
-                              <span className="w-0.5 bg-[var(--nova-accent-color, #ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.2s] h-1" />
-                              <span className="w-0.5 bg-[var(--nova-accent-color, #ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.4s] h-1" />
+                              <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-0.5" />
+                              <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.2s] h-1" />
+                              <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.4s] h-1" />
                             </div>
                           </>
                         ) : (
                           <>
-                            <span className="text-[10px] font-semibold text-[var(--nova-accent-color, #ff4e18)] tracking-tight">typing</span>
+                            <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-tight">typing</span>
                             <div className="flex items-center gap-0.5 pt-px">
-                              <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color, #ff4e18)] animate-bounce [animation-delay:-0.32s]" />
-                              <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color, #ff4e18)] animate-bounce [animation-delay:-0.16s]" />
-                              <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color, #ff4e18)] animate-bounce" />
+                              <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.32s]" />
+                              <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.16s]" />
+                              <span className="w-1 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce" />
                             </div>
                           </>
                         )}
@@ -3183,7 +3443,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 {/* Search Messages in Chat Button */}
                 <button
                   onClick={() => setIsSearchOpen(true)}
-                  className="w-7 h-7 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color, #ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color, #ff4e18)] flex items-center justify-center transition cursor-pointer active:scale-95"
+                  className="w-7 h-7 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)] flex items-center justify-center transition cursor-pointer active:scale-95"
                   title={t('common.search')}
                   aria-label={t('common.search')}
                 >
@@ -3209,8 +3469,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       onClick={handleStartVoiceCall}
                       className={`w-7 h-7 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                         isVideoCallOpen && callMode === 'voice'
-                          ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white border-[var(--nova-accent-color, #ff4e18)] shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/30 animate-pulse'
-                          : 'bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)]/20 border-white/10 hover:border-[var(--nova-accent-color, #ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color, #ff4e18)]'
+                          ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
+                          : 'bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]'
                       }`}
                       title={
                         isVideoCallOpen && callMode === 'voice'
@@ -3226,8 +3486,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       onClick={handleStartVideoCall}
                       className={`w-7 h-7 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                         isVideoCallOpen && callMode === 'video'
-                          ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white border-[var(--nova-accent-color, #ff4e18)] shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/30 animate-pulse'
-                          : 'bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)]/20 border-white/10 hover:border-[var(--nova-accent-color, #ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color, #ff4e18)]'
+                          ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
+                          : 'bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]'
                       }`}
                       title={
                         isVideoCallOpen && callMode === 'video'
@@ -3246,8 +3506,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     onClick={() => setIsPinnedCarouselOpen((prev) => !prev)}
                     className={`relative w-7 h-7 rounded-full flex items-center justify-center transition cursor-pointer active:scale-95 ${
                       isPinnedCarouselOpen
-                        ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/30'
-                        : 'bg-[var(--nova-accent-color, #ff4e18)]/20 border border-[var(--nova-accent-color, #ff4e18)]/50 text-[var(--nova-accent-color, #ff4e18)] hover:bg-[var(--nova-accent-color, #ff4e18)]/30'
+                        ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                        : 'bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30'
                     }`}
                     title={isPinnedCarouselOpen ? 'Close pinned messages' : 'View pinned messages'}
                     aria-label={isPinnedCarouselOpen ? 'Close pinned messages' : 'View pinned messages'}
@@ -3256,8 +3516,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     <span
                       className={`absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center ${
                         isPinnedCarouselOpen
-                          ? 'bg-white text-[var(--nova-accent-color, #ff4e18)]'
-                          : 'bg-[var(--nova-accent-color, #ff4e18)] text-white shadow-sm'
+                          ? 'bg-white text-[var(--nova-accent-color,#ff4e18)]'
+                          : 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-sm'
                       }`}
                     >
                       {pinnedMessages.length}
@@ -3277,15 +3537,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     data-pending-requests={pendingJoinRequests.length || undefined}
                     className={`w-7 h-7 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                       isMoreMenuOpen
-                        ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white border-[var(--nova-accent-color, #ff4e18)] shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/30'
-                        : 'bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)]/20 border-white/10 hover:border-[var(--nova-accent-color, #ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color, #ff4e18)]'
+                        ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                        : 'bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]'
                     }`}
                   >
                     <MoreHorizontal className="w-3.5 h-3.5" />
                     {isGroupChat && currentUserIsGroupAdmin && pendingJoinRequests.length > 0 && (
                       <span
                         data-testid="join-request-badge"
-                        className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)] text-white text-[8px] font-bold flex items-center justify-center"
+                        className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-white text-[8px] font-bold flex items-center justify-center"
                       >
                         {pendingJoinRequests.length}
                       </span>
@@ -3320,7 +3580,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               onClick={() => setSearchQuery(chip)}
               className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition cursor-pointer shrink-0 ${
                 searchQuery.toLowerCase() === chip.toLowerCase()
-                  ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white'
+                  ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white'
                   : 'bg-[#181922] text-[#8e93a0] hover:text-white border border-white/5'
               }`}
             >
@@ -3384,13 +3644,23 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div
+                  className="flex items-center gap-2"
+                  data-testid="safety-number-row"
+                  data-demo-peer={isDemoPeer(chatId) ? 'true' : 'false'}
+                >
                   <p className="text-xs font-semibold text-white">
                     {t('chat.e2eeVerification')}
                   </p>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/20">
-                    {t('chat.e2eeDemo')}
-                  </span>
+                  {isDemoPeer(chatId) && (
+                    <span
+                      data-testid="demo-peer-badge"
+                      title={t('chat.demoPeerTitle')}
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/20"
+                    >
+                      {t('chat.demoPeer')}
+                    </span>
+                  )}
                   <span
                     data-testid="protection-verified"
                     className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-[var(--nova-warning-text)] border border-amber-500/30"
@@ -3473,7 +3743,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             {/* Header row of carousel */}
             <div className="flex items-center justify-between pb-1.5 border-b border-white/5 px-1">
               <div className="flex items-center gap-1.5">
-                <div className="w-5 h-5 rounded-full bg-[var(--nova-accent-color, #ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color, #ff4e18)]">
+                <div className="w-5 h-5 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
                   <Pin className="w-3 h-3 fill-current" />
                 </div>
                 <span className="text-xs font-bold text-white tracking-wide">
@@ -3532,7 +3802,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       />
                     </div>
                   ) : currentPinnedMsg.voiceNote ? (
-                    <div className="w-9 h-9 rounded-lg bg-[var(--nova-accent-color, #ff4e18)]/15 border border-[var(--nova-accent-color, #ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color, #ff4e18)] shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                       <Mic className="w-4 h-4" />
                     </div>
                   ) : (
@@ -3543,7 +3813,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-[var(--nova-accent-color, #ff4e18)]">
+                      <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#ff4e18)]">
                         {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                       </span>
                       <span className="text-[10px] text-white/40">
@@ -3572,7 +3842,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   >
                     <PinOff className="w-3.5 h-3.5" />
                   </button>
-                  <span className="text-[10px] text-[var(--nova-accent-color, #ff4e18)] font-medium group-hover:underline flex items-center gap-0.5">
+                  <span className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] font-medium group-hover:underline flex items-center gap-0.5">
                     Jump
                   </span>
                 </div>
@@ -3592,7 +3862,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     onClick={() => setCurrentPinIndex(idx)}
                     className={`transition-all duration-200 cursor-pointer ${
                       idx === currentPinIndex
-                        ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color, #ff4e18)]'
+                        ? 'w-4 h-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]'
                         : 'w-1.5 h-1 rounded-full bg-white/20 hover:bg-white/40'
                     }`}
                     title={`Go to pinned message ${idx + 1}`}
@@ -3632,7 +3902,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               </button>
               <button
                 onClick={() => handleSelectSearchQuery("Harry's")}
-                className="px-3.5 py-1.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)]/20 border border-[var(--nova-accent-color, #ff4e18)]/40 text-[var(--nova-accent-color, #ff4e18)] text-xs font-semibold hover:bg-[var(--nova-accent-color, #ff4e18)]/30 transition cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] text-xs font-semibold hover:bg-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer"
               >
                 Try &quot;Harry&apos;s&quot;
               </button>
@@ -3689,33 +3959,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         )}
       </div>
 
-      {/* Welcome screen for new bot chats */}
-        {isNewBotChat && (
-          <div className="flex-1 flex flex-col items-center justify-center px-4">
-            <div className="text-center max-w-xs">
-              <div className="w-20 h-20 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 flex items-center justify-center mx-auto mb-6">
-                <Bot className="w-10 h-10 text-[var(--nova-accent-color)]" />
-              </div>
-              <h2 className="text-xl font-bold text-white mb-2">{t('chat.botWelcomeTitle', { defaultValue: 'Welcome to the bot!' })}</h2>
-              <p className="text-white/70 text-sm mb-8">{t('chat.botWelcomeText', { defaultValue: 'This bot is ready to help you. Tap Start to begin.' })}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  handleSendMessage('/start');
-                  setInputText('');
-                }}
-                className="w-full px-6 py-3 bg-[var(--nova-accent-color)] text-white font-semibold rounded-xl hover:brightness-110 active:scale-95 transition"
-              >
-                {t('chat.startBot', { defaultValue: 'Start' })}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Messages Scroll Area (virtualized) */}
-        {!isNewBotChat && (
-          <div ref={messagesListWrapperRef} className="flex-1 flex flex-col min-h-0 relative z-10">
-            <VirtualizedList
+      {/* Messages Scroll Area (virtualized) */}
+      <div ref={messagesListWrapperRef} className="flex-1 flex flex-col min-h-0 relative z-10">
+        <VirtualizedList
           items={renderedMessages}
           itemHeight={72}
           height={messagesViewportHeight}
@@ -3822,6 +4068,18 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 isMine ? 'items-end' : 'items-start'
               } ${isDeleting ? 'msg-deleting' : ''}`}
             >
+              {/* Sender avatar at the start of a message group, so the other
+                  person's picture is visible in the conversation itself. */}
+              {item.groupStart && (
+                <div className={`mb-1 flex items-center ${isMine ? 'justify-end' : 'justify-start'}`}>
+                  <NovaAvatar
+                    name={isMine ? account.displayName : profile.name}
+                    src={isMine ? account.avatar : profile.avatar}
+                    size="sm"
+                  />
+                </div>
+              )}
+
               {/* Swipe-to-reply background indicator icon */}
               {isThisSwiping && currentOffset > 4 && (
                 <div
@@ -3832,7 +4090,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   }}
                   className={`absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
                     isThresholdReached
-                      ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white shadow-lg shadow-[var(--nova-accent-color, #ff4e18)]/50 ring-2 ring-white/20'
+                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-white/20'
                       : 'bg-white/10 text-white/60'
                   }`}
                 >
@@ -3858,9 +4116,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className={`absolute -top-14 z-40 bg-[#151621]/98 border border-white/20 rounded-full px-3 py-1.5 flex items-center gap-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-in zoom-in-90 fade-in duration-150 ${
-                      isMine ? 'right-0' : 'left-0'
-                    }`}
+                    className={`fixed z-40 flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-white/20 bg-[#151621]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-in zoom-in-90 fade-in duration-150`}
+                    style={pickerPosition ? { ...pickerPosition, touchAction: 'pan-x' } : { touchAction: 'pan-x' }}
                   >
                     {EMOJI_OPTIONS.map((emoji) => {
                       const isSelected = msg.reactions?.some((r) => r.emoji === emoji && r.fromMe);
@@ -3869,23 +4126,23 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                           key={emoji}
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => handleSelectReaction(msg.id, emoji)}
-                          className={`text-xl p-1.5 rounded-full hover:scale-135 active:scale-95 transition-transform cursor-pointer relative group ${
+                          className={`shrink-0 text-xl p-1 rounded-full hover:scale-135 active:scale-95 transition-transform cursor-pointer relative group ${
                             isSelected ? 'bg-white/20 scale-120' : 'hover:bg-white/10'
                           }`}
                           title={`React with ${emoji}`}
                         >
                           <span className="select-none">{emoji}</span>
                           {isSelected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)] absolute -bottom-0.5 left-1/2 -translate-x-1/2 shadow-[0_0_6px_var(--nova-accent-color, #ff4e18)]" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] absolute -bottom-0.5 left-1/2 -translate-x-1/2 shadow-[0_0_6px_var(--nova-accent-color,#ff4e18)]" />
                           )}
                         </button>
                       );
                     })}
 
-                    <div className="h-4 w-[1px] bg-white/20 mx-1" />
+                    <div className="mx-0.5 h-4 w-[1px] shrink-0 bg-white/20" />
 
                     {/* Quick Action Buttons: Reply, Pin, Copy */}
-                    <div className="flex items-center gap-1">
+                    <div className="flex shrink-0 items-center gap-0.5">
                       <button
                         type="button"
                         onPointerDown={(e) => e.stopPropagation()}
@@ -3893,11 +4150,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                           e.stopPropagation();
                           handleReplyMessage(msg);
                         }}
-                        className="px-2 py-1 rounded-full bg-[var(--nova-accent-color, #ff4e18)] hover:bg-[var(--nova-accent-color, #ff5d2b)] text-white flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/40 active:scale-95"
+                        className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
                         title={t('common.reply')}
                       >
                         <Reply className="w-3.5 h-3.5" />
-                        <span>Reply</span>
+                        <span className="hidden sm:inline">Reply</span>
                       </button>
                       <button
                         type="button"
@@ -3908,7 +4165,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                         }}
                         className={`p-1.5 rounded-full transition cursor-pointer ${
                           msg.isPinned
-                            ? 'text-[var(--nova-accent-color, #ff4e18)] bg-[var(--nova-accent-color, #ff4e18)]/20 hover:bg-[var(--nova-accent-color, #ff4e18)]/30'
+                            ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30'
                             : 'text-white/70 hover:text-white hover:bg-white/10'
                         }`}
                         title={msg.isPinned ? 'Unpin message' : 'Pin message'}
@@ -3926,7 +4183,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                         title={t('common.copy')}
                       >
                         {copiedMsgId === msg.id ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+                          <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -3951,11 +4208,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               {/* Active Search Match Indicator Badge */}
               {isCurrentSearchMatch && (
                 <div
-                  className={`flex items-center gap-1 text-[9.5px] font-bold text-[var(--nova-accent-color, #ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
+                  className={`flex items-center gap-1 text-[9.5px] font-bold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
                     isMine ? 'justify-end' : 'justify-start'
                   }`}
                 >
-                  <span className="bg-[var(--nova-accent-color, #ff4e18)] text-white px-2 py-0.5 rounded-full shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/40 flex items-center gap-1 tracking-tight font-sans">
+                  <span className="bg-[var(--nova-accent-color,#ff4e18)] text-white px-2 py-0.5 rounded-full shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 flex items-center gap-1 tracking-tight font-sans">
                     <Search className="w-2.5 h-2.5" />
                     Match {activeMatchIndex + 1} of {matchingMessages.length}
                   </span>
@@ -3994,11 +4251,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   }}
                   className={`relative group touch-manipulation cursor-pointer transition-all duration-150 select-none active:scale-[0.99] ${
                     isCurrentSearchMatch
-                      ? 'ring-2 ring-[var(--nova-accent-color, #ff4e18)] shadow-[0_0_24px_rgba(255,78,24,0.6)] rounded-[24px]'
+                      ? 'ring-2 ring-[var(--nova-accent-color,#ff4e18)] shadow-[0_0_24px_rgba(255,78,24,0.6)] rounded-[24px]'
                       : isHighlighted
                       ? 'shadow-[0_0_18px_rgba(255,78,24,0.28)] rounded-[24px]'
                       : hasWordMatch
-                      ? 'ring-1 ring-[var(--nova-accent-color, #ff4e18)]/40 rounded-[24px]'
+                      ? 'ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 rounded-[24px]'
                       : ''
                   }`}
                 >
@@ -4009,6 +4266,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   >
                     <NovaTooltip label="Add reaction (emoji popup)">
                       <NovaIconButton
+                        ref={pickerTriggerRef}
                         label="Add reaction (emoji popup)"
                         icon={<Heart className="fill-rose-400/50" />}
                         size={32}
@@ -4124,7 +4382,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       onPointerDown={(e) => e.stopPropagation()}
                       className={`absolute top-2 ${isMine ? 'right-2' : 'left-2'} z-30 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-150 ${
                         forwardSelectedIds.has(msg.id)
-                          ? 'bg-[var(--nova-accent-color, #ff4e18)] scale-100'
+                          ? 'bg-[var(--nova-accent-color,#ff4e18)] scale-100'
                           : 'bg-white/20 hover:bg-white/30 scale-95'
                       }`}
                     >
@@ -4138,7 +4396,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   {/* Pinned Message Indicator Badge on the bubble */}
                   {msg.isPinned && (
                     <div
-                      className={`flex items-center gap-1 text-[9.5px] font-semibold text-[var(--nova-accent-color, #ff4e18)] mb-1 px-1 ${
+                      className={`flex items-center gap-1 text-[9.5px] font-semibold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 ${
                         isMine ? 'justify-end' : 'justify-start'
                       }`}
                     >
@@ -4172,7 +4430,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                             </p>
                           </div>
                         )}
-                        <div className="w-28 h-28 flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
+                        <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
                           <StickerMedia
                             sticker={msg.sticker}
                             className="w-full h-full object-contain filter drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
@@ -4237,8 +4495,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     ) : msg.voiceNote ? (
                       <div className={`bg-[#1b1c26]/95 ${theme.border} text-white rounded-[22px] rounded-br-[4px] p-3 max-w-[85%] shadow-lg ${theme.shadow}`}>
                         {msg.forwardedFrom && (
-                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-accent-color, #ff4e18)]/70 text-[10px] text-white/70">
-                            <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color, #ff4e18)]/70" />
+                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-white/70">
+                            <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
                             <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                           </div>
                         )}
@@ -4264,7 +4522,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                         <AudioWaveformPlayer
                           voiceNote={msg.voiceNote}
                           isMe={true}
-                          accentColor="var(--nova-accent-color, #ff4e18)"
+                          accentColor="var(--nova-accent-color,#ff4e18)"
                         />
                         <div className="flex items-center justify-between gap-2 text-[10px] text-white/70 mt-1.5 font-medium select-none">
                           <button
@@ -4442,7 +4700,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                             </p>
                           </div>
                         )}
-                        <div className="w-28 h-28 flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
+                        <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
                           <StickerMedia
                             sticker={msg.sticker}
                             className="w-full h-full object-contain filter drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
@@ -4492,8 +4750,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     ) : (
                       <div className="bg-[#181921]/95 border border-white/5 text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[14px] leading-relaxed">
                       {msg.forwardedFrom && (
-                        <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-white/5 border-l-2 border-[var(--nova-accent-color, #ff4e18)]/70 text-[10px] text-[#868b98]">
-                          <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color, #ff4e18)]/70" />
+                        <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-white/5 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[#868b98]">
+                          <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
                           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                         </div>
                       )}
@@ -4504,10 +4762,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                             e.stopPropagation();
                             handleJumpToMessage(msg.replyTo!.id);
                           }}
-                          className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-white/5 border-l-2 border-[var(--nova-accent-color, #ff4e18)] text-xs cursor-pointer select-none transition hover:bg-white/10"
+                          className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-white/5 border-l-2 border-[var(--nova-accent-color,#ff4e18)] text-xs cursor-pointer select-none transition hover:bg-white/10"
                           title={t('chat.replyingTo')}
                         >
-                          <div className="font-bold text-[10.5px] text-[var(--nova-accent-color, #ff4e18)] flex items-center gap-1">
+                          <div className="font-bold text-[10.5px] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1">
                             <Reply className="w-2.5 h-2.5" />
                             <span>{msg.replyTo.senderName}</span>
                           </div>
@@ -4523,7 +4781,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                           <AudioWaveformPlayer
                             voiceNote={msg.voiceNote}
                             isMe={false}
-                            accentColor="var(--nova-accent-color, #ff4e18)"
+                            accentColor="var(--nova-accent-color,#ff4e18)"
                           />
                         </div>
                       )}
@@ -4531,7 +4789,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       {msg.document && (
                         <div className="flex items-center gap-3 p-3 bg-white/5 rounded-2xl border border-white/10 mb-2">
                           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                            <FileText className="w-5 h-5 text-[var(--nova-accent-color, #ff4e18)]" />
+                            <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-white truncate">{msg.document.name}</p>
@@ -4568,7 +4826,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                               e.stopPropagation();
                               handleReplyMessage(msg);
                             }}
-                            className="text-[var(--nova-accent-color, #ff4e18)] hover:text-[#ff6e38] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-white/5 cursor-pointer transition active:scale-90"
+                            className="text-[var(--nova-accent-color,#ff4e18)] hover:text-[#ff6e38] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-white/5 cursor-pointer transition active:scale-90"
                             title="Reply to this message"
                           >
                             <Reply className="w-3 h-3" />
@@ -4610,7 +4868,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                           }}
                           className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs transition-all duration-200 cursor-pointer active:scale-90 shadow-lg ${
                             r.fromMe
-                              ? 'bg-[#20151c]/95 border border-[var(--nova-accent-color, #ff4e18)]/70 text-white font-bold ring-1 ring-[var(--nova-accent-color, #ff4e18)]/40 shadow-[var(--nova-accent-color, #ff4e18)]/25'
+                              ? 'bg-[#20151c]/95 border border-[var(--nova-accent-color,#ff4e18)]/70 text-white font-bold ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 shadow-[var(--nova-accent-color,#ff4e18)]/25'
                               : 'bg-[#181920]/95 border border-white/10 text-white/90 hover:bg-[#20222a]'
                           }`}
                         >
@@ -4640,25 +4898,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
         {isTyping && (
           <div className="flex items-start animate-in fade-in duration-200">
-            <div className="bg-[#181921]/95 border border-[var(--nova-accent-color, #ff4e18)]/25 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 shadow-md shadow-black/50">
+            <div className="bg-[#181921]/95 border border-[var(--nova-accent-color,#ff4e18)]/25 rounded-2xl px-4 py-2.5 flex items-center gap-2.5 shadow-md shadow-black/50">
               {typingActivity === 'recording' ? (
                 <>
-                  <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)] animate-pulse" />
-                  <span className="text-xs text-[var(--nova-accent-color, #ff4e18)] font-semibold">Katie is recording audio</span>
+                  <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
+                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">Katie is recording audio</span>
                   <div className="flex items-center gap-0.5 h-2.5">
-                    <span className="w-0.5 bg-[var(--nova-accent-color, #ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-1" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color, #ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.2s_infinite] h-2.5" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color, #ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.4s_infinite] h-1.5" />
-                    <span className="w-0.5 bg-[var(--nova-accent-color, #ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.1s_infinite] h-2" />
+                    <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-1" />
+                    <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.2s_infinite] h-2.5" />
+                    <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.4s_infinite] h-1.5" />
+                    <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.1s_infinite] h-2" />
                   </div>
                 </>
               ) : (
                 <>
-                  <span className="text-xs text-[var(--nova-accent-color, #ff4e18)] font-semibold">Katie is typing</span>
+                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">Katie is typing</span>
                   <div className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)] animate-bounce [animation-delay:-0.32s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)] animate-bounce [animation-delay:-0.16s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)] animate-bounce" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.32s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.16s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce" />
                   </div>
                 </>
               )}
@@ -4674,7 +4932,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             const node = messagesScrollRef.current;
             if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
           }}
-          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color, #ff4e18)] text-white shadow-lg shadow-[var(--nova-accent-color, #ff4e18)]/30 transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition hover:brightness-110 active:scale-95"
           aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
           title="Scroll to latest messages"
         >
@@ -4693,14 +4951,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
       {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
       {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-        <div className="mx-4 mb-2 z-20 flex items-center justify-between bg-[#151622]/95 backdrop-blur-xl border border-[var(--nova-accent-color, #ff4e18)]/40 rounded-2xl px-3.5 py-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-bottom-2 shrink-0">
+        <div className="mx-4 mb-2 z-20 flex items-center justify-between bg-[#151622]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-2xl px-3.5 py-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-bottom-2 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color, #ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color, #ff4e18)] shrink-0">
+            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
               <Search className="w-3.5 h-3.5" />
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-semibold text-white truncate">
-                Word: <span className="text-[var(--nova-accent-color, #ff4e18)]">&quot;{searchQuery}&quot;</span>
+                Word: <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
               </span>
               <span className="text-[10px] text-[#8e93a0]">
                 Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
@@ -4715,12 +4973,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 hover:text-white flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.previous')}
             >
-              <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+              <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
               <span className="text-[11px] font-semibold">Prev</span>
             </button>
             <button
               onClick={handleNextMatch}
-              className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color, #ff4e18)]/20 hover:bg-[var(--nova-accent-color, #ff4e18)]/30 border border-[var(--nova-accent-color, #ff4e18)]/40 text-[var(--nova-accent-color, #ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+              className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.next')}
             >
               <span className="text-[11px] font-semibold">Next</span>
@@ -4732,9 +4990,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
       {/* FORWARD SELECTION TOOLBAR */}
       {isForwardSelecting && (
-        <div className="px-4 py-2.5 bg-[#161724]/95 border-t border-b border-[var(--nova-accent-color, #ff4e18)]/40 flex items-center justify-between z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+        <div className="px-4 py-2.5 bg-[#161724]/95 border-t border-b border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-between z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color, #ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color, #ff4e18)] shrink-0 border border-[var(--nova-accent-color, #ff4e18)]/30">
+            <div className="w-7 h-7 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30">
               <Forward className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -4747,7 +5005,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleOpenForwardModal}
-              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)] hover:bg-[var(--nova-accent-color, #ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color, #ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
             >
               <Forward className="w-3.5 h-3.5" />
               <span>Forward</span>
@@ -4766,18 +5024,18 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
       {/* Reply Preview Banner */}
       {replyingTo && (
-        <div className="px-4 py-2 bg-[#161724]/95 border-t border-b border-[var(--nova-accent-color, #ff4e18)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
+        <div className="px-4 py-2 bg-[#161724]/95 border-t border-b border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-between text-xs z-20 backdrop-blur-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
           <div
             onClick={() => handleJumpToMessage(replyingTo.id)}
             className="flex items-center gap-2.5 truncate cursor-pointer group flex-1 mr-2"
             title={t('chat.replyingTo')}
           >
-            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color, #ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color, #ff4e18)] shrink-0 border border-[var(--nova-accent-color, #ff4e18)]/30">
+            <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30">
               <Reply className="w-3.5 h-3.5" />
             </div>
             <div className="truncate flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[var(--nova-accent-color, #ff4e18)] font-bold text-[11px] group-hover:underline">
+                <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
                   Replying to {replyingTo.senderId === 'me' ? 'Yourself' : profile.name}
                 </span>
                 <span className="text-[10px] text-white/40">· Click to jump</span>
@@ -4803,11 +5061,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
       {/* SCHEDULED MESSAGES QUEUE BANNER */}
       {scheduledMessages.length > 0 && (
-        <div className="px-4 py-1.5 bg-[#181926]/95 backdrop-blur-md border-t border-[var(--nova-accent-color, #ff4e18)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
+        <div className="px-4 py-1.5 bg-[#181926]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
           <div className="flex items-center gap-2 truncate">
-            <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)] shrink-0 animate-pulse" />
+            <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0 animate-pulse" />
             <span className="text-white/85 truncate text-[11px]">
-              <strong className="text-[var(--nova-accent-color, #ff4e18)] font-semibold">
+              <strong className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">
                 {scheduledMessages.length}
               </strong>{' '}
               {scheduledMessages.length === 1 ? 'message scheduled' : 'messages scheduled'} (
@@ -4831,7 +5089,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 setMessages((msgs) => [...msgs, newMsg]);
                 triggerPinnedToast('Sent scheduled message now');
               }}
-              className="text-[10px] text-[var(--nova-accent-color, #ff4e18)] hover:text-[#ff6e38] font-semibold hover:underline cursor-pointer"
+              className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] hover:text-[#ff6e38] font-semibold hover:underline cursor-pointer"
             >
               Send Now
             </button>
@@ -4853,19 +5111,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       <div className="p-3 pt-1 relative z-20 shrink-0 space-y-2">
         {/* ATTACHMENT MENU DRAWER */}
         {isAttachmentMenuOpen && (
-          <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[#141520]/95 backdrop-blur-xl border border-[var(--nova-accent-color, #ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
+          <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[#141520]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
             <button
               type="button"
               onClick={() => handleAttachItem('photo')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
             >
-              <Camera className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+              <Camera className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
               <span>Photo</span>
             </button>
             <button
               type="button"
               onClick={() => handleAttachItem('location')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
             >
               <MapPin className="w-3.5 h-3.5 text-emerald-400" />
               <span>Location</span>
@@ -4873,7 +5131,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <button
               type="button"
               onClick={() => handleAttachItem('document')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
             >
               <FileText className="w-3.5 h-3.5 text-blue-400" />
               <span>Document</span>
@@ -4881,7 +5139,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <button
               type="button"
               onClick={() => handleAttachItem('poll')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
             >
               <BarChart2 className="w-3.5 h-3.5 text-amber-400" />
               <span>{t('common.poll')}</span>
@@ -4889,7 +5147,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <button
               type="button"
               onClick={() => handleAttachItem('stickers')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
             >
               <Smile className="w-3.5 h-3.5 text-purple-400" />
               <span>{t('stickers.title', 'Stickers')}</span>
@@ -4897,9 +5155,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <button
               type="button"
               onClick={() => handleAttachItem('voice')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color, #ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)] text-white/80 hover:text-white transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-white/5"
             >
-              <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+              <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
               <span>Voice Memo</span>
             </button>
             <button
@@ -4952,12 +5210,24 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           }}
           onSendSticker={handleSendSticker}
           onSendGif={handleSendGif}
+          onSelectStickerText={handleInsertStickerText}
+          stickerSize={mediaPreferences.stickerSize}
+          insertInsteadOfSend={mediaPreferences.stickerInsertInsteadOfSend}
+          onPreferencesChange={(change) =>
+            setMediaPreferences((prev) => ({
+              ...prev,
+              ...(change.stickerSize ? { stickerSize: change.stickerSize } : {}),
+              ...(typeof change.insertInsteadOfSend === 'boolean'
+                ? { stickerInsertInsteadOfSend: change.insertInsteadOfSend }
+                : {}),
+            }))
+          }
         />
 
         {/* ROW OF SMART REPLY PILL BUTTONS */}
         {shouldShowSmartReplies && (
           <div ref={smartRepliesRef} className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 px-0.5 animate-in fade-in slide-in-from-bottom-2 duration-200 select-none" data-testid="smart-replies">
-            <div className="flex items-center gap-1 text-[11px] text-[var(--nova-accent-color, #ff4e18)] font-semibold shrink-0 pl-1 pr-1">
+            <div className="flex items-center gap-1 text-[11px] text-[var(--nova-accent-color,#ff4e18)] font-semibold shrink-0 pl-1 pr-1">
               <Sparkles className="w-3.5 h-3.5 animate-pulse" />
               <span className="hidden sm:inline">Smart:</span>
             </div>
@@ -4966,7 +5236,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               <button
                 key={idx}
                 onClick={() => handleSendMessage(reply, replyingTo ?? lastReceivedMessage)}
-                className="rounded-full px-3.5 py-1.5 text-[12px] font-medium bg-[#161723]/95 hover:bg-[var(--nova-accent-color, #ff4e18)] hover:text-white border border-white/10 hover:border-[var(--nova-accent-color, #ff4e18)] text-white/90 shadow-sm backdrop-blur-md transition-all duration-150 active:scale-95 shrink-0 whitespace-nowrap cursor-pointer group flex items-center gap-1.5"
+                className="rounded-full px-3.5 py-1.5 text-[12px] font-medium bg-[#161723]/95 hover:bg-[var(--nova-accent-color,#ff4e18)] hover:text-white border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)] text-white/90 shadow-sm backdrop-blur-md transition-all duration-150 active:scale-95 shrink-0 whitespace-nowrap cursor-pointer group flex items-center gap-1.5"
                 title={`Tap to send: "${reply}"`}
               >
                 <span>{reply}</span>
@@ -4988,7 +5258,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         )}
         {/* STAGED ATTACHMENT PREVIEW CHIP */}
         {stagedAttachment && (
-          <div className="flex items-center justify-between gap-2.5 p-2 bg-[#171825]/95 backdrop-blur-xl border border-[var(--nova-accent-color, #ff4e18)]/40 rounded-2xl shadow-xl animate-in slide-in-from-bottom-2 duration-150">
+          <div className="flex items-center justify-between gap-2.5 p-2 bg-[#171825]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-2xl shadow-xl animate-in slide-in-from-bottom-2 duration-150">
             {stagedAttachment.images && stagedAttachment.images.length > 0 && (
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
@@ -5013,7 +5283,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
             {stagedAttachment.document && (
               <div className="flex items-center gap-2.5 pl-1 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-[var(--nova-accent-color, #ff4e18)] shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -5044,7 +5314,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             onClick={(event) => openSendOptions(event.currentTarget)}
             className={`relative w-11 h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
               disappearAfter > 0 || viewOnceMode
-                ? 'bg-[var(--nova-accent-color, #ff4e18)]/20 border-[var(--nova-accent-color, #ff4e18)]/50 text-[var(--nova-accent-color, #ff4e18)]'
+                ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[#181920]/95 hover:bg-[#20222a] border-white/10 text-white/70 hover:text-white'
             }`}
             title={t('chat.sendOptions.title')}
@@ -5054,7 +5324,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           >
             <Clock className="w-4 h-4" />
             {(disappearAfter > 0 || viewOnceMode) && (
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color, #ff4e18)] shadow" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] shadow" />
             )}
           </button>
           {/* Paperclip Button opening Simulated File Selection Menu */}
@@ -5067,7 +5337,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             }}
             className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isFileModalOpen || stagedAttachment
-                ? 'bg-[var(--nova-accent-color, #ff4e18)] text-white border-[var(--nova-accent-color, #ff4e18)] shadow-[var(--nova-accent-color, #ff4e18)]/30'
+                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
                 : 'bg-[#181920]/95 hover:bg-[#20222a] border-white/10 text-white/70 hover:text-white'
             }`}
             title={t('common.attach')}
@@ -5075,11 +5345,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <Paperclip className="w-4 h-4" />
           </button>
 
-          {/* Formatting Buttons */}
+          {/* Formatting buttons stay on desktop; on phones they pushed the
+              message field down to almost nothing, so the row keeps only the
+              controls needed to write and send. */}
           <button
             type="button"
             onClick={() => wrapSelection('**', '**')}
-            className={`w-7 h-7 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden sm:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.bold
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/60 hover:text-white'
@@ -5092,7 +5364,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('*', '*')}
-            className={`w-7 h-7 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden sm:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.italic
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/60 hover:text-white'
@@ -5105,7 +5377,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('`', '`')}
-            className={`w-7 h-7 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden sm:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.code
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/60 hover:text-white'
@@ -5118,7 +5390,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           <button
             type="button"
             onClick={() => wrapSelection('~~', '~~')}
-            className={`w-7 h-7 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden sm:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.strike
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/60 hover:text-white'
@@ -5129,7 +5401,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <span className="text-xs line-through">S</span>
           </button>
 
-          <div className="flex-1 bg-[#181920]/95 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition shadow-md min-w-0">
+          <div className="flex-1 bg-[#181920]/95 border border-white/10 focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition shadow-md min-w-0">
             <input
               ref={mainInputRef}
               type="text"
@@ -5137,6 +5409,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               onChange={(e) => {
                 const val = e.target.value;
                 setInputText(val);
+                setDraft(chatId, val);
                 if (val) {
                   void receiptManager.sendReceipt(chatId, chatId, 'typing');
                 } else {
@@ -5166,7 +5439,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 }
               }}
               placeholder={replyingTo ? t('chat.replyingToName', { name: replyingTo.senderId === 'me' ? t('common.you') : profile.name }) : t('chat.typeMessage')}
-              className="w-full bg-transparent text-sm text-white placeholder-white/35 focus:outline-none py-1 min-w-0"
+              data-inline-focus
+              className="w-full bg-transparent text-sm text-[color:var(--nova-text-primary)] placeholder-[color:var(--nova-text-muted)] focus:outline-none py-1 min-w-0"
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu
@@ -5181,6 +5455,31 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               />
             )}
 
+            {/* Bot commands: makes the slash menu discoverable instead of
+                requiring people to guess that typing "/" does something. */}
+            {botId && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (botCommands?.length) {
+                    setCommandMenuOpen((prev) => !prev);
+                  } else {
+                    setInputText((prev) => (prev.startsWith('/') ? prev : `/${prev}`));
+                  }
+                  mainInputRef.current?.focus();
+                }}
+                className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
+                  commandMenuOpen
+                    ? 'text-[var(--nova-accent-color,#ff4e18)] bg-white/10'
+                    : 'text-white/50 hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-white/10'
+                }`}
+                title={t('bot.commands', { defaultValue: 'Bot commands' })}
+                aria-label={t('bot.commands', { defaultValue: 'Bot commands' })}
+              >
+                <Bot className="w-4 h-4" />
+              </button>
+            )}
+
             {/* Emoji Picker Button inside input field */}
             <button
               type="button"
@@ -5190,8 +5489,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               }}
               className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
                 isEmojiPickerOpen
-                  ? 'text-[var(--nova-accent-color, #ff4e18)] bg-white/10'
-                  : 'text-white/50 hover:text-[var(--nova-accent-color, #ff4e18)] hover:bg-white/10'
+                  ? 'text-[var(--nova-accent-color,#ff4e18)] bg-white/10'
+                  : 'text-white/50 hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-white/10'
               }`}
               title={t('common.react')}
             >
@@ -5203,7 +5502,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             <div className="relative shrink-0">
               {scheduledMessages.length > 0 && (
                 <span
-                  className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color, #ff4e18)] text-white text-[9px] font-bold flex items-center justify-center shadow-md"
+                  className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-white text-[9px] font-bold flex items-center justify-center shadow-md"
                   title={`${scheduledMessages.length} scheduled`}
                 >
                   {scheduledMessages.length}
@@ -5220,7 +5519,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   else openSendOptions(e.currentTarget);
                 }}
                 style={{ touchAction: 'manipulation' }}
-                className="w-11 h-11 rounded-full bg-[var(--nova-accent-color, #ff4e18)] hover:bg-[var(--nova-accent-color, #ff5d2b)] active:scale-90 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color, #ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+                className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
                 title={t('common.send')}
                 aria-haspopup="menu"
                 aria-expanded={isSendOptionsOpen}
@@ -5394,7 +5693,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                         void handleApproveJoinRequest(request.fingerprint);
                       }}
                       aria-label={`${t('chat.approveJoinRequest')}: ${request.fingerprint}`}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color, #ff4e18)]/20 border border-[var(--nova-accent-color, #ff4e18)]/40 text-[10px] font-semibold text-[var(--nova-accent-color, #ff4e18)] hover:bg-[var(--nova-accent-color, #ff4e18)]/30 transition cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer shrink-0"
                     >
                       {t('chat.approveJoinRequest')}
                     </button>
@@ -5429,7 +5728,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       data-testid={`group-role-${member}`}
                       className={`px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wide ${
                         getMemberRole(groupRoles, member) === 'admin'
-                          ? 'bg-[var(--nova-accent-color, #ff4e18)]/20 text-[var(--nova-accent-color, #ff4e18)] border border-[var(--nova-accent-color, #ff4e18)]/40'
+                          ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] border border-[var(--nova-accent-color,#ff4e18)]/40'
                           : 'bg-white/5 text-white/50 border border-white/10'
                       }`}
                     >
@@ -5448,7 +5747,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                             ? 'chat.makeMember'
                             : 'chat.makeAdmin',
                         )}: ${member}`}
-                        className="w-7 h-7 rounded-full text-white/40 hover:text-[var(--nova-accent-color, #ff4e18)] hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
+                        className="w-7 h-7 rounded-full text-white/40 hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
                       >
                         <ShieldCheck
                           className={`w-3.5 h-3.5 ${
@@ -5485,7 +5784,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     onClick={handleRegenerateGroupInvite}
                     disabled={!currentUserIsGroupAdmin}
                     title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
-                    className="text-[10px] font-semibold text-[var(--nova-accent-color, #ff4e18)] hover:underline transition cursor-pointer disabled:text-white/30 disabled:no-underline disabled:cursor-not-allowed"
+                    className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:underline transition cursor-pointer disabled:text-white/30 disabled:no-underline disabled:cursor-not-allowed"
                   >
                     {t('chat.inviteRegenerate')}
                   </button>
@@ -5496,7 +5795,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     value={groupInvite.link}
                     aria-label={t('chat.inviteTitle')}
                     onFocus={(event) => event.currentTarget.select()}
-                    className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-white/80 font-mono outline-none focus:border-[var(--nova-accent-color, #ff4e18)]/60"
+                    className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-white/80 font-mono outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
                   />
                   <button
                     type="button"
@@ -5524,7 +5823,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     }}
                     placeholder={t('chat.memberFingerprint')}
                     aria-label={t('chat.memberFingerprint')}
-                    className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/30 outline-none focus:border-[var(--nova-accent-color, #ff4e18)]/60"
+                    className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/30 outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
                   />
                   <button
                     type="button"
@@ -5532,7 +5831,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       void handleAddGroupMember();
                     }}
                     disabled={!newMemberFingerprint.trim()}
-                    className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color, #ff4e18)] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color, #ff5d2b)] transition cursor-pointer shrink-0"
+                    className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer shrink-0"
                   >
                     {t('chat.addMember')}
                   </button>
@@ -5576,7 +5875,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 aria-label={t('chat.fileTransfer')}
               >
                 <div
-                  className="h-full rounded-full bg-[var(--nova-accent-color, #ff4e18)] transition-[width] duration-150"
+                  className="h-full rounded-full bg-[var(--nova-accent-color,#ff4e18)] transition-[width] duration-150"
                   style={{ width: `${percent}%` }}
                 />
               </div>
@@ -5588,7 +5887,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     void fileTransferManager.cancelTransfer(fileTransfer.id);
                     setFileTransfer(null);
                   }}
-                  className="text-[var(--nova-accent-color, #ff4e18)] hover:underline cursor-pointer"
+                  className="text-[var(--nova-accent-color,#ff4e18)] hover:underline cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>
@@ -5615,6 +5914,112 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         onSchedule={handleScheduleMessage}
         onClose={() => setIsScheduleModalOpen(false)}
       />
+
+      {/* REPORT BOT MODAL */}
+      {isReportBotOpen && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+        >
+          <div className="bg-[#12131c] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-white/5 shrink-0">
+              <h3 className="font-bold text-sm text-white">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
+              <button
+                onClick={() => setIsReportBotOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+                aria-label={t('common.close')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 space-y-4">
+              <p className="text-[13px] text-white/80">
+                {t('chat.reportBotDesc', { defaultValue: 'Report this bot for spam, abuse, or violating terms. Your report will be reviewed.' })}
+              </p>
+              <div className="space-y-2">
+                {BOT_REPORT_REASONS.map((reason: BotReportReason) => (
+                  <button
+                    key={reason}
+                    type="button"
+                    onClick={() => {
+                      if (botId) recordBotReport(botId, reason);
+                      showToast(`${t('chat.reportSubmitted', { defaultValue: 'Report submitted: ' })}${reason}`);
+                      setIsReportBotOpen(false);
+                    }}
+                    className="w-full py-2 rounded-lg bg-white/[0.03] border border-white/10 text-[12px] font-medium text-white/80 hover:bg-white/[0.1] transition cursor-pointer"
+                  >
+                    {reason.charAt(0).toUpperCase() + reason.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsReportBotOpen(false)}
+                  className="flex-1 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-[12px] font-medium text-white/60 hover:bg-white/[0.1] transition cursor-pointer"
+                >
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* BLOCK BOT CONFIRM MODAL */}
+      {isBlockBotConfirm && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+        >
+          <div className="bg-[#12131c] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-white/5 shrink-0">
+              <h3 className="font-bold text-sm text-white">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
+              <button
+                onClick={() => setIsBlockBotConfirm(false)}
+                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+                aria-label={t('common.close')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 space-y-4">
+              <p className="text-[13px] text-white/80">
+                {t('chat.blockBotConfirm', { defaultValue: 'Block this bot? You will no longer receive messages from it.' })}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsBlockBotConfirm(false);
+                    if (!botId || !getBotSession) return;
+                    void getBotSession()
+                      .setBlocked(botId, true)
+                      .then(() => {
+                        setBotBlocked(true);
+                        setBotTyping(false);
+                        showToast(t('chat.botBlocked', { defaultValue: 'Bot blocked' }));
+                      })
+                      .catch(() => {
+                        showToast(t('chat.botBlockFailed', { defaultValue: 'Could not block bot' }));
+                      });
+                  }}
+                  className="flex-1 py-2 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 font-medium hover:bg-red-500/30 transition cursor-pointer"
+                >
+                  {t('chat.block', { defaultValue: 'Block' })}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsBlockBotConfirm(false)}
+                  className="flex-1 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-[12px] font-medium text-white/60 hover:bg-white/[0.1] transition cursor-pointer"
+                >
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* FULL-SCREEN MEDIA CALL OVERLAY */}
       <VideoCallOverlay
@@ -5712,7 +6117,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       {chat.type === 'group' ? 'Group' : 'Direct'}
                     </p>
                   </div>
-                  <Forward className="w-4 h-4 text-[var(--nova-accent-color, #ff4e18)] shrink-0" />
+                  <Forward className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
                 </button>
               ))}
             </div>
@@ -5770,7 +6175,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
               >
-                <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+                <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                 <span>{t('chat.contactInfo')}</span>
               </button>
               {isGroupChat && (
@@ -5782,7 +6187,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
                 >
-                  <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+                  <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                   <span>{t('chat.groupMembers')}</span>
                 </button>
               )}
@@ -5794,7 +6199,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
               >
-                <ImageIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+                <ImageIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                 <span>{t('chat.mediaLinks')}</span>
               </button>
               <button
@@ -5805,7 +6210,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
               >
-                <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+                <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                 <span>{t('chat.appearance')}</span>
               </button>
               <button
@@ -5816,7 +6221,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+                <Sparkles className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                 <span>{t('chat.chatTheme')}</span>
               </button>
               <button
@@ -5847,9 +6252,53 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                   }}
                   className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-white/80 hover:bg-white/5 transition cursor-pointer"
                 >
-                  <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color, #ff4e18)]" />
+                  <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                   <span>{t('chat.scheduledCount', { count: scheduledMessages.length })}</span>
                 </button>
+              )}
+              {botId && (
+                <>
+                  <div className="h-px bg-white/10 my-1" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      setIsReportBotOpen(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                  >
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>{t('chat.reportBot', { defaultValue: 'Report bot' })}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      if (botBlocked) {
+                        if (!botId || !getBotSession) return;
+                        void getBotSession()
+                          .setBlocked(botId, false)
+                          .then(() => {
+                            setBotBlocked(false);
+                            showToast(t('chat.botUnblocked', { defaultValue: 'Bot unblocked' }));
+                          })
+                          .catch(() => {
+                            showToast(t('chat.botUnblockFailed', { defaultValue: 'Could not unblock bot' }));
+                          });
+                        return;
+                      }
+                      setIsBlockBotConfirm(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-400 hover:bg-red-400/10 transition cursor-pointer"
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    <span>
+                      {botBlocked
+                        ? t('chat.unblockBot', { defaultValue: 'Unblock bot' })
+                        : t('chat.blockBot', { defaultValue: 'Block bot' })}
+                    </span>
+                  </button>
+                </>
               )}
               <div className="h-px bg-white/10 my-1" />
               <button
@@ -5949,7 +6398,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               botId={openMiniApp.botId}
               webAppUrl={openMiniApp.webAppUrl}
               userId="me"
-              secret={openMiniApp.botId}
+              secret={openMiniApp.secret}
               onClose={() => setOpenMiniApp(null)}
               onInlineQuery={(query) => {
                 setOpenMiniApp(null);

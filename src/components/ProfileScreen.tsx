@@ -52,6 +52,7 @@ import {
 import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
+import { createThumbnail } from '../lib/media/imageThumbnail';
 
 interface ProfileScreenProps {
   profileId: string;
@@ -90,7 +91,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     .slice(0, 2);
   const { t } = useLanguage();
   const premium = isPremium();
-  const { identity } = useSecurity();
+  const { identity, p2pManager } = useSecurity();
   const ownHandle = identity
     ? createHandle(identity.signingPublicKey, account.displayName).handle
     : null;
@@ -145,14 +146,22 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const [avatar, setAvatar] = useState(profile.avatar);
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState('');
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const touchStartXRef = useRef<number | null>(null);
 
   const updateAvatarEverywhere = (value: string) => {
     setAvatar(value);
     setAvatarLoadFailed(false);
+    setAvatarMessage('');
     if (isOwnProfile) {
-      updateAccount({ avatar: value });
+      try {
+        updateAccount({ avatar: value });
+      } catch (error) {
+        setAvatarMessage(
+          error instanceof Error ? error.message : t('profile.avatarSaveFailed', { defaultValue: 'Could not save the photo.' }),
+        );
+      }
       return;
     }
     if (CONTACT_PROFILES[profileId]) {
@@ -165,31 +174,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/')) return;
-
-    let objectUrl = '';
-    try {
-      objectUrl = URL.createObjectURL(file);
-      updateAvatarEverywhere(objectUrl);
-    } catch {
-      void 0;
+    if (!file.type.startsWith('image/')) {
+      setAvatarMessage(t('profile.avatarChooseImage', { defaultValue: 'Choose an image file.' }));
+      return;
     }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = String(reader.result ?? '');
-      if (dataUrl) {
-        updateAvatarEverywhere(dataUrl);
-      }
-      if (objectUrl) {
-        try {
-          URL.revokeObjectURL(objectUrl);
-        } catch {
-          void 0;
-        }
-      }
-    };
-    reader.readAsDataURL(file);
+    setAvatarMessage(t('profile.avatarProcessing', { defaultValue: 'Preparing photo…' }));
+    // Downscale before storing: a full-size phone photo does not fit into the
+    // localStorage quota, which made the avatar look saved until a reload.
+    void createThumbnail(file, { maxWidth: 512, maxHeight: 512, quality: 0.85 })
+      .then((dataUrl) => updateAvatarEverywhere(dataUrl))
+      .catch(() =>
+        setAvatarMessage(t('profile.avatarSaveFailed', { defaultValue: 'Could not save the photo.' })),
+      );
   };
 
   const handleRemoveAvatar = () => {
@@ -658,7 +654,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 aria-label={t('profile.changeAvatar')}
                 title={t('profile.changeAvatar')}
                 onChange={handleAvatarFileChange}
-                className="hidden"
+                className="sr-only"
               />
               <button
                 type="button"
@@ -683,6 +679,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </>
           )}
         </div>
+
+        {isOwnProfile && avatarMessage && (
+          <p role="status" className="mb-2 max-w-[240px] text-center text-[11px] text-[var(--nova-accent-color)]">
+            {avatarMessage}
+          </p>
+        )}
 
         {editingName ? (
           <div className="flex items-center gap-1.5">
@@ -1024,8 +1026,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[11px] text-[#787d8a] font-normal leading-tight">
+                  <p className="text-[11px] text-[#787d8a] font-normal leading-tight flex items-center gap-1">
                     {t('profile.safetyNumber')}
+                    {!p2pManager && (
+                      <span className="text-[10px] font-bold text-[#ff5f2e] bg-[#ff5f2e]/10 px-2 py-0.5 rounded">
+                        DEMO
+                      </span>
+                    )}
                   </p>
                   <p className="text-[14px] font-semibold text-white tracking-wide mt-0.5">
                     {safetyEmoji}
@@ -1809,7 +1816,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     className="w-full py-2 bg-white/5 hover:bg-white/10 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-white/10"
                     data-testid="toggle-camera-scan"
                   >
-                    <Camera className="w-4 h-4 text-[var(--nova-accent-color, #ff4e18)]" />
+                    <Camera className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)]" />
                     <span>{isScanningCamera ? 'Stop camera scan' : 'Scan QR with camera'}</span>
                   </button>
 
@@ -1823,7 +1830,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         className="w-full h-full object-cover"
                         data-testid="camera-video-preview"
                       />
-                      <div className="absolute inset-2 border-2 border-dashed border-[var(--nova-accent-color, #ff4e18)]/60 rounded-xl pointer-events-none" />
+                      <div className="absolute inset-2 border-2 border-dashed border-[var(--nova-accent-color,#ff4e18)]/60 rounded-xl pointer-events-none" />
                       <button
                         type="button"
                         onClick={() => {
@@ -1832,7 +1839,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           }
                           stopCameraScan();
                         }}
-                        className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent-color, #ff4e18)] text-white text-[11px] font-semibold rounded-lg shadow-md cursor-pointer"
+                        className="absolute bottom-2 px-3 py-1 bg-[var(--nova-accent-color,#ff4e18)] text-white text-[11px] font-semibold rounded-lg shadow-md cursor-pointer"
                         data-testid="capture-qr-button"
                       >
                         Capture QR
@@ -1887,7 +1894,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           void handleSyncHistoryOnSecondary(offer.code, offer.publicKey);
                         }
                       }}
-                      className="w-full py-2 bg-[var(--nova-accent-color, #ff4e18)]/20 hover:bg-[var(--nova-accent-color, #ff4e18)]/30 text-white text-[11px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent-color, #ff4e18)]/40"
+                      className="w-full py-2 bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 text-white text-[11px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent-color,#ff4e18)]/40"
                       data-testid="sync-history-secondary"
                     >
                       Sync history stream

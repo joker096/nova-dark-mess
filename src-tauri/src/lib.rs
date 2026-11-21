@@ -42,13 +42,37 @@ pub fn run() {
         }
       }
 
-      // Android: the Keystore-backed keychain is a stub in this build
-      // (the `android_keystore` crate is not published on crates.io), so
-      // setup defers to the default and keychain operations degrade to
-      // frontend localStorage on Android.
+      // Android: Keystore-backed keychain via JNI (AndroidKeyStore).
+      // Grab the JavaVM and app Context from the WebView's JNI handle. This is
+      // the supported way to reach the Android JVM in Tauri 2; there is no
+      // public `android::activity()`.
       #[cfg(target_os = "android")]
       {
-        let _ = app;
+        use tauri::Manager;
+        match app.get_webview_window("main") {
+          Some(window) => {
+            if let Err(err) = window.with_webview(|webview| {
+              webview.jni_handle().exec(|env, context, _webview| {
+                match env.get_java_vm() {
+                  Ok(vm) => {
+                    // Keep a global ref to the app Context so the keychain can
+                    // reach getFilesDir() for its encrypted blob storage.
+                    match env.new_global_ref(&context) {
+                      Ok(ctx_ref) => crate::keychain::init_android(vm, ctx_ref),
+                      Err(ref_err) => {
+                        log::warn!("android keystore: context ref failed: {ref_err}")
+                      }
+                    }
+                  }
+                  Err(err) => log::warn!("android keystore: JavaVM unavailable: {err}"),
+                }
+              });
+            }) {
+              log::warn!("android keystore: with_webview failed: {err}");
+            }
+          }
+          None => log::warn!("android keystore: main window not found"),
+        }
       }
 
       Ok(())

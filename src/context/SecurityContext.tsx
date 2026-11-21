@@ -26,10 +26,12 @@ import {
 } from '../lib/storage/backup';
 import {
   clearStoredIdentity,
+  hasStoredIdentityRecord,
   loadStoredIdentity,
   saveStoredIdentity,
 } from '../lib/storage/identityStore';
 import { deriveKeyFromRandomSecret } from '../lib/storage/kdf';
+import { isSecureStorageAvailable } from '../lib/storage/keychain';
 import { generateTOTPSecret, verifyTOTPCode } from '../lib/p2p/totp';
 import { getPeerKeyChanges, observePeerKey, type PeerKeyChange } from '../lib/security/peerKeyJournal';
 import {
@@ -47,6 +49,7 @@ import {
   hasWrappedMasterKey,
 } from '../lib/security/vaultKey';
 import { P2PManager } from '../lib/p2p/p2pManager';
+import { completeOnboarding, resetOnboarding } from '../lib/onboarding';
 
 const KEYCHAIN_SERVICE = 'nova-dark-messenger';
 const PIN_SALT_KEY = 'pin_salt';
@@ -78,6 +81,13 @@ export interface SecurityContextType {
   p2pManager: P2PManager | null;
   /** True when a PIN-wrapped master key exists at rest (F2.2). */
   vaultWrapped: boolean;
+  /**
+   * False when the native credential store is unavailable. Secrets then live in
+   * memory for this session only (fail closed, F2.1) and the UI must say so.
+   */
+  secureStorage: boolean;
+  /** False when the encrypted IndexedDB could not be opened (history is not persisted). */
+  dbAvailable: boolean;
   enableBiometric: () => Promise<boolean>;
   disableBiometric: () => void;
   unlockWithBiometric: () => Promise<boolean>;
@@ -121,6 +131,15 @@ export interface SecurityContextType {
   /** Rebuilds the identity from a 12/24-word phrase, keeping the same fingerprint. */
   restoreIdentityFromMnemonic: (mnemonic: string) => Promise<UserIdentity>;
   clearLocalEncryptedData: () => Promise<void>;
+  /**
+   * Forgot-PIN recovery: erases local encrypted data, restores the identity from
+   * its recovery phrase and removes the old PIN so the app opens unlocked.
+   */
+  recoverAccessWithMnemonic: (mnemonic: string) => Promise<UserIdentity>;
+  /** Same as above, but restores identity and local data from an encrypted backup. */
+  recoverAccessWithBackup: (backupContent: string, passphrase: string) => Promise<BackupPayload>;
+  /** Erases the identity, local data and PIN, then sends the app back to onboarding. */
+  resetLocalAccount: () => Promise<void>;
 }
 
 export const SecurityContext = createContext<SecurityContextType | undefined>(undefined);
@@ -234,11 +253,18 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [lockOnHide, setLockOnHideState] = useState(true);
-  const [pinLength, setPinLengthState] = useState(6);
+  const [pinLength, setPinLengthState] = useState(4);
   const [p2pManager, setP2pManagerState] = useState<P2PManager | null>(null);
   const [peerFingerprintsByChat, setPeerFingerprintsByChatState] = useState<Record<string, string>>(
     {},
   );
+
+  // F2.1: surfaced to the UI so a build without a working credential store says
+  // so out loud instead of silently degrading.
+  const [secureStorage, setSecureStorageState] = useState(true);
+  const insecureStorageRef = useRef(false);
+  const [dbAvailable, setDbAvailableState] = useState(true);
+  const dbUnavailableRef = useRef(false);
 
   const sessionsRef = useRef<Record<string, RatchetState>>({});
   const storageReadyRef = useRef(false);
@@ -275,12 +301,19 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         // verify a remote contact's key rather than a key this device generated
         // itself (F1.3).
         if (p2pManager) {
-          const fingerprint = peerFingerprintsByChat[chatId];
+          // For 1:1 chats, the chatId may be the peer fingerprint itself (nova_pk_*)
+          // or there may be a mapping in peerFingerprintsByChat
+          const fingerprint = peerFingerprintsByChat[chatId] ?? 
+            (chatId.startsWith('nova_pk_') ? chatId : undefined);
           if (fingerprint) {
             const realBundle = p2pManager.getPeerBundle(fingerprint);
             if (realBundle) {
               bundle = realBundle;
               isDemo = false;
+              // Auto-register fingerprint-like chatIds
+              if (chatId.startsWith('nova_pk_') && !peerFingerprintsByChat[chatId]) {
+                setPeerFingerprintsByChatState(prev => ({ ...prev, [chatId]: chatId }));
+              }
             }
           }
         }
@@ -321,17 +354,32 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     let cancelled = false;
 
     const initialize = async () => {
+      // F2.1 (fail closed): when the native credential store cannot be used we
+      // keep the device key in memory for this session only. Writing the vault
+      // passphrase or the seed-phrase key to localStorage next to the
+      // ciphertext is the defect this guards against, so the persisted seed
+      // phrase becomes unavailable — the user's recovery phrase still works.
+      const secureStorage = await isSecureStorageAvailable().catch(() => false);
+      if (!secureStorage) {
+        console.warn(
+          'Secure key storage is unavailable: encrypted local storage stays in memory for this session.',
+        );
+        insecureStorageRef.current = true;
+        setSecureStorageState(false);
+      }
+
       let currentIdentity: UserIdentity;
       try {
-        const stored = await loadStoredIdentity();
-        if (stored && identityIsConsistent(stored)) {
-          currentIdentity = stored;
-        } else {
-          currentIdentity = await createAnonymousIdentity();
-          await saveStoredIdentity(currentIdentity);
+        currentIdentity = (await loadStoredIdentity()) ?? (await createAnonymousIdentity());
+        // Never silently mint a *new* identity when the seed cannot be read:
+        // that is the only copy of the user's key and the recovery phrase would
+        // stop matching. Keep it in memory for this session instead.
+        if (!(await hasStoredIdentityRecord())) {
+          await saveStoredIdentity(currentIdentity).catch(() => undefined);
         }
       } catch {
         currentIdentity = await createAnonymousIdentity();
+        await saveStoredIdentity(currentIdentity).catch(() => undefined);
       }
 
       try {
@@ -342,6 +390,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         storageReadyRef.current = true;
       } catch (err) {
         console.warn('Encrypted local storage is unavailable:', err);
+        dbUnavailableRef.current = true;
+        setDbAvailableState(false);
       }
 
       let secret: string | null;
@@ -386,7 +436,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setPinEnabled(enabledPin);
           setIsLocked(enabledPin);
           setPinLockoutUntil(getPinLockoutUntil());
-          setPinLengthState(6);
+          setPinLengthState(localStorage.getItem(PIN_LENGTH_KEY) === '6' ? 6 : 4);
           setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
           setBiometricEnabled(Boolean(getBiometricCredentialId()));
         } catch (error) {
@@ -415,6 +465,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const regenerateIdentity = useCallback(async (): Promise<UserIdentity> => {
     const nextIdentity = await createAnonymousIdentity();
+    // Fail closed: an unwritable seed is reported, never replaced by a silent
+    // in-memory identity that would vanish on the next launch.
     await saveStoredIdentity(nextIdentity);
     sessionsRef.current = {};
     setRatchetSessions({});
@@ -437,13 +489,15 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         // local demo peer. The demo path (getOrCreateDemoPeerBundle) stays as
         // the offline showcase fallback behind an explicit demo flag.
         if (p2pManager) {
-          const ok = await p2pManager.sendMessage(chatId, text);
-          if (!ok) throw new Error(`P2P transport could not dispatch to ${chatId}`);
+          // Map chatId to real peer fingerprint for 1:1 chats
+          const peerFingerprint = peerFingerprintsByChat[chatId] ?? chatId;
+          const ok = await p2pManager.sendMessage(peerFingerprint, text);
+          if (!ok) throw new Error(`P2P transport could not dispatch to ${peerFingerprint}`);
           if (storageReadyRef.current) {
             await dbInstance.saveEncryptedMessageWithSession(
               chatId,
               options?.messageId ?? `msg_${Date.now()}`,
-              JSON.stringify({ type: 'p2p', text, from: activeIdentity.fingerprint, to: chatId }),
+              JSON.stringify({ type: 'p2p', text, from: activeIdentity.fingerprint, to: peerFingerprint }),
               null,
               options?.expiresAt,
             );
@@ -604,6 +658,12 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (!isValidMnemonic(mnemonic)) throw new Error('Invalid recovery phrase');
       const restored = deriveIdentityFromMnemonic(mnemonic);
       await saveStoredIdentity(restored);
+      // The identity is now persisted again; a previous fail-closed session can
+      // be upgraded once the credential store works.
+      if (insecureStorageRef.current && (await isSecureStorageAvailable())) {
+        insecureStorageRef.current = false;
+        setSecureStorageState(true);
+      }
       sessionsRef.current = {};
       setRatchetSessions({});
       if (storageReadyRef.current) {
@@ -658,7 +718,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
 
         if (result.migrated && result.hash) {
-          // A PIN set before the random salt existed is migrated in place.
+          // A PIN set before the random salt existed is migrated in place. The
+          // new hash was derived with a fresh salt, so it must be persisted too.
+          if (result.salt) await kc.set(KEYCHAIN_SERVICE, PIN_SALT_KEY, result.salt);
           await kc.set(KEYCHAIN_SERVICE, PIN_HASH_KEY, result.hash);
           await kc.set(KEYCHAIN_SERVICE, PIN_ENABLED_KEY, 'true');
           try {
@@ -770,17 +832,51 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return unwrappedMasterKey;
   }, []);
 
-  const clearLocalEncryptedData = useCallback(async () => {
+  /** Clears local state without touching the PIN, so recovery can stay on screen. */
+  const wipeLocalState = useCallback(async () => {
     if (storageReadyRef.current) {
-      await dbInstance.clearAll();
+      await dbInstance.clearAll().catch(() => undefined);
     }
     sessionsRef.current = {};
     setRatchetSessions({});
     clearStoredIdentity();
     setIs2FAEnabled(false);
     setTotpSecret(generateTOTPSecret());
+    unwrappedMasterKey = null;
+  }, []);
+
+  const clearLocalEncryptedData = useCallback(async () => {
+    await wipeLocalState();
     await removePin();
-  }, [removePin]);
+  }, [wipeLocalState, removePin]);
+
+  const recoverAccessWithMnemonic = useCallback(
+    async (mnemonic: string): Promise<UserIdentity> => {
+      await wipeLocalState();
+      const restored = await restoreIdentityFromMnemonic(mnemonic);
+      completeOnboarding('restore');
+      await removePin();
+      return restored;
+    },
+    [wipeLocalState, restoreIdentityFromMnemonic, removePin],
+  );
+
+  const recoverAccessWithBackup = useCallback(
+    async (backupContent: string, passphrase: string): Promise<BackupPayload> => {
+      await wipeLocalState();
+      const restored = await importEncryptedBackup(backupContent, passphrase);
+      completeOnboarding('restore');
+      await removePin();
+      return restored;
+    },
+    [wipeLocalState, importEncryptedBackup, removePin],
+  );
+
+  const resetLocalAccount = useCallback(async () => {
+    await wipeLocalState();
+    await removePin();
+    resetOnboarding();
+  }, [wipeLocalState, removePin]);
 
   // Keep the vault-wrapped flag in sync with whether a PIN-wrapped master key
   // exists at rest (F2.2).
@@ -826,6 +922,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         peerFingerprintsByChat,
         setPeerFingerprint,
         isDemoPeer,
+        secureStorage,
+        dbAvailable,
         vaultWrapped: vaultWrappedState,
         unlockVault,
         getUnwrappedMasterKey,
@@ -838,6 +936,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         importEncryptedBackup,
         restoreIdentityFromMnemonic,
         clearLocalEncryptedData,
+        recoverAccessWithMnemonic,
+        recoverAccessWithBackup,
+        resetLocalAccount,
       }}
     >
       {children}
