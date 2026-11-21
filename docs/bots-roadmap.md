@@ -278,8 +278,11 @@ the bot's private key):
       `https:`. Decision: Mini Apps live under an operator-controlled host
       (`VITE_MINI_APP_ORIGINS=https://apps.example.com,...`), one path per bot,
       because CSP is document-wide and per-bot hosts cannot be expressed
-      dynamically. `vite.config.ts` puts those origins in `frame-src`;
-      `MiniAppIframe` also refuses any URL whose exact origin is not listed
+      dynamically. The allowlist feeds every CSP surface: `vite.config.ts`
+      (browser build) and `src-tauri/tauri.conf.json`, whose `csp`/`devCsp`
+      `frame-src` use the `{{MINI_APP_ORIGINS}}` placeholder that Tauri
+      substitutes at build time. `MiniAppIframe` also refuses any URL whose
+      exact origin is not listed
       (`src/lib/bots/miniAppOrigins.ts`). With no env value, every remote Mini
       App is denied and only `'self'`/`blob:` remain. Tests cover parsing,
       exact-origin matching and the refused iframe.
