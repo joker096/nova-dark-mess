@@ -300,6 +300,16 @@ html[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
   padding-bottom: var(--nova-safe-bottom);
 }
 
+/* One-handed operation: keep floating controls above the gesture bar.
+   `fixed` children don't pick up padding, so pin them to the bottom edge
+   including the system safe area. Used by the chats FAB and bottom nav. */
+.safe-bottom-fab {
+  bottom: calc(20px + env(safe-area-inset-bottom));
+}
+.safe-bottom-nav {
+  bottom: calc(3px + env(safe-area-inset-bottom));
+}
+
 /* Custom sleek dark scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
