@@ -18,7 +18,7 @@ import {
   type Site, type Thread, type Message,
 } from './sitesApi';
 import { x25519 } from '@noble/curves/ed25519.js';
-import { HandoffPrompt, PENDING_HANDOFF_KEY, type SiteHandoff } from './HandoffPrompt';
+import { HandoffPrompt, type SiteHandoff } from './HandoffPrompt';
 
 function b64u(bytes: Uint8Array): string {
   return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

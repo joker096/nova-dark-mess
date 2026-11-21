@@ -300,6 +300,17 @@ describe('AnonymousMessengerScreen', () => {
       ),
     ).toBeTruthy();
 
+    // Clicks inside the card keep the dialog open; the backdrop closes it.
+    fireEvent.click(screen.getByRole('heading', { name: 'Delete this contact?' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fireEvent.click(screen.getByRole('dialog'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete contact: History Harry' }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete contact: History Harry' }));
     fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
     await waitFor(() =>
       expect(mocks.db.saveSetting).toHaveBeenCalledWith(
@@ -447,6 +458,7 @@ describe('AnonymousMessengerScreen', () => {
       undefined,
       undefined,
       '@nova',
+      undefined,
     );
   });
 
@@ -591,6 +603,53 @@ describe('AnonymousMessengerScreen', () => {
     expect(mocks.receiveInboxPackets).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ relayUrl: 'https://other-relay.example' }),
+    );
+  });
+
+  it('polls the standby queue when the primary inbox is empty', async () => {
+    const { contact, state } = stateWithContact('peer');
+    const standby = {
+      ...contact.inbox,
+      relayUrl: 'https://backup.example',
+      queueId: 'q_00000000000000000000000000000013',
+      inviteToken: 'standby-invite',
+    };
+    mocks.db.loadSetting.mockResolvedValue({
+      ...state,
+      settings: {
+        ...state.settings,
+        extraRelays: 'https://backup.example',
+        proxyUrl: '',
+        relayId: '',
+        relayPublicKey: '',
+      },
+      contacts: [
+        {
+          id: 'peer',
+          contact: { ...contact, inbox: { ...contact.inbox, standby } },
+          messages: [],
+        },
+      ],
+    });
+    mocks.receiveInboxPackets.mockImplementation(async (_transport, inbox) =>
+      inbox.relayUrl === 'https://backup.example'
+        ? [{ packetId: 'standby-packet', body: 'standby delivery', offer: null }]
+        : [],
+    );
+
+    render(<AnonymousMessengerScreen onBack={vi.fn()} />);
+    await screen.findByRole('heading', { name: 'Contacts' });
+    fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
+
+    await screen.findByText('standby delivery');
+    expect(mocks.receiveInboxPackets).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ relayUrl: 'https://backup.example' }),
+    );
+    expect(mocks.ackInboxPackets).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ relayUrl: 'https://backup.example' }),
+      ['standby-packet'],
     );
   });
 
@@ -806,6 +865,7 @@ describe('AnonymousMessengerScreen', () => {
         expect.anything(),
         contact.peerInvite,
         contact.inbox,
+        null,
       ),
     );
     await waitFor(() => {
@@ -830,6 +890,7 @@ describe('AnonymousMessengerScreen', () => {
       expect.anything(),
       contact,
       expect.stringContaining(`NOVA-GIFT-${'A'.repeat(32)}`),
+      { standbyTransport: null },
     );
     expect(mocks.clearPendingPremiumGiftOrder).toHaveBeenCalledTimes(1);
     const finalState = mocks.db.saveSetting.mock.calls.at(-1)?.[1] as typeof state & {

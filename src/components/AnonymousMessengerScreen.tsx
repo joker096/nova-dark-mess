@@ -40,7 +40,6 @@ import { createAnonTransport } from '../lib/anon/transport';
 import { createAutoTransport, LocalAnonTransport } from '../lib/anon/localTransport';
 import { createPushHintPoller, pushTokenForQueue, registerPush } from '../lib/anon/push';
 import { checkTorRunning, isOnionUrl } from '../lib/anon/tor';
-import { sendAnonMessage } from '../lib/anon/session';
 import { uint8ToBase64 } from '../lib/anon/packet';
 import {
   assembleFile,
@@ -60,6 +59,7 @@ import {
   type RelayFailureMap,
 } from '../lib/anon/relayHealth';
 import { DummyTrafficScheduler } from '../lib/anon/jitter';
+import { planRelayEndpoints, relayEndpointsFromEnv } from '../lib/anon/relayEndpoints';
 import {
   coverTrafficIntervalMs,
   loadPrivacyPrefs,
@@ -74,8 +74,23 @@ const STORAGE_KEY = 'anon_messenger_state_v1';
 const FAILURES_KEY = 'anon_relay_failures_v1';
 const MAX_STORED_MESSAGES = 500;
 const DEFAULT_PUBLIC_APP_URL = 'https://mess.cvr.name';
-/** Build-time relay override; without it the messenger runs local-only. */
+/**
+ * Build-time relay override; without it the messenger runs local-only.
+ *
+ * The primary relay is the landing host only when `server.js` there actually
+ * serves `/api/anon/*`; every fallback is an independent host of the same
+ * relay. With more than one URL an invitation carries a rotation plan, so a
+ * blocked or dead host moves new queues to the next one instead of stopping the
+ * messenger.
+ */
 const BUILD_RELAY_URL = (import.meta.env.VITE_ANON_RELAY_URL ?? '').trim();
+const BUILD_RELAY_FALLBACK_URLS = relayEndpointsFromEnv(
+  BUILD_RELAY_URL,
+  ...(
+    ((import.meta.env as unknown as { VITE_ANON_RELAY_FALLBACK_URLS?: string })
+      .VITE_ANON_RELAY_FALLBACK_URLS ?? '') as string
+  ).split(','),
+);
 /** Marker used inside local invitations; never contacted over the network. */
 const LOCAL_RELAY_URL = 'https://local.invalid';
 
@@ -175,12 +190,12 @@ function splitRelays(value?: string): string[] {
 }
 
 /**
- * Every relay the user configured, primary first and deduped. Each queue keeps
- * its own relay URL, so a contact can live on a relay the user never switched
- * to and rotation has somewhere else to go.
+ * Every relay the user configured, primary first and deduped, then the built-in
+ * fallback hosts. Each queue keeps its own relay URL, so a contact can live on
+ * a relay the user never switched to and rotation has somewhere else to go.
  */
 function relayEndpoints(settings: RelaySettings): RelayEndpoint[] {
-  const endpoints: RelayEndpoint[] = [];
+  const endpoints: RelayEndpoint[] = [...BUILD_RELAY_FALLBACK_URLS];
   for (const url of [settings.relayUrl, ...splitRelays(settings.extraRelays)]) {
     const trimmed = url.trim();
     if (!trimmed || !isAllowedRelayUrl(trimmed)) continue;
@@ -565,6 +580,18 @@ export const AnonymousMessengerScreen: React.FC<{
   const lastPersistedRef = useRef<RelayFailureMap | null>(null);
 
   useEffect(() => {
+    if (!contactPendingDeleteId) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setContactPendingDeleteId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [contactPendingDeleteId]);
+
+  useEffect(() => {
     if (!isInitialized) return;
     let cancelled = false;
     const load = async () => {
@@ -835,18 +862,31 @@ export const AnonymousMessengerScreen: React.FC<{
       // `createInvitation` requires a syntactically valid relay URL. In local
       // mode we pass the marker instead of a real endpoint; the transport never
       // contacts it and the generated invite stays on this device.
+      const primaryRelay = configuredSettings.relayUrl.trim() || LOCAL_RELAY_URL;
+      const backupEndpoint = primaryRelay === LOCAL_RELAY_URL
+        ? undefined
+        : relayEndpoints(configuredSettings).find((relay) => relay.url !== primaryRelay);
+      const backupTransport = backupEndpoint ? getTransport(backupEndpoint.url) : null;
+      const standby = backupEndpoint && backupTransport
+        ? { transport: backupTransport, relayUrl: backupEndpoint.url }
+        : undefined;
       const invitation = await createInvitation(
         transport,
-        configuredSettings.relayUrl.trim() || LOCAL_RELAY_URL,
+        primaryRelay,
         undefined,
         undefined,
         account.nickname,
+        standby,
       );
       if (!invitation) throw new Error(labels.relayUnavailable);
       const inbox = {
         ...invitation.inbox,
         displayName: account.nickname,
-        relays: relayEndpoints(configuredSettings),
+        relays: planRelayEndpoints(
+          configuredSettings.relayUrl,
+          configuredSettings.relayUrl,
+          relayEndpoints(configuredSettings),
+        ),
       };
       await persist({
         ...stateRef.current,
@@ -872,7 +912,7 @@ export const AnonymousMessengerScreen: React.FC<{
       if (current.contacts.some((entry) => entry.id === invite.queueId)) {
         throw new Error(labels.alreadyAdded);
       }
-      const settings = current.settings ?? {
+      let settings = current.settings ?? {
         ...EMPTY_SETTINGS,
         relayUrl: defaultRelayUrl(),
       };
@@ -880,16 +920,47 @@ export const AnonymousMessengerScreen: React.FC<{
       // The invite's queue lives on its own relay, so accepting it never
       // switches the relay used for the user's own invite and existing queues.
       const inviteTransport = transportFor(settings, invite.relayUrl);
+      const backupEndpoint = relayEndpoints(settings).find(
+        (relay) => relay.url !== invite.relayUrl,
+      );
+      const backupTransport = backupEndpoint ? getTransport(backupEndpoint.url) : null;
       const prepared = await prepareInvitationAcceptance(
         inviteTransport,
         invite,
         account.nickname,
+        backupEndpoint && backupTransport
+          ? { transport: backupTransport, relayUrl: backupEndpoint.url }
+          : undefined,
       );
       if (!prepared) throw new Error('Could not accept this invite.');
       const contact: Contact = {
         ...prepared,
-        inbox: { ...prepared.inbox, relays: relayEndpoints(settings) },
+        inbox: {
+          ...prepared.inbox,
+          relays: planRelayEndpoints(settings.relayUrl, invite.relayUrl, relayEndpoints(settings)),
+        },
       };
+      const contactRelays = contact.inbox.relays ?? [];
+      if (contactRelays.length > 1 && !contactRelays.some((relay) => relay.url === invite.relayUrl)) {
+        // These built-in relays are new for the user: record them as the
+        // configured ones, so the peer's queue can rotate off its old host.
+        const primary = contactRelays[0]?.url;
+        if (primary) {
+          const extras = contactRelays
+            .slice(1)
+            .map((relay) => relay.url)
+            .join(', ');
+          const nextSettings: RelaySettings = {
+            ...settings,
+            relayUrl: primary,
+            extraRelays: [settings.extraRelays, extras].filter(Boolean).join(', '),
+          };
+          if (isValidSettings(nextSettings)) {
+            settings = nextSettings;
+            setSettingsForm(nextSettings);
+          }
+        }
+      }
       const id = contact.peerInvite.queueId;
       await persist({
         ...current,
@@ -964,13 +1035,29 @@ export const AnonymousMessengerScreen: React.FC<{
   const checkInbox = async () => {
     if (!configuredSettings || pollingRef.current) return;
     const current = stateRef.current;
-    const batches = new Map<string, { inbox: LocalInbox; contactId?: string }>();
-    if (current.pendingInbox) {
-      batches.set(current.pendingInbox.queueId, { inbox: current.pendingInbox });
-    }
+    type InboxBatch = {
+      inbox: LocalInbox;
+      /** Primary inbox the queue belongs to; standby batches receive on it. */
+      owner: LocalInbox;
+      contactId?: string;
+      standby: boolean;
+    };
+    const batches = new Map<string, InboxBatch>();
+    const addBatch = (owner: LocalInbox, contactId?: string) => {
+      batches.set(owner.queueId, { inbox: owner, owner, contactId, standby: false });
+      if (owner.standby) {
+        batches.set(owner.standby.queueId, {
+          inbox: owner.standby,
+          owner,
+          contactId,
+          standby: true,
+        });
+      }
+    };
+    if (current.pendingInbox) addBatch(current.pendingInbox);
     for (const entry of current.contacts) {
       if (!isBlocked(contactIdentity(entry.contact.peerInvite))) {
-        batches.set(entry.contact.inbox.queueId, { inbox: entry.contact.inbox, contactId: entry.id });
+        addBatch(entry.contact.inbox, entry.id);
       }
     }
     if (batches.size === 0) return;
@@ -980,16 +1067,25 @@ export const AnonymousMessengerScreen: React.FC<{
     setError('');
     setStatus('');
     const stalledQueues = new Set<string>();
-    let relayError = '';
+    // One entry per primary inbox: it is cleared when either the primary or its
+    // standby answers, so a healthy fallback does not surface a red error.
+    const relayErrors = new Map<string, string>();
     try {
       let next = current;
       let changed = false;
       for (const entry of current.contacts) {
         if (!entry.pendingOffer) continue;
         const peerTransport = getTransport(entry.contact.peerInvite.relayUrl);
+        const standbyRelay = entry.contact.peerInvite.standby?.relayUrl;
+        const standbyTransport = standbyRelay ? getTransport(standbyRelay) : null;
         const offerSent = Boolean(
-          peerTransport &&
-            (await sendContactOffer(peerTransport, entry.contact.peerInvite, entry.contact.inbox)),
+          (peerTransport || standbyTransport) &&
+            (await sendContactOffer(
+              peerTransport,
+              entry.contact.peerInvite,
+              entry.contact.inbox,
+              standbyTransport,
+            )),
         );
         if (!offerSent) continue;
         next = {
@@ -1001,7 +1097,7 @@ export const AnonymousMessengerScreen: React.FC<{
         changed = true;
       }
       const acknowledgements = new Map<string, { inbox: LocalInbox; packetIds: string[] }>();
-      for (const { inbox, contactId } of batches.values()) {
+      for (const { inbox, owner, contactId, standby } of batches.values()) {
         const inboxTransport = getTransport(inbox.relayUrl);
         if (!inboxTransport) {
           setError(labels.relayUnavailable);
@@ -1015,13 +1111,14 @@ export const AnonymousMessengerScreen: React.FC<{
             relayFailuresRef.current,
             inbox.relayUrl,
           );
-          relayError = friendlyError(receiveError);
-          if (shouldFailoverRelay(relayFailuresRef.current, inbox.relayUrl)) {
+          if (!standby) relayErrors.set(owner.queueId, friendlyError(receiveError));
+          if (!standby && shouldFailoverRelay(relayFailuresRef.current, inbox.relayUrl)) {
             stalledQueues.add(inbox.queueId);
           }
           continue;
         }
         relayFailuresRef.current = noteRelaySuccess(relayFailuresRef.current, inbox.relayUrl);
+        relayErrors.delete(owner.queueId);
         for (const packet of packets) {
           if (contactId) {
             if (packet.offer) {
@@ -1164,7 +1261,7 @@ export const AnonymousMessengerScreen: React.FC<{
             acknowledgements.set(inbox.queueId, bucket);
             continue;
           }
-          const contact = contactFromOffer(inbox, packet.offer);
+          const contact = contactFromOffer(owner, packet.offer);
           if (!contact) continue;
           const id = contact.peerInvite.queueId;
           if (!next.contacts.some((entry) => entry.id === id)) {
@@ -1175,7 +1272,7 @@ export const AnonymousMessengerScreen: React.FC<{
             };
             setSelectedContactId(id);
             changed = true;
-          } else if (next.pendingInbox?.queueId === inbox.queueId) {
+          } else if (next.pendingInbox?.queueId === owner.queueId) {
             next = { ...next, pendingInbox: undefined };
             changed = true;
           }
@@ -1195,7 +1292,8 @@ export const AnonymousMessengerScreen: React.FC<{
         }
         ackSucceeded = (await ackInboxPackets(inboxTransport, inbox, packetIds)) && ackSucceeded;
       }
-      if (relayError) setError(relayError);
+      const firstRelayError = relayErrors.values().next().value;
+      if (firstRelayError) setError(firstRelayError);
       let moved = false;
       for (const queueId of stalledQueues) {
         if (await failoverQueue(queueId)) moved = true;
@@ -1485,8 +1583,12 @@ export const AnonymousMessengerScreen: React.FC<{
     setDraft('');
     let result: Awaited<ReturnType<typeof sendContactMessage>> = null;
     let sendError: unknown;
+    const standbyRelay = selectedContact.contact.peerInvite.standby?.relayUrl;
+    const standbyTransport = standbyRelay ? getTransport(standbyRelay) : null;
     try {
-      result = await sendContactMessage(peerTransport, selectedContact.contact, body);
+      result = await sendContactMessage(peerTransport, selectedContact.contact, body, {
+        standbyTransport,
+      });
     } catch (error) {
       sendError = error;
     }
@@ -1557,13 +1659,15 @@ export const AnonymousMessengerScreen: React.FC<{
         ),
       });
 
+      const standbyRelay = selectedContact.contact.peerInvite.standby?.relayUrl;
+      const standbyTransport = standbyRelay ? getTransport(standbyRelay) : null;
       let sentAll = true;
       for (const envelope of envelopes) {
-        const result = await sendAnonMessage(
+        const result = await sendContactMessage(
           peerTransport,
-          selectedContact.contact.peerInvite,
+          selectedContact.contact,
           JSON.stringify(envelope),
-          'large',
+          { standbyTransport, profile: 'large' },
         );
         if (!result) {
           sentAll = false;
@@ -1633,8 +1737,12 @@ export const AnonymousMessengerScreen: React.FC<{
 
     let sent = false;
     let sendError: unknown;
+    const standbyRelay = entry.contact.peerInvite.standby?.relayUrl;
+    const standbyTransport = standbyRelay ? getTransport(standbyRelay) : null;
     try {
-      sent = Boolean(await sendContactMessage(peerTransport, entry.contact, body));
+      sent = Boolean(
+        await sendContactMessage(peerTransport, entry.contact, body, { standbyTransport }),
+      );
     } catch (error) {
       sendError = error;
     }
@@ -1754,19 +1862,22 @@ export const AnonymousMessengerScreen: React.FC<{
       // Drop the mailbox after the contact is gone: local queues live in
       // localStorage, relay queues are removed through the same relay (or
       // proxy/Tor route) the contact was using, so no direct IP leak.
-      const inbox = entry.contact.inbox;
-      if (inbox.relayUrl === LOCAL_RELAY_URL) {
-        void new LocalAnonTransport()
-          .deleteQueue(inbox.queueId, inbox.recipientToken)
-          .catch(() => undefined);
-      } else if (inbox.relayUrl) {
-        const relayTransport = createAnonTransport(
-          transportConfigFor(configuredSettings ?? EMPTY_SETTINGS, inbox.relayUrl),
-        );
-        void Promise.resolve(
-          relayTransport.deleteQueue?.(inbox.queueId, inbox.recipientToken, inbox.signingKey),
-        ).catch(() => undefined);
-      }
+      const dropQueue = (inbox: LocalInbox) => {
+        if (inbox.relayUrl === LOCAL_RELAY_URL) {
+          void new LocalAnonTransport()
+            .deleteQueue(inbox.queueId, inbox.recipientToken)
+            .catch(() => undefined);
+        } else if (inbox.relayUrl) {
+          const relayTransport = createAnonTransport(
+            transportConfigFor(configuredSettings ?? EMPTY_SETTINGS, inbox.relayUrl),
+          );
+          void Promise.resolve(
+            relayTransport.deleteQueue?.(inbox.queueId, inbox.recipientToken, inbox.signingKey),
+          ).catch(() => undefined);
+        }
+      };
+      dropQueue(entry.contact.inbox);
+      if (entry.contact.inbox.standby) dropQueue(entry.contact.inbox.standby);
     } catch (deleteError) {
       setError(friendlyError(deleteError));
     } finally {
@@ -2290,8 +2401,12 @@ export const AnonymousMessengerScreen: React.FC<{
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-contact-title"
+          onClick={() => setContactPendingDeleteId(null)}
         >
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#11131a] p-4">
+          <div
+            className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#11131a] p-4"
+            onClick={(event) => event.stopPropagation()}
+          >
             <h2 id="delete-contact-title" className="text-sm font-semibold text-white">
               {labels.deleteContactConfirm}
             </h2>
