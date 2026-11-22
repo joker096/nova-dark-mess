@@ -838,7 +838,19 @@
     "fabSide": "One-handed button",
     "fabSideDesc": "Side of the New Action button",
     "fabHandLeft": "Left hand",
-    "fabHandRight": "Right hand"
+    "fabHandRight": "Right hand",
+    "advancedNetwork": "Advanced network settings",
+    "advancedNetworkDesc": "Configure relay endpoints, TURN servers, and Tor routing",
+    "advancedNetworkCollapsed": "Relay, TURN & Tor settings (tap to expand)",
+    "showAdvanced": "Show advanced",
+    "hideAdvanced": "Hide advanced",
+    "networkProfileHint": "Share your network configuration so others don't need to manually set up relays, TURN servers, or Tor.",
+    "shareNetworkProfile": "Share profile",
+    "importNetworkProfile": "Import from link",
+    "pasteNetworkProfile": "Paste JSON",
+    "networkProfileCopied": "Network profile link copied",
+    "networkProfileImported": "Network profile imported",
+    "networkProfileInvalid": "Invalid profile format"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",

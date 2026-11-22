@@ -86,6 +86,7 @@ export const NovaAvatar = forwardRef<HTMLDivElement, NovaAvatarProps>(
     return (
       <div
         ref={ref}
+        data-testid="avatar-wrapper"
         className={`relative inline-flex shrink-0 ${className ?? ''}`}
         style={{
           ...(style as React.CSSProperties),
@@ -114,7 +115,7 @@ export const NovaAvatar = forwardRef<HTMLDivElement, NovaAvatarProps>(
           </div>
         )}
 
-        {showStatus && status && (
+        {showStatus && status && status !== 'offline' && (
           <span
             className="absolute bottom-0 right-0 rounded-full border-2 border-[var(--bg-screen)] flex items-center justify-center"
             style={{

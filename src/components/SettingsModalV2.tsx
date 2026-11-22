@@ -17,8 +17,13 @@ import {
   savePrivacyPrefs,
   shouldEmitCoverTraffic,
   probeTor,
+  createNetworkProfile,
+  applyNetworkProfile,
+  buildNetworkProfileLink,
+  parseNetworkProfileLink,
   type BatteryStatus,
   type PrivacyPrefs,
+  type NetworkProfile,
 } from '../lib/network/privacyMode';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../lib/social/joinRequestRelay';
 import {
@@ -65,6 +70,34 @@ import {
   NovaBadge,
   NovaButton,
 } from '../lib/ui';
+
+// Inline toggle row for advanced network settings
+const ToggleRow: React.FC<{ label: string; enabled: boolean; onToggle: () => void }> = ({
+  label,
+  enabled,
+  onToggle,
+}) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={enabled}
+    onClick={onToggle}
+    className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-white/[0.04] transition group cursor-pointer"
+  >
+    <span className="text-[13px] text-white/90 group-hover:text-white transition">{label}</span>
+    <span
+      className={`relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 ${
+        enabled ? 'bg-[var(--c-primary)]' : 'bg-white/10'
+      }`}
+    >
+      <span
+        className={`w-4 h-4 rounded-full bg-white shadow-md transition-transform duration-200 ${
+          enabled ? 'translate-x-4' : 'translate-x-0'
+        }`}
+      />
+    </span>
+  </button>
+);
 
 const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
@@ -218,6 +251,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [newTurnServerUsername, setNewTurnServerUsername] = useState('');
   const [newTurnServerPassword, setNewTurnServerPassword] = useState('');
   const [newTurnServerRealm, setNewTurnServerRealm] = useState('');
+  const [showAdvancedNetwork, setShowAdvancedNetwork] = useState(false);
   const [joinOutboxCount, setJoinOutboxCount] = useState<number>(() => loadJoinOutbox().length);
   const [adPrefs, setAdPrefs] = useState<LocalAdPreferences>(() => loadAdPreferences());
   const [adPrefsMsg, setAdPrefsMsg] = useState<string | null>(null);
@@ -717,6 +751,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     } catch {
       setTorStatus('error');
       showToast(t('settings.torNotConnected'));
+    }
+  };
+
+  const handleShareNetworkProfile = () => {
+    const profile = createNetworkProfile(privacyPrefs);
+    const link = buildNetworkProfileLink(profile);
+    navigator.clipboard.writeText(link);
+    showToast(t('settings.networkProfileCopied'));
+  };
+
+  const handleImportNetworkProfile = async () => {
+    const text = await navigator.clipboard.readText();
+    const profile = parseNetworkProfileLink(text);
+    if (!profile) {
+      showToast(t('settings.networkProfileInvalid'));
+      return;
+    }
+    const merged = applyNetworkProfile(profile, privacyPrefs);
+    setPrivacyPrefs(merged);
+    savePrivacyPrefs(merged);
+    showToast(t('settings.networkProfileImported'));
+  };
+
+  const handlePasteNetworkProfile = async () => {
+    const text = await navigator.clipboard.readText();
+    try {
+      const profile = JSON.parse(text) as NetworkProfile;
+      if (profile.version !== 1) throw new Error('Invalid version');
+      const merged = applyNetworkProfile(profile, privacyPrefs);
+      setPrivacyPrefs(merged);
+      savePrivacyPrefs(merged);
+      showToast(t('settings.networkProfileImported'));
+    } catch {
+      showToast(t('settings.networkProfileInvalid'));
     }
   };
 
@@ -1318,6 +1386,145 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </NovaButton>
               }
             />
+
+            {/* Advanced Network Settings (progressive disclosure) */}
+            <NovaListRow
+              title={t('settings.advancedNetwork')}
+              subtitle={showAdvancedNetwork ? t('settings.advancedNetworkDesc') : t('settings.advancedNetworkCollapsed')}
+              rightContent={
+                <NovaButton variant="ghost" size="sm" onClick={() => setShowAdvancedNetwork(!showAdvancedNetwork)}>
+                  {showAdvancedNetwork ? t('settings.hideAdvanced') : t('settings.showAdvanced')}
+                </NovaButton>
+              }
+            />
+            {showAdvancedNetwork && (
+              <>
+                {/* Network Profile Sharing */}
+                <div className="px-1 py-2 space-y-2 border-t border-white/10">
+                  <p className="text-[11px] leading-relaxed text-[#8c919d]">{t('settings.networkProfileHint')}</p>
+                  <div className="flex gap-2">
+                    <NovaButton variant="accent" size="sm" onClick={handleShareNetworkProfile} className="flex-1">
+                      {t('settings.shareNetworkProfile')}
+                    </NovaButton>
+                    <NovaButton variant="ghost" size="sm" onClick={handleImportNetworkProfile} className="flex-1">
+                      {t('settings.importNetworkProfile')}
+                    </NovaButton>
+                    <NovaButton variant="ghost" size="sm" onClick={handlePasteNetworkProfile} className="flex-1">
+                      {t('settings.pasteNetworkProfile')}
+                    </NovaButton>
+                  </div>
+                </div>
+
+                {/* Multi-relay (Этап 6.3) */}
+                <div className="px-1 pb-2 space-y-2">
+                  <ToggleRow
+                    label={t('settings.multiRelay')}
+                    enabled={privacyPrefs.relayEndpoints.length > 0}
+                    onToggle={() => {
+                      if (privacyPrefs.relayEndpoints.length === 0) {
+                        setPrivacyPrefs((prev) => {
+                          const next = {
+                            ...prev,
+                            relayEndpoints: [
+                              {
+                                id: 'relay_default',
+                                url: (import.meta.env.VITE_ANON_RELAY_URL as string | undefined)?.trim() || 'https://relay.example.com',
+                                operator: 'Default',
+                              },
+                            ],
+                          };
+                          savePrivacyPrefs(next);
+                          return next;
+                        });
+                      } else {
+                        setPrivacyPrefs((prev) => {
+                          const next = { ...prev, relayEndpoints: [] };
+                          savePrivacyPrefs(next);
+                          return next;
+                        });
+                      }
+                    }}
+                  />
+                  {privacyPrefs.relayEndpoints.length > 0 && (
+                    <div className="px-1 pb-2 space-y-2">
+                      <p className="text-[11px] leading-relaxed text-[#8c919d]">{t('settings.multiRelayHint')}</p>
+                      <div className="space-y-1.5">
+                        {privacyPrefs.relayEndpoints.map((relay) => (
+                          <div key={relay.id} className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.02]">
+                            <span className="flex-1 text-[11px] text-white/80 truncate">{relay.url}</span>
+                            {relay.operator && <span className="text-[10px] text-[#8c919d] truncate max-w-[120px]">{relay.operator}</span>}
+                            <button type="button" onClick={() => removeRelay(relay.id)} className="w-6 h-6 rounded-full border border-white/10 text-white/40 hover:text-white hover:bg-white/5 transition" aria-label={t('settings.removeRelay')}>
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex gap-1 pt-1">
+                        <input type="url" placeholder={t('settings.relayUrl')} value={newRelayUrl} onChange={(e) => setNewRelayUrl(e.target.value)} className="flex-1 px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] text-white placeholder-[#6b7280] focus:outline-none focus:border-[var(--c-primary)]/50" />
+                        <input type="text" placeholder={t('settings.relayOperator')} value={newRelayOperator} onChange={(e) => setNewRelayOperator(e.target.value)} className="flex-1 px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] text-white placeholder-[#6b7280] focus:outline-none focus:border-[var(--c-primary)]/50" />
+                        <button type="button" onClick={addRelay} disabled={!newRelayUrl.trim()} className="px-2.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] font-medium text-white transition hover:bg-white/[0.06] disabled:opacity-50 disabled:pointer-events-none">{t('settings.addRelay')}</button>
+                      </div>
+                      <p className="text-[10px] text-[#8c919d]">Queues rotate between relays weekly so no single operator sees a contact's full history.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* TURN Servers for IP-Privacy Calls */}
+                <div className="px-1 pb-2 space-y-2 border-t border-white/10">
+                  <ToggleRow
+                    label={t('settings.webrtcRelayOnly')}
+                    enabled={privacyPrefs.webrtcRelayOnly}
+                    onToggle={() => updatePresencePref({ webrtcRelayOnly: !privacyPrefs.webrtcRelayOnly })}
+                  />
+                  {privacyPrefs.webrtcRelayOnly && (
+                    <div className="px-1 pb-2 space-y-2">
+                      <p className="text-[11px] leading-relaxed text-[#8c919d]">{t('settings.turnServersHint')}</p>
+                      {privacyPrefs.turnServers.length === 0 && <p className="px-1 text-[11px] text-[#8c919d]">{t('settings.turnServersEmpty')}</p>}
+                      <div className="space-y-1.5">
+                        {privacyPrefs.turnServers.map((server, index) => (
+                          <div key={index} className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.02]">
+                            <span className="flex-1 text-[11px] text-white/80 truncate">{typeof server.urls === 'string' ? server.urls : Array.isArray(server.urls) ? server.urls.join(', ') : 'TURN'}</span>
+                            {server.username && <span className="text-[10px] text-[#8c919d] truncate max-w-[100px]">{server.username}</span>}
+                            <button type="button" onClick={() => removeTurnServer(index)} className="w-6 h-6 rounded-full border border-white/10 text-white/40 hover:text-white hover:bg-white/5 transition" aria-label={t('settings.removeTurnServer')}>
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex gap-1 pt-1">
+                        <input type="text" placeholder={t('settings.turnServerUrlPlaceholder')} value={newTurnServerUrl} onChange={(e) => setNewTurnServerUrl(e.target.value)} className="flex-1 px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] text-white placeholder-[#6b7280] focus:outline-none focus:border-[var(--c-primary)]/50" />
+                        <input type="text" placeholder={t('settings.turnUsernameLabel')} value={newTurnServerUsername} onChange={(e) => setNewTurnServerUsername(e.target.value)} className="px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] text-white placeholder-[#6b7280] focus:outline-none focus:border-[var(--c-primary)]/50" />
+                        <input type="password" placeholder={t('settings.turnPasswordLabel')} value={newTurnServerPassword} onChange={(e) => setNewTurnServerPassword(e.target.value)} className="px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] text-white placeholder-[#6b7280] focus:outline-none focus:border-[var(--c-primary)]/50" />
+                        <input type="text" placeholder={t('settings.turnRealmLabel')} value={newTurnServerRealm} onChange={(e) => setNewTurnServerRealm(e.target.value)} className="px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] text-white placeholder-[#6b7280] focus:outline-none focus:border-[var(--c-primary)]/50" />
+                        <button type="button" onClick={addTurnServer} disabled={!newTurnServerUrl.trim()} className="px-2.5 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] font-medium text-white transition hover:bg-white/[0.06] disabled:opacity-50 disabled:pointer-events-none">{t('settings.addTurnServerBtn')}</button>
+                      </div>
+                      <p className="text-[10px] text-[#8c919d]">When 'Hide my IP in calls' is enabled, media flows through these TURN relays so peers cannot see your IP address.</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Tor (Этап 6.4) */}
+                <div className="px-1 pb-2 space-y-2 border-t border-white/10">
+                  <ToggleRow
+                    label={t('settings.torMode')}
+                    enabled={privacyPrefs.torEnabled}
+                    onToggle={toggleTor}
+                  />
+                  {privacyPrefs.torEnabled && (
+                    <div className="px-1 pb-2 space-y-2">
+                      <p className="text-[11px] leading-relaxed text-[#8c919d]">{t('settings.torModeHint')}</p>
+                      <div className="flex items-center gap-1.5 px-1 py-1">
+                        <span className="text-[11px] text-white/60">{t('settings.torSocksPort')}</span>
+                        <input type="number" min="1" max="65535" value={privacyPrefs.torSocksPort} onChange={(e) => { const v = Number(e.target.value); if (v > 0 && v <= 65535) { setPrivacyPrefs((prev) => { const next = { ...prev, torSocksPort: v }; savePrivacyPrefs(next); return next; }); } }} className="w-20 px-2 py-1.5 rounded-xl border border-white/10 bg-white/[0.03] text-[11px] text-white focus:outline-none focus:border-[var(--c-primary)]/50" />
+                        <button type="button" onClick={checkTor} disabled={torStatus === 'checking'} className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-medium transition ${torStatus === 'checking' ? 'border-[#8c919d]/40 text-[#8c919d] cursor-wait' : 'border-white/10 bg-white/[0.03] text-white/90 hover:bg-white/[0.06]'}`}>{torStatus === 'checking' ? t('settings.torCheck') + '…' : t('settings.torCheck')}</button>
+                        <span className={`text-[10px] font-medium ${torStatus === 'connected' ? 'text-green-400' : torStatus === 'error' ? 'text-red-400' : 'text-[#8c919d]'}`}>{torStatus === 'connected' ? t('settings.torConnected') : torStatus === 'error' ? t('settings.torNotConnected') : torStatus === 'checking' ? t('settings.torCheck') + '…' : ''}</span>
+                      </div>
+                      <p className="text-[10px] text-[#8c919d]">Relay traffic routes through local Tor SOCKS proxy. Requires Tor running on this device (default port 9050).</p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
           </NovaListGroup>
 
           {/* Data & Storage */}

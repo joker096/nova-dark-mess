@@ -82,8 +82,8 @@ export default defineConfig(({ mode, command }) => {
       react(),
       tailwindcss(),
       cspPlugin(prodCsp, devCsp),
-      // Service Worker for offline caching and faster loads
-      VitePWA({
+      // Service Worker for offline caching and faster loads (production only)
+      isBuild && VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'robots.txt'],
         manifest: {
