@@ -62,6 +62,8 @@ import {
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
 import type { BotCommand, BotMessageEdit, BotOutgoingMessage } from '../lib/bots/types';
 import { BotSession } from '../lib/bots/session';
+import { identityPrivateKeys } from '../lib/crypto/identity';
+import { bufferToBase64 } from '../lib/crypto/aes';
 import {
   loadBotGroupPeers,
   registerBotGroupPeer,
@@ -179,6 +181,16 @@ interface ChatScreenProps {
    * messages to the bot runtime (docs/bots-roadmap.md §B1/B4).
    */
   getBotSession?: () => BotSession;
+  /** Optional app-wide signaling client reused for call control. */
+  sharedCallSignaling?: P2PSignalingClient | null;
+  /** Incoming call that arrived while this chat was not mounted. */
+  pendingIncomingCall?: {
+    chatId: string;
+    callId: string;
+    mode: 'voice' | 'video';
+    from: string;
+  } | null;
+  onPendingIncomingCallConsumed?: () => void;
 }
 
 interface ScheduledMessageItem {
@@ -229,6 +241,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onBotStartSent,
   onBotCallback,
   getBotSession,
+  sharedCallSignaling,
+  pendingIncomingCall,
+  onPendingIncomingCallConsumed,
 }) => {
   const { t } = useLanguage();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
@@ -1851,13 +1866,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, []);
 
   const beginMediaCall = useCallback(
-    (mode: MediaCallMode, target: string, callId: string) => {
+    (mode: MediaCallMode, target: string, callId: string): boolean => {
       const localFingerprint = identity?.fingerprint;
       const signaling = callSignalingRef.current;
       if (!localFingerprint || !signaling) {
         setCallConnectionStatus('failed');
         triggerPinnedToast('Signaling server is not configured');
-        return;
+        return false;
       }
 
       const privacyPrefs = loadPrivacyPrefs();
@@ -1866,7 +1881,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       if (privacyPrefs.webrtcRelayOnly && turnServers.length === 0) {
         setCallConnectionStatus('failed');
         triggerPinnedToast('TURN is required for relay-only calls; configure it in Settings → Privacy');
-        return;
+        return false;
       }
 
       const call = new P2PMediaCall({
@@ -1880,6 +1895,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         iceServers: turnServers.length > 0 ? turnServers : undefined,
       });
       mediaCallRef.current = call;
+      outgoingCallRef.current = { callId, mode, target };
       setOutgoingCall({ callId, mode, target });
       setCallConnectionStatus('connecting');
 
@@ -1896,6 +1912,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       call.onError(() => setCallConnectionStatus('failed'));
 
       void call.start();
+      return true;
     },
     [identity?.fingerprint, triggerPinnedToast],
   );
@@ -1908,9 +1925,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     if (!localFingerprint || isGroupChat) return;
 
     const signalingUrl = resolveSignalingUrl();
-    if (!signalingUrl) return;
+    if (!signalingUrl && !sharedCallSignaling) return;
 
-    const client = new P2PSignalingClient({ url: signalingUrl });
+    const client = sharedCallSignaling ?? new P2PSignalingClient({
+      url: signalingUrl,
+      registerFingerprint: localFingerprint,
+      signingPrivateKey: identity?.privateKeyRaw ? bufferToBase64(identityPrivateKeys(identity).ed25519Secret) : undefined,
+      signingPublicKey: identity?.signingPublicKey,
+    });
     callSignalingRef.current = client;
 
     const unsubscribe = client.onMessage((message) => {
@@ -1927,7 +1949,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       if (message.type === 'call_invite') {
         const mode = payload.mode === 'voice' || payload.mode === 'video' ? payload.mode : null;
         if (!mode) return;
-        if (mediaCallRef.current || incomingCallRef.current) {
+        if (mediaCallRef.current || incomingCallRef.current || outgoingCallRef.current) {
           void client.sendSignal({
             type: 'call_decline',
             senderFingerprint: localFingerprint,
@@ -1936,6 +1958,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           });
           return;
         }
+        incomingCallRef.current = { callId, mode, from: message.senderFingerprint };
         setIncomingCall({ callId, mode, from: message.senderFingerprint });
         return;
       }
@@ -1943,13 +1966,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       if (message.type === 'call_accept') {
         if (outgoingCallRef.current?.callId !== callId) return;
         clearCallInviteTimer();
-        beginMediaCall(outgoingCallRef.current.mode, outgoingCallRef.current.target, callId);
+        const pending = outgoingCallRef.current;
+        if (!beginMediaCall(pending.mode, pending.target, callId)) {
+          void client.sendSignal({
+            type: 'call_end',
+            senderFingerprint: localFingerprint,
+            targetFingerprint: pending.target,
+            payload: { callId },
+          });
+          outgoingCallRef.current = null;
+          setOutgoingCall(null);
+          setIsVideoCallOpen(false);
+        }
         return;
       }
 
       if (message.type === 'call_decline') {
         if (outgoingCallRef.current?.callId !== callId) return;
         clearCallInviteTimer();
+        outgoingCallRef.current = null;
         setOutgoingCall(null);
         setIsVideoCallOpen(false);
         triggerPinnedToast('Call declined');
@@ -1958,6 +1993,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
       if (message.type === 'call_end') {
         if (incomingCallRef.current?.callId === callId) {
+          incomingCallRef.current = null;
           setIncomingCall(null);
           triggerPinnedToast('Call ended');
           return;
@@ -1965,6 +2001,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         if (outgoingCallRef.current?.callId !== callId) return;
         clearCallInviteTimer();
         stopActiveMediaCall();
+        outgoingCallRef.current = null;
         setOutgoingCall(null);
         setIsVideoCallOpen(false);
         setIsVideoCallMinimized(false);
@@ -1972,10 +2009,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       }
     });
 
-    void client.connect();
+    if (!sharedCallSignaling) void client.connect();
     return () => {
       unsubscribe();
-      client.close();
+      if (!sharedCallSignaling) client.close();
       if (callSignalingRef.current === client) callSignalingRef.current = null;
     };
   }, [
@@ -1991,6 +2028,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useEffect(() => {
     incomingCallRef.current = incomingCall;
   }, [incomingCall]);
+
+  useEffect(() => {
+    if (!pendingIncomingCall || pendingIncomingCall.chatId !== chatId) return;
+    if (mediaCallRef.current || incomingCallRef.current || outgoingCallRef.current) {
+      onPendingIncomingCallConsumed?.();
+      return;
+    }
+    incomingCallRef.current = {
+      callId: pendingIncomingCall.callId,
+      mode: pendingIncomingCall.mode,
+      from: pendingIncomingCall.from,
+    };
+    setIncomingCall({
+      callId: pendingIncomingCall.callId,
+      mode: pendingIncomingCall.mode,
+      from: pendingIncomingCall.from,
+    });
+    onPendingIncomingCallConsumed?.();
+  }, [pendingIncomingCall, chatId]);
   useEffect(() => {
     outgoingCallRef.current = outgoingCall;
   }, [outgoingCall]);
@@ -2030,6 +2086,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         ? crypto.randomUUID()
         : `call_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
+    outgoingCallRef.current = { callId, mode, target: targetFingerprint };
     setOutgoingCall({ callId, mode, target: targetFingerprint });
     setCallMode(mode);
     setIsVideoCallOpen(true);
@@ -2052,6 +2109,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         targetFingerprint,
         payload: { callId },
       });
+      outgoingCallRef.current = null;
       setOutgoingCall(null);
       setIsVideoCallOpen(false);
       setCallConnectionStatus('failed');
@@ -2065,6 +2123,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     const signaling = callSignalingRef.current;
     if (!incoming || !localFingerprint || !signaling) return;
 
+    incomingCallRef.current = null;
     setIncomingCall(null);
     setCallMode(incoming.mode);
     setIsVideoCallOpen(true);
@@ -2078,7 +2137,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       targetFingerprint: incoming.from,
       payload: { callId: incoming.callId },
     });
-    beginMediaCall(incoming.mode, incoming.from, incoming.callId);
+    if (!beginMediaCall(incoming.mode, incoming.from, incoming.callId)) {
+      void signaling.sendSignal({
+        type: 'call_end',
+        senderFingerprint: localFingerprint,
+        targetFingerprint: incoming.from,
+        payload: { callId: incoming.callId },
+      });
+      setIsVideoCallOpen(false);
+    }
   };
 
   const handleDeclineIncomingCall = () => {
@@ -2093,6 +2160,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         payload: { callId: incoming.callId },
       });
     }
+    incomingCallRef.current = null;
     setIncomingCall(null);
   };
 
@@ -2101,8 +2169,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   const handleEndVideoCall = (durationFormatted: string) => {
     const mode = callMode;
-    const callId = outgoingCall?.callId;
-    const target = outgoingCall?.target;
+    const pendingCall = outgoingCallRef.current ?? outgoingCall;
+    const callId = pendingCall?.callId;
+    const target = pendingCall?.target;
     const localFingerprint = identity?.fingerprint;
     if (callId && target && localFingerprint) {
       void callSignalingRef.current?.sendSignal({
@@ -2113,6 +2182,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       });
     }
     clearCallInviteTimer();
+    outgoingCallRef.current = null;
     setOutgoingCall(null);
     stopActiveMediaCall();
     setIsVideoCallOpen(false);
@@ -2134,6 +2204,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     return () => {
       mediaCallRef.current?.end();
       mediaCallRef.current = null;
+      if (callInviteTimerRef.current !== null) {
+        window.clearTimeout(callInviteTimerRef.current);
+        callInviteTimerRef.current = null;
+      }
+      incomingCallRef.current = null;
+      outgoingCallRef.current = null;
+      setIncomingCall(null);
+      setOutgoingCall(null);
+      setIsVideoCallOpen(false);
     };
   }, [chatId]);
 
@@ -4209,10 +4288,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           renderItem={(item, _idx) => {
           if (item.type === 'date') {
             return (
-              <div
-                key={`date-${item.label}`}
-                className="flex justify-center my-3"
-              >
+              <div className="flex justify-center my-3">
                 <span className="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-[#8c919d]">
                   {item.label}
                 </span>
@@ -4222,11 +4298,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
           if (item.type === 'unread') {
             return (
-              <div
-                key="unread-divider"
-                data-testid="unread-divider"
-                className="flex items-center gap-3 my-2"
-              >
+              <div data-testid="unread-divider" className="flex items-center gap-3 my-2">
                 <div className="flex-1 h-px bg-[var(--nova-accent-color,#ff4e18)]/50" />
                 <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-wide uppercase">
                   {item.label}
@@ -4257,7 +4329,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           if (msg.system) {
             return (
               <div
-                key={msg.id}
                 id={`msg-${msg.id}`}
                 data-testid="system-message"
                 className={`flex justify-center my-1 ${isDeleting ? 'msg-deleting' : ''}`}
@@ -4272,7 +4343,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           if (msg.deleted) {
             return (
               <div
-                key={msg.id}
                 id={`msg-${msg.id}`}
                 className={`flex flex-col relative transition-all duration-300 ${
                   isMine ? 'items-end' : 'items-start'
@@ -4288,7 +4358,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
           return (
             <div
-              key={msg.id}
               id={`msg-${msg.id}`}
               className={`flex flex-col relative transition-all duration-300 ${item.groupStart ? 'mt-2' : 'mt-0'} ${
                 isMine ? 'items-end' : 'items-start'
@@ -4857,18 +4926,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <>
-                            <p>
-                              {isSearchOpen && searchQuery.trim().length > 0
-                                ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                                : renderMarkdown({ text: msg.text })}
-                              {msg.editedAt && (
-                                <span className="ml-1.5 text-[9px] italic text-white/60">
-                                  {t('chat.edited')}
-                                </span>
-                              )}
-                            </p>
-                          </>
+                          <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                            {isSearchOpen && searchQuery.trim().length > 0
+                              ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
+                              : renderMarkdown({ text: msg.text })}
+                            {msg.editedAt && (
+                              <span className="ml-1.5 text-[9px] italic text-white/60">
+                                {t('chat.edited')}
+                              </span>
+                            )}
+                          </div>
                         )}
                         <div className="flex items-center justify-between gap-2 text-[10px] text-white/80 mt-1.5 font-medium select-none">
                           <div className="flex items-center gap-1">
@@ -5033,14 +5100,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                       )}
 
                       {msg.text && (
-                        <p>
+                        <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
                           {isSearchOpen && searchQuery.trim().length > 0
                             ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
                             : renderMarkdown({ text: msg.text })}
                           {msg.editedAt && (
                             <span className="ml-1.5 text-[9px] italic text-[#717682]">{t('chat.edited')}</span>
                           )}
-                        </p>
+                        </div>
                       )}
 
                       <div className="flex items-center justify-between gap-1 text-[10px] text-[#717682] mt-1.5 font-medium select-none">

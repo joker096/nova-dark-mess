@@ -73,6 +73,8 @@ import { useSecurity } from './hooks/useSecurity';
 import { P2PManager } from './lib/p2p/p2pManager';
 import { P2PSignalingClient } from './lib/p2p/signaling';
 import { resolveSignalingUrl } from './lib/p2p/signalingConfig';
+import { identityPrivateKeys } from './lib/crypto/identity';
+import { bufferToBase64 } from './lib/crypto/aes';
 import { observePeerKey } from './lib/security/peerKeyJournal';
 import { MeshRelay } from './lib/p2p/relay';
 import { TransportManager } from './lib/network/TransportManager';
@@ -147,8 +149,30 @@ export default function App() {
     let signaling: P2PSignalingClient | null = null;
     let relay: MeshRelay | null = null;
     let transportManager: TransportManager | null = null;
+    let unsubscribeCallInvite: (() => void) | null = null;
     const start = async () => {
-      signaling = new P2PSignalingClient({ url: resolveSignalingUrl() });
+      signaling = new P2PSignalingClient({
+        url: resolveSignalingUrl(),
+        registerFingerprint: identity.fingerprint,
+        signingPrivateKey: identity.privateKeyRaw ? bufferToBase64(identityPrivateKeys(identity).ed25519Secret) : undefined,
+        signingPublicKey: identity.signingPublicKey,
+      });
+      setCallSignaling(signaling);
+      unsubscribeCallInvite = signaling.onMessage((message) => {
+        if (message.targetFingerprint !== identity.fingerprint) return;
+        if (message.type !== 'call_invite') return;
+        const payload = (message.payload ?? {}) as { callId?: unknown; mode?: unknown };
+        const callId = typeof payload.callId === 'string' ? payload.callId : null;
+        const mode = payload.mode === 'voice' || payload.mode === 'video' ? payload.mode : null;
+        if (!callId || !mode) return;
+        const chatId = Object.entries(peerFingerprintsRef.current)
+          .find(([, fp]) => fp === message.senderFingerprint)?.[0];
+        if (!chatId) return;
+        setPendingIncomingCall({ chatId, callId, mode, from: message.senderFingerprint });
+        if (viewRef.current.chatId !== chatId || viewRef.current.screen !== 'chat-katie') {
+          navigate('chat-katie', { chatId });
+        }
+      });
       relay = new MeshRelay(identity.fingerprint);
       relayRef.current = relay;
 
@@ -265,7 +289,9 @@ export default function App() {
     return () => {
       manager?.close();
       transportManager?.disconnect();
+      unsubscribeCallInvite();
       signaling?.close();
+      setCallSignaling(null);
       relay?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -322,6 +348,13 @@ export default function App() {
     Array<{ screen: ScreenId; chatId: string; profileId: string; channelId: string }>
   >([]);
   const [activeChatId, setActiveChatId] = useState<string>('katie');
+  const [callSignaling, setCallSignaling] = useState<P2PSignalingClient | null>(null);
+  const [pendingIncomingCall, setPendingIncomingCall] = useState<{
+    chatId: string;
+    callId: string;
+    mode: 'voice' | 'video';
+    from: string;
+  } | null>(null);
   const [activeProfileId, setActiveProfileId] = useState<string>('katie');
   const [activeChannelId, setActiveChannelId] = useState<string>(KYIV_CHANNEL_ID);
   // Set when a link points at one post's comments; cleared once the channel
@@ -788,6 +821,9 @@ export default function App() {
             pendingBotStart={pendingBotStart}
             onBotStartSent={() => setPendingBotStart(null)}
             onBotCallback={handleBotCallback}
+            sharedCallSignaling={callSignaling}
+            pendingIncomingCall={pendingIncomingCall}
+            onPendingIncomingCallConsumed={() => setPendingIncomingCall(null)}
           />
         );
       }
@@ -805,7 +841,6 @@ export default function App() {
             }}
             onOpenChannel={openChannel}
             onOpenProfile={() => openProfile(account.id)}
-            onOpenMeshMap={() => navigate('mesh-map')}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenPremium={() => setIsPremiumOpen(true)}
@@ -838,6 +873,9 @@ export default function App() {
             pendingBotStart={pendingBotStart}
             onBotStartSent={() => setPendingBotStart(null)}
             onBotCallback={handleBotCallback}
+            sharedCallSignaling={callSignaling}
+            pendingIncomingCall={pendingIncomingCall}
+            onPendingIncomingCallConsumed={() => setPendingIncomingCall(null)}
           />
         );
       }
@@ -1011,22 +1049,7 @@ export default function App() {
           )}
         </button>
 
-          {/* Mesh Map tab */}
-          <button
-            onClick={() => navigate('mesh-map')}
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-              currentScreen === 'mesh-map'
-                ? 'bg-[var(--nova-accent-color)] text-white shadow-lg shadow-[var(--nova-accent-color)]/30'
-                : 'text-white/45 hover:text-white hover:bg-white/[0.08]'
-            }`}
-            title={t('meshMap.title')}
-            aria-label={t('meshMap.title')}
-          >
-            <MapPin className={`w-5 h-5 ${currentScreen === 'mesh-map' ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-        {currentScreen === 'mesh-map' && (
-          <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-        )}
-      </button>
+          
 
       {/* Sites tab */}
       <button
@@ -1102,7 +1125,6 @@ export default function App() {
           }}
           onOpenChannel={openChannel}
           onOpenProfile={() => openProfile(account.id)}
-          onOpenMeshMap={() => navigate('mesh-map')}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenPremium={() => setIsPremiumOpen(true)}
@@ -1221,6 +1243,7 @@ export default function App() {
             setPendingBotStart({ chatId: botId, payload: '' });
             navigate('chat-katie', { chatId: botId });
           }}
+          onOpenMeshMap={() => navigate('mesh-map')}
         />
       </Suspense>
 

@@ -74,6 +74,24 @@ certificate when the client is served over HTTPS.
 `turn:turn.example.org:3478` works for most networks. For restrictive networks,
 add `?transport=tcp` as a second URL in `VITE_TURN_URLS`.
 
+## Reverse proxy
+
+WebSocket needs an HTTP/1.1 upgrade. For nginx in front of `server.js`:
+
+```nginx
+location /api/signaling {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    proxy_read_timeout 3600s;
+}
+```
+
+Without these headers the handshake fails and the client keeps retrying. The
+same rule applies to Caddy/Northflank/Traefik ingress configuration.
+
 ## Verify
 
 1. Start the relay and the web client with the same signaling configuration.

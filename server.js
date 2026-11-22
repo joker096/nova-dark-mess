@@ -9,8 +9,9 @@
  * Design constraints (see ROADMAP.md "Guiding constraints"):
  *   - No PII collection: the IPN handler stores only a signed, hash-chained
  *     receipt (payment id + timestamp + plan + amount). No email, no name.
- *   - No extra servers for core functionality: this endpoint is the only
- *     server the promo site needs; messaging/calls/etc. stay P2P.
+ *   - No extra servers for core functionality: this process also exposes the
+ *     small WebRTC signaling bus (`/api/signaling`); messages and media stay
+ *     P2P (media may be relayed by an external TURN server).
  *   - Stateful by design for receipts: a small `receipts/` directory on disk
  *     (one JSON file per payment id) is the only persistent state.
  *
@@ -58,7 +59,7 @@ try {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config();
+dotenv.config({ path: '.env', override: true });
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '8080', 10);
@@ -169,7 +170,7 @@ const PAYMENTO_SECRETS = (process.env.PAYMENTO_SECRET_KEYS || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
-const PAYMENTO_SECRET = (PAYMENTO_SECRETS[0] || process.env.PAYMENTO_SECRET_KEY || process.env.PAYMENTO_SECRET || '').trim();
+const PAYMENTO_SECRET = (PAYMENTO_SECRETS[0] || process.env.PAYMENTO_SECRET || process.env.PAYMENTO_SECRET_KEY || '').trim();
 if (PAYMENTO_SECRET && !PAYMENTO_SECRETS.includes(PAYMENTO_SECRET)) PAYMENTO_SECRETS.unshift(PAYMENTO_SECRET);
 const PAYMENTO_RETURN_URL = (process.env.PAYMENTO_RETURN_URL || '').trim();
 const PAYMENTO_VERIFY_URL = (process.env.PAYMENTO_VERIFY_URL || `${PAYMENTO_API_URL}/v1/payment/verify`).trim();
