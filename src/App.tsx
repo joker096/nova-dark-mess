@@ -113,7 +113,7 @@ const OnboardingWizard = lazy(() =>
   import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
 );
 
-type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites';
+type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous';
 
 export default function App() {
   const { t, language } = useLanguage();
@@ -797,12 +797,6 @@ export default function App() {
             onInviteConsumed={() => setPendingContactInvite(null)}
           />
         );
-      case 'sites':
-        return <SitesScreen
-            onBack={goBack}
-            siteHandoff={pendingSiteHandoff}
-            onHandoffDone={() => setPendingSiteHandoff(null)}
-          />;
       case 'chat-katie':
       case 'chats':
       default: {
@@ -833,6 +827,28 @@ export default function App() {
   // Mobile Single-Pane Screen renderer
   const renderMobileScreen = () => {
     switch (currentScreen) {
+      case 'channel-kyiv':
+        if (!activeChannelId) {
+          return (
+            <ChannelListPanel
+              key="channel-list"
+              channels={channels}
+              activeChannelId={activeChannelId}
+              onSelectChannel={openChannel}
+              onCreateChannel={handleCreateChannel}
+              onTogglePopular={handleToggleChannelPopular}
+              onDeleteChannels={handleDeleteChannels}
+              onBack={goBack}
+            />
+          );
+        }
+        return (
+          <ChannelScreen
+            key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
+            {...channelScreenProps}
+            onBack={goBack}
+          />
+        );
       case 'chats':
         return (
           <ChatsScreen
@@ -879,14 +895,6 @@ export default function App() {
           />
         );
       }
-      case 'channel-kyiv':
-        return (
-          <ChannelScreen
-            key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
-            {...channelScreenProps}
-            onBack={goBack}
-          />
-        );
       case 'profile-katie':
         return (
           <ProfileScreen
@@ -932,12 +940,6 @@ export default function App() {
             onInviteConsumed={() => setPendingContactInvite(null)}
           />
         );
-      case 'sites':
-        return <SitesScreen
-            onBack={goBack}
-            siteHandoff={pendingSiteHandoff}
-            onHandoffDone={() => setPendingSiteHandoff(null)}
-          />;
       default:
         return null;
     }
@@ -1001,10 +1003,7 @@ export default function App() {
           {/* Kyiv Channel tab */}
           <NovaTooltip label={t('common.channels')}>
           <button
-            onClick={() => {
-              setActiveChatId('kyiv-channel');
-              setCurrentScreen('channel-kyiv');
-            }}
+            onClick={() => openChannel()}
               className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
               isDesktopChannelActive
                 ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
@@ -1067,7 +1066,6 @@ export default function App() {
       )}
     </button>
   </nav>
-
         <div className="flex flex-col items-center gap-2">
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
@@ -1095,9 +1093,11 @@ export default function App() {
                 }}
               />
             )}
-            <div className="w-full h-full bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-bold text-xs flex items-center justify-center">
-              {account.displayName.slice(0, 2).toUpperCase()}
-            </div>
+            {(!account.avatar || avatarLoadFailed) && (
+              <div className="w-full h-full bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] font-bold text-xs flex items-center justify-center">
+                {account.displayName.slice(0, 2).toUpperCase()}
+              </div>
+            )}
             {premium && (
               <span
                 data-testid="premium-crown"

@@ -159,7 +159,7 @@ describe('UI visual snapshot - NovaColorChip', () => {
 
   it('matches selected color chip visual snapshot', () => {
     const { container } = render(<NovaColorChip selected onSelect={vi.fn()}>Blue</NovaColorChip>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden disabled:opacity-60 disabled:pointer-events-none bg-[var(--nova-accent-color,#ff4e18)]/10 border-[var(--nova-accent-color,#ff4e18)]/40 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/25"><div class="relative w-6 h-6 rounded-full border border-white/20 shadow-sm overflow-hidden"><div class="absolute inset-1 rounded-full bg-white/30"></div></div><span class="text-[11px] font-medium "></span>Blue</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl border border-[var(--border-strong)] transition cursor-pointer relative overflow-hidden disabled:opacity-60 disabled:pointer-events-none bg-[var(--nova-accent-color,#ff4e18)]/10 border-[var(--nova-accent-color,#ff4e18)]/40 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/25"><div class="relative w-6 h-6 rounded-full border border-[var(--border-strong)] shadow-sm overflow-hidden"><div class="absolute inset-1 rounded-full bg-[var(--bg-surface-2)]"></div></div><span class="text-[11px] font-medium "></span>Blue</button>"`);
     const chip = screen.getByRole('button');
     expect(chip.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/10');
     expect(chip.className).toContain('border-[var(--nova-accent-color,#ff4e18)]/40');
@@ -170,10 +170,10 @@ describe('UI visual snapshot - NovaColorChip', () => {
     const { container } = render(
       <NovaColorChip selected={false} onSelect={vi.fn()}>Blue</NovaColorChip>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden disabled:opacity-60 disabled:pointer-events-none bg-white/[0.03] border-transparent hover:bg-white/[0.06]"><div class="relative w-6 h-6 rounded-full border border-white/20 shadow-sm overflow-hidden"><div class="absolute inset-1 rounded-full bg-white/30"></div></div><span class="text-[11px] font-medium "></span>Blue</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-1 py-2 px-2 rounded-xl border border-[var(--border-strong)] transition cursor-pointer relative overflow-hidden disabled:opacity-60 disabled:pointer-events-none bg-[var(--bg-surface-2)] border-transparent hover:bg-[var(--bg-hover)]"><div class="relative w-6 h-6 rounded-full border border-[var(--border-strong)] shadow-sm overflow-hidden"><div class="absolute inset-1 rounded-full bg-[var(--bg-surface-2)]"></div></div><span class="text-[11px] font-medium "></span>Blue</button>"`);
     const chip = screen.getByRole('button');
-    expect(chip.className).toContain('bg-white/[0.03]');
-    expect(chip.className).toContain('border-transparent');
+    expect(chip.className).toContain('bg-[var(--bg-surface-2)]');
+    expect(chip.className).toContain('border-[var(--border-strong)]');
     expect(chip.getAttribute('aria-pressed')).toBe('false');
   });
 });
@@ -222,10 +222,10 @@ describe('UI visual snapshot - NovaNavButton', () => {
 
   it('matches inactive nav button visual snapshot', () => {
     const { container } = render(<NovaNavButton active={false} icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-white/50 hover:text-white"><span class="w-5 h-5 fill-white/50">msg</span><span class="text-[9px] font-normal">Chats</span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><span class="w-5 h-5 fill-[var(--text-secondary)]">msg</span><span class="text-[9px] font-normal">Chats</span></button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('text-white/50');
-    expect(btn.className).toContain('hover:text-white');
+    expect(btn.className).toContain('text-[var(--text-secondary)]');
+    expect(btn.className).toContain('hover:text-[var(--text-primary)]');
     expect(btn.getAttribute('aria-pressed')).toBe('false');
   });
 });

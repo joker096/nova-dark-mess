@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Plus, Radio, Search, Star, Trash2, Check, Lock } from 'lucide-react';
+import { Plus, Radio, Search, Star, Trash2, Check, Lock, ArrowLeft } from 'lucide-react';
 import type { ChannelDraft, ChannelInfo } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { ChannelAvatar } from './ChannelAvatar';
@@ -13,6 +13,7 @@ interface ChannelListPanelProps {
   onCreateChannel?: (draft: ChannelDraft) => ChannelInfo | void;
   onTogglePopular?: (channelId: string) => void;
   onDeleteChannels?: (channelIds: string[]) => void;
+  onBack?: () => void;
 }
 
 export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
@@ -22,6 +23,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
   onCreateChannel,
   onTogglePopular,
   onDeleteChannels,
+  onBack,
 }) => {
   const { t, language } = useLanguage();
   const [createOpen, setCreateOpen] = useState(false);
@@ -125,6 +127,16 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
   return (
     <div className="flex h-full flex-col bg-[#0b0c10] text-white select-none">
       <div className="flex shrink-0 items-center gap-3 px-5 pb-2 pt-4">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/5 bg-[#1e2029]/80 text-white/50 hover:bg-white/10 hover:text-white transition active:scale-95"
+            aria-label={t('common.back', 'Back')}
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+        )}
         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
           <Radio className="h-4 w-4" />
         </div>

@@ -290,7 +290,7 @@ function renderBlocks(
       blocks.push(
         <h3
           key={`${keyBase}-h3-${i}`}
-          className="text-lg font-bold text-white my-2"
+          className="text-lg font-bold text-[var(--text-primary)] my-2"
         >
           {renderInline(trimmed.slice(4), opts, `${keyBase}-h3-inner-${i}`)}
         </h3>
@@ -302,7 +302,7 @@ function renderBlocks(
       blocks.push(
         <h2
           key={`${keyBase}-h2-${i}`}
-          className="text-xl font-bold text-white my-2"
+          className="text-xl font-bold text-[var(--text-primary)] my-2"
         >
           {renderInline(trimmed.slice(3), opts, `${keyBase}-h2-inner-${i}`)}
         </h2>
@@ -314,7 +314,7 @@ function renderBlocks(
       blocks.push(
         <h1
           key={`${keyBase}-h1-${i}`}
-          className="text-2xl font-bold text-white my-2"
+          className="text-2xl font-bold text-[var(--text-primary)] my-2"
         >
           {renderInline(trimmed.slice(2), opts, `${keyBase}-h1-inner-${i}`)}
         </h1>
@@ -327,7 +327,7 @@ function renderBlocks(
       listItems.push(
         <li
           key={`${keyBase}-li-${i}`}
-          className="my-1 pl-4 text-white"
+          className="my-1 pl-4 text-[var(--text-primary)]"
         >
           {renderInline(trimmed.slice(2), opts, `${keyBase}-li-inner-${i}`)}
         </li>

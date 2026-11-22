@@ -2124,6 +2124,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 </div>
                 <div className="space-y-1 px-1">
+                  {/* Passphrase input for Google Drive backup */}
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-medium text-white/50">Passphrase (min 8 chars)</label>
+                    <input
+                      type="password"
+                      value={exportPassphrase}
+                      onChange={(e) => setExportPassphrase(e.target.value)}
+                      className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-3 py-1.5 text-[11px] text-white focus:outline-none focus:border-[var(--nova-accent-color)] transition"
+                      placeholder="••••••••"
+                    />
+                  </div>
                   <div className="flex gap-2">
                     <button
                       onClick={handleGDriveBackup}
