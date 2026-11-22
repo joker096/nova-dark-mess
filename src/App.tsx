@@ -7,7 +7,6 @@ import {
   Folder,
   Users,
   MapPin,
-  Globe,
   ArrowLeft,
   Crown,
 } from 'lucide-react';
@@ -114,7 +113,7 @@ const OnboardingWizard = lazy(() =>
   import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
 );
 
-type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous';
+type ScreenId = 'chats' | 'chat-katie' | 'channel-kyiv' | 'profile-katie' | 'analytics' | 'mesh-map' | 'anonymous' | 'sites';
 
 export default function App() {
   const { t, language } = useLanguage();
@@ -567,6 +566,11 @@ export default function App() {
     navigate('analytics');
   };
 
+  const openSites = () => {
+    setIsSettingsOpen(false);
+    navigate('sites');
+  };
+
   const openChannel = (channelId?: string) => {
     if (typeof channelId === 'string' && channelId) {
       setActiveChannelId(channelId);
@@ -781,6 +785,8 @@ export default function App() {
         );
       case 'analytics':
         return <AnalyticsScreen onBack={goBack} />;
+      case 'sites':
+        return <SitesScreen onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="w-full h-full p-4">
@@ -907,6 +913,8 @@ export default function App() {
         );
       case 'analytics':
         return <AnalyticsScreen onBack={goBack} />;
+      case 'sites':
+        return <SitesScreen onBack={goBack} />;
       case 'mesh-map':
         return (
           <div className="flex h-full w-full flex-col bg-[#090a0e]">
@@ -1030,43 +1038,7 @@ export default function App() {
           >
             <Folder className="w-5 h-5" />
           </button>
-
-
-
-          {/* Analytics tab */}
-          <button
-            onClick={() => navigate('analytics')}
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-              currentScreen === 'analytics'
-                ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]'
-            }`}
-            title={t('analytics.title')}
-          >
-            <BarChart3 className={`w-5 h-5 ${currentScreen === 'analytics' ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-          {currentScreen === 'analytics' && (
-            <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-          )}
-        </button>
-
-          
-
-      {/* Sites tab */}
-      <button
-        onClick={() => { setActiveChatId(''); setCurrentScreen('sites'); }}
-        className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-          currentScreen === 'sites'
-            ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]'
-        }`}
-        title={t('sites.title')}
-      >
-        <Globe className="w-5 h-5" />
-      {currentScreen === 'sites' && (
-        <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-      )}
-    </button>
-  </nav>
+      </nav>
         <div className="flex flex-col items-center gap-2">
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
@@ -1237,6 +1209,7 @@ export default function App() {
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
           onOpenAnalytics={openAnalytics}
+          onOpenSites={openSites}
           getBotSession={botsEnabled ? getBotSession : undefined}
           pendingBotInstall={pendingBotInstall}
           onBotInstallHandled={() => setPendingBotInstall(null)}

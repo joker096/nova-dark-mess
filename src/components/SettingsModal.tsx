@@ -178,6 +178,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   onOpenAnalytics,
+  onOpenSites,
   getBotSession,
   pendingBotInstall,
   onBotInstallHandled,

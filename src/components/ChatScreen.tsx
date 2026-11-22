@@ -3679,9 +3679,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     ) : (
                       <div className="flex items-center gap-1 mt-0.5 select-none">
                         {isProfileOnline && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--online)] shadow-[0_0_6px_rgba(52,199,89,0.7)]" />
                         )}
-                        <span className="max-w-[140px] truncate whitespace-nowrap text-[10px] text-[#868b98] font-normal leading-none">
+                        <span className="max-w-[140px] truncate whitespace-nowrap text-[10px] text-[var(--text-tertiary)] font-normal leading-none">
                           {profile.status}
                         </span>
                       </div>
@@ -3976,7 +3976,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 <p className="text-[11px] text-[#8c919d] mt-0.5">
                   {t('chat.e2eeVerifyDesc')}
                 </p>
-                <p className="text-[10px] font-mono text-[#8c919d] mt-1 break-all">
+                <p className="text-[10px] font-mono text-[var(--text-tertiary)] mt-1 break-all">
                   {peerFingerprint ?? '—'}
                 </p>
               </div>
@@ -3987,7 +3987,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                 data-testid="peer-key-change-history"
                 className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 mb-2"
               >
-                <p className="text-xs font-semibold text-[var(--nova-warning-text)] mb-2">
+                <p className="text-xs font-semibold text-[var(--text-secondary)] mb-2">
                   {keyChangedLabel}
                 </p>
                 <div className="space-y-2 max-h-32 overflow-y-auto">
@@ -3995,19 +3995,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
                     <div
                       key={change.id}
                       data-testid="peer-key-change-entry"
-                      className="text-[10px] text-[var(--nova-text-secondary)]"
+                      className="text-[10px] text-[var(--text-secondary)]"
                     >
                       <p>{new Date(change.changedAt).toLocaleString()}</p>
                       <p className="font-mono break-all">
                         {change.previousFingerprint} → {change.currentFingerprint}
                       </p>
                       {change.previousSigningKeyId !== change.currentSigningKeyId && (
-                        <p className="font-mono break-all text-[var(--nova-text-muted)]">
+                        <p className="font-mono break-all text-[var(--text-tertiary)]">
                           {change.previousSigningKeyId} → {change.currentSigningKeyId}
                         </p>
                       )}
                       {change.previousIdentityKeyId !== change.currentIdentityKeyId && (
-                        <p className="font-mono break-all text-[var(--nova-text-muted)]">
+                        <p className="font-mono break-all text-[var(--text-tertiary)]">
                           {change.previousIdentityKeyId} → {change.currentIdentityKeyId}
                         </p>
                       )}
