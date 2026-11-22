@@ -6489,9 +6489,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
               role="menu"
               aria-label={t('chat.chatActions')}
               style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
-              className="fixed z-50 max-h-[calc(100vh-1rem)] w-64 overflow-y-auto rounded-2xl border border-white/10 bg-[#151621]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
+              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
             >
-              <div className="px-3 py-2 border-b border-white/10 text-[10px] font-bold uppercase tracking-wider text-white/50">
+              <div className="px-3 py-2 border-b border-[var(--border-strong)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
                 {t('chat.chatActions')}
               </div>
               <button

@@ -7,6 +7,7 @@ import {
   Folder,
   Users,
   MapPin,
+  Globe,
   ArrowLeft,
   Crown,
 } from 'lucide-react';
@@ -1060,7 +1061,7 @@ export default function App() {
         }`}
         title={t('sites.title')}
       >
-        <MessageSquare className="w-5 h-5" />
+        <Globe className="w-5 h-5" />
       {currentScreen === 'sites' && (
         <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
       )}

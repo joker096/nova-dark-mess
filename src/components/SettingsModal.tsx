@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Sparkles, DollarSign, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2 } from 'lucide-react';
+import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Sparkles, DollarSign, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
@@ -63,6 +63,7 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenAnalytics?: () => void;
+  onOpenSites?: () => void;
   /** Bot session for Settings → Bots management (Phase B3). */
   getBotSession?: () => BotSession;
   /** Pending bot install from deep link (Phase B3). */
@@ -2303,6 +2304,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {analyticsActiveChats} · {t('analytics.activeChats')}
                 </span>
               </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
+          </button>
+
+          <SectionHeader icon={<Globe className="w-3.5 h-3.5" />} title={t('sites.title')} />
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenSites?.();
+            }}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-left hover:bg-white/[0.07] transition cursor-pointer active:scale-[0.99]"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <Globe className="w-4 h-4" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold text-white/90">{t('sites.manageWidgets')}</p>
+              <p className="text-[10.5px] text-[#8c919d] truncate">{t('sites.manageWidgetsDesc')}</p>
             </div>
             <ChevronRight className="w-4 h-4 text-white/35 shrink-0" />
           </button>

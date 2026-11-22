@@ -1228,6 +1228,8 @@
   },
   "sites": {
     "title": "Sites",
+    "manageWidgets": "Manage chat widgets",
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites.",
     "noSites": "No sites yet",
     "noSitesDesc": "Connect your first site to receive chat messages from visitors.",
     "connectSite": "Connect site",
