@@ -23,11 +23,11 @@ export const NovaBadge = forwardRef<HTMLSpanElement, NovaBadgeProps>(
     const displayValue = typeof value === 'number' && value > max ? `${max}+` : String(value);
 
     const variantClasses = {
-      default: 'bg-[var(--c-badge)] text-[var(--c-on-primary)]',
-      muted: 'bg-[var(--c-badge-muted)] text-white',
-      success: 'bg-emerald-500 text-white',
-      warning: 'bg-amber-500 text-white',
-      danger: 'bg-red-500 text-white',
+      default: 'bg-[var(--accent)] text-[var(--text-on-accent)]',
+      muted: 'bg-[var(--text-disabled)] text-[var(--text-primary)]',
+      success: 'bg-[var(--success-soft)] text-[var(--success)]',
+      warning: 'bg-[var(--warning-soft)] text-[var(--warning)]',
+      danger: 'bg-[var(--danger-soft)] text-[var(--danger)]',
     };
 
     const sizeClasses = {
@@ -65,7 +65,7 @@ export const NovaBadge = forwardRef<HTMLSpanElement, NovaBadgeProps>(
         {displayValue}
       </span>
     );
-  }
+  },
 );
 
 NovaBadge.displayName = 'NovaBadge';

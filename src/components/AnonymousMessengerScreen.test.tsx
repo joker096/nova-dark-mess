@@ -41,23 +41,59 @@ vi.mock('../hooks/useAccount', () => ({
 
 vi.mock('../lib/storage/db', () => ({ dbInstance: mocks.db }));
 
+// Mock privacyMode to return empty defaults for tests
+vi.mock('../lib/network/privacyMode', () => ({
+  loadPrivacyPrefs: () => ({
+    metadataMinimization: false,
+    presenceSharing: false,
+    presenceHashing: true,
+    presenceTtl: 'normal',
+    webrtcRelayOnly: false,
+    relayEndpoints: [],
+    turnServers: [],
+    torEnabled: false,
+    torSocksPort: 9050,
+    analyticsConsent: false,
+    crashReports: false,
+  }),
+  savePrivacyPrefs: vi.fn(),
+  shouldEmitCoverTraffic: () => false,
+  readBatteryStatus: async () => ({ level: 1, charging: true }),
+  probeTor: async () => ({ ok: false, error: 'not running' }),
+  createNetworkProfile: vi.fn(),
+  applyNetworkProfile: vi.fn(),
+  buildNetworkProfileLink: vi.fn(),
+  parseNetworkProfileLink: vi.fn(),
+}));
+
 vi.mock('../lib/anon/transport', () => ({
   createAnonTransport: mocks.createAnonTransport,
 }));
 
-vi.mock('../lib/anon/pairing', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../lib/anon/pairing')>();
-  return {
-    ...actual,
-    createInvitation: mocks.createInvitation,
-    receiveInboxPackets: mocks.receiveInboxPackets,
-    ackInboxPackets: mocks.ackInboxPackets,
-    sendContactOffer: mocks.sendContactOffer,
-    sendContactMessage: mocks.sendContactMessage,
-    failoverInbox: mocks.failoverInbox,
-    migrateInbox: mocks.migrateInbox,
-  };
-});
+vi.mock('../lib/anon/pairing', () => ({
+  createInvitation: mocks.createInvitation,
+  receiveInboxPackets: mocks.receiveInboxPackets,
+  ackInboxPackets: mocks.ackInboxPackets,
+  sendContactOffer: mocks.sendContactOffer,
+  sendContactMessage: mocks.sendContactMessage,
+  failoverInbox: mocks.failoverInbox,
+  migrateInbox: mocks.migrateInbox,
+  contactIdentity: () => 'contact-id',
+  isBlockedContact: () => false,
+  inviteFromInbox: (inbox: any) => inbox,
+  standbyInvite: () => null,
+  hasStandby: () => false,
+  standbyInbox: () => null,
+  encodeContactOffer: () => 'encoded-offer',
+  decodeContactOffer: () => null,
+  acceptInvitation: vi.fn(),
+  prepareInvitationAcceptance: vi.fn(),
+  contactFromOffer: () => null,
+  receiveInboxMessages: vi.fn(),
+  receiveContactOffers: vi.fn(),
+  sendContactMessage: mocks.sendContactMessage,
+  receiveContactMessages: vi.fn(),
+}));
 
 vi.mock('../lib/anon/tor', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/anon/tor')>();
