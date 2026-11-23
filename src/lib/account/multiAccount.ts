@@ -1,4 +1,5 @@
-import { AccountProfile, loadAccount, saveAccount, updateAccount, ACCOUNT_STORAGE_KEY } from './account';
+import { useState, useEffect } from 'react';
+import { AccountProfile, loadAccount } from './account';
 
 export const MULTI_ACCOUNT_STORAGE_KEY = 'nova_multi_accounts_v1';
 export const ACTIVE_ACCOUNT_KEY = 'nova_active_account_id';
@@ -220,5 +221,3 @@ export function useAccounts(): {
     setPrimary: setPrimaryAccount,
   };
 }
-
-import { useState, useEffect } from 'react';

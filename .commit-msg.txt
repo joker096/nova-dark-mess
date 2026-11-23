@@ -1,0 +1,9 @@
+docs: document hybrid post-quantum handshake (PQ roadmap item 2)
+
+Describe the already-implemented hybrid handshake (X25519 + ML-KEM-768
+→ Double Ratchet) in docs/crypto-handshake.md so the claim in the landing
+and article (ML-KEM-768 post-quantum) is backed by a protocol description.
+ML-KEM-768 key generation, encapsulation and decapsulation live in
+src/lib/crypto/postQuantum.ts; the pqKem identity field in src/lib/crypto/identity.ts.
+
+Co-authored-by: Andromity <333054755+andromity-bot@users.noreply.github.com>
