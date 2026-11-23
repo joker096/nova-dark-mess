@@ -56,6 +56,7 @@ import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
+import { AccountSwitcher } from './AccountSwitcher';
 import {
   ACCENT_COLORS,
   APP_THEME_KEY,
@@ -362,6 +363,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
   const [moderationOpen, setModerationOpen] = useState(false);
   const [blockedUsersOpen, setBlockedUsersOpen] = useState(false);
+  const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
 
   // Google Drive backup state
   const [gdriveConnected, setGdriveConnected] = useState(false);
