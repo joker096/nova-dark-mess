@@ -46,22 +46,34 @@ vi.mock('../hooks/useSecurity', () => ({
   useSecurity: () => ({ identity: securityState.identity }),
 }));
 vi.mock('../hooks/useAccount', () => ({
-  useAccount: () => ({
-    account: {
+  useAccount: () => {
+    // Read from multi-account storage for test consistency
+    const accounts = JSON.parse(localStorage.getItem(MULTI_ACCOUNT_STORAGE_KEY) || '[]');
+    const activeAccount = accounts.find((a: any) => a.id === CURRENT_USER.id) || accounts[0];
+    const account = activeAccount || {
       displayName: 'Nova user',
       nickname: '@nova_user',
       phone: '',
       avatar: '',
       status: 'Online',
       createdAt: Date.now(),
-    },
-    updateAccount: vi.fn((patch: any) => ({ ...patch })),
-    accounts: [],
-    activeAccount: null,
-    switchAccount: vi.fn(),
-    addAccount: vi.fn(),
-    removeAccount: vi.fn(),
-  }),
+    };
+    return {
+      account,
+      updateAccount: vi.fn((patch: any) => {
+        if (activeAccount) {
+          Object.assign(activeAccount, patch);
+          localStorage.setItem(MULTI_ACCOUNT_STORAGE_KEY, JSON.stringify(accounts));
+        }
+        return { ...account, ...patch };
+      }),
+      accounts,
+      activeAccount,
+      switchAccount: vi.fn(),
+      addAccount: vi.fn(),
+      removeAccount: vi.fn(),
+    };
+  },
 }));
 vi.mock('../lib/premium', () => ({
   isPremium: () => premiumState.active,
