@@ -4,386 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mess&amp;Anger — защищённый P2P-мессенджер с E2E-шифрованием без номера телефона</title>
-<meta name="description" content="Mess&Anger (Nova Dark Messenger) — тёмный мессенджер с постквантовым end-to-end шифрованием (AES-256 + ML-KEM-768), каналами, историями и mesh-сетью. Без номера телефона, данные хранятся на вашем устройстве. Доступен в Google Play.">
+<meta name="description" content="Mess&amp;Anger (Nova Dark Messenger) — тёмный мессенджер с постквантовым end-to-end шифрованием (AES-256 + ML-KEM-768), каналами, историями и mesh-сетью. Без номера телефона, данные хранятся на вашем устройстве. Доступен в Google Play.">
 <meta name="keywords" content="защищённый мессенджер, E2E шифрование, P2P мессенджер, мессенджер без номера телефона, ML-KEM-768, постквантовое шифрование, mesh сеть, анонимный мессенджер, альтернатива Telegram">
-<meta name="author" content="Mess&Anger">
+<meta name="author" content="Mess&amp;Anger">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="theme-color" content="#050507">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://mess.cvr.name/">
 <link rel="alternate" hreflang="ru" href="https://mess.cvr.name/">
+<link rel="alternate" hreflang="en" href="https://mess.cvr.name/en/">
+<link rel="alternate" hreflang="de" href="https://mess.cvr.name/de/">
+<link rel="alternate" hreflang="fr" href="https://mess.cvr.name/fr/">
+<link rel="alternate" hreflang="es" href="https://mess.cvr.name/es/">
+<link rel="alternate" hreflang="zh" href="https://mess.cvr.name/zh/">
+<link rel="alternate" hreflang="ja" href="https://mess.cvr.name/ja/">
+<link rel="alternate" hreflang="ko" href="https://mess.cvr.name/ko/">
 <link rel="alternate" hreflang="x-default" href="https://mess.cvr.name/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Mess&Anger">
+<meta property="og:site_name" content="Mess&amp;Anger">
 <meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ko_KR">
 <meta property="og:url" content="https://mess.cvr.name/">
-<meta property="og:title" content="Mess&Anger — мессенджер, который знает о вас только то, что вы сами скажете">
+<meta property="og:title" content="Mess&amp;Anger — мессенджер, который знает о вас только то, что вы сами скажете">
 <meta property="og:description" content="E2E-шифрование, каналы, истории и mesh-сеть. Без номера телефона. Всё хранится на вашем устройстве.">
 <meta property="og:image" content="https://mess.cvr.name/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Mess&Anger — защищённый тёмный мессенджер">
+<meta property="og:image:alt" content="Mess&amp;Anger — защищённый тёмный мессенджер">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mess&Anger — защищённый P2P-мессенджер">
+<meta name="twitter:title" content="Mess&amp;Anger — защищённый P2P-мессенджер">
 <meta name="twitter:description" content="E2E-шифрование, каналы, истории и mesh-сеть. Без номера телефона.">
 <meta name="twitter:image" content="https://mess.cvr.name/og.png">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": "https://mess.cvr.name/#org",
-      "name": "Mess&Anger",
-      "url": "https://mess.cvr.name/",
-      "logo": "https://mess.cvr.name/favicon.svg"
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://mess.cvr.name/#website",
-      "url": "https://mess.cvr.name/",
-      "name": "Mess&Anger",
-      "inLanguage": "ru",
-      "publisher": { "@id": "https://mess.cvr.name/#org" }
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://mess.cvr.name/#app",
-      "name": "Mess&Anger (Nova Dark Messenger)",
-      "applicationCategory": "CommunicationApplication",
-      "operatingSystem": "Android",
-      "installUrl": "https://play.google.com/store/apps/details?id=com.messanger.e2e",
-      "downloadUrl": "https://play.google.com/store/apps/details?id=com.messanger.e2e",
-      "description": "Защищённый мессенджер с постквантовым end-to-end шифрованием (AES-256 + ML-KEM-768), каналами, историями и mesh-сетью. Без номера телефона.",
-      "url": "https://mess.cvr.name/",
-      "inLanguage": ["ru", "en", "uk", "de", "es", "tr", "id", "vi", "ar", "th"],
-      "offers": [
-        { "@type": "Offer", "name": "Базовый", "price": "0", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "Премиум на 30 дней", "price": "3.90", "priceCurrency": "USD" }
-      ],
-      "publisher": { "@id": "https://mess.cvr.name/#org" }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        { "@type": "Question", "name": "Нужен ли номер телефона для регистрации?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Нет. Аккаунт создаётся локально: вы выбираете никнейм и получаете 12-словную фразу восстановления. Ни номера, ни SMS." } },
-        { "@type": "Question", "name": "Как работает шифрование?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Двойным шифрованием: AES-256 и постквантовым ML-KEM-768 (одобрен NIST в 2024). Шифрование и расшифровка происходят на устройствах, прочитать сообщение могут только отправитель и получатель." } },
-        { "@type": "Question", "name": "Где хранятся мои данные?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Локально на вашем устройстве. Резервную копию можно сделать в виде зашифрованного файла, защищённого вашей парольной фразой." } },
-        { "@type": "Question", "name": "Сколько стоит Премиум и как оплатить?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Премиум стоит 3,90 $ на 30 дней. Оплата проходит через PaymentO — без привязки карт в приложении, чек не содержит персональных данных." } },
-        { "@type": "Question", "name": "Что будет, если я потеряю телефон?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Вы сможете восстановить аккаунт по 12-словной фразе или из зашифрованного файла резервной копии. Храните фразу в надёжном месте." } },
-        { "@type": "Question", "name": "На каких платформах доступен Mess&Anger?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Сейчас — Android (Google Play). Версии для iOS и десктопа в разработке. Интерфейс переведён на 10 языков." } }
-      ]
-    }
-  ]
-}
-</script>
-
-<style>
-:root{
-  --bg:#08080b; --bg2:#0d0d12; --card:#111117; --card2:#16161d;
-  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
-  --text:#f4f4f7; --muted:#a1a1ae; --dim:#6d6d7a;
-  --accent:#ff7a1a; --accent2:#ffb347; --accent-glow:rgba(255,122,26,.35);
-  --ok:#3ddc97;
-  --r:20px; --r-lg:28px;
-  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --pad:clamp(20px,5vw,64px);
-  --max:1200px;
-  --ease:cubic-bezier(.2,.8,.2,1);
-}
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;font-size:clamp(15px,1.05vw + 11px,17px);overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-img,svg,canvas{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-.skip{position:absolute;left:12px;top:-60px;background:var(--accent);color:#1a0d00;padding:10px 16px;border-radius:10px;font-weight:700;z-index:200;transition:top .2s}
-.skip:focus{top:12px}
-.wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
-section{position:relative;padding-block:clamp(72px,11vw,150px)}
-h1,h2,h3{line-height:1.08;letter-spacing:-.025em;margin:0;font-weight:800}
-h1{font-size:clamp(2.3rem,5.6vw,4.6rem)}
-h2{font-size:clamp(2rem,4.8vw,3.6rem)}
-h3{font-size:clamp(1.15rem,1.6vw,1.4rem);letter-spacing:-.015em}
-p{margin:0}
-.grad{background:linear-gradient(100deg,var(--accent) 10%,var(--accent2) 55%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:sheen 7s linear infinite}
-@keyframes sheen{to{background-position:200% center}}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
-.eyebrow::before{content:"";width:28px;height:1px;background:currentColor}
-.lead{color:var(--muted);font-size:clamp(1.02rem,1.3vw,1.22rem);max-width:60ch}
-.sec-head{max-width:760px;margin-bottom:clamp(36px,6vw,72px)}
-.sec-head .lead{margin-top:18px}
-
-/* buttons */
-.btn{--h:54px;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:var(--h);padding-inline:26px;border-radius:999px;font-weight:700;font-size:.98rem;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s,border-color .3s;position:relative;white-space:nowrap}
-.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1c0e00;box-shadow:0 10px 40px -10px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.35)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 50px -8px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.4)}
-.btn-ghost{border:1px solid var(--line2);background:rgba(255,255,255,.03);backdrop-filter:blur(8px)}
-.btn-ghost:hover{border-color:var(--accent);background:rgba(255,122,26,.08);transform:translateY(-2px)}
-.btn svg{width:20px;height:20px;flex:none}
-.btn-sm{--h:42px;padding-inline:20px;font-size:.9rem}
-
-/* header */
-header.top{position:fixed;inset:0 0 auto 0;z-index:100;padding-top:env(safe-area-inset-top);transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
-header.top.scrolled{background:rgba(8,8,11,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:70px;gap:20px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.12rem}
-.logo i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#c4430b);display:grid;place-items:center;box-shadow:0 6px 20px -4px var(--accent-glow)}
-.logo i svg{width:18px;height:18px}
-.logo b{color:var(--accent);font-weight:800}
-.menu{display:flex;align-items:center;gap:6px}
-.menu a.l{padding:9px 14px;border-radius:999px;color:var(--muted);font-size:.93rem;font-weight:500;transition:color .2s,background .2s}
-.menu a.l:hover{color:var(--text);background:rgba(255,255,255,.06)}
-.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);place-items:center}
-.burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:var(--text);border-radius:2px;position:relative;transition:transform .3s,top .3s,background .3s}
-.burger span::before,.burger span::after{content:"";position:absolute;left:0}
-.burger span::before{top:-6px}.burger span::after{top:6px}
-.burger[aria-expanded=true] span{background:transparent}
-.burger[aria-expanded=true] span::before{top:0;transform:rotate(45deg)}
-.burger[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
-
-/* hero */
-.hero{min-height:100svh;padding-top:clamp(110px,16vw,170px);padding-bottom:clamp(60px,8vw,100px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
-.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;will-change:transform}
-.orb.o1{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle,rgba(255,122,26,.55),transparent 65%)}
-.orb.o2{width:38vmax;height:38vmax;right:-12vmax;top:10vmax;background:radial-gradient(circle,rgba(120,70,255,.35),transparent 65%)}
-.orb.o3{width:30vmax;height:30vmax;left:30%;bottom:-18vmax;background:radial-gradient(circle,rgba(255,179,71,.25),transparent 65%)}
-.grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 70% 60% at 50% 35%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 35%,#000 20%,transparent 75%);opacity:.6}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,64px);align-items:center;width:100%}
-.badge{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:.82rem;color:var(--muted);margin-bottom:26px}
-.badge em{font-style:normal;background:var(--accent);color:#1c0e00;font-weight:700;padding:2px 9px;border-radius:999px;font-size:.72rem}
-.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em}
-.hero h1 .line>span{display:inline-block;transform:translateY(110%);animation:rise 1s var(--ease) forwards}
-.hero h1 .line:nth-child(2)>span{animation-delay:.12s}
-.hero h1 .line:nth-child(3)>span{animation-delay:.24s}
-@keyframes rise{to{transform:none}}
-.hero .lead{margin-top:26px}
-.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
-.hero-meta{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:40px;color:var(--dim);font-size:.88rem}
-.hero-meta span{display:inline-flex;align-items:center;gap:8px}
-.hero-meta svg{width:16px;height:16px;color:var(--ok)}
-.fade-up{opacity:0;transform:translateY(24px);animation:fadeUp .9s var(--ease) forwards}
-@keyframes fadeUp{to{opacity:1;transform:none}}
-.d1{animation-delay:.1s}.d2{animation-delay:.35s}.d3{animation-delay:.5s}.d4{animation-delay:.65s}
-
-/* 3D stage */
-.stage{container-type:inline-size;position:relative;aspect-ratio:1/1.08;width:100%;max-width:560px;margin-inline:auto;perspective:1400px}
-#globe{position:absolute;inset:-8%;width:116%;height:116%;opacity:.9}
-.tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
-.phone{position:absolute;left:50%;top:50%;width:56%;aspect-ratio:9/18.6;transform:translate(-50%,-50%) translateZ(0);transform-style:preserve-3d;border-radius:11% / 5.4%;background:linear-gradient(160deg,#2a2a33,#0c0c10 40%,#1b1b22);padding:2.4%;box-shadow:0 60px 120px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.12),0 0 120px -20px var(--accent-glow),inset 0 0 0 2px rgba(255,255,255,.06)}
-.phone::before{content:"";position:absolute;top:2.6%;left:50%;width:30%;height:2.2%;transform:translateX(-50%);background:#000;border-radius:99px;z-index:3}
-.screen{position:relative;width:100%;height:100%;border-radius:9% / 4.5%;overflow:hidden;background:linear-gradient(180deg,#0e0e13,#09090c);display:flex;flex-direction:column;font-size:2.55cqw}
-.s-top{display:flex;align-items:center;gap:.8em;padding:3.4em 1.2em .9em;border-bottom:1px solid var(--line)}
-.s-av{width:2.8em;height:2.8em;border-radius:50%;background:linear-gradient(135deg,var(--accent),#7a3cff);flex:none}
-.s-top b{display:block;font-size:1.15em;line-height:1.2}
-.s-top small{color:var(--ok);font-size:.85em;display:flex;align-items:center;gap:.4em}
-.s-top small::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--ok)}
-.s-lock{margin-left:auto;width:2em;height:2em;color:var(--accent)}
-.s-body{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:.7em;padding:1em 1em 1.2em;overflow:hidden}
-.bub{max-width:80%;padding:.75em 1em;border-radius:1.2em;line-height:1.35;opacity:0;transform:translateY(12px) scale(.96);animation:pop .6s var(--ease) forwards}
-.bub.in{background:#1d1d25;border-bottom-left-radius:.3em;align-self:flex-start}
-.bub.out{background:linear-gradient(135deg,var(--accent),#e0560a);color:#1c0e00;font-weight:500;border-bottom-right-radius:.3em;align-self:flex-end}
-.bub.t1{animation-delay:1.0s}.bub.t2{animation-delay:1.9s}.bub.t3{animation-delay:2.9s}.bub.t4{animation-delay:3.9s}
-.bub.enc{align-self:center;background:rgba(61,220,151,.1);color:var(--ok);border:1px solid rgba(61,220,151,.25);font-size:.85em;padding:.4em .9em;border-radius:99px;animation-delay:.6s}
-@keyframes pop{to{opacity:1;transform:none}}
-.typing{align-self:flex-start;display:flex;gap:.35em;padding:.8em 1em;background:#1d1d25;border-radius:1.2em;opacity:0;animation:pop .4s 4.8s forwards}
-.typing i{width:.5em;height:.5em;border-radius:50%;background:var(--dim);animation:blink 1.2s infinite}
-.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-.s-input{margin:0 1em 1.1em;padding:.8em 1em;border-radius:99px;background:#16161c;border:1px solid var(--line);color:var(--dim)}
-.chip3d{position:absolute;display:flex;align-items:center;gap:.6em;padding:.7em 1em;border-radius:16px;background:rgba(20,20,26,.78);border:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:max(10px,2.5cqw);font-weight:600;box-shadow:0 20px 50px -15px rgba(0,0,0,.8);white-space:nowrap;animation:float 6s ease-in-out infinite}
-.chip3d svg{width:1.5em;height:1.5em;color:var(--accent);flex:none}
-.chip3d small{display:block;color:var(--muted);font-weight:400;font-size:.85em}
-.c1{left:-6%;top:16%;transform:translateZ(90px)}
-.c2{right:-8%;top:34%;transform:translateZ(120px);animation-delay:-2s}
-.c3{left:0;bottom:12%;transform:translateZ(70px);animation-delay:-4s}
-@keyframes float{0%,100%{translate:0 0}50%{translate:0 -14px}}
-.scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:26px;height:42px;border:1.5px solid var(--line2);border-radius:99px;opacity:.7}
-.scroll-cue::after{content:"";position:absolute;left:50%;top:8px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:var(--accent);animation:cue 1.8s infinite}
-@keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
-
-/* marquee */
-.marquee{border-block:1px solid var(--line);background:var(--bg2);padding-block:22px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.track{display:flex;gap:56px;width:max-content;animation:scroll 38s linear infinite}
-.track span{display:inline-flex;align-items:center;gap:56px;color:var(--dim);font-weight:600;font-size:1.02rem;letter-spacing:.02em;white-space:nowrap}
-.track span::after{content:"✦";color:var(--accent);font-size:.8rem}
-@keyframes scroll{to{transform:translateX(-50%)}}
-.marquee:hover .track{animation-play-state:paused}
-
-/* reveal */
-.rv{opacity:0;transform:translateY(40px) scale(.985);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none}
-
-/* bento */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.card{position:relative;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line);padding:clamp(22px,2.6vw,34px);overflow:hidden;isolation:isolate;transition:border-color .4s,transform .5s var(--ease)}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,122,26,.14),transparent 60%);opacity:0;transition:opacity .4s}
-.card:hover{border-color:rgba(255,122,26,.4)}
-.card:hover::before{opacity:1}
-.card .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.25);color:var(--accent);margin-bottom:22px}
-.card .ico svg{width:24px;height:24px}
-.card p{color:var(--muted);margin-top:10px;font-size:.96em}
-.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
-.card.big{display:flex;flex-direction:column;justify-content:space-between;min-height:340px}
-.cipher{font-family:var(--mono);font-size:.78rem;color:var(--dim);line-height:1.8;margin-top:22px;word-break:break-all;max-height:6.5em;overflow:hidden;mask-image:linear-gradient(#000 40%,transparent);-webkit-mask-image:linear-gradient(#000 40%,transparent)}
-.stories{display:flex;gap:12px;margin-top:26px}
-.ring{width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(from 180deg,var(--accent),var(--accent2),#7a3cff,var(--accent));animation:spin 6s linear infinite}
-.ring i{display:block;width:100%;height:100%;border-radius:50%;background:var(--card2);border:3px solid var(--card)}
-.ring:nth-child(2){animation-delay:-1.5s;opacity:.85}.ring:nth-child(3){animation-delay:-3s;opacity:.7}
-.ring.seen{background:var(--line2);animation:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.ring i{animation:spin 6s linear infinite reverse}
-.ring.seen i{animation:none}
-.folders{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-.folders span{padding:7px 14px;border-radius:99px;border:1px solid var(--line2);font-size:.82rem;color:var(--muted);background:rgba(255,255,255,.03)}
-.folders span.on{background:var(--accent);color:#1c0e00;border-color:transparent;font-weight:700}
-.react{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
-.react span{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:.9rem;transition:transform .3s var(--ease)}
-.react span:hover{transform:translateY(-4px) scale(1.1)}
-.mini-mesh{position:absolute;right:-10px;bottom:-10px;width:55%;height:70%;opacity:.8;pointer-events:none}
-
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
-.step{counter-increment:s;position:relative;padding:34px 28px;border-radius:var(--r-lg);background:linear-gradient(180deg,var(--card),transparent);border:1px solid var(--line)}
-.step::before{content:"0" counter(s);font-size:clamp(3.4rem,6vw,5rem);font-weight:800;line-height:1;background:linear-gradient(180deg,var(--accent),transparent 90%);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:18px;letter-spacing:-.04em}
-.step p{color:var(--muted);margin-top:10px}
-
-/* security / mesh */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
-.mesh-wrap{position:relative;aspect-ratio:1;max-width:560px;width:100%;margin-inline:auto;border-radius:50%}
-#mesh{width:100%;height:100%}
-.list{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:16px}
-.list li{display:flex;gap:14px;align-items:flex-start;color:var(--muted)}
-.list li strong{color:var(--text);display:block;font-weight:600}
-.list svg{flex:none;width:22px;height:22px;color:var(--accent);margin-top:3px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
-.stat{padding:18px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--card)}
-.stat b{font-size:clamp(1.5rem,3vw,2.2rem);letter-spacing:-.03em;display:block;line-height:1}
-.stat span{font-size:.82rem;color:var(--dim)}
-.sec-dark{background:linear-gradient(180deg,var(--bg),var(--bg2) 50%,var(--bg))}
-
-/* compare */
-.table-wrap{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;min-width:640px}
-th,td{padding:18px 24px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-tr:last-child td{border-bottom:0}
-thead th{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
-thead th.nova{color:var(--accent)}
-tbody th{font-weight:600;width:20%;color:var(--text)}
-td.nova{background:rgba(255,122,26,.06);color:var(--text)}
-td:not(.nova){color:var(--muted)}
-td.nova::before{content:"✓ ";color:var(--ok);font-weight:800}
-
-/* pricing */
-.plans{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;max-width:900px;margin-inline:auto}
-.plan{padding:clamp(26px,3vw,40px);border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
-.plan.pro{background:linear-gradient(160deg,#1c120a,var(--card) 60%);border-color:rgba(255,122,26,.5);box-shadow:0 30px 80px -30px var(--accent-glow);position:relative}
-.plan.pro::after{content:"Рекомендуем";position:absolute;top:-13px;right:26px;background:var(--accent);color:#1c0e00;font-size:.72rem;font-weight:800;padding:5px 12px;border-radius:99px;letter-spacing:.04em}
-.price{font-size:clamp(2.6rem,5vw,3.6rem);font-weight:800;letter-spacing:-.04em;margin:18px 0 4px;line-height:1}
-.price small{font-size:1rem;color:var(--muted);font-weight:500;letter-spacing:0}
-.plan ul{list-style:none;padding:0;margin:26px 0 32px;display:grid;gap:12px;color:var(--muted);flex:1}
-.plan li{display:flex;gap:10px}
-.plan li::before{content:"✓";color:var(--ok);font-weight:800;flex:none}
-.plan .btn{width:100%}
-.note{text-align:center;color:var(--dim);font-size:.86rem;margin-top:22px}
-
-/* platforms */
-.dl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.dl{padding:26px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:6px;transition:transform .4s var(--ease),border-color .3s,background .3s}
-.dl:hover{transform:translateY(-6px);border-color:rgba(255,122,26,.5);background:var(--card2)}
-.dl svg{width:34px;height:34px;color:var(--accent);margin-bottom:14px}
-.dl b{font-size:1.08rem}.dl span{color:var(--dim);font-size:.88rem}
-
-/* faq */
-.faq{max-width:860px;margin-inline:auto;display:grid;gap:12px}
-details{border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:border-color .3s,background .3s}
-details[open]{border-color:rgba(255,122,26,.4);background:var(--card2)}
-summary{list-style:none;cursor:pointer;padding:22px 26px;font-weight:600;display:flex;justify-content:space-between;gap:20px;align-items:center;font-size:1.04rem}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:1.6rem;color:var(--accent);transition:transform .3s;line-height:1;flex:none}
-details[open] summary::after{transform:rotate(45deg)}
-details p{padding:0 26px 24px;color:var(--muted);max-width:68ch}
-
-/* final cta */
-.final{text-align:center;overflow:hidden;isolation:isolate}
-.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 60% 60% at 50% 100%,rgba(255,122,26,.3),transparent 70%)}
-.final h2{max-width:16ch;margin-inline:auto}
-.final .lead{margin:22px auto 0}
-.final .cta-row{justify-content:center}
-
-footer{border-top:1px solid var(--line);padding-block:48px calc(48px + env(safe-area-inset-bottom));color:var(--dim);font-size:.9rem}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
-.foot nav{display:flex;flex-wrap:wrap;gap:8px 26px}
-.foot nav a:hover{color:var(--accent)}
-.foot p{max-width:42ch;margin-top:14px}
-
-noscript .ns{padding:14px;text-align:center;background:#2a1606;color:var(--accent2)}
-
-/* responsive */
-@media(max-width:1020px){
-  .hero-grid{grid-template-columns:1fr;text-align:center}
-  .hero .lead,.hero-meta{margin-inline:auto}
-  .hero-meta,.cta-row{justify-content:center}
-  .stage{max-width:460px;margin-top:20px}
-  .split{grid-template-columns:1fr}
-  .dl-grid{grid-template-columns:repeat(2,1fr)}
-  .bento{grid-template-columns:repeat(2,1fr)}
-  .s2,.s3,.s4{grid-column:span 1}.s4{grid-column:span 2}
-  .scroll-cue{display:none}
-}
-@media(max-width:820px){
-  .burger{display:grid}
-  .menu{position:fixed;inset:70px 0 auto 0;flex-direction:column;align-items:stretch;gap:4px;padding:16px var(--pad) 28px;background:rgba(8,8,11,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line);transform:translateY(-12px);opacity:0;visibility:hidden;transition:.3s var(--ease);max-height:calc(100svh - 70px);overflow:auto}
-  .menu.open{transform:none;opacity:1;visibility:visible}
-  .menu a.l{padding:15px 14px;font-size:1.05rem;border-radius:14px}
-  .menu .btn{margin-top:10px}
-  .steps,.plans{grid-template-columns:1fr}
-  .stats{grid-template-columns:1fr 1fr 1fr}
-}
-@media(max-width:600px){
-  .bento{grid-template-columns:1fr}.s2,.s3,.s4{grid-column:auto}
-  .dl-grid{grid-template-columns:1fr 1fr;gap:12px}
-  .dl{padding:20px}
-  .cta-row .btn{width:100%}
-  .stats{grid-template-columns:1fr}
-  .c1{left:-2%}.c2{right:-2%}
-  th,td{padding:14px 16px}
-  summary{padding:18px 20px}details p{padding:0 20px 20px}
-}
-@media(max-width:600px){
-  table{min-width:0}thead{display:none}
-  table,tbody,tr,th,td{display:block;width:100%}
-  tr{border-bottom:1px solid var(--line);padding:14px 0}
-  tbody th{width:100%;padding:6px 18px;color:var(--accent);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
-  td{border:0;padding:6px 18px}
-  td.nova{background:none}
-  td:not(.nova)::before{content:"Другие: ";color:var(--dim)}
-}
-@media(max-width:360px){.dl-grid{grid-template-columns:1fr}}
-@media(min-width:1600px){:root{--max:1360px}}
-@media(hover:none){.card::before{display:none}}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-  .rv,.fade-up,.bub,.typing{opacity:1!important;transform:none!important}
-  .hero h1 .line>span{transform:none!important}
-  .track{animation:none}
-}
-@media print{header.top,.hero-bg,.stage,.marquee,.scroll-cue{display:none}body{background:#fff;color:#000}}
-</style>
+<link rel="modulepreload" href="/assets/phone3d.4b85fda5.js" as="script" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://mess.cvr.name/#org", "name": "Mess&Anger", "url": "https://mess.cvr.name/", "logo": "https://mess.cvr.name/favicon.svg"}, {"@type": "WebSite", "@id": "https://mess.cvr.name/#website", "url": "https://mess.cvr.name/", "name": "Mess&Anger", "inLanguage": "ru", "publisher": {"@id": "https://mess.cvr.name/#org"}}, {"@type": "SoftwareApplication", "@id": "https://mess.cvr.name/#app", "name": "Mess&Anger (Nova Dark Messenger)", "applicationCategory": "CommunicationApplication", "operatingSystem": "Android", "installUrl": "https://play.google.com/store/apps/details?id=com.messanger.e2e", "downloadUrl": "https://play.google.com/store/apps/details?id=com.messanger.e2e", "description": "Защищённый мессенджер с постквантовым end-to-end шифрованием (AES-256 + ML-KEM-768), каналами, историями и mesh-сетью. Без номера телефона.", "url": "https://mess.cvr.name/", "inLanguage": "ru", "image": "https://mess.cvr.name/og.png", "offers": [{"@type": "Offer", "name": "Базовый", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Премиум на 30 дней", "price": "3.90", "priceCurrency": "USD"}], "publisher": {"@id": "https://mess.cvr.name/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Нужен ли номер телефона для регистрации?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Аккаунт создаётся локально: вы выбираете никнейм и получаете 12-словную фразу восстановления. Ни номера, ни SMS."}}, {"@type": "Question", "name": "Как работает шифрование?", "acceptedAnswer": {"@type": "Answer", "text": "Двойным шифрованием: AES-256 и постквантовым ML-KEM-768 (одобрен NIST в 2024). Шифрование и расшифровка происходят на устройствах, прочитать сообщение могут только отправитель и получатель."}}, {"@type": "Question", "name": "Где хранятся мои данные?", "acceptedAnswer": {"@type": "Answer", "text": "Локально на вашем устройстве. Резервную копию можно сделать в виде зашифрованного файла, защищённого вашей парольной фразой."}}, {"@type": "Question", "name": "Сколько стоит Премиум и как оплатить?", "acceptedAnswer": {"@type": "Answer", "text": "Премиум стоит 3,90 $ на 30 дней. Оплата проходит через PaymentO — без привязки карт в приложении, чек не содержит персональных данных."}}, {"@type": "Question", "name": "Что будет, если я потеряю телефон?", "acceptedAnswer": {"@type": "Answer", "text": "Вы сможете восстановить аккаунт по 12-словной фразе или из зашифрованного файла резервной копии. Храните фразу в надёжном месте — без неё восстановить доступ нельзя."}}, {"@type": "Question", "name": "На каких платформах доступен Mess&Anger?", "acceptedAnswer": {"@type": "Answer", "text": "Сейчас — Android (Google Play). Версии для iOS и десктопа в разработке."}}]}]}</script>
+<script>try{var s=localStorage.getItem('lang');if(!s&&!/bot|crawl|spider|slurp/i.test(navigator.userAgent)){var l=(navigator.language||'ru').slice(0,2).toLowerCase(),a=["ru", "en", "de", "fr", "es", "zh", "ja", "ko"];if(l!=='ru'&&a.indexOf(l)>-1)location.replace('/'+l+'/');else localStorage.setItem('lang','ru')}else if(s&&s!=='ru'&&["ru", "en", "de", "fr", "es", "zh", "ja", "ko"].indexOf(s)>-1&&!location.hash)location.replace('/'+s+'/')}catch(e){}</script>
 <style>
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 :root{
@@ -466,14 +123,6 @@ header.top.scrolled{background:rgba(5,5,7,.65);backdrop-filter:blur(22px) satura
 .burger[aria-expanded=true] span{background:transparent}
 .burger[aria-expanded=true] span::before{top:0;transform:rotate(45deg)}
 .burger[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
-
-.lang-switch button:hover{color:var(--text);border-color:var(--accent)}
-.lang-switch .dropdown{position:absolute;top:calc(100% + 8px);right:0;min-width:160px;padding:6px;border-radius:14px;background:rgba(5,5,7,.96);backdrop-filter:blur(20px);border:1px solid var(--line2);box-shadow:0 20px 60px -20px rgba(0,0,0,.8);opacity:0;visibility:hidden;transform:translateY(-8px);transition:.2s var(--ease);z-index:300;max-height:320px;overflow:auto}
-.lang-switch.open .dropdown{opacity:1;visibility:visible;transform:none}
-.lang-switch .dropdown button{width:100%;justify-content:flex-start;border:0;background:transparent;border-radius:10px;padding:8px 12px;color:var(--muted)}
-.lang-switch .dropdown button:hover{background:rgba(255,255,255,.06);color:var(--text)}
-.lang-switch .dropdown button.active{color:var(--accent2);font-weight:700}
-@media(max-width:820px){.lang-switch .dropdown{position:fixed;inset:auto 16px 16px 16px;max-height:60vh}}
 
 /* hero */
 .hero{min-height:100svh;padding-top:clamp(110px,15vw,160px);padding-bottom:clamp(70px,8vw,110px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
@@ -810,13 +459,22 @@ noscript .ns{padding:14px;text-align:center;background:#2a1606;color:var(--accen
 @media(max-width:560px){.levels{grid-template-columns:1fr}}
 
 #features,#security,#bypass,#compare,#premium,#download,#faq{content-visibility:auto;contain-intrinsic-size:auto 900px}
+
+.langsw summary::after{content:none}
+.langsw{position:relative}.langsw summary{list-style:none;cursor:pointer;padding:8px 12px;border-radius:999px;border:1px solid var(--line2);font-size:.8rem;font-weight:600;color:var(--muted);display:flex;gap:6px;align-items:center}
+.langsw summary::-webkit-details-marker{display:none}.langsw summary:hover,.langsw[open] summary{color:var(--text)}
+.langsw ul{position:absolute;right:0;top:calc(100% + 8px);min-width:150px;margin:0;padding:6px;list-style:none;background:var(--card2);border:1px solid var(--line2);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);z-index:50}
+.langsw a{display:block;padding:9px 12px;border-radius:9px;color:var(--muted);font-size:.9rem}.langsw a:hover,.langsw a[aria-current]{background:rgba(255,122,26,.12);color:var(--text)}
+@media(max-width:900px){.langsw ul{position:static;margin-top:8px}.langsw{width:100%}}
+:lang(zh) em,:lang(ja) em,:lang(ko) em{font-style:normal}
+:lang(zh){--font:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+:lang(ja){--font:system-ui,-apple-system,"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif}
+:lang(ko){--font:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
 <noscript><div class="ns">Для анимаций и 3D включите JavaScript — весь контент страницы доступен и без него.</div></noscript>
-
-<!-- SVG icon sprite -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></symbol>
@@ -834,395 +492,377 @@ noscript .ns{padding:14px;text-align:center;background:#2a1606;color:var(--accen
   <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.500 3.400 7.700 8 9 4.600-1.300 8-4.500 8-9V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
 </svg>
 <header class="top" id="top">
-  <div class="wrap nav">
-    <a class="logo" href="#main" aria-label="Mess&Anger — на главную">
-      <i><svg aria-hidden="true"><use href="#i-chat" style="color:#1c0e00"/></svg></i>
-      <span>Mess<b>&amp;</b>Anger</span>
-    </a>
-    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Открыть меню"><span></span></button>
-    <div class="lang-switch" id="langSwitch">
-      <button id="langBtn" aria-haspopup="listbox" aria-expanded="false">🌐 RU</button>
-      <div class="dropdown" role="listbox" id="langDropdown"></div>
-    </div>
-    <nav class="menu" id="menu" aria-label="Основная навигация">
-      <a class="l" href="#features" data-i18n="nav.features">Возможности</a>
-      <a class="l" href="#security" data-i18n="nav.security">Безопасность</a>
-      <a class="l" href="#bypass" data-i18n="nav.bypass">Обход блокировок</a>
-      <a class="l" href="#compare" data-i18n="nav.compare">Сравнение</a>
-      <a class="l" href="#premium" data-i18n="nav.premium">Премиум</a>
-      <a class="l" href="#faq" data-i18n="nav.faq">FAQ</a>
-      <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav.download">Скачать</a>
-    </nav>
-  </div>
+<div class="wrap nav">
+<a aria-label="Mess&Anger — на главную" class="logo" href="#main">
+<i><svg aria-hidden="true"><use href="#i-chat" style="color:#1c0e00"></use></svg></i>
+<span>Mess<b>&amp;</b>Anger</span>
+</a>
+<button aria-controls="menu" aria-expanded="false" aria-label="Открыть меню" class="burger" id="burger" data-open="Открыть меню" data-close="Закрыть меню"><span></span></button>
+<nav aria-label="Основная навигация" class="menu" id="menu">
+<a class="l" href="#features">Возможности</a>
+<a class="l" href="#security">Безопасность</a>
+<a class="l" href="#bypass">Обход блокировок</a>
+<a class="l" href="#compare">Сравнение</a>
+<a class="l" href="#premium">Премиум</a>
+<a class="l" href="#faq">FAQ</a>
+<details class="langsw"><summary aria-label="Язык"><svg width="16" height="16" aria-hidden="true"><use href="#i-web"/></svg>RU</summary><ul><li><a href="/" hreflang="ru" lang="ru" data-lang="ru" aria-current="true">Русский</a></li><li><a href="/en/" hreflang="en" lang="en" data-lang="en">English</a></li><li><a href="/de/" hreflang="de" lang="de" data-lang="de">Deutsch</a></li><li><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr">Français</a></li><li><a href="/es/" hreflang="es" lang="es" data-lang="es">Español</a></li><li><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh">中文</a></li><li><a href="/ja/" hreflang="ja" lang="ja" data-lang="ja">日本語</a></li><li><a href="/ko/" hreflang="ko" lang="ko" data-lang="ko">한국어</a></li></ul></details><a class="btn btn-primary btn-sm" href="#download">Скачать</a>
+</nav>
+</div>
 </header>
-<div id="prog" aria-hidden="true"></div>
-<div id="cglow" aria-hidden="true"></div>
-
+<div aria-hidden="true" id="prog"></div>
+<div aria-hidden="true" id="cglow"></div>
 <main id="main">
 <!-- HERO -->
-<section class="hero" aria-labelledby="h-hero">
-  <div class="hero-bg" aria-hidden="true"><canvas id="aurora"></canvas><div class="grid-bg" data-speed="0.05"></div></div>
-  <div class="wrap hero-grid">
-    <div>
-      <div class="badge gb fade-up d1"><em>NEW</em> <span data-i18n="hero.badge">Каналы, истории и mesh-сеть</span></div>
-      <h1 id="h-hero">
-        <span class="line"><span data-i18n="hero.title1">Мессенджер,</span></span>
-        <span class="line"><span data-i18n="hero.title2">который знает</span></span>
-        <span class="line"><span class="grad" data-i18n="hero.title3">только вас.</span></span>
-      </h1>
-      <p class="lead fade-up d2" data-i18n="hero.lead" data-i18n-html>Постквантовое сквозное шифрование AES‑256&nbsp;+&nbsp;ML‑KEM‑768, без серверов, номеров телефона и облаков. Ключи и переписка хранятся на вашем устройстве — прочитать сообщение может только получатель.</p>
-      <div class="cta-row fade-up d3">
-        <a class="btn btn-primary mag" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" target="_blank" rel="noopener" data-track="hero-download"><svg aria-hidden="true"><use href="#i-android"/></svg> <span data-i18n="hero.cta_download">Скачать бесплатно</span></a>
-        <a class="btn btn-ghost mag" href="#showcase" data-i18n="hero.cta_demo">Посмотреть изнутри →</a>
-      </div>
-      <div class="hero-meta fade-up d4">
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="hero.meta1">Без номера телефона</span></span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="hero.meta2">Локальное хранение</span></span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="hero.meta3">10 языков</span></span>
-      </div>
-    </div>
-
-    <div class="stage" id="stage" aria-hidden="true">
-      <canvas id="globe"></canvas>
-      <canvas id="phone3d"></canvas>
-      <div class="rings"><i></i><i></i><i></i></div>
-      <div class="tilt" id="tilt">
-        <div class="phone phone-hero" id="hphone">
-          <div class="glare"></div>
-          <div class="screen">
-            <div class="sbar"><span>9:41</span><span>●●●</span></div>
-            <div class="s-top">
-              <div class="s-av"></div>
-              <div><b>@nova_alex</b><small>в сети</small></div>
-              <svg class="s-lock"><use href="#i-lock"/></svg>
-            </div>
-            <div class="s-body">
-              <div class="bub enc">🔒 Сквозное шифрование включено</div>
-              <div class="bub in t1">Привет! Ключи сверил?</div>
-              <div class="bub out t2">Да, safety number совпал ✅</div>
-              <div class="bub in t3">Отлично. Кидаю файл через mesh</div>
-              <div class="bub out t4">Принял. Исчезнет через 24 ч 👌</div>
-              <div class="typing"><i></i><i></i><i></i></div>
-            </div>
-            <div class="s-input">Сообщение…</div>
-          </div>
-        </div>
-        <div class="chip3d c1"><svg><use href="#i-lock"/></svg><div>E2E-шифрование<small>AES-256 + ML-KEM-768</small></div></div>
-        <div class="chip3d c2"><svg><use href="#i-mesh"/></svg><div>Mesh-сеть<small>узлы · задержка · маршруты</small></div></div>
-        <div class="chip3d c3"><svg><use href="#i-key"/></svg><div>Ключи у вас<small>12 слов — и всё ваше</small></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="scroll-cue" aria-hidden="true"></div>
-</section>
-
-<div class="marquee" aria-hidden="true">
-  <div class="track">
-    <span>E2E-шифрование</span><span>Без номера телефона</span><span>Каналы</span><span>Истории на 24 часа</span><span>Mesh-сеть</span><span>Тёмная тема</span><span>Mini Apps и боты</span><span>10 языков</span><span>Зашифрованный бэкап</span><span>Ключи на вашем устройстве</span>
-    <span>E2E-шифрование</span><span>Без номера телефона</span><span>Каналы</span><span>Истории на 24 часа</span><span>Mesh-сеть</span><span>Тёмная тема</span><span>Mini Apps и боты</span><span>10 языков</span><span>Зашифрованный бэкап</span><span>Ключи на вашем устройстве</span>
-  </div>
+<section aria-labelledby="h-hero" class="hero">
+<div aria-hidden="true" class="hero-bg"><canvas id="aurora"></canvas><div class="grid-bg" data-speed="0.05"></div></div>
+<div class="wrap hero-grid">
+<div>
+<div class="badge gb fade-up d1"><em>NEW</em> Каналы, истории и mesh-сеть</div>
+<h1 id="h-hero">
+<span class="line"><span>Мессенджер,</span></span>
+<span class="line"><span>который знает</span></span>
+<span class="line"><span class="grad">только вас.</span></span>
+</h1>
+<p class="lead fade-up d2">Постквантовое сквозное шифрование AES‑256 + ML‑KEM‑768, без серверов, номеров телефона и облаков. Ключи и переписка хранятся на вашем устройстве — прочитать сообщение может только получатель.</p>
+<div class="cta-row fade-up d3">
+<a class="btn btn-primary mag" data-track="hero-download" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-android"></use></svg> Скачать бесплатно </a>
+<a class="btn btn-ghost mag" href="#showcase">Посмотреть изнутри →</a>
 </div>
-
+<div class="hero-meta fade-up d4">
+<span><svg aria-hidden="true"><use href="#i-check"></use></svg> Без номера телефона </span>
+<span><svg aria-hidden="true"><use href="#i-check"></use></svg> Локальное хранение </span>
+<span><svg aria-hidden="true"><use href="#i-check"></use></svg> 8 языков </span>
+</div>
+</div>
+<div aria-hidden="true" class="stage" id="stage">
+<canvas id="globe"></canvas>
+<canvas id="phone3d"></canvas>
+<div class="rings"><i></i><i></i><i></i></div>
+<div class="tilt" id="tilt">
+<div class="phone phone-hero" id="hphone">
+<div class="glare"></div>
+<div class="screen">
+<div class="sbar"><span>9:41</span><span>●●●</span></div>
+<div class="s-top">
+<div class="s-av"></div>
+<div><b>@nova_alex</b><small>в сети</small></div>
+<svg class="s-lock"><use href="#i-lock"></use></svg>
+</div>
+<div class="s-body">
+<div class="bub enc">🔒 Сквозное шифрование включено</div>
+<div class="bub in t1">Привет! Ключи сверил?</div>
+<div class="bub out t2">Да, safety number совпал ✅</div>
+<div class="bub in t3">Отлично. Кидаю файл через mesh</div>
+<div class="bub out t4">Принял. Исчезнет через 24 ч 👌</div>
+<div class="typing"><i></i><i></i><i></i></div>
+</div>
+<div class="s-input">Сообщение…</div>
+</div>
+</div>
+<div class="chip3d c1"><svg><use href="#i-lock"></use></svg><div>E2E-шифрование<small>AES-256 + ML-KEM-768</small></div></div>
+<div class="chip3d c2"><svg><use href="#i-mesh"></use></svg><div>Mesh-сеть<small>узлы · задержка · маршруты</small></div></div>
+<div class="chip3d c3"><svg><use href="#i-key"></use></svg><div>Ключи у вас<small>12 слов — и всё ваше</small></div></div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" class="scroll-cue"></div>
+</section>
+<div aria-hidden="true" class="marquee">
+<div class="track">
+<span>E2E-шифрование</span><span>Без номера телефона</span><span>Каналы</span><span>Истории на 24 часа</span><span>Mesh-сеть</span><span>Тёмная тема</span><span>Mini Apps и боты</span><span>8 языков</span><span>Зашифрованный бэкап</span><span>Ключи на вашем устройстве</span>
+<span>E2E-шифрование</span><span>Без номера телефона</span><span>Каналы</span><span>Истории на 24 часа</span><span>Mesh-сеть</span><span>Тёмная тема</span><span>Mini Apps и боты</span><span>8 языков</span><span>Зашифрованный бэкап</span><span>Ключи на вашем устройстве</span>
+</div>
+</div>
 <!-- SHOWCASE (sticky scroll) -->
-<section id="showcase" class="showcase" aria-labelledby="h-show">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow"><i>01</i> <span data-i18n="showcase.eyebrow">01 / Продукт</span></div>
-      <h2 id="h-show" class="rv split-words" data-i18n="showcase.title" data-i18n-html>Один мессенджер. <em class="ac">Четыре</em> мира внутри.</h2>
-    </div>
-    <div class="sc-grid">
-      <div class="sc-steps">
-        <article class="sc-step on" data-i="0" data-i18n-step="0">
-          <div class="num">01 / ЧАТЫ И ИСТОРИИ</div>
-          <h3>Все разговоры — в одном месте</h3>
-          <p>Лента историй, быстрый поиск, папки с собственными иконками и закреплённые диалоги. Всё зашифровано сквозным шифрованием, а ключи остаются на вашем устройстве.</p>
-          <ul><li>Истории на 24 часа</li><li>Папки чатов</li><li>Быстрый поиск</li></ul>
-        </article>
-        <article class="sc-step" data-i="1" data-i18n-step="1">
-          <div class="num">02 / ЛИЧНЫЙ ЧАТ</div>
-          <h3>Голос, опросы, геолокация и стикеры</h3>
-          <p>Голосовые сообщения с волной, анонимные опросы, карта места, стикеры и реакции. Звонки, галерея и P2P-соединение — прямо в шапке чата.</p>
-          <ul><li>Голосовые</li><li>Опросы</li><li>Геолокация</li><li>P2P</li></ul>
-        </article>
-        <article class="sc-step" data-i="2" data-i18n-step="2">
-          <div class="num">03 / КАНАЛЫ</div>
-          <h3>Каналы с календарём публикаций</h3>
-          <p>Лента постов с навигацией по датам, галереями, опросами, реакциями и комментариями. Отложенные публикации и подписка в один тап.</p>
-          <ul><li>Календарь</li><li>Реакции</li><li>Комментарии</li></ul>
-        </article>
-        <article class="sc-step" data-i="3" data-i18n-step="3">
-          <div class="num">04 / MESH</div>
-          <h3>Mesh-радар: сеть без тайн</h3>
-          <p>Наглядно видно узлы сети, их статус, задержку и пропускную способность. Мессенджер, который не прячет, как он устроен.</p>
-          <ul><li>Статус узлов</li><li>Задержка</li><li>Пропускная способность</li></ul>
-        </article>
-      </div>
-
-      <div class="sc-sticky" aria-hidden="true">
-        <div class="sc-phone">
-          <div class="phone">
-            <div class="glare"></div>
-            <div class="screen">
-              <div class="scr shot on" data-i="0"><img src="screens/chat-list.webp" width="540" height="960" alt="" decoding="async"></div>
-              <div class="scr shot" data-i="1"><img src="screens/chat.webp" width="540" height="960" alt="" loading="lazy" decoding="async"></div>
-              <div class="scr shot" data-i="2"><img src="screens/channel.webp" width="540" height="960" alt="" loading="lazy" decoding="async"></div>
-              <div class="scr" data-i="3">
-                <div class="hd"><b>Mesh</b><span class="pill">онлайн</span></div>
-                <div class="radar"><b class="me"></b><b style="left:22%;top:30%"></b><b style="left:70%;top:24%"></b><b style="left:62%;top:68%"></b><b style="left:30%;top:72%"></b></div>
-                <div class="nrow"><span>Узел A</span><em>● 38 мс</em></div>
-                <div class="nrow"><span>Узел B</span><em>● 54 мс</em></div>
-                <div class="nrow"><span>Узел C</span><em>● 71 мс</em></div>
-              </div>
-            </div>
-          </div>
-          <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
-        </div>
-      </div>
-    </div>
-  </div>
+<section aria-labelledby="h-show" class="showcase" id="showcase">
+<div class="wrap">
+<div class="sec-head">
+<div class="eyebrow"><i>01</i> Продукт</div>
+<h2 class="rv split-words" id="h-show">Один мессенджер. <em class="ac">Четыре</em> мира внутри.</h2>
+</div>
+<div class="sc-grid">
+<div class="sc-steps">
+<article class="sc-step on" data-i="0">
+<div class="num">01 / ЧАТЫ И ИСТОРИИ</div>
+<h3>Все разговоры — в одном месте</h3>
+<p>Лента историй, быстрый поиск, папки с собственными иконками и закреплённые диалоги. Всё зашифровано сквозным шифрованием, а ключи остаются на вашем устройстве.</p>
+<ul><li>Истории на 24 часа</li><li>Папки чатов</li><li>Быстрый поиск</li></ul>
+</article>
+<article class="sc-step" data-i="1">
+<div class="num">02 / ЛИЧНЫЙ ЧАТ</div>
+<h3>Голос, опросы, геолокация и стикеры</h3>
+<p>Голосовые сообщения с волной, анонимные опросы, карта места, стикеры и реакции. Звонки, галерея и P2P-соединение — прямо в шапке чата.</p>
+<ul><li>Голосовые</li><li>Опросы</li><li>Геолокация</li><li>P2P</li></ul>
+</article>
+<article class="sc-step" data-i="2">
+<div class="num">03 / КАНАЛЫ</div>
+<h3>Каналы с календарём публикаций</h3>
+<p>Лента постов с навигацией по датам, галереями, опросами, реакциями и комментариями. Отложенные публикации и подписка в один тап.</p>
+<ul><li>Календарь</li><li>Реакции</li><li>Комментарии</li></ul>
+</article>
+<article class="sc-step" data-i="3">
+<div class="num">04 / MESH</div>
+<h3>Mesh-радар: сеть без тайн</h3>
+<p>Наглядно видно узлы сети, их статус, задержку и пропускную способность. Мессенджер, который не прячет, как он устроен.</p>
+<ul><li>Статус узлов</li><li>Задержка</li><li>Пропускная способность</li></ul>
+</article>
+</div>
+<div aria-hidden="true" class="sc-sticky">
+<div class="sc-phone">
+<div class="phone">
+<div class="glare"></div>
+<div class="screen">
+<div class="scr shot on" data-i="0"><img alt="" decoding="async" height="960" src="/screens/chat-list.1d31d016.webp" width="540"/></div>
+<div class="scr shot" data-i="1"><img alt="" decoding="async" height="960" loading="lazy" src="/screens/chat.6776fb73.webp" width="540"/></div>
+<div class="scr shot" data-i="2"><img alt="" decoding="async" height="960" loading="lazy" src="/screens/channel.baa63527.webp" width="540"/></div>
+<div class="scr" data-i="3">
+<div class="hd"><b>Mesh</b><span class="pill">онлайн</span></div>
+<div class="radar"><b class="me"></b><b style="left:22%;top:30%"></b><b style="left:70%;top:24%"></b><b style="left:62%;top:68%"></b><b style="left:30%;top:72%"></b></div>
+<div class="nrow"><span>Узел A</span><em>● 38 мс</em></div>
+<div class="nrow"><span>Узел B</span><em>● 54 мс</em></div>
+<div class="nrow"><span>Узел C</span><em>● 71 мс</em></div>
+</div>
+</div>
+</div>
+<div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+</div>
+</div>
+</div>
+</div>
 </section>
-
 <!-- FEATURES -->
-<section id="features" aria-labelledby="h-feat">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow"><i>02</i> <span data-i18n="features.eyebrow">02 / Возможности</span></div>
-      <h2 id="h-feat" class="rv split-words" data-i18n="features.title" data-i18n-html>Всё, что нужно. <em class="ac">И ничего лишнего.</em></h2>
-      <p class="lead rv" data-i18n="features.lead">Привычный функционал в стиле лучших мессенджеров — но с приватностью, которая не зависит от чьих-то обещаний.</p>
-    </div>
-    <div class="bento">
-      <article class="card gb big s4 rv">
-        <div>
-          <div class="ico"><svg aria-hidden="true"><use href="#i-lock"/></svg></div>
-          <h3>Сквозное шифрование по умолчанию</h3>
-          <p>Двойное шифрование: AES-256 и постквантовый ML-KEM-768 (стандарт NIST 2024). Каждое сообщение — на уникальном ключе, а ключи живут только на вашем устройстве.</p>
-        </div>
-        <div class="cipher" aria-hidden="true" id="cipher"></div>
-      </article>
-      <article class="card gb s2 rv" style="--d:.08s">
-        <div class="ico"><svg aria-hidden="true"><use href="#i-key"/></svg></div>
-        <h3>Без телефона</h3>
-        <p>Никнейм и фраза из 12 слов вместо номера и SMS. Аккаунт — это вы, а не SIM-карта.</p>
-      </article>
-      <article class="card gb s2 rv">
-        <div class="ico"><svg aria-hidden="true"><use href="#i-channel"/></svg></div>
-        <h3>Каналы</h3>
-        <p>Посты с отложенной публикацией и реакциями аудитории.</p>
-        <div class="react" aria-hidden="true"><span>🔥 128</span><span>❤️ 96</span><span>👍 54</span></div>
-      </article>
-      <article class="card gb s2 rv" style="--d:.08s">
-        <div class="ico"><svg aria-hidden="true"><use href="#i-story"/></svg></div>
-        <h3>Истории на 24 часа</h3>
-        <p>Обложки, реакции и исчезновение через сутки.</p>
-        <div class="stories" aria-hidden="true"><div class="ring"><i></i></div><div class="ring"><i></i></div><div class="ring"><i></i></div><div class="ring seen"><i></i></div></div>
-      </article>
-      <article class="card gb s2 rv" style="--d:.16s">
-        <div class="ico"><svg aria-hidden="true"><use href="#i-folder"/></svg></div>
-        <h3>Папки чатов</h3>
-        <p>Свои иконки (в том числе премиум) и группировка чатов.</p>
-        <div class="folders" aria-hidden="true"><span class="on">Все</span><span>Работа</span><span>Друзья</span><span>⭐ VIP</span></div>
-      </article>
-      <article class="card gb s3 rv">
-        <div class="ico"><svg aria-hidden="true"><use href="#i-mesh"/></svg></div>
-        <h3>Mesh-радар</h3>
-        <p>Узлы сети, их статус, задержка и пропускная способность — наглядно и в реальном времени.</p>
-        <svg class="mini-mesh" viewBox="0 0 200 140" aria-hidden="true" fill="none" stroke="rgba(255,122,26,.5)" stroke-width="1">
-          <path d="M20 110 70 60 130 90 180 30M70 60 100 20 130 90M20 110 130 90"/>
-          <g fill="#ff7a1a" stroke="none"><circle cx="20" cy="110" r="4"/><circle cx="70" cy="60" r="5"/><circle cx="130" cy="90" r="4"/><circle cx="180" cy="30" r="5"/><circle cx="100" cy="20" r="3"/></g>
-        </svg>
-      </article>
-      <article class="card gb s3 rv" style="--d:.08s">
-        <div class="ico"><svg aria-hidden="true"><use href="#i-bot"/></svg></div>
-        <h3>Боты и Mini Apps</h3>
-        <p>Команды, inline-клавиатуры и мини-приложения прямо в чате — с системой разрешений.</p>
-      </article>
-    </div>
-  </div>
+<section aria-labelledby="h-feat" id="features">
+<div class="wrap">
+<div class="sec-head">
+<div class="eyebrow"><i>02</i> Возможности</div>
+<h2 class="rv split-words" id="h-feat">Всё, что нужно. <em class="ac">И ничего лишнего.</em></h2>
+<p class="lead rv">Привычный функционал в стиле лучших мессенджеров — но с приватностью, которая не зависит от чьих-то обещаний.</p>
+</div>
+<div class="bento">
+<article class="card gb big s4 rv">
+<div>
+<div class="ico"><svg aria-hidden="true"><use href="#i-lock"></use></svg></div>
+<h3>Сквозное шифрование по умолчанию</h3>
+<p>Двойное шифрование: AES-256 и постквантовый ML-KEM-768 (стандарт NIST 2024). Каждое сообщение — на уникальном ключе, а ключи живут только на вашем устройстве.</p>
+</div>
+<div aria-hidden="true" class="cipher" id="cipher"></div>
+</article>
+<article class="card gb s2 rv" style="--d:.08s">
+<div class="ico"><svg aria-hidden="true"><use href="#i-key"></use></svg></div>
+<h3>Без телефона</h3>
+<p>Никнейм и фраза из 12 слов вместо номера и SMS. Аккаунт — это вы, а не SIM-карта.</p>
+</article>
+<article class="card gb s2 rv">
+<div class="ico"><svg aria-hidden="true"><use href="#i-channel"></use></svg></div>
+<h3>Каналы</h3>
+<p>Посты с отложенной публикацией и реакциями аудитории.</p>
+<div aria-hidden="true" class="react"><span>🔥 128</span><span>❤️ 96</span><span>👍 54</span></div>
+</article>
+<article class="card gb s2 rv" style="--d:.08s">
+<div class="ico"><svg aria-hidden="true"><use href="#i-story"></use></svg></div>
+<h3>Истории на 24 часа</h3>
+<p>Обложки, реакции и исчезновение через сутки.</p>
+<div aria-hidden="true" class="stories"><div class="ring"><i></i></div><div class="ring"><i></i></div><div class="ring"><i></i></div><div class="ring seen"><i></i></div></div>
+</article>
+<article class="card gb s2 rv" style="--d:.16s">
+<div class="ico"><svg aria-hidden="true"><use href="#i-folder"></use></svg></div>
+<h3>Папки чатов</h3>
+<p>Свои иконки (в том числе премиум) и группировка чатов.</p>
+<div aria-hidden="true" class="folders"><span class="on">Все</span><span>Работа</span><span>Друзья</span><span>⭐ VIP</span></div>
+</article>
+<article class="card gb s3 rv">
+<div class="ico"><svg aria-hidden="true"><use href="#i-mesh"></use></svg></div>
+<h3>Mesh-радар</h3>
+<p>Узлы сети, их статус, задержка и пропускная способность — наглядно и в реальном времени.</p>
+<svg aria-hidden="true" class="mini-mesh" fill="none" stroke="rgba(255,122,26,.5)" stroke-width="1" viewbox="0 0 200 140">
+<path d="M20 110 70 60 130 90 180 30M70 60 100 20 130 90M20 110 130 90"></path>
+<g fill="#ff7a1a" stroke="none"><circle cx="20" cy="110" r="4"></circle><circle cx="70" cy="60" r="5"></circle><circle cx="130" cy="90" r="4"></circle><circle cx="180" cy="30" r="5"></circle><circle cx="100" cy="20" r="3"></circle></g>
+</svg>
+</article>
+<article class="card gb s3 rv" style="--d:.08s">
+<div class="ico"><svg aria-hidden="true"><use href="#i-bot"></use></svg></div>
+<h3>Боты и Mini Apps</h3>
+<p>Команды, inline-клавиатуры и мини-приложения прямо в чате — с системой разрешений.</p>
+</article>
+</div>
+</div>
 </section>
-
 <!-- HOW -->
 <section aria-labelledby="h-how" class="sec-dark">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow"><i>03</i> <span data-i18n="how.eyebrow">03 / Старт</span></div>
-      <h2 id="h-how" class="rv split-words" data-i18n="how.title" data-i18n-html>Три шага — и вы в <em class="ac">безопасном чате</em></h2>
-    </div>
-    <ol class="steps">
-      <li class="step gb rv" data-i18n-how="0"><h3>Выберите никнейм</h3><p>Никаких номеров, почты и SMS-кодов. Достаточно имени, под которым вас будут находить.</p></li>
-      <li class="step gb rv" style="--d:.1s" data-i18n-how="1"><h3>Сохраните фразу из 12 слов</h3><p>Это ваш ключ к аккаунту. Приложение проверит, что вы её записали, — и только вы ею владеете.</p></li>
-      <li class="step gb rv" style="--d:.2s" data-i18n-how="2"><h3>Настройте PIN и бэкап</h3><p>По желанию: PIN на 4 или 6 цифр, биометрия и зашифрованная резервная копия под вашей парольной фразой.</p></li>
-    </ol>
-  </div>
+<div class="wrap">
+<div class="sec-head">
+<div class="eyebrow"><i>03</i> Старт</div>
+<h2 class="rv split-words" id="h-how">Три шага — и вы в <em class="ac">безопасном чате</em></h2>
+</div>
+<ol class="steps">
+<li class="step gb rv"><h3>Выберите никнейм</h3><p>Никаких номеров, почты и SMS-кодов. Достаточно имени, под которым вас будут находить.</p></li>
+<li class="step gb rv" style="--d:.1s"><h3>Сохраните фразу из 12 слов</h3><p>Это ваш ключ к аккаунту. Приложение проверит, что вы её записали, — и только вы ею владеете.</p></li>
+<li class="step gb rv" style="--d:.2s"><h3>Настройте PIN и бэкап</h3><p>По желанию: PIN на 4 или 6 цифр, биометрия и зашифрованная резервная копия под вашей парольной фразой.</p></li>
+</ol>
+</div>
 </section>
-
 <!-- SECURITY -->
-<section id="security" aria-labelledby="h-sec">
-  <div class="wrap split">
-    <div class="mesh-wrap rv">
-      <canvas id="mesh" aria-label="Интерактивная 3D-визуализация mesh-сети: можно вращать" role="img"></canvas>
-    </div>
-    <div>
-      <div class="eyebrow"><i>04</i> <span data-i18n="security.eyebrow">04 / Безопасность</span></div>
-      <h2 id="h-sec" class="rv split-words" data-i18n="security.title" data-i18n-html>Приватность как <em class="ac">архитектура,</em> а не опция</h2>
-      <p class="lead rv" style="margin-top:22px" data-i18n="security.lead">Мы не просим доверять — мы убираем то, чему приходится доверять.</p>
-      <ul class="list">
-        <li class="rv" data-i18n-sec="0"><svg aria-hidden="true"><use href="#i-shield"/></svg><span><strong>AES-256 + ML-KEM-768</strong>Постквантовая защита и прямая секретность: уникальный ключ на каждое сообщение, во всех чатах.</span></li>
-        <li class="rv" data-i18n-sec="1"><svg aria-hidden="true"><use href="#i-key"/></svg><span><strong>Самостоятельное хранение ключей</strong>Аккаунт восстанавливается по фразе из 12 слов или из зашифрованного файла бэкапа.</span></li>
-        <li class="rv" data-i18n-sec="2"><svg aria-hidden="true"><use href="#i-lock"/></svg><span><strong>Всё локально</strong>Данные хранятся на вашем устройстве, а не в облаке производителя. Доступны 2FA, PIN и очистка данных.</span></li>
-      </ul>
-      <div class="stats rv">
-        <div class="stat gb"><b data-count="0">0</b><span>центральных серверов</span></div>
-        <div class="stat gb"><b data-count="5">0</b><span>уровней обхода блокировок</span></div>
-        <div class="stat gb"><b data-count="0">0</b><span>номеров телефона</span></div>
-      </div>
-    </div>
-  </div>
+<section aria-labelledby="h-sec" id="security">
+<div class="wrap split">
+<div class="mesh-wrap rv">
+<canvas aria-label="Интерактивная 3D-визуализация mesh-сети: можно вращать" id="mesh" role="img"></canvas>
+</div>
+<div>
+<div class="eyebrow"><i>04</i> Безопасность</div>
+<h2 class="rv split-words" id="h-sec">Приватность как <em class="ac">архитектура,</em> а не опция</h2>
+<p class="lead rv" style="margin-top:22px">Мы не просим доверять — мы убираем то, чему приходится доверять.</p>
+<ul class="list">
+<li class="rv"><svg aria-hidden="true"><use href="#i-shield"></use></svg><span><strong>AES-256 + ML-KEM-768</strong>Постквантовая защита и прямая секретность: уникальный ключ на каждое сообщение, во всех чатах.</span></li>
+<li class="rv"><svg aria-hidden="true"><use href="#i-key"></use></svg><span><strong>Самостоятельное хранение ключей</strong>Аккаунт восстанавливается по фразе из 12 слов или из зашифрованного файла бэкапа.</span></li>
+<li class="rv"><svg aria-hidden="true"><use href="#i-lock"></use></svg><span><strong>Всё локально</strong>Данные хранятся на вашем устройстве, а не в облаке производителя. Доступны 2FA, PIN и очистка данных.</span></li>
+</ul>
+<div class="stats rv">
+<div class="stat gb"><b data-count="0">0</b><span>центральных серверов</span></div>
+<div class="stat gb"><b data-count="5">0</b><span>уровней обхода блокировок</span></div>
+<div class="stat gb"><b data-count="0">0</b><span>номеров телефона</span></div>
+</div>
+</div>
+</div>
 </section>
-
 <!-- BYPASS -->
-<section id="bypass" aria-labelledby="h-byp">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow"><i>+</i> <span data-i18n="bypass.eyebrow">+ / Обход блокировок</span></div>
-      <h2 id="h-byp" class="rv split-words" data-i18n="bypass.title" data-i18n-html>Пять уровней, чтобы связь <em class="ac">не пропала</em></h2>
-    </div>
-    <ol class="levels">
-      <li class="gb rv" data-i18n-level="0"><b>1</b><h3>Прямой WebRTC</h3><p>Стандартный зашифрованный P2P-тоннель между двумя устройствами.</p></li>
-      <li class="gb rv" data-i18n-level="1"><b>2</b><h3>WebSocket-тоннель</h3><p>HTTP/SOCKS5-прокси с обфускацией MTProto — если WebRTC заблокирован.</p></li>
-      <li class="gb rv" data-i18n-level="2"><b>3</b><h3>Обфускация трафика</h3><p>Поддельные TLS-заголовки, XOR, случайный паддинг и джиттер.</p></li>
-      <li class="gb rv" data-i18n-level="3"><b>4</b><h3>Domain fronting</h3><p>Трафик идёт через CDN, DPI видит лишь обычный запрос к нему.</p></li>
-      <li class="gb rv" data-i18n-level="4"><b>5</b><h3>Автопереключение</h3><p>Приложение само выбирает WebRTC, WebSocket или fronting.</p></li>
-    </ol>
-    <p class="note rv">Mesh Compass — визуальный радар ближайших узлов: связь без интернета и сотовой сети, дальность заявлена до 50 км.</p>
-  </div>
+<section aria-labelledby="h-byp" id="bypass">
+<div class="wrap">
+<div class="sec-head">
+<div class="eyebrow"><i>+</i> Обход блокировок</div>
+<h2 class="rv split-words" id="h-byp">Пять уровней, чтобы связь <em class="ac">не пропала</em></h2>
+</div>
+<ol class="levels">
+<li class="gb rv"><b>1</b><h3>Прямой WebRTC</h3><p>Стандартный зашифрованный P2P-тоннель между двумя устройствами.</p></li>
+<li class="gb rv"><b>2</b><h3>WebSocket-тоннель</h3><p>HTTP/SOCKS5-прокси с обфускацией MTProto — если WebRTC заблокирован.</p></li>
+<li class="gb rv"><b>3</b><h3>Обфускация трафика</h3><p>Поддельные TLS-заголовки, XOR, случайный паддинг и джиттер.</p></li>
+<li class="gb rv"><b>4</b><h3>Domain fronting</h3><p>Трафик идёт через CDN, DPI видит лишь обычный запрос к нему.</p></li>
+<li class="gb rv"><b>5</b><h3>Автопереключение</h3><p>Приложение само выбирает WebRTC, WebSocket или fronting.</p></li>
+</ol>
+<p class="note rv">Mesh Compass — визуальный радар ближайших узлов: связь без интернета и сотовой сети, дальность заявлена до 50 км.</p>
+</div>
 </section>
-
 <!-- COMPARE -->
-<section id="compare" aria-labelledby="h-cmp" class="sec-dark">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow"><i>05</i> <span data-i18n="compare.eyebrow">05 / Сравнение</span></div>
-      <h2 id="h-cmp" class="rv split-words" data-i18n="compare.title" data-i18n-html>Сравнение с <em class="ac">Telegram и Signal</em></h2>
-    </div>
-    <div class="table-wrap gb rv" tabindex="0" role="region" aria-label="Таблица сравнения"><table><thead><tr><th scope="col">Характеристика</th><th scope="col" class="nova">Mess&amp;Anger</th><th scope="col">Telegram</th><th scope="col">Signal</th></tr></thead><tbody>
-<tr data-i18n-row="0"><th scope="row">Серверы</th><td class="nova">Нет, P2P</td><td data-l="Telegram">Центральные серверы</td><td data-l="Signal">Центральные серверы</td></tr>
-<tr data-i18n-row="1"><th scope="row">E2E-шифрование</th><td class="nova">Всегда включено</td><td data-l="Telegram">Только в секретных чатах</td><td data-l="Signal">Всегда включено</td></tr>
-<tr data-i18n-row="2"><th scope="row">Постквантовая защита</th><td class="nova">ML-KEM-768</td><td data-l="Telegram">Нет</td><td data-l="Signal">Нет</td></tr>
-<tr data-i18n-row="3"><th scope="row">Номер телефона</th><td class="nova">Не нужен</td><td data-l="Telegram">Обязателен</td><td data-l="Signal">Обязателен</td></tr>
-<tr data-i18n-row="4"><th scope="row">Хранение данных</th><td class="nova">Только на устройстве</td><td data-l="Telegram">Облако Telegram</td><td data-l="Signal">Серверы Signal</td></tr>
-<tr data-i18n-row="5"><th scope="row">Обход блокировок</th><td class="nova">5 уровней</td><td data-l="Telegram">Нет</td><td data-l="Signal">Нет</td></tr>
-<tr data-i18n-row="6"><th scope="row">Прямая секретность</th><td class="nova">Каждое сообщение</td><td data-l="Telegram">Частично</td><td data-l="Signal">Всегда</td></tr>
-<tr data-i18n-row="7"><th scope="row">Tor-мосты, размытие времени</th><td class="nova">Есть</td><td data-l="Telegram">Нет</td><td data-l="Signal">Нет</td></tr>
+<section aria-labelledby="h-cmp" class="sec-dark" id="compare">
+<div class="wrap">
+<div class="sec-head">
+<div class="eyebrow"><i>05</i> Сравнение</div>
+<h2 class="rv split-words" id="h-cmp">Сравнение с <em class="ac">Telegram и Signal</em></h2>
+</div>
+<div aria-label="Таблица сравнения" class="table-wrap gb rv" role="region" tabindex="0"><table><thead><tr><th scope="col">Характеристика</th><th class="nova" scope="col">Mess&amp;Anger</th><th scope="col">Telegram</th><th scope="col">Signal</th></tr></thead><tbody>
+<tr><th scope="row">Серверы</th><td class="nova">Нет, P2P</td><td data-l="Telegram">Центральные серверы</td><td data-l="Signal">Центральные серверы</td></tr>
+<tr><th scope="row">E2E-шифрование</th><td class="nova">Всегда включено</td><td data-l="Telegram">Только в секретных чатах</td><td data-l="Signal">Всегда включено</td></tr>
+<tr><th scope="row">Постквантовая защита</th><td class="nova">ML-KEM-768</td><td data-l="Telegram">Нет</td><td data-l="Signal">Нет</td></tr>
+<tr><th scope="row">Номер телефона</th><td class="nova">Не нужен</td><td data-l="Telegram">Обязателен</td><td data-l="Signal">Обязателен</td></tr>
+<tr><th scope="row">Хранение данных</th><td class="nova">Только на устройстве</td><td data-l="Telegram">Облако Telegram</td><td data-l="Signal">Серверы Signal</td></tr>
+<tr><th scope="row">Обход блокировок</th><td class="nova">5 уровней</td><td data-l="Telegram">Нет</td><td data-l="Signal">Нет</td></tr>
+<tr><th scope="row">Прямая секретность</th><td class="nova">Каждое сообщение</td><td data-l="Telegram">Частично</td><td data-l="Signal">Всегда</td></tr>
+<tr><th scope="row">Tor-мосты, размытие времени</th><td class="nova">Есть</td><td data-l="Telegram">Нет</td><td data-l="Signal">Нет</td></tr>
 </tbody></table>
-    </div>
-  </div>
+</div>
+</div>
 </section>
-
 <!-- PREMIUM -->
-<section id="premium" aria-labelledby="h-prem">
-  <div class="wrap">
-    <div class="sec-head center">
-      <div class="eyebrow"><i>06</i> <span data-i18n="premium.eyebrow">06 / Тарифы</span></div>
-      <h2 id="h-prem" class="rv split-words" data-i18n="premium.title" data-i18n-html>Бесплатно — для общения. <em class="ac">Премиум — для стиля.</em></h2>
-      <p class="lead rv">Оплата через PaymentO — без телефона, карты и персональных данных. А Stars — локальные баллы за активность — можно тратить на папки, темы и Премиум.</p>
-    </div>
-    <div class="plans">
-      <div class="plan gb rv">
-        <h3>Базовый</h3>
-        <div class="price">0 $</div>
-        <span class="sub">навсегда</span>
-        <ul data-i18n-plan="premium.basic.features">
-          <li>Сквозное шифрование чатов</li>
-          <li>Каналы, истории, папки</li>
-          <li>Mesh-радар и тёмная тема</li>
-          <li>Боты и Mini Apps</li>
-          <li>Зашифрованный бэкап</li>
-        </ul>
-        <a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" target="_blank" rel="noopener">Начать</a>
-      </div>
-      <div class="plan pro rv" style="--d:.1s">
-        <span class="tag">Рекомендуем</span>
-        <h3>Премиум</h3>
-        <div class="price">3,90 $<small> / 30 дней</small></div>
-        <span class="sub">оплата через PaymentO</span>
-        <ul data-i18n-plan="premium.pro.features">
-          <li>Всё из базового тарифа</li>
-          <li>Премиум-иконки папок</li>
-          <li>Цвета сообщений</li>
-          <li>Премиум-обои и стикерпаки</li>
-          <li>Оплата без привязки карты в приложении</li>
-        </ul>
-        <a class="btn btn-primary mag" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" target="_blank" rel="noopener" id="buy-premium" data-track="premium">Получить Премиум</a>
-      </div>
-    </div>
-    <p class="note">Цены указаны в долларах США. Оплата выполняется через PaymentO.</p>
-  </div>
+<section aria-labelledby="h-prem" id="premium">
+<div class="wrap">
+<div class="sec-head center">
+<div class="eyebrow"><i>06</i> Тарифы</div>
+<h2 class="rv split-words" id="h-prem">Бесплатно — для общения. <em class="ac">Премиум — для стиля.</em></h2>
+<p class="lead rv">Оплата через PaymentO — без телефона, карты и персональных данных. А Stars — локальные баллы за активность — можно тратить на папки, темы и Премиум.</p>
+</div>
+<div class="plans">
+<div class="plan gb rv">
+<h3>Базовый</h3>
+<div class="price">0 $</div>
+<span class="sub">навсегда</span>
+<ul>
+<li>Сквозное шифрование чатов</li>
+<li>Каналы, истории, папки</li>
+<li>Mesh-радар и тёмная тема</li>
+<li>Боты и Mini Apps</li>
+<li>Зашифрованный бэкап</li>
+</ul>
+<a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" rel="noopener" target="_blank">Начать</a>
+</div>
+<div class="plan pro rv" style="--d:.1s">
+<span class="tag">Рекомендуем</span>
+<h3>Премиум</h3>
+<div class="price">3,90 $<small> / 30 дней</small></div>
+<span class="sub">оплата через PaymentO</span>
+<ul>
+<li>Всё из базового тарифа</li>
+<li>Премиум-иконки папок</li>
+<li>Цвета сообщений</li>
+<li>Премиум-обои и стикерпаки</li>
+<li>Оплата без привязки карты в приложении</li>
+</ul>
+<a class="btn btn-primary mag" data-track="premium" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" id="buy-premium" rel="noopener" target="_blank">Получить Премиум</a>
+</div>
+</div>
+<p class="note">Цены указаны в долларах США. Оплата выполняется через PaymentO.</p>
+</div>
 </section>
-
 <!-- DOWNLOAD -->
-<section id="download" aria-labelledby="h-dl" class="sec-dark">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="eyebrow"><i>07</i> <span data-i18n="download.eyebrow">07 / Скачать</span></div>
-      <h2 id="h-dl" class="rv split-words" data-i18n="download.title" data-i18n-html>Установите <em class="ac">сегодня</em></h2>
-      <p class="lead rv">Android-версия уже доступна в Google Play. Версии для iOS и десктопа в разработке.</p>
-    </div>
-    <div class="dl-grid">
-      <a class="dl gb rv" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" target="_blank" rel="noopener" data-platform="android" data-i18n-dl="download.platforms.0"><svg aria-hidden="true"><use href="#i-android"/></svg><b>Android</b><span>Google Play</span><em class="go">Скачать →</em></a>
-      <div class="dl soon gb rv" style="--d:.07s" aria-disabled="true" data-i18n-dl="download.platforms.1"><svg aria-hidden="true"><use href="#i-apple"/></svg><b>iOS</b><span>App Store</span><em class="go">Скоро</em></div>
-      <div class="dl soon gb rv" style="--d:.14s" aria-disabled="true" data-i18n-dl="download.platforms.2"><svg aria-hidden="true"><use href="#i-desktop"/></svg><b>Десктоп</b><span>Windows · macOS · Linux</span><em class="go">Скоро</em></div>
-      <a class="dl gb rv" href="https://t.me/cvrname/4243" target="_blank" rel="noopener" style="--d:.21s" data-i18n-dl="download.platforms.3"><svg aria-hidden="true"><use href="#i-chat"/></svg><b>Связаться</b><span>Новости и поддержка в Telegram</span><em class="go">Написать →</em></a>
-    </div>
-  </div>
+<section aria-labelledby="h-dl" class="sec-dark" id="download">
+<div class="wrap">
+<div class="sec-head">
+<div class="eyebrow"><i>07</i> Скачать</div>
+<h2 class="rv split-words" id="h-dl">Установите <em class="ac">сегодня</em></h2>
+<p class="lead rv">Android-версия уже доступна в Google Play. Версии для iOS и десктопа в разработке.</p>
+</div>
+<div class="dl-grid">
+<a class="dl gb rv" data-platform="android" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" rel="noopener" target="_blank"><svg aria-hidden="true"><use href="#i-android"></use></svg><b>Android</b><span>Google Play</span><em class="go">Скачать →</em></a>
+<div aria-disabled="true" class="dl soon gb rv" style="--d:.07s"><svg aria-hidden="true"><use href="#i-apple"></use></svg><b>iOS</b><span>App Store</span><em class="go">Скоро</em></div>
+<div aria-disabled="true" class="dl soon gb rv" style="--d:.14s"><svg aria-hidden="true"><use href="#i-desktop"></use></svg><b>Десктоп</b><span>Windows · macOS · Linux</span><em class="go">Скоро</em></div>
+<a class="dl gb rv" href="https://t.me/cvrname/4243" rel="noopener" style="--d:.21s" target="_blank"><svg aria-hidden="true"><use href="#i-chat"></use></svg><b>Связаться</b><span>Новости и поддержка в Telegram</span><em class="go">Написать →</em></a>
+</div>
+</div>
 </section>
-
 <!-- FAQ -->
-<section id="faq" aria-labelledby="h-faq">
-  <div class="wrap">
-    <div class="sec-head center">
-      <div class="eyebrow"><i>08</i> <span data-i18n="faq.eyebrow">08 / FAQ</span></div>
-      <h2 id="h-faq" class="rv split-words" data-i18n="faq.title" data-i18n-html>Частые <em class="ac">вопросы</em></h2>
-    </div>
-    <div class="faq">
-      <details class="gb rv" data-i18n-faq="0"><summary>Нужен ли номер телефона для регистрации?</summary><p>Нет. Аккаунт создаётся локально: вы выбираете никнейм и получаете 12-словную фразу восстановления. Ни номера, ни SMS.</p></details>
-      <details class="gb rv" data-i18n-faq="1"><summary>Как работает шифрование?</summary><p>Двойным шифрованием: AES-256 и постквантовым ML-KEM-768 (одобрен NIST в 2024). Шифрование и расшифровка происходят на устройствах, прочитать сообщение могут только отправитель и получатель.</p></details>
-      <details class="gb rv" data-i18n-faq="2"><summary>Где хранятся мои данные?</summary><p>Локально на вашем устройстве. Резервную копию можно сделать в виде зашифрованного файла, защищённого вашей парольной фразой.</p></details>
-      <details class="gb rv" data-i18n-faq="3"><summary>Сколько стоит Премиум и как оплатить?</summary><p>Премиум стоит 3,90 $ на 30 дней. Оплата проходит через PaymentO — без привязки карт в приложении, чек не содержит персональных данных.</p></details>
-      <details class="gb rv" data-i18n-faq="4"><summary>Что будет, если я потеряю телефон?</summary><p>Вы сможете восстановить аккаунт по 12-словной фразе или из зашифрованного файла резервной копии. Храните фразу в надёжном месте — без неё восстановить доступ нельзя.</p></details>
-      <details class="gb rv" data-i18n-faq="5"><summary>На каких платформах доступен Mess&amp;Anger?</summary><p>Сейчас — Android (Google Play). Версии для iOS и десктопа в разработке.</p></details>
-    </div>
-  </div>
+<section aria-labelledby="h-faq" id="faq">
+<div class="wrap">
+<div class="sec-head center">
+<div class="eyebrow"><i>08</i> FAQ</div>
+<h2 class="rv split-words" id="h-faq">Частые <em class="ac">вопросы</em></h2>
+</div>
+<div class="faq">
+<details class="gb rv"><summary>Нужен ли номер телефона для регистрации?</summary><p>Нет. Аккаунт создаётся локально: вы выбираете никнейм и получаете 12-словную фразу восстановления. Ни номера, ни SMS.</p></details>
+<details class="gb rv"><summary>Как работает шифрование?</summary><p>Двойным шифрованием: AES-256 и постквантовым ML-KEM-768 (одобрен NIST в 2024). Шифрование и расшифровка происходят на устройствах, прочитать сообщение могут только отправитель и получатель.</p></details>
+<details class="gb rv"><summary>Где хранятся мои данные?</summary><p>Локально на вашем устройстве. Резервную копию можно сделать в виде зашифрованного файла, защищённого вашей парольной фразой.</p></details>
+<details class="gb rv"><summary>Сколько стоит Премиум и как оплатить?</summary><p>Премиум стоит 3,90 $ на 30 дней. Оплата проходит через PaymentO — без привязки карт в приложении, чек не содержит персональных данных.</p></details>
+<details class="gb rv"><summary>Что будет, если я потеряю телефон?</summary><p>Вы сможете восстановить аккаунт по 12-словной фразе или из зашифрованного файла резервной копии. Храните фразу в надёжном месте — без неё восстановить доступ нельзя.</p></details>
+<details class="gb rv"><summary>На каких платформах доступен Mess&Anger?</summary><p>Сейчас — Android (Google Play). Версии для iOS и десктопа в разработке.</p></details>
+</div>
+</div>
 </section>
-
 <!-- FINAL -->
-<section class="final" aria-labelledby="h-fin">
-  <div class="wrap">
-    <h2 id="h-fin" class="rv split-words" data-i18n="final.title" data-i18n-html>Ваши разговоры — <em class="ac">только ваши.</em></h2>
-    <p class="lead rv">Присоединяйтесь к мессенджеру, где приватность — не настройка, а основа.</p>
-    <div class="cta-row rv"><a class="btn btn-primary mag" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" target="_blank" rel="noopener">Скачать Mess&amp;Anger</a><a class="btn btn-ghost" href="/privacy.html">Политика конфиденциальности</a></div>
-  </div>
+<section aria-labelledby="h-fin" class="final">
+<div class="wrap">
+<h2 class="rv split-words" id="h-fin">Ваши разговоры — <em class="ac">только ваши.</em></h2>
+<p class="lead rv">Присоединяйтесь к мессенджеру, где приватность — не настройка, а основа.</p>
+<div class="cta-row rv"><a class="btn btn-primary mag" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" rel="noopener" target="_blank">Скачать Mess&Anger</a><a class="btn btn-ghost" href="/privacy.html">Политика конфиденциальности</a></div>
+</div>
 </section>
 </main>
-
 <footer>
-  <div class="mega" aria-hidden="true">Mess&amp;Anger</div>
-  <div class="wrap foot" style="margin-top:36px">
-    <div>
-      <a class="logo" href="#main"><i><svg aria-hidden="true"><use href="#i-chat" style="color:#1c0e00"/></svg></i><span>Mess<b>&amp;</b>Anger</span></a>
-      <p data-i18n="footer.desc">Защищённый тёмный мессенджер с E2E-шифрованием, каналами, историями и mesh-сетью.</p>
-    </div>
-    <nav aria-label="Нижняя навигация">
-      <a href="#features">Возможности</a>
-      <a href="#security">Безопасность</a>
-      <a href="#premium">Премиум</a>
-      <a href="#faq">FAQ</a>
-      <a href="/privacy.html">Конфиденциальность</a>
-      <a href="https://t.me/cvrname/4243" target="_blank" rel="noopener">Telegram</a>
-    </nav>
-  </div>
-  <div class="wrap" style="margin-top:32px">© <span id="year">2026</span> Mess&amp;Anger. Все права защищены.</div>
+<div aria-hidden="true" class="mega">Mess&amp;Anger</div>
+<div class="wrap foot" style="margin-top:36px">
+<div>
+<a class="logo" href="#main"><i><svg aria-hidden="true"><use href="#i-chat" style="color:#1c0e00"></use></svg></i><span>Mess<b>&amp;</b>Anger</span></a>
+<p>Защищённый тёмный мессенджер с E2E-шифрованием, каналами, историями и mesh-сетью.</p>
+</div>
+<nav aria-label="Нижняя навигация">
+<a href="#features">Возможности</a>
+<a href="#security">Безопасность</a>
+<a href="#premium">Премиум</a>
+<a href="#faq">FAQ</a>
+<a href="/privacy.html">Конфиденциальность</a>
+<a href="https://t.me/cvrname/4243" rel="noopener" target="_blank">Telegram</a>
+</nav>
+</div>
+<div class="wrap" style="margin-top:32px">© <span id="year">2026</span> Mess&Anger. Все права защищены.</div>
 </footer>
 
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-lang]');if(a)try{localStorage.setItem('lang',a.dataset.lang)}catch(_){}})</script>
 <script>
 (function(){
 'use strict';
@@ -1231,184 +871,6 @@ var coarse = window.matchMedia('(pointer: coarse)').matches;
 var $ = function(s,c){return (c||document).querySelector(s)};
 var $$ = function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
 document.getElementById('year').textContent = new Date().getFullYear();
-
-/* ---- i18n ---- */
-var LANGS = ['ru','en','uk','de','es','tr','id','vi','ar','th'];
-var LANG_NAMES = {ru:'Русский',en:'English',uk:'Українська',de:'Deutsch',es:'Español',tr:'Türkçe',id:'Bahasa Indonesia',vi:'Tiếng Việt',ar:'العربية',th:'ไทย'};
-var currentLang = 'ru';
-var translations = null;
-
-function detectLang(){
-  var params = new URLSearchParams(location.search);
-  var q = params.get('lang');
-  if(q && LANGS.indexOf(q) !== -1) return q;
-  var stored = localStorage.getItem('lang');
-  if(stored && LANGS.indexOf(stored) !== -1) return stored;
-  var nav = (navigator.language||'').toLowerCase().slice(0,2);
-  if(LANGS.indexOf(nav) !== -1) return nav;
-  return 'ru';
-}
-
-function setLang(lang){
-  if(LANGS.indexOf(lang) === -1) lang = 'ru';
-  currentLang = lang;
-  localStorage.setItem('lang', lang);
-  document.documentElement.lang = lang;
-  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
-  // update button label
-  var btn = document.getElementById('langBtn');
-  if(btn) btn.textContent = '🌐 ' + lang.toUpperCase();
-  // load translations
-  fetch('locales/' + lang + '.json').then(function(r){ return r.json(); }).then(function(data){
-    translations = data.translations;
-    applyTranslations();
-  }).catch(function(){});
-  // update dropdown active
-  var dd = document.getElementById('langDropdown');
-  if(dd) dd.querySelectorAll('button').forEach(function(b){ b.classList.toggle('active', b.dataset.lang === lang); });
-}
-
-function t(path){
-  if(!translations) return null;
-  var parts = path.split('.');
-  var cur = translations;
-  for(var i=0;i<parts.length;i++){ if(cur && typeof cur === 'object' && parts[i] in cur) cur = cur[parts[i]]; else return null; }
-  return cur;
-}
-
-function applyTranslations(){
-  if(!translations) return;
-  document.querySelectorAll('[data-i18n]').forEach(function(el){
-    var key = el.getAttribute('data-i18n');
-    var val = t(key);
-    if(val === null) return;
-    if(Array.isArray(val)){
-      // for list items, handle separately
-      return;
-    }
-    if(typeof val === 'string'){
-      if(el.hasAttribute('data-i18n-html')) el.innerHTML = val;
-      else el.textContent = val;
-    }
-  });
-  // arrays: items lists
-  document.querySelectorAll('[data-i18n-items]').forEach(function(el){
-    var key = el.getAttribute('data-i18n-items');
-    var val = t(key);
-    if(!Array.isArray(val)) return;
-    el.innerHTML = val.map(function(x){ return '<li>'+x+'</li>'; }).join('');
-  });
-  // FAQ details
-  document.querySelectorAll('[data-i18n-faq]').forEach(function(el){
-    var idx = el.getAttribute('data-i18n-faq');
-    var q = t('faq.q'+idx);
-    var a = t('faq.a'+idx);
-    if(q) el.querySelector('summary').textContent = q;
-    if(a) el.querySelector('p').textContent = a;
-  });
-  // compare table rows
-  document.querySelectorAll('[data-i18n-row]').forEach(function(el){
-    var idx = el.getAttribute('data-i18n-row');
-    var label = t('compare.row'+idx+'_label');
-    var nova = t('compare.row'+idx+'_nova');
-    var tg = t('compare.row'+idx+'_tg');
-    var sig = t('compare.row'+idx+'_sig');
-    if(label) el.querySelector('th').textContent = label;
-    var tds = el.querySelectorAll('td');
-    if(nova && tds[0]) tds[0].textContent = nova;
-    if(tg && tds[1]) tds[1].textContent = tg;
-    if(sig && tds[2]) tds[2].textContent = sig;
-  });
-  // premium plan lists
-  document.querySelectorAll('[data-i18n-plan]').forEach(function(el){
-    var key = el.getAttribute('data-i18n-plan');
-    var val = t(key);
-    if(!Array.isArray(val)) return;
-    el.innerHTML = val.map(function(x){ return '<li>'+x+'</li>'; }).join('');
-  });
-  // download platforms
-  document.querySelectorAll('[data-i18n-dl]').forEach(function(el){
-    var key = el.getAttribute('data-i18n-dl');
-    var title = t(key+'.title');
-    var sub = t(key+'.sub');
-    var go = t(key+'.go');
-    if(title) el.querySelector('b').textContent = title;
-    if(sub) el.querySelector('span').textContent = sub;
-    if(go) el.querySelector('em').textContent = go;
-  });
-  // bypass levels
-  document.querySelectorAll('[data-i18n-level]').forEach(function(el){
-    var idx = el.getAttribute('data-i18n-level');
-    var title = t('bypass.level'+idx+'_title');
-    var desc = t('bypass.level'+idx+'_desc');
-    if(title) el.querySelector('h3').textContent = title;
-    if(desc) el.querySelector('p').textContent = desc;
-  });
-  // showcase steps
-  document.querySelectorAll('[data-i18n-step]').forEach(function(el){
-    var idx = el.getAttribute('data-i18n-step');
-    var num = t('showcase.step'+idx+'.num');
-    var title = t('showcase.step'+idx+'.title');
-    var desc = t('showcase.step'+idx+'.desc');
-    if(num) el.querySelector('.num').textContent = num;
-    if(title) el.querySelector('h3').textContent = title;
-    if(desc) el.querySelector('p').textContent = desc;
-    var items = t('showcase.step'+idx+'.items');
-    if(Array.isArray(items)){
-      var ul = el.querySelector('ul');
-      if(ul) ul.innerHTML = items.map(function(x){ return '<li>'+x+'</li>'; }).join('');
-    }
-  });
-  // steps (how)
-  document.querySelectorAll('[data-i18n-how]').forEach(function(el){
-    var idx = el.getAttribute('data-i18n-how');
-    var title = t('how.step'+idx+'_title');
-    var desc = t('how.step'+idx+'_desc');
-    if(title) el.querySelector('h3').textContent = title;
-    if(desc) el.querySelector('p').textContent = desc;
-  });
-  // security list
-  document.querySelectorAll('[data-i18n-sec]').forEach(function(el){
-    var idx = el.getAttribute('data-i18n-sec');
-    var title = t('security.item'+idx+'_title');
-    var desc = t('security.item'+idx+'_desc');
-    if(title) el.querySelector('strong').textContent = title;
-    // append desc after strong
-    var span = el.querySelector('span');
-    if(span && desc){
-      // rebuild span content
-      var strong = span.querySelector('strong');
-      if(strong) span.innerHTML = strong.outerHTML + desc;
-    }
-  });
-  // meta tags
-  var metaTitle = t('meta.title');
-  if(metaTitle) document.title = metaTitle;
-}
-
-// build dropdown
-function buildLangDropdown(){
-  var dd = document.getElementById('langDropdown');
-  if(!dd) return;
-  dd.innerHTML = '';
-  LANGS.forEach(function(l){
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.lang = l;
-    b.textContent = LANG_NAMES[l] + ' (' + l.toUpperCase() + ')';
-    b.addEventListener('click', function(){ setLang(l); document.getElementById('langSwitch').classList.remove('open'); });
-    dd.appendChild(b);
-  });
-}
-
-// toggle dropdown
-var langSwitch = document.getElementById('langSwitch');
-var langBtn = document.getElementById('langBtn');
-if(langBtn) langBtn.addEventListener('click', function(e){ e.stopPropagation(); langSwitch.classList.toggle('open'); langBtn.setAttribute('aria-expanded', langSwitch.classList.contains('open')); });
-document.addEventListener('click', function(){ if(langSwitch) langSwitch.classList.remove('open'); });
-
-buildLangDropdown();
-setLang(detectLang());
 
 /* split headline words for reveal */
 var idx;
@@ -1432,11 +894,11 @@ $$('.split-words').forEach(function(h){ idx=0; splitNode(h); });
 /* header, progress, burger */
 var header = $('#top'), prog = $('#prog');
 var burger = $('#burger'), menu = $('#menu');
-function closeMenu(){ menu.classList.remove('open'); burger.setAttribute('aria-expanded','false'); burger.setAttribute('aria-label','Открыть меню'); }
+function closeMenu(){ menu.classList.remove('open'); burger.setAttribute('aria-expanded','false'); burger.setAttribute('aria-label',burger.dataset.open); }
 burger.addEventListener('click', function(){
   var open = menu.classList.toggle('open');
   burger.setAttribute('aria-expanded', open);
-  burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  burger.setAttribute('aria-label', open ? burger.dataset.close : burger.dataset.open);
 });
 $$('a', menu).forEach(function(a){ a.addEventListener('click', closeMenu) });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeMenu() });
@@ -1665,8 +1127,8 @@ Net($('#mesh'),  {count: small?90:150, link: small?.28:.2, speed:.003, dot:1.15,
   var started = false;
   function boot(){
     if(started) return; started = true;
-    import('./assets/phone3d.js').then(function(m){
-      return m.init(cv, {model:'assets/phone.glb', shots:{list:'screens/chat-list.webp', chat:'screens/chat.webp'}, open:0});
+    import('/assets/phone3d.4b85fda5.js').then(function(m){
+      return m.init(cv, {model:'/assets/phone.54ea98b2.glb', shots:{list:'/screens/chat-list.1d31d016.webp', chat:'/screens/chat.6776fb73.webp'}, open:0});
     }).then(function(api){
       stage.classList.add('has3d');
       var openState = 0;
@@ -1692,6 +1154,9 @@ if(ci){
 }
 
 })();
+
+/* old service workers / caches off */
+try{ if(navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}); if(window.caches) caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}); }catch(e){}
 </script>
 </body>
 </html>

@@ -578,7 +578,7 @@ export const AnonymousMessengerScreen: React.FC<{
   const localModePanelRef = useRef<HTMLDivElement>(null);
   const relayUrlInputRef = useRef<HTMLInputElement>(null);
   const pollingRef = useRef(false);
-  const checkInboxRef = useRef<(() => Promise<void>) | null>(null);
+  const checkInboxRef = useRef<((contactId?: string) => Promise<void>) | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const relayFailuresRef = useRef<RelayFailureMap>({});
   const [privacyPrefs] = useState<PrivacyPrefs>(loadPrivacyPrefs);
@@ -1101,7 +1101,7 @@ export const AnonymousMessengerScreen: React.FC<{
     void session.start(mode);
   };
 
-  const checkInbox = async () => {
+  const checkInbox = async (onlyContactId?: string) => {
     if (!configuredSettings || pollingRef.current) return;
     const current = stateRef.current;
     type InboxBatch = {
@@ -1123,8 +1123,9 @@ export const AnonymousMessengerScreen: React.FC<{
         });
       }
     };
-    if (current.pendingInbox) addBatch(current.pendingInbox);
+    if (!onlyContactId && current.pendingInbox) addBatch(current.pendingInbox);
     for (const entry of current.contacts) {
+      if (onlyContactId && entry.id !== onlyContactId) continue;
       if (!isBlocked(contactIdentity(entry.contact.peerInvite))) {
         addBatch(entry.contact.inbox, entry.id);
       }
@@ -1146,6 +1147,7 @@ export const AnonymousMessengerScreen: React.FC<{
       let next = current;
       let changed = false;
       for (const entry of current.contacts) {
+        if (onlyContactId && entry.id !== onlyContactId) continue;
         if (!entry.pendingOffer) continue;
         const peerTransport = getTransport(entry.contact.peerInvite.relayUrl);
         const standbyRelay = entry.contact.peerInvite.standby?.relayUrl;
@@ -1478,10 +1480,20 @@ export const AnonymousMessengerScreen: React.FC<{
     if (!callActive) return;
     const timer = window.setInterval(() => {
       if (isBusy || pollingRef.current) return;
-      void checkInboxRef.current?.();
+      void checkInboxRef.current?.(selectedContactId ?? undefined);
     }, 750);
     return () => window.clearInterval(timer);
-  }, [callActive, isBusy]);
+  }, [callActive, isBusy, selectedContactId]);
+
+  // Incoming calls need to surface without waiting for the 15s all-contacts poll.
+  useEffect(() => {
+    if (callActive || !selectedContactId || pushToken) return;
+    const timer = window.setInterval(() => {
+      if (isBusy || pollingRef.current) return;
+      void checkInboxRef.current?.(selectedContactId);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [callActive, selectedContactId, pushToken, isBusy]);
 
   useEffect(() => {
     return () => {
