@@ -10,6 +10,7 @@ import { resetOnboarding } from '../lib/onboarding';
 import { PIN_HASH_KEY, PIN_ENABLED_KEY } from '../context/SecurityContext';
 import { createKeychain } from '../lib/storage/keychain';
 import { downloadEncryptedBackup, uploadEncryptedBackup } from '../lib/storage/cloudBackup';
+import { downloadMyDataExport } from '../lib/dataExport';
 import { localAnalytics } from '../lib/analytics/localAnalytics';
 import {
   loadPrivacyPrefs,
@@ -876,6 +877,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setCacheMsg(t('settings.cacheCleared'));
     // Recompute storage usage after clearing
     void computeStorageUsage();
+  };
+
+  const [exporting, setExporting] = useState(false);
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
+
+  const handleExportMyData = async () => {
+    setExporting(true);
+    setExportMsg(null);
+    try {
+      const fileName = await downloadMyDataExport();
+      setExportMsg(t('settings.exportDone', { fileName }));
+    } catch {
+      setExportMsg(t('settings.exportFailed'));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleResetAdPrefs = () => {
@@ -2312,6 +2329,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {cacheMsg}
             </div>
           )}
+          {exportMsg && (
+            <div className="text-[11px] px-1 text-[var(--nova-accent-color)]" role="status">
+              {exportMsg}
+            </div>
+          )}
+
+          <button
+            onClick={handleExportMyData}
+            disabled={exporting}
+            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color)]/20 border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+          >
+            <FileText className="w-4 h-4" />
+            <span>{exporting ? t('settings.exporting') : t('settings.exportMyData')}</span>
+          </button>
 
           <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
           <button

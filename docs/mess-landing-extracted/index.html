@@ -467,6 +467,14 @@ header.top.scrolled{background:rgba(5,5,7,.65);backdrop-filter:blur(22px) satura
 .burger[aria-expanded=true] span::before{top:0;transform:rotate(45deg)}
 .burger[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
 
+.lang-switch button:hover{color:var(--text);border-color:var(--accent)}
+.lang-switch .dropdown{position:absolute;top:calc(100% + 8px);right:0;min-width:160px;padding:6px;border-radius:14px;background:rgba(5,5,7,.96);backdrop-filter:blur(20px);border:1px solid var(--line2);box-shadow:0 20px 60px -20px rgba(0,0,0,.8);opacity:0;visibility:hidden;transform:translateY(-8px);transition:.2s var(--ease);z-index:300;max-height:320px;overflow:auto}
+.lang-switch.open .dropdown{opacity:1;visibility:visible;transform:none}
+.lang-switch .dropdown button{width:100%;justify-content:flex-start;border:0;background:transparent;border-radius:10px;padding:8px 12px;color:var(--muted)}
+.lang-switch .dropdown button:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.lang-switch .dropdown button.active{color:var(--accent2);font-weight:700}
+@media(max-width:820px){.lang-switch .dropdown{position:fixed;inset:auto 16px 16px 16px;max-height:60vh}}
+
 /* hero */
 .hero{min-height:100svh;padding-top:clamp(110px,15vw,160px);padding-bottom:clamp(70px,8vw,110px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
 .hero::before{display:none!important}
@@ -832,14 +840,18 @@ noscript .ns{padding:14px;text-align:center;background:#2a1606;color:var(--accen
       <span>Mess<b>&amp;</b>Anger</span>
     </a>
     <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Открыть меню"><span></span></button>
+    <div class="lang-switch" id="langSwitch">
+      <button id="langBtn" aria-haspopup="listbox" aria-expanded="false">🌐 RU</button>
+      <div class="dropdown" role="listbox" id="langDropdown"></div>
+    </div>
     <nav class="menu" id="menu" aria-label="Основная навигация">
-      <a class="l" href="#features">Возможности</a>
-      <a class="l" href="#security">Безопасность</a>
-      <a class="l" href="#bypass">Обход блокировок</a>
-      <a class="l" href="#compare">Сравнение</a>
-      <a class="l" href="#premium">Премиум</a>
-      <a class="l" href="#faq">FAQ</a>
-      <a class="btn btn-primary btn-sm" href="#download">Скачать</a>
+      <a class="l" href="#features" data-i18n="nav.features">Возможности</a>
+      <a class="l" href="#security" data-i18n="nav.security">Безопасность</a>
+      <a class="l" href="#bypass" data-i18n="nav.bypass">Обход блокировок</a>
+      <a class="l" href="#compare" data-i18n="nav.compare">Сравнение</a>
+      <a class="l" href="#premium" data-i18n="nav.premium">Премиум</a>
+      <a class="l" href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a class="btn btn-primary btn-sm" href="#download" data-i18n="nav.download">Скачать</a>
     </nav>
   </div>
 </header>
@@ -852,21 +864,21 @@ noscript .ns{padding:14px;text-align:center;background:#2a1606;color:var(--accen
   <div class="hero-bg" aria-hidden="true"><canvas id="aurora"></canvas><div class="grid-bg" data-speed="0.05"></div></div>
   <div class="wrap hero-grid">
     <div>
-      <div class="badge gb fade-up d1"><em>NEW</em> Каналы, истории и mesh-сеть</div>
+      <div class="badge gb fade-up d1"><em>NEW</em> <span data-i18n="hero.badge">Каналы, истории и mesh-сеть</span></div>
       <h1 id="h-hero">
-        <span class="line"><span>Мессенджер,</span></span>
-        <span class="line"><span>который знает</span></span>
-        <span class="line"><span class="grad">только вас.</span></span>
+        <span class="line"><span data-i18n="hero.title1">Мессенджер,</span></span>
+        <span class="line"><span data-i18n="hero.title2">который знает</span></span>
+        <span class="line"><span class="grad" data-i18n="hero.title3">только вас.</span></span>
       </h1>
-      <p class="lead fade-up d2">Постквантовое сквозное шифрование AES‑256&nbsp;+&nbsp;ML‑KEM‑768, без серверов, номеров телефона и облаков. Ключи и переписка хранятся на вашем устройстве — прочитать сообщение может только получатель.</p>
+      <p class="lead fade-up d2" data-i18n="hero.lead" data-i18n-html>Постквантовое сквозное шифрование AES‑256&nbsp;+&nbsp;ML‑KEM‑768, без серверов, номеров телефона и облаков. Ключи и переписка хранятся на вашем устройстве — прочитать сообщение может только получатель.</p>
       <div class="cta-row fade-up d3">
-        <a class="btn btn-primary mag" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" target="_blank" rel="noopener" data-track="hero-download"><svg aria-hidden="true"><use href="#i-android"/></svg> Скачать бесплатно</a>
-        <a class="btn btn-ghost mag" href="#showcase">Посмотреть изнутри →</a>
+        <a class="btn btn-primary mag" href="https://play.google.com/store/apps/details?id=com.messanger.e2e" target="_blank" rel="noopener" data-track="hero-download"><svg aria-hidden="true"><use href="#i-android"/></svg> <span data-i18n="hero.cta_download">Скачать бесплатно</span></a>
+        <a class="btn btn-ghost mag" href="#showcase" data-i18n="hero.cta_demo">Посмотреть изнутри →</a>
       </div>
       <div class="hero-meta fade-up d4">
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg> Без номера телефона</span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg> Локальное хранение</span>
-        <span><svg aria-hidden="true"><use href="#i-check"/></svg> 10 языков</span>
+        <span><svg aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="hero.meta1">Без номера телефона</span></span>
+        <span><svg aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="hero.meta2">Локальное хранение</span></span>
+        <span><svg aria-hidden="true"><use href="#i-check"/></svg> <span data-i18n="hero.meta3">10 языков</span></span>
       </div>
     </div>
 
@@ -1197,7 +1209,7 @@ noscript .ns{padding:14px;text-align:center;background:#2a1606;color:var(--accen
   <div class="wrap foot" style="margin-top:36px">
     <div>
       <a class="logo" href="#main"><i><svg aria-hidden="true"><use href="#i-chat" style="color:#1c0e00"/></svg></i><span>Mess<b>&amp;</b>Anger</span></a>
-      <p>Защищённый тёмный мессенджер с E2E-шифрованием, каналами, историями и mesh-сетью.</p>
+      <p data-i18n="footer.desc">Защищённый тёмный мессенджер с E2E-шифрованием, каналами, историями и mesh-сетью.</p>
     </div>
     <nav aria-label="Нижняя навигация">
       <a href="#features">Возможности</a>
@@ -1219,6 +1231,184 @@ var coarse = window.matchMedia('(pointer: coarse)').matches;
 var $ = function(s,c){return (c||document).querySelector(s)};
 var $$ = function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
 document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---- i18n ---- */
+var LANGS = ['ru','en','uk','de','es','tr','id','vi','ar','th'];
+var LANG_NAMES = {ru:'Русский',en:'English',uk:'Українська',de:'Deutsch',es:'Español',tr:'Türkçe',id:'Bahasa Indonesia',vi:'Tiếng Việt',ar:'العربية',th:'ไทย'};
+var currentLang = 'ru';
+var translations = null;
+
+function detectLang(){
+  var params = new URLSearchParams(location.search);
+  var q = params.get('lang');
+  if(q && LANGS.indexOf(q) !== -1) return q;
+  var stored = localStorage.getItem('lang');
+  if(stored && LANGS.indexOf(stored) !== -1) return stored;
+  var nav = (navigator.language||'').toLowerCase().slice(0,2);
+  if(LANGS.indexOf(nav) !== -1) return nav;
+  return 'ru';
+}
+
+function setLang(lang){
+  if(LANGS.indexOf(lang) === -1) lang = 'ru';
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  // update button label
+  var btn = document.getElementById('langBtn');
+  if(btn) btn.textContent = '🌐 ' + lang.toUpperCase();
+  // load translations
+  fetch('locales/' + lang + '.json').then(function(r){ return r.json(); }).then(function(data){
+    translations = data.translations;
+    applyTranslations();
+  }).catch(function(){});
+  // update dropdown active
+  var dd = document.getElementById('langDropdown');
+  if(dd) dd.querySelectorAll('button').forEach(function(b){ b.classList.toggle('active', b.dataset.lang === lang); });
+}
+
+function t(path){
+  if(!translations) return null;
+  var parts = path.split('.');
+  var cur = translations;
+  for(var i=0;i<parts.length;i++){ if(cur && typeof cur === 'object' && parts[i] in cur) cur = cur[parts[i]]; else return null; }
+  return cur;
+}
+
+function applyTranslations(){
+  if(!translations) return;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var key = el.getAttribute('data-i18n');
+    var val = t(key);
+    if(val === null) return;
+    if(Array.isArray(val)){
+      // for list items, handle separately
+      return;
+    }
+    if(typeof val === 'string'){
+      if(el.hasAttribute('data-i18n-html')) el.innerHTML = val;
+      else el.textContent = val;
+    }
+  });
+  // arrays: items lists
+  document.querySelectorAll('[data-i18n-items]').forEach(function(el){
+    var key = el.getAttribute('data-i18n-items');
+    var val = t(key);
+    if(!Array.isArray(val)) return;
+    el.innerHTML = val.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+  });
+  // FAQ details
+  document.querySelectorAll('[data-i18n-faq]').forEach(function(el){
+    var idx = el.getAttribute('data-i18n-faq');
+    var q = t('faq.q'+idx);
+    var a = t('faq.a'+idx);
+    if(q) el.querySelector('summary').textContent = q;
+    if(a) el.querySelector('p').textContent = a;
+  });
+  // compare table rows
+  document.querySelectorAll('[data-i18n-row]').forEach(function(el){
+    var idx = el.getAttribute('data-i18n-row');
+    var label = t('compare.row'+idx+'_label');
+    var nova = t('compare.row'+idx+'_nova');
+    var tg = t('compare.row'+idx+'_tg');
+    var sig = t('compare.row'+idx+'_sig');
+    if(label) el.querySelector('th').textContent = label;
+    var tds = el.querySelectorAll('td');
+    if(nova && tds[0]) tds[0].textContent = nova;
+    if(tg && tds[1]) tds[1].textContent = tg;
+    if(sig && tds[2]) tds[2].textContent = sig;
+  });
+  // premium plan lists
+  document.querySelectorAll('[data-i18n-plan]').forEach(function(el){
+    var key = el.getAttribute('data-i18n-plan');
+    var val = t(key);
+    if(!Array.isArray(val)) return;
+    el.innerHTML = val.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+  });
+  // download platforms
+  document.querySelectorAll('[data-i18n-dl]').forEach(function(el){
+    var key = el.getAttribute('data-i18n-dl');
+    var title = t(key+'.title');
+    var sub = t(key+'.sub');
+    var go = t(key+'.go');
+    if(title) el.querySelector('b').textContent = title;
+    if(sub) el.querySelector('span').textContent = sub;
+    if(go) el.querySelector('em').textContent = go;
+  });
+  // bypass levels
+  document.querySelectorAll('[data-i18n-level]').forEach(function(el){
+    var idx = el.getAttribute('data-i18n-level');
+    var title = t('bypass.level'+idx+'_title');
+    var desc = t('bypass.level'+idx+'_desc');
+    if(title) el.querySelector('h3').textContent = title;
+    if(desc) el.querySelector('p').textContent = desc;
+  });
+  // showcase steps
+  document.querySelectorAll('[data-i18n-step]').forEach(function(el){
+    var idx = el.getAttribute('data-i18n-step');
+    var num = t('showcase.step'+idx+'.num');
+    var title = t('showcase.step'+idx+'.title');
+    var desc = t('showcase.step'+idx+'.desc');
+    if(num) el.querySelector('.num').textContent = num;
+    if(title) el.querySelector('h3').textContent = title;
+    if(desc) el.querySelector('p').textContent = desc;
+    var items = t('showcase.step'+idx+'.items');
+    if(Array.isArray(items)){
+      var ul = el.querySelector('ul');
+      if(ul) ul.innerHTML = items.map(function(x){ return '<li>'+x+'</li>'; }).join('');
+    }
+  });
+  // steps (how)
+  document.querySelectorAll('[data-i18n-how]').forEach(function(el){
+    var idx = el.getAttribute('data-i18n-how');
+    var title = t('how.step'+idx+'_title');
+    var desc = t('how.step'+idx+'_desc');
+    if(title) el.querySelector('h3').textContent = title;
+    if(desc) el.querySelector('p').textContent = desc;
+  });
+  // security list
+  document.querySelectorAll('[data-i18n-sec]').forEach(function(el){
+    var idx = el.getAttribute('data-i18n-sec');
+    var title = t('security.item'+idx+'_title');
+    var desc = t('security.item'+idx+'_desc');
+    if(title) el.querySelector('strong').textContent = title;
+    // append desc after strong
+    var span = el.querySelector('span');
+    if(span && desc){
+      // rebuild span content
+      var strong = span.querySelector('strong');
+      if(strong) span.innerHTML = strong.outerHTML + desc;
+    }
+  });
+  // meta tags
+  var metaTitle = t('meta.title');
+  if(metaTitle) document.title = metaTitle;
+}
+
+// build dropdown
+function buildLangDropdown(){
+  var dd = document.getElementById('langDropdown');
+  if(!dd) return;
+  dd.innerHTML = '';
+  LANGS.forEach(function(l){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.lang = l;
+    b.textContent = LANG_NAMES[l] + ' (' + l.toUpperCase() + ')';
+    b.addEventListener('click', function(){ setLang(l); document.getElementById('langSwitch').classList.remove('open'); });
+    dd.appendChild(b);
+  });
+}
+
+// toggle dropdown
+var langSwitch = document.getElementById('langSwitch');
+var langBtn = document.getElementById('langBtn');
+if(langBtn) langBtn.addEventListener('click', function(e){ e.stopPropagation(); langSwitch.classList.toggle('open'); langBtn.setAttribute('aria-expanded', langSwitch.classList.contains('open')); });
+document.addEventListener('click', function(){ if(langSwitch) langSwitch.classList.remove('open'); });
+
+buildLangDropdown();
+setLang(detectLang());
 
 /* split headline words for reveal */
 var idx;
