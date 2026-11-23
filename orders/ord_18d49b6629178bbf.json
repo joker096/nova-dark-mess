@@ -1,0 +1,10 @@
+{
+  "orderId": "ord_18d49b6629178bbf",
+  "plan": "premium",
+  "device": "dev_test_1234567890abcdef1234567890abcdef",
+  "amount": 3.9,
+  "currency": "USD",
+  "status": "pending",
+  "createdAt": "2026-11-23T11:44:32.432Z",
+  "token": "6A6628E3490D40A283FA8D7568D1C02B"
+}
