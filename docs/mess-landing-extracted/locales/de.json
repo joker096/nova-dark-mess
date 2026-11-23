@@ -1,0 +1,256 @@
+{
+  "lang": "de",
+  "dir": "ltr",
+  "name": "Deutsch",
+  "translations": {
+    "nav": {
+      "features": "Funktionen",
+      "security": "Sicherheit",
+      "bypass": "Sperren umgehen",
+      "compare": "Vergleich",
+      "premium": "Premium",
+      "faq": "FAQ",
+      "download": "Herunterladen"
+    },
+    "hero": {
+      "badge": "Kanäle, Stories & Mesh-Netzwerk",
+      "title1": "Der Messenger,",
+      "title2": "der nur",
+      "title3": "dich kennt.",
+      "lead": "Post-Quanten-Ende-zu-Ende-Verschlüsselung AES‑256&nbsp;+&nbsp;ML‑KEM‑768, keine Server, keine Telefonnummern, keine Clouds. Schlüssel und Chats bleiben auf deinem Gerät — nur der Empfänger kann die Nachricht lesen.",
+      "cta_download": "Kostenlos herunterladen",
+      "cta_demo": "Ins Innere schauen →",
+      "meta1": "Keine Telefonnummer",
+      "meta2": "Lokale Speicherung",
+      "meta3": "10 Sprachen"
+    },
+    "showcase": {
+      "eyebrow": "01 / Produkt",
+      "title": "Ein Messenger. <em class=\"ac\">Vier</em> Welten darin.",
+      "step1": {
+        "num": "01 / CHATS & STORIES",
+        "title": "Alle Gespräche an einem Ort",
+        "desc": "Stories-Feed, schnelle Suche, Ordner mit eigenen Icons und angeheftete Chats. Alles Ende-zu-Ende-verschlüsselt, Schlüssel bleiben auf deinem Gerät.",
+        "items": ["24h Stories", "Chat-Ordner", "Schnelle Suche"]
+      },
+      "step2": {
+        "num": "02 / PRIVATCHAT",
+        "title": "Sprache, Umfragen, Ort & Sticker",
+        "desc": "Sprachnachrichten mit Wellenform, anonyme Umfragen, Karten-Teilen, Sticker & Reaktionen. Anrufe, Galerie & P2P-Verbindung — direkt im Chat-Header.",
+        "items": ["Sprache", "Umfragen", "Ort", "P2P"]
+      },
+      "step3": {
+        "num": "03 / KANÄLE",
+        "title": "Kanäle mit Veröffentlichungskalender",
+        "desc": "Beitrags-Feed mit Datums-Navigation, Galerien, Umfragen, Reaktionen & Kommentaren. Geplante Posts & One-Tap-Abo.",
+        "items": ["Kalender", "Reaktionen", "Kommentare"]
+      },
+      "step4": {
+        "num": "04 / MESH",
+        "title": "Mesh-Radar: Netzwerk ohne Geheimnisse",
+        "desc": "Netzwerk-Knoten, Status, Latenz & Bandbreite visuell sehen. Ein Messenger, der nicht verbirgt, wie er funktioniert.",
+        "items": ["Knoten-Status", "Latenz", "Bandbreite"]
+      }
+    },
+    "features": {
+      "eyebrow": "02 / Funktionen",
+      "title": "Alles, was du brauchst. <em class=\"ac\">Nichts, was du nicht brauchst.</em>",
+      "lead": "Vertraute Funktionalität im Stil der besten Messenger — aber mit Privatsphäre, die nicht von Versprechen abhängt.",
+      "cards": [
+        {
+          "title": "E2E-Verschlüsselung standardmäßig",
+          "desc": "Doppelte Verschlüsselung: AES-256 und Post-Quanten-ML-KEM-768 (NIST 2024 Standard). Jede Nachricht nutzt einen einzigartigen Schlüssel, Schlüssel leben nur auf deinem Gerät."
+        },
+        {
+          "title": "Kein Telefon nötig",
+          "desc": "Nickname und 12-Wort-Phrase statt Nummer und SMS. Dein Account bist du, nicht eine SIM-Karte."
+        },
+        {
+          "title": "Kanäle",
+          "desc": "Beiträge mit geplanter Veröffentlichung und Publikums-Reaktionen."
+        },
+        {
+          "title": "24-Stunden Stories",
+          "desc": "Cover, Reaktionen, verschwinden nach 24 Stunden."
+        },
+        {
+          "title": "Chat-Ordner",
+          "desc": "Eigene Icons (auch Premium) und Chat-Gruppierung."
+        },
+        {
+          "title": "Mesh-Radar",
+          "desc": "Netzwerk-Knoten, Status, Latenz & Bandbreite — visuell & in Echtzeit."
+        },
+        {
+          "title": "Bots & Mini Apps",
+          "desc": "Befehle, Inline-Keyboards & Mini-Apps direkt im Chat — mit Berechtigungssystem."
+        }
+      ]
+    },
+    "how": {
+      "eyebrow": "03 / Loslegen",
+      "title": "Drei Schritte — und du bist im <em class=\"ac\">sicheren Chat</em>",
+      "steps": [
+        {
+          "title": "Namen wählen",
+          "desc": "Keine Nummern, E-Mails oder SMS-Codes. Nur ein Name, unter dem dich Leute finden."
+        },
+        {
+          "title": "12-Wort-Phrase sichern",
+          "desc": "Das ist dein Account-Schlüssel. Die App prüft, ob du sie notiert hast — und nur du besitzt sie."
+        },
+        {
+          "title": "PIN & Backup einrichten",
+          "desc": "Optional: 4- oder 6-stellige PIN, Biometrie, verschlüsseltes Backup unter deiner Passphrase."
+        }
+      ]
+    },
+    "security": {
+      "eyebrow": "04 / Sicherheit",
+      "title": "Privatsphäre als <em class=\"ac\">Architektur,</em> keine Option",
+      "lead": "Wir fordern kein Vertrauen — wir entfernen, wem du vertrauen müsstest.",
+      "items": [
+        {
+          "title": "AES-256 + ML-KEM-768",
+          "desc": "Post-Quanten-Schutz & Vorwärtsgeheimnis: einzigartiger Schlüssel pro Nachricht, in allen Chats."
+        },
+        {
+          "title": "Eigene Schlüsselverwaltung",
+          "desc": "Account-Wiederherstellung via 12-Wort-Phrase oder verschlüsselte Backup-Datei."
+        },
+        {
+          "title": "Alles lokal",
+          "desc": "Daten bleiben auf deinem Gerät, nicht in einer Cloud. 2FA, PIN & Datenlöschung verfügbar."
+        }
+      ],
+      "stats": [
+        { "value": "0", "label": "zentrale Server" },
+        { "value": "5", "label": "Bypass-Ebenen" },
+        { "value": "0", "label": "Telefonnummern" }
+      ]
+    },
+    "bypass": {
+      "eyebrow": "+ / Sperren umgehen",
+      "title": "Fünf Ebenen, damit die Verbindung <em class=\"ac\">nie abreißt</em>",
+      "levels": [
+        { "num": "1", "title": "Direktes WebRTC", "desc": "Standardisierter verschlüsselter P2P-Tunnel zwischen zwei Geräten." },
+        { "num": "2", "title": "WebSocket-Tunnel", "desc": "HTTP/SOCKS5-Proxy mit MTProto-Verschleierung — falls WebRTC blockiert." },
+        { "num": "3", "title": "Traffic-Verschleierung", "desc": "Gefälschte TLS-Header, XOR, zufälliges Padding & Jitter." },
+        { "num": "4", "title": "Domain Fronting", "desc": "Traffic via CDN, DPI sieht nur eine normale Anfrage daran." },
+        { "num": "5", "title": "Auto-Umschaltung", "desc": "App wählt automatisch WebRTC, WebSocket oder Fronting." }
+      ],
+      "note": "Mesh Compass — visuelles Radar naher Knoten: Kommunikation ohne Internet oder Mobilfunk, Reichweite bis 50 km angegeben."
+    },
+    "compare": {
+      "eyebrow": "05 / Vergleich",
+      "title": "Vergleich mit <em class=\"ac\">Telegram & Signal</em>",
+      "headers": ["Funktion", "Mess&Anger", "Telegram", "Signal"],
+      "rows": [
+        ["Server", "Keine, P2P", "Zentrale Server", "Zentrale Server"],
+        ["E2E-Verschlüsselung", "Immer an", "Nur Geheimchats", "Immer an"],
+        ["Post-Quanten", "ML-KEM-768", "Nein", "Nein"],
+        ["Telefonnummer", "Nicht nötig", "Pflicht", "Pflicht"],
+        ["Datenspeicher", "Nur auf Gerät", "Telegram Cloud", "Signal Server"],
+        ["Sperren umgehen", "5 Ebenen", "Nein", "Nein"],
+        ["Vorwärtsgeheimnis", "Jede Nachricht", "Teilweise", "Immer"],
+        ["Tor-Brücken, Zeit-Verschleierung", "Ja", "Nein", "Nein"]
+      ]
+    },
+    "premium": {
+      "eyebrow": "06 / Preise",
+      "title": "Kostenlos — fürs Messaging. <em class=\"ac\">Premium — für Style.</em>",
+      "lead": "Bezahlung via PaymentO — ohne Telefon, Karte oder persönliche Daten. Stars — lokale Aktivitätspunkte — können für Ordner, Themes & Premium ausgegeben werden.",
+      "basic": {
+        "title": "Basic",
+        "price": "0 $",
+        "period": "für immer",
+        "features": [
+          "E2E-Chat-Verschlüsselung",
+          "Kanäle, Stories, Ordner",
+          "Mesh-Radar & Dark Theme",
+          "Bots & Mini Apps",
+          "Verschlüsseltes Backup"
+        ],
+        "cta": "Starten"
+      },
+      "pro": {
+        "title": "Premium",
+        "price": "3,90 $",
+        "period": "/ 30 Tage",
+        "features": [
+          "Alles aus Basic",
+          "Premium-Ordner-Icons",
+          "Nachrichtenfarben",
+          "Premium-Hintergründe & Stickerpacks",
+          "In-App-Zahlung ohne Karteneinbindung"
+        ],
+        "cta": "Premium erhalten",
+        "tag": "Empfohlen"
+      },
+      "note": "Preise in USD. Bezahlung via PaymentO."
+    },
+    "download": {
+      "eyebrow": "07 / Herunterladen",
+      "title": "Jetzt <em class=\"ac\">installieren</em>",
+      "lead": "Android im Google Play verfügbar. iOS & Desktop in Entwicklung.",
+      "platforms": [
+        { "name": "Android", "store": "Google Play", "cta": "Herunterladen →", "url": "https://play.google.com/store/apps/details?id=com.messanger.e2e" },
+        { "name": "iOS", "store": "App Store", "cta": "Bald", "disabled": true },
+        { "name": "Desktop", "store": "Windows · macOS · Linux", "cta": "Bald", "disabled": true },
+        { "name": "Kontakt", "store": "News & Support auf Telegram", "cta": "Schreiben →", "url": "https://t.me/cvrname/4243" }
+      ]
+    },
+    "faq": {
+      "eyebrow": "08 / FAQ",
+      "title": "Häufig <em class=\"ac\">gestellte Fragen</em>",
+      "items": [
+        {
+          "q": "Ist eine Telefonnummer für die Registrierung erforderlich?",
+          "a": "Nein. Account wird lokal erstellt: du wählst einen Nickname und erhältst eine 12-Wort-Wiederherstellungsphrase. Keine Nummer, keine SMS."
+        },
+        {
+          "q": "Wie funktioniert die Verschlüsselung?",
+          "a": "Doppelte Verschlüsselung: AES-256 und Post-Quanten-ML-KEM-768 (NIST 2024 genehmigt). Ver-/Entschlüsselung findet auf Geräten statt — nur Absender & Empfänger können lesen."
+        },
+        {
+          "q": "Wo werden meine Daten gespeichert?",
+          "a": "Lokal auf deinem Gerät. Backup kann eine verschlüsselte Datei sein, geschützt durch deine Passphrase."
+        },
+        {
+          "q": "Was kostet Premium und wie bezahlt man?",
+          "a": "Premium kostet 3,90 $ / 30 Tage. Bezahlung via PaymentO — keine Kartenbindung in der App, Quittung enthält keine persönlichen Daten."
+        },
+        {
+          "q": "Was passiert, wenn ich mein Handy verliere?",
+          "a": "Wiederherstellung via 12-Wort-Phrase oder verschlüsselte Backup-Datei. Phrase sicher aufbewahren — ohne sie ist Wiederherstellung unmöglich."
+        },
+        {
+          "q": "Auf welchen Plattformen ist Mess&Anger verfügbar?",
+          "a": "Derzeit Android (Google Play). iOS & Desktop in Entwicklung."
+        }
+      ]
+    },
+    "final": {
+      "title": "Deine Gespräche — <em class=\"ac\">nur deine.</em>",
+      "lead": "Tritt dem Messenger bei, wo Privatsphäre keine Einstellung ist — sondern das Fundament.",
+      "cta_download": "Mess&Anger herunterladen",
+      "cta_privacy": "Datenschutzrichtlinie"
+    },
+    "footer": {
+      "desc": "Sicherer Dark Messenger mit E2E-Verschlüsselung, Kanälen, Stories & Mesh-Netzwerk.",
+      "nav": ["Funktionen", "Sicherheit", "Premium", "FAQ", "Datenschutz", "Telegram"],
+      "copyright": "Mess&Anger. Alle Rechte vorbehalten."
+    },
+    "noscript": "JavaScript für Animationen & 3D aktivieren — alle Inhalte funktionieren auch ohne.",
+    "aria": {
+      "skip": "Zum Inhalt springen",
+      "home": "Mess&Anger — Startseite",
+      "menu_open": "Menü öffnen",
+      "menu_close": "Menü schließen",
+      "main_nav": "Hauptnavigation",
+      "hero_3d": "Interaktive 3D Mesh-Netzwerk-Visualisierung: verschiebbar",
+      "mesh_3d": "Interaktive 3D Mesh-Netzwerk-Visualisierung: verschiebbar",
+      "phone3d": "3D-Telefon-Modell"
+    }
+  }
+}

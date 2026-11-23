@@ -201,7 +201,7 @@ Secret scan: чисто (fallback patterns).
 | # | Фаза | Задача | Статус |
 |---|------|--------|--------|
 | 6.1 | Phase E — Groups | client fan-out, group key rotation, MLS (позже) | ✅ Завершён (fan-out + GroupModal UI: создание, управление участниками, ротация ключей, экспорт/импорт ключей) |
-| 6.2 | Phase F — Push | native FCM/APNs, UnifiedPush, Android background receiver | ✅ Завершён (серверные эндпоинты + клиентская библиотека) |
+| 6.2 | Phase F — Push | native FCM/APNs, UnifiedPush, Android background receiver | ✅ Завершён (серверные эндпоинты + клиентская библиотека + Settings UI: pushEnabled toggle, register/unregister buttons) |
 | 6.3 | Phase H — Multi-relay | scheduled rotation, graceful degradation | ✅ Завершён (UI: релеи endpoint список, ротация) |
 | 6.4 | Phase I — Tor/mixnet | Tor toggle в UI, смесь транспортов | ✅ Завершён (UI: Tor переключатель, SOCKS порт, проверка соединения) |
 | 6.5 | Phase J — Independent audit | внешний аудит протокола | 🔴 Открыт (операторский шаг, внешний аудитор) |

@@ -1,0 +1,256 @@
+{
+  "lang": "vi",
+  "dir": "ltr",
+  "name": "Tiếng Việt",
+  "translations": {
+    "nav": {
+      "features": "Tính năng",
+      "security": "Bảo mật",
+      "bypass": "Vượt chặn",
+      "compare": "So sánh",
+      "premium": "Premium",
+      "faq": "FAQ",
+      "download": "Tải xuống"
+    },
+    "hero": {
+      "badge": "Kênh, Stories & Mạng Mesh",
+      "title1": "Trò chuyện",
+      "title2": "chỉ biết",
+      "title3": "đến bạn.",
+      "lead": "Mã hóa end-to-end post-quantum AES‑256&nbsp;+&nbsp;ML‑KEM‑768, không có server, không có số điện thoại, không có cloud. Khóa và tin nhắn nằm trên thiết bị của bạn — chỉ người nhận mới đọc được.",
+      "cta_download": "Tải miễn phí",
+      "cta_demo": "Xem bên trong →",
+      "meta1": "Không cần số điện thoại",
+      "meta2": "Lưu trữ cục bộ",
+      "meta3": "10 ngôn ngữ"
+    },
+    "showcase": {
+      "eyebrow": "01 / Sản phẩm",
+      "title": "Một ứng dụng. <em class=\"ac\">Bốn</em> thế giới bên trong.",
+      "step1": {
+        "num": "01 / TRÒ CHUYỆN & STORIES",
+        "title": "Tất cả cuộc hội thoại ở một nơi",
+        "desc": "Feed stories, tìm kiếm nhanh, thư mục với icon tùy chỉnh và tin nhắn ghim. Tất cả mã hóa end-to-end, khóa ở trên thiết bị.",
+        "items": ["Stories 24h", "Thư mục chat", "Tìm kiếm nhanh"]
+      },
+      "step2": {
+        "num": "02 / TRÒ CHUYỆN RIÊNG TƯ",
+        "title": "Giọng nói, bình chọn, vị trí & sticker",
+        "desc": "Tin nhắn giọng nói có sóng, bình chọn ẩn danh, chia sẻ bản đồ, sticker & reaction. Cuộc gọi, thư viện & kết nối P2P — ngay tại header chat.",
+        "items": ["Giọng nói", "Bình chọn", "Vị trí", "P2P"]
+      },
+      "step3": {
+        "num": "03 / KÊNH",
+        "title": "Kênh có lịch đăng bài",
+        "desc": "Feed bài viết với điều hướng theo ngày, thư viện, bình chọn, reaction & bình luận. Đăng bài theo lịch & theo dõi một chạm.",
+        "items": ["Lịch", "Reaction", "Bình luận"]
+      },
+      "step4": {
+        "num": "04 / MESH",
+        "title": "Radar Mesh: mạng không bí mật",
+        "desc": "Thấy các node mạng, trạng thái, độ trễ & băng thông trực quan. App không giấu cách nó hoạt động.",
+        "items": ["Trạng thái node", "Độ trễ", "Băng thông"]
+      }
+    },
+    "features": {
+      "eyebrow": "02 / Tính năng",
+      "title": "Mọi thứ bạn cần. <em class=\"ac\">Không có thứ bạn không cần.</em>",
+      "lead": "Chức năng quen thuộc theo phong cách các app chat tốt nhất — nhưng với quyền riêng tư không phụ thuộc vào lời hứa của ai khác.",
+      "cards": [
+        {
+          "title": "Mã hóa E2E mặc định",
+          "desc": "Mã hóa kép: AES-256 và post-quantum ML-KEM-768 (chuẩn NIST 2024). Mỗi tin nhắn dùng khóa riêng, khóa chỉ ở trên thiết bị bạn."
+        },
+        {
+          "title": "Không cần điện thoại",
+          "desc": "Tên gọi và cụm 12 từ thay cho số và SMS. Tài khoản là bạn, không phải thẻ SIM."
+        },
+        {
+          "title": "Kênh",
+          "desc": "Bài viết với đăng theo lịch và reaction của khán giả."
+        },
+        {
+          "title": "Stories 24 giờ",
+          "desc": "Bìa, reaction, biến mất sau 24 giờ."
+        },
+        {
+          "title": "Thư mục chat",
+          "desc": "Icon riêng (kể cả premium) và nhóm chat."
+        },
+        {
+          "title": "Radar Mesh",
+          "desc": "Node mạng, trạng thái, độ trễ & băng thông — trực quan & real-time."
+        },
+        {
+          "title": "Bot & Mini Apps",
+          "desc": "Lệnh, bàn phím inline & mini-apps ngay trong chat — với hệ thống quyền."
+        }
+      ]
+    },
+    "how": {
+      "eyebrow": "03 / Bắt đầu",
+      "title": "Ba bước — và bạn ở <em class=\"ac\">cuộc trò chuyện an toàn</em>",
+      "steps": [
+        {
+          "title": "Chọn tên gọi",
+          "desc": "Không số, email, mã SMS. Chỉ cần tên mà mọi người tìm bạn."
+        },
+        {
+          "title": "Lưu cụm 12 từ",
+          "desc": "Đây là khóa tài khoản. App kiểm tra bạn đã ghi — và chỉ bạn sở hữu nó."
+        },
+        {
+          "title": "Cài PIN & Sao lưu",
+          "desc": "Tùy chọn: PIN 4 hoặc 6 chữ số, sinh trắc học, bản sao lưu mã hóa dưới cụm mật khẩu."
+        }
+      ]
+    },
+    "security": {
+      "eyebrow": "04 / Bảo mật",
+      "title": "Riêng tư như <em class=\"ac\">kiến trúc,</em> không phải tùy chọn",
+      "lead": "Chúng tôi không yêu cầu niềm tin — chúng tôi loại bỏ những gì bạn phải tin tưởng.",
+      "items": [
+        {
+          "title": "AES-256 + ML-KEM-768",
+          "desc": "Bảo vệ post-quantum & forward secrecy: khóa duy nhất mỗi tin nhắn, mọi cuộc trò chuyện."
+        },
+        {
+          "title": "Tự quản lý khóa",
+          "desc": "Khôi phục tài khoản qua cụm 12 từ hoặc file sao lưu mã hóa."
+        },
+        {
+          "title": "Tất cả cục bộ",
+          "desc": "Dữ liệu trên thiết bị bạn, không trên cloud. Có 2FA, PIN & xóa dữ liệu."
+        }
+      ],
+      "stats": [
+        { "value": "0", "label": "server trung tâm" },
+        { "value": "5", "label": "cấp vượt chặn" },
+        { "value": "0", "label": "số điện thoại" }
+      ]
+    },
+    "bypass": {
+      "eyebrow": "+ / Vượt chặn",
+      "title": "Năm cấp độ để kết nối <em class=\"ac\">không bao giờ đứt</em>",
+      "levels": [
+        { "num": "1", "title": "WebRTC trực tiếp", "desc": "Tunnel P2P mã hóa chuẩn giữa hai thiết bị." },
+        { "num": "2", "title": "Tunnel WebSocket", "desc": "Proxy HTTP/SOCKS5 với obfuscation MTProto — nếu WebRTC bị chặn." },
+        { "num": "3", "title": "Làm mờ lưu lượng", "desc": "Header TLS giả, XOR, padding ngẫu nhiên & jitter." },
+        { "num": "4", "title": "Domain fronting", "desc": "Lưu lượng qua CDN, DPI chỉ thấy yêu cầu bình thường." },
+        { "num": "5", "title": "Chuyển tự động", "desc": "App tự chọn WebRTC, WebSocket hoặc fronting." }
+      ],
+      "note": "Mesh Compass — radar trực quan node gần: liên lạc không net hoặc di động, phạm vi tới 50 km."
+    },
+    "compare": {
+      "eyebrow": "05 / So sánh",
+      "title": "So sánh với <em class=\"ac\">Telegram & Signal</em>",
+      "headers": ["Đặc điểm", "Mess&Anger", "Telegram", "Signal"],
+      "rows": [
+        ["Server", "Không, P2P", "Server trung tâm", "Server trung tâm"],
+        ["Mã hóa E2E", "Luôn bật", "Chỉ chat bí mật", "Luôn bật"],
+        ["Post-quantum", "ML-KEM-768", "Không", "Không"],
+        ["Số điện thoại", "Không cần", "Bắt buộc", "Bắt buộc"],
+        ["Lưu trữ", "Chỉ trên thiết bị", "Cloud Telegram", "Server Signal"],
+        ["Vượt chặn", "5 cấp", "Không", "Không"],
+        ["Forward secrecy", "Mỗi tin nhắn", "Một phần", "Luôn"],
+        ["Cầu Tor, mờ thời gian", "Có", "Không", "Không"]
+      ]
+    },
+    "premium": {
+      "eyebrow": "06 / Giá",
+      "title": "Miễn phí — để nhắn tin. <em class=\"ac\">Premium — để phong cách.</em>",
+      "lead": "Thanh toán qua PaymentO — không điện thoại, thẻ, dữ liệu cá nhân. Stars — điểm hoạt động cục bộ — dùng cho folder, theme & Premium.",
+      "basic": {
+        "title": "Cơ bản",
+        "price": "0 $",
+        "period": "trọn đời",
+        "features": [
+          "Mã hóa E2E chat",
+          "Kênh, stories, folder",
+          "Radar Mesh & theme tối",
+          "Bot & Mini Apps",
+          "Sao lưu mã hóa"
+        ],
+        "cta": "Bắt đầu"
+      },
+      "pro": {
+        "title": "Premium",
+        "price": "3,90 $",
+        "period": "/ 30 ngày",
+        "features": [
+          "Tất cả từ Cơ bản",
+          "Icon folder Premium",
+          "Màu tin nhắn",
+          "Wallpaper & sticker pack Premium",
+          "Thanh toán trong app không liên kết thẻ"
+        ],
+        "cta": "Nhận Premium",
+        "tag": "Khuyên dùng"
+      },
+      "note": "Giá tính bằng USD. Thanh toán qua PaymentO."
+    },
+    "download": {
+      "eyebrow": "07 / Tải xuống",
+      "title": "Cài đặt <em class=\"ac\">hôm nay</em>",
+      "lead": "Android có trên Google Play. iOS & Desktop đang phát triển.",
+      "platforms": [
+        { "name": "Android", "store": "Google Play", "cta": "Tải xuống →", "url": "https://play.google.com/store/apps/details?id=com.messanger.e2e" },
+        { "name": "iOS", "store": "App Store", "cta": "Sắp có", "disabled": true },
+        { "name": "Desktop", "store": "Windows · macOS · Linux", "cta": "Sắp có", "disabled": true },
+        { "name": "Liên hệ", "store": "Tin tức & hỗ trợ trên Telegram", "cta": "Nhắn tin →", "url": "https://t.me/cvrname/4243" }
+      ]
+    },
+    "faq": {
+      "eyebrow": "08 / FAQ",
+      "title": "Câu hỏi <em class=\"ac\">thường gặp</em>",
+      "items": [
+        {
+          "q": "Có cần số điện thoại để đăng ký không?",
+          "a": "Không. Tạo tài khoản cục bộ: chọn tên gọi và nhận cụm 12 từ khôi phục. Không số, không SMS."
+        },
+        {
+          "q": "Mã hóa hoạt động như thế nào?",
+          "a": "Mã hóa kép: AES-256 và post-quantum ML-KEM-768 (NIST 2024 duyệt). Mã hóa/giải mã trên thiết bị — chỉ người gửi & nhận mới đọc được."
+        },
+        {
+          "q": "Dữ liệu của tôi được lưu ở đâu?",
+          "a": "Cục bộ trên thiết bị. Bản sao lưu có thể là file mã hóa được bảo vệ bởi cụm mật khẩu."
+        },
+        {
+          "q": "Premium bao nhiêu và cách thanh toán?",
+          "a": "Premium 3,90 $ / 30 ngày. Thanh toán qua PaymentO — không liên kết thẻ trong app, hóa đơn không có dữ liệu cá nhân."
+        },
+        {
+          "q": "Mất điện thoại thì sao?",
+          "a": "Khôi phục bằng cụm 12 từ hoặc file backup mã hóa. Giữ cụm từ an toàn — không có nó thì không khôi phục được."
+        },
+        {
+          "q": "Mess&Anger có trên nền tảng nào?",
+          "a": "Hiện tại Android (Google Play). iOS & Desktop đang phát triển."
+        }
+      ]
+    },
+    "final": {
+      "title": "Cuộc trò chuyện của bạn — <em class=\"ac\">chỉ của bạn.</em>",
+      "lead": "Tham gia ứng dụng nhắn tin nơi quyền riêng tư không phải cài đặt — mà là nền tảng.",
+      "cta_download": "Tải Mess&Anger",
+      "cta_privacy": "Chính sách bảo mật"
+    },
+    "footer": {
+      "desc": "App nhắn tin tối an toàn với mã hóa E2E, kênh, stories & mạng mesh.",
+      "nav": ["Tính năng", "Bảo mật", "Premium", "FAQ", "Bảo mật", "Telegram"],
+      "copyright": "Mess&Anger. Mọi quyền được bảo lưu."
+    },
+    "noscript": "Bật JavaScript cho animation & 3D — tất cả nội dung hoạt động không cần nó.",
+    "aria": {
+      "skip": "Bỏ qua đến nội dung",
+      "home": "Mess&Anger — trang chủ",
+      "menu_open": "Mở menu",
+      "menu_close": "Đóng menu",
+      "main_nav": "Điều hướng chính",
+      "hero_3d": "Trực quan hóa mạng mesh 3D tương tác: có thể kéo",
+      "mesh_3d": "Trực quan hóa mạng mesh 3D tương tác: có thể kéo",
+      "phone3d": "Mô hình điện thoại 3D"
+    }
+  }
+}

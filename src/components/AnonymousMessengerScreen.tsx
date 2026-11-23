@@ -39,6 +39,7 @@ import { queueSigningPublicKey } from '../lib/anon/signing';
 import { createAnonTransport } from '../lib/anon/transport';
 import { createAutoTransport, LocalAnonTransport } from '../lib/anon/localTransport';
 import { createPushHintPoller, pushTokenForQueue, registerPush } from '../lib/anon/push';
+import { relayRateLimitRemainingMs } from '../lib/anon/httpRelay';
 import { checkTorRunning, isOnionUrl } from '../lib/anon/tor';
 import { uint8ToBase64 } from '../lib/anon/packet';
 import {
@@ -1086,6 +1087,9 @@ export const AnonymousMessengerScreen: React.FC<{
       }
     }
     if (batches.size === 0) return;
+    // A 429 already told us the relay is rate limiting this IP; skip polling
+    // until the advertised cooldown passes instead of burning more requests.
+    if (relayRateLimitRemainingMs() > 0) return;
 
     pollingRef.current = true;
     setIsBusy(true);
@@ -1396,15 +1400,22 @@ export const AnonymousMessengerScreen: React.FC<{
   });
 
   const pendingInboxForPolling = state.pendingInbox;
+  const contactCount = state.contacts.length;
   useEffect(() => {
     const inbox = pendingInboxForPolling;
-    if (!transport || !inbox || inbox.expiresAt <= Date.now()) return;
+    if (!transport) return;
+    const hasPendingInbox = Boolean(inbox && inbox.expiresAt > Date.now());
+    // Without a push token the hint poller never starts, so established
+    // contacts still need a local fallback poll to receive messages.
+    if (!hasPendingInbox && (pushToken || contactCount === 0)) return;
+    const intervalMs = hasPendingInbox ? 10_000 : 15_000;
     const timer = window.setInterval(() => {
       if (isBusy || pollingRef.current) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       void checkInboxRef.current?.();
-    }, 10_000);
+    }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [isBusy, pendingInboxForPolling, transport]);
+  }, [isBusy, pendingInboxForPolling, transport, pushToken, contactCount]);
 
   // Push split (phase F): register an opaque token per queue so the relay can
   // send an empty wake-up. Disabled with a proxy: the registration would leak

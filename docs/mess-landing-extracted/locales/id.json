@@ -1,0 +1,256 @@
+{
+  "lang": "id",
+  "dir": "ltr",
+  "name": "Bahasa Indonesia",
+  "translations": {
+    "nav": {
+      "features": "Fitur",
+      "security": "Keamanan",
+      "bypass": "Lewati Blokir",
+      "compare": "Bandingkan",
+      "premium": "Premium",
+      "faq": "FAQ",
+      "download": "Unduh"
+    },
+    "hero": {
+      "badge": "Saluran, Cerita & Jaringan Mesh",
+      "title1": "Aplikasi pesan",
+      "title2": "yang hanya mengenal",
+      "title3": "dirimu.",
+      "lead": "Enkripsi end-to-end post-kuantum AES‑256&nbsp;+&nbsp;ML‑KEM‑768, tanpa server, tanpa nomor telepon, tanpa cloud. Kunci dan obrolan tetap di perangkatmu — hanya penerima yang bisa membaca pesan.",
+      "cta_download": "Unduh Gratis",
+      "cta_demo": "Lihat Di Dalam →",
+      "meta1": "Tanpa Nomor Telepon",
+      "meta2": "Penyimpanan Lokal",
+      "meta3": "10 Bahasa"
+    },
+    "showcase": {
+      "eyebrow": "01 / Produk",
+      "title": "Satu aplikasi. <em class=\"ac\">Empat</em> dunia di dalamnya.",
+      "step1": {
+        "num": "01 / OBROLAN & CERITA",
+        "title": "Semua percakapan di satu tempat",
+        "desc": "Feed cerita, pencarian cepat, folder dengan ikon kustom dan obrolan dipin. Semua enkripsi end-to-end, kunci tetap di perangkatmu.",
+        "items": ["Cerita 24j", "Folder Obrolan", "Pencarian Cepat"]
+      },
+      "step2": {
+        "num": "02 / OBROLAN PRIBADI",
+        "title": "Suara, polling, lokasi & stiker",
+        "desc": "Pesan suara dengan gelombang, polling anonim, berbagi peta, stiker & reaksi. Panggilan, galeri & koneksi P2P — di header obrolan.",
+        "items": ["Suara", "Polling", "Lokasi", "P2P"]
+      },
+      "step3": {
+        "num": "03 / SALURAN",
+        "title": "Saluran dengan kalender publikasi",
+        "desc": "Feed posting dengan navigasi tanggal, galeri, polling, reaksi & komentar. Posting terjadwal & langganan satu sentuhan.",
+        "items": ["Kalender", "Reaksi", "Komentar"]
+      },
+      "step4": {
+        "num": "04 / MESH",
+        "title": "Radar Mesh: jaringan tanpa rahasia",
+        "desc": "Lihat node jaringan, status, latensi & bandwidth secara visual. Aplikasi yang tidak menyembunyikan cara kerjanya.",
+        "items": ["Status Node", "Latensi", "Bandwidth"]
+      }
+    },
+    "features": {
+      "eyebrow": "02 / Fitur",
+      "title": "Semua yang kamu butuhkan. <em class=\"ac\">Tidak ada yang tidak kamu butuhkan.</em>",
+      "lead": "Fungsionalitas familiar bergaya aplikasi pesan terbaik — tapi dengan privasi yang tidak bergantung pada janji orang lain.",
+      "cards": [
+        {
+          "title": "Enkripsi E2E Default",
+          "desc": "Enkripsi ganda: AES-256 dan post-kuantum ML-KEM-768 (standar NIST 2024). Setiap pesan pakai kunci unik, kunci hanya di perangkatmu."
+        },
+        {
+          "title": "Tanpa Telepon",
+          "desc": "Nama panggilan dan frasa 12 kata menggantikan nomor dan SMS. Akunmu adalah kamu, bukan kartu SIM."
+        },
+        {
+          "title": "Saluran",
+          "desc": "Posting dengan publikasi terjadwal dan reaksi audiens."
+        },
+        {
+          "title": "Cerita 24 Jam",
+          "desc": "Sampul, reaksi, hilang setelah 24 jam."
+        },
+        {
+          "title": "Folder Obrolan",
+          "desc": "Ikon sendiri (termasuk premium) dan pengelompokan obrolan."
+        },
+        {
+          "title": "Radar Mesh",
+          "desc": "Node jaringan, status, latensi & bandwidth — visual & real-time."
+        },
+        {
+          "title": "Bot & Mini Apps",
+          "desc": "Perintah, keyboard inline & mini-apps di dalam obrolan — dengan sistem izin."
+        }
+      ]
+    },
+    "how": {
+      "eyebrow": "03 / Memulai",
+      "title": "Tiga langkah — dan kamu di <em class=\"ac\">obrolan aman</em>",
+      "steps": [
+        {
+          "title": "Pilih Nama Panggilan",
+          "desc": "Tanpa nomor, email, atau kode SMS. Cukup nama yang akan orang gunakan untuk menemukanmu."
+        },
+        {
+          "title": "Simpan Frasa 12 Kata",
+          "desc": "Ini kunci akunmu. Aplikasi memverifikasi kamu menuliskannya — dan hanya kamu yang memilikinya."
+        },
+        {
+          "title": "Atur PIN & Cadangan",
+          "desc": "Opsional: PIN 4 atau 6 digit, biometrik, cadangan terenkripsi di bawah frasa sandimu."
+        }
+      ]
+    },
+    "security": {
+      "eyebrow": "04 / Keamanan",
+      "title": "Privasi sebagai <em class=\"ac\">arsitektur,</em> bukan opsi",
+      "lead": "Kami tidak minta kepercayaan — kami hapus yang harus kamu percayai.",
+      "items": [
+        {
+          "title": "AES-256 + ML-KEM-768",
+          "desc": "Perlindungan post-kuantum & forward secrecy: kunci unik per pesan, di semua obrolan."
+        },
+        {
+          "title": "Kepemilikan Kunci Sendiri",
+          "desc": "Pemulihan akun via frasa 12 kata atau file cadangan terenkripsi."
+        },
+        {
+          "title": "Semua Lokal",
+          "desc": "Data di perangkatmu, bukan di cloud. 2FA, PIN & hapus data tersedia."
+        }
+      ],
+      "stats": [
+        { "value": "0", "label": "server pusat" },
+        { "value": "5", "label": "tingkat bypass" },
+        { "value": "0", "label": "nomor telepon" }
+      ]
+    },
+    "bypass": {
+      "eyebrow": "+ / Lewati Blokir",
+      "title": "Lima tingkat agar koneksi <em class=\"ac\">tidak putus</em>",
+      "levels": [
+        { "num": "1", "title": "WebRTC Langsung", "desc": "Tunnel P2P terenkripsi standar antara dua perangkat." },
+        { "num": "2", "title": "Tunnel WebSocket", "desc": "Proxy HTTP/SOCKS5 dengan obfuskasi MTProto — jika WebRTC diblokir." },
+        { "num": "3", "title": "Obfuskasi Lalu Lintas", "desc": "Header TLS palsu, XOR, padding acak & jitter." },
+        { "num": "4", "title": "Domain Fronting", "desc": "Lalu lewat CDN, DPI hanya melihat permintaan normal." },
+        { "num": "5", "title": "Alih Otomatis", "desc": "Aplikasi memilih WebRTC, WebSocket, atau fronting otomatis." }
+      ],
+      "note": "Mesh Compass — radar visual node terdekat: komunikasi tanpa internet atau seluler, jangkau hingga 50 km."
+    },
+    "compare": {
+      "eyebrow": "05 / Bandingkan",
+      "title": "Perbandingan dengan <em class=\"ac\">Telegram & Signal</em>",
+      "headers": ["Fitur", "Mess&Anger", "Telegram", "Signal"],
+      "rows": [
+        ["Server", "Tidak ada, P2P", "Server pusat", "Server pusat"],
+        ["Enkripsi E2E", "Selalu aktif", "Hanya obrolan rahasia", "Selalu aktif"],
+        ["Post-Kuantum", "ML-KEM-768", "Tidak", "Tidak"],
+        ["Nomor Telepon", "Tidak diperlukan", "Wajib", "Wajib"],
+        ["Penyimpanan", "Hanya di perangkat", "Cloud Telegram", "Server Signal"],
+        ["Lewati Blokir", "5 tingkat", "Tidak", "Tidak"],
+        ["Forward Secrecy", "Setiap pesan", "Sebagian", "Selalu"],
+        ["Jembatan Tor, Blur Waktu", "Ada", "Tidak", "Tidak"]
+      ]
+    },
+    "premium": {
+      "eyebrow": "06 / Harga",
+      "title": "Gratis — untuk messaging. <em class=\"ac\">Premium — untuk gaya.</em>",
+      "lead": "Bayar via PaymentO — tanpa telepon, kartu, atau data pribadi. Stars — poin aktivitas lokal — bisa dipakai untuk folder, tema & Premium.",
+      "basic": {
+        "title": "Dasar",
+        "price": "0 $",
+        "period": "selamanya",
+        "features": [
+          "Enkripsi E2E obrolan",
+          "Saluran, cerita, folder",
+          "Radar Mesh & tema gelap",
+          "Bot & Mini Apps",
+          "Cadangan terenkripsi"
+        ],
+        "cta": "Mulai"
+      },
+      "pro": {
+        "title": "Premium",
+        "price": "3,90 $",
+        "period": "/ 30 hari",
+        "features": [
+          "Semua dari Dasar",
+          "Ikon folder Premium",
+          "Warna pesan",
+          "Wallpaper & stiker pack Premium",
+          "Bayar di aplikasi tanpa tautan kartu"
+        ],
+        "cta": "Dapatkan Premium",
+        "tag": "Direkomendasikan"
+      },
+      "note": "Harga dalam USD. Pembayaran via PaymentO."
+    },
+    "download": {
+      "eyebrow": "07 / Unduh",
+      "title": "Pasang <em class=\"ac\">hari ini</em>",
+      "lead": "Android tersedia di Google Play. iOS & Desktop dalam pengembangan.",
+      "platforms": [
+        { "name": "Android", "store": "Google Play", "cta": "Unduh →", "url": "https://play.google.com/store/apps/details?id=com.messanger.e2e" },
+        { "name": "iOS", "store": "App Store", "cta": "Segera", "disabled": true },
+        { "name": "Desktop", "store": "Windows · macOS · Linux", "cta": "Segera", "disabled": true },
+        { "name": "Hubungi", "store": "Berita & dukungan di Telegram", "cta": "Kirim →", "url": "https://t.me/cvrname/4243" }
+      ]
+    },
+    "faq": {
+      "eyebrow": "08 / FAQ",
+      "title": "Pertanyaan <em class=\"ac\">Sering Diajukan</em>",
+      "items": [
+        {
+          "q": "Apakah nomor telepon diperlukan untuk mendaftar?",
+          "a": "Tidak. Akun dibuat lokal: pilih nama panggilan dan dapatkan frasa pemulihan 12 kata. Tanpa nomor, tanpa SMS."
+        },
+        {
+          "q": "Bagaimana enkripsi bekerja?",
+          "a": "Enkripsi ganda: AES-256 dan post-kuantum ML-KEM-768 (disetujui NIST 2024). Enkripsi/dekripsi di perangkat — hanya pengirim & penerima yang bisa baca."
+        },
+        {
+          "q": "Di mana data saya disimpan?",
+          "a": "Lokal di perangkatmu. Cadangan bisa berupa file terenkripsi yang dilindungi frasa sandimu."
+        },
+        {
+          "q": "Berapa biaya Premium dan cara bayar?",
+          "a": "Premium 3,90 $ / 30 hari. Bayar via PaymentO — tanpa tautan kartu di aplikasi, struk tanpa data pribadi."
+        },
+        {
+          "q": "Bagaimana jika saya kehilangan telepon?",
+          "a": "Pulihkan via frasa 12 kata atau file cadangan terenkripsi. Simpan frasa aman — tanpanya pemulihan mustahil."
+        },
+        {
+          "q": "Di platform apa Mess&Anger tersedia?",
+          "a": "Saat ini Android (Google Play). iOS & Desktop dalam pengembangan."
+        }
+      ]
+    },
+    "final": {
+      "title": "Obrolanmu — <em class=\"ac\">hanya milikmu.</em>",
+      "lead": "Bergabunglah dengan aplikasi pesan di mana privasi bukan pengaturan — tapi fondasi.",
+      "cta_download": "Unduh Mess&Anger",
+      "cta_privacy": "Kebijakan Privasi"
+    },
+    "footer": {
+      "desc": "Aplikasi pesan gelap aman dengan enkripsi E2E, saluran, cerita & jaringan mesh.",
+      "nav": ["Fitur", "Keamanan", "Premium", "FAQ", "Privasi", "Telegram"],
+      "copyright": "Mess&Anger. Hak cipta dilindungi."
+    },
+    "noscript": "Aktifkan JavaScript untuk animasi & 3D — semua konten bekerja tanpanya.",
+    "aria": {
+      "skip": "Lewati ke konten",
+      "home": "Mess&Anger — beranda",
+      "menu_open": "Buka menu",
+      "menu_close": "Tutup menu",
+      "main_nav": "Navigasi utama",
+      "hero_3d": "Visualisasi jaringan mesh 3D interaktif: bisa digeser",
+      "mesh_3d": "Visualisasi jaringan mesh 3D interaktif: bisa digeser",
+      "phone3d": "Model telepon 3D"
+    }
+  }
+}
