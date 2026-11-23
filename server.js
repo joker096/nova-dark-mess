@@ -80,6 +80,7 @@ const CORS_ORIGINS = new Set(
       'tauri://localhost',
       'http://tauri.localhost',
       'https://tauri.localhost',
+      'https://mess.cvr.name',
       'http://localhost:3000',
       'http://127.0.0.1:3000',
       'http://localhost:1420',
@@ -91,12 +92,36 @@ const CORS_ORIGINS = new Set(
     .filter(Boolean),
 );
 
+/**
+ * Local Vite ports change (3000, 3002, 1420, ...), and a hard-coded list makes
+ * contact invites fail with an opaque CORS error. Loopback origins are safe to
+ * reflect: a remote page cannot forge `Origin: http://localhost:*`, and queue
+ * access still requires the per-queue capability tokens.
+ */
+function isLoopbackOrigin(origin) {
+  try {
+    const url = new URL(origin);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    return (
+      url.hostname === 'localhost' ||
+      url.hostname === '127.0.0.1' ||
+      url.hostname === '[::1]'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isAllowedCorsOrigin(origin) {
+  return Boolean(origin && (CORS_ORIGINS.has(origin) || isLoopbackOrigin(origin)));
+}
+
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   // The response varies per request origin, so caches must key on it.
   res.setHeader('Vary', 'Origin');
   if (req.method === 'OPTIONS') {
-    if (origin && !CORS_ORIGINS.has(origin)) {
+    if (origin && !isAllowedCorsOrigin(origin)) {
       return res.status(403).json({ ok: false, reason: 'ORIGIN_NOT_ALLOWED' });
     }
     if (origin) res.setHeader('Access-Control-Allow-Origin', origin);
@@ -105,7 +130,7 @@ app.use((req, res, next) => {
     res.setHeader('Access-Control-Max-Age', '600');
     return res.status(204).end();
   }
-  if (origin && CORS_ORIGINS.has(origin)) {
+  if (origin && isAllowedCorsOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Token');
   }
@@ -184,9 +209,11 @@ const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
  * are used; everything else falls back to the public site.
  */
 function resolveReturnUrl(req) {
-  if (PAYMENTO_RETURN_URL) return PAYMENTO_RETURN_URL;
+  // In development, never use PAYMENTO_RETURN_URL - use the actual origin
+  // so local checkouts can complete. Only production should use the configured URL.
+  if (IS_PRODUCTION && PAYMENTO_RETURN_URL) return PAYMENTO_RETURN_URL;
   const origin = String(req.headers.origin || '').replace(/\/+$/, '');
-  if (origin && CORS_ORIGINS.has(origin)) return `${origin}/premium.html`;
+  if (isAllowedCorsOrigin(origin)) return `${origin}/premium.html`;
   return 'https://mess.cvr.name/premium.html';
 }
 
@@ -677,6 +704,7 @@ app.post('/api/premium/checkout', async (req, res) => {
     if (!p) return res.status(400).json({ ok: false, error: 'unknown plan' });
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
     if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
+
     const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
     const order = { orderId, plan, device, amount: p.price, currency: p.currency, status: 'pending', createdAt: new Date().toISOString() };
     saveOrder(order);
@@ -700,6 +728,7 @@ app.post('/api/premium/gift/checkout', async (req, res) => {
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
     if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
     if (!PREMIUM_LICENSE_SECRET) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
+
     const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
     const order = {
       orderId,
@@ -748,12 +777,13 @@ app.get('/api/premium/order/:orderId', async (req, res) => {
       return res.status(500).json({ ok: false, error: 'gift code unavailable' });
     }
   }
+
   if (order.token && PAYMENTO_API_KEY) {
     try {
       const fresh = await fulfillOrder(order.orderId);
       if (!fresh) return res.status(404).json({ ok: false, error: 'order not found' });
       if (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeEncrypted) {
-        return res.json({ ok: true, status: 'paid', giftCode: decryptGiftCode(fresh.giftCodeEncrypted) });
+        return res.json({ ok: 1, status: 'paid', giftCode: decryptGiftCode(fresh.giftCodeEncrypted) });
       }
       if (fresh.license) {
         return res.json({ ok: true, status: 'paid', license: fresh.license, expiresAt: fresh.expiresAt });

@@ -1,6 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, useMemo } from 'react';
 import { ChevronRight, Download, Play, FileText, Image as ImageIcon, Link2, X, Reply, Share2 } from 'lucide-react';
-import { NovaAvatar } from './NovaAvatar';
+import { Avatar } from './Avatar';
 import { NovaBadge } from './NovaBadge';
 import { NovaReactionChips } from './NovaReactionChips';
 import { LazyMedia } from '../../components/LazyMedia';
@@ -326,9 +326,8 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
         {...props}
       >
         {showAvatar && !grouped && (
-          <NovaAvatar
+          <Avatar
             src={senderAvatar}
-            alt={senderName}
             name={senderName}
             size="m"
             onClick={onAvatarClick}

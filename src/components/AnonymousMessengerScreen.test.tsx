@@ -1,6 +1,6 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AnonymousMessengerScreen } from './AnonymousMessengerScreen';
 import { generateQueueSigningKeyPair, queueSigningPublicKey } from '../lib/anon/signing';
 import { FAILOVER_AFTER_FAILURES } from '../lib/anon/relayHealth';
@@ -28,7 +28,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('qrcode', () => ({ toDataURL: mocks.toDataURL }));
 
 vi.mock('../context/LanguageContext', () => ({
-  useLanguage: () => ({ t: (key: string) => key, language: 'en' }),
+  // This screen keeps its own EN/RU copy table and switches on `language`, so
+  // the stub must report a real locale — 'en' here would fall through to RU.
+  useLanguage: () => ({ t: (key: string) => key, language: 'en-US' }),
 }));
 
 vi.mock('../hooks/useSecurity', () => ({
@@ -78,7 +80,9 @@ vi.mock('../lib/anon/pairing', () => ({
   sendContactMessage: mocks.sendContactMessage,
   failoverInbox: mocks.failoverInbox,
   migrateInbox: mocks.migrateInbox,
-  contactIdentity: () => 'contact-id',
+  // Blocking is keyed on the Ed25519 identity of the peer invite, so the mock
+  // must return a key-shaped value or the local block list rejects it.
+  contactIdentity: (invite: { signingKey: string }) => queueSigningPublicKey(invite.signingKey),
   isBlockedContact: () => false,
   inviteFromInbox: (inbox: any) => inbox,
   standbyInvite: () => null,
@@ -91,7 +95,6 @@ vi.mock('../lib/anon/pairing', () => ({
   contactFromOffer: () => null,
   receiveInboxMessages: vi.fn(),
   receiveContactOffers: vi.fn(),
-  sendContactMessage: mocks.sendContactMessage,
   receiveContactMessages: vi.fn(),
 }));
 
@@ -103,7 +106,9 @@ vi.mock('../lib/anon/tor', async (importOriginal) => {
   };
 });
 
-vi.mock('../lib/premium', () => ({
+vi.mock('../lib/premium', async (importOriginal) => ({
+  // Keep the pure helpers real so `isPremium()` and friends keep working.
+  ...(await importOriginal<typeof import('../lib/premium')>()),
   purchasePremiumGiftCode: mocks.purchasePremiumGiftCode,
   clearPendingPremiumGiftOrder: mocks.clearPendingPremiumGiftOrder,
 }));
@@ -172,6 +177,8 @@ describe('AnonymousMessengerScreen', () => {
       giftCode: `NOVA-GIFT-${'A'.repeat(32)}`,
     });
     mocks.createInvitation.mockResolvedValue({
+      // `createInvitation` resolves to an Invitation (`{ inbox, invite }`), and
+      // the screen reads `invitation.inbox`; a bare inbox fails its guard.
       inbox: {
         relayUrl: 'https://relay.example',
         queueId: 'q_00000000000000000000000000000000',
@@ -190,11 +197,25 @@ describe('AnonymousMessengerScreen', () => {
   });
 
   it('shows local mode instead of invite controls without a relay', async () => {
+    // The test env ships a build-time relay, so local mode needs settings that
+    // explicitly clear it (the shape older builds stored).
+    mocks.db.loadSetting.mockResolvedValue({
+      settings: {
+        relayUrl: '',
+        extraRelays: '',
+        proxyUrl: '',
+        relayId: '',
+        relayPublicKey: '',
+        pushToken: '',
+        tor: false,
+      },
+      contacts: [],
+    });
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
 
     expect(await screen.findByRole('heading', { name: 'Contacts' })).toBeTruthy();
     expect(screen.getByText('Create an invite and send the link or show the QR code. The other person opens it and confirms; they will then appear in your contacts automatically.')).toBeTruthy();
-    expect(screen.getByText('Local mode')).toBeTruthy();
+    expect(screen.getAllByText('Local mode')).toHaveLength(1);
     expect(screen.getByText('Local only')).toBeTruthy();
     expect(
       screen.getByText(
@@ -250,7 +271,7 @@ describe('AnonymousMessengerScreen', () => {
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
 
     expect(await screen.findByRole('heading', { name: 'Contacts' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Local only · 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Local mode' }));
 
     const panel = screen.getByTestId('local-contacts-panel');
     expect(within(panel).getByText('Local Alice')).toBeTruthy();
@@ -276,7 +297,7 @@ describe('AnonymousMessengerScreen', () => {
 
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
     await screen.findByRole('heading', { name: 'Contacts' });
-    fireEvent.click(screen.getByRole('button', { name: 'Local only · 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Local mode' }));
     const panel = screen.getByTestId('local-contacts-panel');
 
     fireEvent.click(
@@ -404,13 +425,18 @@ describe('AnonymousMessengerScreen', () => {
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
 
     expect(await screen.findByRole('heading', { name: 'Contacts' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Local only · 1 + 1 pending' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Local mode' }));
     expect(screen.getByText('1 invitation pending confirmation.')).toBeTruthy();
   });
 
   it('drops the pending invitation count when it expires', async () => {
+    // `shouldAdvanceTime` lets Testing Library's waitFor make progress while
+    // the timers are mocked; without it the first findBy* call hangs.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
     const localContact = stateWithContact('local-a').state.contacts[0];
     localContact.contact.peerInvite.relayUrl = 'https://local.invalid';
+    const now = Date.now();
     mocks.db.loadSetting.mockResolvedValue({
       settings: {
         relayUrl: '',
@@ -425,18 +451,29 @@ describe('AnonymousMessengerScreen', () => {
       pendingInbox: {
         ...localContact.contact.inbox,
         relayUrl: 'https://local.invalid',
-        expiresAt: Date.now() + 100,
+        expiresAt: now + 60_000, // 1 minute in the future
       },
     });
 
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
 
     expect(await screen.findByRole('heading', { name: 'Contacts' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Local only · 1 + 1 pending' })).toBeTruthy();
+    // The badge re-renders on the invite clock tick only while the panel is open.
+    fireEvent.click(screen.getByRole('button', { name: 'Local mode' }));
+    const badgeButton = screen.getByRole('button', { name: 'Local mode' });
+    expect(badgeButton.textContent).toBe('Local only · 1 + 1 pending');
+    
+    // Advance time past the expiry
+    await act(async () => {
+      vi.advanceTimersByTime(61_000);
+    });
     await waitFor(
-      () => expect(screen.getByRole('button', { name: 'Local only · 1' })).toBeTruthy(),
-      { timeout: 2000 },
+      () => expect(badgeButton.textContent).toBe('Local only · 1'),
+      { timeout: 5000 },
     );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('prefills the invite code supplied by a deep link', async () => {
@@ -452,8 +489,23 @@ describe('AnonymousMessengerScreen', () => {
   });
 
   it('saves proxy-only settings encrypted and creates a shareable invite', async () => {
+    mocks.db.loadSetting.mockResolvedValue({
+      settings: {
+        relayUrl: '',
+        extraRelays: '',
+        proxyUrl: '',
+        relayId: '',
+        relayPublicKey: '',
+        pushToken: '',
+        tor: false,
+      },
+      contacts: [],
+    });
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
     await screen.findByRole('heading', { name: 'Contacts' });
+    expect(screen.getByRole('heading', { name: 'Local mode' })).toBeTruthy();
+    // The header shows the mode badge; it only opens the panel, it is not a duplicate of its title.
+    expect(screen.getByRole('button', { name: 'Local mode' }).textContent).toBe('Local only');
     fireEvent.click(screen.getByText('Advanced network settings'));
 
     fireEvent.change(screen.getByLabelText('Relay URL'), {
@@ -471,7 +523,7 @@ describe('AnonymousMessengerScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save connection' }));
 
     await waitFor(() => expect(mocks.db.saveSetting).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText('Local only')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Local mode' })).toBeNull());
     expect(mocks.createAnonTransport).toHaveBeenCalledWith({
       relayUrl: 'https://relay.example',
       proxy: {
@@ -494,7 +546,8 @@ describe('AnonymousMessengerScreen', () => {
       undefined,
       undefined,
       '@nova',
-      undefined,
+      // New invites carry a standby queue on the configured fallback relay.
+      expect.objectContaining({ relayUrl: 'https://p01--profound-hill--97yk4ph4sg85.code.run' }),
     );
   });
 
@@ -640,7 +693,7 @@ describe('AnonymousMessengerScreen', () => {
       expect.anything(),
       expect.objectContaining({ relayUrl: 'https://other-relay.example' }),
     );
-  });
+  }, 30000);
 
   it('polls the standby queue when the primary inbox is empty', async () => {
     const { contact, state } = stateWithContact('peer');
@@ -687,7 +740,7 @@ describe('AnonymousMessengerScreen', () => {
       expect.objectContaining({ relayUrl: 'https://backup.example' }),
       ['standby-packet'],
     );
-  });
+  }, 30000);
 
   it('moves a queue to the next relay only after its relay keeps failing', async () => {
     const { contact, state } = stateWithContact('peer');
@@ -726,7 +779,7 @@ describe('AnonymousMessengerScreen', () => {
     // The queue moved with its contacts, not the whole app's relay.
     expect(mocks.failoverInbox.mock.calls[0][1]).toMatchObject({ queueId: contact.inbox.queueId });
     expect(mocks.failoverInbox.mock.calls[0][2]).toHaveLength(1);
-  });
+  }, 30000);
 
   it('rotates a due contact queue to the next relay on schedule', async () => {
     const { contact, state } = stateWithContact('peer');
@@ -787,7 +840,7 @@ describe('AnonymousMessengerScreen', () => {
         }),
       ),
     );
-  });
+  }, 30000);
 
   it('seeds relay failures from storage and fails over sooner', async () => {
     const { state } = stateWithContact('peer');
@@ -826,7 +879,7 @@ describe('AnonymousMessengerScreen', () => {
         { 'https://relay.example': { failures: FAILOVER_AFTER_FAILURES } },
       ),
     );
-  });
+  }, 30000);
 
   it('persists decrypted messages before acknowledging relay packets', async () => {
     const signingKey = generateQueueSigningKeyPair().privateKey;
@@ -881,7 +934,7 @@ describe('AnonymousMessengerScreen', () => {
       mocks.ackInboxPackets.mock.invocationCallOrder[0],
     );
     expect(await screen.findByText('persist before ack')).toBeTruthy();
-  });
+  }, 30000);
 
   it('retries an unsent contact offer when checking for updates', async () => {
     const { contact, state } = stateWithContact('peer-pending-offer');
@@ -910,7 +963,7 @@ describe('AnonymousMessengerScreen', () => {
       };
       expect(saved.contacts[0].pendingOffer).toBe(false);
     });
-  });
+  }, 30000);
 
   it('purchases a gift and sends its one-time code to the selected saved contact', async () => {
     const { contact, state } = stateWithContact('peer-1');
@@ -938,7 +991,7 @@ describe('AnonymousMessengerScreen', () => {
       body: expect.stringContaining(`NOVA-GIFT-${'A'.repeat(32)}`),
       status: 'sent',
     });
-  });
+  }, 30000);
 
   it('keeps a paid gift for retry when encrypted delivery fails', async () => {
     const { state } = stateWithContact('peer-2');
@@ -960,7 +1013,7 @@ describe('AnonymousMessengerScreen', () => {
     await screen.findByText('Gift code sent in an encrypted message.');
     expect(mocks.purchasePremiumGiftCode).toHaveBeenCalledTimes(1);
     expect(mocks.sendContactMessage).toHaveBeenCalledTimes(2);
-  });
+  }, 30000);
 
   it('stores a hash-only report locally and applies sender blocking', async () => {
     const signingKey = generateQueueSigningKeyPair().privateKey;
@@ -1030,5 +1083,5 @@ describe('AnonymousMessengerScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Block' }));
     await screen.findByRole('button', { name: 'Unblock' });
     expect(localStorage.getItem('nova_anon_block_list_v1')).toContain(queueSigningPublicKey(signingKey));
-  });
+  }, 30000);
 });

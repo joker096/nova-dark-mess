@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Plus, Radio, Search, Star, Trash2, Check, Lock, ArrowLeft } from 'lucide-react';
 import type { ChannelDraft, ChannelInfo } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
-import { ChannelAvatar } from './ChannelAvatar';
+import { Avatar } from '../lib/ui';
 import { ChannelCreateModal } from './ChannelCreateModal';
 import { NovaBadge } from '../lib/ui';
 
@@ -125,7 +125,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
   };
 
   return (
-    <div className="flex h-full flex-col bg-[#0b0c10] text-white select-none">
+    <div className="flex h-full flex-col bg-[#0b0c10] text-white select-none" data-theme-preserve="dark">
       <div className="flex shrink-0 items-center gap-3 px-5 pb-2 pt-4">
         {onBack && (
           <button
@@ -213,7 +213,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                     : 'border-white/5 bg-[#14151b] hover:border-white/10 hover:bg-[#191a22]'
                 }`}
               >
-                <ChannelAvatar avatar={channel.avatar} name={channel.name} size="md" />
+                <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                 <div className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-semibold text-white">
                     {channel.name}
@@ -267,7 +267,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 const isActive = channel.id === activeChannelId;
                 return (
                   <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/10' : 'border-white/5 bg-[#14151b] hover:border-white/10 hover:bg-[#191a22]'}`}>
-                    <ChannelAvatar avatar={channel.avatar} name={channel.name} size="md" />
+                    <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-[13px] font-semibold text-white">{channel.name}</span>
@@ -291,7 +291,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 const previewTime = formatPreviewTime(channel.lastPostAt);
                 return (
                   <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/10' : 'border-white/5 bg-[#14151b] hover:border-white/10 hover:bg-[#191a22]'}`}>
-                    <ChannelAvatar avatar={channel.avatar} name={channel.name} size="md" />
+                    <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-[13px] font-semibold text-white">{channel.name}</span>
@@ -300,7 +300,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                       <p className="truncate text-[10.5px] text-white/40">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
                       <div className="mt-1 flex items-center gap-2">
                         {previewTime && <span className="text-[9px] tabular-nums text-white/30">{previewTime}</span>}
-                        {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'neutral' : 'danger'} />}
+                        {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'muted' : 'danger'} />}
                       </div>
                     </div>
                     {isActive && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--nova-accent-color)] shadow-sm shadow-[var(--nova-accent-color)]" />}
@@ -319,7 +319,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 const previewTime = formatPreviewTime(channel.lastPostAt);
                 return (
                   <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition active:scale-[0.99] ${isActive ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/10' : 'border-white/5 bg-[#14151b] hover:border-white/10 hover:bg-[#191a22]'}`}>
-                    <ChannelAvatar avatar={channel.avatar} name={channel.name} size="md" />
+                    <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-[13px] font-semibold text-white">{channel.name}</span>
@@ -329,7 +329,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                       <p className="truncate text-[10.5px] text-white/40">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
                       <div className="mt-1 flex items-center gap-2">
                         {previewTime && <span className="text-[9px] tabular-nums text-white/30">{previewTime}</span>}
-                        {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'neutral' : 'danger'} />}
+                        {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'muted' : 'danger'} />}
                       </div>
                     </div>
                     {onTogglePopular && (

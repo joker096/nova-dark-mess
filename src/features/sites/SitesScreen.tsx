@@ -17,6 +17,7 @@ import {
   connectWs, subscribeSites,
   type Site, type Thread, type Message,
 } from './sitesApi';
+import { cachedFetch, invalidateCachePrefix } from '../../lib/api';
 import { x25519 } from '@noble/curves/ed25519.js';
 import { HandoffPrompt, type SiteHandoff } from './HandoffPrompt';
 
@@ -175,7 +176,7 @@ export default function SitesScreen({
     (async () => {
       setLoading(true);
       try {
-        const list = await fetchSites();
+        const list = await cachedFetch('sites:list', fetchSites, { ttl: 60_000 });
         if (!cancelled) setSites(list);
       } catch (err: any) {
         if (!cancelled) setError(err.message || 'Failed to load sites');
@@ -192,12 +193,12 @@ export default function SitesScreen({
     let cancelled = false;
     (async () => {
       try {
-        const list = await fetchThreads(selectedSite.id);
+        const list = await cachedFetch(`threads:${selectedSite.id}`, () => fetchThreads(selectedSite.id), { ttl: 30_000 });
         if (!cancelled) setThreads(list);
-        const notes = await fetchNotifications(selectedSite.id);
+        const notes = await cachedFetch(`notifications:${selectedSite.id}`, () => fetchNotifications(selectedSite.id), { ttl: 15_000 });
         if (!cancelled) setNotifications(notes);
         if (!cancelled) setUnreadCount(notes.filter((n) => !n.read).length);
-        const st = await fetchStats(selectedSite.id);
+        const st = await cachedFetch(`stats:${selectedSite.id}`, () => fetchStats(selectedSite.id), { ttl: 60_000 });
         if (!cancelled) setStats(st);
       } catch { /* ignore */ }
     })();
@@ -236,7 +237,7 @@ export default function SitesScreen({
     let cancelled = false;
     (async () => {
       try {
-        const j = await fetchUnreadNotifications();
+        const j = await cachedFetch('unread:all', fetchUnreadNotifications, { ttl: 10_000 });
         if (!cancelled) setUnreadCount(j.count);
       } catch { /* ignore */ }
     })();
@@ -249,7 +250,7 @@ export default function SitesScreen({
     let cancelled = false;
     const load = async () => {
       try {
-        const list = await fetchMessages(selectedThread.id);
+        const list = await cachedFetch(`messages:${selectedThread.id}`, () => fetchMessages(selectedThread.id), { ttl: 15_000 });
         const decrypted: DecryptedMessage[] = [];
         for (const m of list) {
           const dm = m as DecryptedMessage;
@@ -315,6 +316,8 @@ export default function SitesScreen({
       const ctArr = new Uint8Array(ct);
       const ephemPub = new Uint8Array(x25519.getPublicKey(pair));
       await sendMessage(selectedThread.id, b64u(ctArr), b64u(iv), b64u(ephemPub));
+      invalidateCachePrefix(`messages:${selectedThread.id}`);
+      invalidateCachePrefix(`threads:${selectedSite!.id}`);
       setInput('');
     } catch (err: any) {
       setError(err.message || 'Send failed');
@@ -346,6 +349,7 @@ export default function SitesScreen({
         owner_user_id: account.id,
         settings: { color: wizardForm.color, greeting: wizardForm.greeting, language: wizardForm.language, position: wizardForm.position, dnd: { enabled: wizardForm.dnd, start: wizardForm.dndStart, end: wizardForm.dndEnd } },
       });
+      invalidateCachePrefix('sites:');
       setWizardSite(created);
       setWizardStep(2);
     } catch (err: any) {
@@ -354,10 +358,13 @@ export default function SitesScreen({
   }
 
   async function doCloseThread() {
-    if (!selectedThread) return;
+    if (!selectedThread || !selectedSite) return;
     setMutating(true);
     try {
       await closeThread(selectedThread.id);
+      invalidateCachePrefix(`sites:threads:${selectedSite.id}`);
+      invalidateCachePrefix(`sites:list`);
+      invalidateCachePrefix(`stats:${selectedSite.id}`);
       setCloseConfirm(false);
       setSelectedThread(null);
       setView('threads');
@@ -369,10 +376,13 @@ export default function SitesScreen({
   }
 
   async function doBlockGuest() {
-    if (!selectedThread) return;
+    if (!selectedThread || !selectedSite) return;
     setMutating(true);
     try {
       await blockGuest(selectedThread.guest_id);
+      invalidateCachePrefix(`sites:threads:${selectedSite.id}`);
+      invalidateCachePrefix(`sites:list`);
+      invalidateCachePrefix(`stats:${selectedSite.id}`);
       setBlockConfirm(false);
       setSelectedThread(null);
       setView('threads');

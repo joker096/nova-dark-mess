@@ -250,6 +250,8 @@ function defaultRelayUrl(): string {
 }
 
 function publicAppUrl(): string {
+  const configured = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.trim();
+  if (configured) return configured;
   if (typeof window === 'undefined') return DEFAULT_PUBLIC_APP_URL;
   const { hostname, origin, protocol } = window.location;
   if (
@@ -711,11 +713,11 @@ export const AnonymousMessengerScreen: React.FC<{
   );
   const pushToken = configuredSettings?.pushToken.trim() ?? '';
   const hasTorRouting = Boolean(configuredSettings?.tor);
-  const usesLocalMode = Boolean(
-    configuredSettings &&
-      !configuredSettings.relayUrl.trim() &&
-      !hasProxyRouting &&
-      !hasTorRouting,
+  // No settings at all means nothing was configured yet, which is the same
+  // situation as an empty relay: every invite would fall back to local.
+  const usesLocalMode = Boolean(isLoaded) && (
+    !configuredSettings ||
+    (!configuredSettings.relayUrl.trim() && !hasProxyRouting && !hasTorRouting)
   );
   // Contacts saved with a local invitation have no relay to sync through; a
   // contact accepted from a real relay still works even while this device is
@@ -730,14 +732,23 @@ export const AnonymousMessengerScreen: React.FC<{
       ? 1
       : 0;
 
-  // Re-render when the pending invitation expires so the badge count and the
-  // "waiting" indicators drop to zero without a manual refresh.
+  // Re-render exactly when the pending invitation expires so the badge count
+  // and the "waiting" indicators drop to zero without a manual refresh.
+  //
+  // Deliberately not keyed on `inviteClock`: recomputing the delay after the
+  // tick would just schedule another full timeout for an invite that already
+  // expired. A changed expiry or a new invite re-arms it.
   useEffect(() => {
     const pending = state.pendingInbox;
-    if (!pending || pending.expiresAt <= Date.now()) return;
+    if (!pending) return;
+    const remaining = pending.expiresAt - Date.now();
+    if (remaining <= 0) {
+      if (inviteClock < pending.expiresAt) setInviteClock(Date.now());
+      return;
+    }
     const timer = window.setTimeout(
       () => setInviteClock(Date.now()),
-      Math.min(pending.expiresAt - Date.now() + 50, 2_147_483_647),
+      Math.min(remaining + 50, 2_147_483_647),
     );
     return () => window.clearTimeout(timer);
   }, [state.pendingInbox, inviteClock]);
@@ -799,6 +810,11 @@ export const AnonymousMessengerScreen: React.FC<{
       const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const queue = await checkTransport.createQueue(60_000);
       if (!queue) throw new Error(labels.relayCheckFailed);
+      // The probe queue is not an invite; drop it so repeated checks do not
+      // leave garbage queues behind (and burn the relay's create rate limit).
+      void Promise.resolve(
+        checkTransport.deleteQueue?.(queue.queueId, queue.recipientToken, queue.signingKey),
+      ).catch(() => undefined);
       const elapsed =
         (typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt;
       setRelayCheck({
@@ -866,12 +882,21 @@ export const AnonymousMessengerScreen: React.FC<{
       const backupEndpoint = primaryRelay === LOCAL_RELAY_URL
         ? undefined
         : relayEndpoints(configuredSettings).find((relay) => relay.url !== primaryRelay);
-      const backupTransport = backupEndpoint ? getTransport(backupEndpoint.url) : null;
+      // Never let the auto transport turn a dead relay into a "successful"
+      // local invite: the UI would offer a link/QR that can never reach another
+      // device. Local mode keeps using the local transport; remote invites use
+      // the direct transport so a connection failure is surfaced instead.
+      const inviteTransport = primaryRelay === LOCAL_RELAY_URL
+        ? transport
+        : createAnonTransport(transportConfigFor(configuredSettings, primaryRelay));
+      const backupTransport = backupEndpoint
+        ? createAnonTransport(transportConfigFor(configuredSettings, backupEndpoint.url))
+        : null;
       const standby = backupEndpoint && backupTransport
         ? { transport: backupTransport, relayUrl: backupEndpoint.url }
         : undefined;
       const invitation = await createInvitation(
-        transport,
+        inviteTransport,
         primaryRelay,
         undefined,
         undefined,
@@ -1886,11 +1911,11 @@ export const AnonymousMessengerScreen: React.FC<{
   };
 
   if (!isLoaded) {
-    return <div className="flex h-full items-center justify-center bg-[#090a0e] text-sm text-white/60">{labels.loading}</div>;
+    return <div className="flex h-full items-center justify-center bg-[#090a0e] text-sm text-white/60" data-theme-preserve="dark">{labels.loading}</div>;
   }
 
   return (
-    <main className="flex h-full min-h-0 flex-col bg-[#090a0e] text-white">
+    <main className="flex h-full min-h-0 flex-col bg-[#090a0e] text-white" data-theme-preserve="dark">
       <header className="flex shrink-0 items-center gap-3 border-b border-white/[0.08] px-4 py-3">
         <button
           type="button"
@@ -1911,6 +1936,9 @@ export const AnonymousMessengerScreen: React.FC<{
             onClick={() => setLocalContactsOpen((open) => !open)}
             aria-expanded={localContactsOpen}
             aria-controls="local-contacts-panel"
+            // The badge text only says "Local only"; the title carries the full
+            // explanation, so name the control after the mode itself.
+            aria-label={labels.localModeTitle}
             title={labels.localModeNote}
             className="ml-auto shrink-0 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-[10px] font-medium text-sky-200 hover:bg-sky-400/20"
           >
@@ -1980,7 +2008,7 @@ export const AnonymousMessengerScreen: React.FC<{
         </section>
       )}
 
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(280px,360px)_1fr]">
+      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 xl:grid-cols-[minmax(280px,360px)_1fr]">
         <section className="space-y-3">
           <div className="space-y-1 rounded-2xl border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/[0.06] p-3">
             <h2 className="text-xs font-semibold text-white">{labels.setupTitle}</h2>
@@ -1995,7 +2023,7 @@ export const AnonymousMessengerScreen: React.FC<{
                 tabIndex={-1}
                 className="rounded-xl border border-sky-400/25 bg-sky-400/10 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300/60"
               >
-                <p className="text-xs font-semibold text-sky-100">{labels.localModeTitle}</p>
+                <h2 className="text-xs font-semibold text-sky-100">{labels.localModeTitle}</h2>
                 <p className="pt-1 text-[11px] leading-relaxed text-sky-100/80">
                   {labels.localModeNote}
                 </p>
@@ -2118,7 +2146,7 @@ export const AnonymousMessengerScreen: React.FC<{
           >
             <summary
               ref={advancedSummaryRef}
-              className="cursor-pointer text-xs font-medium text-white/70"
+              className="min-h-6 cursor-pointer py-1 text-xs font-medium text-white/70"
             >
               {labels.advanced}
             </summary>

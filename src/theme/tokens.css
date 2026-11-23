@@ -124,6 +124,16 @@
   --unread-badge-bg: var(--c-primary);
   --unread-badge-text:#ffffff;
   --online:          var(--c-online);
+
+  /* Chat theme colors (light theme) */
+  --chat-theme-default-from: #ff521a;
+  --chat-theme-default-to: #ff3b00;
+  --chat-theme-sapphire-from: #1e3a8a;
+  --chat-theme-sapphire-to: #3b82f6;
+  --chat-theme-amethyst-from: #4c1d95;
+  --chat-theme-amethyst-to: #8b5cf6;
+  --chat-theme-emerald-from: #064e3b;
+  --chat-theme-emerald-to: #10b981;
 }
 
 [data-theme="dark"] {
@@ -225,4 +235,14 @@
   --unread-badge-bg: var(--c-primary);
   --unread-badge-text:#ffffff;
   --online:          var(--c-online);
+
+  /* Chat theme colors (dark theme) - darker variants */
+  --chat-theme-default-from: #ff521a;
+  --chat-theme-default-to: #ff3b00;
+  --chat-theme-sapphire-from: #0f2550;
+  --chat-theme-sapphire-to: #1e4db4;
+  --chat-theme-amethyst-from: #2d0f4e;
+  --chat-theme-amethyst-to: #5b2dc7;
+  --chat-theme-emerald-from: #032d1e;
+  --chat-theme-emerald-to: #086b3a;
 }
