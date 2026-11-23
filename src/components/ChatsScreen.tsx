@@ -238,6 +238,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     },
   }));
   const [folderToast, setFolderToast] = useState<string | null>(null);
+  const [swipeHintDismissed, setSwipeHintDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('nova_chats_swipe_hint_dismissed') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
   // Swipe actions on chat rows (archive, pin, mute, delete)
   const [swipingChatId, setSwipingChatId] = useState<string | null>(null);
@@ -1370,6 +1377,28 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               <Plus className="w-4 h-4" />
             </button>
           </div>
+
+          {/* One-time hint teaching the swipe gesture for archive/pin/mute/delete */}
+          {!swipeHintDismissed && !isSearching && currentFolder?.filterType !== 'channels' && (
+            <div className="mx-4 mb-2 px-3 py-2 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center gap-2 animate-in slide-in-from-bottom-2 duration-300">
+              <Clock className="w-4 h-4 text-[var(--nova-accent-color)] shrink-0" />
+              <span className="text-[11px] text-[var(--nova-text-secondary)]">
+                {t('chats.swipeHint')}
+              </span>
+              <button
+                onClick={() => {
+                  setSwipeHintDismissed(true);
+                  try {
+                    localStorage.setItem('nova_chats_swipe_hint_dismissed', 'true');
+                  } catch { void 0; }
+                }}
+                className="ml-auto p-1 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                aria-label={t('chats.swipeHintDismiss')}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
 
           {/* Chats List Filtered by Active Folder */}
           <div className="flex-1 overflow-y-auto px-5 pt-2 pb-24 lg:pb-6 space-y-2.5">

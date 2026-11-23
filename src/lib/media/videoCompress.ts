@@ -137,7 +137,7 @@ export async function compressVideo(
       if (video.currentTime < video.duration - 0.05) {
         video.currentTime += 1 / fps;
       } else {
-        video.onended?.();
+        video.onended?.(new Event('ended'));
       }
     }
 

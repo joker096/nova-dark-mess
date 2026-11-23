@@ -2377,6 +2377,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   )}
                 </div>
                 {adStats ? (
+                  <>
                   <div className="grid grid-cols-2 gap-3">
                     <StatCard label={t('channel.statsAdImpressions', 'Impressions')} value={formatCount(adStats.impressions)} icon={<Eye className="w-5 h-5" />} color="text-blue-400" />
                     <StatCard label={t('channel.statsAdClicks', 'Clicks')} value={formatCount(adStats.clicks)} icon={<MousePointerClick className="w-5 h-5" />} color="text-green-400" />
@@ -2395,6 +2396,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     </div>
                     <p className="text-[10px] text-[var(--text-tertiary)] mt-1">{t('channel.statsPayoutNote', '50% revenue share. Actual payout may vary.')}</p>
                   </div>
+                  </>
                 ) : (
                   <div className="text-center py-4 text-[var(--text-tertiary)]">
                     <p className="text-sm">{t('channel.statsNoAdData', 'No ad data available for this period')}</p>
