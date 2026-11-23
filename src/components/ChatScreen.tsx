@@ -4119,28 +4119,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           </div>
         )}
 
-        {messages.some((m) => m.isPinned) && (
-          <div className="mb-2 px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)]/10 border border-[var(--nova-accent-color,#ff4e18)]/30 text-xs text-[var(--nova-text-primary)] flex items-center gap-2">
-            <Pin className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
-            <span className="truncate flex-1">
-              {messages.find((m) => m.isPinned)?.text || t('chat.messageDeleted', 'Pinned message')}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                const pinned = messages.find((m) => m.isPinned);
-                if (pinned) {
-                  const el = document.getElementById(`msg-${pinned.id}`);
-                  el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-              }}
-              className="min-h-6 text-[10px] px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
-            >
-              {t('chat.messageActions.pin')}
-            </button>
-          </div>
-        )}
-
         {isGroupChat && membershipStatus === 'pending' && (
           <div
             data-testid="join-request-status"
