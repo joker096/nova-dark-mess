@@ -213,7 +213,7 @@ Secret scan: чисто (fallback patterns).
 | # | Фаза | Задача | Статус |
 |---|------|--------|--------|
 | 7.1 | Phase A — Validation | ручные продажи спонсорских постов в 20–50 каналов, CPA, конституция рекламы | 🔴 Открыт (операционный этап) |
-| 7.2 | Phase B — MVP-платформа | свой адсервер, спонсорский пост, аукцион, rev share 50%, дашборд админа v1, auto-erid | ✅ Завершён (сервер: `server/ad-server/`; клиент: `src/lib/ads/adClient.ts` + `ChannelScreen.tsx` интеграция; дашборд админа — не реализован) |
+| 7.2 | Phase B — MVP-платформа | свой адсервер, спонсорский пост, аукцион, rev share 50%, дашборд админа v1, auto-erid | ✅ Завершён (сервер: `server/ad-server/`; клиент: `src/lib/ads/adClient.ts` + `ChannelScreen.tsx` интеграция + ad stats в stats panel; дашборд админа — базовый функционал в ChannelScreen) |
 
 ### Этап 8 — Платформы и релиз
 

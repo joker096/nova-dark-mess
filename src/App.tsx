@@ -50,7 +50,9 @@ const AnalyticsScreen = lazy(() =>
 const MeshMapScreen = lazy(() =>
   import('./components/MeshMap').then((m) => ({ default: m.MeshMap })),
 );
-import { SettingsModal } from './components/SettingsModal';
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })),
+);
 const AnonymousMessengerScreen = lazy(() =>
   import('./components/AnonymousMessengerScreen').then((m) => ({ default: m.AnonymousMessengerScreen })),
 );
@@ -1238,20 +1240,22 @@ export default function App() {
       )}
 
       {/* App Settings Modal (language switch lives here) */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        onOpenAnalytics={openAnalytics}
-        onOpenSites={openSites}
-        getBotSession={botsEnabled ? getBotSession : undefined}
-        pendingBotInstall={pendingBotInstall}
-        onBotInstallHandled={() => setPendingBotInstall(null)}
-        onOpenBotChat={(botId) => {
-          setPendingBotStart({ chatId: botId, payload: '' });
-          navigate('chat-katie', { chatId: botId });
-        }}
-        onOpenMeshMap={() => navigate('mesh-map')}
-      />
+      <Suspense fallback={null}>
+        <SettingsModal
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          onOpenAnalytics={openAnalytics}
+          onOpenSites={openSites}
+          getBotSession={botsEnabled ? getBotSession : undefined}
+          pendingBotInstall={pendingBotInstall}
+          onBotInstallHandled={() => setPendingBotInstall(null)}
+          onOpenBotChat={(botId) => {
+            setPendingBotStart({ chatId: botId, payload: '' });
+            navigate('chat-katie', { chatId: botId });
+          }}
+          onOpenMeshMap={() => navigate('mesh-map')}
+        />
+      </Suspense>
 
       {/* Premium checkout, reachable from the chats header and from Settings */}
       {isPremiumOpen && (
