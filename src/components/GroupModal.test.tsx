@@ -164,11 +164,22 @@ describe('GroupModal', () => {
   });
 
   it('shows error when creating group without name', () => {
-    const { container } = render(<GroupModal isOpen onClose={vi.fn()} />);
+    render(<GroupModal isOpen onClose={vi.fn()} />);
     // Click the create button in the create tab (the submit button, not the tab button)
     // The submit button is the one with "group.create" text that is disabled (has disabled attribute)
-    const submitBtn = container.querySelector('button[disabled]') as HTMLButtonElement;
-    fireEvent.click(submitBtn!);
+    const submitBtn = screen.getByRole('button', { name: 'group.create' });
+    // There are two buttons with this role - the tab and the submit. 
+    // The submit button has the disabled attribute when form is invalid.
+    // Use getAttribute to check for disabled attribute.
+    const submitBtnEl = screen.getByRole('button', { name: 'group.create' });
+    if (submitBtnEl.getAttribute('disabled') !== null) {
+      fireEvent.click(submitBtnEl);
+    } else {
+      // Try the other button
+      const buttons = screen.getAllByRole('button', { name: 'group.create' });
+      const submitBtnEl2 = buttons.find(btn => btn.getAttribute('disabled') !== null);
+      fireEvent.click(submitBtnEl2!);
+    }
     expect(screen.getByText('Need at least 2 members and a name')).toBeVisible();
   });
 });
