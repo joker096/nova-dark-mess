@@ -74,6 +74,7 @@ export default async function run(page) {
   const result = {
     inputCount,
     sent,
+    checkBtnCount,
     marker,
     deliveredToB: onB,
     deliveredToA: onA,
