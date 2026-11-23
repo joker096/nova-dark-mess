@@ -51,6 +51,7 @@ export class AnonCallSession {
   private snapshot: AnonCallSnapshot;
   private call: P2PMediaCall | null = null;
   private signaling: AnonCallSignaling | null = null;
+  private mediaReady = false;
   private pendingSignals: AnonCallMessage[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -156,6 +157,8 @@ export class AnonCallSession {
     this.call = null;
     this.signaling?.close();
     this.signaling = null;
+    this.mediaReady = false;
+    this.pendingSignals = [];
     this.clearTimer();
     this.emit({ phase: 'ended', status: 'ended', localStream: null, remoteStream: null });
     window.setTimeout(() => {
@@ -213,11 +216,13 @@ export class AnonCallSession {
         this.call = null;
         this.signaling?.close();
         this.signaling = null;
+    this.mediaReady = false;
+    this.pendingSignals = [];
         this.reset('Call ended.');
         return;
       case 'signal': {
         if (!message.signalType) return;
-        if (this.signaling) {
+        if (this.signaling && this.mediaReady) {
           this.signaling.receive(message);
         } else {
           this.pendingSignals.push(message);
@@ -239,6 +244,8 @@ export class AnonCallSession {
       send: (message) => this.send(message),
     });
     this.signaling = signaling;
+    this.mediaReady = false;
+    this.pendingSignals = [];
     const call = new P2PMediaCall({
       localFingerprint: ids.localId,
       peerFingerprint: ids.peerId,
@@ -263,6 +270,7 @@ export class AnonCallSession {
     });
 
     await call.start();
+    this.mediaReady = true;
     const queued = this.pendingSignals.splice(0);
     for (const message of queued) signaling.receive(message);
   }
@@ -285,6 +293,8 @@ export class AnonCallSession {
     this.call = null;
     this.signaling?.close();
     this.signaling = null;
+    this.mediaReady = false;
+    this.pendingSignals = [];
     this.snapshot = { ...this.snapshot, phase: 'idle' };
   }
 
@@ -294,6 +304,8 @@ export class AnonCallSession {
     this.call = null;
     this.signaling?.close();
     this.signaling = null;
+    this.mediaReady = false;
+    this.pendingSignals = [];
     this.emit({ phase: 'ended', status: 'failed', notice, localStream: null, remoteStream: null });
     this.options.onNotice?.(notice);
     window.setTimeout(() => {
@@ -307,6 +319,8 @@ export class AnonCallSession {
     this.call = null;
     this.signaling?.close();
     this.signaling = null;
+    this.mediaReady = false;
+    this.pendingSignals = [];
     this.emit({
       phase: 'idle',
       callId: undefined,
