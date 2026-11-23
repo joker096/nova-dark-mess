@@ -1,0 +1,11 @@
+{
+  "orderId": "ord_00451fba47e3403b",
+  "kind": "gift",
+  "plan": "premium",
+  "device": "dev_test_1234567890abcdef1234567890abcdef",
+  "amount": 3.9,
+  "currency": "USD",
+  "status": "pending",
+  "createdAt": "2026-11-23T10:56:32.470Z",
+  "token": "6E34A8F2EE524350868B11156126ED63"
+}

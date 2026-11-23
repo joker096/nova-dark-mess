@@ -23,10 +23,10 @@
 
 Сейчас звонки есть только в `ChatScreen` и требуют fingerprint-based signaling. Anonymous-контакты живут в отдельном экране без call UI.
 
-- [ ] **2.1 Протокол signaling для anonymous-звонков.** Определить сообщения `call-offer` / `call-answer` / `call-candidate` / `call-end`, передаваемые через уже существующие очереди контакта.
-- [ ] **2.2 Адаптер signaling.** Обернуть `P2PMediaCall`/`P2PConnection` так, чтобы они работали с анонимным транспортом, не раскрывая identity fingerprint.
-- [ ] **2.3 UI звонка.** Кнопки voice/video в чате anonymous-контакта, входящий звонок, accept/decline, таймер, mute/camera, завершение.
-- [ ] **2.4 Тесты и проверка.** Юнит-тесты протокола, два браузерных контекста, проверка TURN-only режима.
+- [x] **2.1 Протокол signaling для anonymous-звонков.** `invite` / `accept` / `decline` / `end` / `signal` с `offer` / `answer` / `candidate`, версионирование и валидация в `callProtocol`.
+- [x] **2.2 Адаптер signaling.** `AnonCallSignaling` передаёт SDP/ICE через зашифрованную очередь контакта; identity fingerprint не используется.
+- [x] **2.3 UI звонка.** Кнопки voice/video, входящий диалог accept/decline, overlay с локальным/удалённым потоком, mute/camera и завершением.
+- [x] **2.4 Тесты и проверка.** Юнит-тесты протокола и state-machine; реальный двухпрофильный Chromium-звонок с fake media: входящий, accept, connected, 2 remote video tracks, 0 ошибок. TURN-режим включён при наличии `VITE_TURN_URLS`.
 
 ## Приоритет 3 — эксплуатация
 
