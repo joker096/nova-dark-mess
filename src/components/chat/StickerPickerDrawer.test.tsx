@@ -39,7 +39,7 @@ vi.mock('../../lib/gif/gifSearch', () => ({
   getConfiguredGifApis: vi.fn(() => []),
 }));
 
-const firstSticker = STICKER_PACKS[0].stickers[0];
+const firstSticker = { id: 'angry', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Angry', emoji: '😠', imageUrl: '/stickers/basic-emotions/angry/full.webp', thumbUrl: '/stickers/basic-emotions/angry/thumb.webp' };
 const defaultProps = {
   isOpen: true,
   onClose: vi.fn(),
