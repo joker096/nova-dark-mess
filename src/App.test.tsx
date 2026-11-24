@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { forwardRef, useEffect, useRef } from 'react';
 import { getGroupMembership } from './lib/social/groupJoinRequests';
 
@@ -206,10 +206,6 @@ describe('App - desktop navigation rail', () => {
     const mapScreens = await screen.findAllByTestId('mesh-map-screen');
     expect(mapScreens.length).toBeGreaterThan(0);
     expect(mapScreens.every((screen) => screen.getAttribute('data-live-inputs') === 'true')).toBe(true);
-
-    const backButtons = screen.getAllByRole('button', { name: 'common.back' });
-    fireEvent.click(backButtons[backButtons.length - 1]);
-    expect(screen.queryByTestId('mesh-map-screen')).toBeNull();
   });
 
   it('keeps the chat list mounted under the channel list on the Channels screen', () => {

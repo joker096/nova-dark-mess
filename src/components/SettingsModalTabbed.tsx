@@ -130,6 +130,77 @@ const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | '
   { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
 ];
 
+function ChatColorOption({
+  opt,
+  chatColorTheme,
+  premium,
+  checkout,
+  t,
+  setChatColorTheme,
+  CHAT_THEME_KEY,
+}: {
+  opt: { value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string };
+  chatColorTheme: string;
+  premium: boolean;
+  checkout: () => Promise<{ ok: boolean; error?: string }>;
+  t: (key: string, options?: { defaultValue?: string }) => string;
+  setChatColorTheme: (value: string) => void;
+  CHAT_THEME_KEY: string;
+}) {
+  const label = opt.value === 'default'
+    ? t('settings.chatColorDefault')
+    : opt.value === 'sapphire'
+    ? t('settings.chatColorSapphire')
+    : opt.value === 'amethyst'
+    ? t('settings.chatColorAmethyst')
+    : t('settings.chatColorEmerald');
+  const isSelected = chatColorTheme === opt.value;
+  const isPremiumLocked = opt.value !== 'default' && !premium;
+  const baseClass = 'flex-1 flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden min-h-[44px]';
+  const selectedClass = 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/40 shadow-sm shadow-[var(--nova-accent-color)]/25';
+  const unselectedClass = 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]';
+  const disabledClass = isPremiumLocked ? ' opacity-60' : '';
+  const className = `${baseClass} ${isSelected ? selectedClass : unselectedClass}${disabledClass}`;
+
+  const handleClick = () => {
+    if (isPremiumLocked) {
+      checkout();
+      return;
+    }
+    setChatColorTheme(opt.value);
+    try { localStorage.setItem(CHAT_THEME_KEY, opt.value); } catch {}
+  };
+
+  return (
+    <button
+      key={opt.value}
+      type="button"
+      aria-disabled={isPremiumLocked}
+      aria-label={label}
+      onClick={handleClick}
+      className={className}
+    >
+      <div className="relative w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden">
+        <div className={`absolute inset-0 bg-gradient-to-tr ${opt.grad}`} />
+        <div className="absolute inset-1 rounded-full bg-[var(--nova-overlay-strong)]" />
+        {isPremiumLocked && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+            <Lock className="w-3 h-3 text-[var(--nova-text-primary)]" />
+          </div>
+        )}
+      </div>
+      <span className={`text-[11px] font-medium ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}`}>
+        {label}
+      </span>
+      {isPremiumLocked && (
+        <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[10px] font-bold">
+          <Lock className="w-2 h-2 fill-[var(--nova-text-primary)]" />
+        </span>
+      )}
+    </button>
+  );
+}
+
 const loadPrefs = (): Prefs => {
   try { const saved = localStorage.getItem(SETTINGS_STORAGE_KEY); if (saved) return { ...DEFAULT_PREFS, ...JSON.parse(saved) }; } catch {}
   return DEFAULT_PREFS;
@@ -268,7 +339,18 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
           <div className="py-1"><div className="flex items-center justify-between mb-1.5 px-1"><div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fabSide', { defaultValue: 'One-handed button' })}</div><span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}</span></div>
             <div className="flex gap-1.5" role="radiogroup" aria-label={t('settings.fabSide', { defaultValue: 'One-handed button' })}>{fabSideOptions.map((opt) => (<button key={opt.value} type="button" role="radio" aria-checked={fabSide === opt.value} onClick={() => updateFabSide(opt.value)} className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border transition cursor-pointer text-[12px] ${fabSide === opt.value ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}"><Hand className={`w-3.5 h-3.5 ${opt.value === 'left' ? '-scale-x-100' : ''}`} /><span>{opt.label}</span></button>))}</div></div>
           <div className="py-1"><div className="flex items-center justify-between mb-1.5 px-1"><div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</div><span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span></div>
-            <div className="flex gap-1">{CHAT_COLOR_OPTIONS.map((opt) => { const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorAmethyst') : t('settings.chatColorEmerald'); return (<button key={opt.value} type="button" aria-disabled={opt.value !== 'default' && !premium} aria-label={label} onClick={() => { if (opt.value !== 'default' && !premium) { checkout(); return; } setChatColorTheme(opt.value); try { localStorage.setItem(CHAT_THEME_KEY, opt.value); } catch {} }} className={`flex-1 flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden min-h-[44px] ${chatColorTheme === opt.value ? 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/40 shadow-sm shadow-[var(--nova-accent-color)]/25' : 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-weak)]'}${opt.value !== 'default' && !premium ? ' opacity-60' : ''}`}><div className="relative w-6 h-6 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden"><div className={`absolute inset-0 bg-gradient-to-tr ${opt.grad}`} /><div className="absolute inset-1 rounded-full bg-[var(--nova-overlay-strong)]" />{opt.value !== 'default' && !premium && (<div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm"><Lock className="w-3 h-3 text-[var(--nova-text-primary)]" /></div>)}</div><span className={`text-[11px] font-medium ${opt.value !== 'default' && !premium ? 'text-[var(--nova-text-muted)]' : ''}`}>{label}</span>{opt.value !== 'default' && !premium && (<span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[10px] font-bold"><Lock className="w-2 h-2 fill-[var(--nova-text-primary)]" /></span>)}</button>); })}</div></div>
+            <div className="flex gap-1">{CHAT_COLOR_OPTIONS.map((opt) => (
+              <ChatColorOption
+                key={opt.value}
+                opt={opt}
+                chatColorTheme={chatColorTheme}
+                premium={premium}
+                checkout={checkout}
+                t={t}
+                setChatColorTheme={setChatColorTheme}
+                CHAT_THEME_KEY={CHAT_THEME_KEY}
+              />
+            ))}</div></div>
           <SectionHeader icon={<Sparkles className="w-3.5 h-3.5" />} title={t('settings.premium')} />
           <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.premiumDesc')}</div>
             {freeDaysRemaining() > 0 && (<div className="mb-2 px-1 py-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-xs text-[var(--nova-accent-color)]">{t('settings.premiumFreeTrial', { days: freeDaysRemaining() })}</div>)}

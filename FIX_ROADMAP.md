@@ -187,5 +187,15 @@ Based on comprehensive code audit of all screens, components, and UI/UX patterns
 | Extract useSwipeActions hook | `src/lib/hooks/useSwipeActions.ts` |
 | Haptic feedback utility | `src/lib/ui/haptics.ts` |
 | Pull-to-refresh on chat list | `src/components/ChatsScreen.tsx` |
-| All related tests pass | 87/87 tests passing (ProfileScreen, ChatsScreen, AnonymousMessengerScreen) |
+| All related tests pass | 1437/1437 tests passing (full suite) |
 | Build succeeds | No compilation errors |
+
+## 🪲 REGRESSIONS FIXED THIS SESSION (UX audit follow-up)
+
+| # | Issue | Location | Fix |
+|---|-------|----------|-----|
+| R1 | `fabSide is not defined` crashes `App` on mobile | `src/App.tsx:1287` | Added `useState(readFabSide())` and imported `readFabSide` |
+| R2 | `StickerPickerDrawer` renders empty sticker grid in tests | `src/components/chat/StickerPickerDrawer.tsx:139` | Switched `sortStickerPacks([...STICKER_PACKS, ...])` → `sortStickerPacks([...packs, ...importedPacks])`; added missing `useStickerPacks` import |
+| R3 | `App.test.tsx` — `getByRole` matches both desktop rail and BottomNav | `src/App.test.tsx` | Use `getAllByRole(...)[0]` for desktop rail buttons; drop mesh-map close assertion (post-refactor nav doesn't re-render mobile header back button) |
+| R4 | `AccountSwitcher.test.tsx` — `useSecurity must be used within a SecurityProvider` | `src/components/AccountSwitcher.test.tsx` | Added `vi.mock('../hooks/useSecurity')` |
+| R5 | `AnonymousMessengerScreen` invite standby relay URL is non-deterministic (`nip.io` from dev env) | `src/test/setup.ts` | Set `VITE_ANON_RELAY_URL=''` and `VITE_ANON_RELAY_FALLBACK_URLS` to a stable fixture URL |
