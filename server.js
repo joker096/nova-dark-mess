@@ -59,7 +59,14 @@ try {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config({ path: '.env', override: true });
+// Load `.env` for local runs. `DOTENV_CONFIG_PATH` overrides the file so tests
+// and tooling can opt out; without it, `override: true` lets a developer's real
+// `.env` replace anything a test pinned, including secret fixtures.
+dotenv.config({
+  path: process.env.DOTENV_CONFIG_PATH || path.join(__dirname, '.env'),
+  override: true,
+  quiet: true,
+});
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '8080', 10);
@@ -69,6 +76,8 @@ const RECEIPTS_DIR = process.env.RECEIPTS_DIR
   : path.join(__dirname, 'receipts');
 
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+// Do not advertise the framework to scanners looking for known Express CVEs.
+app.disable('x-powered-by');
 
 // Browser clients (Tauri webview, local dev server, landing) call these APIs
 // from a different origin. Only those origins are reflected back: a wildcard
@@ -191,13 +200,9 @@ function verifyRelayAuth(req) {
 const PAYMENTO_API_URL = (process.env.PAYMENTO_API_URL || 'https://api.paymento.io').replace(/\/+$/, '');
 const PAYMENTO_API_KEY = (process.env.PAYMENTO_API_KEY || '').trim();
 // PaymentO signs IPN callbacks with the store secret. Accept a comma-separated
-// list so a rotated/extra secret can be added without a code change.
-const PAYMENTO_SECRETS = (process.env.PAYMENTO_SECRET_KEYS || '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
-const PAYMENTO_SECRET = (PAYMENTO_SECRETS[0] || process.env.PAYMENTO_SECRET || process.env.PAYMENTO_SECRET_KEY || '').trim();
-if (PAYMENTO_SECRET && !PAYMENTO_SECRETS.includes(PAYMENTO_SECRET)) PAYMENTO_SECRETS.unshift(PAYMENTO_SECRET);
+// list so a rotated/extra secret can be added without a code change; the
+// per-request reader is `paymentoSecrets()` further down.
+const PAYMENTO_SECRET = String(process.env.PAYMENTO_SECRET || '').trim();
 const PAYMENTO_RETURN_URL = (process.env.PAYMENTO_RETURN_URL || '').trim();
 const PAYMENTO_VERIFY_URL = (process.env.PAYMENTO_VERIFY_URL || `${PAYMENTO_API_URL}/v1/payment/verify`).trim();
 const PAYMENTO_GATEWAY_URL = (process.env.PAYMENTO_GATEWAY_URL || 'https://app.paymento.io/gateway').trim();
@@ -209,20 +214,34 @@ const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
  * bounce the victim to a phishing page after paying. Only allowlisted origins
  * are used; everything else falls back to the public site.
  */
+const DEFAULT_RETURN_URL = 'https://mess.cvr.name/premium.html';
+
+function isHttpsUrl(value) {
+  try {
+    return new URL(String(value)).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function resolveReturnUrl(req) {
-  // In development, never use PAYMENTO_RETURN_URL - use the actual origin
-  // so local checkouts can complete. Only production should use the configured URL.
-  if (IS_PRODUCTION && PAYMENTO_RETURN_URL) return PAYMENTO_RETURN_URL;
+  // PaymentO rejects non-HTTPS return URLs ("Only HTTPS URLs are allowed").
+  // A dev server (http://localhost:3000), a loopback preview or the Tauri
+  // webview (tauri://localhost) therefore can never be used here: doing so made
+  // every checkout fail with an opaque 502. Those flows are confirmed by
+  // polling /api/premium/order, so fall back to the public HTTPS page.
+  if (PAYMENTO_RETURN_URL && isHttpsUrl(PAYMENTO_RETURN_URL)) return PAYMENTO_RETURN_URL;
   const origin = String(req.headers.origin || '').replace(/\/+$/, '');
-  if (isAllowedCorsOrigin(origin)) return `${origin}/premium.html`;
-  return 'https://mess.cvr.name/premium.html';
+  if (isAllowedCorsOrigin(origin) && isHttpsUrl(origin)) return `${origin}/premium.html`;
+  return DEFAULT_RETURN_URL;
 }
 
 // The license key signs temporary premium grants. Derive a separate key from
 // the PaymentO secret when PREMIUM_LICENSE_SECRET is not set instead of reusing
-// the IPN secret directly.
+// the IPN secret directly. This is the module-load snapshot; `currentPremiumLicenseSecret()`
+// re-reads `process.env` so a rotation does not need a restart.
 const PREMIUM_LICENSE_SECRET = (
-  process.env.PREMIUM_LICENSE_SECRET ||
+  String(process.env.PREMIUM_LICENSE_SECRET || '').trim() ||
   (PAYMENTO_SECRET
     ? crypto.createHash('sha256').update(`nova-premium-license:${PAYMENTO_SECRET}`).digest('hex')
     : '')
@@ -257,10 +276,43 @@ function createRateLimiter({ max, windowMs }) {
   };
 }
 
+// Every limit below is spent BEFORE the signature/key check, so an attacker who
+// never knows the secret can still exhaust a victim's budget by hammering the
+// endpoint. They are therefore sized for real traffic, not for diagnostics:
+// a payment provider retrying a failed IPN a few dozen times a minute is the
+// realistic upper bound. Signatures are rejected instantly on mismatch.
 const ipnLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
 const checkoutLimiter = createRateLimiter({ max: 10, windowMs: 60_000 });
 const orderLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
-const statusLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
+// Gift codes are bearer secrets. Redemption is the only endpoint where a
+// guessable success unlocks paid content, so it gets its own strict bucket.
+const giftRedeemLimiter = createRateLimiter({ max: 8, windowMs: 10 * 60_000 });
+// Deleting a queue requires the recipient capability token, so this is not a
+// guessable secret; the limit only stops a runaway client from spinning here.
+const anonDeleteLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
+// Activation/status are pure HMAC checks with no secret to guess, so they share
+// a generous bucket; this only caps runaway clients and log spam.
+const activateLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
+
+/**
+ * Per-request view of the signing secrets. Read from `process.env` on every use
+ * instead of relying only on the module-load snapshot: a test or an operator
+ * must be able to rotate/replace a key without restarting the process, and a
+ * stale copy would silently keep accepting a leaked secret.
+ */
+function paymentoSecrets() {
+  return String(process.env.PAYMENTO_SECRET_KEYS || process.env.PAYMENTO_SECRET || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function currentPremiumLicenseSecret() {
+  return (
+    String(process.env.PREMIUM_LICENSE_SECRET || '').trim() ||
+    PREMIUM_LICENSE_SECRET
+  );
+}
 
 function requireAdmin(req, res, next) {
   if (!ADMIN_TOKEN) {
@@ -313,7 +365,7 @@ function verifyPaymentoSignature(rawBody, provided, secret) {
 
 /** Returns the secret that matched the signature, or null. */
 function verifyPaymentoSignatureAny(rawBody, provided) {
-  const matched = PAYMENTO_SECRETS.find((secret) => verifyPaymentoSignature(rawBody, provided, secret));
+  const matched = paymentoSecrets().find((secret) => verifyPaymentoSignature(rawBody, provided, secret));
   return matched || null;
 }
 
@@ -423,6 +475,11 @@ function paymentoCreate({ amount, currency, orderId, returnUrl }) {
       if (!resp.ok) throw new Error(text || `Paymento create failed (${resp.status})`);
       let parsed;
       try { parsed = text ? JSON.parse(text) : {}; } catch { parsed = { body: text }; }
+      // PaymentO answers HTTP 200 even for rejected requests; the real verdict is
+      // success/message in the body. Surface it instead of the generic 502.
+      if (parsed && parsed.success === false) {
+        throw new Error(`Paymento rejected the request: ${parsed.message || 'unknown error'}`);
+      }
       const token = parsed && (parsed.body ?? parsed.token) || (typeof parsed === 'string' ? parsed : null);
       if (!token || typeof token !== 'string') throw new Error('Paymento did not return a token');
       return { token, paymentUrl: `${PAYMENTO_GATEWAY_URL}?token=${encodeURIComponent(token)}` };
@@ -458,8 +515,9 @@ async function paymentoVerify(token) {
   }
 }
 
-function issueLicense({ device, plan, orderId, expiresAt }) {
-  if (!PREMIUM_LICENSE_SECRET) {
+function issueLicense({ device, plan, orderId, expiresAt, paymentId = null }) {
+  const licenseSecret = currentPremiumLicenseSecret();
+  if (!licenseSecret) {
     throw new Error('PREMIUM_LICENSE_SECRET is not configured');
   }
   const p = PREMIUM_PLANS[plan];
@@ -468,9 +526,12 @@ function issueLicense({ device, plan, orderId, expiresAt }) {
   const exp = Number.isFinite(expiresAt)
     ? Number(expiresAt)
     : Date.now() + p.days * 24 * 60 * 60 * 1000;
+  // `t` binds the license to the provider payment it was issued for and is
+  // never handed to the client on its own; `/api/premium/activate` requires it.
   const payload = { v: 1, d: String(device), p: plan, o: orderId, exp };
+  if (paymentId) payload.t = String(paymentId).slice(0, 128);
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(body).digest('base64url');
+  const sig = crypto.createHmac('sha256', licenseSecret).update(body).digest('base64url');
   const key = `MA1.${body}.${sig}`;
   const keyId = crypto.createHash('sha256').update(key).digest('hex').slice(0, 32);
   writeAtomic(
@@ -484,7 +545,9 @@ function verifyLicense(key) {
   const parts = String(key || '').split('.');
   if (parts.length !== 3 || parts[0] !== 'MA1') return null;
   const [, body, sig] = parts;
-  const calc = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(body).digest('base64url');
+  const licenseSecret = currentPremiumLicenseSecret();
+  if (!licenseSecret) return null;
+  const calc = crypto.createHmac('sha256', licenseSecret).update(body).digest('base64url');
   const expected = Buffer.from(calc);
   const given = Buffer.from(sig);
   if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
@@ -511,8 +574,9 @@ function giftCodeHash(code) {
 }
 
 function giftEncryptionKey() {
-  if (!PREMIUM_LICENSE_SECRET) throw new Error('PREMIUM_LICENSE_SECRET is not configured');
-  return crypto.createHash('sha256').update(`nova-premium-gift:v1:${PREMIUM_LICENSE_SECRET}`).digest();
+  const licenseSecret = currentPremiumLicenseSecret();
+  if (!licenseSecret) throw new Error('PREMIUM_LICENSE_SECRET is not configured');
+  return crypto.createHash('sha256').update(`nova-premium-gift:v1:${licenseSecret}`).digest();
 }
 
 function encryptGiftCode(code) {
@@ -614,8 +678,15 @@ async function fulfillOrder(orderId) {
     if (fresh.kind === 'gift') {
       ensureGiftEntitlement(fresh);
     } else {
-      const { license, expiresAt } = issueLicense({ device: fresh.device, plan: fresh.plan, orderId: fresh.orderId });
+      const paymentId = verified.paymentId || verified.id || verified.txnId || null;
+      const { license, expiresAt } = issueLicense({
+        device: fresh.device,
+        plan: fresh.plan,
+        orderId: fresh.orderId,
+        paymentId,
+      });
       fresh.license = license;
+      fresh.paymentId = paymentId;
       fresh.expiresAt = expiresAt;
     }
     fresh.status = 'paid';
@@ -639,9 +710,10 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
   const provided = String(req.headers['x-hmac-sha256-signature'] || body.signature || body.signature_sha256 || body.ipn_signature || '');
 
   // HMAC is computed over the raw bytes PaymentO signed.
+  const secrets = paymentoSecrets();
   let sigError = null;
   let signatureOk = false;
-  if (PAYMENTO_SECRETS.length === 0) {
+  if (secrets.length === 0) {
     sigError = 'secret not configured';
   } else if (!/^[0-9a-f]{64}$/i.test(String(provided).trim())) {
     sigError = 'malformed signature';
@@ -666,7 +738,7 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
       reason: sigError,
       method: req.method,
       contentType: req.headers['content-type'],
-      secretsConfigured: PAYMENTO_SECRETS.length,
+      secretsConfigured: secrets.length,
       providedSignature: String(provided).slice(0, 16),
       // Body content can carry payer PII and is attacker-controlled; log only
       // its size so a bad IPN can still be diagnosed without leaking data.
@@ -728,7 +800,7 @@ app.post('/api/premium/gift/checkout', async (req, res) => {
     const plan = PREMIUM_PLANS.premium;
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
     if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
-    if (!PREMIUM_LICENSE_SECRET) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
+    if (!PREMIUM_LICENSE_SECRET && !currentPremiumLicenseSecret()) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
 
     const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
     const order = {
@@ -800,7 +872,7 @@ app.get('/api/premium/order/:orderId', async (req, res) => {
 
 app.post('/api/premium/gift/redeem', (req, res) => {
   const ip = req.ip || 'unknown';
-  if (!statusLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  if (!giftRedeemLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const code = String((req.body && req.body.code) || '').trim();
   const device = String((req.body && req.body.device) || '');
   if (!GIFT_CODE_PATTERN.test(code)) {
@@ -850,6 +922,7 @@ app.post('/api/premium/gift/redeem', (req, res) => {
       plan: gift.plan,
       orderId: `gift_${gift.orderId}`,
       expiresAt: newExpiry,
+      paymentId: `gift_${gift.codeHash}`,
     });
     gift.status = 'redeemed';
     gift.device = device;
@@ -868,7 +941,7 @@ app.post('/api/premium/gift/redeem', (req, res) => {
 
 app.post('/api/premium/activate', (req, res) => {
   const ip = req.ip || 'unknown';
-  if (!statusLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  if (!activateLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const license = String((req.body && req.body.license) || '');
   const device = String((req.body && req.body.device) || '');
   const v = verifyLicense(license);
@@ -877,14 +950,22 @@ app.post('/api/premium/activate', (req, res) => {
   if (!DEVICE_PATTERN.test(device) || String(v.payload.d) !== device) {
     return res.status(403).json({ ok: false, error: 'device mismatch' });
   }
+  // The license alone must not be enough: it is returned to the buyer's client
+  // and stored on disk, so anyone who sees it could otherwise mark any device
+  // as activated. Activation therefore also requires the provider payment id
+  // the license was issued against.
+  const paymentId = String((req.body && req.body.paymentId) || '').slice(0, 128);
+  if (!v.payload.t || !paymentId || paymentId !== String(v.payload.t)) {
+    return res.status(403).json({ ok: false, error: 'payment proof required' });
+  }
   fs.mkdirSync(LICENSES_DIR, { recursive: true });
-  writeAtomic(path.join(LICENSES_DIR, `activation-${safeFileId(license)}.json`), JSON.stringify({ license, device, activatedAt: new Date().toISOString() }, null, 2));
+  writeAtomic(path.join(LICENSES_DIR, `activation-${safeFileId(license)}.json`), JSON.stringify({ license, device, paymentId, activatedAt: new Date().toISOString() }, null, 2));
   res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
 });
 
 app.get('/api/premium/status', (req, res) => {
   const ip = req.ip || 'unknown';
-  if (!statusLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  if (!activateLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const license = String((req.query && req.query.license) || '');
   const device = String((req.query && req.query.device) || '');
   const v = verifyLicense(license);
@@ -2103,6 +2184,9 @@ app.post('/api/anon/poll', (req, res) => {
 
 app.post('/api/anon/ack', (req, res) => {
   anonCleanup();
+  if (!anonRateLimit(`ack:${anonClientKey(req)}`, 100, 60 * 1000)) {
+    return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
+  }
   const { queueId, recipientToken, packetIds, signature, signedAt, commandNonce } = req.body || {};
   const result = anonAck(queueId, recipientToken, packetIds, {
     signature,
@@ -2114,6 +2198,10 @@ app.post('/api/anon/ack', (req, res) => {
 
 app.post('/api/anon/queues/delete', (req, res) => {
   anonCleanup();
+  const ip = anonClientKey(req);
+  if (!anonDeleteLimiter(ip)) {
+    return res.status(429).json({ ok: false, reason: 'RATE_LIMITED' });
+  }
   const { queueId, recipientToken, signature, signedAt, commandNonce } = req.body || {};
   const result = anonDeleteQueue(queueId, recipientToken, {
     signature,

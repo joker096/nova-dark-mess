@@ -51,6 +51,27 @@ async function call(
 let closeAnonStateDb: (() => void) | null = null;
 
 beforeAll(async () => {
+  // Tooling under test must never reach the real payment provider. Requests to
+  // PaymentO endpoints are answered locally; everything else (the loopback HTTP
+  // calls this suite makes) goes to the real fetch below.
+  const realFetch = globalThis.fetch;
+  process.env.PAYMENTO_API_KEY = 'test_only_api_key';
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === 'string' ? input : input?.url || '');
+    if (url.includes('/v1/payment/request')) {
+      return new Response(JSON.stringify({ success: true, body: 'TEST_TOKEN_123' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.includes('/v1/payment/verify')) {
+      return new Response(JSON.stringify({ orderStatus: 0 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
   TMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-server-test-'));
   // Set up test directories
   RECEIPTS_DIR = path.join(TMP_ROOT, 'receipts');
@@ -60,8 +81,10 @@ beforeAll(async () => {
   const RELAY_DIR = path.join(TMP_ROOT, 'relay');
   const ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports');
   const ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state.sqlite');
-  // Use the actual PaymentO HMAC secret from .env (32 hex chars = 16 bytes)
-  PAYMENTO_SECRET = '31FDA1C365877F2784882F721B8275C2';
+  // Test-only HMAC secret. Never reuse a real `.env` value here: a fixture
+  // secret that matches production turns every forged-IPN test into a valid
+  // forged IPN against the real payment provider.
+  PAYMENTO_SECRET = 'test_only_paymento_secret_do_not_reuse';
   // Server derives PREMIUM_LICENSE_SECRET from PAYMENTO_SECRET: sha256("nova-premium-license:" + PAYMENTO_SECRET)
   DERIVED_LICENSE_SECRET = crypto.createHash('sha256').update(`nova-premium-license:${PAYMENTO_SECRET}`).digest('hex');
   PREMIUM_LICENSE_SECRET = DERIVED_LICENSE_SECRET;
@@ -74,7 +97,12 @@ beforeAll(async () => {
   process.env.GIFTS_DIR = GIFTS_DIR;
   process.env.ANON_REPORTS_DIR = ANON_REPORTS_DIR;
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
+  // server.js loads `.env` with `override: true`; without this a developer
+  // machine with real PaymentO keys would replace every fixture above and call
+  // the live provider. Point the loader at a path that does not exist instead.
+  process.env.DOTENV_CONFIG_PATH = path.join(TMP_ROOT, 'no-such.env');
   process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
+  delete process.env.PAYMENTO_SECRET_KEYS;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
   process.env.ADMIN_TOKEN = '';
 
@@ -318,17 +346,18 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
   const makeSignature = (body: string) =>
     crypto.createHmac('sha256', PAYMENTO_SECRET).update(body).digest('hex');
 
-  // Server writes receipts to project root ./receipts (RECEIPTS_DIR default)
-  // because vitest loads .env after server import, setting RECEIPTS_DIR=""
-  const PROJECT_RECEIPTS_DIR = path.join(process.cwd(), 'receipts');
+  // Receipts land in the per-suite temp dir pinned via process.env.RECEIPTS_DIR
+  // in beforeAll; never in the repo's real ./receipts directory. Read it lazily:
+  // this block is evaluated at collection time, before beforeAll assigns it.
+  const projectReceiptsDir = () => RECEIPTS_DIR;
 
   beforeEach(() => {
     // Clear project receipts dir between tests (only test files)
-    if (fs.existsSync(PROJECT_RECEIPTS_DIR)) {
-      const files = fs.readdirSync(PROJECT_RECEIPTS_DIR);
+    if (fs.existsSync(projectReceiptsDir())) {
+      const files = fs.readdirSync(projectReceiptsDir());
       for (const file of files) {
         if (file.startsWith('pay_test_') || file.startsWith('local-')) {
-          fs.rmSync(path.join(PROJECT_RECEIPTS_DIR, file), { force: true });
+          fs.rmSync(path.join(projectReceiptsDir(), file), { force: true });
         }
       }
     }
@@ -520,12 +549,13 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
       'X-Hmac-Sha256-Signature': sig,
     });
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
-      .filter((f) => f.startsWith('pay_test_008'));
+    const receiptFiles = fs.readdirSync(projectReceiptsDir(), { recursive: true } as any)
+      .map((f: any) => String(f).replace(/\\/g, '/'))
+      .filter((f: string) => f.startsWith('pay_test_008'));
     expect(receiptFiles).toHaveLength(1);
     expect(receiptFiles[0]).toMatch(/^pay_test_008\.json$/);
 
-    const receiptPath = path.join(PROJECT_RECEIPTS_DIR, receiptFiles[0]);
+    const receiptPath = path.join(projectReceiptsDir(), receiptFiles[0]);
     const receiptContent = fs.readFileSync(receiptPath, 'utf8');
     const receipt = JSON.parse(receiptContent);
     // Server uses camelCase field names
@@ -568,8 +598,9 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
     });
     expect(res2.status).toBe(200);
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
-      .filter((f) => f.startsWith('pay_test_009'));
+    const receiptFiles = fs.readdirSync(projectReceiptsDir(), { recursive: true } as any)
+      .map((f: any) => String(f).replace(/\\/g, '/'))
+      .filter((f: string) => f.startsWith('pay_test_009'));
     expect(receiptFiles).toHaveLength(1);
   });
 
@@ -613,6 +644,41 @@ describe('server: Premium checkout flow', () => {
     expect(res.json.orderId).toBeDefined();
     expect(res.json.url).toContain('app.paymento.io');
     expect(res.json.url).toContain('token=');
+  });
+
+  it('never sends a non-HTTPS ReturnUrl to PaymentO from a dev/loopback origin', async () => {
+    // PaymentO answers success:false for http:// return URLs, which used to turn
+    // every local checkout into an opaque 502 ("payment provider error").
+    const realFetch = globalThis.fetch;
+    let providerReturnUrl = '';
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(typeof input === 'string' ? input : input?.url || '');
+      if (url.includes('/v1/payment/request')) {
+        const payload = JSON.parse(String(init?.body || '{}'));
+        providerReturnUrl = String(payload.ReturnUrl || '');
+        return new Response(JSON.stringify({ success: true, body: 'TEST_TOKEN_123' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+
+    try {
+      const res = await call(
+        'POST',
+        '/api/premium/checkout',
+        { device: 'dev_test_1234567890abcdef1234567890abcdef', plan: 'premium' },
+        { Origin: 'http://localhost:3000' },
+      );
+      expect(res.status).toBe(200);
+      expect(res.json.ok).toBe(true);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+
+    expect(providerReturnUrl).not.toBe('');
+    expect(providerReturnUrl.startsWith('https://')).toBe(true);
   });
 
   it('creates a gift checkout order with contactId', async () => {
@@ -673,8 +739,14 @@ describe('server: Premium checkout flow', () => {
 });
 
 describe('server: License activation', () => {
-  function makeLicense(device: string, expiresAt: number, orderId = 'ord_test'): string {
-    const payloadObj = { v: 1, d: device, p: 'premium', o: orderId, exp: expiresAt };
+  function makeLicense(
+    device: string,
+    expiresAt: number,
+    orderId = 'ord_test',
+    paymentId: string | null = 'pay_test_001',
+  ): string {
+    const payloadObj: Record<string, unknown> = { v: 1, d: device, p: 'premium', o: orderId, exp: expiresAt };
+    if (paymentId) payloadObj.t = paymentId;
     const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
     const sig = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(payload).digest('base64url');
     return `MA1.${payload}.${sig}`;
@@ -685,11 +757,33 @@ describe('server: License activation', () => {
     const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
     const license = makeLicense(device, expiresAt);
 
-    const res = await call('POST', '/api/premium/activate', { license, device });
+    const res = await call('POST', '/api/premium/activate', { license, device, paymentId: 'pay_test_001' });
 
     expect(res.status).toBe(200);
     expect(res.json.ok).toBe(true);
     expect(res.json.expiresAt).toBe(expiresAt);
+  });
+
+  it('rejects a valid license without the provider payment id', async () => {
+    const device = 'dev_test_activation_1234567890abcdef';
+    const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    const license = makeLicense(device, expiresAt);
+
+    // A license seen in a backup/disk dump must not be enough to activate a device.
+    expect((await call('POST', '/api/premium/activate', { license, device })).status).toBe(403);
+    expect(
+      (await call('POST', '/api/premium/activate', { license, device, paymentId: 'pay_guessed' })).status,
+    ).toBe(403);
+  });
+
+  it('rejects a license that carries no payment binding at all', async () => {
+    const device = 'dev_test_activation_1234567890abcdef';
+    const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    const license = makeLicense(device, expiresAt, 'ord_test', null);
+
+    const res = await call('POST', '/api/premium/activate', { license, device, paymentId: 'pay_test_001' });
+
+    expect(res.status).toBe(403);
   });
 
   it('rejects license with mismatched device', async () => {
