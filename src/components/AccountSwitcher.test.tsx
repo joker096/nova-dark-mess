@@ -59,6 +59,18 @@ vi.mock('../hooks/useAccount', () => ({
   }),
 }));
 
+vi.mock('../hooks/useSecurity', () => ({
+  useSecurity: () => ({
+    isLocked: false,
+    pinHash: null,
+    unlock: vi.fn(),
+    isDemoPeer: () => false,
+    encryptAndSendMessage: vi.fn(),
+    checkPeerKey: vi.fn(),
+    identity: { fingerprint: 'test-fingerprint' },
+  }),
+}));
+
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
     t: (key: string) => key,

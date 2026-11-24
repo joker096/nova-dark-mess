@@ -123,6 +123,7 @@ import {
   applyAppTheme,
   applyFontSize,
   readAppTheme,
+  readFabSide,
   readFontSize,
 } from './lib/ui/appearance';
 import { parseDeepLinkFromHash, parseDeepLink, type DeepLinkTarget } from './lib/network/deepLinks';
@@ -406,6 +407,8 @@ export default function App() {
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
   // Bottom navigation active tab for mobile
   const [activeBottomTab, setActiveBottomTab] = useState<'chats' | 'contacts' | 'channels' | 'settings' | 'premium'>('chats');
+  // One-handed FAB side, persisted across reloads.
+  const [fabSide, setFabSide] = useState<'left' | 'right'>(() => readFabSide());
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isPremiumOpen, setIsPremiumOpen] = useState(false);
