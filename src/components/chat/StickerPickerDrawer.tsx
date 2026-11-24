@@ -17,7 +17,6 @@ import {
   Loader2,
   ChevronDown,
 } from 'lucide-react';
-import { STICKER_PACKS } from '../../data/stickers';
 import { StickerData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePremium } from '../../hooks/usePremium';
@@ -49,6 +48,7 @@ import {
 import type { StickerEntry } from '../../lib/stickers';
 import { StickerMedia } from './StickerMedia';
 import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult, configureGifApiKeys, getConfiguredGifApis } from '../../lib/gif/gifSearch';
+import { useStickerPacks } from '../../hooks/useStickerPacks';
 
 interface StickerPickerDrawerProps {
   isOpen: boolean;
@@ -90,9 +90,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
 }) => {
   const { t } = useLanguage();
   const { premium, checkout } = usePremium();
+  const { packs, manifestLoading, loadPack, isPackLoaded, isPackLoading } = useStickerPacks();
   const [localPrefs, setLocalPrefs] = useState(loadMediaPreferences);
   const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs'>('stickers');
-  const [activePackId, setActivePackId] = useState<string>(STICKER_PACKS[0]?.id || 'cyber');
+  const [activePackId, setActivePackId] = useState<string>('');
   const [filter, setFilter] = useState<string>('all');
   const [stickerSearch, setStickerSearch] = useState('');
   const [recentIds, setRecentIds] = useState<string[]>(getRecentStickerIds);
@@ -124,6 +125,15 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     };
   }, []);
 
+  // Auto-load first pack when manifest loads
+  useEffect(() => {
+    if (!manifestLoading && packs.length > 0 && !activePackId) {
+      const firstPack = packs[0];
+      setActivePackId(firstPack.id);
+      if (!firstPack.loaded) loadPack(firstPack.id);
+    }
+  }, [packs, manifestLoading, activePackId, loadPack]);
+
   const updatePrefs = (patch: Partial<typeof localPrefs>) => {
     const next = saveMediaPreferences({ ...localPrefs, ...patch });
     setLocalPrefs(next);
@@ -135,32 +145,43 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     setLocalPrefs(next);
   };
 
+  // Combine built-in + imported packs (imported packs are local, always loaded)
   const sortedPacks = useMemo(
-    () => sortStickerPacks([...STICKER_PACKS, ...importedPacks]),
-    [importedPacks]
+    () => sortStickerPacks([...packs, ...importedPacks]),
+    [packs, importedPacks]
   );
-  const entries = useMemo(() => allStickerEntries(sortedPacks), [sortedPacks]);
   const categories = useMemo(() => getStickerCategories(sortedPacks), [sortedPacks]);
 
   const selectedPack =
     sortedPacks.find((pack) => pack.id === activePackId) || sortedPacks[0];
 
+  // Load pack when user selects it
+  const handlePackClick = useCallback((packId: string) => {
+    setActivePackId(packId);
+    if (!isPackLoaded(packId)) loadPack(packId);
+  }, [isPackLoaded, loadPack]);
+
   const visibleEntries = useMemo(() => {
     if (stickerSearch.trim()) {
-      return entries.filter((entry) => matchesStickerQuery(entry, stickerSearch));
+      const allEntries = allStickerEntries(sortedPacks);
+      return allEntries.filter((entry) => matchesStickerQuery(entry, stickerSearch));
     }
-    if (filter === 'recent') return entriesByIds(entries, recentIds);
-    if (filter === 'favorites') return entriesByIds(entries, favoriteIds);
+    if (filter === 'recent') return entriesByIds(allStickerEntries(sortedPacks), recentIds);
+    if (filter === 'favorites') return entriesByIds(allStickerEntries(sortedPacks), favoriteIds);
     if (filter === 'premium') {
-      return entries.filter((entry) => isStickerPremium(entry.sticker, entry.pack));
+      return allStickerEntries(sortedPacks).filter((entry) => isStickerPremium(entry.sticker, entry.pack));
     }
     if (filter.startsWith(CATEGORY_PREFIX)) {
       const category = filter.slice(CATEGORY_PREFIX.length);
-      return entries.filter((entry) => entry.pack.category === category);
+      return allStickerEntries(sortedPacks).filter((entry) => entry.pack.category === category);
     }
     if (!selectedPack) return [];
+    if (!selectedPack.loaded && !selectedPack.imported) {
+      // Pack not loaded yet - will show loading state in UI
+      return [];
+    }
     return selectedPack.stickers.map((sticker) => ({ sticker, pack: selectedPack }));
-  }, [entries, filter, favoriteIds, recentIds, selectedPack, stickerSearch]);
+  }, [sortedPacks, filter, favoriteIds, recentIds, selectedPack, stickerSearch]);
 
   // GIF Search Effect
   const performGifSearch = useCallback(async (query: string, category: string, reset = true) => {
@@ -515,7 +536,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 type="button"
                 onClick={() => setStickerSearch('')}
                 className="text-white/40 hover:text-white text-xs cursor-pointer"
-                aria-label="Clear sticker search"
+                aria-label={t('a11y.clearStickerSearch')}
               >
                 ✕
               </button>
@@ -603,28 +624,38 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
               {sortedPacks.map((pack) => {
                 const isLockedPack = pack.access === 'premium' && !premium;
                 const isActivePack = highlightedPacks && activePackId === pack.id;
+                const isLoading = isPackLoading(pack.id);
                 return (
                   <button
                     key={pack.id}
                     type="button"
-                    onClick={() => setActivePackId(pack.id)}
+                    onClick={() => handlePackClick(pack.id)}
                     title={`${pack.name} — ${pack.description}`}
                     aria-label={pack.name}
                     aria-pressed={isActivePack}
+                    disabled={isLoading}
                     className={`relative flex flex-col items-center justify-center w-11 h-11 rounded-2xl shrink-0 border transition cursor-pointer active:scale-95 ${
-                      isActivePack
+                      isLoading
+                        ? 'border-white/10 bg-white/5 text-white/30 opacity-70'
+                        : isActivePack
                         ? 'border-[var(--nova-accent-color,#ff4e18)]/80 bg-[var(--nova-accent-color,#ff4e18)]/20 text-white'
                         : 'border-white/5 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    <span className="text-base leading-none">{pack.icon}</span>
-                    <span className="text-[8px] font-semibold truncate w-full text-center mt-0.5 px-0.5">
-                      {pack.name}
-                    </span>
-                    {isStickerNew(pack) && (
+                    {isLoading ? (
+                      <Loader2 className="w-4 h-4 text-[var(--nova-accent-color)] animate-spin" />
+                    ) : (
+                      <span className="text-base leading-none">{pack.icon}</span>
+                    )}
+                    {!isLoading && (
+                      <span className="text-[8px] font-semibold truncate w-full text-center mt-0.5 px-0.5">
+                        {pack.name}
+                      </span>
+                    )}
+                    {isStickerNew(pack) && !isLoading && (
                       <span className="absolute -top-0.5 -left-0.5 w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.8)]" />
                     )}
-                    {isLockedPack && (
+                    {isLockedPack && !isLoading && (
                       <Lock className="absolute top-1 right-1 w-2.5 h-2.5 text-amber-300" />
                     )}
                   </button>
@@ -651,22 +682,35 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           )}
 
           {/* Stickers Grid */}
-          {visibleEntries.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-white/40">
-              <Sparkles className="w-5 h-5" />
-              <span className="text-[11px]">{emptyMessage}</span>
-            </div>
-          ) : (
-            <div
-              className={`grid gap-2 max-h-52 overflow-y-auto no-scrollbar p-1 ${density === 'compact' ? 'grid-cols-5 sm:grid-cols-8' : 'grid-cols-4 sm:grid-cols-6'}`}
-              data-density={density}
-            >
-              {visibleEntries.map((entry) => {
-                const { sticker, pack } = entry;
-                const locked = isStickerLocked(sticker, pack, premium);
-                const isFavorite = favoriteIds.includes(sticker.id);
-                const compact = density === 'compact';
-                return (
+          {(() => {
+            if (selectedPack && !selectedPack.imported && !selectedPack.loaded && !manifestLoading) {
+              // Pack selected but not loaded yet - show loading
+              return (
+                <div className="flex flex-col items-center justify-center gap-2 py-8 text-white/40">
+                  <Loader2 className="w-6 h-6 text-[var(--nova-accent-color)] animate-spin" />
+                  <span className="text-[11px]">{t('stickers.loadingPack', 'Loading stickers...')}</span>
+                </div>
+              );
+            }
+            if (visibleEntries.length === 0) {
+              return (
+                <div className="flex flex-col items-center justify-center gap-1.5 py-8 text-white/40">
+                  <Sparkles className="w-5 h-5" />
+                  <span className="text-[11px]">{emptyMessage}</span>
+                </div>
+              );
+            }
+            return (
+              <div
+                className={`grid gap-2 max-h-52 overflow-y-auto no-scrollbar p-1 ${density === 'compact' ? 'grid-cols-5 sm:grid-cols-8' : 'grid-cols-4 sm:grid-cols-6'}`}
+                data-density={density}
+              >
+                {visibleEntries.map((entry) => {
+                  const { sticker, pack } = entry;
+                  const locked = isStickerLocked(sticker, pack, premium);
+                  const isFavorite = favoriteIds.includes(sticker.id);
+                  const compact = density === 'compact';
+                  return (
                   <div key={sticker.id} className="group relative">
                     <button
                       type="button"
@@ -769,7 +813,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 );
               })}
             </div>
-          )}
+          )})}
         </div>
       )}
 
@@ -814,7 +858,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                   type="button"
                   onClick={() => setGifSearch('')}
                   className="text-white/40 hover:text-white text-xs"
-                  aria-label="Clear GIF search"
+                  aria-label={t('a11y.clearGifSearch')}
                 >
                   ✕
                 </button>

@@ -216,7 +216,9 @@ describe('App - desktop navigation rail', () => {
     fireEvent.click(screen.getByRole('button', { name: 'common.channels' }));
 
     expect(screen.getByTestId('chats-screen')).toBeInTheDocument();
-    expect(screen.getByText('Real Kyiv Life')).toBeInTheDocument();
+    // Both the desktop panel and the mobile single-pane render the channel
+    // list in jsdom, since responsive visibility is CSS-only.
+    expect(screen.getAllByText('Real Kyiv Life').length).toBeGreaterThan(0);
   });
 
   it('desktop Folders button still opens the folder modal from the Channels screen', () => {

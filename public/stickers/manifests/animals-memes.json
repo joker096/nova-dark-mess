@@ -1,0 +1,116 @@
+{
+  "id": "animals-memes",
+  "name": "Animals & Memes",
+  "icon": "🐱",
+  "description": "Cute animals and meme faces",
+  "category": "animals",
+  "sortOrder": 30,
+  "license": "CC0",
+  "stickers": [
+    {
+      "id": "butterfly",
+      "name": "Butterfly",
+      "emoji": "🦋",
+      "imageUrl": "/stickers/animals-memes/butterfly/full.webp",
+      "thumbUrl": "/stickers/animals-memes/butterfly/thumb.webp"
+    },
+    {
+      "id": "cat",
+      "name": "Cat",
+      "emoji": "🐱",
+      "imageUrl": "/stickers/animals-memes/cat/full.webp",
+      "thumbUrl": "/stickers/animals-memes/cat/thumb.webp"
+    },
+    {
+      "id": "chicken",
+      "name": "Chicken",
+      "emoji": "🐔",
+      "imageUrl": "/stickers/animals-memes/chicken/full.webp",
+      "thumbUrl": "/stickers/animals-memes/chicken/thumb.webp"
+    },
+    {
+      "id": "dango",
+      "name": "Dango",
+      "emoji": "🍡",
+      "imageUrl": "/stickers/animals-memes/dango/full.webp",
+      "thumbUrl": "/stickers/animals-memes/dango/thumb.webp"
+    },
+    {
+      "id": "dog",
+      "name": "Dog",
+      "emoji": "🐶",
+      "imageUrl": "/stickers/animals-memes/dog/full.webp",
+      "thumbUrl": "/stickers/animals-memes/dog/thumb.webp"
+    },
+    {
+      "id": "fox",
+      "name": "Fox",
+      "emoji": "🦊",
+      "imageUrl": "/stickers/animals-memes/fox/full.webp",
+      "thumbUrl": "/stickers/animals-memes/fox/thumb.webp"
+    },
+    {
+      "id": "frog",
+      "name": "Frog",
+      "emoji": "🐸",
+      "imageUrl": "/stickers/animals-memes/frog/full.webp",
+      "thumbUrl": "/stickers/animals-memes/frog/thumb.webp"
+    },
+    {
+      "id": "octopus",
+      "name": "Octopus",
+      "emoji": "🐙",
+      "imageUrl": "/stickers/animals-memes/octopus/full.webp",
+      "thumbUrl": "/stickers/animals-memes/octopus/thumb.webp"
+    },
+    {
+      "id": "panda",
+      "name": "Panda",
+      "emoji": "🐼",
+      "imageUrl": "/stickers/animals-memes/panda/full.webp",
+      "thumbUrl": "/stickers/animals-memes/panda/thumb.webp"
+    },
+    {
+      "id": "penguin-dance",
+      "name": "Penguin Dance",
+      "emoji": "🐧",
+      "imageUrl": "/stickers/animals-memes/penguin-dance/full.webp",
+      "thumbUrl": "/stickers/animals-memes/penguin-dance/thumb.webp"
+    },
+    {
+      "id": "penguin",
+      "name": "Penguin",
+      "emoji": "🐧",
+      "imageUrl": "/stickers/animals-memes/penguin/full.webp",
+      "thumbUrl": "/stickers/animals-memes/penguin/thumb.webp"
+    },
+    {
+      "id": "shrimp",
+      "name": "Shrimp",
+      "emoji": "🦐",
+      "imageUrl": "/stickers/animals-memes/shrimp/full.webp",
+      "thumbUrl": "/stickers/animals-memes/shrimp/thumb.webp"
+    },
+    {
+      "id": "sloth",
+      "name": "Sloth",
+      "emoji": "🦥",
+      "imageUrl": "/stickers/animals-memes/sloth/full.webp",
+      "thumbUrl": "/stickers/animals-memes/sloth/thumb.webp"
+    },
+    {
+      "id": "t-rex",
+      "name": "T Rex",
+      "emoji": "🦖",
+      "imageUrl": "/stickers/animals-memes/t-rex/full.webp",
+      "thumbUrl": "/stickers/animals-memes/t-rex/thumb.webp"
+    },
+    {
+      "id": "unicorn",
+      "name": "Unicorn",
+      "emoji": "🦄",
+      "imageUrl": "/stickers/animals-memes/unicorn/full.webp",
+      "thumbUrl": "/stickers/animals-memes/unicorn/thumb.webp"
+    }
+  ]
+}

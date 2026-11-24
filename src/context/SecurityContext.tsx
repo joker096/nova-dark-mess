@@ -343,7 +343,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
         return {
           peerFingerprint: bundle.fingerprint,
-          history: getPeerKeyChanges(chatId),
+          history: await getPeerKeyChanges(chatId),
           isDemoPeer: isDemo,
         };
       }),
@@ -447,7 +447,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setPinLockoutUntil(getPinLockoutUntil());
           setPinLengthState(localStorage.getItem(PIN_LENGTH_KEY) === '6' ? 6 : 4);
           setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
-          setBiometricEnabled(Boolean(getBiometricCredentialId()));
+          const biometricId = await getBiometricCredentialId();
+          setBiometricEnabled(Boolean(biometricId));
         } catch (error) {
           console.error('Unable to load PIN protection state:', error);
         }

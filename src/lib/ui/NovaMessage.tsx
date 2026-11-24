@@ -185,10 +185,10 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             key="link"
             className="mb-2 bg-[var(--bg-quote)] border border-[var(--border-divider)] rounded-[var(--radius-media)] overflow-hidden"
             onClick={() => onTextClick?.()}
-            style={{ cursor: onTextClick ? 'pointer' : 'default' } as React.CSSProperties}
+            className={onTextClick ? 'cursor-pointer' : 'cursor-default'}
           >
             <div className="flex">
-              <div className="w-3" style={{ backgroundColor: 'var(--c-primary)' } as React.CSSProperties} />
+              <div className="w-3 bg-[var(--c-primary)]" />
               <div className="flex-1 p-3 min-w-0">
                 <p className="text-xs font-medium text-[var(--c-primary)] truncate">{linkPreview.siteName ?? new URL(linkPreview.url).hostname}</p>
                 <p className="text-[15px] font-semibold text-[var(--text-primary)] truncate mt-0.5">{linkPreview.title}</p>
@@ -197,7 +197,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
                 )}
               </div>
               {linkPreview.image && (
-                <div className="w-[80px] h-[80px] shrink-0 relative" style={{ flexShrink: 0 } as React.CSSProperties}>
+                <div className="w-[80px] h-[80px] shrink-0 relative">
                   <LazyMedia src={linkPreview.image} alt="" className="w-full h-full object-cover" />
                 </div>
               )}

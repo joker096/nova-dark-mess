@@ -1,5 +1,11 @@
 import { vi } from 'vitest';
 import '@testing-library/jest-dom';
+import i18n from '../i18n';
+
+// Components now resolve control labels through i18next, so tests must get the
+// English strings (identifiers like 'Forward message'), not raw keys. English is
+// bundled synchronously; any language sticky from a previous spec is reset.
+void i18n.changeLanguage('en');
 
 // Mini Apps in tests use https://example.com; production requires an explicit
 // VITE_MINI_APP_ORIGINS allowlist (see src/lib/bots/miniAppOrigins.ts).

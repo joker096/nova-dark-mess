@@ -44,6 +44,43 @@ function walk(dir: string, files: string[] = []): string[] {
  */
 const CYRILLIC = /[\u0400-\u04FF]/;
 
+type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+
+/**
+ * Every plural set defined in en.json (`key_one`, `key_other`, ...). i18next
+ * looks up a category per language, so Russian/Ukrainian/Arabic need `_few`,
+ * `_many`, `_two`, `_zero` variants that English never uses. A literal
+ * `t('count_few')` in code is legitimate whenever the base key is plural.
+ */
+function pluralsByBase(locales: Record<string, Record<string, string>>): Map<string, PluralCategory[]> {
+  const bases = new Map<string, PluralCategory[]>();
+  for (const key of Object.keys(locales.en)) {
+    const match = /^(.*)_(zero|one|two|few|many|other)$/.exec(key);
+    if (!match) continue;
+    const [, base, category] = match;
+    const list = bases.get(base) ?? [];
+    list.push(category as PluralCategory);
+    bases.set(base, list);
+  }
+  return bases;
+}
+
+function knownKey(
+  key: string,
+  referenceKeys: Set<string>,
+  pluralBases: Map<string, PluralCategory[]>,
+  pluralCategories: Set<PluralCategory>,
+): boolean {
+  if (referenceKeys.has(key)) return true;
+  for (const category of pluralCategories) {
+    const suffix = `_${category}`;
+    if (!key.endsWith(suffix)) continue;
+    const base = key.slice(0, -suffix.length);
+    if (pluralBases.has(base)) return true;
+  }
+  return false;
+}
+
 /**
  * `t('voiceMemo.locked', 'Locked')` renders "Locked" only when the key exists
  * in the locale. The second argument is a developer hint, not a translation,
@@ -51,6 +88,10 @@ const CYRILLIC = /[\u0400-\u04FF]/;
  */
 function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean {
   const referenceKeys = new Set(Object.keys(locales.en));
+  const pluralBases = pluralsByBase(locales);
+  // The runtime locales ship every CLDR category, so a `_few`/`_many` literal
+  // is real code, not a typo, as long as its base is a plural set.
+  const pluralCategories = new Set<PluralCategory>(['zero', 'one', 'two', 'few', 'many', 'other']);
   const missing: Map<string, { file: string; key: string; fallback: string }> = new Map();
   const cyrillicFallbacks: string[] = [];
   const callPattern = /\bt\(\s*['"]([A-Za-z0-9_.-]+)['"]\s*,\s*(['"])(.*?)\2/g;
@@ -61,7 +102,7 @@ function auditKeyUsage(locales: Record<string, Record<string, string>>): boolean
       const [, key, , fallback] = match;
       // Dynamic keys (`stickers.size.${value}`) never match this pattern.
       if (key.includes('${')) continue;
-      if (!referenceKeys.has(key)) {
+      if (!knownKey(key, referenceKeys, pluralBases, pluralCategories)) {
         missing.set(`${relative(process.cwd(), file)}::${key}`, {
           file: relative(process.cwd(), file),
           key,

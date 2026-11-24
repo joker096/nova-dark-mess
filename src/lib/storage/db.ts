@@ -368,6 +368,10 @@ export class EncryptedDatabase {
     return value ? (JSON.parse(value) as T) : null;
   }
 
+  public async deleteSetting(key: string): Promise<void> {
+    return this.deleteRecord(STORE_SETTINGS, key);
+  }
+
   private getAllRecords(storeName: string): Promise<StoredEncryptedRecord[]> {
     if (!this.db) return Promise.reject(new Error('DB not initialized'));
     return new Promise((resolve, reject) => {

@@ -46,7 +46,7 @@ export interface SenderKeyState {
   skippedMessageKeys?: Record<string, string>;
 }
 
-const MAX_SKIPPED_MESSAGE_KEYS = 2000;
+const MAX_SKIPPED_MESSAGE_KEYS = 200;
 
 export interface SenderKeyDistributionMessage {
   keyId: number;

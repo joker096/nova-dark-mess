@@ -140,7 +140,7 @@ export function updateAccountProfile(accountId: string, patch: Partial<AccountPr
   const index = accounts.findIndex(a => a.id === accountId);
   if (index < 0) return null;
   
-  const updated = { ...accounts[index], ...patch, version: 1, id: accounts[index].id };
+  const updated = { ...accounts[index], ...patch, version: 1 as const, id: accounts[index].id };
   accounts[index] = updated;
   saveAllAccounts(accounts);
   return updated;
@@ -154,6 +154,7 @@ export function setPrimaryAccount(accountId: string): boolean {
   const updated = accounts.map(a => ({
     ...a,
     isPrimary: a.id === accountId,
+    version: 1 as const,
   }));
   saveAllAccounts(updated);
   return true;
