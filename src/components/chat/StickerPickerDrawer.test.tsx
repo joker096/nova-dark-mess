@@ -4,13 +4,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, act } from '@testing-library/react';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
-import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
+import { MOCK_GIFS } from '../../data/stickers';
+
+const checkout = vi.fn();
 
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
 }));
-
-const checkout = vi.fn();
 
 vi.mock('../../hooks/usePremium', () => ({
   usePremium: () => ({ premium: false, checkout }),
@@ -20,7 +20,6 @@ vi.mock('../LazyMedia', () => ({
   LazyMedia: ({ className }: { className?: string }) => <div className={className} data-testid="lazy-media" />,
 }));
 
-// Mock GIF search to return local mock data instead of making real API calls
 vi.mock('../../lib/gif/gifSearch', () => ({
   searchGifs: vi.fn(async (query: string) => ({
     gifs: MOCK_GIFS.filter((gif) => gif.title.toLowerCase().includes(query.toLowerCase())),
@@ -39,29 +38,20 @@ vi.mock('../../lib/gif/gifSearch', () => ({
   getConfiguredGifApis: vi.fn(() => []),
 }));
 
-// Mock useStickerPacks to return pre-loaded packs
-const mockStickerPacks = [
-  {
-    id: 'basic-emotions',
-    name: 'Basic Emotions',
-    icon: '😀',
-    description: 'Essential face emotions',
-    category: 'emotions',
-    sortOrder: 10,
-    license: 'CC0',
-    stickers: [
-      { id: 'angry', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Angry', emoji: '😠', imageUrl: '/stickers/basic-emotions/angry/full.webp', thumbUrl: '/stickers/basic-emotions/angry/thumb.webp' },
-      { id: 'cool', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Cool', emoji: '😎', imageUrl: '/stickers/basic-emotions/cool/full.webp', thumbUrl: '/stickers/basic-emotions/cool/thumb.webp' },
-    ],
-    loaded: true,
-    loading: false,
-  },
-];
-
 vi.mock('../../hooks/useStickerPacks', () => ({
   useStickerPacks: () => ({
     packs: [
-      { id: 'basic-emotions', name: 'Basic Emotions', icon: '😀', description: 'Essential face emotions', category: 'emotions', sortOrder: 10, stickers: [], loaded: true, loading: false },
+      {
+        id: 'basic-emotions',
+        name: 'Basic Emotions',
+        icon: '😀',
+        description: 'Essential face emotions',
+        category: 'emotions',
+        sortOrder: 10,
+        stickers: [],
+        loaded: true,
+        loading: false,
+      },
     ],
     manifestLoading: false,
     manifestError: null,
@@ -69,39 +59,6 @@ vi.mock('../../hooks/useStickerPacks', () => ({
     isPackLoaded: () => true,
     isPackLoading: () => false,
   }),
-}));
-
-vi.mock('../../context/LanguageContext', () => ({
-  useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
-}));
-
-const checkout = vi.fn();
-
-vi.mock('../../hooks/usePremium', () => ({
-  usePremium: () => ({ premium: false, checkout }),
-}));
-
-vi.mock('../LazyMedia', () => ({
-  LazyMedia: ({ className }: { className?: string }) => <div className={className} data-testid="lazy-media" />,
-}));
-
-// Mock GIF search to return local mock data instead of making real API calls
-vi.mock('../../lib/gif/gifSearch', () => ({
-  searchGifs: vi.fn(async (query: string) => ({
-    gifs: MOCK_GIFS.filter((gif) => gif.title.toLowerCase().includes(query.toLowerCase())),
-    pagination: { totalCount: MOCK_GIFS.length, count: MOCK_GIFS.length, offset: 0 },
-  })),
-  getTrendingGifs: vi.fn(async () => ({
-    gifs: MOCK_GIFS,
-    pagination: { totalCount: MOCK_GIFS.length, count: MOCK_GIFS.length, offset: 0 },
-  })),
-  GIF_CATEGORIES: [
-    { id: 'trending', name: 'Trending', query: '' },
-    { id: 'funny', name: 'Funny', query: 'funny' },
-    { id: 'reactions', name: 'Reactions', query: 'reaction' },
-  ],
-  configureGifApiKeys: vi.fn(),
-  getConfiguredGifApis: vi.fn(() => []),
 }));
 
 const firstSticker = { id: 'angry', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Angry', emoji: '😠', imageUrl: '/stickers/basic-emotions/angry/full.webp', thumbUrl: '/stickers/basic-emotions/angry/thumb.webp' };
@@ -143,7 +100,9 @@ describe('StickerPickerDrawer', () => {
       <StickerPickerDrawer {...defaultProps} onSendSticker={onSendSticker} onSelectStickerText={onSelectStickerText} />,
     );
 
-    fireEvent.click(stickerButton(firstSticker.name));
+    act(() => {
+      fireEvent.click(stickerButton(firstSticker.name));
+    });
 
     expect(onSendSticker).toHaveBeenCalledWith(expect.objectContaining({ id: firstSticker.id }));
     expect(onSelectStickerText).not.toHaveBeenCalled();
@@ -161,7 +120,9 @@ describe('StickerPickerDrawer', () => {
       />,
     );
 
-    fireEvent.click(stickerButton(firstSticker.name));
+    act(() => {
+      fireEvent.click(stickerButton(firstSticker.name));
+    });
 
     expect(onSelectStickerText).toHaveBeenCalledWith(expect.objectContaining({ id: firstSticker.id }));
     expect(onSendSticker).not.toHaveBeenCalled();
@@ -174,7 +135,9 @@ describe('StickerPickerDrawer', () => {
     const settings = screen.getByTestId('sticker-view-settings');
     expect(settings).toBeTruthy();
 
-    fireEvent.click(screen.getByTitle('Sticker size L'));
+    act(() => {
+      fireEvent.click(screen.getByTitle('Sticker size L'));
+    });
 
     expect(onPreferencesChange).toHaveBeenCalledWith({ stickerSize: 'lg', insertInsteadOfSend: false });
     const stored = JSON.parse(localStorage.getItem('nova_media_preferences') ?? '{}');
@@ -185,7 +148,9 @@ describe('StickerPickerDrawer', () => {
     const onPreferencesChange = vi.fn();
     render(<StickerPickerDrawer {...defaultProps} onPreferencesChange={onPreferencesChange} />);
 
-    fireEvent.click(screen.getByTitle('Tap a sticker to put it in the text field instead of sending it'));
+    act(() => {
+      fireEvent.click(screen.getByTitle('Tap a sticker to put it in the text field instead of sending it'));
+    });
 
     expect(onPreferencesChange).toHaveBeenCalledWith({ stickerSize: 'md', insertInsteadOfSend: true });
   });
@@ -193,9 +158,10 @@ describe('StickerPickerDrawer', () => {
   it('opens the premium sheet from the premium filter', () => {
     render(<StickerPickerDrawer {...defaultProps} />);
 
-    fireEvent.click(screen.getByText('Premium'));
+    act(() => {
+      fireEvent.click(screen.getByText('Premium'));
+    });
 
-    // Free user: the unlock CTA is shown instead of premium-only packs.
     expect(screen.getByText('Unlock all premium stickers')).toBeTruthy();
     expect(checkout).not.toHaveBeenCalled();
   });
@@ -203,7 +169,9 @@ describe('StickerPickerDrawer', () => {
   it('filters GIFs by search query', async () => {
     render(<StickerPickerDrawer {...defaultProps} />);
 
-    fireEvent.click(screen.getAllByText('GIFs')[0]);
+    act(() => {
+      fireEvent.click(screen.getAllByText('GIFs')[0]);
+    });
     fireEvent.change(screen.getByPlaceholderText('Search GIFs...'), { target: { value: MOCK_GIFS[0].title } });
 
     await waitFor(() => {
