@@ -48,7 +48,10 @@ vi.mock('../../hooks/useStickerPacks', () => ({
         description: 'Essential face emotions',
         category: 'emotions',
         sortOrder: 10,
-        stickers: [],
+        stickers: [
+          { id: 'angry', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Angry', emoji: '😠', imageUrl: '/stickers/basic-emotions/angry/full.webp', thumbUrl: '/stickers/basic-emotions/angry/thumb.webp' },
+          { id: 'cool', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Cool', emoji: '😎', imageUrl: '/stickers/basic-emotions/cool/full.webp', thumbUrl: '/stickers/basic-emotions/cool/thumb.webp' },
+        ],
         loaded: true,
         loading: false,
       },
@@ -96,9 +99,11 @@ describe('StickerPickerDrawer', () => {
   it('sends a sticker on tap by default', () => {
     const onSendSticker = vi.fn();
     const onSelectStickerText = vi.fn();
-    render(
+    const { container } = render(
       <StickerPickerDrawer {...defaultProps} onSendSticker={onSendSticker} onSelectStickerText={onSelectStickerText} />,
     );
+
+    console.log('HTML:', container.innerHTML);
 
     act(() => {
       fireEvent.click(stickerButton(firstSticker.name));
