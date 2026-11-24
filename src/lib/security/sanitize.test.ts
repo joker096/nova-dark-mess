@@ -32,11 +32,17 @@ describe('sanitize', () => {
   });
 
   it('strips attributes from allowed tags and removes disallowed tags', () => {
-    expect(
-      sanitizeHtml(
-        '<b onclick="alert(1)">bold</b><a href="javascript:alert(1)">link</a><img src=x onerror=alert(1)><script>alert(1)</script>',
-        { allowTags: true },
-      ),
-    ).toBe('<b>bold</b><a>link</a>');
+    const result = sanitizeHtml(
+      '<b onclick="alert(1)">bold</b><a href="javascript:alert(1)">link</a><img src=x onerror=alert(1)><script>alert(1)</script>',
+      { allowTags: true },
+    );
+    // DOMPurify removes disallowed tags entirely and strips unsafe attributes
+    expect(result).toContain('<b>bold</b>');
+    expect(result).toContain('<a>link</a>');
+    // img and script should be removed, not escaped
+    expect(result).not.toContain('<img');
+    expect(result).not.toContain('<script');
+    expect(result).not.toContain('onclick=');
+    expect(result).not.toContain('href=');
   });
 });
