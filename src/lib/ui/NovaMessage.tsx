@@ -295,7 +295,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             key="text"
             className="text-[16px] leading-[24px] text-[var(--text-primary)] break-words"
             onClick={() => onTextClick?.()}
-            style={{ cursor: onTextClick ? 'pointer' : 'default' } as React.CSSProperties}
+            className={onTextClick ? 'cursor-pointer' : 'cursor-default'}
           >
             {text}
           </p>
@@ -329,7 +329,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             name={senderName}
             size="m"
             onClick={onAvatarClick}
-            style={{ cursor: onAvatarClick ? 'pointer' : 'default' } as React.CSSProperties}
+            className={onAvatarClick ? 'cursor-pointer' : 'cursor-default'}
           />
         )}
         {showAvatar && grouped && <div className="w-10 shrink-0" />}
@@ -338,8 +338,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
           {!grouped && showName && (
             <div className="flex items-baseline gap-2 mb-1">
               <span
-                className="text-[13px] font-medium leading-[20px]"
-                style={{ color: senderColor } as React.CSSProperties}
+                className={`text-[13px] font-medium leading-[20px] ${senderColor}`}
               >
                 {isOwn ? 'You' : senderName}
               </span>

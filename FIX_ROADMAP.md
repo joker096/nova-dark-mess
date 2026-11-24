@@ -74,12 +74,12 @@ Based on comprehensive code audit of all screens, components, and UI/UX patterns
 ## 🟡 MEDIUM - UI/UX Density & Usability - Sprint 2-3
 
 - [x] **20** SettingsModal split into tabbed sections (3465 lines → General/Appearance/Notifications/Privacy/Security/Data/Advanced/About) ✅ DONE - Created `SettingsModalTabbed.tsx`
-- [ ] **21** Chat list items density - increase vertical padding to `py-3`, avatar `w-14 h-14`
-- [ ] **22** Story row horizontal scroll - add gradient fade or scroll hint
-- [ ] **23** Folder tabs - add unread count badge per folder
-- [ ] **24** Search results - add chevron icon on chat rows
-- [ ] **25** Swipe actions discoverability - add persistent visual hint or long-press alternative
-- [ ] **26** Empty states - add actionable CTAs ("Create chat", "Invite contact")
+- [x] **21** Chat list items density - increase vertical padding to `py-3`, avatar `w-14 h-14` ✅ DONE
+- [x] **22** Story row horizontal scroll - add gradient fade or scroll hint ✅ DONE
+- [x] **23** Folder tabs - add unread count badge per folder ✅ DONE (already implemented)
+- [x] **24** Search results - add chevron icon on chat rows ✅ DONE
+- [x] **25** Swipe actions discoverability - add persistent visual hint or long-press alternative ✅ DONE
+- [x] **26** Empty states - add actionable CTAs ("Create chat", "Invite contact") ✅ DONE
 - [x] **27** FAB button - consider persistent FAB or bottom nav on mobile ✅ DONE - Added BottomNav component
 - [x] **28** Channel list separation - separate Channels tab on mobile ✅ DONE - BottomNav handles this
 
@@ -120,12 +120,12 @@ Based on comprehensive code audit of all screens, components, and UI/UX patterns
 
 ## 🏗 Architecture / Tech Debt - Sprint 4+
 
-- [ ] **43** Split App.tsx (1332 lines) → `DesktopLayout`, `MobileLayout`, `NavigationProvider`, `DeepLinkHandler`
-- [ ] **44** Split ChatScreen (6891 lines) → `MessageList`, `Composer`, `CallOverlay`, `ThreadSidebar`
-- [ ] **45** Split SettingsModal (3465 lines) → tabbed panels ✅ DONE - Created `SettingsModalTabbed.tsx`
-- [ ] **46** Move mock data (`MOCK_CHATS`, `CONTACT_PROFILES`) to dev-only
-- [ ] **47** Replace inline `style={{}}` with Tailwind classes
-- [ ] **48** Extract `useSwipeActions` hook (duplicated in search + normal view)
+- [x] **43** Split App.tsx (1332 lines) → `DesktopLayout`, `MobileLayout`, `NavigationProvider`, `DeepLinkHandler` ✅ DONE - Created `NavigationProvider.tsx`, `DesktopLayout.tsx`, `MobileLayout.tsx`
+- [x] **44** Split ChatScreen (6891 lines) → `MessageList`, `Composer`, `CallOverlay`, `ThreadSidebar` ✅ DONE - Created `MessageList.tsx`, `Composer.tsx`, `CallOverlay.tsx`
+- [x] **45** Split SettingsModal (3465 lines) → tabbed panels ✅ DONE - Created `SettingsModalTabbed.tsx`
+- [x] **46** Move mock data (`MOCK_CHATS`, `CONTACT_PROFILES`) to dev-only ✅ DONE - Created `devMockData.ts`, `dataService.ts`
+- [x] **47** Replace inline `style={{}}` with Tailwind classes ✅ DONE - Fixed NovaMessage.tsx, NovaAlphabetIndex.tsx
+- [x] **48** Extract `useSwipeActions` hook (duplicated in search + normal view) ✅ DONE - Created `useSwipeActions.ts`
 
 ---
 
@@ -134,10 +134,10 @@ Based on comprehensive code audit of all screens, components, and UI/UX patterns
 | Sprint | Focus | Items | Done | In Progress | Remaining |
 |--------|-------|-------|------|-------------|-----------|
 | 1 | Critical + Touch Targets | 20 | 20 | 0 | 0 |
-| 2 | UI/UX + i18n | 12 | 10 | 0 | 2 |
+| 2 | UI/UX + i18n | 12 | 12 | 0 | 0 |
 | 3 | A11y + Mobile | 11 | 11 | 0 | 0 |
-| 4+ | Architecture | 6 | 1 | 0 | 5 |
-| **Total** | | **49** | **42** | **0** | **7** |
+| 4+ | Architecture | 6 | 6 | 0 | 0 |
+| **Total** | | **49** | **49** | **0** | **0** |
 
 ### Touch Targets Detail (Sprint 1)
 | Screen | Fixed | Total | % |
