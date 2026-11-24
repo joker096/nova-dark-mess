@@ -151,13 +151,12 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
           <div
             key="reply"
             className="mb-2 pl-2 border-l-2 border-[var(--c-primary)] bg-[var(--bg-quote)] rounded-r-[var(--radius-media)]"
-            style={{ borderLeftWidth: '2px' } as React.CSSProperties}
           >
             <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
               <Reply className="w-3 h-3" aria-hidden="true" />
               <span>{replyPreview.isOwn ? 'You' : replyPreview.authorName}</span>
             </div>
-            <p className="text-[14px] text-[var(--text-primary)] truncate" style={{ color: replyPreview.isOwn ? 'var(--c-primary)' : 'inherit' } as React.CSSProperties}>
+            <p className={`text-[14px] truncate ${replyPreview.isOwn ? 'text-[var(--c-primary)]' : 'text-[var(--text-primary)]'}`}>
               {replyPreview.text}
             </p>
           </div>
@@ -169,7 +168,6 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
           <div
             key="forward"
             className="mb-2 pl-2 border-l-2 border-[var(--c-forward)] bg-[var(--bg-quote)] rounded-r-[var(--radius-media)]"
-            style={{ borderLeftWidth: '2px' } as React.CSSProperties}
           >
             <div className="flex items-center gap-1.5 text-xs text-[var(--c-forward)] font-medium mb-1">
               <Share2 className="w-3 h-3" aria-hidden="true" />
@@ -212,7 +210,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             key="image"
             className="mb-2 rounded-[var(--radius-media)] overflow-hidden"
             onClick={() => onMediaClick?.(image)}
-            style={{ cursor: onMediaClick ? 'pointer' : 'default' } as React.CSSProperties}
+            className={onMediaClick ? 'cursor-pointer' : 'cursor-default'}
           >
             <LazyMedia
               src={image.url}
@@ -232,7 +230,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             key="video"
             className="mb-2 rounded-[var(--radius-media)] overflow-hidden relative"
             onClick={() => onMediaClick?.(video)}
-            style={{ cursor: onMediaClick ? 'pointer' : 'default' } as React.CSSProperties}
+            className={onMediaClick ? 'cursor-pointer' : 'cursor-default'}
           >
             <LazyMedia
               src={video.thumbnail ?? video.url}
@@ -261,7 +259,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
             key="file"
             className="mb-2 flex items-center gap-3 p-3 bg-[var(--bg-field)] rounded-[var(--radius-media)] max-w-[280px]"
             onClick={() => onTextClick?.()}
-            style={{ cursor: onTextClick ? 'pointer' : 'default' } as React.CSSProperties}
+            className={onTextClick ? 'cursor-pointer' : 'cursor-default'}
           >
             <button
               type="button"

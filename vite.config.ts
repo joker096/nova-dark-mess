@@ -152,6 +152,12 @@ export default defineConfig(({ mode, command }) => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    // lucide-react ships hundreds of tiny icon files. Pre-bundling them all at
+    // once hits Windows file-handle/resource limits (os error 1450), so load
+    // them as individual on-demand files instead.
+    optimizeDeps: {
+      exclude: ['lucide-react'],
+    },
     build: {
       cssCodeSplit: true,
       modulePreload: {
