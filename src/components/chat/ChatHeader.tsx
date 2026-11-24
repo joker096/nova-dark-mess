@@ -404,7 +404,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       ? 'border-[var(--nova-accent-color,#ff4e18)] ring-2 ring-[var(--nova-accent-color,#ff4e18)]/60 shadow-[0_0_16px_rgba(255,78,24,0.6)]'
                       : 'border-[var(--nova-border-color)] ring-2 ring-[var(--nova-accent-color,#ff4e18)]/20'
                   }`}
-                  title={t('common.profile')}
+                  aria-label={t('common.profile')}
                 >
                   <LazyMedia
                     src={profile.avatar}
@@ -461,7 +461,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 animate-pulse'
                       : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
                   }`}
-                  title={
+                  aria-label={
                     isVideoCallOpen && callMode === 'voice'
                       ? 'Voice call in progress (click to view)'
                       : `Start voice call with ${profile.name}`
