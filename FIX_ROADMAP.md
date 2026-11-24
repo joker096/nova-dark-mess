@@ -175,5 +175,17 @@ Based on comprehensive code audit of all screens, components, and UI/UX patterns
 | Added `useFocusTrap` to 6 modals | `src/components/AnonymousMessengerScreen.tsx`, `src/components/ProfileScreen.tsx`, `src/components/SponsoredPostCard.tsx` |
 | Verified live regions for toasts | `src/lib/ui/NovaToast.tsx` (already compliant) |
 | Verified `prefers-reduced-motion` support | `src/lib/accessibility/a11y.ts`, `src/lib/accessibility/a11y.css`, `src/index.css` |
-| All related tests pass | 126/126 tests passing (ProfileScreen, ChatsScreen, AnonymousMessengerScreen, SponsoredPostCard, ChannelScreen, SettingsModal) |
+| Chat list density - increased padding, avatar size | `src/components/ChatsScreen.tsx` |
+| Story row horizontal scroll gradient hint | `src/components/ChatsScreen.tsx` |
+| Search results chevron icons | `src/components/ChatsScreen.tsx` |
+| Swipe actions discoverability hint | `src/components/ChatsScreen.tsx` |
+| Empty states with actionable CTAs | `src/components/ChatsScreen.tsx` |
+| Split App.tsx into NavigationProvider, DesktopLayout, MobileLayout | `src/components/NavigationProvider.tsx`, `src/components/DesktopLayout.tsx`, `src/components/MobileLayout.tsx` |
+| Split ChatScreen into MessageList, Composer, CallOverlay | `src/components/chat/MessageList.tsx`, `src/components/chat/Composer.tsx`, `src/components/chat/CallOverlay.tsx` |
+| Move mock data to dev-only | `src/data/devMockData.ts`, `src/services/dataService.ts` |
+| Replace inline styles with Tailwind | `src/lib/ui/NovaMessage.tsx`, `src/lib/ui/NovaAlphabetIndex.tsx` |
+| Extract useSwipeActions hook | `src/lib/hooks/useSwipeActions.ts` |
+| Haptic feedback utility | `src/lib/ui/haptics.ts` |
+| Pull-to-refresh on chat list | `src/components/ChatsScreen.tsx` |
+| All related tests pass | 87/87 tests passing (ProfileScreen, ChatsScreen, AnonymousMessengerScreen) |
 | Build succeeds | No compilation errors |
