@@ -12,8 +12,6 @@ const PACK_META = {
   'animals-memes': { id: 'animals-memes', name: 'Animals & Memes', icon: '🐱', description: 'Cute animals and meme faces', category: 'animals', sortOrder: 30, license: 'CC0' },
   'work-it': { id: 'work-it', name: 'Work & IT', icon: '💻', description: 'Tech, office and productivity', category: 'work', sortOrder: 40, license: 'CC0' },
   'holidays': { id: 'holidays', name: 'Holidays', icon: '🎄', description: 'Festive and seasonal', category: 'holidays', sortOrder: 50, license: 'CC0' },
-  'surface-pack': { id: 'surface-pack', name: 'Surface Pack', icon: '🎨', description: 'Free 75+ illustrations by Figma Community', category: 'illustrations', sortOrder: 60, license: 'CC0' },
-  'twemoji': { id: 'twemoji', name: 'Twemoji', icon: '😀', description: 'Twitter emoji set (194 curated)', category: 'emoji', sortOrder: 70, license: 'CC-BY-4.0' },
 };
 
 const EMOJI_FALLBACK = {
@@ -36,12 +34,7 @@ const EMOJI_FALLBACK = {
   tree: '🎄', gift: '🎁', santa: '🎅', snowman: '⛄', lights: '🎊',
   cake: '🎂', balloon: '🎈', egg: '🥚', firework: '🎇',
   heart: '❤️', candy: '🍬', halloween: '🎃', popcorn: '🍿', champagne: '🥂',
-  painter: '🎨', 'order-placed': '📦', food: '🍔', 'business-travel': '✈️', 'business-plan': '📈',
 };
-
-function codeToEmoji(code) {
-  return String.fromCodePoint(...code.split('-').map(c => parseInt(c, 16)));
-}
 
 function capitalize(s) {
   return s.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -62,17 +55,13 @@ async function main() {
 
     const stickers = files.map(f => {
       const id = f.split('.')[0];
-      let emoji = EMOJI_FALLBACK[id];
-      if (!emoji && packId === 'twemoji') {
-        emoji = codeToEmoji(id);
-      }
-      emoji = emoji || '❓';
+      const emoji = EMOJI_FALLBACK[id] || '❓';
       const name = capitalize(id);
       return `  { id: '${id}', packId: '${packId}', packName: '${meta.name}', name: '${name}', emoji: '${emoji}', imageUrl: '/stickers/${packId}/${id}/full.webp', thumbUrl: '/stickers/${packId}/${id}/thumb.webp' },`;
     });
 
     const constName = packId.replace(/-/g, '_').toUpperCase();
-    const ts = `import { StickerPack } from '../types/messenger';
+    const ts = `import { StickerPack } from '../types/messenger.js';
 
 export const ${constName}_PACK: StickerPack = {
   id: '${meta.id}',
@@ -93,7 +82,7 @@ ${stickers.join('\n')}
     console.log(`  ${packId}.ts (${stickers.length} stickers)`);
   }
 
-  const indexTs = `import { StickerPack } from '../types/messenger';
+  const indexTs = `import { StickerPack } from '../types/messenger.js';
 ${importLines.join('\n')}
 
 export const BUILT_STICKER_PACKS: StickerPack[] = [

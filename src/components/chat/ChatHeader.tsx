@@ -149,7 +149,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <button
               onClick={handleCloseSearch}
               className="w-8 h-8 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
-              title={t('common.back')}
+              aria-label={t('common.back')}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -188,7 +188,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     searchInputRef.current?.focus();
                   }}
                   className="p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
-                  title={t('common.close')}
+                  aria-label={t('common.close')}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -210,14 +210,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <button
                   onClick={handlePrevMatch}
                   className="w-7 h-7 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
-                  title={t('common.previous')}
+                  aria-label={t('common.previous')}
                 >
                   <ChevronUp className="w-4 h-4" />
                 </button>
                 <button
                   onClick={handleNextMatch}
                   className="w-7 h-7 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
-                  title={t('common.next')}
+                  aria-label={t('common.next')}
                 >
                   <ChevronDown className="w-4 h-4" />
                 </button>
@@ -272,7 +272,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <button
                   onClick={onOpenProfile}
                   className="relative w-8 h-8 rounded-full overflow-hidden border transition-all duration-300 cursor-pointer active:scale-95 shrink-0"
-                  title={t('common.profile')}
+                  aria-label={t('common.profile')}
                 >
                   <LazyMedia
                     src={profile.avatar}

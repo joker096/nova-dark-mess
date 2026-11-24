@@ -1,7 +1,7 @@
 {
   "name": "nova-dark-messenger",
   "private": true,
-  "version": "1.0.59",
+  "version": "1.0.58",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -39,9 +39,7 @@
     "@noble/post-quantum": "^0.7.1",
     "@scure/bip39": "^2.4.0",
     "@tauri-apps/plugin-deep-link": "^2.6.3",
-    "@types/dompurify": "^3.0.5",
     "ai": "^7.0.166",
-    "dompurify": "^3.5.0",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "i18next": "^27.0.1",

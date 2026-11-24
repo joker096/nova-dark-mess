@@ -6,6 +6,9 @@
   "permissions": [
     "core:default",
     "deep-link:default",
-    "notification:default"
+    "push:default",
+    "notification:default",
+    "background-fetch:default",
+    "local-notification:default"
   ]
 }
