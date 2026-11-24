@@ -2,9 +2,74 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, act } from '@testing-library/react';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
+
+vi.mock('../../context/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
+}));
+
+const checkout = vi.fn();
+
+vi.mock('../../hooks/usePremium', () => ({
+  usePremium: () => ({ premium: false, checkout }),
+}));
+
+vi.mock('../LazyMedia', () => ({
+  LazyMedia: ({ className }: { className?: string }) => <div className={className} data-testid="lazy-media" />,
+}));
+
+// Mock GIF search to return local mock data instead of making real API calls
+vi.mock('../../lib/gif/gifSearch', () => ({
+  searchGifs: vi.fn(async (query: string) => ({
+    gifs: MOCK_GIFS.filter((gif) => gif.title.toLowerCase().includes(query.toLowerCase())),
+    pagination: { totalCount: MOCK_GIFS.length, count: MOCK_GIFS.length, offset: 0 },
+  })),
+  getTrendingGifs: vi.fn(async () => ({
+    gifs: MOCK_GIFS,
+    pagination: { totalCount: MOCK_GIFS.length, count: MOCK_GIFS.length, offset: 0 },
+  })),
+  GIF_CATEGORIES: [
+    { id: 'trending', name: 'Trending', query: '' },
+    { id: 'funny', name: 'Funny', query: 'funny' },
+    { id: 'reactions', name: 'Reactions', query: 'reaction' },
+  ],
+  configureGifApiKeys: vi.fn(),
+  getConfiguredGifApis: vi.fn(() => []),
+}));
+
+// Mock useStickerPacks to return pre-loaded packs
+const mockStickerPacks = [
+  {
+    id: 'basic-emotions',
+    name: 'Basic Emotions',
+    icon: '😀',
+    description: 'Essential face emotions',
+    category: 'emotions',
+    sortOrder: 10,
+    license: 'CC0',
+    stickers: [
+      { id: 'angry', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Angry', emoji: '😠', imageUrl: '/stickers/basic-emotions/angry/full.webp', thumbUrl: '/stickers/basic-emotions/angry/thumb.webp' },
+      { id: 'cool', packId: 'basic-emotions', packName: 'Basic Emotions', name: 'Cool', emoji: '😎', imageUrl: '/stickers/basic-emotions/cool/full.webp', thumbUrl: '/stickers/basic-emotions/cool/thumb.webp' },
+    ],
+    loaded: true,
+    loading: false,
+  },
+];
+
+vi.mock('../../hooks/useStickerPacks', () => ({
+  useStickerPacks: () => ({
+    packs: [
+      { id: 'basic-emotions', name: 'Basic Emotions', icon: '😀', description: 'Essential face emotions', category: 'emotions', sortOrder: 10, stickers: [], loaded: true, loading: false },
+    ],
+    manifestLoading: false,
+    manifestError: null,
+    loadPack: vi.fn(),
+    isPackLoaded: () => true,
+    isPackLoading: () => false,
+  }),
+}));
 
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),

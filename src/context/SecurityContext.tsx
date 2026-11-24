@@ -181,6 +181,14 @@ function base64ToBytes(value: string): Uint8Array {
   return bytes;
 }
 
+function randomHex(len: number): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(Math.ceil(len / 2)));
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, len);
+}
+
 async function getOrCreateStorageCredentials(): Promise<{ passphrase: string; salt: Uint8Array }> {
   const kc = createKeychain();
   let salt = await kc.get(KEYCHAIN_SERVICE, STORAGE_SALT_KEY);
@@ -549,7 +557,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (storageReadyRef.current) {
           await dbInstance.saveEncryptedMessageWithSession(
             chatId,
-            options?.messageId ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            options?.messageId ?? `msg_${Date.now()}_${randomHex(4)}`,
             JSON.stringify(payload),
             updatedState,
             options?.expiresAt,
