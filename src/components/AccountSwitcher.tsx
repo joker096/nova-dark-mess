@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
-import {
-  Plus,
-  LogOut,
-  UserCheck,
-  Trash2,
-  Star,
-} from 'lucide-react';
+import {IconPlus as Plus, IconLogOut, IconUserCheck as UserCheck, IconTrash2, IconStar as Star, Icon} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui';
 import { removeAccount, setPrimaryAccount } from '../lib/account/multiAccount';
 import { OnboardingWizard } from './OnboardingWizard';

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Radio, MessagesSquare, ShieldCheck, X, Pencil, Trash2 } from 'lucide-react';
+import {IconPlus as Plus, IconRadio as Radio, IconMessagesSquare, IconShieldCheck as ShieldCheck, IconX as X, IconPencil as Pencil, IconTrash2} from '@tabler/icons-react';
 import { ChannelInfo } from '../types/messenger';
 import { MOCK_CHATS, loadCreatedGroups } from '../data/mockMessengerData';
 import {

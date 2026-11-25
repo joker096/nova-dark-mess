@@ -1,21 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { localAnalytics } from '../lib/analytics/localAnalytics';
-import {
-  BarChart3,
-  TrendingUp,
-  MessageSquare,
-  HardDrive,
-  ShieldCheck,
-  Zap,
-  Users,
-  Mic,
-  ArrowUpRight,
-  ArrowDownRight,
-  ArrowLeft,
-  RefreshCw,
-  Activity,
-} from 'lucide-react';
+import {IconBarChart3, IconTrendingUp as TrendingUp, IconMessageSquare, IconHardDrive, IconShieldCheck as ShieldCheck, IconZap, IconUsers as Users, IconMic, IconArrowUpRight as ArrowUpRight, IconArrowDownRight as ArrowDownRight, IconArrowLeft as ArrowLeft, IconRefreshCw, IconActivity as Activity, Icon} from '@tabler/icons-react';
 
 interface AnalyticsScreenProps {
   onBack?: () => void;

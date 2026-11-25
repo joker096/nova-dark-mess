@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import {IconX as X} from '@tabler/icons-react';
 import { ModalOverlay } from '../../components/ModalOverlay';
 import { useFocusTrap } from './useFocusTrap';
 

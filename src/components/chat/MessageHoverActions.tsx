@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Heart, Reply, Forward, Pin, MoreHorizontal, Trash2, Pencil, Copy, CheckCheck, Flag, ShieldAlert } from 'lucide-react';
+import {IconHeart as Heart, IconReply, IconForward, IconPin as Pin, IconMoreHorizontal, IconTrash2, IconPencil as Pencil, IconCopy as Copy, IconCheckCheck2, IconFlag as Flag, IconShieldAlert} from '@tabler/icons-react';
 import { NovaIconButton, NovaMenu, NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 

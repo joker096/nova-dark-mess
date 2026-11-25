@@ -1,33 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ScrollableRow, NovaSelectableButton, NovaModal, NovaMenu } from '../lib/ui';
-import {
-  ArrowLeft,
-  Share2,
-  Edit2,
-  MessageSquare,
-  Phone,
-  Video,
-  MoreHorizontal,
-  QrCode,
-  FileText,
-  Key,
-  Link2,
-  Mic,
-  Check,
-  Copy,
-  Play,
-  Pause,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  Download,
-  Volume2,
-  VolumeX,
-  Sparkles,
-  ShieldCheck,
-  Camera,
-  Crown,
-} from 'lucide-react';
+import {IconArrowLeft as ArrowLeft, IconShare2 as Share2, IconEdit2, IconMessageSquare, IconPhone as Phone, IconVideo as Video, IconMoreHorizontal, IconQrCode, IconFileText as FileText, IconKey as Key, IconLink2, IconMic, IconCheck as Check, IconCopy as Copy, IconPlay, IconPause, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconDownload as Download, IconVolume2 as Volume2, IconVolumeX, IconSparkles as Sparkles, IconShieldCheck as ShieldCheck, IconCamera as Camera, IconCrown as Crown, Icon} from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import type { ChatMessage, SharedMediaItem } from '../types/messenger';
 import {

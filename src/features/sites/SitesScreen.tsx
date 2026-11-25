@@ -7,7 +7,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAccount } from '../../hooks/useAccount';
-import { ArrowLeft, Plus, Lock, ShieldAlert, CheckCheck, Clock, MessageSquare, MoreVertical, X, Ban, Bell, BarChart3, Bot, Link2 } from 'lucide-react';
+import {IconArrowLeft as ArrowLeft, IconPlus as Plus, IconLock as Lock, IconShieldAlert, IconCheckCheck2, IconClock as Clock, IconMessageSquare, IconMoreVertical, IconX as X, IconBan as Ban, IconBell as Bell, IconBarChart3, IconBot, IconLink2} from '@tabler/icons-react';
 import {
   fetchSites, createSite, fetchThreads, fetchMessages, sendMessage, closeThread, blockGuest,
   fetchNotifications, fetchUnreadNotifications, markNotificationRead, type Notification,

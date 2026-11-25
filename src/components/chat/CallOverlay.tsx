@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, Video, Mic, MicOff, VideoOff, X, Settings, MoreHorizontal } from 'lucide-react';
+import {IconPhone as Phone, IconVideo as Video, IconMic, IconMicOff, IconVideoOff as VideoOff, IconX as X, IconSettings as Settings, IconMoreHorizontal} from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface CallOverlayProps {

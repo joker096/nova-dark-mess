@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
-import {
-  MessageSquare,
-  Radio,
-  Settings,
-  Folder,
-  Users,
-  MapPin,
-  ArrowLeft,
-  Crown,
-} from 'lucide-react';
+import {IconMessageSquare, IconRadio as Radio, IconSettings as Settings, IconFolder as Folder, IconUsers as Users, IconMapPin as MapPin, IconArrowLeft as ArrowLeft, IconCrown as Crown, Icon} from '@tabler/icons-react';
 import {
   NovaIconButton,
   NovaTooltip,

@@ -1,15 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowUpRight,
-  AudioLines,
-  Ban,
-  EyeOff,
-  Flag,
-  Info,
-  ShieldCheck,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import {IconArrowUpRight as ArrowUpRight, IconAudioLines, IconBan as Ban, IconEyeOff as EyeOff, IconFlag as Flag, IconInfo, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconX as X, Icon} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { toSafeExternalUrl } from '../lib/security/safeUrl';

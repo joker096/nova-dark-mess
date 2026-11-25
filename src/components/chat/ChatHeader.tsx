@@ -1,21 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  Image as ImageIcon,
-  ListFilter,
-  Mic,
-  MoreHorizontal,
-  Pin,
-  Phone,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  Video,
-  X,
-} from 'lucide-react';
+import {IconArrowLeft as ArrowLeft, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconImage as ImageIcon, IconListFilter, IconMic, IconMoreHorizontal, IconPin as Pin, IconPhone as Phone, IconSearch as Search, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUsers as Users, IconVideo as Video, IconX as X, Icon} from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { PremiumFeature } from '../../hooks/usePremium';
 import { useLanguage } from '../../context/LanguageContext';

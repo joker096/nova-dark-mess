@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, HelpCircle, Check, X as XIcon, Lightbulb, RotateCcw } from 'lucide-react';
+import {IconBarChart3, IconHelpCircle as HelpCircle, IconCheck as Check, IconX as XIcon, IconLightbulb, IconRotateCcw} from '@tabler/icons-react';
 import { PollData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 

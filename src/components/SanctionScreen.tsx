@@ -1,21 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CalendarClock,
-  Check,
-  ChevronRight,
-  CircleHelp,
-  Clock3,
-  FileText,
-  KeyRound,
-  LifeBuoy,
-  Lock,
-  MessageSquare,
-  ShieldAlert,
-  ShieldCheck,
-  X,
-} from 'lucide-react';
+import {IconAlertTriangle as AlertTriangle, IconArrowRight as ArrowRight, IconCalendarClock as CalendarClock, IconCheck as Check, IconChevronRight as ChevronRight, IconCircleHelp, IconClock3, IconFileText as FileText, IconKeyRound, IconLifeBuoy, IconLock as Lock, IconMessageSquare, IconShieldAlert, IconShieldCheck as ShieldCheck, IconX as X, Icon} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {

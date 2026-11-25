@@ -1,31 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import {
-  X,
-  Check,
-  FolderPlus,
-  Trash2,
-  Folder,
-  User,
-  Briefcase,
-  Radio,
-  Star,
-  Users,
-  Shield,
-  Crown,
-  Gift,
-  Rocket,
-  Sparkles,
-  Heart,
-  Lock,
-  Bell,
-  BellOff,
-  VolumeX,
-  Volume2,
-  Plus,
-  MessageSquare,
-} from 'lucide-react';
+import {IconX as X, IconCheck as Check, IconFolderPlus as FolderPlus, IconTrash2, IconFolder as Folder, IconUser as User, IconBriefcase as Briefcase, IconRadio as Radio, IconStar as Star, IconUsers as Users, IconShield as Shield, IconCrown as Crown, IconGift as Gift, IconRocket as Rocket, IconSparkles as Sparkles, IconHeart as Heart, IconLock as Lock, IconBell as Bell, IconBellOff as BellOff, IconVolumeX, IconVolume2 as Volume2, IconPlus as Plus, IconMessageSquare, Icon} from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';

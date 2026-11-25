@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { Play, Pause } from 'lucide-react';
+import {IconPlay, IconPause} from '@tabler/icons-react';
 import { VoiceNoteData } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, Clock, Forward, Reply, Search, X } from 'lucide-react';
+import {IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconClock as Clock, IconForward, IconReply, IconSearch as Search, IconX as X} from '@tabler/icons-react';
 import { ChatMessage, VoiceNoteData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 

@@ -1,13 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import {
-  X,
-  Image as ImageIcon,
-  FileText,
-  Check,
-  Upload,
-  Paperclip,
-  Send,
-} from 'lucide-react';
+import {IconX as X, IconImage as ImageIcon, IconFileText as FileText, IconCheck as Check, IconUpload as Upload, IconPaperclip as Paperclip, IconSend as Send, Icon} from '@tabler/icons-react';
 import { ModalOverlay } from './ModalOverlay';
 import { DocumentAttachment } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Mic, Pin, PinOff, X } from 'lucide-react';
+import {IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMic, IconPin as Pin, IconPinOff, IconX as X} from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 import { LazyMedia } from '../LazyMedia';

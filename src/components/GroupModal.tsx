@@ -3,22 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
-import {
-  X,
-  Check,
-  Users,
-  UserPlus,
-  UserMinus,
-  Crown,
-  Shield,
-  Settings,
-  Trash2,
-  UserX,
-  Send,
-  MessageSquare,
-  Key,
-  RotateCcw,
-} from 'lucide-react';
+import {IconX as X, IconCheck as Check, IconUsers as Users, IconUserPlus as UserPlus, IconUserMinus as UserMinus, IconCrown as Crown, IconShield as Shield, IconSettings as Settings, IconTrash2, IconUserX as UserX, IconSend as Send, IconMessageSquare, IconKey as Key, IconRotateCcw, Icon} from '@tabler/icons-react';
 import {
   createGroupSession,
   rotateGroupSession,

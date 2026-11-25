@@ -94,10 +94,12 @@ vi.mock('./DoodleBackground', () => ({
   DoodleBackground: vi.fn(() => null),
 }));
 
-// Group members moved into the "..." menu -> "All chat actions" submenu.
+// The full chat actions list opens from the chat info button in the header.
 const openChatActionsMenu = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'chat.moreActions' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'chat.chatActions' }));
+  const infoButton =
+    screen.queryByRole('button', { name: 'chat.groupInfo' }) ??
+    screen.getByRole('button', { name: 'chat.contactInfo' });
+  fireEvent.click(infoButton);
 };
 
 const openGroupMembers = () => {
@@ -531,8 +533,7 @@ describe('ChatScreen - long press and double tap', () => {
 describe('ChatScreen - horizontal lists hide scrollbar', () => {
   it('quick search chips list uses no-scrollbar when search opened', () => {
     renderChat();
-    fireEvent.click(screen.getByRole('button', { name: 'chat.moreActions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'common.search' }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.search' }));
     const list = screen.getByTestId('quick-search-chips');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');

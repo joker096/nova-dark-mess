@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { MeshRadar } from './MeshRadar';
 import { MeshMap } from './MeshMap';
-import {
-  Video,
-  Search,
-  Palette,
-  Pin,
-  Lock,
-  Folder,
-} from 'lucide-react';
+import {IconVideo as Video, IconSearch as Search, IconPalette as Palette, IconPin as Pin, IconLock as Lock, IconFolder as Folder, Icon} from '@tabler/icons-react';
 import {
   NovaButton,
   NovaInput,

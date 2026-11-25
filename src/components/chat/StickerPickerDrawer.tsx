@@ -1,22 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import {
-  Smile,
-  Film,
-  X,
-  Search,
-  Sparkles,
-  Star,
-  Clock,
-  Lock,
-  Crown,
-  Upload,
-  Trash2,
-  LayoutGrid,
-  Rows3,
-  Type,
-  Loader2,
-  ChevronDown,
-} from 'lucide-react';
+import {IconSmile, IconFilm, IconX as X, IconSearch as Search, IconSparkles as Sparkles, IconStar as Star, IconClock as Clock, IconLock as Lock, IconCrown as Crown, IconUpload as Upload, IconTrash2, IconLayoutGrid as LayoutGrid, IconRows3, IconType, IconLoader2 as Loader2, IconChevronDown as ChevronDown, Icon} from '@tabler/icons-react';
 import { STICKER_PACKS } from '../../data/stickers';
 import { StickerData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';

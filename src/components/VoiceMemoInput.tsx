@@ -6,16 +6,7 @@ import React, {
   useImperativeHandle,
   forwardRef,
 } from 'react';
-import {
-  Mic,
-  Trash2,
-  Send,
-  Square,
-  RefreshCw,
-  ChevronUp,
-  Lock,
-  Unlock,
-} from 'lucide-react';
+import {IconMic, IconTrash2, IconSend as Send, IconSquare as Square, IconRefreshCw, IconChevronUp as ChevronUp, IconLock as Lock, IconUnlock, Icon} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VoiceNoteData } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';

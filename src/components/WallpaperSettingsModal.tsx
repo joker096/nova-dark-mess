@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Check,
-  RotateCw,
-  Palette,
-  Layers,
-  Sparkles,
-  Sliders,
-  CheckCheck,
-  Lock,
-} from 'lucide-react';
+import {IconX as X, IconCheck as Check, IconRotateCw, IconPalette as Palette, IconLayers, IconSparkles as Sparkles, IconSliders, IconCheckCheck2, IconLock as Lock, Icon} from '@tabler/icons-react';
 import {
   WALLPAPER_OPTIONS,
   WallpaperId,

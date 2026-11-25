@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, Calendar, X, Check, Send } from 'lucide-react';
+import {IconClock as Clock, IconCalendar as Calendar, IconX as X, IconCheck as Check, IconSend as Send} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
