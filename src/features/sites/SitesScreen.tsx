@@ -7,7 +7,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAccount } from '../../hooks/useAccount';
-import {IconArrowLeft, IconPlus, IconLock, IconShieldAlert, IconCheckCheck2, IconClock, IconMessageSquare, IconMoreVertical, IconX, IconBan, IconBell, IconBarChart3, IconBot, IconLink2} from '@tabler/icons-react';
+import {IconArrowLeft as IconArrowLeft, IconPlus as IconPlus, IconLock as IconLock, IconIconShieldAlert as IconShieldAlert, IconIconCheckCheck2 as IconCheckCheck2, IconClock as IconClock, IconIconMessageSquare as IconMessageSquare, IconIconMoreVertical as IconMoreVertical, IconX as IconX, IconBan as IconBan, IconBell as IconBell, IconIconBarChart3 as IconBarChart3, IconIconBot as IconBot, IconIconLink2 as IconLink2} from '@tabler/icons-react';
 import {
   fetchSites, createSite, fetchThreads, fetchMessages, sendMessage, closeThread, blockGuest,
   fetchNotifications, fetchUnreadNotifications, markNotificationRead, type Notification,

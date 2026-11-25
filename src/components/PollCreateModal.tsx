@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {IconPlus, IconTrash2, IconHelpCircle, IconCheck, IconBarChart2} from '@tabler/icons-react';
+import {IconPlus as IconPlus, IconIconTrash2 as IconTrash2, IconHelpCircle as IconHelpCircle, IconCheck as IconCheck, IconIconBarChart2 as IconBarChart2} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { PollData, PollOption } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';

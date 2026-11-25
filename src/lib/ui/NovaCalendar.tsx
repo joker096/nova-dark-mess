@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {IconChevronLeft, IconChevronRight} from '@tabler/icons-react';
+import {IconChevronLeft as IconChevronLeft, IconChevronRight as IconChevronRight} from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface NovaCalendarProps {

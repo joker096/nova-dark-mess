@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import {IconSmile, IconFilm, IconX, IconSearch, IconSparkles, IconStar, IconClock, IconLock, IconCrown, IconUpload, IconTrash2, IconLayoutGrid, IconRows3, IconType, IconLoader2, IconChevronDown, Icon} from '@tabler/icons-react';
+import {IconClock as Clock, IconCrown as Crown, IconLayoutGrid as LayoutGrid, IconLayoutRows as Rows3, IconLoader2 as Loader2, IconLock as Lock, IconMoodSmile as Smile, IconMovie as Film, IconSearch as Search, IconSparkles as Sparkles, IconStar as Star, IconTrash as Trash2, IconTypography as Type, IconUpload as Upload, IconX as X} from '@tabler/icons-react';
 import { STICKER_PACKS } from '../../data/stickers';
 import { StickerData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';

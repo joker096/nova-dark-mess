@@ -11,7 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {IconX, IconMaximize, IconSend} from '@tabler/icons-react';
+import {IconX as IconX, IconMaximize as IconMaximize, IconSend as IconSend} from '@tabler/icons-react';
 import type { FromMiniAppMessage, ToMiniAppMessage } from '../lib/bots/miniApp';
 import { createInitData, DEFAULT_THEME_PARAMS, iframeOrigin, serializeInitData } from '../lib/bots/miniApp';
 import { isAllowedMiniAppUrl } from '../lib/bots/miniAppOrigins';

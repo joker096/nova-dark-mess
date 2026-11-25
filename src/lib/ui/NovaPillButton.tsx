@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes } from 'react';
-import {IconCheck} from '@tabler/icons-react';
+import {IconCheck as IconCheck} from '@tabler/icons-react';
 
 interface NovaPillButtonProps extends HTMLAttributes<HTMLButtonElement> {
   variant?: 'default' | 'invited';

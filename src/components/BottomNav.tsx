@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {IconMessageSquare, IconUsers, IconRadio, IconSparkles, IconPlus, IconUser, IconUserPlus, IconUpload, IconHand, IconFolderPlus, IconChevronLeft, IconChevronRight} from '@tabler/icons-react';
+import {IconIconMessageSquare as IconMessageSquare, IconUsers as IconUsers, IconRadio as IconRadio, IconSparkles as IconSparkles, IconPlus as IconPlus, IconUser as IconUser, IconUserPlus as IconUserPlus, IconUpload as IconUpload, IconIconHand as IconHand, IconFolderPlus as IconFolderPlus, IconChevronLeft as IconChevronLeft, IconChevronRight as IconChevronRight} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
 import type { BottomTab } from '../types/navigation';

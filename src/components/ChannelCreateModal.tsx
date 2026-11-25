@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {IconGlobe, IconLock, IconPlus, IconRadio} from '@tabler/icons-react';
+import {IconGlobe as IconGlobe, IconLock as IconLock, IconPlus as IconPlus, IconRadio as IconRadio} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { useLanguage } from '../context/LanguageContext';
 import { ImagePicker } from './ImagePicker';

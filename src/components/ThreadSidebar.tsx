@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import {IconChevronLeft, IconMessageSquare} from '@tabler/icons-react';
+import {IconChevronLeft as IconChevronLeft, IconIconMessageSquare as IconMessageSquare} from '@tabler/icons-react';
 import { LazyMedia } from './LazyMedia';
 import { ChatMessage, ContactProfile } from '../types/messenger';
 import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';

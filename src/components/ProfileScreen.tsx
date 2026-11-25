@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ScrollableRow, NovaSelectableButton, NovaModal, NovaMenu } from '../lib/ui';
-import {IconArrowLeft, IconShare2, IconEdit2, IconMessageSquare, IconPhone, IconVideo, IconMoreHorizontal, IconQrCode, IconFileText, IconKey, IconLink2, IconMic, IconCheck, IconCopy, IconPlay, IconPause, IconChevronLeft, IconChevronRight, IconX, IconDownload, IconVolume2, IconVolumeX, IconSparkles, IconShieldCheck, IconCamera, IconCrown, Icon} from '@tabler/icons-react';
+import {IconArrowLeft as IconArrowLeft, IconShare2 as IconShare2, IconIconEdit2 as IconEdit2, IconIconMessageSquare as IconMessageSquare, IconPhone as IconPhone, IconVideo as IconVideo, IconIconMoreHorizontal as IconMoreHorizontal, IconIconQrCode as IconQrCode, IconFileText as IconFileText, IconKey as IconKey, IconIconLink2 as IconLink2, IconIconMic as IconMic, IconCheck as IconCheck, IconCopy as IconCopy, IconIconPlay as IconPlay, IconIconPause as IconPause, IconChevronLeft as IconChevronLeft, IconChevronRight as IconChevronRight, IconX as IconX, IconDownload as IconDownload, IconVolume2 as IconVolume2, IconIconVolumeX as IconVolumeX, IconSparkles as IconSparkles, IconShieldCheck as IconShieldCheck, IconCamera as IconCamera, IconCrown as IconCrown, IconIcon as Icon} from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import type { ChatMessage, SharedMediaItem } from '../types/messenger';
 import {

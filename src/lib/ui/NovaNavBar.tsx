@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import {IconChevronLeft} from '@tabler/icons-react';
+import {IconChevronLeft as IconChevronLeft} from '@tabler/icons-react';
 
 interface NovaNavBarProps extends HTMLAttributes<HTMLDivElement> {
   left?: ReactNode;

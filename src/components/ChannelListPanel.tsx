@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {IconPlus, IconRadio, IconSearch, IconStar, IconTrash2, IconCheck, IconLock, IconArrowLeft} from '@tabler/icons-react';
+import {IconPlus as IconPlus, IconRadio as IconRadio, IconSearch as IconSearch, IconStar as IconStar, IconIconTrash2 as IconTrash2, IconCheck as IconCheck, IconLock as IconLock, IconArrowLeft as IconArrowLeft} from '@tabler/icons-react';
 import type { ChannelDraft, ChannelInfo } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { Avatar } from '../lib/ui';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {IconMapPin, IconNavigation, IconRadio, IconClock, IconSearch, IconCheck} from '@tabler/icons-react';
+import {IconMapPin as IconMapPin, IconNavigation as IconNavigation, IconRadio as IconRadio, IconClock as IconClock, IconSearch as IconSearch, IconCheck as IconCheck} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { LocationData } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';

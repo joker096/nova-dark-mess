@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconCalendarClock, IconSend} from '@tabler/icons-react';
+import {IconCalendarClock as IconCalendarClock, IconSend as IconSend} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { NovaCalendar } from '../lib/ui/NovaCalendar';
 

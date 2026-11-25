@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import {IconX, IconCheck, IconFolderPlus, IconTrash2, IconFolder, IconUser, IconBriefcase, IconRadio, IconStar, IconUsers, IconShield, IconCrown, IconGift, IconRocket, IconSparkles, IconHeart, IconLock, IconBell, IconBellOff, IconVolumeX, IconVolume2, IconPlus, IconMessageSquare, Icon} from '@tabler/icons-react';
+import {IconX as IconX, IconCheck as IconCheck, IconFolderPlus as IconFolderPlus, IconIconTrash2 as IconTrash2, IconFolder as IconFolder, IconUser as IconUser, IconBriefcase as IconBriefcase, IconRadio as IconRadio, IconStar as IconStar, IconUsers as IconUsers, IconShield as IconShield, IconCrown as IconCrown, IconGift as IconGift, IconRocket as IconRocket, IconSparkles as IconSparkles, IconHeart as IconHeart, IconLock as IconLock, IconBell as IconBell, IconBellOff as IconBellOff, IconIconVolumeX as IconVolumeX, IconVolume2 as IconVolume2, IconPlus as IconPlus, IconIconMessageSquare as IconMessageSquare, IconIcon as Icon} from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';

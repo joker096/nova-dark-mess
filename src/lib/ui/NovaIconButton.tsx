@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import {IconLoader2} from '@tabler/icons-react';
+import {IconLoader2 as IconLoader2} from '@tabler/icons-react';
 import { useShortcutLabel } from '../../hooks/useShortcuts';
 import { formatCount } from './formatCount';
 

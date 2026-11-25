@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage, LanguageItem, Language } from '../context/LanguageContext';
-import {IconGlobe, IconCheck, IconChevronDown} from '@tabler/icons-react';
+import {IconGlobe as IconGlobe, IconCheck as IconCheck, IconChevronDown as IconChevronDown} from '@tabler/icons-react';
 
 const MENU_WIDTH = 208;
 const MENU_GAP = 6;

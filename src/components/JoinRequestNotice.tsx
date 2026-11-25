@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconUsers, IconX} from '@tabler/icons-react';
+import {IconUsers as IconUsers, IconX as IconX} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export interface JoinRequestNoticeData {

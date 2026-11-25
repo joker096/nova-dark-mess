@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconX, IconExternalLink, IconShieldCheck} from '@tabler/icons-react';
+import {IconX as IconX, IconExternalLink as IconExternalLink, IconShieldCheck as IconShieldCheck} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getLegalDocument, type LegalDocId } from '../lib/legal';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {IconClock, IconCalendar, IconX, IconCheck, IconSend} from '@tabler/icons-react';
+import {IconClock as IconClock, IconCalendar as IconCalendar, IconX as IconX, IconCheck as IconCheck, IconSend as IconSend} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 

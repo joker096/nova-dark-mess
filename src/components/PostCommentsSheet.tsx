@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import {IconMessageCircle, IconSend, IconX} from '@tabler/icons-react';
+import {IconMessageCircle as IconMessageCircle, IconSend as IconSend, IconX as IconX} from '@tabler/icons-react';
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MeshRadar } from './MeshRadar';
 import { MeshMap } from './MeshMap';
-import {IconVideo, IconSearch, IconPalette, IconPin, IconLock, IconFolder, Icon} from '@tabler/icons-react';
+import {IconVideo as IconVideo, IconSearch as IconSearch, IconPalette as IconPalette, IconPin as IconPin, IconLock as IconLock, IconFolder as IconFolder, IconIcon as Icon} from '@tabler/icons-react';
 import {
   NovaButton,
   NovaInput,

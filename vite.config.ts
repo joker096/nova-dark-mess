@@ -210,7 +210,7 @@ export default defineConfig(({ mode, command }) => {
     server: {
       host: '0.0.0.0',
       port: 3000,
-      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: 'localhost', port: 3000 } : false,
+      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: 'localhost', port: 3000, clientPort: 3000 } : false,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': { target: 'http://localhost:8080', changeOrigin: true },

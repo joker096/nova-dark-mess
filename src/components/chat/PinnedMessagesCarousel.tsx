@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconChevronLeft, IconChevronRight, IconMic, IconPin, IconPinOff, IconX} from '@tabler/icons-react';
+import {IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMicrophone as Mic, IconPin as Pin, IconPinnedOff as PinOff, IconX as X} from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 import { LazyMedia } from '../LazyMedia';

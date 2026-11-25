@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {IconX, IconCheck, IconDollarSign, IconLock, IconClock, Icon} from '@tabler/icons-react';
+import {IconX as IconX, IconCheck as IconCheck, IconIconDollarSign as IconDollarSign, IconLock as IconLock, IconClock as IconClock, IconIcon as Icon} from '@tabler/icons-react';
 import { createPremiumCheckout, activatePremiumLicense, MIN_SUBSCRIPTION_COST } from '../lib/premium';
 import { NovaButton } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';

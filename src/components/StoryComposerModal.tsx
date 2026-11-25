@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {IconSparkles} from '@tabler/icons-react';
+import {IconSparkles as IconSparkles} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { useLanguage } from '../context/LanguageContext';
 import { ImagePicker } from './ImagePicker';

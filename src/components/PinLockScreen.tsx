@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {IconLock, IconAlertCircle, IconDelete, IconFingerprint, IconChevronRight, IconKeyRound, IconArrowLeft} from '@tabler/icons-react';
+import {IconLock as IconLock, IconAlertCircle as IconAlertCircle, IconIconDelete as IconDelete, IconFingerprint as IconFingerprint, IconChevronRight as IconChevronRight, IconIconKeyRound as IconKeyRound, IconArrowLeft as IconArrowLeft} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 

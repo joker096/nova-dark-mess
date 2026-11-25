@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconMapPin, IconNavigation, IconRadio, IconExternalLink} from '@tabler/icons-react';
+import {IconExternalLink as ExternalLink, IconMapPin as MapPin, IconNavigation as Navigation, IconRadio as Radio} from '@tabler/icons-react';
 import { LocationData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 

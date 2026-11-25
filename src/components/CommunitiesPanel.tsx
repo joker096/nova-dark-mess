@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import {IconPlus, IconRadio, IconMessagesSquare, IconShieldCheck, IconX, IconPencil, IconTrash2} from '@tabler/icons-react';
+import {IconPlus as IconPlus, IconRadio as IconRadio, IconIconMessagesSquare as IconMessagesSquare, IconShieldCheck as IconShieldCheck, IconX as IconX, IconPencil as IconPencil, IconIconTrash2 as IconTrash2} from '@tabler/icons-react';
 import { ChannelInfo } from '../types/messenger';
 import { MOCK_CHATS, loadCreatedGroups } from '../data/mockMessengerData';
 import {
