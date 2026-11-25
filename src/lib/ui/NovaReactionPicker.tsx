@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import {IconPlus as Plus} from '@tabler/icons-react';
+import {IconPlus} from '@tabler/icons-react';
 
 export interface NovaReactionPickerProps {
   /** Element that opens the picker; it receives the click and aria wiring. */

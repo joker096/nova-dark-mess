@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ScrollableRow, NovaSelectableButton, NovaModal, NovaMenu } from '../lib/ui';
-import {IconArrowLeft as ArrowLeft, IconShare2 as Share2, IconEdit2, IconMessageSquare, IconPhone as Phone, IconVideo as Video, IconMoreHorizontal, IconQrCode, IconFileText as FileText, IconKey as Key, IconLink2, IconMic, IconCheck as Check, IconCopy as Copy, IconPlay, IconPause, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconDownload as Download, IconVolume2 as Volume2, IconVolumeX, IconSparkles as Sparkles, IconShieldCheck as ShieldCheck, IconCamera as Camera, IconCrown as Crown, Icon} from '@tabler/icons-react';
+import {IconArrowLeft, IconShare2, IconEdit2, IconMessageSquare, IconPhone, IconVideo, IconMoreHorizontal, IconQrCode, IconFileText, IconKey, IconLink2, IconMic, IconCheck, IconCopy, IconPlay, IconPause, IconChevronLeft, IconChevronRight, IconX, IconDownload, IconVolume2, IconVolumeX, IconSparkles, IconShieldCheck, IconCamera, IconCrown, Icon} from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import type { ChatMessage, SharedMediaItem } from '../types/messenger';
 import {

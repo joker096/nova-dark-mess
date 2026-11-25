@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconPaperclip as Paperclip, IconPhone as Phone, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash2, IconVideo as Video} from '@tabler/icons-react';
+import {IconArrowLeft, IconCopy, IconGift, IconPaperclip, IconPhone, IconSend, IconShieldCheck, IconTrash2, IconVideo} from '@tabler/icons-react';
 import { toDataURL } from 'qrcode';
 import { useLanguage } from '../context/LanguageContext';
 import { sanitizeDownloadMime } from '../lib/security/safeUrl';

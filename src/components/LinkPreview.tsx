@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LazyMedia } from './LazyMedia';
-import {IconExternalLink as ExternalLink, IconX as X} from '@tabler/icons-react';
+import {IconExternalLink, IconX} from '@tabler/icons-react';
 import { cachedFetch } from '../lib/api';
 
 interface LinkPreviewProps {

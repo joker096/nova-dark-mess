@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconPhone as Phone, IconVideo as Video, IconMic, IconMicOff, IconVideoOff as VideoOff, IconX as X, IconSettings as Settings, IconMoreHorizontal} from '@tabler/icons-react';
+import {IconPhone, IconVideo, IconMic, IconMicOff, IconVideoOff, IconX, IconSettings, IconMoreHorizontal} from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface CallOverlayProps {

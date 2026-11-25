@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {IconX as X, IconCheck as Check, IconRotateCw, IconPalette as Palette, IconLayers, IconSparkles as Sparkles, IconSliders, IconCheckCheck2, IconLock as Lock, Icon} from '@tabler/icons-react';
+import {IconX, IconCheck, IconRotateCw, IconPalette, IconLayers, IconSparkles, IconSliders, IconCheckCheck2, IconLock, Icon} from '@tabler/icons-react';
 import {
   WALLPAPER_OPTIONS,
   WallpaperId,

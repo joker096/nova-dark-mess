@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
-import {IconLock as Lock} from '@tabler/icons-react';
+import {IconLock} from '@tabler/icons-react';
 
 interface NovaColorChipProps extends HTMLAttributes<HTMLButtonElement> {
   gradient?: string;

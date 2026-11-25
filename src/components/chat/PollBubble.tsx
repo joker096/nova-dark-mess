@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconBarChart3, IconHelpCircle as HelpCircle, IconCheck as Check, IconX as XIcon, IconLightbulb, IconRotateCcw} from '@tabler/icons-react';
+import {IconBarChart3, IconHelpCircle, IconCheck, IconX, IconLightbulb, IconRotateCcw} from '@tabler/icons-react';
 import { PollData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 

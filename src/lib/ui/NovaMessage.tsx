@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, useMemo } from 'react';
-import {IconChevronRight as ChevronRight, IconDownload as Download, IconPlay, IconFileText as FileText, IconPhoto as ImageIcon, IconLink2, IconX as X, IconReply, IconShare2 as Share2} from '@tabler/icons-react';
+import {IconChevronRight, IconDownload, IconPlay, IconFileText, IconPhoto, IconLink2, IconX, IconReply, IconShare2} from '@tabler/icons-react';
 import { Avatar } from './Avatar';
 import { NovaBadge } from './NovaBadge';
 import { NovaReactionChips } from './NovaReactionChips';

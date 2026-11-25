@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {IconVideo as Video, IconVideoOff as VideoOff, IconMic, IconMicOff, IconPhoneOff as PhoneOff, IconRefreshCw, IconVolume2 as Volume2, IconVolumeX, IconSparkles as Sparkles, IconMaximize2, IconMinimize2, IconShieldCheck as ShieldCheck, IconSignal, IconRadio as Radio, Icon} from '@tabler/icons-react';
+import {IconVideo, IconVideoOff, IconMic, IconMicOff, IconPhoneOff, IconRefreshCw, IconVolume2, IconVolumeX, IconSparkles, IconMaximize2, IconMinimize2, IconShieldCheck, IconSignal, IconRadio, Icon} from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
-import {IconPlus as Plus, IconLogOut, IconUserCheck as UserCheck, IconTrash2, IconStar as Star, Icon} from '@tabler/icons-react';
+import {IconPlus, IconLogOut, IconUserCheck, IconTrash2, IconStar, Icon} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui';
 import { removeAccount, setPrimaryAccount } from '../lib/account/multiAccount';
 import { OnboardingWizard } from './OnboardingWizard';

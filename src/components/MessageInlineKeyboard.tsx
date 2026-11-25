@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {IconExternalLink as ExternalLink} from '@tabler/icons-react';
+import {IconExternalLink} from '@tabler/icons-react';
 import type { InlineKeyboard as KeyboardModel, InlineKeyboardButton } from '../lib/bots/types';
 import { useLanguage } from '../context/LanguageContext';
 import { toSafeExternalUrl } from '../lib/security/safeUrl';

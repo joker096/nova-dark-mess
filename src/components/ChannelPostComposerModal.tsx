@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {IconBarChart2, IconPenSquare, IconPlus as Plus, IconSmile, IconTrash2, IconX as X} from '@tabler/icons-react';
+import {IconBarChart2, IconPenSquare, IconPlus, IconSmile, IconTrash2, IconX} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { useLanguage } from '../context/LanguageContext';
 import { ImagePicker } from './ImagePicker';

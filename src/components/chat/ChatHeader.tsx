@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {IconArrowLeft as ArrowLeft, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconImage as ImageIcon, IconListFilter, IconMic, IconMoreHorizontal, IconPin as Pin, IconPhone as Phone, IconSearch as Search, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUsers as Users, IconVideo as Video, IconX as X, Icon} from '@tabler/icons-react';
+import {IconArrowLeft, IconChevronDown, IconChevronUp, IconPhoto, IconListFilter, IconMic, IconMoreHorizontal, IconPin, IconPhone, IconSearch, IconShieldCheck, IconSparkles, IconUsers, IconVideo, IconX, Icon} from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { PremiumFeature } from '../../hooks/usePremium';
 import { useLanguage } from '../../context/LanguageContext';
