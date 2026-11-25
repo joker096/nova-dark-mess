@@ -179,10 +179,14 @@ export function LinkPreviewList({ urls, onRemove }: { urls: string[]; onRemove?:
   );
 }
 
-// Hook to extract URLs from text
-export function useLinkPreviews(text: string): string[] {
+// URLs in free text, deduplicated in first-seen order.
+export function extractUrls(text: string): string[] {
   const urlRegex = /https?:\/\/[^\s<>"{}|\\^`\[\]]+/g;
   const matches = text.match(urlRegex) || [];
-  // Deduplicate
   return [...new Set(matches)];
+}
+
+// Hook to extract URLs from text
+export function useLinkPreviews(text: string): string[] {
+  return extractUrls(text);
 }
