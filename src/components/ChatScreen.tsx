@@ -2,7 +2,56 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallba
 import { createPortal } from 'react-dom';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import {IconArrowLeft, IconPaperclip, IconSend, IconMic, IconCheck, IconCheckCheck2, IconCopy, IconReply, IconPin, IconPinOff, IconChevronLeft, IconChevronRight, IconChevronUp, IconChevronDown, IconListFilter, IconLock, IconX, IconMoreHorizontal, IconPalette, IconSearch, IconClock, IconVideo, IconPhone, IconPhoto, IconSmile, IconHeart, IconSparkles, IconMapPin, IconFileText, IconCamera, IconDownload, IconForward, IconEye, IconBarChart2, IconPencil, IconTrash2, IconUsers, IconUserMinus, IconShieldCheck, IconVolumeX, IconRefreshCw, IconBell, IconShieldAlert, IconFlag, IconBot, IconShare2, IconZoomIn, IconZoomOut, IconLanguages, IconLoader2, Icon} from '@tabler/icons-react';
+import {
+  IconArrowBackUp as Reply,
+  IconArrowForwardUp as Forward,
+  IconArrowLeft as ArrowLeft,
+  IconBell as Bell,
+  IconCamera as Camera,
+  IconChartBar as BarChart2,
+  IconCheck as Check,
+  IconChecks as CheckCheck,
+  IconChevronDown as ChevronDown,
+  IconChevronLeft as ChevronLeft,
+  IconChevronRight as ChevronRight,
+  IconChevronUp as ChevronUp,
+  IconClock as Clock,
+  IconCopy as Copy,
+  IconDots as MoreHorizontal,
+  IconDownload as Download,
+  IconEye as Eye,
+  IconFileText as FileText,
+  IconFlag as Flag,
+  IconHeart as Heart,
+  IconLanguage as Languages,
+  IconLoader2 as Loader2,
+  IconLock as Lock,
+  IconMapPin as MapPin,
+  IconMicrophone as Mic,
+  IconMoodSmile as Smile,
+  IconPalette as Palette,
+  IconPaperclip as Paperclip,
+  IconPencil as Pencil,
+  IconPhone as Phone,
+  IconPhoto as ImageIcon,
+  IconPin as Pin,
+  IconPinnedOff as PinOff,
+  IconRefresh as RefreshCw,
+  IconRobot as Bot,
+  IconSearch as Search,
+  IconSend as Send,
+  IconShare as Share2,
+  IconShieldCheck as ShieldCheck,
+  IconShieldExclamation as ShieldAlert,
+  IconSparkles as Sparkles,
+  IconUserMinus as UserMinus,
+  IconUsers as Users,
+  IconVideo as Video,
+  IconVolumeOff as VolumeX,
+  IconX as X,
+  IconZoomIn as ZoomIn,
+  IconZoomOut as ZoomOut,
+} from '@tabler/icons-react';
 import {
   CONVERSATION_HISTORIES,
   appendConversationHistory,
@@ -48,12 +97,6 @@ import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
-import { useChatGroupManagement } from '../hooks/useChatGroupManagement';
-import { useChatMediaCalls } from '../hooks/useChatMediaCalls';
-import { useChatFileTransfer } from '../hooks/useChatFileTransfer';
-import { useChatBotHandling } from '../hooks/useChatBotHandling';
-import { useChatMessageHandling } from '../hooks/useChatMessageHandling';
-import { useChatComposer } from '../hooks/useChatComposer';
 import { useEdgeSwipe } from '../hooks/useEdgeSwipe';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
