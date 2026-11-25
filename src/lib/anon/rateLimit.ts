@@ -45,11 +45,16 @@ function safeStorage(): Storage | null {
 }
 
 function loadTrackers(): Map<string, SenderTracker> {
-  if (sessionTrackers !== null) return new Map(sessionTrackers);
+  console.log('[rateLimit] loadTrackers, sessionTrackers:', sessionTrackers?.size ?? 'null');
+  if (sessionTrackers !== null) {
+    console.log('[rateLimit] returning cached, size:', sessionTrackers.size);
+    return new Map(sessionTrackers);
+  }
   const storage = safeStorage();
   if (!storage) return new Map();
   try {
     const raw = JSON.parse(storage.getItem(STORAGE_KEY) || '{}');
+    console.log('[rateLimit] loaded from storage:', raw);
     if (!raw || typeof raw !== 'object') return new Map();
     const map = new Map<string, SenderTracker>();
     const now = Date.now();
@@ -66,6 +71,7 @@ function loadTrackers(): Map<string, SenderTracker> {
         map.set(key, tracker);
       }
     }
+    console.log('[rateLimit] parsed map size:', map.size);
     return map;
   } catch {
     return new Map();
@@ -140,7 +146,7 @@ export function recordMessage(
 export function isRateLimited(signingPublicKey: string): boolean {
   const trackers = loadTrackers();
   const tracker = trackers.get(signingPublicKey);
-  return tracker?.blockedAt !== null;
+  return tracker !== undefined && tracker.blockedAt !== null;
 }
 
 /**
@@ -202,7 +208,7 @@ export function unblockSenderRateLimit(signingPublicKey: string): boolean {
  * Clears all rate limit data.
  */
 export function clearRateLimitData(): void {
-  sessionTrackers = new Map();
+  sessionTrackers = null;
   const storage = safeStorage();
   if (storage) {
     try {

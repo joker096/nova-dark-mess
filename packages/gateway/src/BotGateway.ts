@@ -48,6 +48,29 @@ export interface GatewayCallbacks {
   onPeerConnected?: (fingerprint: string) => void;
   onPeerDisconnected?: (fingerprint: string) => void;
   onError?: (error: Error) => void;
+  onChatMemberBanned?: (chatId: string, userFingerprint: string, byFingerprint: string) => void;
+  onChatMemberUnbanned?: (chatId: string, userFingerprint: string, byFingerprint: string) => void;
+  onChatMemberRestricted?: (chatId: string, userFingerprint: string, permissions: ChatPermissions) => void;
+  onChatMemberPromoted?: (chatId: string, userFingerprint: string, isAdmin: boolean) => void;
+}
+
+export interface ChatPermissions {
+  canSendMessages?: boolean;
+  canSendMediaMessages?: boolean;
+  canSendPolls?: boolean;
+  canSendOtherMessages?: boolean;
+  canAddWebPagePreviews?: boolean;
+  canChangeInfo?: boolean;
+  canInviteUsers?: boolean;
+  canManageTopics?: boolean;
+}
+
+export interface ChatMemberStatus {
+  userFingerprint: string;
+  chatId: string;
+  status: 'member' | 'administrator' | 'creator' | 'restricted' | 'left' | 'kicked';
+  permissions?: ChatPermissions;
+  untilDate?: number;
 }
 
 export interface BotGatewayOptions {
@@ -108,6 +131,8 @@ export class BotGateway {
   private messageHandlers = new Map<string, (msg: any) => void>();
   private initialized = false;
   private shuttingDown = false;
+  private chatMembers = new Map<string, Map<string, ChatMemberStatus>>(); // chatId -> userFingerprint -> status
+  private chatAdmins = new Map<string, Set<string>>(); // chatId -> Set of admin fingerprints
 
   constructor(options: BotGatewayOptions) {
     this.options = {
@@ -427,10 +452,4 @@ class InMemoryGatewayStorage implements GatewayStorage {
   async saveSession(chatId: string, session: SessionState): Promise<void> {
     this.sessions.set(chatId, session);
   }
-  async loadGroupSenderKey(groupId: string): Promise<SenderKeyState | null> {
-    return this.groupKeys.get(groupId) ?? null;
-  }
-  async saveGroupSenderKey(groupId: string, state: SenderKeyState): Promise<void> {
-    this.groupKeys.set(groupId, state);
-  }
-}
+  async loadGroupSenderKey(groupId: string): Promise<Sen
