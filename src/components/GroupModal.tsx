@@ -3,7 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
-import {IconX as IconX, IconCheck as IconCheck, IconUsers as IconUsers, IconUserPlus as IconUserPlus, IconUserMinus as IconUserMinus, IconCrown as IconCrown, IconShield as IconShield, IconSettings as IconSettings, IconIconTrash2 as IconTrash2, IconUserX as IconUserX, IconSend as IconSend, IconIconMessageSquare as IconMessageSquare, IconKey as IconKey, IconIconRotateCcw as IconRotateCcw, IconIcon as Icon} from '@tabler/icons-react';
+import {IconX as X, IconCheck as Check, IconUsers as Users, IconUserPlus as UserPlus, IconUserMinus as UserMinus, IconCrown as Crown, IconShield as Shield, IconSettings as Settings, IconTrash as Trash2, IconUserX as UserX, IconSend as Send, IconMessageCircle as MessageSquare, IconKey as Key, IconRotate as RotateCcw, Icon as } from '@tabler/icons-react';
 import {
   createGroupSession,
   rotateGroupSession,

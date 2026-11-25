@@ -7,7 +7,7 @@ import React, {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import {IconCheck as IconCheck, IconIconInfo as IconInfo, IconX as IconX} from '@tabler/icons-react';
+import {IconCheck as Check, IconInfo as Info, IconX as X} from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 
 /* --------------------------------------------------------------------------

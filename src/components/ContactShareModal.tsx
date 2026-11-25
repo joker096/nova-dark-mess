@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {IconCheck as IconCheck, IconCopy as IconCopy, IconShieldCheck as IconShieldCheck, IconShare2 as IconShare2} from '@tabler/icons-react';
+import {IconCheck as Check, IconCopy as Copy, IconShieldCheck as ShieldCheck, IconShare2 as Share2} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { useLanguage } from '../context/LanguageContext';
 

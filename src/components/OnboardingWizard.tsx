@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {IconArrowLeft as IconArrowLeft, IconArrowRight as IconArrowRight, IconCheck as IconCheck, IconCopy as IconCopy, IconDownload as IconDownload, IconGlobe as IconGlobe, IconIconKeyRound as IconKeyRound, IconShieldCheck as IconShieldCheck, IconSparkles as IconSparkles, IconUpload as IconUpload, IconIconUserRound as IconUserRound, IconIcon as Icon} from '@tabler/icons-react';
+import {IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconGlobe as Globe, IconKeyRound as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUpload as Upload, IconUser as UserRound, Icon as } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';

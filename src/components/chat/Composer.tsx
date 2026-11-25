@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
-import {IconClock as Clock, IconEye as Eye, IconMicrophone as MicIcon, IconMoodSmile as Smile, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX} from '@tabler/icons-react';
+import {IconClock as Clock, IconEye as Eye, IconMicrophone as Microphone, IconMoodSmile as MoodSmile, IconPaperclip as Paperclip, IconSend as Send, IconVolumeOff as VolumeOff} from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { NovaTooltip } from '../../lib/ui';
 

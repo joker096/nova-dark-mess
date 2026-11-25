@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import {IconX as IconX} from '@tabler/icons-react';
+import {IconX as X} from '@tabler/icons-react';
 
 export interface ToastUndo {
   label: string;

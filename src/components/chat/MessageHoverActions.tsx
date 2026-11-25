@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {IconArrowBackUp as Reply, IconArrowForwardUp as Forward, IconCopy as Copy, IconDots as MoreHorizontal, IconFlag as Flag, IconHeart as Heart, IconPencil as Pencil, IconPin as Pin, IconShieldExclamation as ShieldAlert, IconTrash as Trash2} from '@tabler/icons-react';
+import {IconArrowBackUp as ArrowBackUp, IconArrowForwardUp as ArrowForwardUp, IconCopy as Copy, IconDots as Dots, IconFlag as Flag, IconHeart as Heart, IconPencil as Pencil, IconPin as Pin, IconShieldExclamation as ShieldExclamation, IconTrash as Trash} from '@tabler/icons-react';
 import { NovaIconButton, NovaMenu, NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 

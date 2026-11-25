@@ -19,327 +19,225 @@ const files = walk('src').filter(f => {
   return c.includes("from '@tabler/icons-react'");
 });
 
-const lucideNames = new Set();
-
-for (const f of files) {
-  let c = fs.readFileSync(f, 'utf8');
-  const lines = c.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes("from '@tabler/icons-react'")) {
-      let block = lines[i];
-      let j = i;
-      while (!block.includes(';') && j < lines.length - 1) {
-        j++;
-        block += lines[j];
-      }
-      const inner = block.match(/\{([^}]*)\}/);
-      if (inner) {
-        inner[1].split(',').forEach(n => {
-          const clean = n.trim().replace(/\s+as\s+\w+$/, '').trim();
-          if (clean) lucideNames.add(clean);
-        });
-      }
-    }
-  }
-}
-
-// Маппинг Lucide -> Tabler для тех, которых нет с Icon префиксом
+// Lucide name -> Tabler icon (with Icon prefix)
+// Only names that genuinely don't exist as Icon<Name> in Tabler
 const LUCIDE_TO_TABLER = {
+  // Communication
   MessageSquare: 'IconMessageCircle',
-  MessageCircle: 'IconMessageCircle',
+  IconMessageSquare: 'IconMessageCircle',
   MessagesSquare: 'IconMessageShare',
+  IconMessagesSquare: 'IconMessageShare',
+  
+  // Actions
   CheckCheck: 'IconCheckCheck2',
+  IconCheckCheck: 'IconCheckCheck2',
   CheckCheck2: 'IconCheckCheck2',
+  IconCheckCheck2: 'IconCheckCheck2',
   Trash2: 'IconTrash',
+  IconTrash2: 'IconTrash',
   Edit2: 'IconEdit',
+  IconEdit2: 'IconEdit',
   Link2: 'IconLink',
+  IconLink2: 'IconLink',
   FileCode2: 'IconFileCode',
+  IconFileCode2: 'IconFileCode',
   BarChart2: 'IconBarChart',
+  IconBarChart2: 'IconBarChart',
   BarChart3: 'IconBarChart',
+  IconBarChart3: 'IconBarChart',
   Volume2: 'IconVolume',
+  IconVolume2: 'IconVolume',
+  
+  // Users
   UserRound: 'IconUser',
+  IconUserRound: 'IconUser',
+  
+  // Navigation
   RefreshCw: 'IconRefresh',
+  IconRefreshCw: 'IconRefresh',
   ArrowUpRight: 'IconArrowUpRight',
+  IconArrowUpRight: 'IconArrowUpRight',
   ArrowDownRight: 'IconArrowDownRight',
+  IconArrowDownRight: 'IconArrowDownRight',
   ChevronsUpDown: 'IconChevronsDown',
-  BellOff: 'IconBellOff',
-  BellRing: 'IconBellRing',
+  IconChevronsUpDown: 'IconChevronsDown',
+  
+  // Media
   MicOff: 'IconMicOff',
+  IconMicOff: 'IconMicOff',
   VideoOff: 'IconVideoOff',
+  IconVideoOff: 'IconVideoOff',
   PinOff: 'IconPinOff',
+  IconPinOff: 'IconPinOff',
+  
+  // Security
   ShieldCheck: 'IconShieldCheck',
+  IconShieldCheck: 'IconShieldCheck',
   ShieldAlert: 'IconShieldHeart',
+  IconShieldAlert: 'IconShieldHeart',
   AlertCircle: 'IconAlertCircle',
+  IconAlertCircle: 'IconAlertCircle',
   AlertTriangle: 'IconAlertTriangle',
+  IconAlertTriangle: 'IconAlertTriangle',
   LogOut: 'IconLogout',
+  IconLogOut: 'IconLogout',
   UserCheck: 'IconUserCheck',
+  IconUserCheck: 'IconUserCheck',
+  
+  // Time
   CalendarClock: 'IconCalendarClock',
+  IconCalendarClock: 'IconCalendarClock',
   FileText: 'IconFileText',
+  IconFileText: 'IconFileText',
+  
+  // Misc
   Image: 'IconImage',
+  IconImage: 'IconImage',
   MapPin: 'IconMapPin',
+  IconMapPin: 'IconMapPin',
   Navigation: 'IconNavigation',
+  IconNavigation: 'IconNavigation',
   Palette: 'IconPalette',
+  IconPalette: 'IconPalette',
   PenSquare: 'IconPenSquare',
+  IconPenSquare: 'IconPenSquare',
   Pencil: 'IconPencil',
+  IconPencil: 'IconPencil',
   Smile: 'IconSmile',
+  IconSmile: 'IconSmile',
   Sparkles: 'IconSparkles',
+  IconSparkles: 'IconSparkles',
   Star: 'IconStar',
+  IconStar: 'IconStar',
   Sun: 'IconSun',
+  IconSun: 'IconSun',
   Moon: 'IconMoon',
+  IconMoon: 'IconMoon',
   Cloud: 'IconCloud',
+  IconCloud: 'IconCloud',
   Wifi: 'IconWifi',
+  IconWifi: 'IconWifi',
   LayoutDashboard: 'IconLayoutDashboard',
+  IconLayoutDashboard: 'IconLayoutDashboard',
   LayoutGrid: 'IconLayoutGrid',
+  IconLayoutGrid: 'IconLayoutGrid',
   GitBranch: 'IconGitBranch',
+  IconGitBranch: 'IconGitBranch',
   Terminal: 'IconTerminal',
+  IconTerminal: 'IconTerminal',
   Database: 'IconDatabase',
+  IconDatabase: 'IconDatabase',
   Archive: 'IconArchive',
+  IconArchive: 'IconArchive',
   Clock: 'IconClock',
+  IconClock: 'IconClock',
   Calendar: 'IconCalendar',
+  IconCalendar: 'IconCalendar',
   Check: 'IconCheck',
+  IconCheck: 'IconCheck',
   Copy: 'IconCopy',
+  IconCopy: 'IconCopy',
   X: 'IconX',
+  IconX: 'IconX',
   Plus: 'IconPlus',
+  IconPlus: 'IconPlus',
   Minus: 'IconMinus',
+  IconMinus: 'IconMinus',
   ArrowLeft: 'IconArrowLeft',
+  IconArrowLeft: 'IconArrowLeft',
   ArrowRight: 'IconArrowRight',
+  IconArrowRight: 'IconArrowRight',
   ArrowUp: 'IconArrowUp',
+  IconArrowUp: 'IconArrowUp',
   ArrowDown: 'IconArrowDown',
+  IconArrowDown: 'IconArrowDown',
   ChevronLeft: 'IconChevronLeft',
+  IconChevronLeft: 'IconChevronLeft',
   ChevronRight: 'IconChevronRight',
+  IconChevronRight: 'IconChevronRight',
   ChevronUp: 'IconChevronUp',
+  IconChevronUp: 'IconChevronUp',
   ChevronDown: 'IconChevronDown',
+  IconChevronDown: 'IconChevronDown',
   Search: 'IconSearch',
-  Plus: 'IconPlus',
-  Minus: 'IconMinus',
-  X: 'IconX',
-  CheckCircle: 'IconCheckCircle',
-  CheckCircle2: 'IconCheckCircle2',
-  CheckSquare: 'IconCheckSquare',
-  PlusCircle: 'IconPlusCircle',
-  PlusSquare: 'IconPlusSquare',
-  MinusCircle: 'IconMinusCircle',
-  MinusSquare: 'IconMinusSquare',
-  XCircle: 'IconXCircle',
-  XSquare: 'IconXSquare',
-  Square: 'IconSquare',
-  Circle: 'IconCircle',
-  Triangle: 'IconTriangle',
-  Diamond: 'IconDiamond',
-  StarHalf: 'IconStarHalf',
-  Heart: 'IconHeart',
-  HeartOff: 'IconHeartOff',
-  HeartPulse: 'IconHeartPulse',
-  HeartHand: 'IconHeartHand',
-  ThumbsUp: 'IconThumbsUp',
-  ThumbsDown: 'IconThumbsDown',
-  Smile2: 'IconSmile2',
-  SmileBeard: 'IconSmileBeard',
-  SmilePlus: 'IconSmilePlus',
-  SmileX: 'IconSmileX',
-  Sad: 'IconSad',
-  Sad2: 'IconSad2',
-  Meh: 'IconMeh',
-  Tongue: 'IconTongue',
-  Wink: 'IconWink',
-  Zzz: 'IconZzz',
-  Eyes: 'IconEyes',
-  Eye: 'IconEye',
-  EyeOff: 'IconEyeOff',
-  EyePlus: 'IconEyePlus',
-  EyeMinus: 'IconEyeMinus',
-  EyeX: 'IconEyeX',
-  Lock: 'IconLock',
-  LockOpen: 'IconLockOpen',
-  LockKey: 'IconLockKey',
-  LockOff: 'IconLockOff',
-  LockQuestion: 'IconLockQuestion',
-  LockUnlock: 'IconLockUnlock',
-  Key: 'IconKey',
-  KeyRound: 'IconKeyRound',
-  KeySquare: 'IconKeySquare',
-  Shield: 'IconShield',
-  ShieldOff: 'IconShieldOff',
-  ShieldQuarter: 'IconShieldQuarter',
-  ShieldStar: 'IconShieldStar',
-  ShieldX: 'IconShieldX',
-  ShieldMinus: 'IconShieldMinus',
-  ShieldPlus: 'IconShieldPlus',
-  User: 'IconUser',
-  UserCircle: 'IconUserCircle',
-  UserSquare: 'IconUserSquare',
-  UserMinus: 'IconUserMinus',
-  UserX: 'IconUserX',
-  UserRoundCheck: 'IconUserRoundCheck',
-  UserRoundMinus: 'IconUserRoundMinus',
-  UserRoundPlus: 'IconUserRoundPlus',
-  UserRoundX: 'IconUserRoundX',
-  UsersX: 'IconUsersX',
-  Bot2: 'IconBot2',
-  BotSquare: 'IconBotSquare',
-  MessageCircleOff: 'IconMessageCircleOff',
-  MessageSquareOff: 'IconMessageSquareOff',
-  Message2: 'IconMessage2',
-  MessagePlus: 'IconMessagePlus',
-  MessageX: 'IconMessageX',
-  Comment: 'IconComment',
-  Comment2: 'IconComment2',
-  CommentAdd: 'IconCommentAdd',
-  CommentX: 'IconCommentX',
-  ReplyAll: 'IconReplyAll',
-  Share2: 'IconShare',
-  Share3: 'IconShare3',
-  Send2: 'IconSend2',
-  SendX: 'IconSendX',
-  MailOpen: 'IconMailOpen',
-  MailX: 'IconMailX',
-  MailCheck: 'IconMailCheck',
-  MailMinus: 'IconMailMinus',
-  MailPlus: 'IconMailPlus',
-  Inbox: 'IconInbox',
-  InboxIn: 'IconInboxIn',
-  InboxOut: 'IconInboxOut',
-  TrashX: 'IconTrashX',
-  TrashOff: 'IconTrashOff',
-  ArchiveX: 'IconArchiveX',
-  ArchiveMinus: 'IconArchiveMinus',
-  ArchivePlus: 'IconArchivePlus',
-  CopyCheck: 'IconCopyCheck',
-  CopyMinus: 'IconCopyMinus',
-  CopyPlus: 'IconCopyPlus',
-  CopyX: 'IconCopyX',
-  EditCircle: 'IconEditCircle',
-  EditSquare: 'IconEditSquare',
-  Pencil2: 'IconPencil2',
-  PencilPlus: 'IconPencilPlus',
-  PencilMinus: 'IconPencilMinus',
-  PencilX: 'IconPencilX',
-  PenTool: 'IconPenTool',
-  PenOff: 'IconPenOff',
-  Eraser: 'IconEraser',
-  Highlighter: 'IconHighlighter',
-  Brush: 'IconBrush',
-  Paint: 'IconPaint',
-  Bucket: 'IconBucket',
-  Type: 'IconType',
-  LinkOff: 'IconLinkOff',
-  LinkX: 'IconLinkX',
-  ExternalLink: 'IconExternalLink',
-  Paperclip2: 'IconPaperclip2',
-  Attach: 'IconAttach',
-  Attach2: 'IconAttach2',
-  FileImage: 'IconFileImage',
-  FileVideo: 'IconFileVideo',
-  FileAudio: 'IconFileAudio',
-  FilePdf: 'IconFilePdf',
-  FileZip: 'IconFileZip',
-  FileCheck: 'IconFileCheck',
-  FileX: 'IconFileX',
-  FileMinus: 'IconFileMinus',
-  FilePlus: 'IconFilePlus',
-  ImageOff: 'IconImageOff',
-  ImageMinus: 'IconImageMinus',
-  ImagePlus: 'IconImagePlus',
-  ImageX: 'IconImageX',
-  PlaySquare: 'IconPlaySquare',
-  PauseCircle: 'IconPauseCircle',
-  PauseSquare: 'IconPauseSquare',
-  StopCircle: 'IconStopCircle',
-  StopSquare: 'IconStopSquare',
-  RecordCircle: 'IconRecordCircle',
-  RepeatOne: 'IconRepeatOne',
-  VolumeMinus: 'IconVolumeMinus',
-  VolumePlus: 'IconVolumePlus',
-  Mic2: 'IconMic2',
-  MicOff2: 'IconMicOff2',
-  MicPlus: 'IconMicPlus',
-  Video2: 'IconVideo2',
-  Film2: 'IconFilm2',
-  Tv: 'IconTv',
-  Tv2: 'IconTv2',
-  Monitor2: 'IconMonitor2',
-  Mobile2: 'IconMobile2',
-  Tablet2: 'IconTablet2',
-  Laptop2: 'IconLaptop2',
-  Mouse2: 'IconMouse2',
-  HardDrive2: 'IconHardDrive2',
-  Database2: 'IconDatabase2',
-  CloudOff: 'IconCloudOff',
-  CloudRain: 'IconCloudRain',
-  CloudSnow: 'IconCloudSnow',
-  CloudLightning: 'IconCloudLightning',
-  CloudFog: 'IconCloudFog',
-  CloudMoon: 'IconCloudMoon',
-  CloudSun: 'IconCloudSun',
-  Moon2: 'IconMoon2',
-  SunMoon: 'IconSunMoon',
-  Sun2: 'IconSun2',
-  CloudDrizzle: 'IconCloudDrizzle',
-  CloudHail: 'IconCloudHail',
-  CloudWind: 'IconCloudWind',
-  Fog: 'IconFog',
-  Hail: 'IconHail',
-  SunDust: 'IconSunDust',
-  SunFog: 'IconSunFog',
-  SunRain: 'IconSunRain',
-  SunSnow: 'IconSunSnow',
-  Thermometer: 'IconThermometer',
-  ThermometerHigh: 'IconThermometerHigh',
-  ThermometerLow: 'IconThermometerLow',
-  ThermometerMinus: 'IconThermometerMinus',
-  ThermometerPlus: 'IconThermometerPlus',
-  Plug: 'IconPlug',
-  PlugX: 'IconPlugX',
-  Flashlight: 'IconFlashlight',
-  FlashlightOff: 'IconFlashlightOff',
-  FlashlightOn: 'IconFlashlightOn',
-  Lamp2: 'IconLamp2',
-  LampCeiling: 'IconLampCeiling',
-  LampDesk: 'IconLampDesk',
-  LampFloor: 'IconLampFloor',
-  LampWall: 'IconLampWall',
-  QrCode: 'IconQrcode',
-  Bot: 'IconBot',
-  HardDrive: 'IconHardDrive',
-  Hand: 'IconHand',
-  Megaphone: 'IconMegaphone',
+  IconSearch: 'IconSearch',
   Info: 'IconInfo',
+  IconInfo: 'IconInfo',
   Languages: 'IconLanguage',
-  BarChart3: 'IconBarChart',
-  ShieldAlert: 'IconShieldHeart',
-  RotateCcw: 'IconRotate',
-  Hand: 'IconWand',
-  Film: 'IconFile',
-  Bot: 'IconBolt',
-  Trash2: 'IconTrash',
-  UserRound: 'IconUserCode',
-  Delete: 'IconDelta',
-  BadgeCheck: 'IconBadgeCc',
+  IconLanguages: 'IconLanguage',
+  Hand: 'IconHand',
+  IconHand: 'IconHand',
+  HardDrive: 'IconHardDrive',
+  IconHardDrive: 'IconHardDrive',
+  Megaphone: 'IconMegaphone',
+  IconMegaphone: 'IconMegaphone',
+  Bot: 'IconBot',
+  IconBot: 'IconBot',
+  Delete: 'IconDelete',
+  IconDelete: 'IconDelete',
+  DollarSign: 'IconDollarSign',
+  IconDollarSign: 'IconDollarSign',
+  Film: 'IconFilm',
+  IconFilm: 'IconFilm',
+  Forward: 'IconForward',
+  IconForward: 'IconForward',
   HeartCrack: 'IconHeartCheck',
-  Megaphone: 'IconPhone',
-  Siren: 'IconSend',
-  CircleHelp: 'IconCircle',
-  Clock3: 'IconClock',
-  LifeBuoy: 'IconLifebuoy',
-  Info: 'IconInbox',
-  Play: 'IconPlayCircle',
-  Pause: 'IconPause',
-  Type: 'IconEye',
-  Maximize2: 'IconMaximize',
-  Minimize2: 'IconMinimize',
-  Signal: 'IconSignalE',
-  MonitorOff: 'IconDoorOff',
-  ListFilter: 'IconFilter',
-  Forward: 'IconAward',
-  Mic: 'IconMic',
-  Image: 'IconImage',
-  Link2: 'IconLink',
-  MoreVertical: 'IconBorderVertical',
-  CheckCheck2: 'IconCheckCheck2',
-  RotateCw: 'IconRotate',
+  IconHeartCrack: 'IconHeartCheck',
+  KeyRound: 'IconKeyRound',
+  IconKeyRound: 'IconKeyRound',
   Layers: 'IconLayersOff',
+  IconLayers: 'IconLayersOff',
+  LifeBuoy: 'IconLifebuoy',
+  IconLifeBuoy: 'IconLifebuoy',
+  Maximize2: 'IconMaximize',
+  IconMaximize2: 'IconMaximize',
+  Minimize2: 'IconMinimize',
+  IconMinimize2: 'IconMinimize',
+  Monitor: 'IconMonitor',
+  IconMonitor: 'IconMonitor',
+  MonitorOff: 'IconMonitorOff',
+  IconMonitorOff: 'IconMonitorOff',
+  MoreHorizontal: 'IconBorderHorizontal',
+  IconMoreHorizontal: 'IconBorderHorizontal',
+  MoreVertical: 'IconBorderVertical',
+  IconMoreVertical: 'IconBorderVertical',
+  MousePointerClick: 'IconMouse',
+  IconMousePointerClick: 'IconMouse',
+  Pause: 'IconPause',
+  IconPause: 'IconPause',
+  Play: 'IconPlayCircle',
+  IconPlay: 'IconPlayCircle',
+  QrCode: 'IconQrcode',
+  IconQrCode: 'IconQrcode',
+  Reply: 'IconReply',
+  IconReply: 'IconReply',
+  RotateCcw: 'IconRotate',
+  IconRotateCcw: 'IconRotate',
+  RotateCw: 'IconRotate',
+  IconRotateCw: 'IconRotate',
+  Signal: 'IconSignal',
+  IconSignal: 'IconSignal',
+  Siren: 'IconSend',
+  IconSiren: 'IconSend',
   Sliders: 'IconSpider',
-  Unlock: 'IconLock',
+  IconSliders: 'IconSpider',
+  SlidersHorizontal: 'IconSlidersHorizontal',
+  IconSlidersHorizontal: 'IconSlidersHorizontal',
+  SmilePlus: 'IconSmilePlus',
+  IconSmilePlus: 'IconSmilePlus',
+  Trash2: 'IconTrash',
+  Type: 'IconType',
+  IconType: 'IconType',
+  Unlock: 'IconUnlock',
+  IconUnlock: 'IconUnlock',
+  UserRoundX: 'IconUserRound',
+  IconUserRoundX: 'IconUserRound',
+  Vibrate: 'IconVibrate',
+  IconVibrate: 'IconVibrate',
+  VolumeX: 'IconVolumeX',
+  IconVolumeX: 'IconVolumeX',
+  Zap: 'IconZap',
+  IconZap: 'IconZap',
 };
 
 let fixed = 0;
@@ -355,28 +253,33 @@ for (const f of files) {
         n = n.trim();
         if (!n) return n;
 
-        // Уже есть alias?
-        const hasAlias = n.includes(' as ');
-        const base = hasAlias ? n.split(' as ')[0].trim() : n;
-        const alias = hasAlias ? n.split(' as ')[1].trim() : null;
+        // Удаляем существующий alias " as X"
+        const base = n.replace(/\s+as\s+\w+$/, '').trim();
+
+        // Нормализуем двойной IconIcon префикс -> Icon
+        let normalized = base;
+        if (normalized.startsWith('IconIcon')) {
+          normalized = 'Icon' + normalized.slice(8);
+        }
+        // Если нет Icon префикса вообще - добавляем
+        else if (!normalized.startsWith('Icon')) {
+          normalized = 'Icon' + normalized;
+        }
+
+        // Извлекаем Lucide имя (убираем Icon префикс для поиска в маппинге)
+        const lucideName = normalized.startsWith('Icon') ? normalized.slice(4) : normalized;
 
         // Определяем Tabler имя
         let tablerName;
-        if (available.has(base)) {
-          tablerName = base;
-        } else if (available.has('Icon' + base)) {
-          tablerName = 'Icon' + base;
-        } else if (LUCIDE_TO_TABLER[base]) {
-          tablerName = LUCIDE_TO_TABLER[base];
+        if (available.has(normalized)) {
+          tablerName = normalized;
+        } else if (LUCIDE_TO_TABLER[lucideName]) {
+          tablerName = LUCIDE_TO_TABLER[lucideName];
         } else {
-          // Неизвестное имя - оставляем как есть с Icon префиксом
-          tablerName = 'Icon' + base;
+          tablerName = normalized; // оставить как есть
         }
 
-        // Целевое имя для использования в коде (оригинальное Lucide имя)
-        const targetName = alias || base;
-
-        return tablerName + ' as ' + targetName;
+        return tablerName + ' as ' + lucideName;
       }).join(', ');
       return open + newNames + close;
     }
@@ -390,13 +293,34 @@ for (const f of files) {
 
 console.log('Fixed imports in:', fixed, 'files');
 
-// Покажем какие имена остались неопознанными
+// Проверяем оставшиеся неопознанные
 const missing = [];
-for (const name of [...lucideNames].sort()) {
-  if (!available.has(name) && !available.has('Icon' + name) && !LUCIDE_TO_TABLER[name]) {
-    missing.push(name);
+for (const f of files) {
+  let c = fs.readFileSync(f, 'utf8');
+  const lines = c.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].includes("from '@tabler/icons-react'")) {
+      let block = lines[i];
+      let j = i;
+      while (!block.includes(';') && j < lines.length - 1) {
+        j++;
+        block += lines[j];
+      }
+      const inner = block.match(/\{([^}]*)\}/);
+      if (inner) {
+        inner[1].split(',').forEach(n => {
+          const clean = n.trim().replace(/\s+as\s+\w+$/, '').trim();
+          if (clean && !available.has(clean)) {
+            missing.push(clean + ' (in ' + f + ')');
+          }
+        });
+      }
+    }
   }
 }
 if (missing.length > 0) {
-  console.log('\nUnmapped names:', missing.join(', '));
+  console.log('\nStill missing from Tabler:');
+  missing.forEach(m => console.log('  ' + m));
+} else {
+  console.log('\nAll imports resolved to existing Tabler icons.');
 }

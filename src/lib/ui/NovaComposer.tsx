@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes, useState, useRef, useEffect, useImperativeHandle } from 'react';
-import {IconPaperclip as IconPaperclip, IconSend as IconSend, IconIconMic as IconMic, IconIconSmile as IconSmile, IconX as IconX, IconChevronDown as IconChevronDown} from '@tabler/icons-react';
+import {IconPaperclip as Paperclip, IconSend as Send, IconMic as Mic, IconSmile as Smile, IconX as X, IconChevronDown as ChevronDown} from '@tabler/icons-react';
 
 interface NovaComposerHandle {
   focus: () => void;

@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef } from 'react';
-import {IconX as IconX} from '@tabler/icons-react';
+import {IconX as X} from '@tabler/icons-react';
 import { ModalOverlay } from '../../components/ModalOverlay';
 import { useFocusTrap } from './useFocusTrap';
 

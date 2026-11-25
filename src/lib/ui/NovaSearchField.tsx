@@ -1,5 +1,5 @@
 import { forwardRef, type HTMLAttributes, useState, useRef, useEffect } from 'react';
-import {IconSearch as IconSearch, IconX as IconX} from '@tabler/icons-react';
+import {IconSearch as Search, IconX as X} from '@tabler/icons-react';
 
 interface NovaSearchFieldProps extends Omit<HTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   placeholder?: string;

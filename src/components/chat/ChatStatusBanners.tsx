@@ -1,5 +1,5 @@
 import React from 'react';
-import {IconArrowBackUp as Reply, IconArrowForwardUp as Forward, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconClock as Clock, IconSearch as Search, IconX as X} from '@tabler/icons-react';
+import {IconArrowBackUp as ArrowBackUp, IconArrowForwardUp as ArrowForwardUp, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconClock as Clock, IconSearch as Search, IconX as X} from '@tabler/icons-react';
 import { ChatMessage, VoiceNoteData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 

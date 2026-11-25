@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useCallback, useState } from 'react';
-import {IconX as IconX, IconChevronLeft as IconChevronLeft, IconChevronRight as IconChevronRight, IconMaximize as IconMaximize, IconMinimize as IconMinimize, IconDownload as IconDownload} from '@tabler/icons-react';
+import {IconX as X, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMaximize as Maximize, IconMinimize as Minimize, IconDownload as Download} from '@tabler/icons-react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { LazyMedia } from './LazyMedia';
 

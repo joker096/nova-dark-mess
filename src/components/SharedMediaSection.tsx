@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
-import {IconX as IconX, IconIconPlay as IconPlay, IconPhoto as IconPhoto, IconIconFilm as IconFilm, IconCalendar as IconCalendar, IconIconMessageSquare as IconMessageSquare, IconSearch as IconSearch, IconChevronLeft as IconChevronLeft, IconChevronRight as IconChevronRight, IconIconMaximize2 as IconMaximize2, IconPlus as IconPlus, IconMinus as IconMinus, IconShare2 as IconShare2, IconSparkles as IconSparkles, IconIcon as Icon} from '@tabler/icons-react';
+import {IconX as X, IconPlayCircle as Play, IconPhoto as Photo, IconFilm as Film, IconCalendar as Calendar, IconMessageCircle as MessageSquare, IconSearch as Search, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMaximize as Maximize2, IconPlus as Plus, IconMinus as Minus, IconShare2 as Share2, IconSparkles as Sparkles, Icon as } from '@tabler/icons-react';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
 import { LazyMedia } from './LazyMedia';
