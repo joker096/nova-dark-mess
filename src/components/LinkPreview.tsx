@@ -62,9 +62,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
             // Try to fetch the page and parse OpenGraph tags
             // Use textise dot iitty or a CORS proxy for client-side fetching
             const corsProxy = 'https://r.jina.ai/http://';
-            // Strip protocol from URL to avoid double protocol (e.g., http://https://...)
-            const urlWithoutProtocol = url.replace(/^https?:\/\//, '');
-            const response = await fetch(`${corsProxy}${urlWithoutProtocol}`, { signal });
+            const response = await fetch(`${corsProxy}${url}`, { signal });
             if (!response.ok) throw new Error('Failed to fetch');
             const html = await response.text();
 
@@ -181,8 +179,8 @@ export function LinkPreviewList({ urls, onRemove }: { urls: string[]; onRemove?:
   );
 }
 
-// Extract URLs from text (pure function, no hooks needed)
-export function extractUrls(text: string): string[] {
+// Hook to extract URLs from text
+export function useLinkPreviews(text: string): string[] {
   const urlRegex = /https?:\/\/[^\s<>"{}|\\^`\[\]]+/g;
   const matches = text.match(urlRegex) || [];
   // Deduplicate

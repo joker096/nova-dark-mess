@@ -1,30 +1,7 @@
-import { createKeychain, isTauriShell, KEYCHAIN_SERVICE } from '../storage/keychain';
-
 const STORAGE_KEY = 'nova_pin_attempts_v1';
 const RESET_REQUEST_KEY = 'nova_pin_reset_request_v1';
 const MAX_DELAY_MS = 5 * 60 * 1000;
 const PIN_RESET_WAIT_MS = 7 * 24 * 60 * 60 * 1000;
-
-/**
- * Keychain account holding the same counter on a device.
- *
- * The localStorage copy remains the source of truth for the browser dev build
- * and stays in sync on every write, but inside the Tauri shell the counter is
- * kept in the OS credential store next to the PIN hash: an attacker able to
- * read app storage must not be able to lift the lockout by rewriting a plain
- * JSON value (the counter is what bounds offline guessing of the 4-digit PIN).
- */
-const KEYCHAIN_ACCOUNT = 'pin_attempts';
-
-function syncAttemptsToKeychain(serialized: string): void {
-  if (!isTauriShell()) return;
-  // Best effort: a failed write must not break the lockout that was already
-  // persisted locally, so the rejection is swallowed on purpose.
-  void Promise.resolve()
-    .then(() => createKeychain())
-    .then((kc) => kc.set(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT, serialized))
-    .catch(() => undefined);
-}
 
 interface PinAttemptState {
   version: 1;
@@ -75,10 +52,8 @@ function readState(): PinAttemptState {
 }
 
 function writeState(state: PinAttemptState): void {
-  const serialized = JSON.stringify(state);
   try {
-    localStorage.setItem(STORAGE_KEY, serialized);
-    syncAttemptsToKeychain(serialized);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (error) {
     throw new Error(
       `PIN retry state could not be saved: ${error instanceof Error ? error.message : String(error)}`,
@@ -89,70 +64,6 @@ function writeState(state: PinAttemptState): void {
 export function getPinLockoutUntil(now = Date.now()): number | null {
   const { lockedUntil } = readState();
   return lockedUntil > now ? lockedUntil : null;
-}
-
-/**
- * Restores the counter from the OS keychain when no request is in flight.
- *
- * A stolen device dump can be edited to clear `nova_pin_attempts_v1`, but the
- * keychain copy only exists after the first failure, so this runs at unlock
- * screen start-up and adopts the keychain value when the local one is cheaper
- * to guess from (more failures and/or a later lockout). Any error is ignored:
- * the local value still applies, and this must never block unlocking.
- */
-export async function restorePinAttemptsFromKeychain(): Promise<void> {
-  if (!isTauriShell()) return;
-  let stored: string | null;
-  try {
-    const kc = createKeychain();
-    stored = await kc.get(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT);
-  } catch {
-    return;
-  }
-  if (!stored) return;
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(stored);
-  } catch {
-    return;
-  }
-  if (
-    typeof parsed !== 'object' ||
-    parsed === null ||
-    !('version' in parsed) ||
-    (parsed as { version: unknown }).version !== 1 ||
-    !('failedAttempts' in parsed) ||
-    typeof (parsed as { failedAttempts: unknown }).failedAttempts !== 'number' ||
-    !('lockedUntil' in parsed) ||
-    typeof (parsed as { lockedUntil: unknown }).lockedUntil !== 'number'
-  ) {
-    return;
-  }
-
-  const remote: PinAttemptState = {
-    version: 1,
-    failedAttempts: Math.max(0, Math.floor((parsed as { failedAttempts: number }).failedAttempts)),
-    lockedUntil: Math.max(0, (parsed as { lockedUntil: number }).lockedUntil),
-  };
-
-  let local: PinAttemptState;
-  try {
-    local = readState();
-  } catch {
-    // Corrupted local state: the keychain copy is strictly more trustworthy.
-    local = { version: 1, failedAttempts: 0, lockedUntil: 0 };
-  }
-
-  const remoteIsStricter =
-    remote.failedAttempts > local.failedAttempts || remote.lockedUntil > local.lockedUntil;
-  if (!remoteIsStricter) return;
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
-  } catch {
-    /* storage may be unavailable; the keychain copy is still there */
-  }
 }
 
 export function recordPinFailure(now = Date.now()): number | null {
@@ -170,12 +81,6 @@ export function recordPinFailure(now = Date.now()): number | null {
 export function clearPinFailures(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);
-    if (isTauriShell()) {
-      void Promise.resolve()
-        .then(() => createKeychain())
-        .then((kc) => kc.remove(KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT))
-        .catch(() => undefined);
-    }
   } catch (error) {
     throw new Error(
       `PIN retry state could not be cleared: ${error instanceof Error ? error.message : String(error)}`,

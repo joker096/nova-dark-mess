@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SettingsModal } from './SettingsModal';
 import { usePremium } from '../hooks/usePremium';
 import { PIN_ENABLED_KEY, PIN_HASH_KEY } from '../context/SecurityContext';
@@ -80,28 +80,6 @@ const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
   return { ...utils, onClose };
 };
 
-const TAB_LABELS: Record<string, string> = {
-  general: 'settings.tabGeneral',
-  notifications: 'settings.tabNotifications',
-  privacy: 'settings.tabPrivacy',
-  security: 'settings.tabSecurity',
-  data: 'settings.tabData',
-  more: 'settings.tabMore',
-};
-
-const openTab = (key: keyof typeof TAB_LABELS) => {
-  fireEvent.click(screen.getByRole('tab', { name: TAB_LABELS[key] }));
-};
-
-// HoldToConfirm only fires after a real 2s pointer hold; advance real time once.
-const holdToConfirm = async () => {
-  const button = screen.getByRole('button', { name: 'settings.holdToConfirm' });
-  await act(async () => {
-    fireEvent.pointerDown(button);
-    await new Promise((resolve) => setTimeout(resolve, 2150));
-  });
-};
-
 describe('SettingsModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -136,39 +114,30 @@ describe('SettingsModal', () => {
 
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
-    openTab('more');
-    expect(screen.queryByText('settings.bots')).toBeNull();
+    expect(screen.queryByText('bot.title')).toBeNull();
     unmount();
 
     render(
-      <SettingsModal
-        isOpen
-        onClose={vi.fn()}
-        getBotSession={() => ({ listBots: () => [] }) as never}
-      />,
+      <SettingsModal isOpen onClose={vi.fn()} getBotSession={() => ({}) as never} />,
     );
-    openTab('more');
-    expect(screen.getAllByText('settings.bots').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('bot.title').length).toBeGreaterThan(0);
   });
 
   it('toggles notification preferences and persists them', () => {
     renderSettings();
-    openTab('notifications');
-    const toggle = screen.getByRole('switch', { name: 'settings.previewMessagesAria' });
+    const toggle = screen.getByRole('switch', { name: 'settings.notificationSound' });
     expect(toggle.getAttribute('aria-checked')).toBe('true');
 
     fireEvent.click(toggle);
 
-    expect(screen.getByRole('switch', { name: 'settings.previewMessagesAria' }).getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByRole('switch', { name: 'settings.notificationSound' }).getAttribute('aria-checked')).toBe('false');
     const saved = JSON.parse(localStorage.getItem('nova_messenger_settings') || '{}');
-    expect(saved.previewMessages).toBe(false);
+    expect(saved.notificationSound).toBe(false);
   });
 
   it('offers light mode and applies a high-contrast accent palette', () => {
     renderSettings();
-    // The theme is now a single cycle control; the default is "system",
-    // so one tap moves to the explicit light theme.
-    fireEvent.click(screen.getByTestId('settings-theme-cycle'));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.themeLight' }));
 
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
@@ -187,9 +156,7 @@ describe('SettingsModal', () => {
 
   it('applies and persists the selected font size', () => {
     renderSettings();
-    // medium -> large -> small
-    fireEvent.click(screen.getByTestId('settings-font-cycle'));
-    fireEvent.click(screen.getByTestId('settings-font-cycle'));
+    fireEvent.click(screen.getByRole('button', { name: /small/i }));
 
     expect(localStorage.getItem('nova_font_size')).toBe('small');
     expect(document.documentElement.style.fontSize).toBe('14px');
@@ -200,9 +167,7 @@ describe('SettingsModal', () => {
   it('opens the analytics dashboard from settings and closes the modal', () => {
     const onOpenAnalytics = vi.fn();
     const { onClose } = renderSettings(vi.fn(), onOpenAnalytics);
-    openTab('more');
 
-    fireEvent.click(screen.getByTestId('settings-analytics-tile'));
     fireEvent.click(screen.getByTestId('open-analytics'));
 
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -211,7 +176,7 @@ describe('SettingsModal', () => {
 
   it('keeps the dialog open after changing language', () => {
     const { onClose } = renderSettings();
-    fireEvent.click(screen.getByTestId('settings-language-tile'));
+    fireEvent.click(screen.getByTitle(/Change Language/));
     fireEvent.click(screen.getByRole('button', { name: /Русский/ }));
 
     expect(languageMock.changeLanguage).toHaveBeenCalledWith('ru');
@@ -220,7 +185,7 @@ describe('SettingsModal', () => {
 
   it('routes locked premium themes to checkout instead of doing nothing', () => {
     renderSettings();
-    const sapphire = screen.getByRole('radio', { name: 'settings.chatColorSapphire' });
+    const sapphire = screen.getByRole('button', { name: 'settings.chatColorSapphire' });
 
     expect(sapphire.hasAttribute('disabled')).toBe(false);
     expect(sapphire.getAttribute('aria-disabled')).toBe('true');
@@ -236,7 +201,7 @@ describe('SettingsModal', () => {
     premiumMock.canUseThemes = true;
     renderSettings();
 
-    fireEvent.click(screen.getByRole('radio', { name: 'settings.chatColorEmerald' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.chatColorEmerald' }));
 
     expect(premiumMock.checkout).not.toHaveBeenCalled();
     expect(localStorage.getItem('nova_chat_theme')).toBe('emerald');
@@ -245,29 +210,24 @@ describe('SettingsModal', () => {
 
   it('always allows selecting the default theme', () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('radio', { name: 'settings.chatColorDefault' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.chatColorDefault' }));
     expect(localStorage.getItem('nova_chat_theme')).toBe('default');
   });
 
   it('calls checkout for the premium upgrade button', () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('button', { name: 'settings.premiumChipAria' }));
     fireEvent.click(screen.getByRole('button', { name: /settings.premiumUpgrade/ }));
     expect(premiumMock.checkout).toHaveBeenCalledTimes(1);
   });
 
   it('hides the Premium ads-off notice without a subscription', () => {
     renderSettings();
-    openTab('more');
-    fireEvent.click(screen.getByTestId('settings-ads-tile'));
     expect(screen.queryByTestId('ads-premium-off')).toBeNull();
   });
 
   it('shows the Premium ads-off notice in the ads section', () => {
     premiumMock.premium = true;
     renderSettings();
-    openTab('more');
-    fireEvent.click(screen.getByTestId('settings-ads-tile'));
     expect(screen.getByTestId('ads-premium-off')).toBeTruthy();
     expect(screen.getByText('settings.adsPremiumOff')).toBeTruthy();
   });
@@ -275,7 +235,6 @@ describe('SettingsModal', () => {
   it('clears cached chats and shows feedback', () => {
     localStorage.setItem('nova_messenger_chat_cache', 'cached');
     renderSettings();
-    openTab('data');
 
     fireEvent.click(screen.getByRole('button', { name: 'settings.clearCache' }));
 
@@ -285,9 +244,8 @@ describe('SettingsModal', () => {
 
   it('exports user data and shows feedback', async () => {
     renderSettings();
-    openTab('data');
 
-    fireEvent.click(screen.getByRole('button', { name: /settings.exportData/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.exportMyData' }));
 
     await waitFor(() => {
       expect(screen.getByRole('status').textContent).toContain('settings.exportDone');
@@ -298,13 +256,12 @@ describe('SettingsModal', () => {
     localStorage.setItem(PIN_HASH_KEY, 'hash');
     localStorage.setItem(PIN_ENABLED_KEY, 'true');
     const { onClose } = renderSettings();
-    openTab('data');
 
-    fireEvent.click(screen.getByRole('button', { name: /settings.deleteAll/ }));
+    fireEvent.click(screen.getByRole('button', { name: /settings.clearAllData/ }));
     expect(screen.getByText('settings.confirmClearNoPin')).toBeTruthy();
     expect(document.querySelector('input[placeholder="0000"]')).toBeNull();
 
-    await holdToConfirm();
+    fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
 
     await waitFor(() => expect(securityMock.clearLocalEncryptedData).toHaveBeenCalledTimes(1));
     expect(localStorage.getItem(PIN_HASH_KEY)).toBeNull();
@@ -316,11 +273,8 @@ describe('SettingsModal', () => {
     securityMock.pinEnabled = true;
     securityMock.verifyPin.mockResolvedValue(false);
     renderSettings();
-    openTab('data');
 
-    fireEvent.click(screen.getByRole('button', { name: /settings.deleteAll/ }));
-    await holdToConfirm();
-
+    fireEvent.click(screen.getByRole('button', { name: /settings.clearAllData/ }));
     const inputs = screen.getAllByPlaceholderText('0000');
     const confirmPinInput = inputs[inputs.length - 1];
     fireEvent.change(confirmPinInput, { target: { value: '1234' } });
@@ -340,9 +294,8 @@ describe('SettingsModal', () => {
     securityMock.pinEnabled = true;
     securityMock.verifyPin.mockResolvedValue(false);
     renderSettings();
-    openTab('security');
 
-    fireEvent.click(screen.getByRole('switch', { name: 'settings.passcodeLockAria' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'settings.passcodeLock' }));
     expect(screen.getByText('settings.passcodeConfirmRemove')).toBeTruthy();
 
     fireEvent.change(screen.getByPlaceholderText('0000'), { target: { value: '1111' } });
@@ -360,7 +313,6 @@ describe('SettingsModal', () => {
 
   it('opens the Terms and Privacy documents instead of a placeholder', () => {
     renderSettings();
-    openTab('more');
     fireEvent.click(screen.getByRole('button', { name: 'settings.termsOfService' }));
     expect(screen.getByTestId('legal-modal-terms')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
@@ -374,7 +326,6 @@ describe('SettingsModal', () => {
 
   it('opens the moderation centre from settings', () => {
     renderSettings();
-    openTab('more');
     fireEvent.click(screen.getByRole('button', { name: 'settings.moderation' }));
 
     expect(screen.getByTestId('sanction-screen')).toBeTruthy();
@@ -396,7 +347,6 @@ describe('SettingsModal', () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     renderSettings();
-    openTab('data');
     fireEvent.click(screen.getByRole('button', { name: /settings.exportBackup/ }));
 
     const exportButton = screen.getByRole('button', { name: 'Export' });
@@ -425,12 +375,11 @@ describe('SettingsModal', () => {
     });
 
     renderSettings();
-    openTab('privacy');
     expect(screen.queryByText(/settings.metadataMinimizationHint/)).toBeNull();
 
     fireEvent.click(screen.getByText('settings.metadataMinimization'));
 
-    await waitFor(() => expect(screen.getByText(/settings.coverTrafficPaused/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Cover traffic paused/)).toBeTruthy());
     const saved = JSON.parse(localStorage.getItem('nova_privacy_mode') ?? '{}');
     expect(saved.metadataMinimization).toBe(true);
     expect(saved.presenceSharing).toBe(false);
@@ -455,8 +404,7 @@ describe('SettingsModal', () => {
     localStorage.setItem('nova_privacy_mode', JSON.stringify({ metadataMinimization: true }));
 
     renderSettings();
-    openTab('privacy');
-    await waitFor(() => expect(screen.getByText(/settings.coverTrafficActive/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/Cover traffic active/)).toBeTruthy());
     delete (navigator as Navigator & { getBattery?: unknown }).getBattery;
   });
 
@@ -465,7 +413,6 @@ describe('SettingsModal', () => {
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     renderSettings();
-    openTab('data');
     fireEvent.click(screen.getByRole('button', { name: /settings.exportBackup/ }));
     fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'long-enough-pass' } });
 
@@ -493,7 +440,6 @@ describe('SettingsModal', () => {
   it('rejects a cloud endpoint without an http scheme', async () => {
     securityMock.identity = { mnemonic: 'alpha beta gamma delta' };
     renderSettings();
-    openTab('data');
     fireEvent.click(screen.getByRole('button', { name: /settings.exportBackup/ }));
     fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'long-enough-pass' } });
     fireEvent.change(screen.getByPlaceholderText(/webdav/i), { target: { value: 'dav.example/nova' } });
@@ -507,7 +453,6 @@ describe('SettingsModal', () => {
 
   it('restores a backup downloaded from the cloud', async () => {
     renderSettings();
-    openTab('data');
     fireEvent.click(screen.getByRole('button', { name: /settings.importBackup/ }));
     fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'restore-pass' } });
     fireEvent.change(screen.getByPlaceholderText(/webdav/i), {
@@ -526,7 +471,6 @@ describe('SettingsModal', () => {
 
   it('never restores a backup with an implicit default passphrase', () => {
     renderSettings();
-    openTab('data');
     fireEvent.click(screen.getByRole('button', { name: /settings.importBackup/ }));
     const file = new File(['backup'], 'account.nova-backup');
     fireEvent.change(document.getElementById('backup-file-input')!, {
@@ -545,10 +489,8 @@ describe('SettingsModal', () => {
     });
     securityMock.identity = { mnemonic: 'alpha beta gamma delta' };
     renderSettings();
-    openTab('security');
 
     fireEvent.click(screen.getByRole('button', { name: /settings.showSeedPhrase/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'settings.revealRecovery' }));
     expect(screen.getByText(/alpha/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /common.copy/ }));
@@ -561,8 +503,6 @@ describe('SettingsModal', () => {
     localStorage.setItem('nova_ads_dismissed_v1', JSON.stringify(['campaign-1']));
     localStorage.setItem('nova_ads_blocked_advertisers_v1', JSON.stringify(['advertiser-1']));
     renderSettings();
-    openTab('more');
-    fireEvent.click(screen.getByTestId('settings-ads-tile'));
 
     expect(screen.getByTestId('ad-preferences')).toBeTruthy();
     expect(screen.getByTestId('ad-prefs-hidden').textContent).toBe('1');
@@ -587,8 +527,6 @@ describe('SettingsModal', () => {
       JSON.stringify(['adv_demo_auralis', 'adv_demo_second']),
     );
     renderSettings();
-    openTab('more');
-    fireEvent.click(screen.getByTestId('settings-ads-tile'));
 
     fireEvent.click(screen.getAllByRole('button', { name: 'settings.adsRestore' })[0]);
     expect(JSON.parse(localStorage.getItem('nova_ads_dismissed_v1') ?? '[]')).toEqual([
@@ -606,7 +544,6 @@ describe('SettingsModal', () => {
 
   it('reports an empty join request outbox', () => {
     renderSettings();
-    openTab('more');
 
     expect(screen.getByTestId('join-outbox').textContent).toContain('settings.joinOutboxEmpty');
     expect(screen.queryByRole('button', { name: 'settings.joinOutboxRetry' })).toBeNull();
@@ -629,7 +566,6 @@ describe('SettingsModal', () => {
     );
 
     renderSettings();
-    openTab('more');
 
     expect(screen.getByTestId('join-outbox').textContent).toContain('settings.joinOutboxPending');
     // No session relay is running in isolation: the job stays queued after retry.

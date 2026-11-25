@@ -14,7 +14,7 @@ import {
   signIdentityBinding,
   verifyIdentityBinding,
 } from './signing';
-import type { AnonInvite } from './invite';
+import type { AnonInvite } from './session';
 
 beforeEach(() => {
   clearBlockList();

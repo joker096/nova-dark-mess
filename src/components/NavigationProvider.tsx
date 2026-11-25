@@ -1,9 +1,20 @@
 import React, { createContext, useContext, useReducer, useCallback, ReactNode } from 'react';
-import type { BottomTab, ScreenId } from '../types/navigation';
+
+type ScreenId =
+  | 'chats'
+  | 'chat-katie'
+  | 'channel-kyiv'
+  | 'profile'
+  | 'anonymous'
+  | 'settings'
+  | 'sites'
+  | 'analytics'
+  | 'mesh-map'
+  | 'premium'
+  | 'crypto-checkout';
 
 interface NavState {
   currentScreen: ScreenId;
-  activeBottomTab: BottomTab;
   activeChatId: string | null;
   activeProfileId: string | null;
   activeChannelId: string | null;
@@ -18,14 +29,14 @@ interface NavState {
 interface NavContextValue extends NavState {
   navigate: (screen: ScreenId, opts?: { chatId?: string; profileId?: string; channelId?: string }) => void;
   goBack: () => void;
-  setActiveBottomTab: (tab: BottomTab) => void;
+  setActiveBottomTab: (tab: 'chats' | 'contacts' | 'channels' | 'settings' | 'premium') => void;
+  activeBottomTab: 'chats' | 'contacts' | 'channels' | 'settings' | 'premium';
 }
 
 const NavigationContext = createContext<NavContextValue | null>(null);
 
 const initialState: NavState = {
   currentScreen: 'chats',
-  activeBottomTab: 'chats',
   activeChatId: null,
   activeProfileId: null,
   activeChannelId: null,
@@ -35,7 +46,7 @@ const initialState: NavState = {
 type NavAction =
   | { type: 'NAVIGATE'; screen: ScreenId; chatId?: string; profileId?: string; channelId?: string }
   | { type: 'GO_BACK' }
-  | { type: 'SET_BOTTOM_TAB'; tab: BottomTab };
+  | { type: 'SET_BOTTOM_TAB'; tab: 'chats' | 'contacts' | 'channels' | 'settings' | 'premium' };
 
 function navReducer(state: NavState, action: NavAction): NavState {
   switch (action.type) {
@@ -92,7 +103,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setActiveBottomTab = useCallback(
-    (tab: BottomTab) => {
+    (tab: 'chats' | 'contacts' | 'channels' | 'settings' | 'premium') => {
       dispatch({ type: 'SET_BOTTOM_TAB', tab });
     },
     []
@@ -105,6 +116,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
         navigate,
         goBack,
         setActiveBottomTab,
+        activeBottomTab: 'chats' as const,
       }}
     >
       {children}

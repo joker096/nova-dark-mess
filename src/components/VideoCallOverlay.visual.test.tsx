@@ -59,7 +59,7 @@ describe('VideoCallOverlay visual snapshot', () => {
     const img = screen.getByAltText('Katie Rogers');
     const pip = findAncestor(img, ['w-36', 'h-52']);
     expect(pip).toBeTruthy();
-    expect(pip!.className).toContain('bg-[var(--nova-surface)]');
+    expect(pip!.className).toContain('bg-[#12131c]');
     expect(pip!.className).toContain('border-[var(--nova-accent-color)]');
     expect(pip!.className).toContain('shadow-2xl');
     expect(pip!.className).toContain('rounded-2xl');

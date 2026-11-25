@@ -131,7 +131,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
 }) => {
   const { t, language } = useLanguage();
   const { isInitialized, identity, clearLocalEncryptedData, pinHash, pinEnabled } = useSecurity();
-  const { checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
+  const { premium, checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
   const { account } = (() => ({ account: { id: 'me', displayName: 'You', nickname: 'You', avatar: undefined } }))();
   const [mobileChannelListOpen, setMobileChannelListOpen] = useState(true);
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
@@ -270,6 +270,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         unreadChats={0}
         unreadChannels={0}
         unreadContacts={0}
+        premium={premium}
       />
     </div>
   );

@@ -17,7 +17,7 @@ export interface RoutingCommandAuth {
   commandNonce?: string;
 }
 
-export type RoutingRequest = (
+export type RoutingRequest =
   | ({
     action: 'enqueue';
     queueId: string;
@@ -48,15 +48,7 @@ export type RoutingRequest = (
   | {
     action: 'report';
     report: AbuseReportSubmission;
-  }
-) & {
-  /**
-   * A6: ephemeral X25519 key the relay seals its reply to. Poll/ack replies are
-   * sealed to it so the proxy hop cannot read or rewrite them; create already
-   * uses it for the queue credentials.
-   */
-  replyPublicKey?: string;
-};
+  };
 
 export type RoutingPlaintext = RoutingRequest & {
   v: 1;
@@ -74,8 +66,6 @@ export interface RoutingCreateResponse {
   recipientToken: string;
   inviteToken: string;
   expiresAt: number;
-  createdAt?: number;
-  receipt?: string;
 }
 
 export type RoutingPayload = RoutingRequest | Omit<RoutingCreateResponse, 'v' | 'iat' | 'nonce'>;

@@ -1,9 +1,10 @@
 import React from 'react';
-import { Phone, Video, Mic, MicOff, VideoOff } from 'lucide-react';
+import { Phone, Video, Mic, MicOff, VideoOff, X, Settings, MoreHorizontal } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface CallOverlayProps {
   isOpen: boolean;
+  onClose: () => void;
   isVideo: boolean;
   isMuted: boolean;
   isCameraOn: boolean;
@@ -18,6 +19,7 @@ interface CallOverlayProps {
 
 export const CallOverlay: React.FC<CallOverlayProps> = ({
   isOpen,
+  onClose,
   isVideo,
   isMuted,
   isCameraOn,

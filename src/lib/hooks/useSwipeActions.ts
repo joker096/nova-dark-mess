@@ -68,16 +68,16 @@ export function useSwipeActions<T = string>({
       isLongPressing: false,
     });
     isSwipingRef.current = false;
-  }, [state.swipingId, onSwipeReset, setState]);
+  }, [state.swipingId, onSwipeReset]);
 
-  const startLongPress = useCallback((_e: React.TouchEvent, _itemId: T) => {
+  const startLongPress = useCallback((e: React.TouchEvent, itemId: T) => {
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
     }
     longPressTimerRef.current = setTimeout(() => {
       setState(prev => ({ ...prev, isLongPressing: true }));
     }, 500);
-  }, [setState]);
+  }, []);
 
   const cancelLongPress = useCallback(() => {
     if (longPressTimerRef.current) {
@@ -85,7 +85,7 @@ export function useSwipeActions<T = string>({
       longPressTimerRef.current = null;
     }
     setState(prev => ({ ...prev, isLongPressing: false }));
-  }, [setState]);
+  }, []);
 
   const handleTouchStart = useCallback((e: React.TouchEvent, itemId: T) => {
     startXRef.current = e.touches[0].clientX;
@@ -93,7 +93,7 @@ export function useSwipeActions<T = string>({
     isSwipingRef.current = false;
     startLongPress(e, itemId);
     onSwipeStart?.(itemId);
-  }, [onSwipeStart, startLongPress]);
+  }, [onSwipeStart]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (state.swipingId === null) return;
@@ -115,7 +115,7 @@ export function useSwipeActions<T = string>({
       // Swiped back past start, reset
       resetSwipe();
     }
-  }, [state.swipingId, maxOffset, cancelLongPress, resetSwipe]);
+  }, [state.swipingId, maxOffset]);
 
   const handleTouchEnd = useCallback((e: React.TouchEvent, itemId: T) => {
     if (state.swipingId !== itemId) return;
@@ -139,7 +139,7 @@ export function useSwipeActions<T = string>({
       resetSwipe();
     }
     isSwipingRef.current = false;
-  }, [state.swipingId, state.offset, state.isLongPressing, actionThreshold, onSwipeEnd, resetSwipe, cancelLongPress]);
+  }, [state.swipingId, state.offset, actionThreshold, onSwipeEnd, resetSwipe]);
 
   const handleTouchCancel = useCallback(() => {
     cancelLongPress();

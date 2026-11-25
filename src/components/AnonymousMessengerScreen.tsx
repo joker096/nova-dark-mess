@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Copy, Gift, Paperclip, Phone, Send, ShieldCheck, Trash2, Video } from 'lucide-react';
 import { toDataURL } from 'qrcode';
 import { useLanguage } from '../context/LanguageContext';
@@ -7,10 +7,8 @@ import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
 import { dbInstance } from '../lib/storage/db';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-
-// Lazy-loaded components
-const LazyMedia = React.lazy(() => import('./LazyMedia').then(m => ({ default: m.LazyMedia })));
-const VideoCallOverlay = React.lazy(() => import('./VideoCallOverlay').then(m => ({ default: m.VideoCallOverlay })));
+import { LazyMedia } from './LazyMedia';
+import { VideoCallOverlay } from './VideoCallOverlay';
 import { AnonCallSession, type AnonCallSnapshot } from '../lib/anon/callSession';
 import { parseAnonCallMessage } from '../lib/anon/callProtocol';
 import { resolveTurnServers } from '../lib/p2p/signalingConfig';
@@ -30,7 +28,7 @@ import {
   type Contact,
   type LocalInbox,
 } from '../lib/anon/pairing';
-import { decodeInvite, encodeInvite, isAllowedRelayUrl, isAnonInvite } from '../lib/anon/session';
+import { decodeInvite, encodeInvite, isAllowedRelayUrl } from '../lib/anon/session';
 import { buildContactInviteUrl, buildNativeContactInviteUrl, parseDeepLink, parseDeepLinkFromHash } from '../lib/network/deepLinks';
 import { isTauriRuntime } from '../lib/network/tauriDeepLinks';
 import {
@@ -1190,31 +1188,9 @@ export const AnonymousMessengerScreen: React.FC<{
           setError(labels.relayUnavailable);
           continue;
         }
-        // A5: a contact's thread only shows packets signed by that contact's
-        // queue key. Without this, anyone holding the queue's sender token could
-        // inject a message that looks exactly like one from the contact.
-        const peer = contactId
-          ? next.contacts.find((entry) => entry.id === contactId)?.contact.peerInvite
-          : undefined;
-        // Keyed on the queue key the contact actually signs with (the key in the
-        // latest invite), not `contactIdentity`: a rotation offer announces a new
-        // queue key, and pinning `identityKey` would block that contact forever.
-        let expectedSenderKey: string | null = null;
-        if (isAnonInvite(peer)) {
-          try {
-            expectedSenderKey = queueSigningPublicKey(peer.signingKey);
-          } catch {
-            expectedSenderKey = null;
-          }
-        }
         let packets: Awaited<ReturnType<typeof receiveInboxPackets>>;
         try {
-          packets = await receiveInboxPackets(
-            inboxTransport,
-            inbox,
-            32,
-            expectedSenderKey ? { expectSenderKey: expectedSenderKey } : {},
-          );
+          packets = await receiveInboxPackets(inboxTransport, inbox);
         } catch (receiveError) {
           relayFailuresRef.current = noteRelayFailure(
             relayFailuresRef.current,
@@ -1541,25 +1517,9 @@ export const AnonymousMessengerScreen: React.FC<{
   // send an empty wake-up. Disabled with a proxy: the registration would leak
   // the direct IP the proxy exists to hide.
   const pushTargets = useMemo(() => {
-    const targets: Array<{
-      queueId: string;
-      relayUrl: string;
-      recipientToken: string;
-      senderToken: string;
-      inviteToken: string;
-      signingKey: string;
-    }> = [];
+    const targets: Array<{ queueId: string; relayUrl: string }> = [];
     const add = (inbox?: LocalInbox) => {
-      if (!inbox) return;
-      targets.push({
-        queueId: inbox.queueId,
-        relayUrl: inbox.relayUrl,
-        // A6: the relay only lets the queue's own parties register a device.
-        recipientToken: inbox.recipientToken,
-        senderToken: inbox.senderToken,
-        inviteToken: inbox.inviteToken,
-        signingKey: inbox.signingKey,
-      });
+      if (inbox) targets.push({ queueId: inbox.queueId, relayUrl: inbox.relayUrl });
     };
     add(state.pendingInbox);
     for (const entry of state.contacts) add(entry.contact.inbox);
@@ -1579,12 +1539,6 @@ export const AnonymousMessengerScreen: React.FC<{
         { baseUrl: target.relayUrl },
         pushTokenForQueue(pushToken, target.queueId),
         target.queueId,
-        {
-          recipientToken: target.recipientToken,
-          senderToken: target.senderToken,
-          inviteToken: target.inviteToken,
-          signingKey: target.signingKey,
-        },
       ).then((ok) => {
         if (!ok) registeredPushRef.current.delete(key);
       });
@@ -2103,7 +2057,7 @@ export const AnonymousMessengerScreen: React.FC<{
             // explanation, so name the control after the mode itself.
             aria-label={labels.localModeTitle}
             title={labels.localModeNote}
-            className="ml-auto shrink-0 rounded-2xl border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-[10px] font-medium text-sky-200 hover:bg-sky-400/20"
+            className="ml-auto shrink-0 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-[10px] font-medium text-sky-200 hover:bg-sky-400/20"
           >
             {labels.localModeBadge(localOnlyContacts.length, localPendingInvitesCount)}
           </button>
@@ -2412,7 +2366,7 @@ export const AnonymousMessengerScreen: React.FC<{
               <button
                 type="submit"
                 disabled={isBusy}
-                className="w-full rounded-xl bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/15 disabled:opacity-50 min-h-[44px] min-w-[44px]"
+                className="w-full rounded-xl bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/15 disabled:opacity-50"
               >
                 {labels.saveSettings}
               </button>
@@ -2538,7 +2492,7 @@ export const AnonymousMessengerScreen: React.FC<{
                     <button
                       type="button"
                       onClick={toggleSelectedContactBlock}
-                      className="rounded-xl border border-white/10 px-3 py-2 text-xs hover:bg-white/10 min-h-[44px] min-w-[44px]"
+                      className="rounded-xl border border-white/10 px-3 py-2 text-xs hover:bg-white/10"
                     >
                       {selectedContactBlocked ? labels.unblock : labels.block}
                     </button>
@@ -2666,32 +2620,30 @@ export const AnonymousMessengerScreen: React.FC<{
         (anonCall.phase === 'outgoing' ||
           anonCall.phase === 'active' ||
           anonCall.phase === 'ended') && (
-          <Suspense fallback={<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90" />}>
-            <VideoCallOverlay
-              isOpen
-              onEndCall={() => void callSessionRef.current?.end()}
-              contactName={anonCall.contactName}
-              mode={anonCall.mode ?? 'voice'}
-              localStream={anonCall.localStream ?? null}
-              remoteStream={anonCall.remoteStream ?? null}
-              connectionStatus={
-                anonCall.status === 'connected'
-                  ? 'connected'
-                  : anonCall.status === 'failed'
-                    ? 'failed'
-                    : 'connecting'
-              }
-              isMicOn={anonCall.micEnabled}
-              isCameraOn={anonCall.cameraEnabled}
-              hidesIp
-              onToggleMic={() =>
-                void callSessionRef.current?.setMicrophoneEnabled(!anonCall.micEnabled)
-              }
-              onToggleCamera={() =>
-                void callSessionRef.current?.setCameraEnabled(!anonCall.cameraEnabled)
-              }
-            />
-          </Suspense>
+          <VideoCallOverlay
+            isOpen
+            onEndCall={() => void callSessionRef.current?.end()}
+            contactName={anonCall.contactName}
+            mode={anonCall.mode ?? 'voice'}
+            localStream={anonCall.localStream ?? null}
+            remoteStream={anonCall.remoteStream ?? null}
+            connectionStatus={
+              anonCall.status === 'connected'
+                ? 'connected'
+                : anonCall.status === 'failed'
+                  ? 'failed'
+                  : 'connecting'
+            }
+            isMicOn={anonCall.micEnabled}
+            isCameraOn={anonCall.cameraEnabled}
+            hidesIp
+            onToggleMic={() =>
+              void callSessionRef.current?.setMicrophoneEnabled(!anonCall.micEnabled)
+            }
+            onToggleCamera={() =>
+              void callSessionRef.current?.setCameraEnabled(!anonCall.cameraEnabled)
+            }
+          />
         )}
 
       {contactPendingDelete && (

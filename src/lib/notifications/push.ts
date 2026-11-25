@@ -62,6 +62,7 @@ async function registerNativePush(): Promise<string | null> {
   try {
     // Invoke Tauri command to register for push
     const token = await invoke<string>('register_push_token');
+    console.log('[Push] Native push token:', token);
 
     // Set up listener for incoming push notifications
     if (!tauriPushListener) {
@@ -77,7 +78,8 @@ async function registerNativePush(): Promise<string | null> {
     // Also listen for token updates
     const { listen } = await import('@tauri-apps/api/event');
     await listen('push-token', (event) => {
-      // Token updated - not logging for security
+      const token = event.payload as string;
+      console.log('[Push] Token updated:', token);
     });
 
     return token;
@@ -110,18 +112,14 @@ async function registerWebPush(): Promise<string | null> {
       console.warn('[Push] Web Push disabled: VITE_VAPID_PUBLIC_KEY is not a valid P-256 key');
       return null;
     }
-    // Convert to ArrayBuffer for PushManager (required by spec)
-    // `Uint8Array.buffer` is typed as `ArrayBufferLike` (which includes
-    // SharedArrayBuffer); copy through a fresh Uint8Array so the resulting
-    // ArrayBuffer is a plain one, as PushManager requires.
-    const applicationServerKeyBuffer = Uint8Array.from(applicationServerKey).buffer;
     const registration = await navigator.serviceWorker.ready;
     const subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: applicationServerKeyBuffer,
+      applicationServerKey: applicationServerKey as unknown as BufferSource,
     });
 
     const token = JSON.stringify(subscription.toJSON());
+    console.log('[Push] Web Push subscription:', token);
 
     // Set up message listener
     navigator.serviceWorker.addEventListener('message', (event) => {
@@ -149,7 +147,7 @@ export async function unregisterFromPush(): Promise<void> {
         tauriPushListener = null;
       }
     } catch (error) {
-      // Native unregister failed
+      console.error('[Push] Native unregister failed:', error);
     }
   } else {
     try {
@@ -159,7 +157,7 @@ export async function unregisterFromPush(): Promise<void> {
         await subscription.unsubscribe();
       }
     } catch (error) {
-      // Web Push unregister failed
+      console.error('[Push] Web Push unregister failed:', error);
     }
   }
 }
@@ -209,7 +207,7 @@ export async function showLocalNotification(message: PushMessage): Promise<void>
         ...(message.data && { extra: message.data }),
       });
     } catch (error) {
-      // Native notification failed
+      console.error('[Push] Native notification failed:', error);
     }
   } else {
     // Web notification (requires permission)

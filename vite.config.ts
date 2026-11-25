@@ -192,7 +192,8 @@ export default defineConfig(({ mode, command }) => {
             if (/\/lib\/bots\/runtime\.ts/.test(id)) return 'bots-runtime';
             if (/\/examples\/bots\/movie-catalog\//.test(id)) return 'movie-catalog';
             if (/\/examples\/bots\/novafather\//.test(id)) return 'novafather';
-            // Locales: each dynamic import gets its own chunk (see i18n.ts localeLoaders)
+            // Locales (loaded on demand)
+            if (/\/locales\//.test(id)) return 'locales';
             return undefined;
           },
         },

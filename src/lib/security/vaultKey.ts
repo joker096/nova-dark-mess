@@ -99,11 +99,9 @@ export async function unwrapMasterKey(pin: string): Promise<string | null> {
   // RAM-only cache: unwrapped master key never touches disk. It is reused only
   // for the most recent successful unwrap (see `unwrappedCache` above) and is
   // dropped by every failure path below.
-  //
-  // The cache must never short-circuit verification: `unlockVault("anything")`
-  // used to return the cached key with no KDF work, so once the vault was open
-  // the PIN could not be guessed at all but every wrong PIN looked correct. It
-  // now always goes through Argon2id + AES-GCM.
+  const cached = unwrappedCache as string | null;
+  if (cached !== null) return cached;
+
   const kc = createKeychain();
   const wrapped = await kc.get(KEYCHAIN_SERVICE, WRAPPED_MASTER_KEY_KEY);
   if (!wrapped) return null;

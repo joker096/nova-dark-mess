@@ -141,10 +141,10 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
                 <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-red-500/10 blur-2xl" />
                 <div className="relative">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-2xl border border-red-400/25 bg-red-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300">
+                    <span className="rounded-full border border-red-400/25 bg-red-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-300">
                       {t('moderation.level')} {sanction.level}
                     </span>
-                    <span className="rounded-2xl border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/60">
+                    <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-white/60">
                       {sanction.ruleId}
                     </span>
                   </div>

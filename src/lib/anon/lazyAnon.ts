@@ -20,6 +20,7 @@ export const loadAnonModules = async () => {
     { DummyTrafficScheduler },
     { planRelayEndpoints, relayEndpointsFromEnv: relayEndpointsFromEnvImport },
     { blockSender, createAbuseReportSubmission, isAbuseCategory, isBlocked, markAbuseReportUploaded, recordAbuseReport, unblockSender },
+    { recordMessage, isRateLimited, getRateLimitStatus, blockSenderRateLimit, unblockSenderRateLimit, clearRateLimitData },
   ] = await Promise.all([
     import('./callSession'),
     import('./callProtocol'),
@@ -38,6 +39,7 @@ export const loadAnonModules = async () => {
     import('./jitter'),
     import('./relayEndpoints'),
     import('./blocks'),
+    import('./rateLimit'),
   ]);
 
   return {
@@ -88,5 +90,11 @@ export const loadAnonModules = async () => {
     markAbuseReportUploaded,
     recordAbuseReport,
     unblockSender,
+    recordMessage,
+    isRateLimited,
+    getRateLimitStatus,
+    blockSenderRateLimit,
+    unblockSenderRateLimit,
+    clearRateLimitData,
   };
 };

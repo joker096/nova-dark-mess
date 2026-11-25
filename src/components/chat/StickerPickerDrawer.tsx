@@ -15,7 +15,7 @@ import {
   Rows3,
   Type,
   Loader2,
-  MoreHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 import { STICKER_PACKS } from '../../data/stickers';
 import { StickerData } from '../../types/messenger';
@@ -48,7 +48,7 @@ import {
 } from '../../lib/stickers';
 import type { StickerEntry } from '../../lib/stickers';
 import { StickerMedia } from './StickerMedia';
-import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult } from '../../lib/gif/gifSearch';
+import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult, configureGifApiKeys, getConfiguredGifApis } from '../../lib/gif/gifSearch';
 
 interface StickerPickerDrawerProps {
   isOpen: boolean;
@@ -76,14 +76,6 @@ const EXTENDED_EMOJIS = [
 ];
 
 const CATEGORY_PREFIX = 'category:';
-
-type SettingAction = {
-  key: string;
-  label: string;
-  icon: React.ReactNode;
-  onClick: () => void;
-  active?: boolean;
-};
 
 export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   isOpen,
@@ -120,18 +112,6 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   const [, setActionsForId] = useState<string | null>(null);
   const actionsTargetIdRef = useRef<string | null>(null);
   const actionsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const settingsMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (settingsMenuRef.current && !settingsMenuRef.current.contains(event.target as Node)) {
-        setIsSettingsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   // Sticker view settings (size / insert mode) are shared with the chat bubbles.
   const stickerSize = stickerSizeProp ?? localPrefs.stickerSize;
@@ -144,11 +124,11 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     };
   }, []);
 
-  const updatePrefs = useCallback((patch: Partial<typeof localPrefs>) => {
+  const updatePrefs = (patch: Partial<typeof localPrefs>) => {
     const next = saveMediaPreferences({ ...localPrefs, ...patch });
     setLocalPrefs(next);
     onPreferencesChange?.({ stickerSize: next.stickerSize, insertInsteadOfSend: next.stickerInsertInsteadOfSend });
-  }, [localPrefs, onPreferencesChange]);
+  };
 
   const setDensity = (value: StickerPickerDensity) => {
     const next = saveMediaPreferences({ ...localPrefs, stickerPickerDensity: value });
@@ -209,28 +189,6 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     }
   }, []);
 
-  const loadMoreGifs = useCallback(async () => {
-    if (gifLoading || !gifHasMore) return;
-    setGifLoading(true);
-    try {
-      let result;
-      if (gifCategory === 'trending' && !gifSearch.trim()) {
-        result = await getTrendingGifs({ offset: gifOffset, limit: 20 });
-      } else {
-        const searchQuery = gifSearch.trim() || GIF_CATEGORIES.find(c => c.id === gifCategory)?.query || 'funny';
-        result = await searchGifs(searchQuery, { offset: gifOffset, limit: 20 });
-      }
-      setGifResults(prev => [...prev, ...result.gifs]);
-      setGifHasMore(result.gifs.length >= 20);
-      setGifOffset(prev => prev + result.gifs.length);
-    } catch (error) {
-      console.error('GIF load more failed:', error);
-      setGifHasMore(false);
-    } finally {
-      setGifLoading(false);
-    }
-  }, [gifLoading, gifHasMore, gifOffset, gifCategory, gifSearch]);
-
   useEffect(() => {
     if (activeTab === 'gifs') {
       performGifSearch(gifSearch, gifCategory, true);
@@ -253,7 +211,31 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     const sentinel = gifListRef.current.querySelector('[data-gif-sentinel]');
     if (sentinel) gifObserverRef.current.observe(sentinel);
     return () => gifObserverRef.current?.disconnect();
-  }, [gifHasMore, gifLoading, loadMoreGifs]);
+  }, [gifHasMore, gifLoading]);
+
+  const loadMoreGifs = useCallback(async () => {
+    if (gifLoading || !gifHasMore) return;
+    setGifLoading(true);
+    try {
+      let result;
+      if (gifCategory === 'trending' && !gifSearch.trim()) {
+        result = await getTrendingGifs({ offset: gifOffset, limit: 20 });
+      } else {
+        const searchQuery = gifSearch.trim() || GIF_CATEGORIES.find(c => c.id === gifCategory)?.query || 'funny';
+        result = await searchGifs(searchQuery, { offset: gifOffset, limit: 20 });
+      }
+      setGifResults(prev => [...prev, ...result.gifs]);
+      setGifHasMore(result.gifs.length >= 20);
+      setGifOffset(prev => prev + result.gifs.length);
+    } catch (error) {
+      console.error('GIF load more failed:', error);
+      setGifHasMore(false);
+    } finally {
+      setGifLoading(false);
+    }
+  }, [gifLoading, gifHasMore, gifOffset, gifCategory, gifSearch]);
+
+  if (!isOpen) return null;
 
   const handlePickSticker = (entry: StickerEntry) => {
     if (isStickerLocked(entry.sticker, entry.pack, premium)) {
@@ -261,6 +243,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
       return;
     }
     setRecentIds(recordStickerUse(entry.sticker.id));
+    // "Insert, don't send" mode keeps the sticker out of the history until the
+    // user actually sends the composed message.
     if (insertMode && onSelectStickerText) {
       onSelectStickerText(entry.sticker);
       return;
@@ -273,6 +257,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     setFavoriteIds(toggleStickerFavorite(stickerId));
   };
 
+  /**
+   * Long-press on a sticker (or right click) opens a tiny action panel — much
+   * easier to reach with a thumb than the 12px star in the corner.
+   */
   const openActions = (stickerId: string) => {
     if (actionsTimerRef.current) clearTimeout(actionsTimerRef.current);
     actionsTargetIdRef.current = stickerId;
@@ -358,6 +346,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
       : filter === 'favorites'
         ? t('stickers.emptyFavorites', 'No favorite stickers yet')
         : t('stickers.emptyPack', 'No stickers in this pack');
+
   const segButtonClass = (active: boolean) =>
     `px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${active ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white' : 'text-white/55 hover:text-white'}`;
 
@@ -412,35 +401,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
         title={t('stickers.insertModeHint', 'Tap a sticker to put it in the text field instead of sending it')}
       >
         <Type className="w-3 h-3" />
-        {t('stickers.insertMode', "Insert, don't send")}
+        {t('stickers.insertMode', 'Insert, don\'t send')}
       </button>
     </div>
   );
-
-
-  const settingsActions = React.useMemo<SettingAction[]>(() => [
-    {
-      key: 'size',
-      label: t('stickers.size', 'Sticker size'),
-      icon: <LayoutGrid className="w-4 h-4" />,
-      onClick: () => {},
-    },
-    {
-      key: 'density',
-      label: t('stickers.pickerDensity', 'Picker density'),
-      icon: <Rows3 className="w-4 h-4" />,
-      onClick: () => {},
-    },
-    {
-      key: 'insert-mode',
-      label: t('stickers.insertMode', 'Insert, don\'t send'),
-      icon: <Type className="w-4 h-4" />,
-      onClick: () => updatePrefs({ stickerInsertInsteadOfSend: !insertMode }),
-      active: insertMode,
-    },
-  ], [insertMode, updatePrefs, t]);
-
-  if (!isOpen) return null;
 
   return (
     <div
@@ -495,102 +459,15 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             type="button"
             onClick={handleImportClick}
             disabled={isImporting}
-            className="p-1.5 rounded-xl text-white/40 hover:text-white hover:bg-white/10 active:bg-white/15 transition cursor-pointer disabled:opacity-40 disabled:cursor-wait"
+            className="p-1.5 rounded-xl text-white/40 hover:text-white hover:bg-white/10 transition cursor-pointer disabled:opacity-40 disabled:cursor-wait"
             title={t('stickers.importPack', 'Import local sticker pack')}
           >
             <Upload className="w-4 h-4" />
           </button>
-          <div className="relative" ref={settingsMenuRef}>
-            <button
-              type="button"
-              onClick={() => setIsSettingsOpen((prev) => !prev)}
-              className="p-1.5 rounded-xl text-white/40 hover:text-white hover:bg-white/10 active:bg-white/15 transition cursor-pointer"
-              title={t('stickers.settings', 'Sticker settings')}
-              aria-expanded={isSettingsOpen}
-              aria-haspopup="menu"
-            >
-              <MoreHorizontal className="w-4 h-4" />
-            </button>
-            {isSettingsOpen && (
-              <div className="absolute right-0 top-full mt-1.5 w-48 bg-[#141520]/98 backdrop-blur-2xl border border-white/10 rounded-xl shadow-2xl overflow-hidden z-20 animate-in fade-in-20 zoom-in-95 duration-150">
-                {settingsActions.map((action) => (
-                  <button
-                    key={action.key}
-                    onClick={() => {
-                      action.onClick();
-                      setIsSettingsOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 flex items-center gap-2 text-white/80 hover:text-white hover:bg-white/10 active:bg-white/15 transition cursor-pointer ${
-                      action.active ? 'bg-[var(--nova-accent-color)]/20 text-white' : ''
-                    }`}
-                    role="menuitem"
-                    aria-pressed={action.active}
-                  >
-                    <span className="w-5 h-5 flex items-center justify-center">{action.icon}</span>
-                    <span className="text-sm font-medium">{action.label}</span>
-                  </button>
-                ))}
-                <div className="h-px bg-white/10 mx-2 my-1" />
-                <div className="px-3 py-2">
-                  <div className="text-[10px] font-semibold text-white/50 mb-1.5 uppercase tracking-wide">
-                    {t('stickers.size', 'Sticker size')}
-                  </div>
-                  <div className="flex items-center gap-1 bg-[#10111a] p-1 rounded-xl border border-white/5">
-                    {STICKER_SIZE_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => {
-                          updatePrefs({ stickerSize: option.value });
-                          setIsSettingsOpen(false);
-                        }}
-                        className={`flex-1 px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer active:bg-white/15 ${stickerSize === option.value ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white' : 'text-white/55 hover:text-white'}`}
-                        aria-pressed={stickerSize === option.value}
-                        title={t(`stickers.size.${option.value}`, `Sticker size ${option.label}`)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="px-3 py-2">
-                  <div className="text-[10px] font-semibold text-white/50 mb-1.5 uppercase tracking-wide">
-                    {t('stickers.pickerDensity', 'Picker density')}
-                  </div>
-                  <div className="flex items-center gap-1 bg-[#10111a] p-1 rounded-xl border border-white/5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDensity('comfortable');
-                        setIsSettingsOpen(false);
-                      }}
-                      className={`flex-1 px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer active:bg-white/15 ${density === 'comfortable' ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white' : 'text-white/55 hover:text-white'}`}
-                      aria-pressed={density === 'comfortable'}
-                      title={t('stickers.density.comfortable', 'Large stickers, fewer per row')}
-                    >
-                      <LayoutGrid className="w-3 h-3 mx-auto" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDensity('compact');
-                        setIsSettingsOpen(false);
-                      }}
-                      className={`flex-1 px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer active:bg-white/15 ${density === 'compact' ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white' : 'text-white/55 hover:text-white'}`}
-                      aria-pressed={density === 'compact'}
-                      title={t('stickers.density.compact', 'Small stickers, more per row')}
-                    >
-                      <Rows3 className="w-3 h-3 mx-auto" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-white/40 hover:text-white hover:bg-white/10 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
+            className="p-1.5 rounded-xl text-white/40 hover:text-white hover:bg-white/10 transition cursor-pointer"
             title={t('common.close', 'Close')}
           >
             <X className="w-4 h-4" />
@@ -624,14 +501,14 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             </div>
           )}
           {/* Sticker search */}
-          <div className="flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-white/5 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40 shrink-0 pointer-events-none" />
+          <div className="flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-white/5">
+            <Search className="w-3.5 h-3.5 text-white/40 shrink-0" />
             <input
               type="text"
               value={stickerSearch}
               onChange={(event) => setStickerSearch(event.target.value)}
               placeholder={t('stickers.searchStickers', 'Search stickers...')}
-              className="w-full bg-transparent text-xs text-white placeholder-white/30 focus:outline-none pl-8"
+              className="w-full bg-transparent text-xs text-white placeholder-white/30 focus:outline-none"
             />
             {stickerSearch && (
               <button
@@ -645,8 +522,8 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             )}
           </div>
 
-          {/* Sorting & category filters - simplified */}
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1">
+          {/* Sorting & category filters */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button type="button" onClick={() => setFilter('all')} className={filterChipClass(filter === 'all')}>
               {t('stickers.all', 'All')}
             </button>
@@ -694,7 +571,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             <button
               type="button"
               onClick={() => void checkout()}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-200 text-[11px] font-semibold hover:bg-amber-400/20 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-200 text-[11px] font-semibold hover:bg-amber-400/20 transition cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5" />
               {t('stickers.unlockPremium', 'Unlock all premium stickers')}
@@ -764,7 +641,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => handleRemoveImportedPack(selectedPack.id)}
-                className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1 text-[9px] font-semibold text-red-300 hover:bg-red-500/20 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
+                className="flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1 text-[9px] font-semibold text-red-300 hover:bg-red-500/20 transition cursor-pointer"
                 title={t('stickers.removePack', 'Remove imported pack')}
               >
                 <Trash2 className="w-3 h-3" />
@@ -923,14 +800,14 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
       {activeTab === 'gifs' && (
         <div className="space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-white/5 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40 shrink-0 pointer-events-none" />
+            <div className="flex-1 min-w-[150px] flex items-center gap-2 bg-[#10111a] px-2.5 py-1.5 rounded-xl border border-white/5">
+              <Search className="w-3.5 h-3.5 text-white/40 shrink-0" />
               <input
                 type="text"
                 value={gifSearch}
                 onChange={(e) => setGifSearch(e.target.value)}
                 placeholder={t('stickers.searchGifs', 'Search GIFs...')}
-                className="w-full bg-transparent text-xs text-white placeholder-white/30 focus:outline-none pl-8"
+                className="w-full bg-transparent text-xs text-white placeholder-white/30 focus:outline-none"
               />
               {gifSearch && (
                 <button

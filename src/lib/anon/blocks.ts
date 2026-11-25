@@ -18,12 +18,6 @@ export interface BlockedSender {
   blockedAt: number;
 }
 
-import {
-  signQueueCommand,
-  verifyQueueCommand,
-  isQueuePrivateKey,
-} from './signing';
-
 const STORAGE_KEY = 'nova_anon_block_list_v1';
 const REPORTS_KEY = 'nova_anon_abuse_reports_v1';
 const MAX_ENTRIES = 1000;
@@ -183,6 +177,7 @@ export async function signAbuseReport(
     'reportId' | 'queueIdHash' | 'signingKeyHash' | 'reporterKeyHash' | 'category' | 'reportedAt'
   >,
 ): Promise<string> {
+  const { signQueueCommand } = await import('./signing');
   const auth = signQueueCommand(privateKey, {
     action: 'enqueue',
     queueId: report.queueIdHash,
@@ -207,6 +202,7 @@ export async function verifyAbuseReportSignature(
   > & { signature?: string },
 ): Promise<boolean> {
   if (!report.reporterKeyHash || !report.signature) return false;
+  const { verifyQueueCommand } = await import('./signing');
   return verifyQueueCommand(
     reporterPublicKey,
     {
@@ -332,6 +328,7 @@ export async function createAbuseReportSubmission(
     category: report.category,
   };
   if (report.reporterKeyHash && reporterPrivateKey) {
+    const { isQueuePrivateKey } = await import('./signing');
     if (isQueuePrivateKey(reporterPrivateKey)) {
       submission.signature = await signAbuseReport(reporterPrivateKey, {
         reportId: submission.reportId,

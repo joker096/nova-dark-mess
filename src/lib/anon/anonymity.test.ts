@@ -55,8 +55,6 @@ describe('group fan-out', () => {
       alice.privateKey,
       32,
       alice.signingKey,
-      {},
-      alice.invite.recipientPublicKey,
     );
     const forBob = await receiveAnonMessages(
       relay,
@@ -65,8 +63,6 @@ describe('group fan-out', () => {
       bob.privateKey,
       32,
       bob.signingKey,
-      {},
-      bob.invite.recipientPublicKey,
     );
     expect(forAlice).toEqual(['group hello']);
     expect(forBob).toEqual(['group hello']);

@@ -5,7 +5,7 @@ export { NovaToggle } from './NovaToggle';
 export { NovaCard } from './NovaCard';
 export { NovaModal } from './NovaModal';
 export { NovaAvatar } from './NovaAvatar';
-export { Avatar } from './Avatar.tsx';
+export { Avatar } from './Avatar';
 export { NovaSelectableButton } from './NovaSelectableButton';
 export type { NovaButtonProps } from './NovaButton';
 export type { NovaInputProps } from './NovaInput';

@@ -11,7 +11,6 @@ interface NovaBottomSheetProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   closeOnOverlayClick?: boolean;
   closeOnEscape?: boolean;
   maxHeight?: 'sm' | 'md' | 'lg' | 'full';
-  closeButtonLabel?: string;
   children: React.ReactNode;
 }
 
@@ -47,13 +46,13 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
       closeOnOverlayClick = true,
       closeOnEscape = true,
       maxHeight = 'md',
-      closeButtonLabel = 'Close sheet',
       className,
       children,
     },
     ref
   ) => {
-    const sheetRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
+    const sheetRef = useRef<HTMLDivElement>(null);
+    const focusTrap = useFocusTrap<HTMLDivElement>(isOpen, onClose, sheetRef);
 
     useEffect(() => {
       if (isOpen) {
@@ -107,7 +106,7 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
                     onClose();
                   }}
                   className={SHEET_CLOSE}
-                  aria-label={closeButtonLabel}
+                  aria-label="Close sheet"
                 >
                   <X className="w-5 h-5" />
                 </button>

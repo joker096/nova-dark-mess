@@ -1,4 +1,4 @@
-import { sealMessageAsync, unsealPacketAsync } from '../messaging/sealedSender';
+import { sealMessageAsync, unsealMessageAsync } from '../messaging/sealedSender';
 import { isQueueId, isQueueToken } from './ids';
 import {
   base64ToUint8,
@@ -10,19 +10,51 @@ import {
 import { isQueuePrivateKey, isQueuePublicKey } from './signing';
 import { isInviteToken, isPowChallenge, solvePow, type PowChallenge, type PowSolution } from './spam';
 import type { AnonTransport, EnqueueResult, PacketProfile, PollResult } from './types';
-import type { AnonInvite } from './invite';
-import {
-  isAnonInvite,
-  isAllowedRelayUrl,
-  encodeInvite,
-  decodeInvite,
-  createInviteUrl,
-  parseInviteUrl,
-  isNovaInviteUrl,
-  INVITE_VERSION,
-} from './invite';
+
+export interface AnonInvite {
+  v: 1;
+  relayUrl: string;
+  queueId: string;
+  senderToken: string;
+  signingKey: string;
+  recipientPublicKey: string;
+  expiresAt: number;
+  /** Optional self-asserted name shown in the contact list. */
+  displayName?: string;
+  /**
+   * Public signing key of the contact's first queue. Queue keys are rotated on
+   * relay moves, so this is what local block lists and contact recognition use.
+   * On rotation, `identitySignature` is an Ed25519 signature by this key over
+   * the new queue signing key. A first invite can omit it because the identity
+   * is the queue key itself.
+   */
+  identityKey?: string;
+  /** Binding of `identityKey` to the current queue key; absent on legacy invites. */
+  identitySignature?: string;
+  /** Optional first-contact proof-of-work required by the relay. */
+  pow?: PowChallenge;
+  /**
+   * One-time invite token: required by the relay on the first enqueue and
+   * burned afterwards, so a leaked invite cannot establish a second contact.
+   */
+  inviteToken: string;
+  /**
+   * Optional second queue on another relay. Senders try the primary first and
+   * fall back to this one when the primary relay is unreachable, so an outage
+   * of one host does not silently stop the conversation. The nested invite has
+   * no `standby` of its own; `isAnonInvite` enforces that.
+   */
+  standby?: Omit<AnonInvite, 'standby'>;
+}
 
 const solvedPow = new Map<string, PowSolution>();
+
+function containsControlCharacters(value: string): boolean {
+  return [...value].some((character) => {
+    const code = character.charCodeAt(0);
+    return code <= 0x1f || (code >= 0x7f && code <= 0x9f);
+  });
+}
 
 function powCacheKey(invite: AnonInvite): string {
   return `${invite.queueId}:${invite.pow?.challenge}:${invite.pow?.difficulty}`;
@@ -42,17 +74,85 @@ export function clearPowCache(): void {
   solvedPow.clear();
 }
 
-// Re-export invite functions for backward compatibility
-export { isAnonInvite, isAllowedRelayUrl, encodeInvite, decodeInvite, createInviteUrl, parseInviteUrl, isNovaInviteUrl, INVITE_VERSION };
+export function isAllowedRelayUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:') return true;
+    if (url.protocol !== 'http:') return false;
+    // Plain http is only acceptable on loopback (dev) or inside a Tor onion
+    // circuit, where the onion service authenticates and encrypts the hop.
+    if (url.hostname.endsWith('.onion')) return url.hostname.length > '.onion'.length;
+    return url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
+  } catch {
+    return false;
+  }
+}
 
-export interface SendAnonOptions {
-  /**
-   * A5: the sender's Ed25519 queue key. When given, the envelope is version 2
-   * and carries a signature the recipient can verify against the invite, so a
-   * holder of a leaked sender token cannot inject messages into the thread.
-   * Omit only where the recipient has no way to know the sender's key.
-   */
-  senderKey?: string;
+export function isAnonInvite(value: unknown): value is AnonInvite {
+  if (!value || typeof value !== 'object') return false;
+  const invite = value as Partial<AnonInvite>;
+  if (
+    invite.v !== 1 ||
+    typeof invite.relayUrl !== 'string' ||
+    !isAllowedRelayUrl(invite.relayUrl) ||
+    typeof invite.queueId !== 'string' ||
+    !isQueueId(invite.queueId) ||
+    typeof invite.senderToken !== 'string' ||
+    !isQueueToken(invite.senderToken) ||
+    !isQueuePrivateKey(invite.signingKey) ||
+    typeof invite.recipientPublicKey !== 'string' ||
+    invite.recipientPublicKey.length < 40 ||
+    typeof invite.expiresAt !== 'number' ||
+    !Number.isFinite(invite.expiresAt) ||
+    invite.expiresAt <= Date.now() ||
+    !isInviteToken(invite.inviteToken) ||
+    (invite.displayName !== undefined &&
+      (typeof invite.displayName !== 'string' ||
+        invite.displayName.length > 64 ||
+        containsControlCharacters(invite.displayName))) ||
+    (invite.pow !== undefined && !isPowChallenge(invite.pow)) ||
+    (invite.identityKey !== undefined && !isQueuePublicKey(invite.identityKey)) ||
+    (invite.identitySignature !== undefined &&
+      (typeof invite.identitySignature !== 'string' ||
+        invite.identitySignature.length === 0 ||
+        invite.identityKey === undefined))
+  ) {
+    return false;
+  }
+  if (invite.standby !== undefined) {
+    if (!isAnonInvite(invite.standby)) return false;
+    if (invite.standby.standby !== undefined) return false;
+    if (invite.standby.queueId === invite.queueId) return false;
+    if (invite.standby.relayUrl === invite.relayUrl) return false;
+    // The backup queue must belong to the same contact and encrypt to the same
+    // recipient key; otherwise a malicious primary invite could redirect
+    // fallback traffic to a third party.
+    if (invite.standby.identityKey !== invite.identityKey) return false;
+    if (invite.standby.recipientPublicKey !== invite.recipientPublicKey) return false;
+  }
+  try {
+    return atob(invite.recipientPublicKey).length === 32;
+  } catch {
+    return false;
+  }
+}
+
+export function encodeInvite(invite: AnonInvite): string {
+  return btoa(JSON.stringify(invite))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+export function decodeInvite(code: string): AnonInvite | null {
+  try {
+    const padded = code.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((code.length + 3) % 4);
+    const json = atob(padded);
+    const parsed = JSON.parse(json) as unknown;
+    return isAnonInvite(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function sendAnonMessage(
@@ -60,14 +160,8 @@ export async function sendAnonMessage(
   invite: AnonInvite,
   plaintext: string,
   profile: PacketProfile = 'standard',
-  options: SendAnonOptions = {},
 ): Promise<EnqueueResult | null> {
-  const senderKey = options.senderKey ?? invite.signingKey;
-  const sealed = await sealMessageAsync(
-    invite.recipientPublicKey,
-    plaintext,
-    isQueuePrivateKey(senderKey) ? { privateKey: senderKey } : undefined,
-  );
+  const sealed = await sealMessageAsync(invite.recipientPublicKey, plaintext);
   const json = JSON.stringify(sealed);
   const bytes = new TextEncoder().encode(json);
   const packet = encodeFixedPacket(bytes, profile);
@@ -90,8 +184,6 @@ export async function receiveAnonMessages(
   recipientPrivateKey: string,
   limit = 32,
   signingKey?: string,
-  options: ReceiveAnonOptions = {},
-  recipientPublicKey?: string,
 ): Promise<string[]> {
   const received = await receiveAnonPackets(
     transport,
@@ -100,8 +192,6 @@ export async function receiveAnonMessages(
     recipientPrivateKey,
     limit,
     signingKey,
-    options,
-    recipientPublicKey,
   );
   if (received.length > 0) {
     await transport.ack(
@@ -119,27 +209,6 @@ export interface ReceivedAnonPacket {
   body: string;
   /** Padding profile the packet was framed with, recovered from its length. */
   profile: PacketProfile;
-  /**
-   * Sender key proven by a v2 sealed envelope, or null for a legacy packet.
-   * `null` is not "no sender": older clients could not authenticate at all.
-   */
-  senderKey: string | null;
-}
-
-export interface ReceiveAnonOptions {
-  /**
-   * Acknowledge packets that cannot be decoded so they leave the queue instead
-   * of sitting there until the TTL. Defaults to off: acknowledging is what
-   * permanently deletes a packet from the relay, so callers opt in.
-   */
-  ackUndecodable?: boolean;
-  /**
-   * A5: when set, a v2 envelope is only returned if its sender key matches (so
-   * a contact's thread only accepts packets signed by the contact), and
-   * envelopes from an old client that carry no signature are dropped as
-   * `unauthenticated` instead of being shown.
-   */
-  expectSenderKey?: string;
 }
 
 /**
@@ -153,12 +222,21 @@ export interface ReceiveAnonOptions {
  *   belong to another recipient or an older identity, so it must stay queued
  *   until the TTL instead of being destroyed.
  */
-export type DroppedPacketReason = 'undecodable' | 'unreadable' | 'unauthenticated';
+export type DroppedPacketReason = 'undecodable' | 'unreadable';
 
 export interface DroppedAnonPacket {
   packetId: string;
   reason: DroppedPacketReason;
   profile?: PacketProfile;
+}
+
+export interface ReceiveAnonOptions {
+  /**
+   * Acknowledge packets that cannot be decoded so they leave the queue instead
+   * of sitting there until the TTL. Defaults to off: acknowledging is what
+   * permanently deletes a packet from the relay, so callers opt in.
+   */
+  ackUndecodable?: boolean;
 }
 
 export interface AnonReceiveResult {
@@ -175,7 +253,6 @@ export async function receiveAnonPackets(
   limit = 32,
   signingKey?: string,
   options: ReceiveAnonOptions = {},
-  recipientPublicKey?: string,
 ): Promise<ReceivedAnonPacket[]> {
   const { packets } = await receiveAnonPacketsDetailed(
     transport,
@@ -185,7 +262,6 @@ export async function receiveAnonPackets(
     limit,
     signingKey,
     options,
-    recipientPublicKey,
   );
   return packets;
 }
@@ -202,7 +278,6 @@ export async function receiveAnonPacketsDetailed(
   limit = 32,
   signingKey?: string,
   options: ReceiveAnonOptions = {},
-  recipientPublicKey?: string,
 ): Promise<AnonReceiveResult> {
   const polled = await transport.poll(queueId, recipientToken, limit, signingKey);
   const packets = (polled as PollResult).packets || [];
@@ -227,30 +302,8 @@ export async function receiveAnonPacketsDetailed(
     try {
       const json = new TextDecoder().decode(jsonBytes);
       const sealed = JSON.parse(json);
-      // `unsealPacketAsync` both opens the packet and verifies the v2 sender
-      // signature. A packet whose signature fails throws here and never reaches
-      // the caller, so a forged/injected message cannot be displayed.
-      const opened = await unsealPacketAsync(
-        recipientPrivateKey,
-        recipientPublicKey,
-        sealed,
-      );
-      const expected = options.expectSenderKey;
-      if (expected !== undefined) {
-        if (opened.signerPublicKey === null || opened.signerPublicKey !== expected) {
-          // Either an old client without authentication or a key that is not the
-          // contact's: show nothing. Keep it queued like `unreadable`, because
-          // the packet may belong to another recipient.
-          dropped.push({ packetId: packet.packetId, reason: 'unauthenticated', profile });
-          continue;
-        }
-      }
-      messages.push({
-        packetId: packet.packetId,
-        body: opened.body,
-        profile,
-        senderKey: opened.signerPublicKey,
-      });
+      const plaintext = await unsealMessageAsync(recipientPrivateKey, sealed);
+      messages.push({ packetId: packet.packetId, body: plaintext, profile });
     } catch {
       // Shaped like a Nova packet but this key cannot open it: leave it for the
       // TTL so a co-recipient or a later identity can still read it.

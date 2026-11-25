@@ -115,7 +115,7 @@ export function saveAccount(account: AccountProfile): AccountProfile {
   try {
     localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(next));
   } catch (error) {
-    // Account persist failed
+    console.error('account: failed to persist profile', error);
     throw error;
   }
   if (typeof window !== 'undefined') {

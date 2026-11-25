@@ -3,10 +3,11 @@ import { bufferToBase64 } from '../crypto/aes';
 import { isQueueId, isQueueToken } from './ids';
 import {
   isAllowedRelayUrl,
+  isAnonInvite,
   receiveAnonPackets,
   receiveAnonPacketsDetailed,
   sendAnonMessage,
-  type ReceiveAnonOptions,
+  type AnonInvite,
 } from './session';
 import type { PacketProfile } from './types';
 import {
@@ -24,8 +25,6 @@ import {
 } from './spam';
 import type { AnonTransport, CreatedQueue } from './types';
 import { isBlocked } from './blocks';
-import type { AnonInvite } from './invite';
-import { isAnonInvite } from './invite';
 import {
   nextRelay,
   shouldRotateQueue,
@@ -129,24 +128,6 @@ export interface InboxPacket extends InboxMessage {
 }
 
 export const CONTACT_OFFER_TYPE = 'nova-anon-contact-offer';
-
-/**
- * A5: which inbox key signs outgoing envelopes.
- *
- * The queue key is what the peer's `Contact.inbox` is built from (it is the
- * invite the peer received), so it is the key the peer can pin. The identity
- * key is only used when it signs the current queue key; otherwise the peer
- * would legitimately reject the message as coming from a stranger. `null`
- * means "this inbox cannot sign" (e.g. a legacy record without a private key),
- * and the caller sends an unsigned envelope instead of breaking delivery.
- */
-function signerKeyFor(inbox: LocalInbox): string | null {
-  const candidates = [inbox.signingKey, inbox.identitySigningKey];
-  for (const candidate of candidates) {
-    if (typeof candidate === 'string' && isQueuePrivateKey(candidate)) return candidate;
-  }
-  return null;
-}
 
 function inboxIdentityKey(inbox: LocalInbox): string | undefined {
   if (inbox.identityKey) return inbox.identityKey;
@@ -393,15 +374,12 @@ export async function sendInboxMigration(
 ): Promise<boolean> {
   if (!isAnonInvite(contact.peerInvite)) return false;
   const ownInvite = inviteFromInbox(inbox);
-  const signingKey = signerKeyFor(inbox);
-  if (!isAnonInvite(ownInvite) || !signingKey) return false;
+  if (!isAnonInvite(ownInvite)) return false;
   const result = await sendToPeer(
     transport,
     contact.peerInvite,
     encodeContactOffer(ownInvite),
     standbyTransport,
-    'standard',
-    signingKey,
   );
   return Boolean(result);
 }
@@ -498,13 +476,11 @@ async function sendToPeer(
   body: string,
   standbyTransport?: AnonTransport | null,
   profile: PacketProfile = 'standard',
-  senderKey?: string,
 ): ReturnType<typeof sendAnonMessage> {
   let primaryError: unknown;
-  const options = senderKey ? { senderKey } : {};
   try {
     if (primaryTransport) {
-      const result = await sendAnonMessage(primaryTransport, invite, body, profile, options);
+      const result = await sendAnonMessage(primaryTransport, invite, body, profile);
       if (result) return result;
     }
   } catch (error) {
@@ -512,10 +488,7 @@ async function sendToPeer(
   }
   const backup = standbyInvite(invite);
   if (standbyTransport && backup) {
-    // The signature in the sealed envelope is inside the ciphertext, so it is
-    // identical on both queues: re-sealing for the fallback would change the
-    // ephemeral key but not who sent it.
-    const fallbackResult = await sendAnonMessage(standbyTransport, backup, body, profile, options);
+    const fallbackResult = await sendAnonMessage(standbyTransport, backup, body, profile);
     if (fallbackResult) return fallbackResult;
   }
   if (primaryError) throw primaryError;
@@ -529,20 +502,12 @@ export async function sendContactOffer(
   standbyTransport?: AnonTransport | null,
 ): Promise<boolean> {
   const ownInvite = inviteFromInbox(inbox);
-  // A5: sign the envelope with the identity key the peer already knows, so the
-  // first offer of a conversation proves who it came from instead of relying on
-  // the queue token alone.
-  const signingKey = signerKeyFor(inbox);
-  if (!isAnonInvite(peerInvite) || !isAnonInvite(ownInvite) || !signingKey) {
-    return false;
-  }
+  if (!isAnonInvite(peerInvite) || !isAnonInvite(ownInvite)) return false;
   const result = await sendToPeer(
     transport,
     peerInvite,
     encodeContactOffer(ownInvite),
     standbyTransport,
-    'standard',
-    signingKey,
   );
   return Boolean(result);
 }
@@ -631,7 +596,6 @@ async function ackUndecodableInboxPackets(
       limit,
       inbox.signingKey,
       { ackUndecodable: true },
-      inbox.recipientPublicKey,
     );
   } catch {
     // Best effort: the next poll retries, and a failure here must not turn a
@@ -643,7 +607,6 @@ export async function receiveInboxPackets(
   transport: AnonTransport,
   inbox: LocalInbox,
   limit = 32,
-  options: ReceiveAnonOptions = {},
 ): Promise<InboxPacket[]> {
   const received = await receiveAnonPackets(
     transport,
@@ -652,8 +615,6 @@ export async function receiveInboxPackets(
     inbox.recipientPrivateKey,
     limit,
     inbox.signingKey,
-    options,
-    inbox.recipientPublicKey,
   );
   return received.map(({ packetId, body }) => ({
     packetId,
@@ -703,15 +664,12 @@ export function sendContactMessage(
   options: ContactSendOptions = {},
 ) {
   if (!isAnonInvite(contact.peerInvite)) return Promise.resolve(null);
-  // Always sign as the local inbox's queue key: the peer verifies it against
-  // the invite it received from us.
   return sendToPeer(
     transport,
     contact.peerInvite,
     plaintext,
     options.standbyTransport,
     options.profile,
-    signerKeyFor(contact.inbox) ?? undefined,
   );
 }
 

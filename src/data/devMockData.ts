@@ -1,13 +1,4 @@
-import type {
-  ChatItem,
-  ContactProfile,
-  Story,
-  ChatMessage,
-  ChannelPost,
-  SharedMediaItem,
-} from '../types/messenger';
-import type { StickerPack } from './stickers';
-import { STICKER_PACKS } from './stickers';
+import type { ChatItem, ContactProfile, Story, ChatMessage, ChannelPost } from '../types/messenger';
 
 let mockDataPromise: Promise<{
   CURRENT_USER: { id: string; name: string; avatar: string; unreadTotal: number };
@@ -15,8 +6,8 @@ let mockDataPromise: Promise<{
   MOCK_CHATS: ChatItem[];
   CONTACT_PROFILES: Record<string, ContactProfile>;
   CONVERSATION_HISTORIES: Record<string, ChatMessage[]>;
-  KATIE_SHARED_MEDIA: SharedMediaItem[];
-  STICKER_PACKS: StickerPack[];
+  KATIE_SHARED_MEDIA: { id: string; type: 'photo' | 'video'; url: string; thumbnail: string; timestamp: number }[];
+  STICKER_PACKS: any[];
 } | null> = null;
 
 export async function loadDevMockData() {
@@ -30,7 +21,7 @@ export async function loadDevMockData() {
       CONTACT_PROFILES: module.CONTACT_PROFILES,
       CONVERSATION_HISTORIES: module.CONVERSATION_HISTORIES,
       KATIE_SHARED_MEDIA: module.KATIE_SHARED_MEDIA,
-      STICKER_PACKS,
+      STICKER_PACKS: module.STICKER_PACKS,
     }));
     return mockDataPromise;
   }
@@ -53,7 +44,7 @@ export function getDevMockDataSync() {
         CONTACT_PROFILES: module.CONTACT_PROFILES,
         CONVERSATION_HISTORIES: module.CONVERSATION_HISTORIES,
         KATIE_SHARED_MEDIA: module.KATIE_SHARED_MEDIA,
-        STICKER_PACKS,
+        STICKER_PACKS: module.STICKER_PACKS,
       };
     } catch {
       return null;

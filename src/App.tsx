@@ -977,19 +977,14 @@ export default function App() {
   const mobileScreen = screenForBottomTab(activeBottomTab);
   const mobileChannelListVisible =
     mobileScreen === 'channel' && (mobileChannelListOpen || !activeChannelId);
-  // The chats tab owns two panes: the list and an open conversation. The tab
-  // alone can't tell them apart (opening a chat keeps the tab on 'chats'), so an
-  // open conversation wins while that tab is active.
   const mobileScreenSlot: string =
-    mobileScreen === 'chats' && currentScreen === 'chat'
-      ? 'chat'
-      : mobileScreen === 'channel'
-        ? mobileChannelListVisible
-          ? 'channel-list'
-          : 'channel'
-        : mobileScreen === 'anonymous'
-          ? 'contacts'
-          : mobileScreen;
+    mobileScreen === 'channel'
+      ? mobileChannelListVisible
+        ? 'channel-list'
+        : 'channel'
+      : mobileScreen === 'anonymous'
+        ? 'contacts'
+        : mobileScreen;
   const mobileScreenSlots = useSeenScreens<string>(mobileScreenSlot, ['chats']);
 
   const renderMobileScreen = (slot: string) => {

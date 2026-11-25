@@ -211,7 +211,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChannel?.(community.channelId)}
-                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-2xl px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
                     aria-label={`${t('communities.openChannel')}: ${
                       channelNames.get(community.channelId) ?? community.channelId
                     }`}
@@ -222,7 +222,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChat?.(community.discussionGroupId)}
-                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-2xl px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
                     aria-label={`${t('communities.openDiscussion')}: ${
                       discussionNames.get(community.discussionGroupId) ?? community.discussionGroupId
                     }`}

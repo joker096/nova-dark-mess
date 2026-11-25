@@ -34,6 +34,7 @@ import {
   MapPin,
   Megaphone,
   UserRound,
+  Sparkles,
   Archive,
   Cloud,
   Trash2,
@@ -45,6 +46,7 @@ import {
   Loader2,
   RotateCcw,
   ArrowDown,
+  MoreVertical,
 } from "lucide-react";
 import { getAllDrafts, subscribeDraftChanges } from "../lib/messaging/drafts";
 
@@ -170,22 +172,8 @@ export const ChatsScreen = forwardRef<
   );
 
   useEffect(() => {
-    return subscribeDraftChanges((detail) => {
-      if (!detail?.chatId) {
-        setDrafts(getAllDrafts());
-        return;
-      }
-      // Only the chat that changed is touched: typing in one conversation must
-      // not re-read every stored draft and re-render the whole list.
-      const { chatId, text } = detail;
-      setDrafts((prev) => {
-        const nextText = text.trim() ? text : '';
-        if ((prev[chatId] ?? '') === nextText) return prev;
-        const next = { ...prev };
-        if (nextText) next[chatId] = nextText;
-        else delete next[chatId];
-        return next;
-      });
+    return subscribeDraftChanges(() => {
+      setDrafts(getAllDrafts());
     });
   }, []);
 
@@ -358,16 +346,11 @@ export const ChatsScreen = forwardRef<
   const [searchFilter, setSearchFilter] = useState<
     "all" | "chats" | "messages"
   >("all");
-
-  // Ensure search is cleared on mount (prevents hydration/state pollution issues)
-  useEffect(() => {
-    setSearchQuery("");
-    setSearchFilter("all");
-  }, []);
   const [storyViewerIndex, setStoryViewerIndex] = useState<number | null>(null);
   const [isStoryComposerOpen, setIsStoryComposerOpen] = useState(false);
   const storyFeed = useMemo(() => getStoryFeed(stories, now), [stories, now]);
   const [newChatModalOpen, setNewChatModalOpen] = useState(false);
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const quickSearchChipsRef = useWheelScroll();
   const storiesRef = useWheelScroll();
@@ -833,6 +816,88 @@ export const ChatsScreen = forwardRef<
         </div>
       )}
 
+      {/* Top Header: Minimal title + Search + Menu */}
+      <div className="pt-2 px-4 pb-2 flex items-center justify-between shrink-0">
+        {/* Title - smaller, "Chats" on mobile, nickname on desktop */}
+        <h1 className="lg:hidden truncate text-[14px] font-semibold text-[var(--text-primary)] tracking-tight">
+          {t('common.chats')}
+        </h1>
+        <h1 className="hidden lg:block truncate text-[14px] font-medium text-[var(--text-secondary)] tracking-tight">
+          {account.nickname}
+        </h1>
+
+        {/* Action icons on right - Mobile: Search + Menu; Desktop: minimal */}
+        <div className="flex shrink-0 items-center gap-1">
+          {/* Search button (mobile only) */}
+          <button
+            onClick={() => searchInputRef.current?.focus()}
+            className="lg:hidden w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:scale-90"
+            aria-label={t('chats.search', { defaultValue: 'Search' })}
+            title={t('chats.search', { defaultValue: 'Search' })}
+          >
+            <Search className="w-4 h-4" />
+          </button>
+
+          {/* Menu button (mobile only) - overflow for premium, select mode, etc. */}
+          <button
+            onClick={() => setHeaderMenuOpen(true)}
+            className="lg:hidden w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:scale-90"
+            aria-label={t('common.menu', { defaultValue: 'Menu' })}
+            title={t('common.menu', { defaultValue: 'Menu' })}
+          >
+            <MoreVertical className="w-4 h-4" />
+          </button>
+
+          {/* Desktop: Settings button (avatar/settings in sidebar) */}
+          <button
+            onClick={onOpenSettings}
+            className="hidden lg:flex w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:scale-90"
+            aria-label={t('settings.title')}
+            title={t('settings.title')}
+          >
+            <Settings className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Header Menu (overflow) */}
+      {headerMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150" onClick={() => setHeaderMenuOpen(false)}>
+          <div className="fixed bottom-0 left-0 right-0 animate-in slide-in-from-bottom-5 duration-200 bg-[var(--nova-surface)] border-t border-[var(--nova-border-subtle)] rounded-t-2xl p-4 space-y-3 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">{t('common.more', { defaultValue: 'More' })}</h3>
+              <button onClick={() => setHeaderMenuOpen(false)} className="w-8 h-8 rounded-full hover:bg-[var(--nova-overlay-weak)] flex items-center justify-center text-[var(--text-secondary)] transition" aria-label={t('common.close')} title={t('common.close')}><X className="w-4 h-4" /></button>
+            </div>
+            <button onClick={() => { setHeaderMenuOpen(false); onOpenPremium(); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--nova-overlay-weak)] transition">
+              <div className="w-8 h-8 rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center"><Sparkles className="w-4 h-4" /></div>
+              <span>{t('premium.title')}</span>
+            </button>
+            <button onClick={() => { setHeaderMenuOpen(false); toggleSelectMode(); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--nova-overlay-weak)] transition">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center"><Check className="w-4 h-4" /></div>
+              <span>{selectMode ? t('common.cancel', { defaultValue: 'Cancel' }) : t('common.select', { defaultValue: 'Select' })}</span>
+            </button>
+            {onOpenAnonymous && (
+              <button onClick={() => { setHeaderMenuOpen(false); onOpenAnonymous(); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--nova-overlay-weak)] transition">
+                <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center"><UserRound className="w-4 h-4" /></div>
+                <span>{t('common.contacts')}</span>
+              </button>
+            )}
+            <button onClick={() => { setHeaderMenuOpen(false); setNewChatModalOpen(true); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--nova-overlay-weak)] transition">
+              <div className="w-8 h-8 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center"><Plus className="w-4 h-4" /></div>
+              <span>{t('chats.newChat')}</span>
+            </button>
+            <button onClick={() => { setHeaderMenuOpen(false); setEditingFolder(null); setIsFolderModalOpen(true); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--nova-overlay-weak)] transition">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center"><Folder className="w-4 h-4" /></div>
+              <span>{t('foldersObj.title')}</span>
+            </button>
+            <button onClick={() => { setHeaderMenuOpen(false); onOpenSettings(); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--nova-overlay-weak)] transition">
+              <div className="w-8 h-8 rounded-xl bg-[var(--nova-border-color)]/20 text-[var(--text-secondary)] flex items-center justify-center"><Settings className="w-4 h-4" /></div>
+              <span>{t('settings.title')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* PROMINENT TOP REAL-TIME CHAT SEARCH BAR */}
       <div className="px-5 pt-1 pb-2 shrink-0">
         <div className="relative flex items-center">
@@ -848,7 +913,7 @@ export const ChatsScreen = forwardRef<
               if (e.key === "Escape") setSearchQuery("");
             }}
             placeholder="Search conversations by contact name..."
-            className="w-full bg-[var(--bg-surface-2)] border border-[var(--border)] focus:border-[var(--nova-accent-color)] focus:bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] text-xs rounded-full pl-10 pr-24 py-2 transition-all shadow-inner focus:outline-none"
+            className="w-full bg-[var(--bg-surface-2)] border border-[var(--border)] focus:border-[var(--nova-accent-color)] focus:bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] text-xs rounded-full pl-10 pr-24 py-2.5 transition-all shadow-inner focus:outline-none"
           />
 
           <div className="absolute right-2.5 flex items-center gap-1">
@@ -1018,7 +1083,7 @@ export const ChatsScreen = forwardRef<
                               role="button"
                               aria-label={`Chat with ${chat.name}`}
                               tabIndex={0}
-                              className={`group relative border rounded-xl p-2 transition-all duration-150 cursor-pointer flex items-center gap-2.5 shadow-sm ${
+                              className={`group relative border rounded-xl p-3 transition-all duration-150 cursor-pointer flex items-center gap-3 shadow-sm ${
                                 isSelected
                                   ? "bg-[var(--bg-surface-2)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30"
                                   : "bg-[var(--bg-app)] hover:bg-[var(--bg-surface-2)] active:bg-[var(--bg-hover)] border border-[var(--border)]"
@@ -1027,31 +1092,31 @@ export const ChatsScreen = forwardRef<
                               {/* Avatar Slot */}
                               <div className="relative shrink-0">
                                 {chat.isChannel ? (
-                                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--text-on-accent)] shadow-inner font-bold">
+                                  <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--text-on-accent)] shadow-inner font-bold">
                                     <svg
-                                      className="w-4.5 h-4.5 fill-[var(--text-on-accent)]"
+                                      className="w-6 h-6 fill-[var(--text-on-accent)]"
                                       viewBox="0 0 24 24"
                                     >
                                       <path d="M12 2L10 7H14L12 2ZM7 6L9 9H5L7 6ZM17 6L15 9H19L17 6ZM11 11H13V19H15V22H9V19H11V11ZM4 11H7V15C7 16.5 8 17.5 9.5 17.8V15.5C8.8 15.2 8.5 14.5 8.5 13.8V11H4ZM20 11H17V15C17 16.5 16 17.5 14.5 17.8V15.5C15.2 15.2 15.5 14.5 15.5 13.8V11H20Z" />
                                     </svg>
                                   </div>
                                 ) : chat.groupAvatars ? (
-                                  <div className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] relative overflow-hidden border border-[var(--border-strong)] flex items-center justify-center">
-                                    <div className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full overflow-hidden border border-[var(--border-strong)]">
+                                  <div className="w-11 h-11 rounded-full bg-[var(--bg-surface-2)] relative overflow-hidden border border-[var(--border-strong)] flex items-center justify-center">
+                                    <div className="absolute top-0.5 left-1 w-6 h-6 rounded-full overflow-hidden border border-[var(--border-strong)]">
                                       <LazyMedia
                                         src={chat.groupAvatars[0]}
                                         alt=""
                                         className="w-full h-full object-cover"
                                       />
                                     </div>
-                                    <div className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full overflow-hidden border border-[var(--border-strong)]">
+                                    <div className="absolute top-0.5 right-1 w-6 h-6 rounded-full overflow-hidden border border-[var(--border-strong)]">
                                       <LazyMedia
                                         src={chat.groupAvatars[1]}
                                         alt=""
                                         className="w-full h-full object-cover"
                                       />
                                     </div>
-                                    <div className="absolute bottom-0.5 left-2 w-5 h-5 rounded-full overflow-hidden border border-[var(--border-strong)]">
+                                    <div className="absolute bottom-0.5 left-3 w-6 h-6 rounded-full overflow-hidden border border-[var(--border-strong)]">
                                       <LazyMedia
                                         src={chat.groupAvatars[2]}
                                         alt=""
@@ -1060,7 +1125,7 @@ export const ChatsScreen = forwardRef<
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative">
+                                  <div className="w-11 h-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative">
                                     {chat.avatar ? (
                                       <LazyMedia
                                         src={chat.avatar}
@@ -1080,7 +1145,7 @@ export const ChatsScreen = forwardRef<
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between mb-0.5">
                                   <div className="flex items-center gap-1.5 truncate">
-                                    <h2 className="font-semibold text-[var(--text-primary)] text-[13px] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
+                                    <h2 className="font-semibold text-[var(--text-primary)] text-[15px] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
                                       {highlightMatch(chat.name, searchQuery)}
                                     </h2>
                                     {nameMatches && (
@@ -1094,13 +1159,13 @@ export const ChatsScreen = forwardRef<
                                       </span>
                                     )}
                                   </div>
-                                  <span className="text-[10px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-2">
+                                  <span className="text-[11px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-2">
                                     {chat.time}
                                   </span>
                                 </div>
 
                                 <div className="flex items-center justify-between">
-<p className="text-[11px] text-[var(--nova-text-muted)] truncate font-normal leading-snug pr-2">
+                                  <p className="text-[13px] text-[var(--nova-text-muted)] truncate font-normal leading-snug pr-2">
                                     {snippetMatches ? (
                                       highlightMatch(chat.snippet, searchQuery)
                                     ) : matchingHistMsg ? (
@@ -1127,7 +1192,7 @@ export const ChatsScreen = forwardRef<
                                     {unreadCount > 0 && (
                                       <div
                                         data-testid={`unread-${chat.id}`}
-                                        className="min-w-[18px] h-4 px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30"
+                                        className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30"
                                       >
                                         {unreadCount}
                                       </div>
@@ -1214,13 +1279,13 @@ export const ChatsScreen = forwardRef<
             >
               <button
                 onClick={() => setIsStoryComposerOpen(true)}
-                className="w-[72px] h-[96px] rounded-[18px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
+                className="w-[84px] h-[116px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-2 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
-                <span className="w-7 h-7 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
-                  <Plus className="w-3.5 h-3.5" />
+                <span className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
+                  <Plus className="w-4 h-4" />
                 </span>
-                <span className="text-[10px] font-medium text-center leading-tight max-w-[64px]">
+                <span className="text-[11px] font-medium text-center leading-tight max-w-[72px]">
                   {t("stories.addStory")}
                 </span>
               </button>
@@ -1228,7 +1293,7 @@ export const ChatsScreen = forwardRef<
                 <button
                   key={story.id}
                   onClick={() => setStoryViewerIndex(index)}
-                  className="w-[72px] h-[96px] rounded-[18px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
+                  className="w-[84px] h-[116px] rounded-[20px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
                   aria-label={`Story from ${story.name}`}
                 >
                   <LazyMedia
@@ -1239,7 +1304,7 @@ export const ChatsScreen = forwardRef<
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
                   {/* Extra band behind the avatar + name so labels stay legible on
                       bright covers, where the full-card scrim is not enough. */}
-                  <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
 
                   <div className="absolute top-2 left-2 h-5 min-w-5 px-1 rounded-full bg-black/50 backdrop-blur-md text-[10px] font-semibold text-[var(--nova-text-primary)] flex items-center justify-center border border-[var(--nova-border-color)]">
                     {isStoryScheduled(story, now) ? (
@@ -1249,15 +1314,15 @@ export const ChatsScreen = forwardRef<
                     )}
                   </div>
 
-                  <div className="absolute bottom-1.5 inset-x-0 flex flex-col items-center">
-                    <div className="w-5 h-5 rounded-full overflow-hidden border-[1.5px] border-[var(--nova-accent-color)] shadow-sm mb-0.5 bg-black/40">
+                  <div className="absolute bottom-2 inset-x-0 flex flex-col items-center">
+                    <div className="w-6 h-6 rounded-full overflow-hidden border-[1.5px] border-[var(--nova-accent-color)] shadow-sm mb-1 bg-black/40">
                       <LazyMedia
                         src={story.avatar}
                         alt=""
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <span className="text-[10px] font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[64px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                    <span className="text-[11px] font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[76px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                       {story.name}
                     </span>
                   </div>
@@ -1401,7 +1466,7 @@ export const ChatsScreen = forwardRef<
                       role="button"
                       aria-label={`Chat with ${chat.name}, ${chat.time}`}
                       tabIndex={0}
-                      className={`group relative border rounded-xl p-2 transition-all duration-150 cursor-pointer flex items-center gap-2.5 shadow-sm ${
+                      className={`group relative border rounded-xl p-3 transition-all duration-150 cursor-pointer flex items-center gap-3 shadow-sm ${
                         isSelected
                           ? "bg-[var(--nova-surface-high)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30"
                           : "bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)]"
@@ -1410,31 +1475,31 @@ export const ChatsScreen = forwardRef<
                       {/* Avatar Slot */}
                       <div className="relative shrink-0">
                         {chat.isChannel ? (
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] shadow-inner font-bold">
+                          <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] shadow-inner font-bold">
                             <svg
-                              className="w-4.5 h-4.5 fill-[var(--nova-text-primary)]"
+                              className="w-5 h-5 fill-[var(--nova-text-primary)]"
                               viewBox="0 0 24 24"
                             >
                               <path d="M12 2L10 7H14L12 2ZM7 6L9 9H5L7 6ZM17 6L15 9H19L17 6ZM11 11H13V19H15V22H9V19H11V11ZM4 11H7V15C7 16.5 8 17.5 9.5 17.8V15.5C8.8 15.2 8.5 14.5 8.5 13.8V11H4ZM20 11H17V15C17 16.5 16 17.5 14.5 17.8V15.5C15.2 15.2 15.5 14.5 15.5 13.8V11H20Z" />
                             </svg>
                           </div>
                         ) : chat.groupAvatars ? (
-                          <div className="w-8 h-8 rounded-full bg-[var(--nova-surface-high)] relative overflow-hidden border border-[var(--nova-border-subtle)] flex items-center justify-center">
-                            <div className="absolute top-0.5 left-0.5 w-4.5 h-4.5 rounded-full overflow-hidden border border-[#17181e]">
+                          <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)] relative overflow-hidden border border-[var(--nova-border-subtle)] flex items-center justify-center">
+                            <div className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full overflow-hidden border border-[#17181e]">
                               <LazyMedia
                                 src={chat.groupAvatars[0]}
                                 alt=""
                                 className="w-full h-full object-cover"
                               />
                             </div>
-                            <div className="absolute top-0.5 right-0.5 w-4.5 h-4.5 rounded-full overflow-hidden border border-[#17181e]">
+                            <div className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full overflow-hidden border border-[#17181e]">
                               <LazyMedia
                                 src={chat.groupAvatars[1]}
                                 alt=""
                                 className="w-full h-full object-cover"
                               />
                             </div>
-                            <div className="absolute bottom-0.5 left-2 w-4.5 h-4.5 rounded-full overflow-hidden border border-[#17181e]">
+                            <div className="absolute bottom-0.5 left-2.5 w-5 h-5 rounded-full overflow-hidden border border-[#17181e]">
                               <LazyMedia
                                 src={chat.groupAvatars[2]}
                                 alt=""
@@ -1443,7 +1508,7 @@ export const ChatsScreen = forwardRef<
                             </div>
                           </div>
                         ) : (
-                          <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] relative">
+                          <div className="w-11 h-11 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] relative">
                             <LazyMedia
                               src={chat.avatar}
                               alt={chat.name}
@@ -1460,7 +1525,7 @@ export const ChatsScreen = forwardRef<
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-0.5">
                           <div className="flex items-center gap-1.5 truncate">
-                            <h2 className="font-semibold text-[var(--nova-text-primary)] text-[13px] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
+                            <h2 className="font-semibold text-[var(--nova-text-primary)] text-[15px] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
                               {chat.name}
                             </h2>
                             {isBotChat(chat.id) && (
@@ -1469,13 +1534,13 @@ export const ChatsScreen = forwardRef<
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-2">
+                          <span className="text-[11px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-2">
                             {chat.time}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-between">
-                          <p className="text-[12px] text-[var(--nova-text-muted)] truncate font-normal leading-snug pr-2">
+                          <p className="text-[13px] text-[var(--nova-text-muted)] truncate font-normal leading-snug pr-2">
                             {drafts[chat.id] ? (
                               <>
                                 <span className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">
@@ -1523,7 +1588,7 @@ export const ChatsScreen = forwardRef<
                             {unreadCount > 0 && (
                               <div
                                 data-testid={`unread-${chat.id}`}
-                                className="min-w-[18px] h-4 px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30"
+                                className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30"
                               >
                                 {unreadCount}
                               </div>

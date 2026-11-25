@@ -43,7 +43,7 @@ export function clearLastGpsFix(): void {
     try {
       localStorage.removeItem(LEGACY_LAST_FIX_KEY);
     } catch (error) {
-      // Failed to remove GPS fix
+      console.error('mesh map: failed to remove a previously stored GPS fix', error);
     }
   }
   if (hadFix && typeof window !== 'undefined') {

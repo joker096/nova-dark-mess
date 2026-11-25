@@ -72,12 +72,12 @@ describe('FolderModal - open/close', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('renders the icon picker as a grid', () => {
+  it('renders the icon picker as a horizontally scrollable list', () => {
     renderModal();
     const list = screen.getByTestId('folder-icon-list');
-    expect(list.className).toContain('grid');
-    expect(list.className).toContain('grid-cols-7');
-    expect(list.className).toContain('gap-2');
+    expect(list.className).toContain('overflow-x-auto');
+    expect(list.className).toContain('touch-pan-x');
+    expect(list.className).toContain('no-scrollbar');
   });
 });
 

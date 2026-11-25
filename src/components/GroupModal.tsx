@@ -1,5 +1,6 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
 import {
@@ -17,14 +18,6 @@ import {
   MessageSquare,
   Key,
   RotateCcw,
-  Plus,
-  Wifi,
-  Unlock,
-  Lock,
-  KeyRound,
-  RefreshCw,
-  Copy,
-  AlertTriangle,
 } from 'lucide-react';
 import {
   createGroupSession,
@@ -37,16 +30,6 @@ import { createAnonTransport } from '../lib/anon/transport';
 import { InMemoryAnonRelay } from '../lib/anon/relay';
 import { x25519 } from '@noble/curves/ed25519.js';
 import { LazyMedia } from './LazyMedia';
-import { NovaBottomSheet } from '../lib/ui/NovaBottomSheet';
-import { NovaIconButton } from '../lib/ui/NovaIconButton';
-import {
-  SettingsTabs,
-  SettingsSection,
-  SettingsTile,
-  IconToggle,
-  SettingsSheet,
-  HoldToConfirm,
-} from '../components/settings/settingsPrimitives';
 
 interface GroupMember {
   memberId: string;
@@ -123,10 +106,11 @@ export const GroupModal: React.FC<GroupModalProps> = ({
   existingGroup,
 }) => {
   const { t } = useLanguage();
+  const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
   const { encryptAndSendMessage, identity } = useSecurity();
   const { account } = useAccount();
 
-  const [activeTab, setActiveTab] = useState<'create' | 'members' | 'manage'>(existingGroup ? 'members' : 'create');
+  const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'members'>(existingGroup ? 'members' : 'create');
   const [groupName, setGroupName] = useState('');
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [members, setMembers] = useState<GroupMember[]>(existingGroup?.members || []);
@@ -138,12 +122,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
   const [isRotating, setIsRotating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [showExportKey, setShowExportKey] = useState(false);
-  const [exportKeyText, setExportKeyText] = useState('');
-  const [showImportKey, setShowImportKey] = useState(false);
-  const [importKeyText, setImportKeyText] = useState('');
-  const [showSendMessage, setShowSendMessage] = useState(false);
-  const [sendMessageText, setSendMessageText] = useState('');
+
   const transport = createAnonTransport({ relayUrl });
 
   // Initialize with some test members if creating new
@@ -182,7 +161,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       setSession(newSession);
       setGroupId(`g_${Date.now()}`);
       setSuccessMsg(`Group "${groupName}" created!`);
-
+      
       // Distribute keys to all members
       setIsDistributing(true);
       const result = await distributeGroupSession(
@@ -191,12 +170,12 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         newSession
       );
       setIsDistributing(false);
-
+      
       if (result.failed.length > 0) {
         setErrorMsg(`Failed to distribute keys to: ${result.failed.join(', ')}`);
       } else {
         setSuccessMsg(`Group created and keys distributed to ${result.delivered.length} members!`);
-
+        
         // Save to localStorage
         const groupData = {
           id: groupId,
@@ -209,7 +188,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           })),
         };
         localStorage.setItem(`anon_group_${groupId}`, JSON.stringify(groupData));
-
+        
         if (onGroupCreated) onGroupCreated(groupId);
         setActiveTab('members');
       }
@@ -230,25 +209,25 @@ export const GroupModal: React.FC<GroupModalProps> = ({
   const handleRemoveMember = async (memberId: string) => {
     const memberToRemove = members.find(m => m.memberId === memberId);
     if (!memberToRemove || memberToRemove.isSelf) return;
-
+    
     setIsRotating(true);
     try {
       const remainingMembers = members.filter(m => m.memberId !== memberId);
       const newSession = await rotateGroupSession(session!, remainingMembers.map(m => m.invite.queueId));
-
+      
       // Distribute new key
       const result = await distributeGroupSession(
         () => transport,
         remainingMembers.map(m => ({ memberId: m.memberId, invite: m.invite })),
         newSession
       );
-
+      
       setSession(newSession);
       setMembers(remainingMembers.map(m => ({
         ...m,
         isAdmin: m.isAdmin || m.isSelf,
       })));
-
+      
       // Update stored group
       const groupData = {
         id: groupId,
@@ -261,7 +240,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         })),
       };
       localStorage.setItem(`anon_group_${groupId}`, JSON.stringify(groupData));
-
+      
       setSuccessMsg('Member removed and key rotated!');
     } catch (err) {
       setErrorMsg(`Failed to remove member: ${err}`);
@@ -272,7 +251,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 
   const handleSendMessage = async (message: string) => {
     if (!message.trim() || !session) return;
-
+    
     try {
       await sendEncryptedGroupMessage(
         transport,
@@ -281,8 +260,6 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         message
       );
       setSuccessMsg('Message sent!');
-      setShowSendMessage(false);
-      setSendMessageText('');
     } catch (err) {
       setErrorMsg(`Failed to send: ${err}`);
     }
@@ -306,266 +283,31 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     }
   };
 
-  const handleExportKey = () => {
-    const groupData = localStorage.getItem(`anon_group_${groupId}`);
-    if (groupData) {
-      setExportKeyText(groupData);
-      setShowExportKey(true);
-    }
-  };
-
-  const handleCopyExportKey = async () => {
-    try {
-      await navigator.clipboard.writeText(exportKeyText);
-      setSuccessMsg('Group data copied to clipboard!');
-    } catch {
-      setErrorMsg('Failed to copy');
-    }
-  };
-
-  const handleImportKey = () => {
-    setShowImportKey(true);
-  };
-
-  const handleConfirmImport = () => {
-    if (!importKeyText.trim()) return;
-    try {
-      localStorage.setItem(`anon_group_${groupId}`, importKeyText);
-      setSuccessMsg('Group imported!');
-      setShowImportKey(false);
-      setImportKeyText('');
-    } catch {
-      setErrorMsg('Invalid group data');
-    }
-  };
-
-  const handleDeleteGroup = () => {
-    localStorage.removeItem(`anon_group_${groupId}`);
-    onClose();
-  };
-
   if (!isOpen) return null;
 
-  const tabs = [
-    { key: 'create', label: existingGroup ? t('group.settings') : t('group.create'), icon: <Settings className="w-4 h-4" />, disabled: !!existingGroup },
-    { key: 'members', label: t('group.members'), icon: <Users className="w-4 h-4" />, disabled: !session },
-    { key: 'manage', label: t('group.manage'), icon: <Shield className="w-4 h-4" />, disabled: !session },
-  ];
-
-  const renderCreateTab = () => (
-    <>
-      <SettingsSection title={t('group.basicSettings')}>
-        <div>
-          <label className="block text-sm font-medium text-[var(--nova-text-secondary)] mb-1">
-            {t('group.name')}
-          </label>
-          <input
-            value={groupName}
-            onChange={(e) => setGroupName(e.target.value)}
-            placeholder="Group name"
-            className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[var(--nova-text-secondary)] mb-1">
-            {t('group.relayUrl')}
-          </label>
-          <input
-            value={relayUrl}
-            onChange={(e) => setRelayUrl(e.target.value)}
-            placeholder="http://relay.example"
-            className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
-          />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <label className="block text-sm font-medium text-[var(--nova-text-secondary)]">
-              {t('group.members')} ({members.length})
-            </label>
-            <SettingsTile
-              icon={<UserPlus className="w-4 h-4" />}
-              label={t('group.addMember')}
-              onClick={handleAddMember}
-            />
-          </div>
-          <div className="space-y-1 max-h-48 overflow-y-auto">
-            {members.map((member) => (
-              <label key={member.memberId} className="flex items-center gap-2 text-sm text-[var(--nova-text-secondary)] cursor-pointer">
-                <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                  {member.avatar ? (
-                    <LazyMedia src={member.avatar} alt="" className="w-full h-full rounded-full object-cover" />
-                  ) : (
-                    <span className="text-xs font-bold">{member.displayName?.charAt(0)}</span>
-                  )}
-                </div>
-                <span className="truncate flex-1">{member.displayName}</span>
-                {member.isSelf && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
-                    {t('group.you')}
-                  </span>
-                )}
-                {member.isAdmin && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded">
-                    <Crown className="w-3 h-3 inline mr-0.5" /> {t('group.admin')}
-                  </span>
-                )}
-              </label>
-            ))}
-          </div>
-        </div>
-      </SettingsSection>
-
-      <SettingsSection title={t('group.actions')} divider>
-        <div className="flex gap-2">
-          <button
-            onClick={handleCreateGroup}
-            disabled={isCreating || !groupName.trim() || members.length < 2}
-            className="flex-1 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isCreating ? 'Creating...' : t('group.create')}
-          </button>
-          <SettingsTile
-            icon={<X className="w-4 h-4" />}
-            label={t('common.cancel')}
-            onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
-            tone="default"
-          />
-        </div>
-      </SettingsSection>
-    </>
-  );
-
-  const renderMembersTab = () => (
-    <>
-      <SettingsSection title={`${t('group.members')} (${members.length})`}>
-        <div className="space-y-2">
-          {members.map((member) => (
-            <div
-              key={member.memberId}
-              className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
-            >
-              <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                {member.avatar ? (
-                  <LazyMedia src={member.avatar} alt="" className="w-full h-full rounded-full object-cover" />
-                ) : (
-                  <span className="text-sm font-bold">{member.displayName?.charAt(0)}</span>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm text-[var(--nova-text-primary)] truncate">
-                  {member.displayName}
-                  {member.isSelf && <span className="ml-1 text-xs text-[var(--nova-accent-color)]">({t('group.you')})</span>}
-                </p>
-                <p className="text-xs text-[var(--nova-text-muted)] truncate">
-                  {member.invite.queueId.slice(0, 16)}...
-                </p>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {member.isAdmin && (
-                  <span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded flex items-center gap-1">
-                    <Crown className="w-3 h-3" /> {t('group.admin')}
-                  </span>
-                )}
-                {!member.isSelf && (
-                  <NovaIconButton
-                    icon={<UserX className="w-4 h-4" />}
-                    label={t('group.removeMember')}
-                    onClick={() => handleRemoveMember(member.memberId)}
-                    disabled={isRotating}
-                    size={32}
-                  />
-                )}
-                {member.isSelf && (
-                  <span className="px-2 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
-                    {t('group.you')}
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </SettingsSection>
-
-      {session && (
-        <SettingsSection title={t('group.session')} divider>
-          <div className="flex items-center justify-between">
-            <h4 className="font-medium text-sm text-[var(--nova-text-secondary)]">
-              {t('group.session')}
-            </h4>
-            <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
-              v{session.version} • {session.members.length} members
-            </span>
-          </div>
-          <div className="mt-2 flex gap-2">
-            <SettingsTile
-              icon={<RotateCcw className="w-4 h-4" />}
-              label={isRotating ? 'Rotating...' : t('group.rotateKey')}
-              onClick={handleRotateKey}
-              disabled={isRotating}
-            />
-            <SettingsTile
-              icon={<Send className="w-4 h-4" />}
-              label={t('group.sendTestMessage')}
-              onClick={() => { setShowSendMessage(true); setSendMessageText('Test message'); }}
-            />
-          </div>
-        </SettingsSection>
-      )}
-    </>
-  );
-
-  const renderManageTab = () => (
-    <>
-      <SettingsSection title={t('group.dangerZone')}>
-        <HoldToConfirm
-          label={t('group.deleteGroup')}
-          holdLabel={t('group.deleteGroup')}
-          onConfirm={handleDeleteGroup}
-          disabled={!groupId}
-          tone="danger"
-        />
-        <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1 mt-2">
-          {t('group.confirmDelete')}
-        </p>
-      </SettingsSection>
-
-      <SettingsSection title={t('group.exportImport')} divider>
-        <div className="space-y-2">
-          <SettingsTile
-            icon={<Key className="w-4 h-4" />}
-            label={t('group.exportKey')}
-            description={t('group.exportKeyDesc')}
-            onClick={handleExportKey}
-          />
-          <SettingsTile
-            icon={<Unlock className="w-4 h-4" />}
-            label={t('group.importKey')}
-            description={t('group.importKeyDesc')}
-            onClick={handleImportKey}
-          />
-        </div>
-      </SettingsSection>
-    </>
-  );
-
-  const tabContent = activeTab === 'create' ? renderCreateTab() :
-    activeTab === 'members' ? renderMembersTab() :
-    renderManageTab();
-
   return (
-    <NovaBottomSheet
-      isOpen={isOpen}
-      onClose={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
-      title={existingGroup ? 'Group Settings' : 'Create Group'}
-      maxHeight="lg"
-      closeButtonLabel={t('common.close')}
-      showCloseButton
-      closeOnOverlayClick
-      closeOnEscape
+    <div
+      ref={dialogRef}
+      onClick={() => onClose()}
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
     >
-      <div className="space-y-4">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl animate-in slide-in-from-bottom-2"
+      >
+        <div className="flex items-center justify-between">
+          <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">
+            {existingGroup ? 'Group Settings' : 'Create Group'}
+          </h3>
+          <button
+            onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
+            className="p-1 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]"
+            aria-label={t('common.close')}
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
         {errorMsg && (
           <div className="text-red-400 text-sm mb-3 p-2 bg-red-500/10 rounded-lg" role="alert">
             {errorMsg}
@@ -577,105 +319,297 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           </div>
         )}
 
-        <SettingsTabs
-          tabs={tabs}
-          active={activeTab}
-          onChange={(key) => setActiveTab(key as 'create' | 'members' | 'manage')}
-          className="border-b border-[var(--nova-border-subtle)] shrink-0"
-        />
+        {/* Tabs */}
+        <div className="flex gap-1 border-b border-[var(--nova-border-subtle)] mb-4">
+          <button
+            onClick={() => setActiveTab('create')}
+            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+              activeTab === 'create'
+                ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
+                : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
+            }`}
+            disabled={!!existingGroup}
+          >
+            {existingGroup ? t('group.settings') : t('group.create')}
+          </button>
+          <button
+            onClick={() => setActiveTab('members')}
+            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+              activeTab === 'members'
+                ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
+                : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
+            }`}
+            disabled={!session}
+          >
+            {t('group.members')}
+          </button>
+          <button
+            onClick={() => setActiveTab('manage')}
+            className={`px-3 py-2 text-sm font-medium border-b-2 transition ${
+              activeTab === 'manage'
+                ? 'border-[var(--nova-accent-color)] text-[var(--nova-accent-color)]'
+                : 'border-transparent text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
+            }`}
+            disabled={!session}
+          >
+            {t('group.manage')}
+          </button>
+        </div>
 
-        {tabContent}
+        {/* Create Tab */}
+        {activeTab === 'create' && (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-[var(--nova-text-secondary)] mb-1">
+                {t('group.name')}
+              </label>
+              <input
+                value={groupName}
+                onChange={(e) => setGroupName(e.target.value)}
+                placeholder="Group name"
+                className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-[var(--nova-text-secondary)] mb-1">
+                {t('group.relayUrl')}
+              </label>
+              <input
+                value={relayUrl}
+                onChange={(e) => setRelayUrl(e.target.value)}
+                placeholder="http://relay.example"
+                className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-sm font-medium text-[var(--nova-text-secondary)]">
+                  {t('group.members')} ({members.length})
+                </label>
+                <button
+                  onClick={handleAddMember}
+                  className="px-2 py-1 text-xs font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80"
+                >
+                  <UserPlus className="w-3.5 h-3.5 inline mr-1" /> {t('group.addMember')}
+                </button>
+              </div>
+              <div className="space-y-1 max-h-48 overflow-y-auto">
+                {members.map((member) => (
+                  <label key={member.memberId} className="flex items-center gap-2 text-sm text-[var(--nova-text-secondary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!member.isSelf}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          // Already in members array
+                        }
+                      }}
+                      disabled={member.isSelf}
+                    />
+                    <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                      {member.avatar ? (
+                        <LazyMedia src={member.avatar} alt="" className="w-full h-full rounded-full object-cover" />
+                      ) : (
+                        <span className="text-xs font-bold">{member.displayName?.charAt(0)}</span>
+                      )}
+                    </div>
+                    <span className="truncate flex-1">{member.displayName}</span>
+                    {member.isSelf && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
+                        {t('group.you')}
+                      </span>
+                    )}
+                    {member.isAdmin && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded">
+                        <Crown className="w-3 h-3 inline mr-0.5" /> {t('group.admin')}
+                      </span>
+                    )}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                onClick={handleCreateGroup}
+                disabled={isCreating || !groupName.trim() || members.length < 2}
+                className="flex-1 py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isCreating ? 'Creating...' : t('group.create')}
+              </button>
+              <button
+                onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
+                className="flex-1 py-2.5 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Members Tab */}
+        {activeTab === 'members' && session && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)]">
+                {t('group.members')} ({members.length})
+              </h4>
+              <button
+                onClick={handleAddMember}
+                className="px-3 py-1.5 text-xs font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 flex items-center gap-1.5"
+              >
+                <UserPlus className="w-3.5 h-3.5" /> {t('group.addMember')}
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {members.map((member) => (
+                <div
+                  key={member.memberId}
+                  className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
+                >
+                  <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                    {member.avatar ? (
+                      <LazyMedia src={member.avatar} alt="" className="w-full h-full rounded-full object-cover" />
+                    ) : (
+                      <span className="text-sm font-bold">{member.displayName?.charAt(0)}</span>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm text-[var(--nova-text-primary)] truncate">
+                      {member.displayName}
+                      {member.isSelf && <span className="ml-1 text-xs text-[var(--nova-accent-color)]">({t('group.you')})</span>}
+                    </p>
+                    <p className="text-xs text-[var(--nova-text-muted)] truncate">
+                      {member.invite.queueId.slice(0, 16)}...
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {member.isAdmin && (
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded flex items-center gap-1">
+                        <Crown className="w-3 h-3" /> {t('group.admin')}
+                      </span>
+                    )}
+                    {!member.isSelf && (
+                      <button
+                        onClick={() => handleRemoveMember(member.memberId)}
+                        disabled={isRotating}
+                        className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50"
+                        aria-label={t('group.removeMember')}
+                      >
+                        <UserX className="w-4 h-4" />
+                      </button>
+                    )}
+                    {member.isSelf && (
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
+                        {t('group.you')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {session && (
+              <div className="pt-4 border-t border-[var(--nova-border-subtle)]">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-medium text-sm text-[var(--nova-text-secondary)]">
+                    {t('group.session')}
+                  </h4>
+                  <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
+                    v{session.version} • {session.members.length} members
+                  </span>
+                </div>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    onClick={handleRotateKey}
+                    disabled={isRotating}
+                    className="flex-1 py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition disabled:opacity-50"
+                  >
+                    {isRotating ? 'Rotating...' : t('group.rotateKey')}
+                  </button>
+                  <button
+                    onClick={() => handleSendMessage('Test message')}
+                    className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
+                  >
+                    {t('group.sendTestMessage')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Manage Tab */}
+        {activeTab === 'manage' && session && (
+          <div className="space-y-4">
+            <div>
+              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)] mb-2">
+                {t('group.dangerZone')}
+              </h4>
+              <button
+                onClick={() => {
+                  if (confirm(t('group.confirmDelete'))) {
+                    localStorage.removeItem(`anon_group_${groupId}`);
+                    onClose();
+                  }
+                }}
+                className="w-full py-2 bg-red-500/20 text-red-400 font-semibold text-sm rounded-xl transition hover:bg-red-500/30"
+              >
+                <Trash2 className="w-4 h-4 inline mr-2" />
+                {t('group.deleteGroup')}
+              </button>
+            </div>
+
+            <div>
+              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)] mb-2">
+                {t('group.exportImport')}
+              </h4>
+              <div className="space-y-2">
+                <button
+                  onClick={() => {
+                    const groupData = localStorage.getItem(`anon_group_${groupId}`);
+                    if (groupData) {
+                      navigator.clipboard.writeText(groupData);
+                      setSuccessMsg('Group data copied to clipboard!');
+                    }
+                  }}
+                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                >
+                  <Key className="w-4 h-4 inline mr-2" /> {t('group.exportKey')}
+                </button>
+                <button
+                  onClick={() => {
+                    const text = prompt(t('group.importPrompt'));
+                    if (text) {
+                      try {
+                        localStorage.setItem(`anon_group_${groupId}`, text);
+                        setSuccessMsg('Group imported!');
+                      } catch {
+                        setErrorMsg('Invalid group data');
+                      }
+                    }
+                  }}
+                  className="w-full py-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-sm rounded-xl transition"
+                >
+                  <Send className="w-4 h-4 inline mr-2" /> {t('group.importKey')}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!existingGroup && !session && (
+          <div className="pt-4 border-t border-[var(--nova-border-subtle)]">
+            <p className="text-xs text-[var(--nova-text-muted)] text-center">
+              {t('group.p2pNote')}
+            </p>
+          </div>
+        )}
       </div>
-
-      {/* Export Key Sheet */}
-      <SettingsSheet
-        open={showExportKey}
-        onClose={() => { setShowExportKey(false); setExportKeyText(''); }}
-        title={t('group.exportKey')}
-        description={t('group.exportKeyDesc')}
-      >
-        <div className="space-y-3">
-          <div className="bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] rounded-xl p-3 max-h-64 overflow-y-auto">
-            <pre className="text-[11px] text-[var(--nova-text-primary)] whitespace-pre-wrap font-mono">{exportKeyText}</pre>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={handleCopyExportKey}
-              className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
-            >
-              <Copy className="w-4 h-4 inline mr-2" /> Copy
-            </button>
-            <SettingsTile
-              icon={<X className="w-4 h-4" />}
-              label={t('common.close')}
-              onClick={() => { setShowExportKey(false); setExportKeyText(''); }}
-            />
-          </div>
-        </div>
-      </SettingsSheet>
-
-      {/* Import Key Sheet */}
-      <SettingsSheet
-        open={showImportKey}
-        onClose={() => { setShowImportKey(false); setImportKeyText(''); }}
-        title={t('group.importKey')}
-        description={t('group.importKeyDesc')}
-      >
-        <div className="space-y-3">
-          <textarea
-            value={importKeyText}
-            onChange={(e) => setImportKeyText(e.target.value)}
-            placeholder="Paste group data JSON here..."
-            rows={8}
-            className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none resize-none"
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={handleConfirmImport}
-              className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
-            >
-              {t('group.importKey')}
-            </button>
-            <SettingsTile
-              icon={<X className="w-4 h-4" />}
-              label={t('common.cancel')}
-              onClick={() => { setShowImportKey(false); setImportKeyText(''); }}
-            />
-          </div>
-        </div>
-      </SettingsSheet>
-
-      {/* Send Message Sheet */}
-      <SettingsSheet
-        open={showSendMessage}
-        onClose={() => { setShowSendMessage(false); setSendMessageText(''); }}
-        title={t('group.sendTestMessage')}
-        description={t('group.sendTestMessageDesc')}
-      >
-        <div className="space-y-3">
-          <textarea
-            value={sendMessageText}
-            onChange={(e) => setSendMessageText(e.target.value)}
-            placeholder="Enter message..."
-            rows={4}
-            className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none resize-none"
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={() => handleSendMessage(sendMessageText)}
-              className="flex-1 py-2 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-sm rounded-xl transition"
-            >
-              <Send className="w-4 h-4 inline mr-2" /> {t('common.send')}
-            </button>
-            <SettingsTile
-              icon={<X className="w-4 h-4" />}
-              label={t('common.cancel')}
-              onClick={() => { setShowSendMessage(false); setSendMessageText(''); }}
-            />
-          </div>
-        </div>
-      </SettingsSheet>
-    </NovaBottomSheet>
+    </div>
   );
 };
 

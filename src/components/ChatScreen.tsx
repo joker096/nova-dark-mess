@@ -99,6 +99,14 @@ import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
+import { useChatGroupManagement } from '../hooks/useChatGroupManagement';
+import { useChatMediaCalls } from '../hooks/useChatMediaCalls';
+import { useChatFileTransfer } from '../hooks/useChatFileTransfer';
+import { useChatBotHandling } from '../hooks/useChatBotHandling';
+import { useChatMessageHandling } from '../hooks/useChatMessageHandling';
+import { useChatComposer } from '../hooks/useChatComposer';
+import { useEdgeSwipe } from '../hooks/useEdgeSwipe';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 // Lazy-loaded modals/overlays - only loaded when needed (heaviest components)
 const VideoCallOverlay = React.lazy(() => import('./VideoCallOverlay').then(m => ({ default: m.VideoCallOverlay })));

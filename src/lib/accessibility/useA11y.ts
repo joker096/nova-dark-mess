@@ -234,7 +234,10 @@ export function useHeadingStructure(): void {
     headings.forEach((h) => {
       const level = parseInt(h.tagName[1], 10);
       if (level > prevLevel + 1) {
-        // Heading level jump detected
+        console.warn(
+          `[A11y] Heading level jump: h${prevLevel} -> h${level}`,
+          h
+        );
       }
       prevLevel = level;
     });

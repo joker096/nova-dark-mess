@@ -80,13 +80,14 @@ async function registerNativeBackgroundFetch(): Promise<boolean> {
 
     // Listen for background fetch trigger
     await listen('background-fetch', async () => {
+      console.log('[BackgroundFetch] Triggered');
       await runSyncCallbacks();
     });
 
     backgroundFetchRegistered = true;
     return true;
   } catch (error) {
-    // Registration failed
+    console.error('[BackgroundFetch] Native registration failed:', error);
     return false;
   }
 }
@@ -96,7 +97,7 @@ async function registerNativeBackgroundFetch(): Promise<boolean> {
  */
 async function registerWebBackgroundFetch(): Promise<boolean> {
   if (!('BackgroundFetchManager' in window)) {
-    // Web Background Fetch not supported
+    console.warn('[BackgroundFetch] Web Background Fetch not supported');
     // Fallback to periodic sync
     return registerPeriodicSync();
   }
@@ -109,28 +110,16 @@ async function registerWebBackgroundFetch(): Promise<boolean> {
     const bgFetch = registration.backgroundFetch;
 
     if (!bgFetch) {
-      // backgroundFetch not available
+      console.warn('[BackgroundFetch] backgroundFetch not available on registration');
       return registerPeriodicSync();
     }
 
     // Background Fetch rejects an empty request list. A tiny same-origin
     // request is enough to wake the worker; the sync itself does not depend on
     // the response body.
-    let fetchRequest: Request;
-    try {
-      fetchRequest = new Request(new URL('/favicon.ico', window.location.origin), { cache: 'no-store' });
-    } catch {
-      // Fallback: use a relative URL if origin parsing fails
-      fetchRequest = new Request('/favicon.ico', { cache: 'no-store' });
-    }
-    // Ensure the request is valid (some browsers may reject malformed requests)
-    if (!fetchRequest || !fetchRequest.url) {
-      // Invalid request object, falling back to periodic sync
-      return registerPeriodicSync();
-    }
     await bgFetch.fetch(
       'nova-sync',
-      [fetchRequest],
+      [new Request(new URL('/favicon.ico', window.location.href), { cache: 'no-store' })],
       {
         title: 'Nova Messenger Sync',
         icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
@@ -149,7 +138,7 @@ async function registerWebBackgroundFetch(): Promise<boolean> {
     backgroundFetchRegistered = true;
     return true;
   } catch (error) {
-    // Web registration failed
+    console.error('[BackgroundFetch] Web registration failed:', error);
     return registerPeriodicSync();
   }
 }
@@ -159,7 +148,7 @@ async function registerWebBackgroundFetch(): Promise<boolean> {
  */
 async function registerPeriodicSync(): Promise<boolean> {
   if (!('serviceWorker' in navigator)) {
-    // Periodic sync not supported
+    console.warn('[BackgroundFetch] Periodic sync not supported');
     return false;
   }
 
@@ -169,7 +158,7 @@ async function registerPeriodicSync(): Promise<boolean> {
     const periodicSync = registration.periodicSync;
 
     if (!periodicSync) {
-      // periodicSync not available
+      console.warn('[BackgroundFetch] periodicSync not available on registration');
       return false;
     }
 
@@ -180,7 +169,7 @@ async function registerPeriodicSync(): Promise<boolean> {
     backgroundFetchRegistered = true;
     return true;
   } catch (error) {
-    // Periodic sync registration failed
+    console.error('[BackgroundFetch] Periodic sync registration failed:', error);
     return false;
   }
 }
@@ -199,14 +188,14 @@ export function onBackgroundSync(callback: SyncCallback): () => void {
  * Run all sync callbacks
  */
 async function runSyncCallbacks(): Promise<void> {
-  // Running sync callbacks
+  console.log('[BackgroundFetch] Running sync callbacks...');
   const results = await Promise.allSettled(
     syncCallbacks.map((cb) => cb())
   );
 
   results.forEach((result, index) => {
     if (result.status === 'rejected') {
-      // Sync callback failed
+      console.error(`[BackgroundFetch] Sync callback ${index} failed:`, result.reason);
     }
   });
 }
@@ -219,7 +208,7 @@ export async function triggerBackgroundSync(): Promise<void> {
     try {
       await invoke('plugin:background-fetch|trigger');
     } catch (error) {
-      // Native trigger failed
+      console.error('[BackgroundFetch] Native trigger failed:', error);
       // Fallback to running callbacks directly
       await runSyncCallbacks();
     }
@@ -249,7 +238,7 @@ export async function configureBackgroundFetch(options: {
         minimumInterval: options.minimumInterval || 15 * 60 * 1000, // 15 minutes default
       });
     } catch (error) {
-      // Configure failed
+      console.error('[BackgroundFetch] Configure failed:', error);
     }
   }
 }

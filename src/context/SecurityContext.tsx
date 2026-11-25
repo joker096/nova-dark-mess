@@ -38,7 +38,6 @@ import {
   clearPinFailures,
   getPinLockoutUntil,
   recordPinFailure,
-  restorePinAttemptsFromKeychain,
   requestPinReset,
   isPinResetAllowed,
   clearPinResetRequest,
@@ -453,9 +452,6 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           const enabledPin = Boolean(storedPinHash);
           setPinEnabled(enabledPin);
           setIsLocked(enabledPin);
-          // Pull the attempt counter back from the OS keychain: deleting the
-          // localStorage copy must not reset the backoff.
-          await restorePinAttemptsFromKeychain();
           setPinLockoutUntil(getPinLockoutUntil());
           setPinLengthState(localStorage.getItem(PIN_LENGTH_KEY) === '6' ? 6 : 4);
           setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
@@ -571,7 +567,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         rememberSession(chatId, updatedState);
         return { encryptedPayload: payload, plaintext: text };
       }),
-    [identity, rememberSession, runSerialized, p2pManager, peerFingerprintsByChat]
+    [identity, rememberSession, runSerialized]
   );
 
   const decryptIncomingMessage = useCallback(
@@ -791,6 +787,14 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setIsLocked(false);
   }, []);
 
+  const requestPinReset = useCallback((): number => {
+    return requestPinReset();
+  }, []);
+
+  const isPinResetAllowed = useCallback((): boolean => {
+    return isPinResetAllowed();
+  }, []);
+
   const performPinReset = useCallback(async (): Promise<void> => {
     if (!isPinResetAllowed()) {
       throw new Error('PIN reset not yet allowed. Wait 7 days after request.');
@@ -866,28 +870,13 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return p2pManager.getPeerBundle(fingerprint) === null;
   }, [p2pManager, peerFingerprintsByChat]);
 
-  const unlockVault = useCallback(
-    (pin: string): Promise<boolean> =>
-      runSerialized(async () => {
-        if (!(await hasWrappedMasterKey())) return false;
-        // Same retry budget as `verifyPin`: unwrapping is another PIN guess, so
-        // it must not be usable to brute-force the wrapping key past the backoff.
-        const lockedUntil = getPinLockoutUntil();
-        setPinLockoutUntil(lockedUntil);
-        if (lockedUntil !== null) return false;
-
-        const unwrapped = await unwrapMasterKey(pin);
-        if (!unwrapped) {
-          setPinLockoutUntil(recordPinFailure());
-          return false;
-        }
-        clearPinFailures();
-        setPinLockoutUntil(null);
-        unwrappedMasterKey = unwrapped;
-        return true;
-      }),
-    [runSerialized]
-  );
+  const unlockVault = useCallback(async (pin: string): Promise<boolean> => {
+    if (!(await hasWrappedMasterKey())) return false;
+    const unwrapped = await unwrapMasterKey(pin);
+    if (!unwrapped) return false;
+    unwrappedMasterKey = unwrapped;
+    return true;
+  }, []);
 
   const getUnwrappedMasterKey = useCallback((): string | null => {
     return unwrappedMasterKey;
