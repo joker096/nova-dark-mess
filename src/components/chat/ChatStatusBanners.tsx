@@ -79,7 +79,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={handlePrevMatch}
-            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 hover:text-white flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 hover:text-white flex items-center gap-1 text-xs font-medium transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:scale-95 min-h-[44px] min-w-[44px]"
             title={t('common.previous')}
           >
             <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
@@ -87,7 +87,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           </button>
           <button
             onClick={handleNextMatch}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+            className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:scale-95 min-h-[44px] min-w-[44px]"
             title={t('common.next')}
           >
             <span className="text-[11px] font-semibold">Next</span>
@@ -114,14 +114,14 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleOpenForwardModal}
-            className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer active:bg-[var(--nova-overlay-strong)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5 min-h-[44px] min-w-[44px]"
           >
             <Forward className="w-3.5 h-3.5" />
             <span>Forward</span>
           </button>
           <button
             onClick={handleCancelForward}
-            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer active:scale-95"
+            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer active:bg-[var(--nova-overlay-strong)] active:scale-95 min-h-[44px] min-w-[44px]"
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-white/60" />
@@ -159,7 +159,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             setReplyingTo(null);
             triggerPinnedToast('Reply cancelled');
           }}
-          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0 active:scale-95"
+          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0 active:scale-95"
           title={t('common.cancel')}
         >
           <X className="w-3.5 h-3.5 text-white/60" />

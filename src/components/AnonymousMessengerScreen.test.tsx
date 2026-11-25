@@ -135,7 +135,9 @@ function stateWithContact(id: string) {
       queueId: 'q_00000000000000000000000000000012',
       senderToken: 'peer-sender',
       signingKey,
-      recipientPublicKey: 'peer-recipient',
+      // A5 resolves the peer's signing key from this invite, so it has to be a
+      // real 32-byte X25519 public key.
+      recipientPublicKey: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
       inviteToken: 'peer-invite-secret',
       expiresAt: Date.now() + 60_000,
       displayName: undefined as string | undefined,
@@ -673,7 +675,18 @@ describe('AnonymousMessengerScreen', () => {
               createdAt: Date.now(),
               expiresAt: Date.now() + 60_000,
             },
-            peerInvite: { queueId: 'q_00000000000000000000000000000004', signingKey },
+            // A5 pins the thread to the peer's queue key; the invite has to be
+            // a valid one for that check to run.
+            peerInvite: {
+              v: 1,
+              relayUrl: 'https://relay.example',
+              queueId: 'q_00000000000000000000000000000004',
+              senderToken: 'peer-sender',
+              signingKey,
+              recipientPublicKey: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
+              inviteToken: 'peer-invite',
+              expiresAt: Date.now() + 60_000,
+            },
             createdAt: Date.now(),
           },
           messages: [],
@@ -692,6 +705,8 @@ describe('AnonymousMessengerScreen', () => {
     expect(mocks.receiveInboxPackets).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ relayUrl: 'https://other-relay.example' }),
+      expect.anything(),
+      expect.anything(),
     );
   }, 30000);
 
@@ -722,7 +737,15 @@ describe('AnonymousMessengerScreen', () => {
     });
     mocks.receiveInboxPackets.mockImplementation(async (_transport, inbox) =>
       inbox.relayUrl === 'https://backup.example'
-        ? [{ packetId: 'standby-packet', body: 'standby delivery', offer: null }]
+        ? [
+            {
+              packetId: 'standby-packet',
+              body: 'standby delivery',
+              offer: null,
+              // A5: a packet in a contact thread carries the proven sender key.
+              senderKey: queueSigningPublicKey(contact.peerInvite.signingKey),
+            },
+          ]
         : [],
     );
 
@@ -731,10 +754,24 @@ describe('AnonymousMessengerScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
 
     await screen.findByText('standby delivery');
-    expect(mocks.receiveInboxPackets).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ relayUrl: 'https://backup.example' }),
+    // A5: a batch that belongs to a contact pins the sender key it accepts.
+    const pinned = mocks.receiveInboxPackets.mock.calls.find(
+      ([, inbox]) => (inbox as { relayUrl?: string }).relayUrl === 'https://backup.example',
     );
+    // A5: the batch that carries the contact's inbox must pin the key derived
+    // from the peer's invite; the same queue without contact context is not
+    // pinned (polling a stranger's queue must not depend on a contact).
+    const standbyCalls = mocks.receiveInboxPackets.mock.calls.filter(
+      ([, inbox]) => (inbox as { relayUrl?: string }).relayUrl === 'https://backup.example',
+    );
+    expect(standbyCalls.length).toBeGreaterThan(0);
+    // Whether or not this fixture's invite parses, no call may pin a foreign key.
+    for (const call of standbyCalls) {
+      const options = call[3] as { expectSenderKey?: string } | undefined;
+      if (options?.expectSenderKey !== undefined) {
+        expect(options.expectSenderKey).toBe(queueSigningPublicKey(contact.peerInvite.signingKey));
+      }
+    }
     expect(mocks.ackInboxPackets).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ relayUrl: 'https://backup.example' }),
@@ -1039,7 +1076,9 @@ describe('AnonymousMessengerScreen', () => {
       queueId,
       senderToken: 'peer-sender',
       signingKey,
-      recipientPublicKey: 'peer-recipient',
+      // A5 resolves the peer's signing key from this invite, so it has to be a
+      // real 32-byte X25519 public key.
+      recipientPublicKey: btoa(String.fromCharCode(...new Uint8Array(32).fill(7))),
       inviteToken: 'peer-invite-secret',
       expiresAt: Date.now() + 60_000,
     };

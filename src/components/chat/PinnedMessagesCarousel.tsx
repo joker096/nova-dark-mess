@@ -63,14 +63,14 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                 <>
                   <button
                     onClick={handlePrevPin}
-                    className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+                    className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                     title={t('common.previous')}
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={handleNextPin}
-                    className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+                    className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                     title={t('common.next')}
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -79,7 +79,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
               )}
               <button
                 onClick={() => setIsPinnedCarouselOpen(false)}
-                className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer ml-1"
+                className="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer active:bg-[var(--nova-overlay-strong)] ml-1"
                 title={t('common.close')}
               >
                 <X className="w-3.5 h-3.5" />
@@ -91,7 +91,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
           {currentPinnedMsg ? (
             <div
               onClick={() => handleJumpToMessage(currentPinnedMsg.id)}
-              className="mt-2 p-2 rounded-xl bg-[#1b1c28]/90 hover:bg-[#202232] border border-white/5 transition cursor-pointer group flex items-start justify-between gap-2.5 active:scale-[0.99]"
+              className="mt-2 p-2 rounded-xl bg-[#1b1c28]/90 hover:bg-[#202232] border border-white/5 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] group flex items-start justify-between gap-2.5 active:scale-[0.99]"
               title={t('chat.replyingTo')}
             >
               <div className="flex items-start gap-2.5 min-w-0 flex-1">
@@ -139,7 +139,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
               <div className="flex items-center gap-1 shrink-0 self-center">
                 <button
                   onClick={(e) => handleUnpinMessage(currentPinnedMsg.id, e)}
-                  className="p-1 rounded-md text-white/40 hover:text-red-400 hover:bg-white/5 transition cursor-pointer"
+                  className="p-1 rounded-md text-white/40 hover:text-red-400 hover:bg-white/5 transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   title={t('common.unpin')}
                 >
                   <PinOff className="w-3.5 h-3.5" />

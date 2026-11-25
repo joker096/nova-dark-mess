@@ -11,6 +11,9 @@
  *
  * The provider (Apple/Google) therefore sees a wake-up, not a conversation.
  */
+import { padJsonBody } from './httpRelay';
+import { signQueueCommand } from './signing';
+
 export interface PushRegistration {
   /** Provider token (FCM/APNs/UnifiedPush endpoint). */
   pushToken: string;
@@ -55,6 +58,8 @@ export interface PushTransportConfig {
   fetchImpl?: typeof fetch;
 }
 
+const PUSH_REGISTER_BODY_BYTES = 4096;
+
 function normalizeBase(baseUrl: string): string {
   return baseUrl.replace(/\/+$/, '');
 }
@@ -82,10 +87,44 @@ export async function registerPush(
   config: PushTransportConfig,
   pushToken: string,
   queueId: string,
+  auth?: {
+    senderToken?: string;
+    recipientToken?: string;
+    inviteToken?: string;
+    signingKey?: string;
+  },
 ): Promise<boolean> {
+  // A6: the relay only accepts a registration from the queue's own parties, so
+  // the caller proves it holds the recipient bearer token (signed when the queue
+  // has a key) or the sender token plus the still-unburned invite.
+  const body: Record<string, unknown> = { pushToken, queueId };
+  if (!auth?.recipientToken && !(auth?.senderToken && auth?.inviteToken)) {
+    // Without credentials the relay answers 403; skip the round trip.
+    return false;
+  }
+  if (auth?.recipientToken) {
+    body.recipientToken = auth.recipientToken;
+    if (auth.signingKey) {
+      Object.assign(
+        body,
+        signQueueCommand(auth.signingKey, {
+          action: 'poll',
+          queueId,
+          token: auth.recipientToken,
+          limit: 1,
+        }),
+      );
+    }
+  } else if (auth?.senderToken && auth?.inviteToken) {
+    body.senderToken = auth.senderToken;
+    body.inviteToken = auth.inviteToken;
+  }
+  // A9: the relay requires one fixed body size for this path (4096 bytes, see
+  // `ANON_CONTROL_PADDED_BYTES` in server.js), so registration never leaks the
+  // token/queue id lengths on the wire.
   const result = await pushFetch<{ ok: boolean }>(config, '/api/anon/push/register', {
     method: 'POST',
-    body: JSON.stringify({ pushToken, queueId }),
+    body: JSON.stringify(padJsonBody(body, PUSH_REGISTER_BODY_BYTES)),
   });
   return Boolean(result?.ok);
 }
@@ -97,11 +136,16 @@ export async function registerPush(
 export async function fetchPushHint(
   config: PushTransportConfig,
   pushToken: string,
-): Promise<{ queueId: string } | null> {
+): Promise<{ queueId?: string } | null> {
   const url = new URL(`${normalizeBase(config.baseUrl)}/api/anon/push/hint`);
   url.searchParams.set('pushToken', pushToken);
-  const result = await pushFetch<{ ok: boolean; queueId: string; hint: string }>(config, url.toString());
-  return result?.ok ? { queueId: result.queueId } : null;
+  // The relay stopped echoing the queue id: a hint means "check your queues".
+  const result = await pushFetch<{ ok: boolean; hint: string; queueId?: string }>(
+    config,
+    url.toString(),
+  );
+  if (!result?.ok) return null;
+  return result.queueId ? { queueId: result.queueId } : {};
 }
 
 /**

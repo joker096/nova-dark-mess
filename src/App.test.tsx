@@ -208,14 +208,24 @@ describe('App - desktop navigation rail', () => {
     expect(mapScreens.every((screen) => screen.getAttribute('data-live-inputs') === 'true')).toBe(true);
 
     fireEvent.click(screen.getAllByRole('button', { name: 'common.back' })[0]);
-    expect(screen.queryByTestId('mesh-map-screen')).toBeNull();
+    // The map screen is kept alive: it stays mounted (so returning to it is
+    // instant) but is hidden. Nothing should be left visible.
+    const mountedMaps = screen.queryAllByTestId('mesh-map-screen');
+    expect(
+      mountedMaps.every(
+        (map) => map.closest('[data-keepalive="hidden"]') !== null,
+      ),
+    ).toBe(true);
   });
 
   it('keeps the chat list mounted under the channel list on the Channels screen', () => {
     render(<App />);
     fireEvent.click(screen.getAllByRole('button', { name: 'common.channels' })[0]);
 
-    expect(screen.getByTestId('chats-screen')).toBeInTheDocument();
+    // The chat list stays mounted behind the channel list (the desktop column
+    // plus the mobile single-pane keep-alive copy, since responsive visibility
+    // is CSS-only in jsdom).
+    expect(screen.getAllByTestId('chats-screen').length).toBeGreaterThan(0);
     // Both the desktop panel and the mobile single-pane render the channel
     // list in jsdom, since responsive visibility is CSS-only.
     expect(screen.getAllByText('Real Kyiv Life').length).toBeGreaterThan(0);

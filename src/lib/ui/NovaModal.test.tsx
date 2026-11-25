@@ -49,7 +49,7 @@ describe('NovaModal', () => {
   it('applies max-width class', () => {
     render(<NovaModal isOpen onClose={vi.fn()} maxWidth="lg">Content</NovaModal>);
     const dialog = screen.getByRole('dialog');
-    const content = dialog.querySelector('[class*="max-w-[900px]"]');
+    const content = dialog.querySelector('[class*="max-w-[800px]"]');
     expect(content).toBeTruthy();
   });
 

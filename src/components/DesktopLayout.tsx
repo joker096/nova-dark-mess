@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { LayoutDashboard, Users, MessageSquare, Settings, ChevronLeft, ChevronRight, Sparkles, FolderPlus, Folder, X, Plus, Search, MapPin, Megaphone, BarChart3, Globe, Palette, Shield, Bell, Database, Send, Archive, Clock, Check, BellOff, VolumeX, Pin as PinIcon, Trash2, UserRound, Upload, Hand, Cloud, Hand as HandIcon, Sparkles as SparklesIcon } from 'lucide-react';
+import { LayoutDashboard, Lock, Info, Users, MessageSquare, Settings, ChevronLeft, ChevronRight, Sparkles, FolderPlus, Folder, X, Plus, Search, MapPin, Megaphone, BarChart3, Globe, Palette, Shield, Bell, Database, Send, Archive, Clock, Check, BellOff, VolumeX, Pin as PinIcon, Trash2, UserRound, Upload, Hand, Cloud, Hand as HandIcon, Sparkles as SparklesIcon } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
@@ -69,6 +69,8 @@ import {
   readAppTheme,
   readFabSide,
   saveFabSide,
+  FAB_SIDE_EVENT,
+  isFabSide,
   type FabSide,
 } from '../lib/ui/appearance';
 
@@ -129,11 +131,11 @@ const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v: Privac
   return (
     <div className="flex items-center gap-1">
       {scopes.map((s) => (
-        <button key={s.value} type="button" onClick={() => onChange(s.value)} className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${value === s.value ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm' : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'`}>{s.label}</button>
+        <button key={s.value} type="button" onClick={() => onChange(s.value)} className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${value === s.value ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm' : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'}`}>{s.label}</button>
       ))}
     </div>
   );
-);
+};
 
 const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: (v: NotificationLevel) => void }> = ({ value, onChange }) => {
   const levels: { value: NotificationLevel; label: string; icon: React.ReactNode }[] = [
@@ -144,15 +146,15 @@ const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: 
   return (
     <div className="flex items-center gap-1">
       {levels.map((l) => (
-        <button key={l.value} type="button" onClick={() => onChange(l.value)} className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${value === l.value ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm' : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'`} aria-label={l.label}><l.icon />{l.label}</button>
+        <button key={l.value} type="button" onClick={() => onChange(l.value)} className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${value === l.value ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm' : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'}`} aria-label={l.label}>{l.icon}{l.label}</button>
       ))}
     </div>
   );
-);
+};
 
 const PanelErrorBoundary = React.memo(({ name, children }: { name: string; children: React.ReactNode }) => {
   const [error, setError] = useState<Error | null>(null);
-  if (error) return <div role="alert" data-testid={`${name}-error`} className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-6 text-left"><pre className="max-h-full max-w-2xl overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--nova-surface)] p-4 text-xs text-red-400">{name}: {error.message}\n{error.stack}</pre></div>;
+  if (error) return <div role="alert" data-testid={`${name}-error`} className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-6 text-left"><pre className="max-h-full max-w-2xl overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--nova-surface)] p-4 text-xs text-red-400">{`${name}: ${error.message}\n${error.stack}`}</pre></div>;
   return <>{children}</>;
 });
 
@@ -170,8 +172,8 @@ export const DesktopLayout: React.FC<DesktopLayoutProps> = ({
   onOpenMeshMap,
 }) => {
   const { t, language } = useLanguage();
-  const { isInitialized, identity, clearLocalEncryptedData, verifyPinWithFeedback, pinHash, pinEnabled } = useSecurity();
-  const { premium, checkout, minSubscriptionCost, freeDaysRemaining, setCryptoModalOpen, loading } = usePremium();
+  const { isInitialized, identity, clearLocalEncryptedData, verifyPin, pinHash, pinEnabled } = useSecurity();
+  const { premium, checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
   const { account } = (() => ({ account: { id: 'me', displayName: 'You', nickname: 'You', avatar: undefined } }))();
   const dialogRef = useRef<HTMLDivElement>(null);
   const focusTrap = useFocusTrap<HTMLDivElement>(false, () => {});
@@ -216,7 +218,7 @@ export const DesktopLayout: React.FC<DesktopLayoutProps> = ({
 
   const handleExportMyData = async () => { try { const fn = await downloadMyDataExport(); setAboutMsg(`Exported: ${fn}`); } catch { setAboutMsg('Export failed'); } };
   const eraseAllData = async () => { await clearLocalEncryptedData(); };
-  const handleClearAllData = async () => { if (!clearDataConfirm) { setClearDataConfirm(true); setClearDataPin(''); return; } if (pinEnabled && clearDataPin.length < 4) return; const ok = await verifyPinWithFeedback(clearDataPin); if (!ok) { setClearDataPin(''); return; } await eraseAllData(); setClearDataConfirm(false); setClearDataPin(''); onGoBack(); };
+  const handleClearAllData = async () => { if (!clearDataConfirm) { setClearDataConfirm(true); setClearDataPin(''); return; } if (pinEnabled && clearDataPin.length < 4) return; const ok = await verifyPin(clearDataPin); if (!ok) { setClearDataPin(''); return; } await eraseAllData(); setClearDataConfirm(false); setClearDataPin(''); onGoBack(); };
   const handleCopySeedPhrase = async () => { const phrase = identity?.mnemonic ?? ''; if (!phrase) return; try { await navigator.clipboard.writeText(phrase); setSeedPhraseCopied(true); setTimeout(() => setSeedPhraseCopied(false), 2000); } catch {} };
   const retryJoinOutboxNow = async () => { setIsRetryingJoin(true); await import('../lib/social/joinRequestRelay').then(m => m.retryJoinOutboxNow()); setJoinOutbox(loadJoinOutbox()); setIsRetryingJoin(false); };
 

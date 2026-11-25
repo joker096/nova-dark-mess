@@ -314,7 +314,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
       {showSpeedButton && (
         <button
           onClick={cycleSpeed}
-          className="min-w-6 min-h-6 px-1.5 py-0.5 rounded-full bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+          className="min-w-6 min-h-6 px-1.5 py-0.5 rounded-full bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0"
           title={t('a11y.playbackSpeed')}
         >
           {playbackSpeed}x

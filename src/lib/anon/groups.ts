@@ -1,4 +1,5 @@
-import { sendAnonMessage, type AnonInvite } from './session';
+import { sendAnonMessage } from './session';
+import type { AnonInvite } from './invite';
 import type { AnonTransport, EnqueueResult } from './types';
 import {
   encodeGroupKeyDistribution,
@@ -20,6 +21,13 @@ import {
 export interface GroupMemberInvite {
   memberId: string;
   invite: AnonInvite;
+  /**
+   * A5: our own Ed25519 queue key for this member's queue. The recipient checks
+   * it against the invite it received from us, so a leaked sender token cannot
+   * inject group traffic. Defaults to `invite.signingKey` (the key that owns
+   * this member's queue).
+   */
+  senderKey?: string;
 }
 
 export interface FanOutResult {
@@ -42,6 +50,8 @@ export async function sendGroupMessage(
           transport,
           member.invite,
           plaintext,
+          'standard',
+          { senderKey: member.senderKey ?? member.invite.signingKey },
         );
         if (result) delivered.push(member.memberId);
         else failed.push(member.memberId);
@@ -83,6 +93,8 @@ export async function sendEncryptedGroupMessage(
           transport,
           member.invite,
           payload,
+          'standard',
+          { senderKey: member.senderKey ?? member.invite.signingKey },
         );
         if (result) delivered.push(member.memberId);
         else failed.push(member.memberId);
@@ -108,7 +120,9 @@ export async function distributeGroupKey(
   session: GroupSession,
 ): Promise<boolean> {
   const body = encodeGroupKeyDistribution(session);
-  const result = await sendAnonMessage(transport, member.invite, body);
+  const result = await sendAnonMessage(transport, member.invite, body, 'standard', {
+    senderKey: member.senderKey ?? member.invite.signingKey,
+  });
   return Boolean(result);
 }
 

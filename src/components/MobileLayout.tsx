@@ -1,5 +1,6 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import type { BottomTab } from '../types/navigation';
 import { useSecurity } from '../hooks/useSecurity';
 import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
 import type { BotManifest, BotPermission } from '../lib/bots/types';
@@ -35,8 +36,8 @@ import {
   restoreHiddenAd,
   unblockAdvertiser,
   type LocalAdPreferences,
-} from '../lib/ads/localAds'.
-import { loadSoundId, playSound, saveSoundId, SOUND_IDS, SOUNDS, type SoundId } from '../lib/notifications/sounds'.
+} from '../lib/ads/localAds';
+import { loadSoundId, playSound, saveSoundId, SOUND_IDS, SOUNDS, type SoundId } from '../lib/notifications/sounds';
 import {
   getNotificationPrefs,
   setNotificationPref,
@@ -49,39 +50,37 @@ import {
   type NotificationPrefs,
   type NotificationLevel,
   type MuteDurationKey,
-} from '../lib/notifications/notificationPrefs'.
-import { LanguageSwitcher } from './LanguageSwitcher'.
-import { useFocusTrap } from '../lib/ui/useFocusTrap'.
-import { CryptoCheckoutModal } from './CryptoCheckoutModal'.
-import { LegalModal } from './LegalModal'.
-import { SanctionScreen } from './SanctionScreen'.
-import { AccountSwitcher } from './AccountSwitcher'.
-import { BottomNav } from './BottomNav'.
-import { ChatsScreen } from './ChatsScreen'.
-import { AnonymousMessengerScreen } from './AnonymousMessengerScreen'.
-import { ChannelListPanel } from './ChannelListPanel'.
-import { ChannelScreen } from './ChannelScreen'.
-import { ProfileScreen } from './ProfileScreen'.
-import { SettingsModal } from './SettingsModal'.
-import { CryptoCheckoutModal as CryptoCheckoutModal2 } from './CryptoCheckoutModal'.
-import { SettingsModalTabbed } from './SettingsModalTabbed'.
-import { ProfileScreen } from './ProfileScreen'.
-import { NovaIconButton } from '../lib/ui/NovaIconButton'.
-import { LazyMedia } from './LazyMedia'.
-import { JoinRequestNotice, type JoinRequestNoticeData } from './JoinRequestNotice'.
-import { PinLockScreen } from './PinLockScreen'.
-import { SanctionGate } from './SanctionGate'.
-import { EncryptedBotStorage, NOVA_BOTS } from '../lib/bots/runtime'.
-import { dbInstance } from '../lib/storage/db'.
-import { botSession } from '../lib/bots/session'.
-import { ThreadSidebar } from './ThreadSidebar'.
-import { SettingsModal } from './SettingsModal'.
-import { SettingsModalTabbed } from './SettingsModalTabbed'.
+} from '../lib/notifications/notificationPrefs';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { CryptoCheckoutModal } from './CryptoCheckoutModal';
+import { LegalModal } from './LegalModal';
+import { SanctionScreen } from './SanctionScreen';
+import { AccountSwitcher } from './AccountSwitcher';
+import { BottomNav } from './BottomNav';
+import { ChatsScreen } from './ChatsScreen';
+import { ChatScreen } from './ChatScreen';
+import { AnonymousMessengerScreen } from './AnonymousMessengerScreen';
+import { ChannelListPanel } from './ChannelListPanel';
+import { ChannelScreen } from './ChannelScreen';
+import { ProfileScreen } from './ProfileScreen';
+import { SettingsModal } from './SettingsModal';
+import { SettingsModalTabbed } from './SettingsModalTabbed';
+import { NovaIconButton } from '../lib/ui/NovaIconButton';
+import { LazyMedia } from './LazyMedia';
+import { JoinRequestNotice, type JoinRequestNoticeData } from './JoinRequestNotice';
+import { PinLockScreen } from './PinLockScreen';
+import { SanctionGate } from './SanctionGate';
+import { EncryptedBotStorage, NOVA_BOTS } from '../lib/bots/runtime';
+import { dbInstance } from '../lib/storage/db';
+import { botSession } from '../lib/bots/session';
+import { ThreadSidebar } from './ThreadSidebar';
 
-import type { BotSession } from '../lib/bots/session'.
-import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest'.
-import { novafatherManifest } from '../../examples/bots/novafather/manifest'.
-import { echoBotManifest } from '../../examples/bots/echo/manifest'.
+import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
+import { novafatherManifest } from '../../examples/bots/novafather/manifest';
+import { echoBotManifest } from '../../examples/bots/echo/manifest';
+
+import type { BotSession } from '../lib/bots/session';
 
 const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
@@ -89,22 +88,22 @@ const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   echoBotManifest,
 ];
 
-type SettingsTab = 'general' | 'notifications' | 'privacy' | 'data' | 'advanced' | 'about';
-
 interface MobileLayoutProps {
   currentScreen: string;
   activeChatId: string | null;
   activeProfileId: string | null;
   activeChannelId: string | null;
-  activeBottomTab: 'chats' | 'contacts' | 'channels' | 'settings' | 'premium';
+  activeBottomTab: BottomTab;
   onNavigate: (screen: string, opts?: { chatId?: string; profileId?: string; channelId?: string }) => void;
   onGoBack: () => void;
-  onSetActiveBottomTab: (tab: 'chats' | 'contacts' | 'channels' | 'settings' | 'premium') => void;
+  onSetActiveBottomTab: (tab: BottomTab) => void;
   getBotSession?: () => any;
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   onBotInstallHandled?: () => void;
   onOpenBotChat?: (botId: string) => void;
   onOpenMeshMap?: () => void;
+  onOpenAnalytics?: () => void;
+  onOpenSites?: () => void;
 }
 
 const ScreenFallback = () => (
@@ -127,10 +126,12 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   onBotInstallHandled,
   onOpenBotChat,
   onOpenMeshMap,
+  onOpenAnalytics,
+  onOpenSites,
 }) => {
   const { t, language } = useLanguage();
-  const { isInitialized, identity, clearLocalEncryptedData, verifyPinWithFeedback, pinHash, pinEnabled } = useSecurity();
-  const { premium, checkout, minSubscriptionCost, freeDaysRemaining, setCryptoModalOpen, loading } = usePremium();
+  const { isInitialized, identity, clearLocalEncryptedData, pinHash, pinEnabled } = useSecurity();
+  const { checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
   const { account } = (() => ({ account: { id: 'me', displayName: 'You', nickname: 'You', avatar: undefined } }))();
   const [mobileChannelListOpen, setMobileChannelListOpen] = useState(true);
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
@@ -139,19 +140,30 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   const [stories, setStories] = useState<any[]>([]);
   const [channels, setChannels] = useState<any[]>([]);
   const [now, setNow] = useState(Date.now());
-  const [activeNavTab, setActiveNavTab] = useState<string>('chats');
-  const [fabSide, setFabSide] = useState<'left' | 'right'>('right');
+
+  const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
   }, []);
 
+  const onOpenChannel = (channelId: string) => {
+    onNavigate('channel', { channelId });
+  };
+  const handleCreateChannel = () => onSetActiveBottomTab('channels');
+  const handleToggleChannelPopular = () => {};
+  const handleDeleteChannels = () => {};
+  const createStory = () => {};
+  const deleteStory = () => {};
+  const viewStory = () => {};
+  const toggleStoryReaction = () => {};
+
   const renderMobileScreen = () => {
-    const mobileScreen = activeBottomTab === 'channels' ? 'channel-kyiv' : activeBottomTab;
+    const mobileScreen: string = activeBottomTab === 'channels' ? 'channel' : activeBottomTab;
 
     switch (mobileScreen) {
-      case 'channel-kyiv':
+      case 'channel':
         if (mobileChannelListOpen || !activeChannelId) {
           return (
             <ChannelListPanel
@@ -169,7 +181,8 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         return (
           <ChannelScreen
             key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
-            channel={channels.find(c => c.id === activeChannelId)}
+            channelId={activeChannelId}
+            channels={channels}
             onBack={() => {
               setMobileChannelListOpen(true);
               onGoBack();
@@ -180,15 +193,13 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         return (
           <ChatsScreen
             onSelectChat={(id) => {
-              onNavigate('chat-katie', { chatId: id });
+              onNavigate('chat', { chatId: id });
             }}
             onOpenChannel={onOpenChannel}
-            onOpenProfile={() => onNavigate('profile', { profileId: account.id })}
             onOpenAnonymous={() => onNavigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenPremium={() => setIsPremiumOpen(true)}
             activeChatId={activeChatId}
-            activeNavTab={activeNavTab}
             stories={stories}
             channels={channels}
             localFingerprint={identity?.fingerprint}
@@ -208,7 +219,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             onInviteConsumed={() => setPendingContactInvite(null)}
           />
         );
-      case 'settings':
+      case 'profile':
         return (
           <SettingsModalTabbed
             isOpen={true}
@@ -230,26 +241,15 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             onSuccess={() => onSetActiveBottomTab('chats')}
           />
         );
-      case 'chat-katie': {
+      case 'chat': {
+        if (!activeChatId) return null;
         return (
           <ChatScreen
             key={activeChatId}
             chatId={activeChatId}
             onBack={onGoBack}
-            onOpenProfile={(id) => onNavigate('profile', { profileId: id })}
-            onOpenAnonymous={() => onNavigate('anonymous')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenPremium={() => setIsPremiumOpen(true)}
-            activeNavTab={activeNavTab}
-            stories={stories}
-            channels={channels}
-            localFingerprint={identity?.fingerprint}
+            onOpenProfile={() => onNavigate('profile', { profileId: activeProfileId ?? account.id })}
             getBotSession={getBotSession}
-            now={now}
-            onCreateStory={createStory}
-            onDeleteStory={deleteStory}
-            onViewStory={viewStory}
-            onToggleStoryReaction={toggleStoryReaction}
           />
         );
       }
@@ -266,12 +266,10 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
       <BottomNav
         activeTab={activeBottomTab}
         onTabChange={onSetActiveBottomTab}
-        fabSide={fabSide}
-        onNewChat={() => onNavigate('chat-katie', { chatId: 'new' })}
+        onNewChat={() => onNavigate('chat', { chatId: 'new' })}
         unreadChats={0}
         unreadChannels={0}
         unreadContacts={0}
-        premium={premium}
       />
     </div>
   );

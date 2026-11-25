@@ -1,4 +1,14 @@
+import React, { useCallback } from 'react';
+
 export type HapticType = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error';
+
+export const hapticLight = () => triggerHaptic('light');
+export const hapticMedium = () => triggerHaptic('medium');
+export const hapticHeavy = () => triggerHaptic('heavy');
+export const hapticSelection = () => triggerHaptic('selection');
+export const hapticSuccess = () => triggerHaptic('success');
+export const hapticWarning = () => triggerHaptic('warning');
+export const hapticError = () => triggerHaptic('error');
 
 export function triggerHaptic(type: HapticType = 'light'): void {
   if (typeof navigator === 'undefined') return;
@@ -23,7 +33,7 @@ export function triggerHaptic(type: HapticType = 'light'): void {
 }
 
 export function useHaptic(): (type?: HapticType) => void {
-  return useCallback(triggerHaptic, []);
+  return useCallback((type?: HapticType) => triggerHaptic(type), []);
 }
 
 // For React components that need haptic feedback on click

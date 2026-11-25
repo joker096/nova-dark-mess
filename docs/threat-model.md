@@ -100,7 +100,14 @@ third-party bot as untrusted code and review its manifest before granting
 | Relay storage | queue records and fixed packets in RAM only (reports are hash-only files) | accounts, contact graph, plaintext |
 
 Not protected: timing correlation by a relay/proxy, IP exposure in direct
-(non-proxy, non-Tor) mode, relay restarts losing queued data, an invite holder
-signing commands for its queue (sealed sender gives confidentiality, not sender
-authentication), and clients/devices compromised by malware. See
-`docs/anonymity-audit.md` for severity-tagged findings and the test matrix.
+(non-proxy, non-Tor) mode, relay restarts losing queued data, and
+clients/devices compromised by malware. See `docs/anonymity-audit.md` for
+severity-tagged findings and the test matrix.
+
+Sender authentication (A5): the relay still accepts anything a sender-token
+holder enqueues, but a packet only reaches the conversation if it carries a
+sealed-envelope v2 signature from the contact's queue key (Ed25519 over the
+recipient key, ephemeral key and plaintext). A forged or unsigned packet inside
+a contact thread is dropped with reason `unauthenticated` and stays queued for
+the TTL; envelopes from clients older than v2 have no signature at all and are
+only readable where no contact key is pinned.

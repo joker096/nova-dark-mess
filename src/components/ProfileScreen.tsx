@@ -68,10 +68,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenSettings,
 }) => {
   const baseProfile = CONTACT_PROFILES[profileId] || CONTACT_PROFILES['katie'];
-  const isOwnProfile = profileId === CURRENT_USER.id;
   const { account, updateAccount } = useAccount();
+  const isOwnProfile = profileId === account.id;
   const [contactOverride, setContactOverride] = useState<ContactOverride | null>(() =>
-    profileId === CURRENT_USER.id ? null : loadContactOverrides()[profileId] ?? null,
+    profileId === account.id ? null : loadContactOverrides()[profileId] ?? null,
   );
   const profile = isOwnProfile
     ? {
@@ -673,7 +673,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10">
+    <div className="flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative select-none overflow-y-auto no-scrollbar pb-10 safe-area-bottom-min">
       {/* Toast Notification */}
       {mediaToast && (
         <div className="pointer-events-none fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/40 text-[var(--nova-text-primary)] text-xs px-4 py-2 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-3">
@@ -760,15 +760,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 onChange={handleAvatarFileChange}
                 className="sr-only"
               />
-              <button
-                type="button"
-                onClick={() => avatarInputRef.current?.click()}
-                className="absolute bottom-1 right-1 w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer border-2 border-[var(--nova-canvas)]"
-                title={t('profile.changeAvatar')}
-                aria-label={t('profile.changeAvatar')}
-              >
-                <Camera className="w-4 h-4" />
-              </button>
               {avatar && (
                 <button
                   type="button"
@@ -994,7 +985,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </button>
                   <button
                     onClick={cancelEdit}
-                    className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                     title={t('common.cancel')}
                   >
                     <X className="w-3 h-3" />
@@ -1113,7 +1104,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </div>
               <button
                 onClick={() => setShowDeviceLinkModal(true)}
-                className="min-h-[40px] px-3 py-2 rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] text-xs font-semibold hover:bg-[var(--nova-accent-color)]/25 transition cursor-pointer"
+                className="min-h-[40px] px-3 py-2 rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] text-xs font-semibold hover:bg-[var(--nova-accent-color)]/25 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                 title={t('profile.linkDevice')}
                 aria-label={t('profile.linkDevice')}
               >
@@ -1199,7 +1190,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </button>
                   <button
                     onClick={cancelEdit}
-                    className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                    className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                     title={t('common.cancel')}
                   >
                     <X className="w-3 h-3" />
@@ -1521,7 +1512,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </p>
             <button
               onClick={() => setShowQrModal(false)}
-              className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+              className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
             >
               Close
             </button>
@@ -1605,7 +1596,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={shareMedia}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                 title={t('common.share')}
                 aria-label={t('common.share')}
               >
@@ -1613,7 +1604,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </button>
               <button
                 onClick={downloadMedia}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                 title={t('profile.download')}
                 aria-label={t('profile.download')}
               >
@@ -1624,7 +1615,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   e.stopPropagation();
                   setSelectedMediaIndex(null);
                 }}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                 title={t('common.close')}
                 aria-label={t('common.close')}
               >
@@ -1753,7 +1744,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setSelectedMediaIndex(null);
                   onOpenChat();
                 }}
-                className="px-2.5 py-1 bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] text-[var(--nova-accent-color)] text-[11px] font-medium rounded-lg border border-[var(--nova-accent-color)]/20 transition cursor-pointer flex items-center gap-1 active:scale-95 shrink-0"
+                className="px-2.5 py-1 bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] text-[var(--nova-accent-color)] text-[11px] font-medium rounded-lg border border-[var(--nova-accent-color)]/20 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] flex items-center gap-1 active:scale-95 shrink-0"
               >
                 <MessageSquare className="w-3 h-3" />
                 <span>{t('profile.showInChat')}</span>
@@ -1821,7 +1812,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             </div>
             <button
               onClick={() => setShowSafetyModal(false)}
-              className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+              className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
             >
               Close
             </button>
@@ -1906,7 +1897,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 />
                 <button
                   onClick={handleDeviceLinkReply}
-                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                 >
                   Complete linking
                 </button>
@@ -1935,7 +1926,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <button
                     type="button"
                     onClick={isScanningCamera ? stopCameraScan : startCameraScan}
-                    className="w-full py-2 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer border border-[var(--nova-border-subtle)]"
+                    className="w-full py-2 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] border border-[var(--nova-border-subtle)]"
                     data-testid="toggle-camera-scan"
                   >
                     <Camera className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)]" />
@@ -1983,7 +1974,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 />
                 <button
                   onClick={handleJoinDeviceLink}
-                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer"
+                  className="w-full py-2.5 bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-accent-color, ff5f2e)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                 >
                   Create reply code
                 </button>
@@ -2004,7 +1995,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           triggerToast('Copy the reply code manually');
                         }
                       }}
-                      className="w-full py-3 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] text-[11px] font-semibold rounded-lg hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer min-h-[44px] flex items-center justify-center"
+                      className="w-full py-3 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] text-[11px] font-semibold rounded-lg hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] min-h-[44px] flex items-center justify-center"
                     >
                       Copy reply code
                     </button>
@@ -2016,7 +2007,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           void handleSyncHistoryOnSecondary(offer.code, offer.publicKey);
                         }
                       }}
-                      className="w-full py-3 bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 text-[var(--nova-text-primary)] text-[11px] font-semibold rounded-lg transition cursor-pointer border border-[var(--nova-accent-color,#ff4e18)]/40 min-h-[44px] flex items-center justify-center"
+                      className="w-full py-3 bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 text-[var(--nova-text-primary)] text-[11px] font-semibold rounded-lg transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] border border-[var(--nova-accent-color,#ff4e18)]/40 min-h-[44px] flex items-center justify-center"
                       data-testid="sync-history-secondary"
                     >
                       Sync history stream
@@ -2044,7 +2035,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 setDeviceLinkError(null);
                 setDeviceLinkUrl('');
               }}
-              className="w-full py-3 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer min-h-[44px] flex items-center justify-center"
+              className="w-full py-3 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] font-semibold text-xs rounded-xl hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] min-h-[44px] flex items-center justify-center"
             >
               Close
             </button>
@@ -2091,7 +2082,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <button
               type="button"
               onClick={() => setShowContactEdit(false)}
-              className="flex-1 min-h-[44px] rounded-xl bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] text-sm font-semibold hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+              className="flex-1 min-h-[44px] rounded-xl bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] text-sm font-semibold hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
             >
               {t('common.cancel')}
             </button>
@@ -2132,7 +2123,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               e.stopPropagation();
               setAvatarLightboxOpen(false);
             }}
-            className="absolute top-4 right-4 z-10 w-12 h-12 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+            className="absolute top-4 right-4 z-10 w-12 h-12 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
             aria-label={t('common.close')}
           >
             <X className="w-5 h-5" />

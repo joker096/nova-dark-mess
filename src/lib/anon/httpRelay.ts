@@ -1,5 +1,6 @@
 import { generateQueueSigningKeyPair, signQueueCommand } from './signing';
 import { base64ToUint8 } from './packet';
+import { verifyRelayReceipt } from './receipt';
 import type { PowChallenge, PowSolution } from './spam';
 import type { CreatedQueue, EnqueueResult, PollResult } from './types';
 
@@ -9,8 +10,11 @@ export interface AnonHttpRelayConfig {
 }
 
 const PAD_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const CONTROL_BODY_BYTES = 4096;
-const ACK_BODY_BYTES = 8192;
+// Fixed control-body sizes. The relay rejects any other declared length for
+// these paths (A9), so these values must match `ANON_CONTROL_PADDED_BYTES` in
+// `server.js`; test/anon-control-body.test.ts pins the pair.
+export const CONTROL_BODY_BYTES = 4096;
+export const ACK_BODY_BYTES = 8192;
 const ENQUEUE_BODY_BYTES: Record<number, number> = {
   4096: 8192,
   16384: 24576,
@@ -23,7 +27,7 @@ const ENQUEUE_BODY_BYTES: Record<number, number> = {
  * the semantic fields. Enqueue bodies are padded per packet profile, so their
  * size no longer reveals which optional fields were present.
  */
-function padJsonBody(body: Record<string, unknown>, targetBytes: number): Record<string, unknown> {
+export function padJsonBody(body: Record<string, unknown>, targetBytes: number): Record<string, unknown> {
   const base = JSON.stringify({ ...body, pad: '' });
   const remaining = targetBytes - new TextEncoder().encode(base).length;
   if (remaining <= 0) return body;
@@ -97,13 +101,28 @@ export async function createAnonQueue(
     recipientToken: string;
     inviteToken: string;
     expiresAt: number;
+    createdAt?: number;
+    receipt?: string;
   }>(config, '/api/anon/queues', padJsonBody(body, CONTROL_BODY_BYTES));
   if (!result?.queueId || !result.senderToken || !result.recipientToken || !result.inviteToken) return null;
+  // A6: the reply must carry the relay's tag over the queue it just issued.
+  // A relay that predates receipts answers without one; that is allowed only
+  // because the pre-receipt relay is the operator's own instance.
+  const receipt = verifyRelayReceipt(result.recipientToken, 'create', {
+    queueId: result.queueId,
+    senderToken: result.senderToken,
+    recipientToken: result.recipientToken,
+    inviteToken: result.inviteToken,
+    expiresAt: result.expiresAt,
+    createdAt: result.createdAt,
+  }, result.receipt);
+  if (receipt === false) return null;
   return {
     queueId: result.queueId,
     senderToken: result.senderToken,
     recipientToken: result.recipientToken,
     expiresAt: result.expiresAt,
+    createdAt: result.createdAt,
     signingKey: signing.privateKey,
     signingPublicKey: signing.publicKey,
     inviteToken: result.inviteToken,
@@ -156,14 +175,31 @@ export async function pollAnonQueue(
       limit,
     }));
   }
-  const result = await postJson<{ ok: boolean; packets: PollResult['packets']; nextCursor: string | null }>(
-    config,
-    '/api/anon/poll',
-    padJsonBody(body, CONTROL_BODY_BYTES),
-  );
+  const result = await postJson<{
+    ok: boolean;
+    packets: PollResult['packets'];
+    nextCursor: string | null;
+    relayTime?: number;
+    createdAt?: number;
+    receipt?: string;
+  }>(config, '/api/anon/poll', padJsonBody(body, CONTROL_BODY_BYTES));
+  // A6: an untagged reply is accepted (older relay) but a tag that does not
+  // match means the answer was altered on the way, so the caller must not show
+  // it as "no new messages".
+  const receipt = verifyRelayReceipt(recipientToken, 'poll', {
+    queueId,
+    packets: Array.isArray(result?.packets) ? result?.packets : [],
+    relayTime: result?.relayTime,
+    createdAt: result?.createdAt,
+  }, result?.receipt);
+  if (receipt === false) {
+    throw new Error('Relay response failed integrity check');
+  }
   return {
     packets: Array.isArray(result?.packets) ? result.packets : [],
     nextCursor: result?.nextCursor ?? null,
+    relayTime: result?.relayTime,
+    receipt: typeof result?.receipt === 'string' ? result.receipt : undefined,
   };
 }
 
@@ -183,12 +219,16 @@ export async function ackAnonQueue(
       packetIds,
     }));
   }
-  const result = await postJson<{ ok: boolean }>(
+  const result = await postJson<{ ok: boolean; receipt?: string }>(
     config,
     '/api/anon/ack',
     padJsonBody(body, ACK_BODY_BYTES),
   );
-  return Boolean(result?.ok);
+  if (!result?.ok) return false;
+  // A6: "acked" is the relay's claim; without a matching tag a proxy could
+  // pretend the delete succeeded and the packet would come back on next poll.
+  const receipt = verifyRelayReceipt(recipientToken, 'ack', { queueId, packetIds }, result.receipt);
+  return receipt !== false;
 }
 
 export async function deleteAnonQueue(

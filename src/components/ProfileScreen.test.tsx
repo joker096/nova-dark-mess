@@ -51,6 +51,7 @@ vi.mock('../hooks/useAccount', () => ({
     const accounts = JSON.parse(localStorage.getItem(MULTI_ACCOUNT_STORAGE_KEY) || '[]');
     const activeAccount = accounts.find((a: any) => a.id === CURRENT_USER.id) || accounts[0];
     const account = activeAccount || {
+      id: CURRENT_USER.id,
       displayName: 'Nova user',
       nickname: '@nova_user',
       phone: '',
@@ -216,16 +217,18 @@ describe('ProfileScreen - header and avatar', () => {
     expect(screen.queryByText('KR')).toBeNull();
   });
 
-  it('keeps avatar edit and remove buttons outside the clipped avatar circle', () => {
+  it('keeps avatar remove button outside the clipped avatar circle', () => {
     setOwnAccountAvatar();
     renderProfile();
-    const edit = screen.getByRole('button', { name: 'profile.changeAvatar' });
     const remove = screen.getByRole('button', { name: 'profile.removeAvatar' });
-    expect(edit.className).toContain('w-10');
-    expect(edit.className).toContain('h-10');
-    expect(edit.parentElement?.className).toContain('relative');
-    expect(edit.parentElement?.className).not.toContain('overflow-hidden');
+    expect(remove.className).toContain('w-11');
+    expect(remove.className).toContain('h-11');
+    expect(remove.parentElement?.className).toContain('relative');
     expect(remove.parentElement?.className).not.toContain('overflow-hidden');
+    // Avatar itself is now clickable to change (opens lightbox)
+    const avatarButton = screen.getByRole('button', { name: 'profile.viewAvatar' });
+    expect(avatarButton.className).toContain('w-full');
+    expect(avatarButton.className).toContain('h-full');
   });
 
   it('falls back to initials when the avatar fails to load', () => {

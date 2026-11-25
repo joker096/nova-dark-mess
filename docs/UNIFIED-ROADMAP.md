@@ -84,6 +84,9 @@ Secret scan: чисто (fallback patterns).
 | # | Задача | Статус | Коммит |
 |---|--------|--------|--------|
 | 6.1 | Enforce queue expiresAt on poll/ack/delete | ✅ | `05fb0d0` |
+| 6.1a | Replay nonces переживают рестарт relay (A7): `anon_replay_nonce` в SQLite, write-through при использовании, purge в `anonCleanup` | ✅ | — |
+| 6.1b | Фиксированная длина ACK/control-тел (A9): `ack`/`delete`/`push/register`/proxy-hop падятся до одного размера, сервер отклоняет остальное (`INVALID_BODY_LENGTH`) | ✅ | — |
+| 6.1c | Rate-limit ACK/delete по владельцу подписанной команды (ключ очереди, затем токен), а не только по IP за общим прокси | ✅ | — |
 | 6.2 | Push: серверные эндпоинты register/hint | ✅ | `879a86f` |
 | 6.1b | Groups fan-out (библиотека готова, UI нет) | 🟡 Частично | `src/lib/anon/` |
 | 6.3 | Multi-relay (библиотека есть, UI нет) | 🟡 Частично | `src/lib/anon/` |
@@ -340,3 +343,31 @@ Secret scan: чисто (fallback patterns).
 ---
 
 *Документ жив: обновляется по мере закрытия этапов. Каждый коммит с новым функционалом должен ссылаться на соответствующий пункт этой карты.*
+
+---
+
+## Этап 11 — Безопасность PIN и локального хранилища (✅ Завершён 2026-11-24)
+
+**Цель:** закрыть дыры, через которые PIN (4 цифры = 10 000 вариантов, то есть
+`10^4` работы для Argon2id) можно подбирать быстрее, чем позволяет счётчик
+неудачных попыток.
+
+| # | Задача | Статус | Приёмка |
+|---|--------|--------|---------|
+| 11.1 | `unlockVault()` не тратил счётчик попыток: обход backoff прямым вызовом | ✅ | `unlockVault` сериализован, проверяет `getPinLockoutUntil()`, неудача → `recordPinFailure()`, успех → `clearPinFailures()` |
+| 11.2 | RAM-кэш master key в `unwrapMasterKey()` возвращал ключ на *любой* PIN, пока хранилище открыто (проверки PIN фактически не было) | ✅ | Неверный PIN при открытом хранилище возвращает `null`; добавлен тест в `vaultKey.test.ts` |
+| 11.3 | Счётчик попыток жил только в localStorage: правка JSON снимала блокировку | ✅ | В Tauri-сборке зеркалится в keychain (`pin_attempts`), `restorePinAttemptsFromKeychain()` подтягивает более строгое значение при старте |
+
+Файлы: `src/lib/security/pinAttemptLimiter.ts` (+тесты), `src/lib/security/vaultKey.ts`
+(+тест), `src/context/SecurityContext.tsx`. Документация: `docs/secure-storage.md`.
+
+### Этап 11 — продолжение (A9 и rate-limit ACK/delete, 2026-11-24)
+
+| # | Задача | Статус | Приёмка |
+|---|--------|--------|---------|
+| 11.4 | A9: переменная длина тел ACK/control на HTTP-транспорте | ✅ | Клиент паддит `ack` (8192 Б), `queues/delete` и `push/register` (4096 Б), hop-тело — до профиля из `ENQUEUE_HOP_PADDED_BYTES`; relay отвечает `400 INVALID_BODY_LENGTH` на любой другой размер. Паритет таблиц размеров закреплён `src/lib/anon/controlBody.test.ts` |
+| 11.5 | ACK/delete лимитировались только по IP: за общим прокси один абьюзер тратил общий бюджет | ✅ | Дополнительный счётчик по владельцу подписанной команды (`signingPublicKey`, fallback — recipient token), таблица `anon_replay_nonce_owner` в SQLite, `RATE_LIMITED` на 101-й ACK в минуту на один ключ |
+| 11.6 | A5: sealed sender без аутентификации — владелец sender-токена мог вбросить сообщение в переписку | ✅ | Sealed-envelope v2: ключ отправителя + Ed25519-подпись над `(recipient key, ephemeral key, plaintext)` внутри шифротекста, проверка при `unsealPacketAsync`; тред контакта передаёт `expectSenderKey` и дропает чужую/бесподписную посылку как `unauthenticated` |
+
+Файлы: `server.js` (fix-bodied parser hook, `anonOwnerRateLimit`, `anonChargeOwner`), `src/lib/anon/httpRelay.ts`,
+`src/lib/anon/proxy.ts`, `src/lib/anon/push.ts`, тесты `src/lib/anon/controlBody.test.ts`, `src/server.test.ts`.

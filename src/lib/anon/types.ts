@@ -14,6 +14,12 @@ export interface QueueTokens {
 export interface CreatedQueue extends QueueTokens {
   queueId: QueueId;
   expiresAt: number;
+  /**
+   * Relay time when the queue was created. The relay echoes it on every poll so
+   * the client can prove a response came from the relay and not from the proxy
+   * (A6); absent on older relays.
+   */
+  createdAt?: number;
   /** Ed25519 private key shared with the queue's sender through the invite. */
   signingKey: string;
   /** Ed25519 public key stored by the relay for command verification. */
@@ -55,9 +61,22 @@ export interface EnqueueResult {
   expiresAt: number;
 }
 
+/**
+ * A6: relay response authentication.
+ *
+ * A proxy sits between the client and the relay, so everything the client reads
+ * from a poll/ack/create could have been fabricated (silently dropping a
+ * message is the realistic attack). A keyed tag over the response body, derived
+ * from the recipient key the requester already has, lets the client prove that
+ * the bytes came from a holder of the queue secret and were not altered.
+ */
 export interface PollResult {
   packets: AnonPacket[];
   nextCursor: string | null;
+  /** Relay's clock at poll time; see `CreatedQueue.createdAt`. */
+  relayTime?: number;
+  /** HMAC tag over the poll response; absent from an unauthenticated response. */
+  receipt?: string;
 }
 
 export interface AnonTransport {

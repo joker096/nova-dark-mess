@@ -57,7 +57,7 @@ export function saveAllAccounts(accounts: StoredAccount[]): void {
       window.dispatchEvent(new CustomEvent('nova-accounts-updated'));
     }
   } catch (error) {
-    console.error('multi-account: failed to persist accounts', error);
+    // Multi-account persist failed
     throw error;
   }
 }

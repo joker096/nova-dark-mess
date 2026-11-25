@@ -10,12 +10,23 @@ import { initAccessibility } from './lib/accessibility/a11y';
 import './index.css';
 import i18n, { loadLanguage } from './i18n';
 
-// Register service worker for offline caching (web only)
+// Register service worker for offline caching (web only).
+//
+// The first install downloads the whole precache (every chunk, every locale),
+// so starting it on `load` competes with the chunks the first screen needs and
+// measurably delays first contentful paint. Let the app paint and go idle
+// first; offline support lands a moment later and is unaffected in practice.
 if ('serviceWorker' in navigator && !isTauri()) {
-  window.addEventListener('load', () => {
+  const registerServiceWorker = () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       // SW registration failed (e.g., offline), ignore
     });
+  };
+  window.addEventListener('load', () => {
+    // A fixed delay (not requestIdleCallback): the page is technically idle
+    // right after load, but that is exactly when the install would compete
+    // with the first screen's layout and paint.
+    window.setTimeout(registerServiceWorker, 5_000);
   });
 }
 

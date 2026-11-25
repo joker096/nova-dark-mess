@@ -209,7 +209,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
           <button
             type="button"
             onClick={openDestination}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] px-3.5 py-1.5 text-[11.5px] font-semibold text-[var(--nova-text-primary)]/90 transition hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98]"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] px-3.5 py-1.5 text-[11.5px] font-semibold text-[var(--nova-text-primary)]/90 transition hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98]"
           >
             {campaign.ctaLabel}
             <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
@@ -220,7 +220,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
           <button
             type="button"
             onClick={() => setWhyOpen(true)}
-            className="inline-flex items-center gap-1 rounded-full py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:text-[var(--nova-text-primary)]/65"
+            className="inline-flex items-center gap-1 rounded-2xl py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:text-[var(--nova-text-primary)]/65"
           >
             <Info className="h-3 w-3" />
             {t('ads.whyThisAd')}
@@ -229,7 +229,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
             <button
               type="button"
               onClick={() => setReportOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-red-500/10 hover:text-red-300"
+              className="inline-flex items-center gap-1 rounded-2xl px-2 py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-red-500/10 hover:text-red-300"
             >
               <Flag className="h-3 w-3" />
               {t('ads.reportAd')}
@@ -237,7 +237,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
             <button
               type="button"
               onClick={hide}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]/70"
+              className="inline-flex items-center gap-1 rounded-2xl px-2 py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]/70"
             >
               <EyeOff className="h-3 w-3" />
               {t('ads.hideAd')}

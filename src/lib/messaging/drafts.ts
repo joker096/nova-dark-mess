@@ -19,7 +19,9 @@ export function setDraft(chatId: string, text: string): void {
     } else {
       localStorage.setItem(`${DRAFT_PREFIX}${chatId}`, text);
     }
-    window.dispatchEvent(new CustomEvent(DRAFT_EVENT, { detail: { chatId, text: trimmed } }));
+    // The raw text rides along with the event so subscribers (the chat list)
+    // can update just this one draft instead of re-reading every stored draft.
+    window.dispatchEvent(new CustomEvent(DRAFT_EVENT, { detail: { chatId, text } }));
   } catch {
     // Ignore localStorage quota or private mode errors
   }
@@ -55,9 +57,13 @@ export function getAllDrafts(): Record<string, string> {
   return drafts;
 }
 
-export function subscribeDraftChanges(callback: () => void): () => void {
+export function subscribeDraftChanges(
+  callback: (detail?: { chatId: string; text: string }) => void,
+): () => void {
   if (typeof window === 'undefined') return () => {};
-  const listener = () => callback();
+  const listener = (event: Event) => {
+    callback((event as CustomEvent<{ chatId: string; text: string }>).detail);
+  };
   window.addEventListener(DRAFT_EVENT, listener);
   return () => window.removeEventListener(DRAFT_EVENT, listener);
 }

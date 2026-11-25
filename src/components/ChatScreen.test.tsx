@@ -94,10 +94,14 @@ vi.mock('./DoodleBackground', () => ({
   DoodleBackground: vi.fn(() => null),
 }));
 
-// Group members moved into the chat "..." menu.
+// Group members moved into the "..." menu -> "All chat actions" submenu.
+const openChatActionsMenu = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'chat.moreActions' }));
+};
+
 const openGroupMembers = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'chat.chatActions' }));
-  fireEvent.click(screen.getByRole('button', { name: 'chat.groupMembers' }));
+  openChatActionsMenu();
+  fireEvent.click(screen.getByRole('menuitem', { name: 'chat.groupMembers' }));
 };
 
 const baseProps = {
@@ -112,6 +116,15 @@ const renderChat = (props: ComponentProps<typeof ChatScreen> = baseProps) =>
 const getBubble = (id = 'm1') => {
   const bubble = screen.getByTestId(`bubble-${id}`);
   return bubble as HTMLElement;
+};
+
+// Message actions live in a portal mounted from the bubble's hover trigger, so
+// they are queried on screen rather than inside the bubble.
+const openMessageActions = (bubble: HTMLElement) => {
+  const trigger = bubble.querySelector<HTMLElement>('div.absolute.-top-3');
+  if (!trigger) throw new Error('message actions trigger is missing');
+  fireEvent.mouseEnter(trigger);
+  fireEvent.mouseOver(trigger);
 };
 
 const pointer = (
@@ -243,31 +256,33 @@ describe('ChatScreen - message rendering', () => {
     }
   });
 
-  it('renders chat action menu in a top-level portal and closes it from the menu', () => {
-    // The "..." menu is a group-chat affordance; the 1:1 chat header has none.
+  it('opens the header actions menu and closes it from an item', () => {
+    // The actions list is reachable from "..." and owns group-only entries.
     renderChat({ chatId: 'thailand', onBack: vi.fn(), onOpenProfile: vi.fn() });
-    fireEvent.click(screen.getByRole('button', { name: 'chat.chatActions' }));
+    openChatActionsMenu();
 
-    const menu = screen.getByRole('menu', { name: 'chat.chatActions' });
-    expect(menu.parentElement).toBe(document.body);
-    expect(menu.className).toContain('fixed');
-    expect(menu.className).toContain('z-50');
-    fireEvent.click(within(menu).getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
+    const menu = screen.getByRole('menu');
+    const groupMembers = within(menu).getByRole('menuitem', { name: 'chat.groupMembers' });
+    fireEvent.click(groupMembers);
+
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'chat.groupMembers' })).toBeTruthy();
   });
 
   it('renders reply and forward quick actions on messages', () => {
     renderChat();
     const bubble = getBubble();
-    expect(within(bubble).getByTitle('a11y.replyToMessage')).toBeTruthy();
-    expect(within(bubble).getByTitle('a11y.forwardMessage')).toBeTruthy();
+    openMessageActions(bubble);
+    expect(screen.getByTitle('a11y.replyToMessage')).toBeTruthy();
+    expect(screen.getByTitle('a11y.forwardMessage')).toBeTruthy();
   });
 
   it('uses a subtle highlight instead of an outer frame when replying to a message', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('a11y.replyToMessage'));
+    openMessageActions(bubble);
+    fireEvent.click(screen.getByTitle('a11y.replyToMessage'));
 
     expect(bubble.className).not.toContain('ring-2');
     expect(bubble.className).toContain('shadow-[0_0_18px_rgba(255,78,24,0.28)]');
@@ -341,7 +356,8 @@ describe('ChatScreen - swipe-to-reply gesture', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('a11y.forwardMessage'));
+    openMessageActions(bubble);
+    fireEvent.click(screen.getByTitle('a11y.forwardMessage'));
     pointer(bubble, 'pointerDown', 100, 200);
     pointer(bubble, 'pointerMove', 220, 200);
     pointer(bubble, 'pointerUp', 220, 200);
@@ -440,7 +456,8 @@ describe('ChatScreen - long press and double tap', () => {
     renderChat();
     const bubble = getBubble();
 
-    fireEvent.click(within(bubble).getByTitle('a11y.forwardMessage'));
+    openMessageActions(bubble);
+    fireEvent.click(screen.getByTitle('a11y.forwardMessage'));
     pointer(bubble, 'pointerDown', 100, 200);
     act(() => {
       vi.advanceTimersByTime(420);
@@ -469,7 +486,8 @@ describe('ChatScreen - long press and double tap', () => {
   it('ignores taps that land on interactive message controls', () => {
     renderChat();
     const bubble = getBubble();
-    const forwardButton = within(bubble).getByTitle('a11y.forwardMessage');
+    openMessageActions(bubble);
+    const forwardButton = screen.getByTitle('a11y.forwardMessage');
 
     fireEvent.pointerUp(forwardButton);
     fireEvent.pointerUp(forwardButton);
@@ -526,7 +544,7 @@ describe('ChatScreen - long press and double tap', () => {
 describe('ChatScreen - horizontal lists hide scrollbar', () => {
   it('quick search chips list uses no-scrollbar when search opened', () => {
     renderChat();
-    fireEvent.click(screen.getByTitle('common.search'));
+    fireEvent.click(screen.getByRole('button', { name: 'common.search' }));
     const list = screen.getByTestId('quick-search-chips');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');
@@ -571,9 +589,12 @@ describe('ChatScreen - message edit', () => {
     renderChat();
     const bubble = getBubble('m3');
     fireEvent.click(within(bubble).getByTitle('chat.messageActions.edit'));
-    const input = within(bubble).getByRole('textbox');
-    fireEvent.change(input, { target: { value: 'Updated text' } });
+    
+    // Inline edit UI appears in the bubble
+    const textarea = within(bubble).getByRole('textbox');
+    fireEvent.change(textarea, { target: { value: 'Updated text' } });
     fireEvent.click(within(bubble).getByText('common.save'));
+    
     expect(screen.getByText('Updated text')).toBeTruthy();
     expect(within(bubble).getByText('chat.edited')).toBeTruthy();
   });
@@ -582,9 +603,11 @@ describe('ChatScreen - message edit', () => {
     renderChat();
     const bubble = getBubble('m3');
     fireEvent.click(within(bubble).getByTitle('chat.messageActions.edit'));
-    const input = within(bubble).getByRole('textbox');
-    fireEvent.change(input, { target: { value: 'Changed' } });
+    
+    const textarea = within(bubble).getByRole('textbox');
+    fireEvent.change(textarea, { target: { value: 'Changed' } });
     fireEvent.click(within(bubble).getByText('common.cancel'));
+    
     expect(screen.getByText('Yeah, good times. For sure...')).toBeTruthy();
     expect(screen.queryByText('Changed')).toBeNull();
   });
@@ -604,7 +627,8 @@ describe('ChatScreen - message delete', () => {
     renderChat();
     const bubble = getBubble('m3');
     // Delete lives behind the message "⋯" menu so it cannot be hit by accident.
-    fireEvent.click(within(bubble).getByTitle('common.more'));
+    openMessageActions(bubble);
+    fireEvent.click(screen.getByTitle('common.more'));
     fireEvent.click(screen.getByRole('menuitem', { name: 'chat.messageActions.delete' }));
 
     // The bubble is marked for deletion (animation) but is still in the DOM
@@ -625,7 +649,8 @@ describe('ChatScreen - message delete', () => {
     // m4 rather than m3: the delete test above removes m3 from the stored
     // history, and history survives between renders.
     const bubble = getBubble('m4');
-    fireEvent.click(within(bubble).getByTitle('common.more'));
+    openMessageActions(bubble);
+    fireEvent.click(screen.getByTitle('common.more'));
     fireEvent.click(screen.getByRole('menuitem', { name: 'chat.messageActions.delete' }));
 
     act(() => {

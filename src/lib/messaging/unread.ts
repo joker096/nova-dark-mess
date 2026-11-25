@@ -11,14 +11,14 @@ export function loadReadChats(): Set<string> {
     if (!raw) return new Set();
     const stored: unknown = JSON.parse(raw);
     if (!Array.isArray(stored)) {
-      console.error('unread: stored read chat state is invalid');
+      // Invalid read chat state
       return new Set();
     }
     const ids = stored.filter((id: unknown): id is string => typeof id === 'string');
     setCachedItem(READ_CHATS_KEY, ids);
     return new Set(ids);
   } catch (error) {
-    console.error('unread: failed to load read chat state', error);
+    // Failed to load read chat state
     return new Set();
   }
 }
@@ -32,7 +32,7 @@ export function markChatRead(chatId: string): void {
     localStorage.setItem(READ_CHATS_KEY, JSON.stringify([...readChats]));
     setCachedItem(READ_CHATS_KEY, [...readChats]);
   } catch (error) {
-    console.error('unread: failed to persist read chat state', error);
+    // Failed to persist read chat state
   }
   window.dispatchEvent(new Event(CHAT_READ_EVENT));
 }

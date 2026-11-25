@@ -255,7 +255,7 @@ export class GroupCallManager {
         this.end();
       }
     } catch (error) {
-      console.error('[GroupCall] Signaling error:', error);
+      // GroupCall signaling error
       this.updateParticipant(peerFingerprint, { connectionStatus: 'failed' });
     }
   }

@@ -62,7 +62,7 @@ export class SupabaseSignaling {
       this.setStatus('connected');
       return true;
     } catch (err) {
-      console.warn('Supabase signaling connect failed:', err);
+      // Supabase signaling connect failed
       this.setStatus('error');
       return false;
     }
@@ -77,7 +77,7 @@ export class SupabaseSignaling {
         payload: { message },
       });
     } catch (err) {
-      console.warn('Supabase signaling send failed:', err);
+      // Supabase signaling send failed
     }
   }
 

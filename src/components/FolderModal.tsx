@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
@@ -23,9 +23,10 @@ import {
   BellOff,
   VolumeX,
   Volume2,
+  Plus,
+  MessageSquare,
 } from 'lucide-react';
 import { usePremium } from '../hooks/usePremium';
-import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { ChatFolder, ChatItem } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';
 import {
@@ -36,6 +37,51 @@ import {
   getEffectiveFolderNotificationLevel,
   type NotificationLevel,
 } from '../lib/notifications/notificationPrefs';
+import {
+  SettingsTabs,
+  SettingsSection,
+  SettingsTile,
+  IconCycleButton,
+  SettingsSheet,
+} from './settings/settingsPrimitives';
+import { NovaIconButton } from '../lib/ui/NovaIconButton';
+
+const FOLDER_ICONS = [
+  { id: 'folder', icon: Folder, label: 'Folder', premium: false },
+  { id: 'user', icon: User, label: 'Personal', premium: false },
+  { id: 'briefcase', icon: Briefcase, label: 'Work', premium: false },
+  { id: 'radio', icon: Radio, label: 'Channel', premium: false },
+  { id: 'star', icon: Star, label: 'Favorite', premium: false },
+  { id: 'users', icon: Users, label: 'Group', premium: false },
+  { id: 'shield', icon: Shield, label: 'Shield', premium: true },
+  { id: 'crown', icon: Crown, label: 'Crown', premium: true },
+  { id: 'gift', icon: Gift, label: 'Gift', premium: true },
+  { id: 'rocket', icon: Rocket, label: 'Rocket', premium: true },
+  { id: 'sparkles', icon: Sparkles, label: 'Sparkles', premium: true },
+  { id: 'heart', icon: Heart, label: 'Heart', premium: true },
+] as const;
+
+type FolderIconId = (typeof FOLDER_ICONS)[number]['id'];
+
+const ICON_BY_ID: Record<FolderIconId, React.ElementType> = FOLDER_ICONS.reduce(
+  (acc, item) => {
+    acc[item.id] = item.icon;
+    return acc;
+  },
+  {} as Record<FolderIconId, React.ElementType>
+);
+
+const NOTIFICATION_LEVELS: Array<{ value: NotificationLevel; label: string; icon: React.ReactNode }> = [
+  { value: 'all', label: 'All', icon: <Bell className="w-3.5 h-3.5" /> },
+  { value: 'mentions', label: 'Mentions', icon: <MessageSquare className="w-3.5 h-3.5" /> },
+  { value: 'none', label: 'None', icon: <VolumeX className="w-3.5 h-3.5" /> },
+];
+
+const MUTE_OPTIONS = [
+  { value: 60 * 60 * 1000, label: '1 hour' },
+  { value: 8 * 60 * 60 * 1000, label: '8 hours' },
+  { value: 24 * 60 * 60 * 1000, label: '24 hours' },
+] as const;
 
 interface FolderModalProps {
   isOpen: boolean;
@@ -46,30 +92,6 @@ interface FolderModalProps {
   onDelete: (folderId: string) => void;
   onClose: () => void;
 }
-
-const FOLDER_ICONS: Array<{
-  id: string;
-  icon: React.ElementType;
-  label: string;
-  premium?: boolean;
-}> = [
-  { id: 'folder', icon: Folder, label: 'Folder' },
-  { id: 'user', icon: User, label: 'Personal' },
-  { id: 'briefcase', icon: Briefcase, label: 'Work' },
-  { id: 'radio', icon: Radio, label: 'Channel' },
-  { id: 'star', icon: Star, label: 'Favorite' },
-  { id: 'users', icon: Users, label: 'Group' },
-  { id: 'shield', icon: Shield, label: 'Shield', premium: true },
-  { id: 'crown', icon: Crown, label: 'Crown', premium: true },
-  { id: 'gift', icon: Gift, label: 'Gift', premium: true },
-  { id: 'rocket', icon: Rocket, label: 'Rocket', premium: true },
-  { id: 'sparkles', icon: Sparkles, label: 'Sparkles', premium: true },
-  { id: 'heart', icon: Heart, label: 'Heart', premium: true },
-];
-
-const ICON_BY_ID: Record<string, React.ElementType> = Object.fromEntries(
-  FOLDER_ICONS.map((i) => [i.id, i.icon])
-);
 
 export const FolderModal: React.FC<FolderModalProps> = ({
   isOpen,
@@ -83,18 +105,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const { premium, checkout } = usePremium();
+
   const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'notifications'>(
     editingFolder ? 'create' : 'create'
   );
   const [name, setName] = useState(editingFolder?.name || '');
-  const [selectedIcon, setSelectedIcon] = useState(editingFolder?.icon || 'folder');
-  const [selectedChatIds, setSelectedChatIds] = useState<string[]>(
-    editingFolder?.chatIds || []
-  );
+  const [selectedIcon, setSelectedIcon] = useState<FolderIconId>((editingFolder?.icon as FolderIconId) || 'folder');
+  const [selectedChatIds, setSelectedChatIds] = useState<string[]>(editingFolder?.chatIds || []);
   const [errorMsg, setErrorMsg] = useState('');
-  const iconRowRef = useWheelScroll();
-
-  if (!isOpen) return null;
 
   const toggleChatSelection = (chatId: string) => {
     setSelectedChatIds((prev) =>
@@ -138,302 +156,318 @@ export const FolderModal: React.FC<FolderModalProps> = ({
     onClose();
   };
 
-  // Render active tab content to avoid complex ternary chain in JSX
-  const tabContent = (() => {
-    // Helper to get folder icon component for a chat
-    const getChatIcon = (chat: ChatItem) => {
+  const getChatIcon = useMemo(() => {
+    return (chat: ChatItem) => {
       if (chat.type === 'channel') return Radio;
       if (chat.type === 'group') return Users;
       return User;
     };
+  }, []);
 
-    if (activeTab === 'create') {
-      return (
-        <form onSubmit={handleSave} className="flex-1 overflow-y-auto no-scrollbar space-y-3.5">
-          {/* Folder Name Input */}
-          <div>
-            <label className="block text-[11px] font-semibold text-[#868b98] mb-1">
-              {t('foldersObj.nameLabel')}
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                setErrorMsg('');
-              }}
-              placeholder={t('foldersObj.namePlaceholder')}
-              className="w-full bg-[#1b1c28] border border-white/10 focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none transition shadow-inner"
-              autoFocus
-            />
-            {errorMsg && (
-              <p className="text-[10px] text-red-400 mt-1 font-medium">{errorMsg}</p>
-            )}
+  const tabs = useMemo(
+    () => [
+      { key: 'create' as const, label: t('foldersObj.newTab'), icon: <FolderPlus className="w-4 h-4" /> },
+      { key: 'manage' as const, label: t('foldersObj.manageTab', { count: folders.length }), icon: <Folder className="w-4 h-4" /> },
+      { key: 'notifications' as const, label: t('foldersObj.notificationsTab'), icon: <Bell className="w-4 h-4" /> },
+    ],
+    [t, folders.length]
+  );
+
+  // Helper: format mute time remaining
+  const formatMuteTime = (ms: number) => {
+    const hours = Math.ceil(ms / (60 * 60 * 1000));
+    if (hours < 24) return `${hours}h`;
+    return `${Math.ceil(hours / 24)}d`;
+  };
+
+  // Create Tab Content
+  const createTabContent = (
+    <form onSubmit={handleSave} className="flex-1 overflow-y-auto no-scrollbar space-y-4">
+      <SettingsSection
+        title={t('foldersObj.nameLabel')}
+        description={t('foldersObj.nameDesc')}
+      >
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setErrorMsg('');
+          }}
+          placeholder={t('foldersObj.namePlaceholder')}
+          className="w-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition"
+          autoFocus
+        />
+        {errorMsg && <p className="mt-1 text-[11px] text-red-400 font-medium">{errorMsg}</p>}
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('foldersObj.iconLabel')}
+        description={t('foldersObj.iconDesc')}
+      >
+        <div data-testid="folder-icon-list" className="grid grid-cols-7 gap-2 pb-2 overflow-x-auto no-scrollbar min-w-0">
+          {FOLDER_ICONS.map((item) => {
+            const IconComp = ICON_BY_ID[item.id];
+            const isSelected = selectedIcon === item.id;
+            const isLocked = item.premium && !premium;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (isLocked) {
+                    checkout();
+                    return;
+                  }
+                  setSelectedIcon(item.id);
+                }}
+                disabled={isLocked}
+                className={`aspect-square rounded-xl flex items-center justify-center transition cursor-pointer shrink-0 ${isLocked ? 'opacity-50 cursor-not-allowed' : ''} ${
+                  isSelected
+                    ? 'bg-[var(--nova-accent-color)]/20 border-2 border-[var(--nova-accent-color)]/40 shadow-sm shadow-[var(--nova-accent-color)]/25 ring-2 ring-[var(--nova-accent-color)]/30 ring-offset-2 ring-offset-[var(--nova-surface)]'
+                    : 'bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30'
+                }`}
+                aria-label={t(item.label)}
+                aria-pressed={isSelected}
+              >
+                {IconComp && <IconComp className="w-5 h-5 text-[var(--nova-accent-color)]" />}
+                {isLocked && <Lock className="absolute -top-1 -right-1 w-4 h-4 text-amber-400" />}
+              </button>
+            );
+          })}
+        </div>
+      </SettingsSection>
+
+      {!editingFolder && (
+        <SettingsSection
+          title={t('foldersObj.chatsLabel')}
+          description={t('foldersObj.chatsDesc')}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] text-[var(--nova-text-muted)]">
+              {t('foldersObj.includedChats', { selected: selectedChatIds.length, total: chats.length })}
+            </span>
+            <div className="flex gap-1" role="group" aria-label={t('foldersObj.filterChats')}>
+              <NovaIconButton
+                icon={<User className="w-3.5 h-3.5" />}
+                label={t('foldersObj.directChats')}
+                onClick={selectOnlyDirect}
+                size={32}
+              />
+              <NovaIconButton
+                icon={<Users className="w-3.5 h-3.5" />}
+                label={t('foldersObj.groups')}
+                onClick={selectOnlyGroups}
+                size={32}
+              />
+              <NovaIconButton
+                icon={<Radio className="w-3.5 h-3.5" />}
+                label={t('foldersObj.channels')}
+                onClick={selectOnlyChannels}
+                size={32}
+              />
+            </div>
           </div>
-
-          {/* Folder Icon Selector */}
-          <div>
-            <label className="block text-[11px] font-semibold text-[#868b98] mb-1">
-              {t('foldersObj.iconLabel')}
-            </label>
-            <div data-testid="folder-icon-list" className="flex gap-2 overflow-x-auto touch-pan-x no-scrollbar pb-2">
-              {FOLDER_ICONS.map((item) => {
-                const IconComp = ICON_BY_ID[item.id];
-                const isSelected = selectedIcon === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedIcon(item.id)}
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center transition cursor-pointer ${
-                      isSelected
-                        ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 shadow-sm shadow-[var(--nova-accent-color)]/25'
-                        : 'bg-[#1b1c28] border border-white/10 hover:border-white/20'
+          <div className="max-h-48 overflow-y-auto no-scrollbar space-y-1.5">
+            {chats.map((chat) => {
+              const isChecked = selectedChatIds.includes(chat.id);
+              const ChatIconComp = getChatIcon(chat);
+              return (
+                <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30 cursor-pointer transition">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center shrink-0">
+                    <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
+                  </div>
+                  <div className="truncate flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
+                    <p className="text-[10px] text-[var(--nova-text-muted)] truncate">
+                      {chat.type === 'channel'
+                        ? t('foldersObj.chatTypeChannel')
+                        : chat.type === 'group'
+                        ? t('foldersObj.chatTypeGroup')
+                        : t('foldersObj.chatTypeDirect')}
+                    </p>
+                  </div>
+                  <div
+                    className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${
+                      isChecked
+                        ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm ring-2 ring-[var(--nova-accent-color)]/30 ring-offset-2 ring-offset-[var(--nova-surface)]'
+                        : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]'
                     }`}
                   >
-                    {IconComp && <IconComp className="w-5 h-5 text-[var(--nova-accent-color)]" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Chat Selection */}
-          {!editingFolder && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-[11px] font-semibold text-[#868b98]">
-                  {t('foldersObj.chatsLabel')}
+                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                  </div>
                 </label>
-                <span className="text-[10px] text-[#717682]">{t('foldersObj.chatsIncluded', { selected: selectedChatIds.length, total: chats.length })}</span>
-              </div>
-              <div className="max-h-48 overflow-y-auto no-scrollbar space-y-1.5">
-                {chats.map((chat) => {
-                  const isChecked = selectedChatIds.includes(chat.id);
-                  const ChatIconComp = getChatIcon(chat);
-                  return (
-                    <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[#1b1c28] border border-white/5 hover:border-white/10 cursor-pointer transition">
-                      <div className="w-8 h-8 rounded-lg bg-[#252838] flex items-center justify-center shrink-0">
-                        <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                      </div>
-                      <div className="truncate flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-white truncate">{chat.name}</p>
-                        <p className="text-[10px] text-[#717682] truncate">
-                          {chat.type === 'channel'
-                            ? t('foldersObj.chatTypeChannel')
-                            : chat.type === 'group'
-                            ? t('foldersObj.chatTypeGroup')
-                            : t('foldersObj.chatTypeDirect')}
-                        </p>
-                      </div>
-                      <div
-                        className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${
-                          isChecked
-                            ? 'bg-[var(--nova-accent-color)] text-white shadow-sm'
-                            : 'border border-white/20 bg-black/20'
-                        }`}
-                      >
-                        {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Actions */}
-          <div className="pt-2 flex items-center gap-2">
-            <button
-              type="submit"
-              className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-white font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
-            >
-              {editingFolder ? t('foldersObj.saveButton') : t('foldersObj.createButton')}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/70 hover:text-white font-semibold text-xs transition cursor-pointer"
-            >
-              {t('foldersObj.cancelButton')}
-            </button>
-          </div>
-        </form>
-      );
-    }
-
-    if (activeTab === 'manage') {
-      return (
-        <div className="flex-1 overflow-y-auto no-scrollbar space-y-2">
-          <p className="text-[11px] text-[#868b98] px-1">
-            {t('foldersObj.manageDescription')}
-          </p>
-
-          <div className="space-y-1.5">
-            {folders.map((f) => {
-              const count = f.id === 'all' ? chats.length : f.chatIds.length;
-              const FolderIconComp = ICON_BY_ID[f.icon] || Folder;
-              return (
-                <div
-                  key={f.id}
-                  className="flex items-center gap-3 p-2 rounded-xl bg-[#1b1c28] border border-white/5 transition hover:bg-[#222430]"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[#252838] flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                    <FolderIconComp className="w-4 h-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-white truncate">{f.name}</p>
-                    <p className="text-[10px] text-[#717682]">{t('foldersObj.chatsIncluded', { count })}</p>
-                  </div>
-
-                  {f.isDefault ? (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/40 shrink-0">
-                      {t('foldersObj.defaultBadge')}
-                    </span>
-                  ) : (
-                    <button
-                      onClick={() => onDelete(f.id)}
-                      className="p-1.5 rounded-lg text-white/40 hover:text-red-400 hover:bg-white/5 transition cursor-pointer"
-                      title={t('foldersObj.deleteFolder')}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
               );
             })}
           </div>
+        </SettingsSection>
+      )}
 
-          <div className="pt-2">
-            <button
-              onClick={() => setActiveTab('create')}
-              className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <FolderPlus className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
-              <span>{t('foldersObj.addAnother')}</span>
-            </button>
-          </div>
-        </div>
-      );
-    }
+      <div className="pt-2 flex gap-2">
+        <button
+          type="submit"
+          className="flex-1 py-2.5 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/90 text-[var(--nova-on-accent)] font-semibold text-xs transition cursor-pointer shadow-lg shadow-[var(--nova-accent-color)]/25 active:scale-95 text-center"
+        >
+          {editingFolder ? t('foldersObj.saveButton') : t('foldersObj.createButton')}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] font-semibold text-xs transition cursor-pointer"
+        >
+          {t('foldersObj.cancelButton')}
+        </button>
+      </div>
+    </form>
+  );
 
-    // notifications tab
-    return (
-      <div className="flex-1 overflow-y-auto no-scrollbar space-y-4">
-        <p className="text-[11px] text-[#868b98] px-1">
-          {t('foldersObj.notificationsDescription')}
-        </p>
-
-        <div className="space-y-3">
-          {folders.filter((f) => !f.isDefault).map((folder) => {
-            const level = getFolderNotificationLevel(folder.id);
-            const muteUntil = getFolderMuteUntil(folder.id);
-            const isMuted = muteUntil && muteUntil > Date.now();
-            const effectiveLevel = getEffectiveFolderNotificationLevel(folder.id);
-            const FolderIconComp = ICON_BY_ID[folder.icon] || Folder;
-
+  // Manage Tab Content
+  const manageTabContent = (
+    <div className="flex-1 overflow-y-auto no-scrollbar space-y-3">
+      <SettingsSection
+        title={t('foldersObj.manageTab')}
+        description={t('foldersObj.manageDescription')}
+      >
+        <div className="space-y-1.5">
+          {folders.map((f) => {
+            const count = f.id === 'all' ? chats.length : f.chatIds.length;
+            const FolderIconComp = ICON_BY_ID[f.icon as FolderIconId] || Folder;
+            const isDefault = f.isDefault;
             return (
-              <div
-                key={folder.id}
-                className="p-3 rounded-2xl bg-[#1b1c28] border border-white/5 space-y-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#252838] flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                    <FolderIconComp className="w-4 h-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-white truncate">{folder.name}</p>
-                    <p className="text-[10px] text-[#717682]">
-                      {isMuted
-                        ? t('foldersObj.mutedUntil', {
-                            time: new Date(muteUntil).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            }),
-                          })
-                        : t('foldersObj.notificationLevel', {
-                            level: effectiveLevel,
-                          })}
-                    </p>
-                  </div>
+              <div key={f.id} className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <SettingsTile
+                    icon={<FolderIconComp className="w-4 h-4" />}
+                    label={f.name}
+                    description={t('foldersObj.chatsIncluded', { count })}
+                    tone={isDefault ? 'default' : 'danger'}
+                    badge={isDefault ? t('foldersObj.defaultBadge') : undefined}
+                    onClick={() => !isDefault && onDelete(f.id)}
+                    disabled={isDefault}
+                    testId={`folder-manage-${f.id}`}
+                  />
                 </div>
-
-                {/* Notification Level Selector */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[11px] text-[#868b98] shrink-0">
-                    {t('foldersObj.notifyLevel')}
-                  </span>
-                  {(['all', 'mentions', 'none'] as NotificationLevel[]).map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setFolderNotificationLevel(folder.id, lvl)}
-                      className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition cursor-pointer ${
-                        effectiveLevel === lvl
-                          ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 text-[var(--nova-accent-color)] shadow-sm'
-                          : 'bg-[#101118] border border-white/10 text-white/70 hover:border-white/20'
-                      }`}
-                    >
-                      {t(`foldersObj.level.${lvl}`)}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Mute Controls */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  {isMuted ? (
-                    <button
-                      type="button"
-                      onClick={() => muteFolder(folder.id, 0)}
-                      className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-green-500/20 hover:bg-green-500/30 border border-green-500/40 text-green-400 transition cursor-pointer"
-                    >
-                      {t('foldersObj.unmute')}
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => muteFolder(folder.id, 60 * 60 * 1000)}
-                        className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-400 transition cursor-pointer"
-                      >
-                        {t('foldersObj.mute1h')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => muteFolder(folder.id, 8 * 60 * 60 * 1000)}
-                        className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-400 transition cursor-pointer"
-                      >
-                        {t('foldersObj.mute8h')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => muteFolder(folder.id, 24 * 60 * 60 * 1000)}
-                        className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-400 transition cursor-pointer"
-                      >
-                        {t('foldersObj.mute24h')}
-                      </button>
-                    </>
-                  )}
-                </div>
+                {!isDefault && (
+                  <button
+                    type="button"
+                    onClick={() => onDelete(f.id)}
+                    title={t('foldersObj.deleteFolder')}
+                    aria-label={t('foldersObj.deleteFolder')}
+                    className="w-11 h-11 shrink-0 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center justify-center transition cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             );
           })}
         </div>
 
+        <div className="pt-2">
+          <button
+            onClick={() => setActiveTab('create')}
+            className="w-full py-2.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <FolderPlus className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
+            <span>{t('foldersObj.addAnother')}</span>
+          </button>
+        </div>
+      </SettingsSection>
+    </div>
+  );
+
+  // Notifications Tab Content
+  const notificationsTabContent = (
+    <div className="flex-1 overflow-y-auto no-scrollbar space-y-4">
+      <SettingsSection
+        title={t('foldersObj.notificationsTab')}
+        description={t('foldersObj.notificationsDescription')}
+      >
+        {folders.filter((f) => !f.isDefault).map((folder) => {
+          const level = getFolderNotificationLevel(folder.id);
+          const muteUntil = getFolderMuteUntil(folder.id);
+          const isMuted = muteUntil && muteUntil > Date.now();
+          const effectiveLevel = getEffectiveFolderNotificationLevel(folder.id);
+          const FolderIconComp = ICON_BY_ID[folder.icon as FolderIconId] || Folder;
+
+          return (
+            <div key={folder.id} className="p-3 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <FolderIconComp className="w-4 h-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-[var(--nova-text-primary)] truncate">{folder.name}</p>
+                  <p className="text-[10px] text-[var(--nova-text-muted)]">
+                    {isMuted
+                      ? t('foldersObj.mutedUntil', {
+                          time: formatMuteTime(muteUntil - Date.now()),
+                        })
+                      : t('foldersObj.notificationLevel', { level: effectiveLevel })}
+                  </p>
+                </div>
+              </div>
+
+              <SettingsSection title={t('foldersObj.notifyLevel')}>
+                <div className="grid grid-cols-3 gap-2 overflow-x-auto no-scrollbar min-w-0" role="group" aria-label={t('foldersObj.notifyLevel')}>
+                  {NOTIFICATION_LEVELS.map((lvl) => (
+                    <IconCycleButton
+                      key={lvl.value}
+                      icon={lvl.icon}
+                      label={t(`foldersObj.level.${lvl.value}`)}
+                      valueLabel={t(`foldersObj.level.${lvl.value}`)}
+                      selected={effectiveLevel === lvl.value}
+                      onClick={() => setFolderNotificationLevel(folder.id, lvl.value)}
+                      ariaLabel={t('foldersObj.notifyLevelAria', { level: t(`foldersObj.level.${lvl.value}`) })}
+                      testId={`folder-notify-${folder.id}-${lvl.value}`}
+                    />
+                  ))}
+                </div>
+              </SettingsSection>
+
+              <SettingsSection title={isMuted ? t('foldersObj.muted') : t('foldersObj.muteFor')}>
+                <div className="grid grid-cols-3 gap-2 overflow-x-auto no-scrollbar min-w-0" role="group" aria-label={t('foldersObj.muteOptions')}>
+                  {isMuted ? (
+                    <IconCycleButton
+                      icon={<BellOff className="w-4 h-4" />}
+                      label={t('foldersObj.unmute')}
+                      onClick={() => muteFolder(folder.id, 0)}
+                      className="border-[var(--nova-danger)]/60 bg-[var(--nova-danger)]/15 text-[var(--nova-danger)] ring-2 ring-[var(--nova-danger)]/30 ring-offset-2 ring-offset-[var(--nova-surface)]"
+                      testId={`folder-unmute-${folder.id}`}
+                    />
+                  ) : (
+                    MUTE_OPTIONS.map((opt) => (
+                      <IconCycleButton
+                        key={opt.value}
+                        icon={<Bell className="w-4 h-4" />}
+                        label={t(`foldersObj.mute${opt.label.replace(' ', '')}`)}
+                        onClick={() => muteFolder(folder.id, opt.value)}
+                        testId={`folder-mute-${folder.id}-${opt.value}`}
+                      />
+                    ))
+                  )}
+                </div>
+              </SettingsSection>
+            </div>
+          );
+        })}
+
         {folders.filter((f) => !f.isDefault).length === 0 && (
-          <div className="text-center py-12 text-[#717682]">
+          <div className="text-center py-12 text-[var(--nova-text-muted)]">
             <p className="text-sm font-medium mb-1">{t('foldersObj.noCustomFolders')}</p>
             <p className="text-[11px]">{t('foldersObj.createFolderFirst')}</p>
           </div>
         )}
-      </div>
-    );
-  })();
+      </SettingsSection>
+    </div>
+  );
+
+  if (!isOpen) return null;
 
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 animate-in fade-in duration-200"
+      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200"
     >
       <div
         ref={dialogRef}
@@ -441,69 +475,58 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="folder-modal-title"
-        className="bg-[#151621] border border-white/10 rounded-3xl w-full max-w-lg p-4 text-white shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-lg text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-white/5 pb-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0">
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <FolderPlus className="w-4 h-4" />
             </div>
-            <div>
-              <h3 id="folder-modal-title" className="font-bold text-sm text-white leading-tight">
+            <div className="min-w-0">
+              <h3 id="folder-modal-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight truncate">
                 {editingFolder ? t('foldersObj.editTitle') : t('foldersObj.title')}
               </h3>
-              <p className="text-[10px] text-[#828795]">
-                {t('foldersObj.subtitle')}
-              </p>
+              <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('foldersObj.subtitle')}</p>
             </div>
           </div>
-
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
             aria-label={t('common.close')}
+            title={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Tab switch: New Folder vs Manage All vs Notifications */}
         {!editingFolder && (
-          <div className="flex bg-[#101118] p-1 rounded-xl border border-white/5 shrink-0">
-            <button
-              onClick={() => setActiveTab('create')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                activeTab === 'create'
-                  ? 'bg-[#222430] text-white shadow'
-                  : 'text-[#828795] hover:text-white'
-              }`}
-            >
-              {t('foldersObj.newTab')}
-            </button>
-            <button
-              onClick={() => setActiveTab('manage')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                activeTab === 'manage'
-                  ? 'bg-[#222430] text-white shadow'
-                  : 'text-[#828795] hover:text-white'
-              }`}
-            >
-              {t('foldersObj.manageTab', { count: folders.length })}
-            </button>
-            <button
-              onClick={() => setActiveTab('notifications')}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-                activeTab === 'notifications'
-                  ? 'bg-[#222430] text-white shadow'
-                  : 'text-[#828795] hover:text-white'
-              }`}
-            >
-              {t('foldersObj.notificationsTab')}
-            </button>
-          </div>
+          <SettingsTabs
+            tabs={tabs}
+            active={activeTab}
+            onChange={(key) => setActiveTab(key as 'create' | 'manage' | 'notifications')}
+            className="border-b border-[var(--nova-border-subtle)] shrink-0"
+          />
         )}
-        {tabContent}
+
+        {/* Tab Panels - Fixed height, scroll inside */}
+        <div className="flex-1 min-h-0 overflow-hidden">
+          {activeTab === 'create' && (
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+              {createTabContent}
+            </div>
+          )}
+          {activeTab === 'manage' && (
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+              {manageTabContent}
+            </div>
+          )}
+          {activeTab === 'notifications' && (
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+              {notificationsTabContent}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

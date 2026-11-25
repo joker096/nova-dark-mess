@@ -231,7 +231,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
         {/* Caption */}
         <div className="relative z-20 mt-auto px-4 pb-5 pt-16">
           {scheduled && (
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--nova-accent-color)]/40 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-[var(--nova-accent-color)] backdrop-blur-md">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-2xl border border-[var(--nova-accent-color)]/40 bg-black/50 px-2.5 py-1 text-[10px] font-semibold text-[var(--nova-accent-color)] backdrop-blur-md">
               <Clock className="h-3 w-3" />
               {t('stories.scheduled')}
             </div>

@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
+import { LanguageProvider } from '../context/LanguageContext';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
 const premiumState = { allowed: false };
@@ -24,13 +25,15 @@ const freeWallpaper = WALLPAPER_OPTIONS.find((option) => !option.premium)!;
 
 const renderModal = (onSelect = vi.fn()) => {
   render(
-    <WallpaperSettingsModal
-      isOpen
-      currentWallpaper="neon-nebula"
-      onSelect={onSelect}
-      onCycle={vi.fn()}
-      onClose={vi.fn()}
-    />,
+    <LanguageProvider>
+      <WallpaperSettingsModal
+        isOpen
+        currentWallpaper="neon-nebula"
+        onSelect={onSelect}
+        onCycle={vi.fn()}
+        onClose={vi.fn()}
+      />
+    </LanguageProvider>,
   );
   return onSelect;
 };

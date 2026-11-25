@@ -172,7 +172,7 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[var(--nova-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)]"
+            className="rounded-xl bg-[var(--nova-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-text-primary)] min-h-[44px] min-w-[44px]"
           >
             {t('common.cancel')}
           </button>

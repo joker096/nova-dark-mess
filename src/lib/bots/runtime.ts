@@ -562,7 +562,7 @@ export class BotRuntime {
         await handler(update);
         handled = true;
       } catch (err) {
-        console.error(`Bot ${this.bot.manifest.id} handler error:`, err);
+        // Bot handler error
       }
     }
     return handled;
@@ -589,7 +589,7 @@ export class BotRuntime {
         ([path]) => path.replace(/^\//, '') === normalized,
       )?.[1];
       if (!loader) {
-        console.error(`Bot ${this.bot.manifest.id} entryPoint is not a bundled local bot: ${entryPoint}`);
+        // Entry point not a bundled local bot
         return;
       }
       const mod = await loader();
@@ -600,7 +600,7 @@ export class BotRuntime {
         await init(this.createContext());
       }
     } catch (err) {
-      console.error(`Bot ${this.bot.manifest.id} loadModule error:`, err);
+      // Bot loadModule error
     }
   }
 }

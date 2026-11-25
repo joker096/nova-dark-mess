@@ -20,7 +20,7 @@ any platform. Neither is a data-loss bug — both are the difference between
 | Messages, chats, sessions, drafts, media metadata | IndexedDB `NovaDarkMessengerDB` v2 (`src/lib/storage/db.ts`, stores such as `encrypted_messages`) | AES-GCM per record with the app master key |
 | Storage passphrase + salt | OS keychain accounts (`nova_storage_secret` / `nova_storage_salt`), minted once per install by `getOrCreateStorageCredentials()` in `src/context/SecurityContext.tsx`. Inside the app shell there is no fallback: if the native store is unavailable the app runs with in-memory keys and says so in Settings. Only the browser dev build uses localStorage `nova_keychain_*` | Keychain/Keystore on a device. The AES-GCM key is derived from them at startup and kept only in memory |
 | PIN hash (and salt, enabled flag) | OS keychain accounts, with the legacy `nova_pin_hash` / `nova_pin_enabled` / `nova_pin_length` localStorage values still read | SHA-256 over `nova-pin-v1` salt + PIN (`src/context/SecurityContext.tsx`) |
-| PIN attempt state | `nova_pin_attempts_v1` (localStorage) | none — plain JSON (`src/lib/security/pinAttemptLimiter.ts`) |
+| PIN attempt state | `nova_pin_attempts_v1` (localStorage) plus a `pin_attempts` account in the OS keychain inside the Tauri shell (`src/lib/security/pinAttemptLimiter.ts`) | Plain JSON for the dev browser build; on a device the counter is mirrored into the keychain and restored at unlock-screen start-up, so deleting the localStorage copy does not lift the backoff. `unlockVault()` spends the same retry budget as `verifyPin()` |
 | Peer key baseline, theme, onboarding, premium license | origin-local storage | none |
 
 Wherever the passphrase still sits in origin storage — the browser build, and

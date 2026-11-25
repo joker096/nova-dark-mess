@@ -1,4 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useCallback, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, Maximize, Minimize, Download } from 'lucide-react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { LazyMedia } from './LazyMedia';
@@ -31,7 +32,7 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <div
       ref={overlayRef}
       tabIndex={-1}
@@ -61,6 +62,8 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };
 
 interface ImageLightboxProps {

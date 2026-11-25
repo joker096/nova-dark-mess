@@ -192,8 +192,7 @@ export default defineConfig(({ mode, command }) => {
             if (/\/lib\/bots\/runtime\.ts/.test(id)) return 'bots-runtime';
             if (/\/examples\/bots\/movie-catalog\//.test(id)) return 'movie-catalog';
             if (/\/examples\/bots\/novafather\//.test(id)) return 'novafather';
-            // Locales (loaded on demand)
-            if (/\/locales\//.test(id)) return 'locales';
+            // Locales: each dynamic import gets its own chunk (see i18n.ts localeLoaders)
             return undefined;
           },
         },
@@ -208,7 +207,8 @@ export default defineConfig(({ mode, command }) => {
       chunkSizeWarningLimit: 300,
     },
     server: {
-      hmr: process.env.DISABLE_HMR !== 'true',
+      host: '0.0.0.0',
+      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws' } : false,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': { target: 'http://localhost:8080', changeOrigin: true },

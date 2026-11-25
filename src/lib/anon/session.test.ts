@@ -11,6 +11,9 @@ import {
   isAllowedRelayUrl,
 } from './session';
 import { assembleFile, createFileEnvelopes, parseFileEnvelope } from './fileTransfer';
+import { generateQueueSigningKeyPair, queueSigningPublicKey } from './signing';
+import { encodeFixedPacket, uint8ToBase64 } from './packet';
+import { sealMessageAsync } from '../messaging/sealedSender';
 
 function b64(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes));
@@ -60,6 +63,8 @@ describe('anon session', () => {
       recipientPrivateKeyB64,
       32,
       signingKey,
+      {},
+      recipientPublicKeyB64,
     );
     expect(messages).toEqual(['hello anonymous']);
 
@@ -71,6 +76,8 @@ describe('anon session', () => {
       recipientPrivateKeyB64,
       32,
       signingKey,
+      {},
+      recipientPublicKeyB64,
     );
     expect(again).toEqual([]);
   });
@@ -103,6 +110,8 @@ describe('anon session', () => {
       recipientPrivateKeyB64,
       32,
       signingKey,
+      {},
+      invite.recipientPublicKey,
     );
     expect(packets).toHaveLength(1);
     expect(packets[0].profile).toBe('large');
@@ -142,6 +151,7 @@ describe('anon session', () => {
       32,
       signingKey,
       { ackUndecodable: true },
+      invite.recipientPublicKey,
     );
 
     expect(result.packets.map((packet) => packet.body)).toEqual(['still deliverable']);
@@ -150,7 +160,16 @@ describe('anon session', () => {
 
     // The garbage packet is gone from the queue, the valid one was returned
     // and can still be acknowledged normally.
-    await receiveAnonMessages(relay, queueId, tokens.recipientToken, b64(recipientSecret), 32, signingKey);
+    await receiveAnonMessages(
+      relay,
+      queueId,
+      tokens.recipientToken,
+      b64(recipientSecret),
+      32,
+      signingKey,
+      {},
+      invite.recipientPublicKey,
+    );
     const left = relay.poll(queueId, tokens.recipientToken, 32, signingKey).packets;
     expect(left.map((packet) => packet.packetId)).not.toContain(result.dropped[0].packetId);
   });
@@ -175,6 +194,7 @@ describe('anon session', () => {
       32,
       signingKey,
       { ackUndecodable: true },
+      invite.recipientPublicKey,
     );
 
     expect(result.packets).toHaveLength(0);
@@ -199,6 +219,8 @@ describe('anon session', () => {
       b64(recipientSecret),
       32,
       signingKey,
+      {},
+      invite.recipientPublicKey,
     );
 
     expect(result.packets).toHaveLength(0);
@@ -238,6 +260,8 @@ describe('anon session', () => {
         b64(recipientSecret),
         32,
         signingKey,
+        {},
+        invite.recipientPublicKey,
       );
       expect(packets).toHaveLength(envelopes.length);
       expect(packets.every((packet) => packet.profile === profile)).toBe(true);
@@ -249,4 +273,138 @@ describe('anon session', () => {
       expect(assembled?.bytes).toEqual(file);
     },
   );
+
+  describe('A5: sender authentication', () => {
+    it('reports the proven sender key of a v2 envelope', async () => {
+      const { relay, queueId, tokens, signingKey, recipientSecret, invite } = setupQueue();
+      await sendAnonMessage(relay, invite, 'signed hello');
+
+      const result = await receiveAnonPacketsDetailed(
+        relay,
+        queueId,
+        tokens.recipientToken,
+        b64(recipientSecret),
+        32,
+        signingKey,
+        { expectSenderKey: queueSigningPublicKey(signingKey) },
+        invite.recipientPublicKey,
+      );
+
+      expect(result.dropped).toEqual([]);
+      expect(result.packets).toHaveLength(1);
+      expect(result.packets[0].senderKey).toBe(queueSigningPublicKey(signingKey));
+    });
+
+    it('drops a packet signed with a key other than the contact\u2019s', async () => {
+      const { relay, queueId, tokens, signingKey, recipientSecret, invite } = setupQueue();
+      // Someone holding the queue's credentials but not the contact's key.
+      const imposter = generateQueueSigningKeyPair();
+      await sendAnonMessage(relay, invite, 'injected', 'standard', {
+        senderKey: imposter.privateKey,
+      });
+
+      const result = await receiveAnonPacketsDetailed(
+        relay,
+        queueId,
+        tokens.recipientToken,
+        b64(recipientSecret),
+        32,
+        signingKey,
+        { expectSenderKey: queueSigningPublicKey(signingKey) },
+        invite.recipientPublicKey,
+      );
+
+      expect(result.packets).toHaveLength(0);
+      expect(result.dropped[0].reason).toBe('unauthenticated');
+      // Not destroyed: acknowledge is what deletes, and the caller decides.
+      expect(relay.poll(queueId, tokens.recipientToken, 32, signingKey).packets).toHaveLength(1);
+    });
+
+    it('rejects a v2 envelope whose signature was tampered with', async () => {
+      const { relay, queueId, tokens, signingKey, recipientSecret, invite } = setupQueue();
+      const sealed = await sealMessageAsync(invite.recipientPublicKey, 'genuine', {
+        privateKey: signingKey,
+      });
+      sealed.signature = b64(new Uint8Array(64));
+      const bytes = new TextEncoder().encode(JSON.stringify(sealed));
+      relay.enqueue(
+        queueId,
+        tokens.senderToken,
+        uint8ToBase64(encodeFixedPacket(bytes, 'small')),
+        signingKey,
+        undefined,
+        invite.inviteToken,
+      );
+
+      const result = await receiveAnonPacketsDetailed(
+        relay,
+        queueId,
+        tokens.recipientToken,
+        b64(recipientSecret),
+        32,
+        signingKey,
+        {},
+        invite.recipientPublicKey,
+      );
+
+      expect(result.packets).toHaveLength(0);
+      expect(result.dropped[0].reason).toBe('unreadable');
+    });
+
+    it('drops a legacy unsigned envelope when the contact key is required', async () => {
+      const { relay, queueId, tokens, signingKey, recipientSecret, invite } = setupQueue();
+      const legacy = await sealMessageAsync(invite.recipientPublicKey, 'old client');
+      const bytes = new TextEncoder().encode(JSON.stringify(legacy));
+      relay.enqueue(
+        queueId,
+        tokens.senderToken,
+        uint8ToBase64(encodeFixedPacket(bytes, 'small')),
+        signingKey,
+        undefined,
+        invite.inviteToken,
+      );
+
+      const result = await receiveAnonPacketsDetailed(
+        relay,
+        queueId,
+        tokens.recipientToken,
+        b64(recipientSecret),
+        32,
+        signingKey,
+        { expectSenderKey: queueSigningPublicKey(signingKey) },
+        invite.recipientPublicKey,
+      );
+
+      expect(result.packets).toHaveLength(0);
+      expect(result.dropped[0].reason).toBe('unauthenticated');
+    });
+
+    it('still opens legacy envelopes when no sender key is expected', async () => {
+      const { relay, queueId, tokens, signingKey, recipientSecret, invite } = setupQueue();
+      const legacy = await sealMessageAsync(invite.recipientPublicKey, 'old client');
+      const bytes = new TextEncoder().encode(JSON.stringify(legacy));
+      relay.enqueue(
+        queueId,
+        tokens.senderToken,
+        uint8ToBase64(encodeFixedPacket(bytes, 'small')),
+        signingKey,
+        undefined,
+        invite.inviteToken,
+      );
+
+      const result = await receiveAnonPacketsDetailed(
+        relay,
+        queueId,
+        tokens.recipientToken,
+        b64(recipientSecret),
+        32,
+        signingKey,
+        {},
+        invite.recipientPublicKey,
+      );
+
+      expect(result.packets.map((packet) => packet.body)).toEqual(['old client']);
+      expect(result.packets[0].senderKey).toBeNull();
+    });
+  });
 });

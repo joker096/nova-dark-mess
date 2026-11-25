@@ -43,7 +43,7 @@ export const MOCK_CHATS: ChatItem[] = [
   {
     id: 'katie',
     name: 'Katie Rogers',
-    avatar: '/src/assets/images/katie_rogers_portrait_1793872304624.jpg',
+    avatar: '/assets/images/katie_rogers_portrait_1793872304624.jpg',
     snippet: 'Charlotte : Are they still open at sunday? We can give them a visit.',
     time: '17 mins',
     unreadCount: 1,
@@ -336,7 +336,7 @@ export const MOCK_CHANNEL_POSTS: ChannelPost[] = [
     dateKey: 24,
     title: "Behind the Scenes: The Kyiv Independent's June Digest",
     text: "Explore our users photos made on this day. We've received over 200 photos.",
-    image: '/src/assets/images/kyiv_monument_digest_1793872305499.jpg',
+    image: '/assets/images/kyiv_monument_digest_1793872305499.jpg',
     imageBadge: '1 of 230',
     commentsCount: 63,
     reactions: [
@@ -523,7 +523,7 @@ export const KATIE_SHARED_MEDIA: import('../types/messenger').SharedMediaItem[] 
 
 export const KATIE_PROFILE: ContactProfile = {
   name: 'Katie Rogers',
-  avatar: '/src/assets/images/katie_rogers_portrait_1793872304624.jpg',
+  avatar: '/assets/images/katie_rogers_portrait_1793872304624.jpg',
   status: 'Last seen 2 minutes ago',
   phone: '+38 063 980 20 90',
   nickname: '@Katie_Rogers',
@@ -631,7 +631,7 @@ export const CONTACT_PROFILES: Record<string, ContactProfile> = {
     voiceCount: 0,
     mediaItems: [
       'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=400&auto=format&fit=crop&q=80',
-      '/src/assets/images/kyiv_monument_digest_1793872305499.jpg',
+      '/assets/images/kyiv_monument_digest_1793872305499.jpg',
     ],
   },
 };

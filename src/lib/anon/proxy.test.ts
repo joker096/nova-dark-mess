@@ -16,6 +16,32 @@ function mockFetch(payload: unknown) {
   return { fn, calls };
 }
 
+/**
+ * A mock relay that seals a reply to the ephemeral key inside each request, as
+ * the real relay does since A6. Without this, poll answers would be rejected
+ * (which is the point: an unopened reply could be the proxy's own).
+ */
+function sealingFetch(
+  relayPair: { privateKey: string; publicKey: string },
+  makeReply: (route: Record<string, unknown>) => Record<string, unknown>,
+) {
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  const fn = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({ url: String(input), init: init || {} });
+    const body = JSON.parse(String(init?.body));
+    const route = (await openRoutingEnvelope(relayPair.privateKey, body.envelope)) as unknown as Record<
+      string,
+      unknown
+    >;
+    const envelope = await sealRoutingEnvelope(
+      String(route.replyPublicKey),
+      makeReply(route) as unknown as Parameters<typeof sealRoutingEnvelope>[1],
+    );
+    return { ok: true, status: 200, json: async () => ({ ok: true, envelope }) } as Response;
+  }) as typeof fetch;
+  return { fn, calls };
+}
+
 describe('proxy transport', () => {
   it('requires a pinned relay routing key', () => {
     expect(
@@ -45,12 +71,13 @@ describe('proxy transport', () => {
       seen = route;
       const envelope = await sealRoutingEnvelope(route.replyPublicKey, {
         action: 'create',
+        iat: Date.now(),
         queueId,
         senderToken,
         recipientToken,
         inviteToken: 'invite-token-value-0123456789abcdef012345',
         expiresAt,
-      });
+      } as unknown as Parameters<typeof sealRoutingEnvelope>[1]);
       return { ok: true, json: async () => ({ ok: true, envelope }) } as Response;
     }) as typeof fetch;
     const transport = new ProxyAnonTransport({
@@ -71,7 +98,7 @@ describe('proxy transport', () => {
 
   it('sends only the relay id and a sealed envelope to the proxy', async () => {
     const pair = generateRoutingKeyPair();
-    const { fn, calls } = mockFetch({ ok: true, packetId: 'p_1', expiresAt: 123 });
+    const { fn, calls } = sealingFetch(pair, () => ({ packetId: 'p_1', expiresAt: 123 }));
     const transport = new ProxyAnonTransport({
       proxyUrl: 'https://proxy.example',
       relayId: 'r1',
@@ -89,7 +116,8 @@ describe('proxy transport', () => {
     expect(calls[0].url).toBe('https://proxy.example/api/anon/hop');
 
     const body = JSON.parse(String(calls[0].init.body));
-    expect(Object.keys(body).sort()).toEqual(['envelope', 'relay']);
+    // `pad` is A9 random padding (fixed-size hop body); it carries no data.
+    expect(Object.keys(body).sort()).toEqual(['envelope', 'pad', 'relay']);
     expect(body.relay).toBe('r1');
     expect(body.queueId).toBeUndefined();
     expect(body.senderToken).toBeUndefined();
@@ -111,7 +139,7 @@ describe('proxy transport', () => {
 
   it('seals poll commands with the recipient token', async () => {
     const pair = generateRoutingKeyPair();
-    const { fn, calls } = mockFetch({ ok: true, packets: [], nextCursor: null });
+    const { fn, calls } = sealingFetch(pair, () => ({ packets: [], nextCursor: null }));
     const transport = new ProxyAnonTransport({
       proxyUrl: 'https://proxy.example',
       relayId: 'r1',
@@ -123,7 +151,7 @@ describe('proxy transport', () => {
     const signing = generateQueueSigningKeyPair();
 
     const result = await transport.poll(queueId, recipientToken, 5, signing.privateKey);
-    expect(result).toEqual({ packets: [], nextCursor: null });
+    expect(result).toEqual({ packets: [], nextCursor: null, relayTime: undefined, receipt: undefined });
 
     const body = JSON.parse(String(calls[0].init.body));
     expect(body.queueId).toBeUndefined();
@@ -139,22 +167,29 @@ describe('proxy transport', () => {
       signature: expect.any(String),
       signedAt: expect.any(Number),
       commandNonce: expect.any(String),
+      replyPublicKey: expect.any(String),
     });
   });
 
   it('fails over to the next proxy when the primary is down', async () => {
     const pair = generateRoutingKeyPair();
     const tried: string[] = [];
-    const fn = (async (input: RequestInfo | URL, _init?: RequestInit) => {
+    const fn = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       tried.push(url);
       if (url.startsWith('https://primary.example')) {
         throw new Error('connection refused');
       }
-      return {
-        ok: true,
-        json: async () => ({ ok: true, packetId: 'p_failover', expiresAt: 123 }),
-      } as Response;
+      // The backup is a working relay: it seals its reply (A6).
+      const body = JSON.parse(String(init?.body));
+      const route = (await openRoutingEnvelope(pair.privateKey, body.envelope)) as unknown as {
+        replyPublicKey: string;
+      };
+      const envelope = await sealRoutingEnvelope(
+        route.replyPublicKey,
+        { packetId: 'p_failover', expiresAt: 123 } as unknown as Parameters<typeof sealRoutingEnvelope>[1],
+      );
+      return { ok: true, json: async () => ({ ok: true, envelope }) } as Response;
     }) as typeof fetch;
     const transport = new ProxyAnonTransport({
       proxyUrl: 'https://primary.example',
@@ -189,16 +224,24 @@ describe('proxy transport', () => {
     ).resolves.toBeNull();
   });
 
-  it('succeeds against an upstream error status by trying the next proxy', async () => {
+  it('fails over to the next proxy when the primary is down (ack)', async () => {
     const pair = generateRoutingKeyPair();
     const tried: string[] = [];
-    const fn = (async (input: RequestInfo | URL) => {
+    const fn = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       tried.push(url);
       if (url.startsWith('https://primary.example')) {
         return { ok: false, status: 502, json: async () => ({ ok: false }) } as Response;
       }
-      return { ok: true, json: async () => ({ ok: true }) } as Response;
+      const body = JSON.parse(String(init?.body));
+      const route = (await openRoutingEnvelope(pair.privateKey, body.envelope)) as unknown as {
+        replyPublicKey: string;
+      };
+      const envelope = await sealRoutingEnvelope(
+        route.replyPublicKey,
+        { ok: true } as unknown as Parameters<typeof sealRoutingEnvelope>[1],
+      );
+      return { ok: true, json: async () => ({ ok: true, envelope }) } as Response;
     }) as typeof fetch;
     const transport = new ProxyAnonTransport({
       proxyUrl: 'https://primary.example',
@@ -217,13 +260,21 @@ describe('proxy transport', () => {
     const pair = generateRoutingKeyPair();
     let primaryUp = false;
     const tried: string[] = [];
-    const fn = (async (input: RequestInfo | URL) => {
+    const fn = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       tried.push(url);
       if (url.startsWith('https://primary.example') && !primaryUp) {
         throw new Error('down');
       }
-      return { ok: true, json: async () => ({ ok: true }) } as Response;
+      const body = JSON.parse(String(init?.body));
+      const route = (await openRoutingEnvelope(pair.privateKey, body.envelope)) as unknown as {
+        replyPublicKey: string;
+      };
+      const envelope = await sealRoutingEnvelope(route.replyPublicKey, {
+        packetId: 'p_ok',
+        expiresAt: 1,
+      } as unknown as Parameters<typeof sealRoutingEnvelope>[1]);
+      return { ok: true, json: async () => ({ ok: true, envelope }) } as Response;
     }) as typeof fetch;
     const transport = new ProxyAnonTransport({
       proxyUrl: 'https://primary.example',
@@ -270,7 +321,7 @@ describe('proxy transport', () => {
 
   it('seals ack commands', async () => {
     const pair = generateRoutingKeyPair();
-    const { fn, calls } = mockFetch({ ok: true });
+    const { fn, calls } = sealingFetch(pair, () => ({ ok: true }));
     const transport = new ProxyAnonTransport({
       proxyUrl: 'https://proxy.example',
       relayId: 'r1',
@@ -301,7 +352,7 @@ describe('proxy transport', () => {
 
   it('submits only hash fields inside a sealed report action', async () => {
     const pair = generateRoutingKeyPair();
-    const { fn, calls } = mockFetch({ ok: true });
+    const { fn, calls } = sealingFetch(pair, () => ({ ok: true }));
     const transport = new ProxyAnonTransport({
       proxyUrl: 'https://proxy.example',
       relayId: 'r1',
@@ -319,7 +370,7 @@ describe('proxy transport', () => {
 
     await expect(transport.submitAbuseReport(report)).resolves.toBe(true);
     const body = JSON.parse(String(calls[0].init.body));
-    expect(Object.keys(body).sort()).toEqual(['envelope', 'relay']);
+    expect(Object.keys(body).sort()).toEqual(['envelope', 'pad', 'relay']);
     expect(JSON.stringify(body)).not.toContain(report.queueIdHash);
     expect(JSON.stringify(body)).not.toContain(report.signingKeyHash);
 

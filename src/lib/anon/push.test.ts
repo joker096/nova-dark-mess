@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { registerPush, fetchPushHint, sanitizePushRegistration, createPushHintPoller } from './push';
+import { generateQueueSigningKeyPair } from './signing';
 
 function mockFetch(payload: unknown, status = 200) {
   const calls: Array<{ url: string; init: RequestInit }> = [];
@@ -13,26 +14,67 @@ function mockFetch(payload: unknown, status = 200) {
 describe('push registration', () => {
   it('registers a push token with a queue id', async () => {
     const { fn, calls } = mockFetch({ ok: true });
-    const ok = await registerPush({ baseUrl: 'https://relay.example', fetchImpl: fn }, 'push-token-123', 'q_0123456789abcdef0123456789abcdef');
+    const ok = await registerPush(
+      { baseUrl: 'https://relay.example', fetchImpl: fn },
+      'push-token-123',
+      'q_0123456789abcdef0123456789abcdef',
+      { recipientToken: 'r_0123456789abcdef0123456789abcdef' },
+    );
     expect(ok).toBe(true);
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe('https://relay.example/api/anon/push/register');
-    expect(JSON.parse(String(calls[0].init?.body))).toEqual({
+    const body = String(calls[0].init?.body);
+    expect(JSON.parse(body)).toMatchObject({
       pushToken: 'push-token-123',
       queueId: 'q_0123456789abcdef0123456789abcdef',
+      recipientToken: 'r_0123456789abcdef0123456789abcdef',
     });
+    // A9: fixed body length, so the token/queue sizes never reach the wire.
+    expect(new TextEncoder().encode(body).length).toBe(4096);
+  });
+
+  it('refuses to send a registration without queue credentials (A6)', async () => {
+    const { fn, calls } = mockFetch({ ok: true });
+    const ok = await registerPush(
+      { baseUrl: 'https://relay.example', fetchImpl: fn },
+      'push-token-123',
+      'q_0123456789abcdef0123456789abcdef',
+    );
+    expect(ok).toBe(false);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('signs the registration with the queue key when one is available', async () => {
+    const { fn, calls } = mockFetch({ ok: true });
+    const signing = generateQueueSigningKeyPair();
+    await registerPush(
+      { baseUrl: 'https://relay.example', fetchImpl: fn },
+      'push-token-123',
+      'q_0123456789abcdef0123456789abcdef',
+      { recipientToken: 'r_0123456789abcdef0123456789abcdef', signingKey: signing.privateKey },
+    );
+    const body = JSON.parse(String(calls[0].init?.body));
+    expect(body.signature).toEqual(expect.any(String));
+    expect(body.commandNonce).toEqual(expect.any(String));
+    expect(body.signedAt).toEqual(expect.any(Number));
   });
 
   it('returns false on a failed registration', async () => {
     const { fn } = mockFetch({ ok: false, reason: 'INVALID_QUEUE_ID' }, 400);
-    const ok = await registerPush({ baseUrl: 'https://relay.example', fetchImpl: fn }, 'push-token-123', 'not-a-queue-id');
+    const ok = await registerPush(
+      { baseUrl: 'https://relay.example', fetchImpl: fn },
+      'push-token-123',
+      'q_0123456789abcdef0123456789abcdef',
+      { senderToken: 's_0123456789abcdef0123456789abcdef', inviteToken: 'invite-token-123' },
+    );
     expect(ok).toBe(false);
   });
 
   it('fetches an empty push hint', async () => {
-    const { fn, calls } = mockFetch({ ok: true, queueId: 'q_0123456789abcdef0123456789abcdef', hint: '' });
+    const { fn, calls } = mockFetch({ ok: true, hint: '' });
     const hint = await fetchPushHint({ baseUrl: 'https://relay.example', fetchImpl: fn }, 'push-token-123');
-    expect(hint).toEqual({ queueId: 'q_0123456789abcdef0123456789abcdef' });
+    // A6: the relay stopped echoing which queue the token watches.
+    expect(hint).toEqual({});
     expect(calls[0].url).toContain('/api/anon/push/hint?pushToken=push-token-123');
   });
 

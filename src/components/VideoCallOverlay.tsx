@@ -237,7 +237,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     return (
       <div
         onClick={onMaximize}
-        className="fixed bottom-20 right-4 z-50 w-36 h-52 bg-[#12131c] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group animate-in slide-in-from-bottom-5 duration-300 select-none"
+        className="fixed bottom-20 right-4 z-50 w-36 h-52 bg-[var(--nova-surface)] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group animate-in slide-in-from-bottom-5 duration-300 select-none"
       >
         {/* Remote Video Thumbnail */}
         <div className="absolute inset-0">

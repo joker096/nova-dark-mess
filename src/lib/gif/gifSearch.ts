@@ -118,7 +118,7 @@ async function fetchGiphy(query: string, offset = 0, limit = 20): Promise<GifSea
       },
     };
   } catch (error) {
-    console.warn('Giphy search failed:', error);
+    // Giphy search failed
     return null;
   }
 }
@@ -164,7 +164,7 @@ async function fetchTenor(query: string, offset = 0, limit = 20): Promise<GifSea
       },
     };
   } catch (error) {
-    console.warn('Tenor search failed:', error);
+    // Tenor search failed
     return null;
   }
 }
@@ -235,7 +235,7 @@ export async function getTrendingGifs(options: { offset?: number; limit?: number
       },
     };
   } catch (error) {
-    console.warn('Giphy trending failed:', error);
+    // Giphy trending failed
     return { gifs: [], pagination: { totalCount: 0, count: 0, offset: 0 } };
   }
 }

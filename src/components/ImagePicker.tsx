@@ -77,7 +77,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/80 disabled:opacity-60"
+          className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-2xl border border-white/15 bg-black/60 px-2.5 py-1.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/80 disabled:opacity-60"
         >
           <Upload className="h-3 w-3" />
           {uploading ? t('common.loading') : t('common.upload')}

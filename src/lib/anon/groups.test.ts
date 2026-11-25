@@ -55,6 +55,8 @@ async function memberInbox(
     member.privateKey,
     32,
     member.signingKey,
+    {},
+    member.invite.recipientPublicKey,
   );
   return raw;
 }

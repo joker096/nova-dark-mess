@@ -12,8 +12,10 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, type WebSocketServer } from 'ws';
+import { ed25519 } from '@noble/curves/ed25519.js';
 import { generateQueueSigningKeyPair, signQueueCommand } from './lib/anon/signing';
 
 let TMP_ROOT = '';
@@ -51,6 +53,27 @@ async function call(
 let closeAnonStateDb: (() => void) | null = null;
 
 beforeAll(async () => {
+  // Tooling under test must never reach the real payment provider. Requests to
+  // PaymentO endpoints are answered locally; everything else (the loopback HTTP
+  // calls this suite makes) goes to the real fetch below.
+  const realFetch = globalThis.fetch;
+  process.env.PAYMENTO_API_KEY = 'test_only_api_key';
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === 'string' ? input : input?.url || '');
+    if (url.includes('/v1/payment/request')) {
+      return new Response(JSON.stringify({ success: true, body: 'TEST_TOKEN_123' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.includes('/v1/payment/verify')) {
+      return new Response(JSON.stringify({ orderStatus: 0 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
   TMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-server-test-'));
   // Set up test directories
   RECEIPTS_DIR = path.join(TMP_ROOT, 'receipts');
@@ -60,8 +83,10 @@ beforeAll(async () => {
   const RELAY_DIR = path.join(TMP_ROOT, 'relay');
   const ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports');
   const ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state.sqlite');
-  // Use the actual PaymentO HMAC secret from .env (32 hex chars = 16 bytes)
-  PAYMENTO_SECRET = '31FDA1C365877F2784882F721B8275C2';
+  // Test-only HMAC secret. Never reuse a real `.env` value here: a fixture
+  // secret that matches production turns every forged-IPN test into a valid
+  // forged IPN against the real payment provider.
+  PAYMENTO_SECRET = 'test_only_paymento_secret_do_not_reuse';
   // Server derives PREMIUM_LICENSE_SECRET from PAYMENTO_SECRET: sha256("nova-premium-license:" + PAYMENTO_SECRET)
   DERIVED_LICENSE_SECRET = crypto.createHash('sha256').update(`nova-premium-license:${PAYMENTO_SECRET}`).digest('hex');
   PREMIUM_LICENSE_SECRET = DERIVED_LICENSE_SECRET;
@@ -74,7 +99,12 @@ beforeAll(async () => {
   process.env.GIFTS_DIR = GIFTS_DIR;
   process.env.ANON_REPORTS_DIR = ANON_REPORTS_DIR;
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
+  // server.js loads `.env` with `override: true`; without this a developer
+  // machine with real PaymentO keys would replace every fixture above and call
+  // the live provider. Point the loader at a path that does not exist instead.
+  process.env.DOTENV_CONFIG_PATH = path.join(TMP_ROOT, 'no-such.env');
   process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
+  delete process.env.PAYMENTO_SECRET_KEYS;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
   process.env.ADMIN_TOKEN = '';
 
@@ -103,20 +133,96 @@ afterAll(async () => {
 });
 
 describe('server: WebRTC signaling', () => {
-  const connect = (fingerprint: string) =>
-    new Promise<WebSocket>((resolve, reject) => {
-      const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
-      openSockets.push(socket);
+  // Helper to generate a valid Ed25519 keypair for testing
+  const generateTestKeypair = () => {
+    const privateKey = ed25519.utils.randomSecretKey();
+    const publicKey = ed25519.getPublicKey(privateKey);
+    const fingerprint = 'nova_pk_' + crypto.createHash('sha256').update(publicKey).digest('hex');
+    return {
+      privateKey: Buffer.from(privateKey).toString('base64'),
+      publicKey: Buffer.from(publicKey).toString('base64'),
+      fingerprint,
+    };
+  };
+
+const authenticate = async (socket, keypair) => {
+    return new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('auth timeout')), 5000);
+      
+      // First, request an auth challenge from the server
+      socket.send(JSON.stringify({ type: 'auth-challenge' }));
+      
+      socket.on('message', (raw) => {
+        const text = String(raw);
+        console.log('[test] received:', text);
+        const msg = JSON.parse(text);
+        if (msg.type === 'auth-challenge' && msg.challenge) {
+          const challenge = msg.challenge;
+          console.log('[test] challenge:', challenge);
+          console.log('[test] privateKey:', keypair.privateKey);
+          console.log('[test] publicKey:', keypair.publicKey);
+          console.log('[test] fingerprint:', keypair.fingerprint);
+          
+          const challengeBytes = new Uint8Array(Buffer.from(challenge, 'base64'));
+          const privateKeyBytes = new Uint8Array(Buffer.from(keypair.privateKey, 'base64'));
+          const signature = ed25519.sign(challengeBytes, privateKeyBytes);
+          
+          console.log('[test] signature length:', signature.length);
+          console.log('[test] signature:', Buffer.from(signature).toString('base64'));
+          
+          const authResponse = {
+            type: 'auth-response',
+            fingerprint: keypair.fingerprint,
+            signingKey: keypair.publicKey,
+            signature: Buffer.from(signature).toString('base64'),
+          };
+          const authResponseStr = JSON.stringify(authResponse);
+          console.log('[test] sending auth-response:', authResponseStr);
+          console.log('[test] sending bytes:', Buffer.from(authResponseStr).toString('hex'));
+          socket.send(authResponseStr);
+        } else if (msg.type === 'auth-success') {
+          clearTimeout(timeout);
+          resolve();
+        } else if (msg.type === 'auth-failed' || msg.type === 'auth-invalid') {
+          clearTimeout(timeout);
+          reject(new Error('auth failed: ' + msg.reason || 'unknown'));
+        }
+      });
+      
+      socket.once('error', (err) => {
+        clearTimeout(timeout);
+        reject(err);
+      });
+      socket.once('close', (code, reason) => {
+        clearTimeout(timeout);
+        console.log('[test] connection closed:', code, reason?.toString());
+        reject(new Error(`connection closed during auth: ${code} ${reason?.toString()}`));
+      });
+    });
+  };
+  
+  const connect = async (keypair) => {
+    const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
+    openSockets.push(socket);
+    
+    return new Promise<WebSocket>((resolve, reject) => {
       socket.once('open', () => {
-        socket.send(JSON.stringify({ type: 'ping', senderFingerprint: fingerprint }));
         resolve(socket);
       });
       socket.once('error', reject);
+    }).then(async (sock) => {
+      await authenticate(sock, keypair);
+      return sock;
     });
+  };
 
   it('routes a call invite only to the target fingerprint and refuses identity switching', async () => {
-    const alice = await connect('nova_pk_alice_signaling');
-    const bob = await connect('nova_pk_bob_signaling');
+    const aliceKey = generateTestKeypair();
+    const bobKey = generateTestKeypair();
+    const malloryKey = generateTestKeypair();
+    
+    const alice = await connect(aliceKey);
+    const bob = await connect(bobKey);
 
     const received = new Promise<any>((resolve, reject) => {
       bob.on('message', (raw) => resolve(JSON.parse(String(raw))));
@@ -126,8 +232,8 @@ describe('server: WebRTC signaling', () => {
     alice.send(
       JSON.stringify({
         type: 'call_invite',
-        senderFingerprint: 'nova_pk_alice_signaling',
-        targetFingerprint: 'nova_pk_bob_signaling',
+        senderFingerprint: aliceKey.fingerprint,
+        targetFingerprint: bobKey.fingerprint,
         payload: { callId: 'call-1', mode: 'voice' },
       }),
     );
@@ -140,11 +246,11 @@ describe('server: WebRTC signaling', () => {
     alice.send(
       JSON.stringify({
         type: 'ping',
-        senderFingerprint: 'nova_pk_mallory_signaling',
-        targetFingerprint: 'nova_pk_bob_signaling',
+        senderFingerprint: malloryKey.fingerprint,
+        targetFingerprint: bobKey.fingerprint,
       }),
     );
-    expect(await closed).toBe(1008);
+expect(await closed).toBe(1008);
   });
 });
 
@@ -224,6 +330,73 @@ describe('server: anonymous queue commands', () => {
     expect(res.json.reason).toBe('INVALID_SENDER_TOKEN');
   });
 
+  it('rejects an unpadded ack/delete body before parsing it (A9)', async () => {
+    // The declared length itself is what leaks, so the relay refuses any size
+    // that is not the fixed profile. No valid queue is needed: the body-length
+    // check runs before routing.
+    const short = await call('POST', '/api/anon/ack', {
+      queueId: 'q_0123456789abcdef0123456789abcdef',
+      recipientToken: 'r_0123456789abcdef0123456789abcdef',
+      packetIds: ['p_1'],
+    });
+    expect(short.status).toBe(400);
+
+    const padded = JSON.stringify({
+      queueId: 'q_0123456789abcdef0123456789abcdef',
+      recipientToken: 'r_0123456789abcdef0123456789abcdef',
+      packetIds: ['p_1'],
+      pad: '',
+    });
+    const filler = 8192 - new TextEncoder().encode(padded).length;
+    const exactBody = padded.replace('"pad":""', `"pad":"${'A'.repeat(filler)}"`);
+    expect(new TextEncoder().encode(exactBody).length).toBe(8192);
+    const exact = await call('POST', '/api/anon/ack', JSON.parse(exactBody));
+    // Padded but for an unknown queue: it got past the length gate.
+    expect(exact.status).toBe(404);
+    expect(exact.json.reason).toBe('QUEUE_NOT_FOUND');
+
+    const shortDelete = await call('POST', '/api/anon/queues/delete', {
+      queueId: 'q_0123456789abcdef0123456789abcdef',
+      recipientToken: 'r_0123456789abcdef0123456789abcdef',
+    });
+    expect(shortDelete.status).toBe(400);
+  });
+
+  it('meters ACK per signed command owner, so a shared proxy IP cannot widen it', async () => {
+    // The per-IP bucket is 100/min for every client behind one proxy hop, so an
+    // abusive owner is additionally limited per queue signing key. Acking an
+    // already-acked packet is a no-op, so the 429 can only come from this meter.
+    const signing = generateQueueSigningKeyPair();
+    const created = await call('POST', '/api/anon/queues', {
+      signingPublicKey: signing.publicKey,
+    });
+    const { queueId, recipientToken } = created.json;
+
+    let lastStatus = 0;
+    for (let index = 0; index < 105; index += 1) {
+      const auth = signQueueCommand(signing.privateKey, {
+        action: 'ack',
+        queueId,
+        token: recipientToken,
+        packetIds: ['p_missing'],
+      });
+      const body = { queueId, recipientToken, packetIds: ['p_missing'], ...auth };
+      const padded = JSON.stringify({ ...body, pad: '' });
+      const filler = 8192 - new TextEncoder().encode(padded).length;
+      const res = await call(
+        'POST',
+        '/api/anon/ack',
+        JSON.parse(padded.replace('"pad":""', `"pad":"${'A'.repeat(filler)}"`)),
+      );
+      lastStatus = res.status;
+      if (lastStatus === 429) {
+        expect(res.json.reason).toBe('RATE_LIMITED');
+        break;
+      }
+    }
+    expect(lastStatus).toBe(429);
+  });
+
   it('rejects a wrong recipient token on poll', async () => {
     const created = await call('POST', '/api/anon/queues', {
       signingPublicKey: generateQueueSigningKeyPair().publicKey,
@@ -299,6 +472,42 @@ describe('server: invite token burns only on a valid enqueue (F3.4)', () => {
     expect(polled.json.packets[0].payload).toBe(packet);
   });
 
+  it('rejects a replayed signed command and persists the nonce', async () => {
+    const signing = generateQueueSigningKeyPair();
+    const created = await call('POST', '/api/anon/queues', {
+      signingPublicKey: signing.publicKey,
+    });
+    const { queueId, senderToken, inviteToken } = created.json;
+    const packet = Buffer.alloc(4096, 9).toString('base64');
+    const auth = signQueueCommand(signing.privateKey, {
+      action: 'enqueue',
+      queueId,
+      token: senderToken,
+      packet,
+    });
+    const body = { queueId, senderToken, packet, inviteToken, ...auth };
+
+    expect((await call('POST', '/api/anon/enqueue', body)).status).toBe(202);
+    const replay = await call('POST', '/api/anon/enqueue', body);
+    expect(replay.status).toBe(409);
+    expect(replay.json.reason).toBe('REPLAYED_COMMAND');
+
+    // A7: the nonce must outlive the process, not just the in-memory Map.
+    // The SQLite file is read by a child Node process so Vite never has to
+    // resolve the `node:sqlite` built-in inside the browser test graph.
+    const script = [
+      "const { DatabaseSync } = require('node:sqlite');",
+      `const db = new DatabaseSync(${JSON.stringify(path.join(TMP_ROOT, 'anon-state.sqlite'))});`,
+      "const row = db.prepare('SELECT nonce FROM anon_replay_nonce WHERE scope = ? AND nonce = ?').get('command', process.argv[1]);",
+      "process.stdout.write(row ? 'present' : 'missing');",
+      'db.close();',
+    ].join('\n');
+    const printed = execFileSync(process.execPath, ['-e', script, auth.commandNonce], {
+      encoding: 'utf8',
+    });
+    expect(printed).toBe('present');
+  });
+
   it('rejects an enqueue with a valid invite but no signature', async () => {
     const created = await call('POST', '/api/anon/queues', {
       signingPublicKey: generateQueueSigningKeyPair().publicKey,
@@ -318,17 +527,18 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
   const makeSignature = (body: string) =>
     crypto.createHmac('sha256', PAYMENTO_SECRET).update(body).digest('hex');
 
-  // Server writes receipts to project root ./receipts (RECEIPTS_DIR default)
-  // because vitest loads .env after server import, setting RECEIPTS_DIR=""
-  const PROJECT_RECEIPTS_DIR = path.join(process.cwd(), 'receipts');
+  // Receipts land in the per-suite temp dir pinned via process.env.RECEIPTS_DIR
+  // in beforeAll; never in the repo's real ./receipts directory. Read it lazily:
+  // this block is evaluated at collection time, before beforeAll assigns it.
+  const projectReceiptsDir = () => RECEIPTS_DIR;
 
   beforeEach(() => {
     // Clear project receipts dir between tests (only test files)
-    if (fs.existsSync(PROJECT_RECEIPTS_DIR)) {
-      const files = fs.readdirSync(PROJECT_RECEIPTS_DIR);
+    if (fs.existsSync(projectReceiptsDir())) {
+      const files = fs.readdirSync(projectReceiptsDir());
       for (const file of files) {
         if (file.startsWith('pay_test_') || file.startsWith('local-')) {
-          fs.rmSync(path.join(PROJECT_RECEIPTS_DIR, file), { force: true });
+          fs.rmSync(path.join(projectReceiptsDir(), file), { force: true });
         }
       }
     }
@@ -520,12 +730,13 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
       'X-Hmac-Sha256-Signature': sig,
     });
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
-      .filter((f) => f.startsWith('pay_test_008'));
+    const receiptFiles = fs.readdirSync(projectReceiptsDir(), { recursive: true } as any)
+      .map((f: any) => String(f).replace(/\\/g, '/'))
+      .filter((f: string) => f.startsWith('pay_test_008'));
     expect(receiptFiles).toHaveLength(1);
     expect(receiptFiles[0]).toMatch(/^pay_test_008\.json$/);
 
-    const receiptPath = path.join(PROJECT_RECEIPTS_DIR, receiptFiles[0]);
+    const receiptPath = path.join(projectReceiptsDir(), receiptFiles[0]);
     const receiptContent = fs.readFileSync(receiptPath, 'utf8');
     const receipt = JSON.parse(receiptContent);
     // Server uses camelCase field names
@@ -568,8 +779,9 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
     });
     expect(res2.status).toBe(200);
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
-      .filter((f) => f.startsWith('pay_test_009'));
+    const receiptFiles = fs.readdirSync(projectReceiptsDir(), { recursive: true } as any)
+      .map((f: any) => String(f).replace(/\\/g, '/'))
+      .filter((f: string) => f.startsWith('pay_test_009'));
     expect(receiptFiles).toHaveLength(1);
   });
 
@@ -613,6 +825,41 @@ describe('server: Premium checkout flow', () => {
     expect(res.json.orderId).toBeDefined();
     expect(res.json.url).toContain('app.paymento.io');
     expect(res.json.url).toContain('token=');
+  });
+
+  it('never sends a non-HTTPS ReturnUrl to PaymentO from a dev/loopback origin', async () => {
+    // PaymentO answers success:false for http:// return URLs, which used to turn
+    // every local checkout into an opaque 502 ("payment provider error").
+    const realFetch = globalThis.fetch;
+    let providerReturnUrl = '';
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(typeof input === 'string' ? input : input?.url || '');
+      if (url.includes('/v1/payment/request')) {
+        const payload = JSON.parse(String(init?.body || '{}'));
+        providerReturnUrl = String(payload.ReturnUrl || '');
+        return new Response(JSON.stringify({ success: true, body: 'TEST_TOKEN_123' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+
+    try {
+      const res = await call(
+        'POST',
+        '/api/premium/checkout',
+        { device: 'dev_test_1234567890abcdef1234567890abcdef', plan: 'premium' },
+        { Origin: 'http://localhost:3000' },
+      );
+      expect(res.status).toBe(200);
+      expect(res.json.ok).toBe(true);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+
+    expect(providerReturnUrl).not.toBe('');
+    expect(providerReturnUrl.startsWith('https://')).toBe(true);
   });
 
   it('creates a gift checkout order with contactId', async () => {
@@ -673,8 +920,14 @@ describe('server: Premium checkout flow', () => {
 });
 
 describe('server: License activation', () => {
-  function makeLicense(device: string, expiresAt: number, orderId = 'ord_test'): string {
-    const payloadObj = { v: 1, d: device, p: 'premium', o: orderId, exp: expiresAt };
+  function makeLicense(
+    device: string,
+    expiresAt: number,
+    orderId = 'ord_test',
+    paymentId: string | null = 'pay_test_001',
+  ): string {
+    const payloadObj: Record<string, unknown> = { v: 1, d: device, p: 'premium', o: orderId, exp: expiresAt };
+    if (paymentId) payloadObj.t = paymentId;
     const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
     const sig = crypto.createHmac('sha256', PREMIUM_LICENSE_SECRET).update(payload).digest('base64url');
     return `MA1.${payload}.${sig}`;
@@ -685,11 +938,33 @@ describe('server: License activation', () => {
     const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
     const license = makeLicense(device, expiresAt);
 
-    const res = await call('POST', '/api/premium/activate', { license, device });
+    const res = await call('POST', '/api/premium/activate', { license, device, paymentId: 'pay_test_001' });
 
     expect(res.status).toBe(200);
     expect(res.json.ok).toBe(true);
     expect(res.json.expiresAt).toBe(expiresAt);
+  });
+
+  it('rejects a valid license without the provider payment id', async () => {
+    const device = 'dev_test_activation_1234567890abcdef';
+    const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    const license = makeLicense(device, expiresAt);
+
+    // A license seen in a backup/disk dump must not be enough to activate a device.
+    expect((await call('POST', '/api/premium/activate', { license, device })).status).toBe(403);
+    expect(
+      (await call('POST', '/api/premium/activate', { license, device, paymentId: 'pay_guessed' })).status,
+    ).toBe(403);
+  });
+
+  it('rejects a license that carries no payment binding at all', async () => {
+    const device = 'dev_test_activation_1234567890abcdef';
+    const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+    const license = makeLicense(device, expiresAt, 'ord_test', null);
+
+    const res = await call('POST', '/api/premium/activate', { license, device, paymentId: 'pay_test_001' });
+
+    expect(res.status).toBe(403);
   });
 
   it('rejects license with mismatched device', async () => {
