@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import {IconActivity as Activity, IconGlobe as Globe, IconShieldHeart as ShieldAlert, IconLink as Link, IconMinus as Minus, IconPlus as Plus, Icon as } from '@tabler/icons-react';
+import {IconActivity as Activity, IconGlobe as Globe, IconShieldHeart as ShieldHeart, IconLink as Link, IconMinus as Minus, IconPlus as Plus, Icon as as  as} from '@tabler/icons-react';
 
 export interface MeshNode {
   id: string;

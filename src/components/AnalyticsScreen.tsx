@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { localAnalytics } from '../lib/analytics/localAnalytics';
-import {IconBarChart as BarChart3, IconTrendingUp as TrendingUp, IconMessageCircle as MessageSquare, IconHardDrive as HardDrive, IconShieldCheck as ShieldCheck, IconZap as Zap, IconUsers as Users, IconMic as Mic, IconArrowUpRight as ArrowUpRight, IconArrowDownRight as ArrowDownRight, IconArrowLeft as ArrowLeft, IconRefresh as RefreshCw, IconActivity as Activity, Icon as } from '@tabler/icons-react';
+import {IconBarChart as BarChart, IconTrendingUp as TrendingUp, IconMessageCircle as MessageCircle, IconHardDrive as HardDrive, IconShieldCheck as ShieldCheck, IconZap as Zap, IconUsers as Users, IconMic as Mic, IconArrowUpRight as ArrowUpRight, IconArrowDownRight as ArrowDownRight, IconArrowLeft as ArrowLeft, IconRefresh as Refresh, IconActivity as Activity, Icon as as  as} from '@tabler/icons-react';
 
 interface AnalyticsScreenProps {
   onBack?: () => void;

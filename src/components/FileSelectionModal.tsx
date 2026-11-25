@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import {IconX as X, IconPhoto as Photo, IconFileText as FileText, IconCheck as Check, IconUpload as Upload, IconPaperclip as Paperclip, IconSend as Send, Icon as } from '@tabler/icons-react';
+import {IconX as X, IconPhoto as Photo, IconFileText as FileText, IconCheck as Check, IconUpload as Upload, IconPaperclip as Paperclip, IconSend as Send, Icon as as  as} from '@tabler/icons-react';
 import { ModalOverlay } from './ModalOverlay';
 import { DocumentAttachment } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import {IconPlayCircle as Play, IconPause as Pause} from '@tabler/icons-react';
+import {IconPlayCircle as PlayCircle, IconPause as Pause} from '@tabler/icons-react';
 import { VoiceNoteData } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 

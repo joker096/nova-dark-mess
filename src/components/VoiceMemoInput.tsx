@@ -6,7 +6,7 @@ import React, {
   useImperativeHandle,
   forwardRef,
 } from 'react';
-import {IconMic as Mic, IconTrash as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as RefreshCw, IconChevronUp as ChevronUp, IconLock as Lock, IconUnlock as Unlock, Icon as } from '@tabler/icons-react';
+import {IconMic as Mic, IconTrash as Trash, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconUnlock as Unlock, Icon as as  as} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VoiceNoteData } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';

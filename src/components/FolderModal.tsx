@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import {IconX as X, IconCheck as Check, IconFolderPlus as FolderPlus, IconTrash as Trash2, IconFolder as Folder, IconUser as User, IconBriefcase as Briefcase, IconRadio as Radio, IconStar as Star, IconUsers as Users, IconShield as Shield, IconCrown as Crown, IconGift as Gift, IconRocket as Rocket, IconSparkles as Sparkles, IconHeart as Heart, IconLock as Lock, IconBell as Bell, IconBellOff as BellOff, IconVolumeX as VolumeX, IconVolume2 as Volume2, IconPlus as Plus, IconMessageCircle as MessageSquare, Icon as } from '@tabler/icons-react';
+import {IconX as X, IconCheck as Check, IconFolderPlus as FolderPlus, IconTrash as Trash, IconFolder as Folder, IconUser as User, IconBriefcase as Briefcase, IconRadio as Radio, IconStar as Star, IconUsers as Users, IconShield as Shield, IconCrown as Crown, IconGift as Gift, IconRocket as Rocket, IconSparkles as Sparkles, IconHeart as Heart, IconLock as Lock, IconBell as Bell, IconBellOff as BellOff, IconVolumeX as VolumeX, IconVolume2 as Volume2, IconPlus as Plus, IconMessageCircle as MessageCircle, Icon as as  as} from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';

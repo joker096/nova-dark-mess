@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
-import {IconX as X, IconReply as Reply, IconShare2 as Share2, IconCopy as Copy, IconEdit as Edit2, IconTrash as Trash2, IconForward as Forward, IconPin as Pin, IconFlag as Flag} from '@tabler/icons-react';
+import {IconX as X, IconReply as Reply, IconShare2 as Share2, IconCopy as Copy, IconEdit as Edit, IconTrash as Trash, IconForward as Forward, IconPin as Pin, IconFlag as Flag} from '@tabler/icons-react';
 
 interface ContextMenuItem {
   key: string;

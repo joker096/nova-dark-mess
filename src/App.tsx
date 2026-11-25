@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
-import {IconMessageCircle as MessageSquare, IconRadio as Radio, IconSettings as Settings, IconFolder as Folder, IconUsers as Users, IconMapPin as MapPin, IconArrowLeft as ArrowLeft, IconCrown as Crown, Icon as } from '@tabler/icons-react';
+import {IconMessageCircle as MessageCircle, IconRadio as Radio, IconSettings as Settings, IconFolder as Folder, IconUsers as Users, IconMapPin as MapPin, IconArrowLeft as ArrowLeft, IconCrown as Crown, Icon as as  as} from '@tabler/icons-react';
 import {
   NovaIconButton,
   NovaTooltip,

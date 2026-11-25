@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {IconArrowUpRight as ArrowUpRight, IconAudioLines as AudioLines, IconBan as Ban, IconEyeOff as EyeOff, IconFlag as Flag, IconInfo as Info, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconX as X, Icon as } from '@tabler/icons-react';
+import {IconArrowUpRight as ArrowUpRight, IconAudioLines as AudioLines, IconBan as Ban, IconEyeOff as EyeOff, IconFlag as Flag, IconInfo as Info, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconX as X, Icon as as  as} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { toSafeExternalUrl } from '../lib/security/safeUrl';

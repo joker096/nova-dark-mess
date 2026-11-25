@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {IconAlertTriangle as AlertTriangle, IconArrowRight as ArrowRight, IconCalendarClock as CalendarClock, IconCheck as Check, IconChevronRight as ChevronRight, IconCircleHelp as CircleHelp, IconClock3 as Clock3, IconFileText as FileText, IconKeyRound as KeyRound, IconLifebuoy as LifeBuoy, IconLock as Lock, IconMessageCircle as MessageSquare, IconShieldHeart as ShieldAlert, IconShieldCheck as ShieldCheck, IconX as X, Icon as } from '@tabler/icons-react';
+import {IconAlertTriangle as AlertTriangle, IconArrowRight as ArrowRight, IconCalendarClock as CalendarClock, IconCheck as Check, IconChevronRight as ChevronRight, IconCircleHelp as CircleHelp, IconClock3 as Clock3, IconFileText as FileText, IconKeyRound as KeyRound, IconLifebuoy as Lifebuoy, IconLock as Lock, IconMessageCircle as MessageCircle, IconShieldHeart as ShieldHeart, IconShieldCheck as ShieldCheck, IconX as X, Icon as as  as} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import {
