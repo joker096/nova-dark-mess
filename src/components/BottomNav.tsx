@@ -42,11 +42,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'chats' as const, icon: MessageSquare, label: t('common.chats'), unread: unreadChats },
     { id: 'contacts' as const, icon: Users, label: t('common.contacts'), unread: unreadContacts },
     { id: 'channels' as const, icon: Radio, label: t('common.channels'), unread: unreadChannels },
-    { id: 'profile' as const, icon: User, label: t('common.profile'), unread: 0 },
     { id: 'premium' as const, icon: Sparkles, label: t('premium.title'), unread: 0 },
   ];
-
-  const fabOffset = fabSide === 'right' ? 'pr-16' : 'pl-16';
 
   // Close FAB menu when clicking outside
   useEffect(() => {
