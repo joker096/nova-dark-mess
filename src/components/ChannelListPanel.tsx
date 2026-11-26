@@ -137,7 +137,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
 
   return (
     <div className="flex h-full flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none">
-      <div className="flex shrink-0 items-center gap-3 px-4 pb-1.5 pt-3">
+      <header className="flex h-[52px] shrink-0 items-center gap-2.5 px-3 sm:px-4 border-b border-[var(--nova-border-color)]/60 bg-[var(--nova-canvas)]/90 backdrop-blur-xl">
         {onBack && (
           <button
             type="button"
