@@ -5456,7 +5456,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
       {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
           bottom safe area so it never sits under the gesture bar. */}
-      <div className="chat-composer p-3 pt-1 space-y-2">
+      <div className="chat-composer p-2 pt-0.5 space-y-1.5">
         {/* ATTACHMENT MENU DRAWER */}
         {isAttachmentMenuOpen && (
           <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">

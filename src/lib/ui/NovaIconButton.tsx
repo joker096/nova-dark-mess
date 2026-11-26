@@ -25,26 +25,26 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
 }
 
 const SIZES: Record<IconButtonSize, string> = {
-  32: 'w-8 h-8 min-w-[44px] min-h-[44px]',
-  36: 'w-9 h-9 min-w-[44px] min-h-[44px]',
+  32: 'w-8 h-8 min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px]',
+  36: 'w-9 h-9 min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px]',
   44: 'w-11 h-11 min-w-[44px] min-h-[44px]',
 };
 
 const ICON_SIZES: Record<IconButtonSize, string> = {
   32: 'w-4 h-4',
-  36: 'w-[18px] h-[18px]',
+  36: 'w-[19px] h-[19px]',
   44: 'w-5 h-5',
 };
 
 const ICON_WRAPPERS: Record<IconButtonSize, string> = {
   32: '[&>svg]:w-4 [&>svg]:h-4',
-  36: '[&>svg]:w-[18px] [&>svg]:h-[18px]',
+  36: '[&>svg]:w-[19px] [&>svg]:h-[19px]',
   44: '[&>svg]:w-5 [&>svg]:h-5',
 };
 
 const VARIANTS: Record<IconButtonVariant, string> = {
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]',
+    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)]',
   subtle:
     'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
   primary:
