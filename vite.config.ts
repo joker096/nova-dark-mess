@@ -305,8 +305,8 @@ if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
     },
     server: {
       host: '0.0.0.0',
-      port: 3000,
-      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: 'localhost', port: 3000, clientPort: 3000 } : false,
+      port: 3001,
+      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: 'localhost', port: 3001, clientPort: 0 } : false,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': { target: 'http://localhost:8080', changeOrigin: true },

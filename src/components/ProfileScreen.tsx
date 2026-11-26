@@ -691,11 +691,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Top Header Bar */}
       <div
         data-testid="profile-header"
-        className="sticky top-0 z-30 bg-[var(--nova-canvas)]/92 backdrop-blur-md px-4 pt-3 pb-2 flex items-center justify-between shrink-0"
+        className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-canvas)]/92 backdrop-blur-xl px-3 sm:px-4"
       >
         <button
           onClick={onBack}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer min-w-[44px] min-h-[44px]"
           title={t('common.back')}
           aria-label={t('common.back')}
         >
@@ -712,7 +712,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 openContactEdit();
               }
             }}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             title={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
             aria-label={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
           >
@@ -720,7 +720,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </button>
           <button
             onClick={() => setShareContactOpen(true)}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-90 transition cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             title={t('common.share')}
             aria-label={t('common.share')}
           >

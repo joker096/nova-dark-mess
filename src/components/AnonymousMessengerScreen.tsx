@@ -2032,7 +2032,7 @@ export const AnonymousMessengerScreen: React.FC<{
           type="button"
           onClick={onBack}
           aria-label={t('common.back')}
-          className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white transition active:scale-95"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>

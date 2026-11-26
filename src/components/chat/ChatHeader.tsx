@@ -21,6 +21,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ChatTheme } from './chatTheme';
 import { LazyMedia } from '../LazyMedia';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
+import { NovaIconButton } from '../../lib/ui';
 
 interface ChatHeaderProps {
   onBack: () => void;
@@ -231,14 +232,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       {isSearchOpen ? (
         /* ACTIVE SEARCH BAR HEADER WITH WORD STEPPER & CONTROLS */
         <div className="flex items-center gap-1.5 w-full animate-in fade-in duration-150">
-          <button
-            type="button"
+          <NovaIconButton
+            label={t('common.back')}
+            icon={<ArrowLeft />}
+            size={36}
+            variant="ghost"
             onClick={handleCloseSearch}
-            className="w-9 h-9 rounded-full hover:bg-[var(--nova-overlay-medium)] active:scale-95 flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
-            aria-label={t('common.back')}
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          />
 
           <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)] rounded-full px-3 py-1.5 flex items-center gap-1.5 min-w-0 relative transition-colors">
             <Search className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0 pointer-events-none" />
@@ -267,18 +267,18 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             />
 
             {searchQuery && (
-              <button
-                type="button"
+              <NovaIconButton
+                label={t('common.close')}
+                icon={<X />}
+                size={32}
+                variant="ghost"
+                className="shrink-0"
                 onClick={() => {
                   setSearchQuery('');
                   setActiveMatchIndex(0);
                   searchInputRef.current?.focus();
                 }}
-                className="w-6 h-6 rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 flex items-center justify-center"
-                aria-label={t('common.close')}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              />
             )}
 
             {/* Match counter badge */}
@@ -294,61 +294,55 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           {/* Stepper buttons: Jump Up / Down through matches */}
           {searchQuery.trim() && matchingMessages.length > 0 && (
             <div className="flex items-center gap-0.5 shrink-0">
-              <button
-                type="button"
+              <NovaIconButton
+                label={t('common.previous')}
+                icon={<ChevronUp />}
+                size={36}
+                variant="ghost"
                 onClick={handlePrevMatch}
-                className="w-9 h-9 rounded-full hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                aria-label={t('common.previous')}
-              >
-                <ChevronUp className="w-[18px] h-[18px]" />
-              </button>
-              <button
-                type="button"
+              />
+              <NovaIconButton
+                label={t('common.next')}
+                icon={<ChevronDown />}
+                size={36}
+                variant="ghost"
                 onClick={handleNextMatch}
-                className="w-9 h-9 rounded-full hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                aria-label={t('common.next')}
-              >
-                <ChevronDown className="w-[18px] h-[18px]" />
-              </button>
+              />
             </div>
           )}
 
           {/* Toggle View Mode: Filter Only vs Context Stream */}
           {searchQuery.trim() && (
-            <button
-              type="button"
+            <NovaIconButton
+              label={searchFilterMode === 'filtered' ? 'Show context' : 'Filter only'}
+              icon={<ListFilter />}
+              size={36}
+              variant={searchFilterMode === 'filtered' ? 'primary' : 'ghost'}
               onClick={() =>
                 setSearchFilterMode((mode) =>
                   mode === 'context' ? 'filtered' : 'context'
                 )
               }
-              className={`w-9 h-9 rounded-full flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
-                searchFilterMode === 'filtered'
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
-                  : 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
-              }`}
               title={
                 searchFilterMode === 'filtered'
                   ? 'Showing filtered matches only. Click for conversation context.'
                   : 'Showing conversation context. Click to filter only matching messages.'
               }
-            >
-              <ListFilter className="w-4 h-4" />
-            </button>
+            />
           )}
         </div>
       ) : (
         /* STANDARD TELEGRAM-STYLE CHAT HEADER */
         <>
           {/* Mobile back button */}
-          <button
-            type="button"
+          <NovaIconButton
+            label={t('a11y.backToChats')}
+            icon={<ArrowLeft />}
+            size={36}
+            variant="ghost"
+            className="lg:hidden shrink-0"
             onClick={onBack}
-            className="w-9 h-9 rounded-full hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer lg:hidden shrink-0"
-            aria-label={t('a11y.backToChats')}
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          />
 
           {/* Avatar + Left-aligned 2-line identity stack */}
           <div className={`flex items-center gap-2.5 min-w-0 flex-1 ${avatarPosition === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
@@ -356,7 +350,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenProfile}
-                className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] transition-all duration-200 cursor-pointer active:scale-95 shrink-0"
+                className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden transition-all duration-200 cursor-pointer active:scale-95 shrink-0"
                 aria-label={t('common.profile')}
               >
                 <LazyMedia
@@ -484,59 +478,40 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 (action.key === 'video-call' && isVideoCallOpen && callMode === 'video');
               const hideOnSmallMobile = action.key === 'video-call';
               return (
-                <button
-                  type="button"
+                <NovaIconButton
                   key={action.key}
+                  label={action.label}
+                  icon={action.icon}
+                  size={36}
+                  variant={isCallActive ? 'primary' : 'ghost'}
+                  className={`transition cursor-pointer active:scale-95 ${
+                    hideOnSmallMobile ? 'hidden sm:flex' : 'flex'
+                  } ${isCallActive ? 'animate-pulse' : ''}`}
                   onClick={() => {
                     action.onClick();
                     setIsActionsMenuOpen(false);
                   }}
-                  className={`relative w-9 h-9 rounded-full transition cursor-pointer active:scale-95 items-center justify-center ${
-                    hideOnSmallMobile ? 'hidden sm:flex' : 'flex'
-                  } ${
-                    isCallActive
-                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-on-accent)] animate-pulse'
-                      : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
-                  }`}
-                  aria-label={action.label}
-                  title={action.label}
-                >
-                  <span className="relative">{action.icon}</span>
-                  {action.badge !== undefined && action.badge > 0 && (
-                    <span className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[9px] font-bold leading-[15px] text-center">
-                      {action.badge}
-                    </span>
-                  )}
-                </button>
+                  badge={action.badge}
+                />
               );
             })}
 
             {/* Vertical More Menu (⋮) */}
             {showActionsMenu && (
               <div className="relative" ref={actionsMenuRef}>
-                <button
-                  type="button"
+                <NovaIconButton
                   ref={moreMenuAnchorRef}
+                  label={t('chat.moreActions')}
+                  icon={<MoreVertical />}
+                  size={36}
+                  variant="ghost"
+                  className="transition cursor-pointer active:scale-95"
                   onClick={() => setIsActionsMenuOpen((prev) => !prev)}
-                  className={`relative w-9 h-9 rounded-full transition cursor-pointer active:scale-95 flex items-center justify-center ${
-                    isActionsMenuOpen
-                      ? 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]'
-                      : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
-                  }`}
-                  aria-label={t('chat.moreActions')}
                   aria-expanded={isActionsMenuOpen}
                   aria-haspopup="menu"
-                >
-                  <MoreVertical className="w-[19px] h-[19px]" />
-                  {pendingJoinRequests.length > 0 && (
-                    <span
-                      data-testid="join-request-badge"
-                      className="absolute top-0.5 right-0.5 min-w-[15px] h-[15px] rounded-full bg-[var(--nova-accent-color)] px-1 text-center text-[9px] font-bold leading-[15px] text-[var(--nova-on-accent)]"
-                    >
-                      {pendingJoinRequests.length}
-                    </span>
-                  )}
-                </button>
+                  badge={pendingJoinRequests.length > 0 ? pendingJoinRequests.length : undefined}
+                  badgeTestId="join-request-badge"
+                />
 
                 {isActionsMenuOpen && (
                   <div

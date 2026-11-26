@@ -138,7 +138,7 @@ export function CommunitiesPanel({
           type="button"
           onClick={openCreate}
           aria-label={t('communities.create')}
-          className="h-7 w-7 shrink-0 rounded-full bg-[#20222b] hover:bg-[var(--nova-accent-color)] text-white/70 hover:text-white flex items-center justify-center transition cursor-pointer"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white transition active:scale-95 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
         </button>

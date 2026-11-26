@@ -74,9 +74,9 @@ export function signQueueCommand(privateKey: string, command: any) {
   };
 }
 
-export function verifyQueueCommand(publicKey: string, command: any, signature: any): boolean {
+export function verifyQueueCommand(publicKey: string, command: any, signature: string): boolean {
   try {
-    if (typeof signature !== 'object' || !signature) return false;
+    if (typeof signature !== 'string') return false;
     const encoder = new TextEncoder();
     const signedAt = typeof command.signedAt === 'number' ? command.signedAt : Date.now();
     const commandNonce = command.commandNonce;
@@ -93,7 +93,7 @@ export function verifyQueueCommand(publicKey: string, command: any, signature: a
       ...(command.action === 'ack' && { packetIds: command.packetIds }),
     });
     return ed25519.verify(
-      fromBase64Url(signature.signature),
+      fromBase64Url(signature),
       encoder.encode(message),
       fromBase64Url(publicKey)
     );

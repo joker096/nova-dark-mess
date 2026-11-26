@@ -15,6 +15,8 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
   variant?: IconButtonVariant;
   /** Number shown in the corner badge; `0`/`undefined` hides it. */
   badge?: number;
+  /** Test ID for the badge element (for testing). */
+  badgeTestId?: string;
   /** Highlights the button as the current section. */
   active?: boolean;
   loading?: boolean;
@@ -60,6 +62,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
     size = 36,
     variant = 'ghost',
     badge,
+    badgeTestId,
     active = false,
     loading = false,
     shortcut,
@@ -107,6 +110,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
       {badge !== undefined && badge > 0 && (
         <span
+          data-testid={badgeTestId}
           className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] text-[9px] font-bold leading-4 text-center shadow-sm"
           aria-hidden="true"
         >

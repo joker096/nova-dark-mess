@@ -280,7 +280,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </div>
         )}
 
-        <div className={`flex items-center justify-around h-16 px-2 ${fabOffset}`}>
+        <div className="flex items-center justify-around h-16 px-2">
           {tabs.map((tab, index) => {
             const isActive = activeTab === tab.id;
             const isCenter = index === 2; // Center position (channels)
