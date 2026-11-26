@@ -1,7 +1,23 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { useLanguage } from '../context/LanguageContext';
+import {
+  useLanguage } from '../context/LanguageContext';
 import { localAnalytics } from '../lib/analytics/localAnalytics';
-import {IconBarChart as BarChart, IconTrendingUp as TrendingUp, IconMessageCircle as MessageCircle, IconHardDrive as HardDrive, IconShieldCheck as ShieldCheck, IconZap as Zap, IconUsers as Users, IconMic as Mic, IconArrowUpRight as ArrowUpRight, IconArrowDownRight as ArrowDownRight, IconArrowLeft as ArrowLeft, IconRefresh as Refresh, IconActivity as Activity, Icon as as  as} from '@tabler/icons-react';
+import {IconChartBar as BarChart,
+  IconTrendingUp as TrendingUp,
+  IconMessageCircle as MessageCircle,
+  IconDeviceFloppy as HardDrive,
+  IconShieldCheck as ShieldCheck,
+  IconBolt as Zap,
+  IconUsers as Users,
+  IconMicrophone as Mic,
+  IconArrowUpRight as ArrowUpRight,
+  IconArrowDownRight as ArrowDownRight,
+  IconArrowLeft as ArrowLeft,
+  IconRefresh as Refresh,
+  IconActivity as Activity,
+  IconChartBar as BarChart3,
+  IconMessageCircle as MessageSquare,
+} from '@tabler/icons-react';
 
 interface AnalyticsScreenProps {
   onBack?: () => void;
@@ -148,7 +164,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
             title={t('analytics.refresh')}
             aria-label={t('analytics.refresh')}
           >
-            <RefreshCw className="w-4 h-4" />
+            <Refresh className="w-4 h-4" />
           </button>
 
           <div className="flex items-center p-1 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] text-xs font-medium">
@@ -333,3 +349,27 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
     </div>
   );
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

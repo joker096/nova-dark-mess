@@ -7,8 +7,8 @@
  */
 
 import { isQueueId, isQueueToken } from './ids';
-import { isQueuePrivateKey, isQueuePublicKey } from './signing';
 import { isInviteToken, isPowChallenge, type PowChallenge } from './spam';
+import { isQueuePrivateKey, isQueuePublicKey } from './crypto';
 
 /**
  * Current invite version. Increment on breaking changes.

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {IconMessageCircle as MessageCircle, IconUsers as Users, IconRadio as Radio, IconSparkles as Sparkles, IconPlus as Plus, IconUser as User, IconUserPlus as UserPlus, IconUpload as Upload, IconHand as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight} from '@tabler/icons-react';
+import {IconMessageCircle as MessageCircle, IconMessage2 as MessageSquare, IconUsers as Users, IconRadio as Radio, IconSparkles as Sparkles, IconPlus as Plus, IconUser as User, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
 import type { BottomTab } from '../types/navigation';
@@ -9,8 +9,7 @@ import {
   isFabSide,
   readFabSide,
   saveFabSide,
-  type FabSide,
-} from '../lib/ui/appearance';
+  type FabSide} from '../lib/ui/appearance';
 
 interface BottomNavProps {
   activeTab: BottomTab;
@@ -364,3 +363,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 };
 
 export default BottomNav;
+
+
+
+
+
+
+
+
+
+
+

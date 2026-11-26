@@ -1,13 +1,47 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { ScrollableRow, NovaSelectableButton, NovaModal, NovaMenu } from '../lib/ui';
-import {IconArrowLeft as ArrowLeft, IconShare2 as Share2, IconEdit as Edit, IconMessageCircle as MessageCircle, IconPhone as Phone, IconVideo as Video, IconBorderHorizontal as BorderHorizontal, IconQrcode as Qrcode, IconFileText as FileText, IconKey as Key, IconLink as Link, IconMic as Mic, IconCheck as Check, IconCopy as Copy, IconPlayCircle as PlayCircle, IconPause as Pause, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconDownload as Download, IconVolume2 as Volume2, IconVolumeX as VolumeX, IconSparkles as Sparkles, IconShieldCheck as ShieldCheck, IconCamera as Camera, IconCrown as Crown, Icon as as  as} from '@tabler/icons-react';
+import {
+  ScrollableRow,
+  NovaSelectableButton,
+  NovaModal,
+  NovaMenu } from '../lib/ui';
+import {IconArrowLeft as ArrowLeft,
+  IconShare2 as Share2,
+  IconEdit as Edit,
+  IconMessageCircle as MessageCircle,
+  IconMessage2 as MessageSquare,
+  IconDots as MoreHorizontal,
+  IconPhone as Phone,
+  IconVideo as Video,
+  IconBorderHorizontal as BorderHorizontal,
+  IconQrcode as Qrcode,
+  IconFileText as FileText,
+  IconKey as Key,
+  IconLink as Link,
+  IconMicrophone as Mic,
+  IconCheck as Check,
+  IconCopy as Copy,
+  IconPlayerPlay as PlayCircle,
+  IconPlayerPause as Pause,
+  IconChevronLeft as ChevronLeft,
+  IconChevronRight as ChevronRight,
+  IconX as X,
+  IconDownload as Download,
+  IconVolume2 as Volume2,
+  IconVolumeOff as VolumeX,
+  IconSparkles as Sparkles,
+  IconShieldCheck as ShieldCheck,
+  IconCamera as Camera,
+  IconCrown as Crown,
+  IconLink as Link2,
+  IconPlayerPlay as Play,
+  IconQrcode as QrCode,
+} from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import type { ChatMessage, SharedMediaItem } from '../types/messenger';
 import {
   loadContactOverrides,
   saveContactOverride,
-  type ContactOverride,
-} from '../lib/contacts/contactOverrides';
+  type ContactOverride} from '../lib/contacts/contactOverrides';
 import { VideoCallOverlay } from './VideoCallOverlay';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -20,8 +54,7 @@ import {
   encodeDeviceLinkOffer,
   encodeDeviceLinkResponse,
   parseDeviceLinkOffer,
-  parseDeviceLinkResponse,
-} from '../lib/p2p/deviceLinking';
+  parseDeviceLinkResponse} from '../lib/p2p/deviceLinking';
 import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
@@ -683,7 +716,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             title={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
             aria-label={isOwnProfile ? t('profile.editProfile') : t('profile.editContact')}
           >
-            <Edit2 className="w-5 h-5" />
+            <Edit className="w-5 h-5" />
           </button>
           <button
             onClick={() => setShareContactOpen(true)}
@@ -883,7 +916,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     {
                       key: 'edit',
                       label: t('profile.editContact'),
-                      icon: <Edit2 />,
+                      icon: <Edit />,
                       onSelect: openContactEdit,
                     },
                     {
@@ -983,7 +1016,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     className="p-2.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                     title={t('common.edit')}
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit className="w-4 h-4" />
                   </button>
                   <button
                     onClick={openQr}
@@ -1188,7 +1221,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     className="p-2.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                     title={t('common.edit')}
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit className="w-4 h-4" />
                   </button>
                 </>
               )}
@@ -1775,7 +1808,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 value={peerSafetyInput}
                 onChange={(e) => setPeerSafetyInput(e.target.value)}
                 placeholder="Paste contact safety number"
-                className="w-full rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder-white/30 focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
+                className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-white/30 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
               />
               {peerSafetyInput.trim() && (
                 <p
@@ -2120,3 +2153,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     </div>
   );
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

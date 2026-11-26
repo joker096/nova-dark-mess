@@ -94,11 +94,16 @@ vi.mock('./DoodleBackground', () => ({
   DoodleBackground: vi.fn(() => null),
 }));
 
-// The full chat actions list opens from the chat info button in the header.
+// The full chat actions list opens from the "moreActions" button in the header.
 const openChatActionsMenu = () => {
+  // First click the more actions button (three dots) to open the dropdown menu
+  const moreActionsButton = screen.getByRole('button', { name: 'chat.moreActions' });
+  fireEvent.click(moreActionsButton);
+  
+  // Then find the info button in the opened menu
   const infoButton =
-    screen.queryByRole('button', { name: 'chat.groupInfo' }) ??
-    screen.getByRole('button', { name: 'chat.contactInfo' });
+    screen.queryByRole('menuitem', { name: 'chat.groupInfo' }) ??
+    screen.getByRole('menuitem', { name: 'chat.contactInfo' });
   fireEvent.click(infoButton);
 };
 
@@ -218,7 +223,7 @@ describe('ChatScreen - message rendering', () => {
     renderChat();
     const status = within(getBubble('m3')).getByTitle('common.read');
 
-    expect(status.querySelector('svg.lucide-check-check')).toBeTruthy();
+    expect(status.querySelector('[data-testid="status-checks"] svg')).toBeTruthy();
     expect(status.querySelector('img[alt="Seen"]')).toBeNull();
     expect(status.textContent).not.toContain('Seen');
   });

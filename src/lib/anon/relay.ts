@@ -1,11 +1,15 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { generateQueueId, generateQueueToken } from './ids';
-import { generateQueueSigningKeyPair, signQueueCommand, verifyQueueCommand } from './signing';
-import type { QueueCommandAction, QueueCommandAuth } from './signing';
 import { createInviteToken, isInviteToken, isPowChallenge, isPowSolution, verifyPow } from './spam';
 import type { PowChallenge, PowSolution } from './spam';
 import type { AnonPacket, EnqueueResult, PollResult, QueueTokens } from './types';
 import type { AbuseReportSubmission } from './blocks';
+import {
+  generateQueueSigningKeyPair,
+  signQueueCommand,
+  verifyQueueCommand,
+} from './crypto';
+import type { QueueCommandAction, QueueCommandAuth } from './signing';
 
 const COMMAND_MAX_AGE_MS = 5 * 60 * 1000;
 const COMMAND_FUTURE_SKEW_MS = 60 * 1000;

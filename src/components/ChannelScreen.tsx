@@ -1,5 +1,62 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import {IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2, IconVolume2 as Volume2, IconVolumeX as VolumeX, IconMessageCircle as MessageCircle, IconPlus as Plus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconChevronsDown as ChevronsDown, IconBell as Bell, IconBellOff as BellOff, IconClock as Clock, IconTrash as Trash, IconCopy as Copy, IconCheck as Check, IconRadio as Radio, IconBorderVertical as BorderVertical, IconSmilePlus as SmilePlus, IconPenSquare as PenSquare, IconX as X, IconEye as Eye, IconEyeOff as EyeOff, IconLock as Lock, IconBookmark as Bookmark, IconLanguage as Language, IconFlag as Flag, IconCalendar as Calendar, IconPin as Pin, IconPinOff as PinOff, IconUserPlus as UserPlus, IconUserMinus as UserMinus, IconShieldCheck as ShieldCheck, IconBarChart as BarChart, IconUsers as Users, IconSettings as Settings, IconCrown as Crown, IconHeart as Heart, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconDownload as Download, IconMessageShare as MessageShare, IconPlayCircle as PlayCircle, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconDollarSign as DollarSign, IconMouse as Mouse, Icon as as  as} from '@tabler/icons-react';
+import {
+  IconArrowLeft as ArrowLeft,
+  IconSearch as Search,
+  IconShare2 as Share2,
+  IconVolume2 as Volume2,
+  IconVolumeOff as VolumeX,
+  IconMessageCircle as MessageCircle,
+  IconPlus as Plus,
+  IconChevronLeft as ChevronLeft,
+  IconChevronRight as ChevronRight,
+  IconChevronDown as ChevronDown,
+  IconChevronUp as ChevronUp,
+  IconChevronsDown as ChevronsDown,
+  IconBell as Bell,
+  IconBellOff as BellOff,
+  IconClock as Clock,
+  IconTrashX as Trash2,
+  IconTrash as Trash,
+  IconCopy as Copy,
+  IconCheck as Check,
+  IconRadio as Radio,
+  IconBorderVertical as BorderVertical,
+  IconMoodPlus as SmilePlus,
+  IconPencil as PenSquare,
+  IconX as X,
+  IconEye as Eye,
+  IconEyeOff as EyeOff,
+  IconLock as Lock,
+  IconBookmark as Bookmark,
+  IconLanguage as Language,
+  IconFlag as Flag,
+  IconCalendar as Calendar,
+  IconPin as Pin,
+  IconMapPinOff as PinOff,
+  IconUserPlus as UserPlus,
+  IconUserMinus as UserMinus,
+  IconShieldCheck as ShieldCheck,
+  IconChartBar as BarChart,
+  IconUsers as Users,
+  IconSettings as Settings,
+  IconCrown as Crown,
+  IconHeart as Heart,
+  IconZoomIn as ZoomIn,
+  IconZoomOut as ZoomOut,
+  IconDownload as Download,
+  IconMessageShare as MessageShare,
+  IconPlayerPlay as PlayCircle,
+  IconTrendingUp as TrendingUp,
+  IconTrendingDown as TrendingDown,
+  IconCurrencyDollar as DollarSign,
+  IconMouse as Mouse,
+  IconChartBar as BarChart3,
+  IconSelector as ChevronsUpDown,
+  IconDotsVertical as MoreVertical,
+  IconClick as MousePointerClick,
+  IconPlayerPlay as Play,
+  IconTrash as TrashX,
+} from '@tabler/icons-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
 import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar } from '../lib/ui';
 import { cachedFetch, invalidateCachePrefix } from '../lib/api';
@@ -10,8 +67,7 @@ import type {
   ChannelDraft,
   ChannelInfo,
   ChannelPost,
-  ChannelPostDraft,
-} from '../types/messenger';
+  ChannelPostDraft} from '../types/messenger';
 import type { AdCampaign } from '../lib/ads/types';
 import { DoodleBackground } from './DoodleBackground';
 import { useLanguage } from '../context/LanguageContext';
@@ -29,8 +85,7 @@ import { LazyMedia } from './LazyMedia';
 import {
   AD_PREFS_CHANGED_EVENT,
   isAdDismissed,
-  isAdvertiserBlocked,
-} from '../lib/ads/localAds';
+  isAdvertiserBlocked} from '../lib/ads/localAds';
 import type { ReportTarget } from '../types/moderation';
 import { PollBubble } from './chat/PollBubble';
 import { StickerMedia } from './chat/StickerMedia';
@@ -39,8 +94,7 @@ import {
   dayKey,
   isPostScheduled,
   startOfDay,
-  KYIV_CHANNEL_ID,
-} from '../lib/social/store';
+  KYIV_CHANNEL_ID} from '../lib/social/store';
 
 interface ChannelScreenProps {
   onBack: () => void;
@@ -959,8 +1013,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {searchOpen ? (
               <>
-                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--nova-accent-color)]/40 bg-[var(--nova-surface)] px-3 py-1.5 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 shrink-0 text-[var(--nova-text-muted)] pointer-events-none" />
+                <div className="flex min-w-0 flex-1 items-center gap-2 bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[var(--nova-text-muted)] pointer-events-none" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -971,7 +1025,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     }}
                     placeholder={t('channel.searchFeedPlaceholder')}
                     aria-label={t('channel.searchFeedPlaceholder')}
-                    className="min-w-0 flex-1 bg-transparent text-xs text-[var(--nova-text-primary)] placeholder-white/35 focus:outline-none pl-8"
+                    className="min-w-0 flex-1 bg-transparent text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none pl-10"
                   />
                   {searchQuery && (
                     <button
@@ -1075,7 +1129,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     title={t('channel.openDiscussionGroup', 'Open discussion group')}
                     aria-label={t('channel.openDiscussionGroup', 'Open discussion group')}
                   >
-                    <MessagesSquare className="h-4 w-4" />
+                    <MessageShare className="h-4 w-4" />
                   </button>
                 )}
 
@@ -1174,7 +1228,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                             label: channel.discussionGroupId
                               ? t('channel.editDiscussionGroup', 'Edit discussion group')
                               : t('channel.addDiscussionGroup', 'Add discussion group'),
-                            icon: <MessagesSquare />,
+                            icon: <MessageShare />,
                             onSelect: () => {
                               // Open communities panel or direct link
                               if (channel.discussionGroupId) {
@@ -1734,7 +1788,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                               }}
                               className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                             >
-                              <Languages className="h-4 w-4" />
+                              <Language className="h-4 w-4" />
                               {t('channel.translate', 'Translate')}
                             </button>
                             <div className="my-1 h-px bg-[var(--nova-overlay-weak)]" />
@@ -1777,7 +1831,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 }}
                                 className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-red-400 transition hover:bg-red-500/10 min-h-[44px]"
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <TrashX className="h-4 w-4" />
                                 {t('channel.deletePost')}
                               </button>
                             )}
@@ -2273,7 +2327,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <StatCard label={t('channel.statsSubscribers', 'Subscribers')} value={formatCount(channel?.subscribers ?? 0)} icon={<Users className="w-5 h-5" />} color="text-green-400" trend={subscribersTrend} />
               <StatCard label={t('channel.statsPosts', 'Posts')} value={formatCount(channelPosts.length)} icon={<MessageCircle className="w-5 h-5" />} color="text-purple-400" trend={postsTrend} />
               <StatCard label={t('channel.statsReactions', 'Reactions')} value={formatCount(totalReactions)} icon={<Heart className="w-5 h-5" />} color="text-red-400" trend={reactionsTrend} />
-              <StatCard label={t('channel.statsComments', 'Comments')} value={formatCount(totalComments)} icon={<MessagesSquare className="w-5 h-5" />} color="text-yellow-400" trend={commentsTrend} />
+              <StatCard label={t('channel.statsComments', 'Comments')} value={formatCount(totalComments)} icon={<MessageShare className="w-5 h-5" />} color="text-yellow-400" trend={commentsTrend} />
               <StatCard label={t('channel.statsForwards', 'Forwards')} value={formatCount(totalForwards)} icon={<Share2 className="w-5 h-5" />} color="text-cyan-400" trend={forwardsTrend} />
             </div>
 
@@ -2522,3 +2576,26 @@ const StatCard: React.FC<{
 );
 
 export default ChannelScreen;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

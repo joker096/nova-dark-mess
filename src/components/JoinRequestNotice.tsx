@@ -62,3 +62,13 @@ export const JoinRequestNotice: React.FC<JoinRequestNoticeProps> = ({
     </div>
   );
 };
+
+
+
+
+
+
+
+
+
+

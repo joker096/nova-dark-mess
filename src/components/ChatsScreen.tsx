@@ -1,11 +1,11 @@
+import { IconTrash as TrashX, IconUserCircle as UserCircle } from '@tabler/icons-react';
 import React, {
   useState,
   useMemo,
   useRef,
   useEffect,
   forwardRef,
-  useImperativeHandle,
-} from "react";
+  useImperativeHandle} from "react";
 import { LazyMedia } from "./LazyMedia";
 import { useWheelScroll } from "../lib/ui/useWheelScroll";
 import {
@@ -16,8 +16,7 @@ import {
   loadFolders,
   notifyFoldersChanged,
   publishFolderUnreadCounts,
-  selectFolder,
-} from "../lib/chat/folders";
+  selectFolder} from "../lib/chat/folders";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
 import { useAccount } from "../hooks/useAccount";
 import {
@@ -46,8 +45,7 @@ import {
   IconLoader2 as Loader2,
   IconRotate as RotateCcw,
   IconArrowDown as ArrowDown,
-  IconDotsVertical as MoreVertical,
-} from "@tabler/icons-react";
+  IconDotsVertical as MoreVertical} from "@tabler/icons-react";
 import { getAllDrafts, subscribeDraftChanges } from "../lib/messaging/drafts";
 
 import {
@@ -58,16 +56,14 @@ import {
   loadCreatedGroups,
   saveCreatedGroups,
   loadCreatedGroupHistories,
-  saveCreatedGroupHistories,
-} from "../data/mockMessengerData";
+  saveCreatedGroupHistories} from "../data/mockMessengerData";
 import {
   ChatItem,
   Story,
   MessageSearchResult,
   ChatFolder,
   ChannelInfo,
-  StoryDraft,
-} from "../types/messenger";
+  StoryDraft} from "../types/messenger";
 import { parseVCF, ParsedContact } from "../lib/contacts/vcfParser";
 import { FolderModal } from "./FolderModal";
 import { GroupModal } from "./GroupModal";
@@ -79,8 +75,7 @@ import {
   getGroupMembership,
   getPendingJoinRequests,
   type GroupJoinRequest,
-  type GroupMembership,
-} from "../lib/social/groupJoinRequests";
+  type GroupMembership} from "../lib/social/groupJoinRequests";
 import { isGroupAdmin, loadGroupRoles } from "../lib/social/groupRoles";
 import { decideJoinRequest } from "../lib/social/joinDecisions";
 import { JOIN_REQUESTS_CHANGED_EVENT } from "../lib/social/joinRequestRelay";
@@ -89,13 +84,11 @@ import { searchGlobal } from "../lib/search/globalSearch";
 import { useLanguage } from "../context/LanguageContext";
 import {
   muteContact,
-  getNotificationPrefs,
-} from "../lib/notifications/notificationPrefs";
+  getNotificationPrefs} from "../lib/notifications/notificationPrefs";
 import {
   CHAT_READ_EVENT,
   loadReadChats,
-  markChatRead,
-} from "../lib/messaging/unread";
+  markChatRead} from "../lib/messaging/unread";
 import { triggerHaptic, hapticLight, hapticMedium } from "../lib/ui/haptics";
 
 interface ChatsScreenProps {
@@ -878,7 +871,7 @@ export const ChatsScreen = forwardRef<
             </button>
             {onOpenAnonymous && (
               <button onClick={() => { setHeaderMenuOpen(false); onOpenAnonymous(); }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-[13px] font-medium text-[var(--text-primary)] hover:bg-[var(--nova-overlay-weak)] transition">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center"><UserRound className="w-4 h-4" /></div>
+                <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center"><UserCircle className="w-4 h-4" /></div>
                 <span>{t('common.contacts')}</span>
               </button>
             )}
@@ -1774,7 +1767,7 @@ export const ChatsScreen = forwardRef<
               >
                 <span className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
-                    <UserRound className="h-4 w-4" />
+                    <UserCircle className="h-4 w-4" />
                   </span>
                   <span>
                     <span className="block text-xs font-semibold text-[var(--nova-text-primary)]">
@@ -1914,7 +1907,7 @@ export const ChatsScreen = forwardRef<
             {
               key: "delete",
               label: t("common.delete"),
-              icon: <Trash2 className="w-5 h-5" />,
+              icon: <TrashX className="w-5 h-5" />,
               onClick: () => {
                 handleDeleteChat(chat.id);
                 closeContextMenu();
@@ -1934,3 +1927,13 @@ export const ChatsScreen = forwardRef<
     </div>
   );
 });
+
+
+
+
+
+
+
+
+
+

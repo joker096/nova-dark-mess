@@ -205,3 +205,21 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
 };
 
 export type { MiniAppIframeProps };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

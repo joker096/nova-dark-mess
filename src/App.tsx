@@ -1,10 +1,19 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
-import {IconMessageCircle as MessageCircle, IconRadio as Radio, IconSettings as Settings, IconFolder as Folder, IconUsers as Users, IconMapPin as MapPin, IconArrowLeft as ArrowLeft, IconCrown as Crown, Icon as as  as} from '@tabler/icons-react';
+import {
+  IconMessageCircle as MessageCircle,
+  IconRadio as Radio,
+  IconSettings as Settings,
+  IconFolder as Folder,
+  IconUsers as Users,
+  IconMapPin as MapPin,
+  IconArrowLeft as ArrowLeft,
+  IconCrown as Crown,
+  IconMessageCircle as MessageSquare,
+} from '@tabler/icons-react';
 import {
   NovaIconButton,
   NovaTooltip,
-  NovaBadge,
-} from './lib/ui';
+  NovaBadge} from './lib/ui';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -42,8 +51,8 @@ const AnalyticsScreen = lazy(() =>
 const MeshMapScreen = lazy(() =>
   import('./components/MeshMap').then((m) => ({ default: m.MeshMap })),
 );
-const SettingsModal = lazy(() =>
-  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })),
+const SettingsModalOptimized = lazy(() =>
+  import('./components/SettingsModalOptimized').then((m) => ({ default: m.SettingsModalOptimized })),
 );
 const AnonymousMessengerScreen = lazy(() =>
   import('./components/AnonymousMessengerScreen').then((m) => ({ default: m.AnonymousMessengerScreen })),
@@ -64,7 +73,7 @@ const preloadScreenChunks = () => {
     () => import('./components/ChatScreen'),
     () => import('./components/ChannelScreen'),
     () => import('./components/ProfileScreen'),
-    () => import('./components/SettingsModal'),
+    () => import('./components/SettingsModalOptimized'),
     () => import('./components/AnonymousMessengerScreen'),
     () => import('./components/AnalyticsScreen'),
     () => import('./features/sites/SitesScreen'),
@@ -145,8 +154,7 @@ import {
   applyFontSize,
   readAppTheme,
 
-  readFontSize,
-} from './lib/ui/appearance';
+  readFontSize} from './lib/ui/appearance';
 import { parseDeepLinkFromHash, parseDeepLink, type DeepLinkTarget } from './lib/network/deepLinks';
 import { subscribeTauriDeepLinks } from './lib/network/tauriDeepLinks';
 import { playSound } from './lib/notifications/sounds';
@@ -160,16 +168,15 @@ import { isGroupAdmin, loadGroupRoles } from './lib/social/groupRoles';
 import {
   JOIN_RETRY_MAX_MS,
   JoinRequestRelay,
-  nextJoinOutboxDelay,
-} from './lib/social/joinRequestRelay';
+  nextJoinOutboxDelay} from './lib/social/joinRequestRelay';
 import { MOCK_CHATS, CONTACT_PROFILES } from './data/mockMessengerData';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
+import { BotSessionProvider } from './context/BotSessionContext';
 import {
   screenForBottomTab,
   type BottomTab,
-  type ScreenId,
-} from './types/navigation';
+  type ScreenId} from './types/navigation';
 
 const OnboardingWizard = lazy(() =>
   import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
@@ -1124,8 +1131,9 @@ export default function App() {
   }
 
   return (
-    <>
-      {isLocked && pinHash ? (
+    <BotSessionProvider getBotSession={getBotSession}>
+      <>
+        {isLocked && pinHash ? (
         <PinLockScreen onUnlock={unlock} />
       ) : (
         <SanctionGate>
@@ -1328,7 +1336,7 @@ export default function App() {
                 </KeepAlive>
               ))}
               {mobileScreen === 'settings' && (
-                <SettingsModal
+                <SettingsModalOptimized
                   isOpen={true}
                   onClose={() => setActiveBottomTab('chats')}
                   onOpenAnalytics={openAnalytics}
@@ -1341,6 +1349,7 @@ export default function App() {
                     navigate('chat', { chatId: botId });
                   }}
                   onOpenMeshMap={() => navigate('mesh-map')}
+                  navigate={navigate}
                 />
               )}
               {mobileScreen === 'premium' && (
@@ -1429,7 +1438,7 @@ export default function App() {
       {/* App Settings Modal (language switch lives here) */}
       <PanelErrorBoundary name="settings">
         <Suspense fallback={null}>
-          <SettingsModal
+          <SettingsModalOptimized
             isOpen={isSettingsOpen}
             onClose={() => setIsSettingsOpen(false)}
             onOpenAnalytics={openAnalytics}
@@ -1442,6 +1451,7 @@ export default function App() {
               navigate('chat', { chatId: botId });
             }}
             onOpenMeshMap={() => navigate('mesh-map')}
+            navigate={navigate}
           />
         </Suspense>
       </PanelErrorBoundary>
@@ -1460,5 +1470,18 @@ export default function App() {
         </SanctionGate>
       )}
     </>
+    </BotSessionProvider>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+

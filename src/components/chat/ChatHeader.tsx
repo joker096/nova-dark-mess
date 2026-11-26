@@ -1,5 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {IconArrowLeft as ArrowLeft, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconDots as Dots, IconFilter as Filter, IconMicrophone as Microphone, IconPhone as Phone, IconPhoto as Photo, IconPin as Pin, IconSearch as Search, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUsers as Users, IconVideo as Video, IconX as X} from '@tabler/icons-react';
+import {
+  IconArrowLeft as ArrowLeft,
+  IconChevronDown as ChevronDown,
+  IconChevronUp as ChevronUp,
+  IconDots as Dots,
+  IconFilter as Filter,
+  IconMicrophone as Microphone,
+  IconPhone as Phone,
+  IconPhoto as Photo,
+  IconPhoto as ImageIcon,
+  IconPin as Pin,
+  IconSearch as Search,
+  IconShieldCheck as ShieldCheck,
+  IconSparkles as Sparkles,
+  IconUsers as Users,
+  IconVideo as Video,
+  IconX as X,
+  IconFilter as ListFilter,
+  IconMicrophone as Mic,
+  IconDots as MoreHorizontal,
+} from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { PremiumFeature } from '../../hooks/usePremium';
 import { useLanguage } from '../../context/LanguageContext';
@@ -796,3 +816,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     </>
   );
 };
+
+
+
+
+
+
+
+
+
+

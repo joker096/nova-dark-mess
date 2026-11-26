@@ -4,10 +4,9 @@ import React, {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
-} from 'react';
+  type ReactNode} from 'react';
 import { createPortal } from 'react-dom';
-import {IconCheck as Check, IconInfo as Info, IconX as X} from '@tabler/icons-react';
+import {IconCheck as Check, IconInfoCircle as Info, IconX as X, IconSearch as Search, IconEye as Eye, IconEyeOff as EyeOff} from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 
 /* --------------------------------------------------------------------------
@@ -509,22 +508,114 @@ export const HoldToConfirm: React.FC<{
   );
 };
 
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label?: string;
+  description?: string;
+  error?: string;
+  iconLeft?: ReactNode;
+  iconRight?: ReactNode;
+  testId?: string;
+}
+
+export const Input: React.FC<InputProps> = ({
+  label,
+  description,
+  error,
+  iconLeft,
+  iconRight,
+  testId,
+  className = '',
+  id,
+  ...props
+}) => {
+  const inputId = id || `input-${Math.random().toString(36).slice(2, 9)}`;
+  return (
+    <div className={`space-y-1 ${className}`}>
+      {label && (
+        <label htmlFor={inputId} className="block text-[12px] font-medium text-[var(--nova-text-secondary)]">
+          {label}
+        </label>
+      )}
+      <div className="relative">
+        {iconLeft && (
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[var(--nova-text-muted)] pointer-events-none" aria-hidden="true">
+            {iconLeft}
+          </span>
+        )}
+        <input
+          id={inputId}
+          data-testid={testId}
+          className={`
+            w-full bg-[var(--nova-overlay-weak)]/50 text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)]
+            rounded-xl px-3 py-2.5 text-sm transition-all duration-200
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]
+            focus-visible:ring-offset-0
+            disabled:opacity-40 disabled:cursor-not-allowed
+            ${iconLeft ? 'pl-10' : ''}
+            ${iconRight ? 'pr-10' : ''}
+            ${error ? 'focus-visible:ring-[var(--nova-danger)]' : ''}
+            ${className}
+          `}
+          aria-invalid={error ? 'true' : 'false'}
+          aria-describedby={error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined}
+          {...props}
+        />
+        {iconRight && (
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[var(--nova-text-muted)] pointer-events-none" aria-hidden="true">
+            {iconRight}
+          </span>
+        )}
+      </div>
+      {error && (
+        <p id={`${inputId}-error`} className="text-[11px] font-medium text-[var(--nova-danger)]" role="alert">
+          {error}
+        </p>
+      )}
+      {description && !error && (
+        <p id={`${inputId}-desc`} className="text-[11px] text-[var(--nova-text-muted)]">
+          {description}
+        </p>
+      )}
+    </div>
+  );
+};
+
 export const SettingsSection: React.FC<{
   title: string;
   children: ReactNode;
   action?: ReactNode;
+  icon?: ReactNode;
   className?: string;
   divider?: boolean;
   description?: string;
-}> = ({ title, children, action, className = '', divider, description }) => (
+}> = ({ title, children, action, icon, className = '', divider, description }) => (
   <section className={`space-y-2 ${className} ${divider ? 'pt-4 border-t border-[var(--nova-border-subtle)]' : ''}`}>
     <div className="flex items-center justify-between gap-2 px-1">
-      <div>
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</h3>
-        {description && <p className="mt-0.5 text-[10px] text-[var(--nova-text-muted)]">{description}</p>}
+      <div className="flex min-w-0 items-center gap-2">
+        {icon && (
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]" aria-hidden="true">
+            {icon}
+          </span>
+        )}
+        <div className="min-w-0">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</h3>
+          {description && <p className="mt-0.5 text-[10px] text-[var(--nova-text-muted)]">{description}</p>}
+        </div>
       </div>
       {action}
     </div>
     {children}
   </section>
 );
+
+
+
+
+
+
+
+
+
+
+
+

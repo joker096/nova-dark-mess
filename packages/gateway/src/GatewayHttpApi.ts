@@ -25,6 +25,7 @@
  */
 
 import { BotGateway, type GatewayMessage, type ChatPermissions } from './BotGateway';
+import { checkHttpRateLimit, getHttpRateLimitKey, DEFAULT_HTTP_RATE_LIMIT_CONFIG } from './httpRateLimit';
 
 export interface GatewayHttpApiOptions {
   gateway: BotGateway;
@@ -225,6 +226,36 @@ export class GatewayHttpApi {
   private async handleRequest(req: any, res: any, path: string | null, query: any): Promise<void> {
     if (!path) {
       this.sendJson(res, 404, { ok: false, error_code: 404, description: 'Not found' });
+      return;
+    }
+
+    // Rate limiting - check IP + token
+    const clientIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown';
+    const rateLimitKey = getHttpRateLimitKey(clientIp, this.botToken);
+    const rateLimitResult = checkHttpRateLimit(rateLimitKey, DEFAULT_HTTP_RATE_LIMIT_CONFIG);
+
+    // Set rate limit headers
+    res.setHeader('X-RateLimit-Limit', DEFAULT_HTTP_RATE_LIMIT_CONFIG.maxRequests);
+    res.setHeader('X-RateLimit-Remaining', rateLimitResult.remaining);
+    res.setHeader('X-RateLimit-Reset', Math.ceil(rateLimitResult.resetAt / 1000));
+
+    if (!rateLimitResult.allowed) {
+      if (rateLimitResult.blocked) {
+        res.setHeader('Retry-After', Math.ceil((rateLimitResult.resetAt - Date.now()) / 1000));
+        this.sendJson(res, 429, {
+          ok: false,
+          error_code: 429,
+          description: 'Too Many Requests - IP temporarily blocked due to rate limit violations',
+          retry_after: Math.ceil((rateLimitResult.resetAt - Date.now()) / 1000),
+        });
+      } else {
+        this.sendJson(res, 429, {
+          ok: false,
+          error_code: 429,
+          description: 'Too Many Requests - rate limit exceeded',
+          retry_after: Math.ceil((rateLimitResult.resetAt - Date.now()) / 1000),
+        });
+      }
       return;
     }
 

@@ -1,5 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import {IconPlus as Plus, IconRadio as Radio, IconSearch as Search, IconStar as Star, IconTrash as Trash, IconCheck as Check, IconLock as Lock, IconArrowLeft as ArrowLeft} from '@tabler/icons-react';
+import {
+  IconPlus as Plus,
+  IconRadio as Radio,
+  IconSearch as Search,
+  IconStar as Star,
+  IconTrashX as Trash2,
+  IconTrash as Trash,
+  IconCheck as Check,
+  IconLock as Lock,
+  IconArrowLeft as ArrowLeft,
+  IconTrash as TrashX,
+} from '@tabler/icons-react';
 import type { ChannelDraft, ChannelInfo } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { Avatar } from '../lib/ui';
@@ -167,7 +178,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
             aria-label={t('channel.deleteChannel')}
             title={selectionMode ? t('common.cancel') : t('channel.deleteChannel')}
           >
-            <Trash2 className="h-4 w-4" />
+            <TrashX className="h-4 w-4" />
           </button>
         )}
       </div>
@@ -250,7 +261,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
             placeholder={t('channel.searchChannels', 'Search channels...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 pl-10 py-1.5 text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:border-[var(--nova-accent-color)]/60 focus:outline-none"
+            className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 pl-10 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] transition-all duration-200"
           />
         </div>
       </div>
@@ -396,7 +407,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 disabled={selectedIds.length === 0}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-500/90 py-2 text-xs font-semibold text-white transition hover:bg-red-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <TrashX className="h-3.5 w-3.5" />
                 {t('common.delete')} ({selectedIds.length})
               </button>
               <button
@@ -430,3 +441,22 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
 };
 
 ChannelListPanel.displayName = 'ChannelListPanel';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

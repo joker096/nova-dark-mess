@@ -190,3 +190,12 @@ export function extractUrls(text: string): string[] {
 export function useLinkPreviews(text: string): string[] {
   return extractUrls(text);
 }
+
+
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import {IconPlus as Plus, IconRadio as Radio, IconMessageShare as MessageShare, IconShieldCheck as ShieldCheck, IconX as X, IconPencil as Pencil, IconTrash as Trash} from '@tabler/icons-react';
+import {IconPlus as Plus, IconRadio as Radio, IconMessageShare as MessageShare, IconShieldCheck as ShieldCheck, IconX as X, IconPencil as Pencil, IconTrashX as Trash2, IconTrash as Trash} from '@tabler/icons-react';
 import { ChannelInfo } from '../types/messenger';
 import { MOCK_CHATS, loadCreatedGroups } from '../data/mockMessengerData';
 import {
@@ -8,8 +8,7 @@ import {
   deleteCommunity,
   isAdmin,
   listCommunities,
-  updateCommunity,
-} from '../lib/social/communities';
+  updateCommunity} from '../lib/social/communities';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
@@ -227,7 +226,7 @@ export function CommunitiesPanel({
                       discussionNames.get(community.discussionGroupId) ?? community.discussionGroupId
                     }`}
                   >
-                    <MessagesSquare className="w-3 h-3" />
+                    <MessageShare className="w-3 h-3" />
                     {discussionNames.get(community.discussionGroupId) ??
                       community.discussionGroupId}
                   </button>
@@ -322,3 +321,23 @@ export function CommunitiesPanel({
     </section>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

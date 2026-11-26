@@ -98,3 +98,13 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
 };
 
 export default LegalModal;
+
+
+
+
+
+
+
+
+
+

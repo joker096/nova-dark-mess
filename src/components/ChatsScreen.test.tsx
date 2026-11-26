@@ -43,10 +43,10 @@ describe('ChatsScreen - header (localized)', () => {
     localStorage.removeItem('nova_read_chats_v1');
   });
 
-  it('renders a search bar with no menu button (settings via bottom nav)', () => {
+  it('renders a search bar with menu button', () => {
     renderChats();
     expect(screen.getByPlaceholderText('Search conversations by contact name...')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'common.menu' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'common.menu' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'analytics.title' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'meshMap.title' })).toBeNull();
   });
