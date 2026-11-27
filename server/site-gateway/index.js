@@ -131,6 +131,11 @@ const apiLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
 const sessionLimiter = createRateLimiter({ max: 10, windowMs: 60_000 });
 const powLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
 const oauthConsentLimiter = createRateLimiter({ max: 10, windowMs: 10 * 60_000 });
+// Guest WebSocket has no HTTP layer to rate-limit it, yet every guest message
+// writes to the store, notifies the owner and fires an outbound bot webhook.
+// Cap both the number of chat messages and the total frames per guest session.
+const guestMsgLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
+const guestFrameLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
 
 function clientKey(req) {
   return req.ip || req.socket?.remoteAddress || 'unknown';
@@ -1519,6 +1524,7 @@ function deliverPendingNotifications(ws, siteIds) {
 function handleGuestMessage(ws, session, parsed) {
   const { type } = parsed;
   if (type === 'message') {
+    if (!guestMsgLimiter(`guest-msg:${session.guest_id}`)) return;
     const { thread_id, ciphertext, nonce, ephemeral_pubkey } = parsed;
     if (!thread_id || !ciphertext || !nonce || !ephemeral_pubkey) return;
     if (thread_id !== session.thread_id) return;
@@ -1569,9 +1575,14 @@ function handleGuestMessage(ws, session, parsed) {
   } else if (type === 'ack') {
     const { message_ids } = parsed;
     if (Array.isArray(message_ids)) {
-      for (const id of message_ids) {
+      // A guest may only acknowledge messages in its own thread, and only a
+      // bounded batch per frame.
+      for (const id of message_ids.slice(0, 200)) {
+        if (typeof id !== 'string') continue;
         const m = getMessage(id);
-        if (m && !m.delivered_at) updateMessage(id, { delivered_at: new Date().toISOString() });
+        if (m && m.thread_id === session.thread_id && !m.delivered_at) {
+          updateMessage(id, { delivered_at: new Date().toISOString() });
+        }
       }
     }
   } else if (type === 'typing') {
@@ -1608,6 +1619,10 @@ wss.on('connection', (ws, req) => {
     sendWs(ws, { type: 'connected', thread_id: session.thread_id });
 
     ws.on('message', (raw) => {
+      if (!guestFrameLimiter(`ws-guest:${session.guest_id}`)) {
+        ws.close(1008, 'RATE_LIMITED');
+        return;
+      }
       try { handleGuestMessage(ws, session, JSON.parse(raw.toString())); } catch { /* ignore malformed */ }
     });
     ws.on('close', () => guestClients.delete(ws));

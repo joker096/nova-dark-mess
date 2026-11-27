@@ -351,6 +351,27 @@ describe('server: presence keys', () => {
 
     const list = await call('GET', '/api/presence');
     expect(list.json.fingerprints).toContain(presenceId);
+    // A presence snapshot must never be served from a shared cache.
+    expect(list.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('keeps the pinned key after a heartbeat refreshes it', async () => {
+    // `lastSeen` is refreshed on use, which reorders the LRU map; the id must
+    // still resolve to the same pinned key afterwards.
+    const res = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      ttlMs: 45_000,
+      signature: signPresenceId(presenceId, secret),
+    });
+    expect(res.status).toBe(200);
+
+    const reRegister = await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey });
+    expect(reRegister.json.alreadyRegistered).toBe(true);
+    const signedAgain = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      signature: signPresenceId(presenceId, secret),
+    });
+    expect(signedAgain.status).toBe(200);
   });
 });
 

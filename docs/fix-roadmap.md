@@ -319,8 +319,12 @@ Severity: **P0** blocks a truthful release, **P1** is a security/privacy defect,
   capped (`PRESENCE_MAX_KEYS`), and pins the first key: a later registration
   for the same id with a different key returns `409`, so an id cannot be taken
   over. The app registers once per session and signs every heartbeat
-  (`src/lib/p2p/presence.ts`). Covered by `src/server.test.ts`
-  ("server: presence keys") and `src/lib/p2p/presence.test.ts`.
+  (`src/lib/p2p/presence.ts`). Keys idle for 30 days are pruned and a full key
+  store evicts the least recently used offline ids, so 5000 one-shot
+  registrations cannot disable presence until a restart; `GET /api/presence`
+  is rate limited (120/min) and sent with `Cache-Control: no-store`. Covered by
+  `src/server.test.ts` ("server: presence keys") and
+  `src/lib/p2p/presence.test.ts`.
 
 - [x] **F3.3 Restrict CORS.** _(done 2026-11-18)_
   Evidence: `server.js:62–70` answers `Access-Control-Allow-Origin: *` for the

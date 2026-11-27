@@ -1076,10 +1076,15 @@ const PRESENCE_MAX_KEYS = 5000;
 const presenceMap = new Map();
 const presenceLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
 const presenceRegisterLimiter = createRateLimiter({ max: 20, windowMs: 60_000 });
-// presenceId → raw Ed25519 public key (base64, 32 bytes). Pinned on first
-// registration: a later registration for the same id with a different key is
-// refused, so an identifier cannot be silently taken over.
+const presenceListLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
+// presenceId → { publicKey (raw Ed25519 base64, 32 bytes), lastSeen }. Pinned on
+// first registration: a later registration for the same id with a different key
+// is refused, so an identifier cannot be silently taken over. Keys idle for
+// PRESENCE_KEY_TTL_MS are dropped, and when the store fills the least recently
+// used id that is not currently online is evicted — otherwise 5000 one-shot
+// registrations would disable presence for everyone until a restart.
 const presenceKeys = new Map();
+const PRESENCE_KEY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 
 // The app's identity keys are raw Ed25519 (base64); wrap the 32 bytes in a
@@ -1105,6 +1110,35 @@ function sweepPresence() {
     if (now - entry.lastSeen > entry.ttlMs) presenceMap.delete(id);
   }
 }
+
+function touchPresenceKey(id, entry) {
+  if (!entry) return;
+  entry.lastSeen = Date.now();
+  // Re-insert so Map order stays least-recently-used first for eviction.
+  presenceKeys.delete(id);
+  presenceKeys.set(id, entry);
+}
+
+// Drop keys that have not been used for a month, then — if the store is still
+// full — the oldest keys for ids that are not currently online. Presence is a
+// display hint, not authentication, so evicting an idle pin only means that id
+// may register again; it cannot affect messages or any other account state.
+function prunePresenceKeys(now = Date.now()) {
+  for (const [id, entry] of presenceKeys) {
+    if (now - entry.lastSeen > PRESENCE_KEY_TTL_MS) presenceKeys.delete(id);
+  }
+  if (presenceKeys.size < PRESENCE_MAX_KEYS) return;
+  // Expired presence entries must not shield their keys from eviction.
+  sweepPresence();
+  for (const id of [...presenceKeys.keys()]) {
+    if (presenceKeys.size < PRESENCE_MAX_KEYS) break;
+    if (!presenceMap.has(id)) presenceKeys.delete(id);
+  }
+}
+// Reclaim keys of ids that stopped sending heartbeats, without waiting for the
+// store to fill up.
+setInterval(() => prunePresenceKeys(), 60 * 60 * 1000).unref?.();
+
 app.post('/api/presence/register', (req, res) => {
   const ip = req.ip || req.connection.remoteAddress || 'unknown';
   if (!presenceRegisterLimiter(ip)) {
@@ -1125,13 +1159,17 @@ app.post('/api/presence/register', (req, res) => {
   const existing = presenceKeys.get(safe);
   if (existing) {
     // Idempotent for the same key, refused for a different one (no takeover).
-    if (existing === publicKey) return res.json({ ok: true, alreadyRegistered: true });
+    if (existing.publicKey === publicKey) {
+      touchPresenceKey(safe, existing);
+      return res.json({ ok: true, alreadyRegistered: true });
+    }
     return res.status(409).json({ ok: false, reason: 'KEY_ALREADY_REGISTERED' });
   }
+  if (presenceKeys.size >= PRESENCE_MAX_KEYS) prunePresenceKeys();
   if (presenceKeys.size >= PRESENCE_MAX_KEYS) {
     return res.status(503).json({ ok: false, reason: 'presence key store full' });
   }
-  presenceKeys.set(safe, publicKey);
+  presenceKeys.set(safe, { publicKey, lastSeen: Date.now() });
   res.json({ ok: true });
 });
 
@@ -1145,7 +1183,7 @@ app.post('/api/presence', (req, res) => {
   if (!safe) return res.status(400).json({ ok: false, reason: 'missing fingerprint' });
   const signature = req && req.body && req.body.signature;
   if (!signature) return res.status(401).json({ ok: false, reason: 'missing signature' });
-  const publicKey = presenceKeys.get(safe);
+  const publicKey = presenceKeys.get(safe)?.publicKey;
   if (!publicKey) return res.status(401).json({ ok: false, reason: 'unknown fingerprint' });
   try {
     const key = presencePublicKeyObject(publicKey);
@@ -1170,10 +1208,19 @@ app.post('/api/presence', (req, res) => {
     return res.status(429).json({ ok: false, reason: 'presence full' });
   }
   presenceMap.set(safe, { lastSeen: Date.now(), ttlMs });
+  touchPresenceKey(safe, presenceKeys.get(safe));
   res.json({ ok: true });
 });
-app.get('/api/presence', (_req, res) => {
+app.get('/api/presence', (req, res) => {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  if (!presenceListLimiter(ip)) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
   sweepPresence();
+  // The list is opaque (hashed ids unless the client opted out of hashing),
+  // bounded by PRESENCE_MAX_ENTRIES and never cached: a shared cache would turn
+  // per-user presence into a long-lived global snapshot.
+  res.set('Cache-Control', 'no-store');
   res.json({ fingerprints: [...presenceMap.keys()] });
 });
 

@@ -3895,6 +3895,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 type="button"
                 onClick={() => setIsProtectionOpen(false)}
                 className="w-7 h-7 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                aria-label={t('common.close')}
                 title={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -4040,6 +4041,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <button
                       onClick={handlePrevPin}
                       className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                      aria-label={t('common.previous')}
                       title={t('common.previous')}
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
@@ -4047,6 +4049,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <button
                       onClick={handleNextPin}
                       className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                      aria-label={t('common.next')}
                       title={t('common.next')}
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -4056,6 +4059,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <button
                   onClick={() => setIsPinnedCarouselOpen(false)}
                   className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer ml-1"
+                  aria-label={t('common.close')}
                   title={t('common.close')}
                 >
                   <X className="w-3.5 h-3.5" />
@@ -4116,6 +4120,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   <button
                     onClick={(e) => handleUnpinMessage(currentPinnedMsg.id, e)}
                     className="p-1 rounded-md text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                    aria-label={t('common.unpin')}
                     title={t('common.unpin')}
                   >
                     <PinOff className="w-3.5 h-3.5" />
@@ -4426,6 +4431,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           handleReplyMessage(msg);
                         }}
                         className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
+                        aria-label={t('common.reply')}
                         title={t('common.reply')}
                       >
                         <Reply className="w-3.5 h-3.5" />
@@ -4443,6 +4449,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30'
                             : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
                         }`}
+                        aria-label={msg.isPinned ? 'Unpin message' : 'Pin message'}
                         title={msg.isPinned ? 'Unpin message' : 'Pin message'}
                       >
                         <Pin className={`w-3.5 h-3.5 ${msg.isPinned ? 'fill-current' : ''}`} />
@@ -4455,6 +4462,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           handleCopyMessage(msg);
                         }}
                         className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                        aria-label={t('common.copy')}
                         title={t('common.copy')}
                       >
                         {copiedMsgId === msg.id ? (
@@ -4476,6 +4484,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             ? 'text-[var(--nova-text-muted)] cursor-not-allowed opacity-50'
                             : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
                         }`}
+                        aria-label={t('chat.translate', 'Translate')}
                         title={t('chat.translate', 'Translate')}
                       >
                         {translatingMsgId === msg.id ? (
@@ -4492,6 +4501,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           handleStartForward(msg.id);
                         }}
                         className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                        aria-label={t('a11y.forwardMessage')}
                         title={t('a11y.forwardMessage')}
                       >
                         <Forward className="w-3.5 h-3.5" />
