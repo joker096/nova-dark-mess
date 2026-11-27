@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState, lazy } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import type { BottomTab } from '../types/navigation';
 import { useSecurity } from '../hooks/useSecurity';
@@ -54,14 +54,8 @@ import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
 import { BottomNav } from './BottomNav';
-import { ChatsScreen } from './ChatsScreen';
-import { ChatScreen } from './ChatScreen';
-import { AnonymousMessengerScreen } from './AnonymousMessengerScreen';
 import { ChannelListPanel } from './ChannelListPanel';
-import { ChannelScreen } from './ChannelScreen';
-import { ProfileScreen } from './ProfileScreen';
 import { SettingsModal } from './SettingsModal';
-import { SettingsModalTabbed } from './SettingsModalTabbed';
 import { NovaIconButton } from '../lib/ui/NovaIconButton';
 import { LazyMedia } from './LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './JoinRequestNotice';
@@ -77,6 +71,14 @@ import { novafatherManifest } from '../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../examples/bots/echo/manifest';
 
 import type { BotSession } from '../lib/bots/session';
+
+// Lazy-load heavy screens to reduce initial bundle size
+const ChatsScreen = lazy(() => import('./ChatsScreen').then((m) => ({ default: m.ChatsScreen })));
+const ChatScreen = lazy(() => import('./ChatScreen').then((m) => ({ default: m.ChatScreen })));
+const AnonymousMessengerScreen = lazy(() => import('./AnonymousMessengerScreen').then((m) => ({ default: m.AnonymousMessengerScreen })));
+const ChannelScreen = lazy(() => import('./ChannelScreen').then((m) => ({ default: m.ChannelScreen })));
+const ProfileScreen = lazy(() => import('./ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const SettingsModalTabbed = lazy(() => import('./SettingsModalTabbed').then((m) => ({ default: m.SettingsModalTabbed })));
 
 const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
