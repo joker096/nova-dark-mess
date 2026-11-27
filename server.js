@@ -1072,9 +1072,33 @@ const PRESENCE_TTL_MS = 2 * 60 * 1000;
 const PRESENCE_MIN_TTL_MS = 45 * 1000;
 const PRESENCE_MAX_TTL_MS = 5 * 60 * 1000;
 const PRESENCE_MAX_ENTRIES = 5000;
+const PRESENCE_MAX_KEYS = 5000;
 const presenceMap = new Map();
 const presenceLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
+const presenceRegisterLimiter = createRateLimiter({ max: 20, windowMs: 60_000 });
+// presenceId → raw Ed25519 public key (base64, 32 bytes). Pinned on first
+// registration: a later registration for the same id with a different key is
+// refused, so an identifier cannot be silently taken over.
 const presenceKeys = new Map();
+const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+
+// The app's identity keys are raw Ed25519 (base64); wrap the 32 bytes in a
+// minimal SPKI DER so `crypto.verify` can use them.
+function presencePublicKeyObject(publicKeyB64) {
+  if (typeof publicKeyB64 !== 'string' || !/^[A-Za-z0-9+/]{43}=$/.test(publicKeyB64)) return null;
+  const raw = Buffer.from(publicKeyB64, 'base64');
+  if (raw.length !== 32) return null;
+  try {
+    return crypto.createPublicKey({
+      key: Buffer.concat([ED25519_SPKI_PREFIX, raw]),
+      format: 'der',
+      type: 'spki',
+    });
+  } catch {
+    return null;
+  }
+}
+
 function sweepPresence() {
   const now = Date.now();
   for (const [id, entry] of presenceMap) {
@@ -1082,13 +1106,31 @@ function sweepPresence() {
   }
 }
 app.post('/api/presence/register', (req, res) => {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  if (!presenceRegisterLimiter(ip)) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
   const fingerprint = req && req.body && req.body.fingerprint;
   const publicKey = req && req.body && req.body.publicKey;
   if (!fingerprint || !publicKey) {
     return res.status(400).json({ ok: false, reason: 'missing fingerprint or publicKey' });
   }
   const safe = typeof fingerprint === 'string' ? fingerprint.replace(/[^a-zA-Z0-9_.-]/g, '') : '';
-  if (!safe) return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
+  if (!safe || safe.length > 128) {
+    return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
+  }
+  if (!presencePublicKeyObject(publicKey)) {
+    return res.status(400).json({ ok: false, reason: 'invalid publicKey' });
+  }
+  const existing = presenceKeys.get(safe);
+  if (existing) {
+    // Idempotent for the same key, refused for a different one (no takeover).
+    if (existing === publicKey) return res.json({ ok: true, alreadyRegistered: true });
+    return res.status(409).json({ ok: false, reason: 'KEY_ALREADY_REGISTERED' });
+  }
+  if (presenceKeys.size >= PRESENCE_MAX_KEYS) {
+    return res.status(503).json({ ok: false, reason: 'presence key store full' });
+  }
   presenceKeys.set(safe, publicKey);
   res.json({ ok: true });
 });
@@ -1106,9 +1148,11 @@ app.post('/api/presence', (req, res) => {
   const publicKey = presenceKeys.get(safe);
   if (!publicKey) return res.status(401).json({ ok: false, reason: 'unknown fingerprint' });
   try {
-    const key = crypto.createPublicKey({ key: publicKey, format: 'pem', type: 'spki' });
+    const key = presencePublicKeyObject(publicKey);
+    if (!key) return res.status(401).json({ ok: false, reason: 'invalid signature' });
+    // Ed25519 hashes internally: the algorithm argument must be null.
     const verified = crypto.verify(
-      'sha256',
+      null,
       Buffer.from(safe),
       key,
       Buffer.from(signature, 'base64')

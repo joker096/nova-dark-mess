@@ -14,16 +14,31 @@ How "who is online" works and what the relay can and cannot learn.
 
 ## What is transmitted
 
-With sharing enabled, each heartbeat (once per minute) sends:
+With sharing enabled, the first heartbeat of a session registers the device's
+Ed25519 signing public key for its presence id (idempotent; the relay refuses
+to replace an already pinned key for that id):
+
+```json
+POST /api/presence/register
+{ "fingerprint": "ph1.<32 hex chars>", "publicKey": "<base64 Ed25519>" }
+```
+
+Each heartbeat (once per minute) then sends:
 
 ```json
 POST /api/presence
-{ "fingerprint": "ph1.<32 hex chars>", "ttlMs": 120000 }
+{
+  "fingerprint": "ph1.<32 hex chars>",
+  "ttlMs": 120000,
+  "signature": "<base64 Ed25519 over the fingerprint string>"
+}
 ```
 
-Nothing else — no name, no IP-derived identifier beyond the connection itself,
-no message content. The server keeps an in-memory `id → { lastSeen, ttlMs }`
-map and deletes entries after the TTL; it stores no history.
+Nothing else — no name, no key material beyond the public signing key, no
+IP-derived identifier beyond the connection itself, no message content. The
+server keeps an in-memory `id → { lastSeen, ttlMs }` map and deletes entries
+after the TTL; it stores no history. Unsigned heartbeats and ids with no
+registered key are rejected with `401`.
 
 ## Hashing
 

@@ -299,6 +299,61 @@ describe('server: CORS allowlist (F3.3)', () => {
   });
 });
 
+describe('server: presence keys', () => {
+  const secret = ed25519.utils.randomSecretKey();
+  const publicKey = Buffer.from(ed25519.getPublicKey(secret)).toString('base64');
+  const presenceId = 'ph1.00112233445566778899aabbccddeeff';
+  const signPresenceId = (id: string, key: Uint8Array) =>
+    Buffer.from(ed25519.sign(new TextEncoder().encode(id), key)).toString('base64');
+
+  it('rejects a malformed or missing public key', async () => {
+    expect(
+      (await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey: 'nope' })).status,
+    ).toBe(400);
+    expect((await call('POST', '/api/presence/register', { fingerprint: presenceId })).status).toBe(400);
+  });
+
+  it('pins the first key for an identifier and refuses a different one', async () => {
+    const first = await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey });
+    expect(first.status).toBe(200);
+
+    const again = await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey });
+    expect(again.status).toBe(200);
+    expect(again.json.alreadyRegistered).toBe(true);
+
+    const otherKey = Buffer.from(ed25519.getPublicKey(new Uint8Array(32).fill(1))).toString('base64');
+    const takeover = await call('POST', '/api/presence/register', {
+      fingerprint: presenceId,
+      publicKey: otherKey,
+    });
+    expect(takeover.status).toBe(409);
+  });
+
+  it('rejects unsigned and wrongly signed heartbeats', async () => {
+    const unsigned = await call('POST', '/api/presence', { fingerprint: presenceId });
+    expect(unsigned.status).toBe(401);
+
+    const otherSecret = new Uint8Array(32).fill(7);
+    const wrong = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      signature: signPresenceId(presenceId, otherSecret),
+    });
+    expect(wrong.status).toBe(401);
+  });
+
+  it('accepts a heartbeat signed by the registered key', async () => {
+    const res = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      ttlMs: 60_000,
+      signature: signPresenceId(presenceId, secret),
+    });
+    expect(res.status).toBe(200);
+
+    const list = await call('GET', '/api/presence');
+    expect(list.json.fingerprints).toContain(presenceId);
+  });
+});
+
 describe('server: store-and-forward relay', () => {
   it('stores an envelope and hands it to the destination exactly once', async () => {
     const envelope = { destination: 'relay-dest-once', id: 'env-1', payload: { c: 'x' } };

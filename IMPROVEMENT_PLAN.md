@@ -52,11 +52,14 @@
 
 ## Medium Priority
 
-### 4. Accessibility Audit & Fixes
-- Add `useSkipLink` to all screens (currently only in some)
-- Verify all interactive elements have proper ARIA labels
-- Test with screen readers (NVDA, VoiceOver, TalkBack)
-- Fix color contrast where needed (WCAG AA)
+### 4. Accessibility Audit & Fixes ✅ (Part 1)
+- ✅ SkipLink component added to desktop (App.tsx) and mobile (MobileLayout.tsx)
+- ✅ Main landmarks with `id="main-content"` on both desktop and mobile
+- ✅ SkipLink appears on focus for keyboard navigation (sr-only, focus-visible)
+- ✅ MiniAppIframe close button: added `aria-label`
+- ⏳ Verify all interactive elements have proper ARIA labels (ongoing)
+- ⏳ Test with screen readers (NVDA, VoiceOver, TalkBack)
+- ⏳ Fix color contrast where needed (WCAG AA)
 
 **Effort**: 2-3 days | **Impact**: Inclusive design
 

@@ -156,7 +156,7 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
           >
             <Maximize size={16} strokeWidth={2} />
           </button>
-          <button type="button" onClick={onClose} className="p-1.5 rounded hover:bg-white/10 text-white/60" title={t('common.close')}>
+          <button type="button" onClick={onClose} className="p-1.5 rounded hover:bg-white/10 text-white/60" aria-label={t('common.close')} title={t('common.close')}>
             <X size={16} strokeWidth={2} />
           </button>
         </div>

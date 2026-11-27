@@ -25,6 +25,7 @@ import { botSession } from './lib/bots/session';
 import { ThreadSidebar } from './components/ThreadSidebar';
 import { BottomNav } from './components/BottomNav';
 import { KeepAlive, useSeenScreens } from './components/KeepAlive';
+import SkipLink from './components/SkipLink';
 
 // ChatScreen and ChatsScreen are the two heaviest entry points; load them on
 // demand so the initial bundle stays small. MeshMap, Settings, Profile and
@@ -365,13 +366,13 @@ export default function App() {
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
     if (!fingerprint || !presencePrefs.presenceSharing) return;
-    const beat = () => heartbeatPresence(fingerprint).catch(() => void 0);
+    const beat = () => heartbeatPresence(fingerprint, fetch, { identity }).catch(() => void 0);
     beat();
     const interval = window.setInterval(beat, 60_000);
     return () => {
       window.clearInterval(interval);
     };
-  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl]);
+  }, [identity, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl]);
   useEffect(() => {
     if (currentScreen !== 'mesh-map' || !presencePrefs.presenceSharing) {
       setPresencePeers([]);
@@ -1136,6 +1137,7 @@ export default function App() {
         <PinLockScreen onUnlock={unlock} />
       ) : (
         <SanctionGate>
+        <SkipLink />
         <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col lg:flex-row font-sans selection:bg-[var(--nova-accent-color)]/30 select-none safe-area-screen">
       {/* ======================================================== */}
       {/* 1. DESKTOP LAYOUT (>= 768px md: breakpoint)               */}
@@ -1289,7 +1291,7 @@ export default function App() {
       </section>
 
       {/* Right Main Content Stage (Desktop Only) */}
-      <main className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
+      <main id="main-content" className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
         <Suspense fallback={<ScreenFallback />}>
           {desktopScreenSlots.map((screen) => (
             <KeepAlive

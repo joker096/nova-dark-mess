@@ -314,9 +314,13 @@ Severity: **P0** blocks a truthful release, **P1** is a security/privacy defect,
   Acceptance: an unsigned heartbeat is rejected; spoofing a known fingerprint
   is impossible without its key; the map stays capped under load.
   Outcome: presence endpoints are rate limited, capped at `PRESENCE_MAX_ENTRIES`
-  (5000), require signed heartbeats via a `presenceKeys` registry
-  (`crypto.verify`), and `POST /api/presence/register` registers a key. Covered
-  by `src/server.test.ts` ("server: CORS allowlist").
+  (5000), require signed heartbeats, and `POST /api/presence/register`
+  registers a raw Ed25519 key per presence id. Registration is rate limited and
+  capped (`PRESENCE_MAX_KEYS`), and pins the first key: a later registration
+  for the same id with a different key returns `409`, so an id cannot be taken
+  over. The app registers once per session and signs every heartbeat
+  (`src/lib/p2p/presence.ts`). Covered by `src/server.test.ts`
+  ("server: presence keys") and `src/lib/p2p/presence.test.ts`.
 
 - [x] **F3.3 Restrict CORS.** _(done 2026-11-18)_
   Evidence: `server.js:62–70` answers `Access-Control-Allow-Origin: *` for the

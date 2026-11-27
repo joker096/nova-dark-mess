@@ -65,6 +65,7 @@ import { EncryptedBotStorage, NOVA_BOTS } from '../lib/bots/runtime';
 import { dbInstance } from '../lib/storage/db';
 import { botSession } from '../lib/bots/session';
 import { ThreadSidebar } from './ThreadSidebar';
+import SkipLink from './SkipLink';
 
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
 import { novafatherManifest } from '../../examples/bots/novafather/manifest';
@@ -260,9 +261,10 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
 
   return (
     <div className="flex-1 w-full h-full overflow-hidden flex flex-col relative bg-[var(--nova-canvas)]">
-      <div className="flex-1 overflow-hidden">
+      <SkipLink />
+      <main id="main-content" className="flex-1 overflow-hidden">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
-      </div>
+      </main>
       <BottomNav
         activeTab={activeBottomTab}
         onTabChange={(tab) => {
