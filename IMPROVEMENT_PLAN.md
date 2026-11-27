@@ -57,7 +57,7 @@
 - ✅ Main landmarks with `id="main-content"` on both desktop and mobile
 - ✅ SkipLink appears on focus for keyboard navigation (sr-only, focus-visible)
 - ✅ MiniAppIframe close button: added `aria-label`
-- ⏳ Verify all interactive elements have proper ARIA labels (ongoing)
+- ✅ ChatScreen: 20+ icon-only buttons now have `aria-label` (pinned carousel, message actions, send options, emoji picker, attachment menu, send button, etc.)
 - ⏳ Test with screen readers (NVDA, VoiceOver, TalkBack)
 - ⏳ Fix color contrast where needed (WCAG AA)
 

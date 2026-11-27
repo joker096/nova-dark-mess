@@ -5503,6 +5503,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               type="button"
               onClick={() => setIsAttachmentMenuOpen(false)}
               className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
+              aria-label={t('common.close')}
               title={t('common.close')}
             >
               <X className="w-3.5 h-3.5" />
@@ -5626,6 +5627,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               type="button"
               onClick={() => setStagedAttachment(null)}
               className="p-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 ml-auto"
+              aria-label={t('a11y.removeAttachment')}
               title={t('a11y.removeAttachment')}
             >
               <X className="w-3.5 h-3.5" />
@@ -5667,6 +5669,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
+            aria-label={t('common.attach')}
             title={t('common.attach')}
           >
             <Paperclip className="w-4 h-4" />
@@ -5798,6 +5801,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-overlay-medium)]'
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
+              aria-label={t('common.react')}
               title={t('common.react')}
             >
               <MoodSmile className="w-4 h-4" />
@@ -5827,6 +5831,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 style={{ touchAction: 'manipulation' }}
                 className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
                 title={t('common.send')}
+                aria-label={t('common.send')}
                 aria-haspopup="menu"
                 aria-expanded={isSendOptionsOpen}
               >
