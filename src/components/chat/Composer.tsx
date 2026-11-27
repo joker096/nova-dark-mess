@@ -196,7 +196,7 @@ export const Composer: React.FC<ComposerProps> = ({
           onKeyDown={handleKeyDown}
           disabled={disabled}
           placeholder={t('chat.messagePlaceholder', { defaultValue: 'Message…' })}
-          className="w-full min-h-[40px] max-h-28 px-3 py-2 pr-10 rounded-xl bg-[var(--nova-overlay-weak)] text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)] resize-none transition"
+          className="w-full min-h-[40px] max-h-28 px-3 py-2 pr-10 rounded-xl bg-[var(--nova-overlay-weak)] text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none resize-none transition"
           rows={1}
         />
 

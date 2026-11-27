@@ -44,7 +44,8 @@ import {
   unwrapMasterKey,
   storeWrappedMasterKey,
   removeWrappedMasterKey,
-  hasWrappedMasterKey} from '../lib/security/vaultKey';
+  hasWrappedMasterKey,
+  clearVaultCache} from '../lib/security/vaultKey';
 import { P2PManager } from '../lib/p2p/p2pManager';
 import { completeOnboarding, resetOnboarding } from '../lib/onboarding';
 
@@ -886,6 +887,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setIs2FAEnabled(false);
     setTotpSecret(generateTOTPSecret());
     unwrappedMasterKey = null;
+    clearVaultCache();
   }, []);
 
   const clearLocalEncryptedData = useCallback(async () => {

@@ -515,7 +515,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
                 {isActionsMenuOpen && (
                   <div
-                    className="absolute right-0 top-full mt-1.5 w-56 bg-[var(--bg-surface)]/[0.97] backdrop-blur-xl border border-[var(--border-strong)] rounded-xl p-1.5 shadow-[var(--shadow-2)] overflow-hidden z-40 animate-in fade-in zoom-in-95 duration-100"
+                    className="absolute right-0 top-full mt-1.5 w-56 bg-[var(--nova-surface)]/[0.97] backdrop-blur-xl border border-[var(--nova-border-strong)] rounded-xl p-1.5 shadow-[var(--shadow-2)] overflow-hidden z-40 animate-in fade-in zoom-in-95 duration-100"
                     role="menu"
                   >
                     {/* Mobile-only Video Call shortcut */}
@@ -558,7 +558,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
                     {isGroupChat && onOpenGroupMembers && (
                       <>
-                        <div className="h-px bg-[var(--border-strong)] my-1" role="separator" />
+                        <div className="h-px bg-[var(--nova-border-strong)] my-1" role="separator" />
                         <button
                           type="button"
                           onClick={() => {
@@ -577,7 +577,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     {/* Pending join requests */}
                     {isGroupChat && currentUserIsGroupAdmin && pendingJoinRequests.length > 0 && (
                       <>
-                        <div className="h-px bg-[var(--border-strong)] my-1" role="separator" />
+                        <div className="h-px bg-[var(--nova-border-strong)] my-1" role="separator" />
                         <button
                           type="button"
                           onClick={() => {

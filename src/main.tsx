@@ -8,6 +8,7 @@ import { registerForPush, isPushSupported } from './lib/notifications/push';
 import { registerBackgroundFetch } from './lib/background/backgroundFetch';
 import { isTauri } from './lib/utils/platform';
 import { initAccessibility } from './lib/accessibility/a11y';
+import { LiveRegionProvider } from './lib/accessibility';
 import './index.css';
 import i18n, { loadLanguage } from './i18n';
 
@@ -89,9 +90,11 @@ const bootstrap = async () => {
     <LanguageProvider>
       <SecurityProvider>
         <SettingsProvider>
-          <NovaToastProvider>
-            <App />
-          </NovaToastProvider>
+          <LiveRegionProvider>
+            <NovaToastProvider>
+              <App />
+            </NovaToastProvider>
+          </LiveRegionProvider>
         </SettingsProvider>
       </SecurityProvider>
     </LanguageProvider>

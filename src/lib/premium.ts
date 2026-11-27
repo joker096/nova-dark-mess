@@ -114,7 +114,9 @@ export function isPremium(): boolean {
     const expiry = localStorage.getItem(PREMIUM_EXPIRY_KEY);
     if (flag === 'true') {
       const exp = parseInt(expiry || '', 10);
-      if (!isNaN(exp) && Date.now() > exp) {
+      // A bare "active" flag is not proof of a subscription: anyone can write
+      // it to localStorage. Require a live expiry next to it.
+      if (Number.isNaN(exp) || Date.now() > exp) {
         removeStorage(PREMIUM_KEY);
         removeStorage(PREMIUM_EXPIRY_KEY);
         return false;
@@ -143,8 +145,14 @@ export function isPremium(): boolean {
 export function setPremium(active: boolean, expiryMs?: number) {
   try {
     if (active) {
+      // Without an expiry the flag would mean "premium forever", so refuse it.
+      if (!expiryMs || !Number.isFinite(expiryMs)) {
+        localStorage.removeItem(PREMIUM_KEY);
+        localStorage.removeItem(PREMIUM_EXPIRY_KEY);
+        return;
+      }
       localStorage.setItem(PREMIUM_KEY, 'true');
-      if (expiryMs) localStorage.setItem(PREMIUM_EXPIRY_KEY, String(expiryMs));
+      localStorage.setItem(PREMIUM_EXPIRY_KEY, String(expiryMs));
     } else {
       localStorage.removeItem(PREMIUM_KEY);
       localStorage.removeItem(PREMIUM_EXPIRY_KEY);

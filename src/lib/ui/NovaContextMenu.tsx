@@ -107,7 +107,7 @@ export function NovaContextMenu({
   const menuContent = (
     <div
       ref={menuRef}
-      className="fixed z-[100] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-[var(--radius-card)] shadow-xl min-w-[180px] max-w-[280px] py-1 overflow-hidden animate-in fade-in-20 zoom-in-95 duration-150"
+      className="fixed z-[100] bg-[var(--nova-surface)] border border-[var(--nova-border-divider)] rounded-[var(--radius-card)] shadow-xl min-w-[180px] max-w-[280px] py-1 overflow-hidden animate-in fade-in-20 zoom-in-95 duration-150"
       style={{
         left: menuPosition.x,
         top: menuPosition.y,
@@ -127,8 +127,8 @@ export function NovaContextMenu({
           disabled={item.disabled}
           className={`w-full flex items-center gap-3 px-3 py-2.5 text-left text-[15px] font-medium transition-colors ${
             item.destructive
-              ? 'text-[var(--c-danger)] hover:bg-[var(--c-danger)]/10'
-              : 'text-[var(--text-primary)] hover:bg-[var(--bg-field)]'
+              ? 'text-[var(--nova-danger)] hover:bg-[var(--nova-danger-soft)]'
+              : 'text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
           } ${item.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
           style={{ outline: 'none' } as React.CSSProperties}
         >

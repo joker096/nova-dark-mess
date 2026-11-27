@@ -111,34 +111,34 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
 
     return (
       <div
-        className={`flex items-end gap-2 px-[var(--space-screen)] py-3 bg-[var(--bg-screen)] border-t border-[var(--border-divider)] ${className ?? ''}`}
+        className={`flex items-end gap-2 px-[var(--nova-space-screen)] py-3 bg-[var(--nova-canvas)] border-t border-[var(--nova-border-divider)] ${className ?? ''}`}
         style={style}
         {...props}
       >
         {(isReplying || isEditing) && (
           <div className="flex-1 w-full mb-2">
             <div
-              className="flex items-center justify-between p-2.5 rounded-[var(--radius-field)] bg-[var(--bg-field)] border border-[var(--border-divider)]"
-              style={{ borderLeft: '3px solid var(--c-primary)' } as React.CSSProperties}
+              className="flex items-center justify-between p-2.5 rounded-[var(--nova-radius-field)] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-divider)]"
+              style={{ borderLeft: '3px solid var(--nova-brand-primary)' } as React.CSSProperties}
             >
               <div className="flex-1 min-w-0 mr-2">
                 <div className="flex items-center gap-1.5 text-xs mb-1">
-                  <ChevronDown className="w-3 h-3 text-[var(--c-primary)]" aria-hidden="true" />
-                  <span className="font-medium text-[var(--c-primary)]">
+                  <ChevronDown className="w-3 h-3 text-[var(--nova-brand-primary)]" aria-hidden="true" />
+                  <span className="font-medium text-[var(--nova-brand-primary)]">
                     {isEditing ? 'Editing' : 'Replying to'}
                   </span>
-                  <span className="text-[var(--text-secondary)]">
+                  <span className="text-[var(--nova-text-secondary)]">
                     {isEditing ? '' : (replyTo?.isOwn ? 'You' : replyTo?.name)}
                   </span>
                 </div>
-                <p className="text-[14px] text-[var(--text-primary)] truncate line-clamp-1">
+                <p className="text-[14px] text-[var(--nova-text-primary)] truncate line-clamp-1">
                   {isEditing ? editingMessage?.text : replyTo?.text}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={isEditing ? onCancelEdit : onCancelReply}
-                className="p-1.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors"
+                className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-hover)] transition-colors"
                 aria-label={isEditing ? 'Cancel editing' : 'Cancel reply'}
               >
                 <X className="w-4 h-4" />
@@ -152,7 +152,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
             type="button"
             onClick={onAttach}
             disabled={disabled}
-            className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-control-primary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] transition-colors active:scale-95 shrink-0"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] transition-colors active:scale-95 shrink-0"
             aria-label="Attach"
           >
             <Paperclip className="w-5 h-5" />
@@ -167,7 +167,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               placeholder={placeholder}
               disabled={disabled}
               rows={1}
-              className="w-full bg-[var(--bg-field)] rounded-[var(--radius-field)] px-4 py-2.5 pr-12 text-[16px] leading-[24px] text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus-visible:ring-0 resize-none transition-colors"
+              className="w-full bg-[var(--nova-surface-raised)] rounded-[var(--nova-radius-field)] px-4 py-2.5 pr-12 text-[16px] leading-[24px] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)] outline-none focus-visible:ring-0 resize-none transition-colors"
               style={{
                 height: `${height}px`,
                 maxHeight: `${44 * maxLines}px`,
@@ -180,7 +180,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               <button
                 type="button"
                 onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                className="p-1.5 rounded-full text-[var(--text-control-primary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-soft)] transition-colors"
+                className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-hover)] transition-colors"
                 aria-label="Emoji"
               >
                 <MoodSmile className="w-5 h-5" />
@@ -193,7 +193,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               type="button"
               onClick={onSend}
               disabled={disabled || !hasText}
-              className="w-10 h-10 rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] flex items-center justify-center transition-all duration-200 active:scale-95 shrink-0"
+              className="w-10 h-10 rounded-full bg-[var(--nova-brand-primary)] text-[var(--nova-text-on-accent)] flex items-center justify-center transition-all duration-200 active:scale-95 shrink-0"
               aria-label="Send"
             >
               <Send className="w-5 h-5" />
@@ -207,7 +207,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               onTouchStart={handleVoiceStart}
               onTouchEnd={handleVoiceEnd}
               disabled={disabled}
-              className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-control-primary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)] transition-colors active:scale-95 shrink-0"
+              className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] transition-colors active:scale-95 shrink-0"
               aria-label="Voice message"
             >
               <Mic className="w-5 h-5" />
@@ -216,7 +216,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
         </div>
 
         {showEmojiPicker && (
-          <div className="absolute bottom-full left-0 right-0 mb-2 p-2 bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-[var(--radius-card)] shadow-lg z-20">
+          <div className="absolute bottom-full left-0 right-0 mb-2 p-2 bg-[var(--nova-surface)] border border-[var(--nova-border-divider)] rounded-[var(--radius-card)] shadow-lg z-20">
             <div className="flex flex-wrap gap-1 justify-center">
               {['😀', '😂', '😍', '😎', '🤔', '😭', '😡', '👍', '👎', '❤️', '🔥', '🎉', '🙏', '🤝', '✅', '❌'].map((emoji) => (
                 <button
@@ -226,7 +226,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                     onChange(value + emoji);
                     textareaRef.current?.focus();
                   }}
-                  className="w-10 h-10 rounded-full text-2xl bg-[var(--bg-field)] hover:scale-110 transition-transform"
+                  className="w-10 h-10 rounded-full text-2xl bg-[var(--nova-surface-raised)] hover:scale-110 transition-transform"
                   aria-label={emoji}
                 >
                   {emoji}

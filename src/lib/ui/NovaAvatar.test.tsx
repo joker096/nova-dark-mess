@@ -43,14 +43,14 @@ describe('NovaAvatar', () => {
     render(<NovaAvatar name="K" status="online" showStatus />);
     const statusDot = screen.getByLabelText('Status: online');
     expect(statusDot).toBeInTheDocument();
-    expect(statusDot).toHaveStyle({ backgroundColor: 'var(--online)' });
+    expect(statusDot).toHaveStyle({ backgroundColor: 'var(--nova-online)' });
   });
 
   it('shows away status dot', () => {
     render(<NovaAvatar name="K" status="away" showStatus />);
     const statusDot = screen.getByLabelText('Status: away');
     expect(statusDot).toBeInTheDocument();
-    expect(statusDot).toHaveStyle({ backgroundColor: 'var(--text-secondary)' });
+    expect(statusDot).toHaveStyle({ backgroundColor: 'var(--nova-text-secondary)' });
   });
 
   it('does not show status dot when showStatus is false', () => {

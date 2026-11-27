@@ -139,7 +139,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             }}
             placeholder={t('channel.commentPlaceholder')}
             aria-label={t('channel.commentPlaceholder')}
-            className="min-w-0 flex-1 bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className="min-w-0 flex-1 bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
           />
           <button
             type="button"

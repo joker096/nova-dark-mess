@@ -93,6 +93,7 @@ interface MobileLayoutProps {
   onNavigate: (screen: string, opts?: { chatId?: string; profileId?: string; channelId?: string }) => void;
   onGoBack: () => void;
   onSetActiveBottomTab: (tab: BottomTab) => void;
+  onSetMobileChannelListOpen?: (open: boolean) => void;
   getBotSession?: () => any;
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   onBotInstallHandled?: () => void;
@@ -103,7 +104,7 @@ interface MobileLayoutProps {
 }
 
 const ScreenFallback = () => (
-  <div className="flex-1 flex items-center justify-center bg-[var(--bg-app)]">
+  <div className="flex-1 flex items-center justify-center bg-[var(--nova-canvas)]">
     <div className="text-center text-[var(--nova-text-muted)]">Loading…</div>
   </div>
 );
@@ -117,6 +118,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   onNavigate,
   onGoBack,
   onSetActiveBottomTab,
+  onSetMobileChannelListOpen,
   getBotSession,
   pendingBotInstall,
   onBotInstallHandled,
@@ -255,14 +257,24 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   };
 
   return (
-    <div className="flex-1 w-full h-full overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
+    <div className="flex-1 w-full h-full overflow-hidden flex flex-col relative bg-[var(--nova-canvas)]">
       <div className="flex-1 overflow-hidden">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
       </div>
       <BottomNav
         activeTab={activeBottomTab}
-        onTabChange={onSetActiveBottomTab}
+        onTabChange={(tab) => {
+          if (tab === 'channels') {
+            onSetMobileChannelListOpen?.(true);
+            onSetActiveBottomTab('channels');
+            onNavigate('channel');
+          } else {
+            onNavigate(tab);
+          }
+        }}
         onNewChat={() => onNavigate('chat', { chatId: 'new' })}
+        onOpenProfile={() => onNavigate('profile')}
+        onOpenSettings={() => onNavigate('profile')}
         unreadChats={0}
         unreadChannels={0}
         unreadContacts={0}

@@ -177,7 +177,7 @@ export function NovaReactionPicker({
             role="dialog"
             aria-label={label}
             onKeyDown={onPickerKeyDown}
-            className="fixed z-[80] rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-1.5 shadow-[var(--shadow-2)]"
+            className="fixed z-[80] rounded-2xl border border-[var(--nova-border)] bg-[var(--nova-surface)] p-1.5 shadow-[var(--shadow-2)]"
             style={{
               top: position.top,
               bottom: position.bottom,
@@ -202,7 +202,7 @@ export function NovaReactionPicker({
                     className={`flex h-8 w-8 items-center justify-center rounded-xl text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-90 ${
                       reacted
                         ? 'bg-[var(--nova-accent-color)]/20 ring-1 ring-[var(--nova-accent-color)]/50'
-                        : 'hover:bg-[var(--bg-surface-2)]'
+                        : 'hover:bg-[var(--nova-surface-hover)]'
                     }`}
                     aria-label={emoji}
                     aria-pressed={reacted}
@@ -213,7 +213,7 @@ export function NovaReactionPicker({
               })}
             </div>
             {allowCustom && (
-              <div className="mt-1.5 flex items-center gap-1 border-t border-[var(--border-strong)] pt-1.5">
+              <div className="mt-1.5 flex items-center gap-1 border-t border-[var(--nova-border-strong)] pt-1.5">
                 <label htmlFor={customInputId} className="sr-only">
                   {customLabel}
                 </label>

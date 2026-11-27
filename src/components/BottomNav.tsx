@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {IconMessageCircle as MessageCircle, IconMessage2 as MessageSquare, IconUsers as Users, IconRadio as Radio, IconSparkles as Sparkles, IconPlus as Plus, IconUser as User, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight} from '@tabler/icons-react';
+import {IconMessageCircle as MessageCircle, IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconSparkles as Sparkles, IconPlus as Plus, IconUser as User, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconSettings as Settings, IconUserCheck as UserCheck} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
 import type { BottomTab } from '../types/navigation';
@@ -16,6 +16,10 @@ interface BottomNavProps {
   onTabChange: (tab: BottomNavProps['activeTab']) => void;
 
   onNewChat?: () => void;
+  onNewChannel?: () => void;
+  onOpenContacts?: () => void;
+  onOpenProfile?: () => void;
+  onOpenSettings?: () => void;
   unreadChats?: number;
   unreadChannels?: number;
   unreadContacts?: number;
@@ -26,6 +30,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onTabChange,
 
   onNewChat,
+  onNewChannel,
+  onOpenContacts,
   unreadChats = 0,
   unreadChannels = 0,
   unreadContacts = 0,
@@ -41,8 +47,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const tabs = [
     { id: 'chats' as const, icon: MessageSquare, label: t('common.chats'), unread: unreadChats },
     { id: 'contacts' as const, icon: Users, label: t('common.contacts'), unread: unreadContacts },
-    { id: 'channels' as const, icon: Radio, label: t('common.channels'), unread: unreadChannels },
-    { id: 'premium' as const, icon: Sparkles, label: t('premium.title'), unread: 0 },
+    { id: 'channels' as const, icon: Megaphone, label: t('common.channels'), unread: unreadChannels },
+    { id: 'profile' as const, icon: UserCheck, label: t('common.profile'), unread: 0 },
   ];
 
   // Close FAB menu when clicking outside
@@ -117,7 +123,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         ref={fabMenuRef}
         role="dialog"
         aria-label={t('chats.quickActions', { defaultValue: 'Quick Actions' })}
-        className="w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-5 zoom-in-95 duration-200 space-y-1"
+        className="fixed z-40 bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-fab-in space-y-1"
+        style={{
+          animation: 'fabIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        }}
       >
         <button
           type="button"
@@ -151,11 +160,39 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           type="button"
           onClick={() => {
             setIsFabMenuOpen(false);
-            document.getElementById('vcf-file-input')?.click();
+            onNewChannel?.();
+          }}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+        >
+          <div className="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center">
+            <Megaphone className="w-4 h-4" />
+          </div>
+          <span>{t('chats.newChannel', { defaultValue: 'New Channel' })}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsFabMenuOpen(false);
+            onOpenContacts?.();
           }}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
           <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
+            <UserCircle className="w-4 h-4" />
+          </div>
+          <span>{t('chats.openContacts', { defaultValue: 'Open Contacts' })}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsFabMenuOpen(false);
+            document.getElementById('vcf-file-input')?.click();
+          }}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+        >
+          <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
             <Upload className="w-4 h-4" />
           </div>
           <span>{t('contacts.import', { defaultValue: 'Import VCF' })}</span>
@@ -338,12 +375,12 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             : undefined
         }
       >
-        {renderFabMenu()}
+        {isFabMenuOpen && createPortal(renderFabMenu(), document.body)}
 
         <button
           type="button"
           onClick={handleFabClick}
-          className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
+          className={`w-12 h-12 rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
             isFabMenuOpen
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/50 rotate-45'
               : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/40'
@@ -352,7 +389,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-expanded={isFabMenuOpen}
           aria-haspopup="dialog"
         >
-          <Plus className="w-6 h-6" />
+          <Plus className="w-5 h-5" />
         </button>
       </div>
     </>

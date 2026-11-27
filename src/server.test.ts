@@ -107,6 +107,9 @@ beforeAll(async () => {
   delete process.env.PAYMENTO_SECRET_KEYS;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
   process.env.ADMIN_TOKEN = '';
+  // The relay is closed without a secret by default; these tests exercise the
+  // transport, so they opt in to the secretless mode explicitly.
+  process.env.RELAY_ALLOW_UNAUTHENTICATED = '1';
 
   console.log('[test] Before import, process.env.RECEIPTS_DIR:', process.env.RECEIPTS_DIR);
   console.log('[test] Before import, RECEIPTS_DIR var:', RECEIPTS_DIR);

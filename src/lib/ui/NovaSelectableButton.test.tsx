@@ -26,15 +26,15 @@ describe('NovaSelectableButton', () => {
     render(<NovaSelectableButton selected label="Selected">Selected</NovaSelectableButton>);
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('aria-pressed', 'true');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/10');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color)]/10');
   });
 
   it('applies unselected state styles', () => {
     render(<NovaSelectableButton label="Unselected">Unselected</NovaSelectableButton>);
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('aria-pressed', 'false');
-    expect(btn.className).toContain('bg-white/[0.03]');
-    expect(btn.className).toContain('text-white/60');
+    expect(btn.className).toContain('bg-[var(--nova-overlay-weak)]');
+    expect(btn.className).toContain('text-[var(--nova-text-secondary)]');
   });
 
   it('applies disabled state', () => {

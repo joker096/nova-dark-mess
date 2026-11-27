@@ -49,10 +49,10 @@ const CHAT_COLOR_OPTIONS: Array<{
   label: string;
   gradient: string;
 }> = [
-  { value: 'default', label: 'Default', gradient: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]' },
-  { value: 'sapphire', label: 'Sapphire', gradient: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
-  { value: 'amethyst', label: 'Amethyst', gradient: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
-  { value: 'emerald', label: 'Emerald', gradient: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
+  { value: 'default', label: 'Default', gradient: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]' },
+  { value: 'sapphire', label: 'Sapphire', gradient: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]' },
+  { value: 'amethyst', label: 'Amethyst', gradient: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]' },
+  { value: 'emerald', label: 'Emerald', gradient: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]' },
 ];
 
 interface ChatColorOptionProps {

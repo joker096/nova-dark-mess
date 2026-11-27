@@ -35,8 +35,8 @@ export function NovaReactionChips({
           onClick={() => onReactionClick?.(reaction.emoji)}
           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px] font-medium transition-all duration-150 ${
             reaction.fromMe
-              ? 'bg-[var(--bg-field)] border border-[var(--c-primary)] text-[var(--c-primary)]'
-              : 'bg-[var(--bg-field)] text-[var(--text-primary)]'
+              ? 'bg-[var(--nova-surface-raised)] border border-[var(--nova-brand-primary)] text-[var(--nova-brand-primary)]'
+              : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)]'
           } hover:scale-[1.05] active:scale-[0.95] cursor-pointer`}
           aria-label={`${reaction.emoji} ${reaction.count} ${reaction.count === 1 ? 'reaction' : 'reactions'}`}
           aria-pressed={reaction.fromMe}
@@ -67,7 +67,7 @@ export function NovaReactionChips({
                 key={index}
                 name={reaction.emoji}
                 size={avatarSize}
-                fallbackColor="var(--c-primary)"
+                fallbackColor="var(--nova-brand-primary)"
               />
             ))}
         </div>

@@ -36,11 +36,11 @@ export const NovaBadge = forwardRef<HTMLSpanElement, NovaBadgeProps>(
     const displayValue = formatBadgeValue(value, max);
 
     const variantClasses = {
-      default: 'bg-[var(--accent)] text-[var(--text-on-accent)]',
-      muted: 'bg-[var(--text-disabled)] text-[var(--text-primary)]',
-      success: 'bg-[var(--success-soft)] text-[var(--success)]',
-      warning: 'bg-[var(--warning-soft)] text-[var(--warning)]',
-      danger: 'bg-[var(--danger-soft)] text-[var(--danger)]',
+      default: 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)]',
+      muted: 'bg-[var(--nova-text-disabled)] text-[var(--nova-text-primary)]',
+      success: 'bg-[var(--nova-success-soft)] text-[var(--nova-success)]',
+      warning: 'bg-[var(--nova-warning-soft)] text-[var(--nova-warning)]',
+      danger: 'bg-[var(--nova-danger-soft)] text-[var(--nova-danger)]',
     };
 
     const sizeClasses = {

@@ -212,7 +212,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   type="date"
                   value={customDate}
                   onChange={(e) => setCustomDate(e.target.value)}
-                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
                 />
               </div>
               <div>
@@ -221,7 +221,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   type="time"
                   value={customTime}
                   onChange={(e) => setCustomTime(e.target.value)}
-                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
                 />
               </div>
             </div>

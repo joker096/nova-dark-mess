@@ -75,7 +75,7 @@ export const NovaAlphabetIndex = forwardRef<HTMLDivElement, NovaAlphabetIndexPro
             else ref.current = el;
           }
         }}
-        className={`fixed right-2 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-0.5 py-1 px-1 rounded-full bg-[var(--bg-field)]/80 backdrop-blur-sm ${className ?? ''}`}
+        className={`fixed right-2 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-0.5 py-1 px-1 rounded-full bg-[var(--nova-surface-raised)]/80 backdrop-blur-sm ${className ?? ''}`}
         style={style}
         onTouchStart={(e) => {
           if (e.target === e.currentTarget) return;
@@ -97,10 +97,10 @@ export const NovaAlphabetIndex = forwardRef<HTMLDivElement, NovaAlphabetIndexPro
             onMouseLeave={handleMouseLeave}
             className={`w-6 h-6 flex items-center justify-center rounded-full text-[11px] font-bold transition-colors ${
               activeLetter === letter
-                ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
+                ? 'text-[var(--nova-brand-primary)] bg-[var(--nova-brand-primary)]/10'
                 : hoveredLetter === letter
-                ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
-                : 'text-[var(--text-secondary)] hover:text-[var(--c-primary)] hover:bg-[var(--c-primary)]/10'
+                ? 'text-[var(--nova-brand-primary)] bg-[var(--nova-brand-primary)]/10'
+                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-brand-primary)] hover:bg-[var(--nova-brand-primary)]/10'
             } min-w-4`}
             aria-label={letter === '#' ? 'Numbers and symbols' : letter}
           >

@@ -12,9 +12,9 @@ interface NovaButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const SIZE_CONFIG: Record<string, { btn: string; icon: string }> = {
-  sm: { btn: 'w-10 h-10 min-w-[44px] min-h-[44px]', icon: 'w-4 h-4' },
-  md: { btn: 'w-10 h-10 min-w-[44px] min-h-[44px] px-4 py-2', icon: 'w-4 h-4' },
-  lg: { btn: 'w-12 h-12 min-w-[52px] min-h-[52px] px-5 py-2.5', icon: 'w-5 h-5' },
+  sm: { btn: 'h-9 min-w-[40px] min-h-[40px] px-3', icon: 'w-3.5 h-3.5' },
+  md: { btn: 'h-10 min-w-[44px] min-h-[40px] px-4', icon: 'w-4 h-4' },
+  lg: { btn: 'h-11 min-w-[48px] min-h-[44px] px-5', icon: 'w-4.5 h-4.5' },
 };
 
 const FOCUS =

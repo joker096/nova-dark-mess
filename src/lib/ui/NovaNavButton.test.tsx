@@ -25,15 +25,15 @@ describe('NovaNavButton', () => {
   it('applies active state styles', () => {
     render(<NovaNavButton active label="Active">Active</NovaNavButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('text-[var(--nova-accent-color,#ff4e18)]');
+    expect(btn.className).toContain('text-[var(--nova-accent-color)]');
     expect(btn.className).toContain('font-bold');
   });
 
   it('applies inactive state styles', () => {
     render(<NovaNavButton label="Inactive">Inactive</NovaNavButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('text-[var(--text-secondary)]');
-    expect(btn.className).toContain('hover:text-[var(--text-primary)]');
+    expect(btn.className).toContain('text-[var(--nova-text-secondary)]');
+    expect(btn.className).toContain('hover:text-[var(--nova-text-primary)]');
   });
 
   it('calls onClick handler', () => {

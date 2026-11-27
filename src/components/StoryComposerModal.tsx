@@ -104,7 +104,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
             onChange={(event) => setCaption(event.target.value)}
             placeholder={t('stories.captionPlaceholder')}
             rows={2}
-            className="w-full resize-none bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)]/30 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className="w-full resize-none bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)]/30 transition-all duration-200 focus:outline-none"
           />
         </div>
 

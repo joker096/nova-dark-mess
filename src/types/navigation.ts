@@ -23,7 +23,7 @@ export type ScreenId =
   | 'premium';
 
 /** Tabs of the mobile bottom navigation; must stay in sync with BottomNav. */
-export type BottomTab = 'chats' | 'contacts' | 'channels' | 'profile' | 'premium';
+export type BottomTab = 'chats' | 'contacts' | 'channels' | 'profile';
 
 /** Tabs that show a screen whose id differs from the tab name. */
 export function screenForBottomTab(tab: BottomTab): ScreenId {

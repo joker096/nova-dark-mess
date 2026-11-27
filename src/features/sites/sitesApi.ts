@@ -4,10 +4,30 @@
  */
 
 const GATEWAY_URL = (import.meta.env.VITE_SITE_GATEWAY_URL || 'http://localhost:8081').replace(/\/+$/, '');
-const OWNER_TOKEN = (import.meta.env.VITE_SITE_OWNER_TOKEN || '').trim();
+const OWNER_TOKEN_STORAGE_KEY = 'mwa_gateway_owner_token';
+
+/**
+ * Owner token is read at runtime from storage — never baked into the bundle.
+ * Call setOwnerToken() after the owner signs in.
+ */
+export function setOwnerToken(token: string): void {
+  try {
+    if (token) localStorage.setItem(OWNER_TOKEN_STORAGE_KEY, token);
+    else localStorage.removeItem(OWNER_TOKEN_STORAGE_KEY);
+  } catch { /* storage unavailable */ }
+}
+
+export function getOwnerToken(): string {
+  try { return (localStorage.getItem(OWNER_TOKEN_STORAGE_KEY) || '').trim(); } catch { return ''; }
+}
 
 function headers(extra: Record<string, string> = {}) {
-  return { 'Content-Type': 'application/json', ...(OWNER_TOKEN ? { Authorization: 'Bearer ' + OWNER_TOKEN } : {}), ...extra };
+  const token = getOwnerToken();
+  return { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...extra };
+}
+
+function authHeaders(accessToken: string): Record<string, string> {
+  return { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: 'Bearer ' + accessToken } : {}) };
 }
 
 export interface Site {
@@ -282,44 +302,41 @@ export interface UserNotification {
   read: boolean;
 }
 
-export async function fetchUserNotifications(userId: string, siteId?: string): Promise<UserNotification[]> {
-  const url = `${GATEWAY_URL}/v1/user/notifications?user_id=${encodeURIComponent(userId)}` +
-    (siteId ? `&site_id=${encodeURIComponent(siteId)}` : '');
-  const r = await fetch(url, { headers: headers() });
+export async function fetchUserNotifications(accessToken: string, siteId?: string): Promise<UserNotification[]> {
+  const url = `${GATEWAY_URL}/v1/user/notifications` +
+    (siteId ? `?site_id=${encodeURIComponent(siteId)}` : '');
+  const r = await fetch(url, { headers: authHeaders(accessToken) });
   if (!r.ok) throw new Error('fetch user notifications failed');
   const j = await r.json();
   return j.notifications ?? [];
 }
 
-export async function markUserNotificationReadApi(userId: string, notifId: string): Promise<void> {
+export async function markUserNotificationReadApi(accessToken: string, notifId: string): Promise<void> {
   const r = await fetch(`${GATEWAY_URL}/v1/user/notifications/${encodeURIComponent(notifId)}/read`, {
     method: 'PATCH',
-    headers: headers(),
-    body: JSON.stringify({ user_id: userId }),
+    headers: authHeaders(accessToken),
   });
   if (!r.ok) throw new Error('mark user notification read failed');
 }
 
-export async function muteSiteApi(siteId: string, userId: string): Promise<void> {
+export async function muteSiteApi(siteId: string, accessToken: string): Promise<void> {
   const r = await fetch(`${GATEWAY_URL}/v1/user/sites/${encodeURIComponent(siteId)}/mute`, {
     method: 'POST',
-    headers: headers(),
-    body: JSON.stringify({ user_id: userId }),
+    headers: authHeaders(accessToken),
   });
   if (!r.ok) throw new Error('mute site failed');
 }
 
-export async function unmuteSiteApi(siteId: string, userId: string): Promise<void> {
+export async function unmuteSiteApi(siteId: string, accessToken: string): Promise<void> {
   const r = await fetch(`${GATEWAY_URL}/v1/user/sites/${encodeURIComponent(siteId)}/mute`, {
     method: 'DELETE',
-    headers: headers(),
-    body: JSON.stringify({ user_id: userId }),
+    headers: authHeaders(accessToken),
   });
   if (!r.ok) throw new Error('unmute site failed');
 }
 
-export async function fetchMutedSites(userId: string): Promise<string[]> {
-  const r = await fetch(`${GATEWAY_URL}/v1/user/muted-sites?user_id=${encodeURIComponent(userId)}`, { headers: headers() });
+export async function fetchMutedSites(accessToken: string): Promise<string[]> {
+  const r = await fetch(`${GATEWAY_URL}/v1/user/muted-sites`, { headers: authHeaders(accessToken) });
   if (!r.ok) throw new Error('fetch muted sites failed');
   const j = await r.json();
   return j.sites ?? [];

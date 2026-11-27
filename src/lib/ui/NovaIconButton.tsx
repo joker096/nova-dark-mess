@@ -46,13 +46,13 @@ const ICON_WRAPPERS: Record<IconButtonSize, string> = {
 
 const VARIANTS: Record<IconButtonVariant, string> = {
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)]',
+    'bg-transparent text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)]',
   subtle:
-    'bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
+    'bg-[var(--nova-surface-raised)] border border-[var(--nova-border-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-hover)]',
   primary:
-    'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 hover:brightness-110',
+    'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 hover:brightness-110',
   danger:
-    'bg-transparent text-[var(--danger)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)]',
+    'bg-transparent text-[var(--nova-danger)] hover:text-[var(--nova-danger)] hover:bg-[var(--nova-danger-soft)]',
 };
 
 export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>(function NovaIconButton(
@@ -94,7 +94,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         SIZES[size],
         VARIANTS[variant],
-        active && size !== 44 ? 'text-[var(--text-primary)] bg-[var(--bg-surface-2)]' : '',
+        active && size !== 44 ? 'text-[var(--nova-text-primary)] bg-[var(--nova-surface-raised)]' : '',
         showShortcut && shortcutLabel ? 'px-3 w-auto' : '',
         className,
       ]
@@ -105,13 +105,13 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
         {icon}
       </span>
       {showShortcut && shortcutLabel && (
-        <span className="text-[11px] font-semibold text-[var(--text-secondary)]">{shortcutLabel}</span>
+        <span className="text-[11px] font-semibold text-[var(--nova-text-secondary)]">{shortcutLabel}</span>
       )}
       {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
       {badge !== undefined && badge > 0 && (
         <span
           data-testid={badgeTestId}
-          className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] text-[9px] font-bold leading-4 text-center shadow-sm"
+          className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] text-[9px] font-bold leading-4 text-center shadow-sm"
           aria-hidden="true"
         >
           {formatCount(badge, { max: 99 })}

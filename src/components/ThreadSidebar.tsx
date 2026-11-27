@@ -127,13 +127,13 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
             >
               {/* Avatar */}
               <div className="relative shrink-0">
-                <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)]">
+                <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)]">
                   {msg.senderId === 'me' ? (
                     <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white text-xs font-bold">{t('chat.you', 'You')}</div>
                   ) : senderInfo.avatar ? (
                     <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--text-tertiary)]">
+                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--nova-text-tertiary)]">
                       {senderInfo.initials}
                     </div>
                   )}
@@ -196,7 +196,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
                 return senderInfo.avatar ? (
                   <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--text-tertiary)]">
+                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--nova-text-tertiary)]">
                     {senderInfo.initials}
                   </div>
                 );

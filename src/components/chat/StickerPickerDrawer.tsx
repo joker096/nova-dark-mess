@@ -693,14 +693,14 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                       }
                     >
                       <div
-                        className={`${compact ? 'w-11 h-11' : 'w-16 h-16'} flex items-center justify-center group-hover:scale-110 transition duration-200`}
+                        className={`${compact ? 'w-10 h-10' : 'w-12 h-12'} flex items-center justify-center group-hover:scale-110 transition duration-200`}
                       >
                         <StickerMedia
                           sticker={sticker}
                           className={`w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] ${
                             locked ? 'grayscale opacity-30' : ''
                           }`}
-                          emojiClassName={`${compact ? 'text-2xl' : 'text-3xl'} ${locked ? 'grayscale opacity-30' : ''}`}
+                          emojiClassName={`${compact ? 'text-xl' : 'text-2xl'} ${locked ? 'grayscale opacity-30' : ''}`}
                         />
                         {(sticker.animated || pack.animated) && !locked && !compact && (
                           <span className="absolute top-7 right-1 flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300 text-[7px] font-bold tracking-wider">

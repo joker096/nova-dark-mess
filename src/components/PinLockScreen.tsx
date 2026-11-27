@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {IconLock as Lock, IconAlertCircle as AlertCircle, IconTrash as Delete, IconFingerprint as Fingerprint, IconChevronRight as ChevronRight, IconKey as KeyRound, IconArrowLeft as ArrowLeft} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
@@ -72,93 +72,115 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
     if (biometricEnabled) setBiometricHintActive(false);
   }, [biometricEnabled]);
 
+  const triggerHaptic = useCallback(() => {
+    if ('vibrate' in navigator) {
+      navigator.vibrate(10);
+    }
+  }, []);
+
   const renderPinUI = () => (
-    <div className="flex flex-col w-full gap-4">
-      <div className="flex items-center justify-center w-12 h-12 rounded-full bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30">
-        <Lock className="w-5 h-5 text-[var(--nova-accent-color)]" />
+    <div className="flex flex-col w-full gap-3">
+      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30">
+        <Lock className="w-4 h-4 text-[var(--nova-accent-color)]" />
       </div>
 
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <h2 className="text-lg font-semibold text-white">
+      <div className="flex flex-col items-center gap-1 text-center">
+        <h2 className="text-base font-semibold text-white">
           {isSetting ? t('settings.passcodeLock') : t('common.passcodeLock')}
         </h2>
-        <p className="text-[12.5px] leading-relaxed text-[#8c919d]">{placementHint}</p>
+        <p className="text-[11px] leading-relaxed text-[#8c919d]">
+          {placementHint}
+          {!isSetting && <span className="text-white/40 ml-1">({dots}-digit)</span>}
+        </p>
       </div>
 
-      <div className="flex items-center gap-2.5" aria-live="polite">
+      <div className="flex items-center justify-center gap-2" aria-live="polite" role="img" aria-label={`${pin.length} of ${dots} digits`}>
         {Array.from({ length: dots }).map((_, i) => (
           <span
             key={i}
-            className={`h-3 w-3 rounded-full transition-all duration-200 ${
+            className={`h-2.5 w-2.5 rounded-full transition-all duration-200 ${
               i < pin.length
-                ? 'scale-110 bg-[var(--nova-accent-color)] shadow-[0_0_10px_var(--nova-accent-color)]'
-                : 'bg-white/15'
+                ? 'scale-110 bg-[var(--nova-accent-color)] shadow-[0_0_8px_var(--nova-accent-color)]'
+                : 'bg-white/10'
             }`}
           />
         ))}
       </div>
 
-      <div className="min-h-[18px] text-center">
+      <div className="min-h-[16px] text-center">
         {isLockedOut ? (
-          <p role="alert" className="flex items-center justify-center gap-1.5 text-[11.5px] text-red-400">
+          <p role="alert" className="flex items-center justify-center gap-1.5 text-[11px] text-red-400">
             <AlertCircle className="w-3 h-3" />
             {t('common.passcodeError')} · {remainingSeconds}s
           </p>
         ) : error ? (
-          <p role="alert" className="flex items-center justify-center gap-1.5 text-[11.5px] text-red-400">
+          <p role="alert" className="flex items-center justify-center gap-1.5 text-[11px] text-red-400">
             <AlertCircle className="w-3 h-3" />
             {error}
           </p>
         ) : null}
       </div>
 
-      <div className="grid w-full grid-cols-3 gap-2">
+      <div className="grid w-full grid-cols-3 gap-1.5 justify-items-center" role="grid" aria-label="Numeric keypad">
         {digits.map((d) => (
           <button
             key={d}
             disabled={isLockedOut || isVerifying}
-            onClick={() => handleDigit(d)}
+            onClick={() => { triggerHaptic(); handleDigit(d); }}
             className={numpadButton}
           >
             {d}
           </button>
         ))}
         {showBiometricKey ? (
-          <button
-            type="button"
-            onClick={() => void handleBiometric()}
-            disabled={isBiometricBusy || isLockedOut}
-            className={`${numpadButton} text-[var(--nova-accent-color)]`}
-            aria-label={t('common.unlockWithBiometric')}
-          >
-            <Fingerprint className={`w-5 h-5 ${isBiometricBusy ? 'animate-pulse' : ''}`} />
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => { triggerHaptic(); void handleBiometric(); }}
+              disabled={isBiometricBusy || isLockedOut}
+              className={`${numpadButton} text-[var(--nova-accent-color)]`}
+              aria-label={t('common.unlockWithBiometric')}
+            >
+              <Fingerprint className={`w-5 h-5 ${isBiometricBusy ? 'animate-pulse' : ''}`} />
+            </button>
+            <button
+              disabled={isLockedOut || isVerifying}
+              onClick={() => { triggerHaptic(); handleDigit('0'); }}
+              className={numpadButton}
+              style={{ gridColumn: '2' }}
+            >
+              0
+            </button>
+          </>
         ) : (
-          <div className="h-14 w-full" aria-hidden="true" />
+          <>
+            <div className="h-14 w-full" aria-hidden="true" />
+            <button
+              disabled={isLockedOut || isVerifying}
+              onClick={() => { triggerHaptic(); handleDigit('0'); }}
+              className={numpadButton}
+              style={{ gridColumn: '2' }}
+            >
+              0
+            </button>
+          </>
         )}
         <button
-          disabled={isLockedOut || isVerifying}
-          onClick={() => handleDigit('0')}
-          className={numpadButton}
-        >
-          0
-        </button>
-        <button
-          disabled={isLockedOut || isVerifying}
-          onClick={handleBackspace}
-          className={`${numpadButton} text-white/60`}
+          disabled={isLockedOut || isVerifying || pin.length === 0}
+          onClick={() => { triggerHaptic(); handleBackspace(); }}
+          className={`${numpadButton} text-white/60 ${pin.length === 0 ? 'opacity-30 pointer-events-none' : ''}`}
           aria-label={t('common.backspace') ?? 'Backspace'}
         >
           <Delete className="w-5 h-5" />
         </button>
       </div>
 
-      {!isSetting && (
+      {!isSetting && pin.length > 0 && (
         <button
           type="button"
-          onClick={() => void handleUnlock()}
+          onClick={() => { triggerHaptic(); void handleUnlock(); }}
           disabled={pin.length < dots || isLockedOut || isVerifying}
-          className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-3 text-sm font-semibold text-white transition hover:brightness-110 active:scale-[0.99] disabled:opacity-35 disabled:pointer-events-none"
+          className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-2.5 text-sm font-semibold text-white transition hover:brightness-110 active:scale-[0.99] disabled:opacity-35 disabled:pointer-events-none"
         >
           {t('common.unlock')}
         </button>
@@ -176,8 +198,8 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
       {!isSetting && (
         <button
           type="button"
-          onClick={() => setShowRecovery(true)}
-          className="flex items-center gap-1.5 text-[11.5px] font-medium text-white/40 transition hover:text-white/70"
+          onClick={() => { triggerHaptic(); setShowRecovery(true); }}
+          className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-white/40 transition hover:text-white/70 py-1"
         >
           <KeyRound className="w-3 h-3" />
           {t('common.forgotPin')}
@@ -314,12 +336,12 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
             {pinResetRequested ? (
               <>
                 <p className="text-[12px] leading-relaxed text-[#8c919d]">
-                  {t('settings.pinResetRequested')}
+                  {t('pinResetRequested')}
                 </p>
                 <p className="text-lg font-mono tabular-nums text-[var(--nova-accent-color)]" role="timer">
                   {pinResetAllowedAt
                     ? formatTimeRemaining(pinResetAllowedAt - now)
-                    : t('settings.pinResetCalculating')}
+                    : t('pinResetCalculating')}
                 </p>
                 <button
                   type="button"
@@ -327,20 +349,20 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
                   disabled={recoveryBusy || !isPinResetAllowed()}
                   className="w-full rounded-2xl bg-[var(--nova-accent-color)] py-2.5 text-[12.5px] font-semibold text-white transition hover:brightness-110 disabled:opacity-35 disabled:pointer-events-none mt-4"
                 >
-                  {t('settings.pinResetNow')}
+                  {t('pinResetNow')}
                 </button>
               </>
             ) : (
               <>
                 <p className="text-[12px] leading-relaxed text-[#8c919d]">
-                  {t('settings.pinResetDescription')}
+                  {t('pinResetDescription')}
                 </p>
                 <button
                   type="button"
                   onClick={handleRequestPinReset}
                   className="w-full rounded-2xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 py-2.5 text-[12.5px] font-semibold text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 mt-2"
                 >
-                  {t('settings.pinResetRequest')}
+                  {t('pinResetRequest')}
                 </button>
               </>
             )}
@@ -468,7 +490,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
 
   const handlePerformPinReset = async () => {
     if (!isPinResetAllowed()) {
-      setRecoveryError(t('settings.pinResetNotAllowed'));
+      setRecoveryError(t('pinResetNotAllowed'));
       return;
     }
     setRecoveryBusy(true);
@@ -477,7 +499,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
       await performPinReset();
       finishRecovery();
     } catch (e) {
-      setRecoveryError(e instanceof Error ? e.message : t('settings.pinResetFailed'));
+      setRecoveryError(e instanceof Error ? e.message : t('pinResetFailed'));
     } finally {
       setRecoveryBusy(false);
     }

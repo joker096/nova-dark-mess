@@ -28,8 +28,8 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         onClick={() => onTabChange(tab.key)}
         className={`flex flex-col items-center gap-1 px-3 py-2.5 min-w-[60px] transition-all duration-200 cursor-pointer ${
           activeTab === tab.key
-            ? 'text-[var(--c-primary)]'
-            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            ? 'text-[var(--nova-brand-primary)]'
+            : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
         }`}
         style={{
           position: 'relative',
@@ -41,8 +41,8 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
             <span
               className={`absolute -top-1 -right-1 min-w-[16px] h-5 px-1 rounded-full text-[10px] font-bold flex items-center justify-center ${
                 tab.badgeMuted
-                  ? 'bg-[var(--c-badge-muted)] text-white'
-                  : 'bg-[var(--c-badge)] text-[var(--c-on-primary)]'
+                  ? 'bg-[var(--nova-badge-muted)] text-white'
+                  : 'bg-[var(--nova-badge)] text-[var(--nova-badge-text)]'
               }`}
             >
               {typeof tab.badge === 'number' && tab.badge > 99 ? '99+' : tab.badge}
@@ -65,14 +65,14 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
       <div
         ref={ref}
         role="tablist"
-        className={`fixed bottom-0 left-[var(--space-screen)] right-[var(--space-screen)] z-40 mx-[var(--space-screen)] mb-[calc(var(--space-screen) + var(--safe-bottom))] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-full p-1 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-card)]/80 flex items-center justify-between ${className ?? ''}`}
+        className={`fixed bottom-0 left-[var(--nova-space-screen)] right-[var(--nova-space-screen)] z-40 mx-[var(--nova-space-screen)] mb-[calc(var(--nova-space-screen) + var(--nova-safe-bottom))] bg-[var(--nova-surface)] border border-[var(--nova-border-divider)] rounded-full p-1 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-[var(--nova-surface)]/80 flex items-center justify-between ${className ?? ''}`}
         style={{ ...(props.style as React.CSSProperties), paddingBottom: `calc(1px + var(--safe-bottom))` } as React.CSSProperties}
         {...props}
       >
         <div className="relative flex items-center justify-between w-full" aria-orientation="horizontal">
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <div
-              className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200"
+              className="h-[44px] rounded-full bg-[var(--nova-brand-primary)] opacity-15 transition-transform duration-200"
               style={indicatorStyle}
               aria-hidden="true"
             />

@@ -2,8 +2,10 @@ import {
   forwardRef,
   type HTMLAttributes,
   type ReactNode,
-  useMemo } from 'react';
-import {IconChevronRight as ChevronRight,
+  useMemo,
+} from 'react';
+import {
+  IconChevronRight as ChevronRight,
   IconDownload as Download,
   IconPlayerPlay as PlayCircle,
   IconFileText as FileText,
@@ -87,6 +89,8 @@ export interface NovaMessageProps extends HTMLAttributes<HTMLDivElement> {
   showAvatar?: boolean;
   showName?: boolean;
   grouped?: boolean;
+  groupPosition?: 'first' | 'middle' | 'last' | 'solo';
+  chatTheme?: 'default' | 'sapphire' | 'amethyst' | 'emerald';
   onReply?: () => void;
   onForward?: () => void;
   onEdit?: () => void;
@@ -99,14 +103,14 @@ export interface NovaMessageProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const SENDER_COLORS = [
-  'var(--c-name-1)',
-  'var(--c-name-2)',
-  'var(--c-name-3)',
-  'var(--c-name-4)',
-  'var(--c-name-5)',
-  'var(--c-name-6)',
-  'var(--c-name-7)',
-  'var(--c-name-8)',
+  'var(--nova-name-1)',
+  'var(--nova-name-2)',
+  'var(--nova-name-3)',
+  'var(--nova-name-4)',
+  'var(--nova-name-5)',
+  'var(--nova-name-6)',
+  'var(--nova-name-7)',
+  'var(--nova-name-8)',
 ];
 
 function getSenderColor(senderId: string): string {
@@ -123,40 +127,104 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const CHAT_THEME_GRADIENTS: Record<string, { from: string; to: string }> = {
+  default: { from: 'var(--nova-chat-theme-default-from)', to: 'var(--nova-chat-theme-default-to)' },
+  sapphire: { from: 'var(--nova-chat-theme-sapphire-from)', to: 'var(--nova-chat-theme-sapphire-to)' },
+  amethyst: { from: 'var(--nova-chat-theme-amethyst-from)', to: 'var(--nova-chat-theme-amethyst-to)' },
+  emerald: { from: 'var(--nova-chat-theme-emerald-from)', to: 'var(--nova-chat-theme-emerald-to)' },
+};
+
+function getChatThemeGradient(theme: 'default' | 'sapphire' | 'amethyst' | 'emerald') {
+  return CHAT_THEME_GRADIENTS[theme] || CHAT_THEME_GRADIENTS.default;
+}
+
 export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
-  ({
-    senderId,
-    senderName,
-    senderAvatar,
-    time,
-    text,
-    reactions,
-    replyCount,
-    replyPreview,
-    forward,
-    linkPreview,
-    file,
-    image,
-    video,
-    isOwn = false,
-    showAvatar = true,
-    showName = true,
-    grouped = false,
-    onReply,
-    onForward,
-    onEdit,
-    onDelete,
-    onCopy,
-    onReactionClick,
-    onAvatarClick,
-    onTextClick,
-    onMediaClick,
-    className,
-    style,
-    children,
-    ...props
-  }, ref) => {
+  (
+    {
+      senderId,
+      senderName,
+      senderAvatar,
+      time,
+      text,
+      reactions,
+      replyCount,
+      replyPreview,
+      forward,
+      linkPreview,
+      file,
+      image,
+      video,
+      isOwn = false,
+      showAvatar = true,
+      showName = true,
+      grouped = false,
+      groupPosition = 'solo',
+      chatTheme = 'default',
+      onReply,
+      onForward,
+      onEdit,
+      onDelete,
+      onCopy,
+      onReactionClick,
+      onAvatarClick,
+      onTextClick,
+      onMediaClick,
+      className,
+      style,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
     const senderColor = useMemo(() => getSenderColor(senderId), [senderId]);
+    const themeGradient = getChatThemeGradient(chatTheme);
+
+    // Determine bubble classes based on grouping and ownership
+    const bubbleClasses = useMemo(() => {
+      const base = 'relative max-w-[75%] px-4 py-2.5 rounded-[var(--nova-bubble-radius)] select-text';
+      if (grouped) {
+        switch (groupPosition) {
+          case 'first':
+            return `${base} nova-bubble-first`;
+          case 'middle':
+            return `${base} nova-bubble-group`;
+          case 'last':
+            return `${base} nova-bubble-last`;
+          case 'solo':
+          default:
+            return `${base} nova-bubble-solo`;
+        }
+      }
+      return `${base} nova-bubble-solo`;
+    }, [grouped, groupPosition]);
+
+    // Bubble background and text colors
+    const bubbleStyle = useMemo(() => {
+      if (isOwn) {
+        return {
+          backgroundImage: `linear-gradient(135deg, ${themeGradient.from}, ${themeGradient.to})`,
+          color: 'var(--nova-bubble-out-text)',
+          border: '1px solid transparent',
+        } as React.CSSProperties;
+      }
+      return {
+        backgroundColor: 'var(--nova-bubble-in-bg)',
+        color: 'var(--nova-bubble-in-text)',
+        border: '1px solid var(--nova-border-subtle)',
+      } as React.CSSProperties;
+    }, [isOwn, themeGradient]);
+
+    // Inner shadow/highlight for depth
+    const innerStyle = useMemo(() => {
+      if (isOwn) {
+        return {
+          boxShadow: 'inset 0 1px 0 var(--nova-bubble-out-highlight), inset 0 -1px 0 var(--nova-bubble-out-inner)',
+        } as React.CSSProperties;
+      }
+      return {
+        boxShadow: 'inset 0 1px 0 var(--nova-bubble-in-highlight), inset 0 -1px 0 var(--nova-bubble-in-inner)',
+      } as React.CSSProperties;
+    }, [isOwn]);
 
     const messageContent = useMemo(() => {
       const content: ReactNode[] = [];
@@ -165,16 +233,17 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
         content.push(
           <div
             key="reply"
-            className="mb-2 pl-2 border-l-2 border-[var(--c-primary)] bg-[var(--bg-quote)] rounded-r-[var(--radius-media)]"
+            className="mb-2 pl-2 border-l-2 border-[var(--nova-brand-primary)] bg-[var(--nova-surface-raised)] rounded-r-[var(--nova-bubble-radius)]"
+            style={{ backgroundColor: 'var(--nova-surface-raised)' }}
           >
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mb-1">
+            <div className="flex items-center gap-1.5 text-xs text-[var(--nova-text-secondary)] mb-1">
               <Reply className="w-3 h-3" aria-hidden="true" />
               <span>{replyPreview.isOwn ? 'You' : replyPreview.authorName}</span>
             </div>
-            <p className={`text-[14px] truncate ${replyPreview.isOwn ? 'text-[var(--c-primary)]' : 'text-[var(--text-primary)]'}`}>
+            <p className={`text-[14px] truncate ${replyPreview.isOwn ? 'text-[var(--nova-brand-primary)]' : 'text-[var(--nova-text-primary)]'}`}>
               {replyPreview.text}
             </p>
-          </div>
+          </div>,
         );
       }
 
@@ -182,30 +251,33 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
         content.push(
           <div
             key="forward"
-            className="mb-2 pl-2 border-l-2 border-[var(--c-forward)] bg-[var(--bg-quote)] rounded-r-[var(--radius-media)]"
+            className="mb-2 pl-2 border-l-2 border-[var(--nova-brand-accent)] bg-[var(--nova-surface-raised)] rounded-r-[var(--nova-bubble-radius)]"
+            style={{ backgroundColor: 'var(--nova-surface-raised)' }}
           >
-            <div className="flex items-center gap-1.5 text-xs text-[var(--c-forward)] font-medium mb-1">
+            <div className="flex items-center gap-1.5 text-xs font-medium mb-1" style={{ color: 'var(--nova-brand-accent)' }}>
               <Share2 className="w-3 h-3" aria-hidden="true" />
               <span>Forwarded from {forward.authorName}</span>
             </div>
-            <p className="text-[14px] text-[var(--text-primary)]">{forward.text}</p>
-          </div>
+            <p className="text-[14px] text-[var(--nova-text-primary)]">{forward.text}</p>
+          </div>,
         );
+      }
 
       if (linkPreview) {
         content.push(
           <div
             key="link"
-            className={`mb-2 bg-[var(--bg-quote)] border border-[var(--border-divider)] rounded-[var(--radius-media)] overflow-hidden ${onTextClick ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`mb-2 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-divider)] rounded-[var(--nova-bubble-radius)] overflow-hidden ${onTextClick ? 'cursor-pointer' : 'cursor-default'}`}
             onClick={() => onTextClick?.()}
+            style={{ backgroundColor: 'var(--nova-surface-raised)' }}
           >
             <div className="flex">
-              <div className="w-3 bg-[var(--c-primary)]" />
+              <div className="w-3 bg-[var(--nova-brand-primary)]" />
               <div className="flex-1 p-3 min-w-0">
-                <p className="text-xs font-medium text-[var(--c-primary)] truncate">{linkPreview.siteName ?? new URL(linkPreview.url).hostname}</p>
-                <p className="text-[15px] font-semibold text-[var(--text-primary)] truncate mt-0.5">{linkPreview.title}</p>
+                <p className="text-xs font-medium text-[var(--nova-brand-primary)] truncate">{linkPreview.siteName ?? new URL(linkPreview.url).hostname}</p>
+                <p className="text-[15px] font-semibold text-[var(--nova-text-primary)] truncate mt-0.5">{linkPreview.title}</p>
                 {linkPreview.description && (
-                  <p className="text-[13px] text-[var(--text-secondary)] truncate mt-1 line-clamp-2">{linkPreview.description}</p>
+                  <p className="text-[13px] text-[var(--nova-text-secondary)] truncate mt-1 line-clamp-2">{linkPreview.description}</p>
                 )}
               </div>
               {linkPreview.image && (
@@ -214,7 +286,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
                 </div>
               )}
             </div>
-          </div>
+          </div>,
         );
       }
 
@@ -222,18 +294,18 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
         content.push(
           <div
             key="image"
-            className={`mb-2 rounded-[var(--radius-media)] overflow-hidden ${onMediaClick ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`mb-2 rounded-[var(--nova-bubble-radius)] overflow-hidden ${onMediaClick ? 'cursor-pointer' : 'cursor-default'}`}
             onClick={() => onMediaClick?.(image)}
           >
             <LazyMedia
               src={image.url}
               alt={image.caption ?? 'Image'}
-              className="w-full max-w-[280px] rounded-[var(--radius-media)] object-cover"
+              className="w-full max-w-[280px] rounded-[var(--nova-bubble-radius)] object-cover"
             />
             {image.caption && (
-              <p className="text-[14px] text-[var(--text-primary)] mt-1">{image.caption}</p>
+              <p className="text-[14px] text-[var(--nova-text-primary)] mt-1">{image.caption}</p>
             )}
-          </div>
+          </div>,
         );
       }
 
@@ -241,62 +313,71 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
         content.push(
           <div
             key="video"
-            className={`mb-2 rounded-[var(--radius-media)] overflow-hidden relative ${onMediaClick ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`mb-2 rounded-[var(--nova-bubble-radius)] overflow-hidden relative ${onMediaClick ? 'cursor-pointer' : 'cursor-default'}`}
             onClick={() => onMediaClick?.(video)}
           >
             <LazyMedia
               src={video.thumbnail ?? video.url}
               alt={video.caption ?? 'Video'}
-              className="w-full max-w-[280px] rounded-[var(--radius-media)] object-cover"
+              className="w-full max-w-[280px] rounded-[var(--nova-bubble-radius)] object-cover"
             />
             <button
               type="button"
               className="absolute inset-0 flex items-center justify-center"
               aria-label="Play video"
             >
-              <div className="w-16 h-16 rounded-full bg-[var(--text-primary)]/10 backdrop-blur-sm flex items-center justify-center text-[var(--text-primary)] transition-transform hover:scale-110">
+              <div className="w-16 h-16 rounded-full bg-[var(--nova-text-primary)]/10 backdrop-blur-sm flex items-center justify-center text-[var(--nova-text-primary)] transition-transform hover:scale-110">
                 <Play className="w-6 h-6 ml-1" aria-hidden="true" />
               </div>
             </button>
             {video.caption && (
-              <p className="text-[14px] text-[var(--text-primary)] mt-1">{video.caption}</p>
+              <p className="text-[14px] text-[var(--nova-text-primary)] mt-1">{video.caption}</p>
             )}
-          </div>
+          </div>,
         );
       }
 
       if (file) {
+        const isImage = file.mimeType?.startsWith('image/');
+        const isVideo = file.mimeType?.startsWith('video/');
+        const isAudio = file.mimeType?.startsWith('audio/');
+        const isPDF = file.mimeType === 'application/pdf';
+
         content.push(
           <div
             key="file"
-            className={`mb-2 flex items-center gap-3 p-3 bg-[var(--bg-field)] rounded-[var(--radius-media)] max-w-[280px] ${onTextClick ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`mb-2 nova-doc-card flex items-center gap-3 p-3 rounded-[var(--nova-bubble-radius)] max-w-[280px] ${onTextClick ? 'cursor-pointer' : 'cursor-default'}`}
             onClick={() => onTextClick?.()}
           >
             <button
               type="button"
-              className="w-10 h-10 rounded-full bg-[var(--c-primary)]/15 flex items-center justify-center text-[var(--c-primary)] shrink-0"
-              aria-label="Download file"
+              className="w-10 h-10 rounded-xl bg-[var(--nova-brand-primary)]/15 flex items-center justify-center text-[var(--nova-brand-primary)] shrink-0 nova-doc-icon"
+              aria-label={isImage ? 'View image' : isVideo ? 'Play video' : isAudio ? 'Play audio' : isPDF ? 'Open PDF' : 'Download file'}
             >
-              {file.mimeType?.startsWith('image/') ? (
+              {isImage ? (
                 <ImageIcon className="w-5 h-5" />
-              ) : file.mimeType?.startsWith('video/') ? (
+              ) : isVideo ? (
                 <Play className="w-5 h-5 ml-1" />
+              ) : isAudio ? (
+                <PlayCircle className="w-5 h-5 ml-1" />
+              ) : isPDF ? (
+                <FileText className="w-5 h-5" />
               ) : (
                 <FileText className="w-5 h-5" />
               )}
             </button>
             <div className="flex-1 min-w-0">
-              <p className="text-[14px] font-medium text-[var(--c-primary)] truncate">{file.name}</p>
-              <p className="text-[13px] text-[var(--text-secondary)]">{formatFileSize(file.size)}</p>
+              <p className="text-[14px] font-medium text-[var(--nova-brand-primary)] truncate">{file.name}</p>
+              <p className="text-[13px] text-[var(--nova-text-secondary)]">{formatFileSize(file.size)}</p>
             </div>
             <button
               type="button"
-              className="w-9 h-9 rounded-full bg-[var(--c-primary)] text-[var(--c-on-primary)] flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-full bg-[var(--nova-brand-primary)] text-[var(--nova-text-on-accent)] flex items-center justify-center shrink-0 nova-pressable"
               aria-label="Download"
             >
               <Download className="w-4 h-4" />
             </button>
-          </div>
+          </div>,
         );
       }
 
@@ -304,16 +385,15 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
         content.push(
           <p
             key="text"
-            className={`text-[16px] leading-[24px] text-[var(--text-primary)] break-words ${onTextClick ? 'cursor-pointer' : 'cursor-default'}`}
+            className={`text-[16px] leading-[24px] break-words ${onTextClick ? 'cursor-pointer' : 'cursor-default'}`}
             onClick={() => onTextClick?.()}
           >
             {text}
-          </p>
+          </p>,
         );
       }
 
       return content;
-    }
     }, [
       replyPreview,
       forward,
@@ -325,6 +405,9 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
       onTextClick,
       onMediaClick,
     ]);
+
+    // Unified meta row
+    const showMeta = (reactions && reactions.length > 0) || (replyCount && replyCount > 0);
 
     return (
       <div
@@ -347,54 +430,53 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
         <div className="flex-1 min-w-0">
           {!grouped && showName && (
             <div className="flex items-baseline gap-2 mb-1">
-              <span
-                className={`text-[13px] font-medium leading-[20px] ${senderColor}`}
-              >
+              <span className={`text-[13px] font-medium leading-[20px] ${senderColor}`}>
                 {isOwn ? 'You' : senderName}
               </span>
-              <span className="text-[12px] text-[var(--text-secondary)] whitespace-nowrap">{time}</span>
+              <span className="text-[12px] text-[var(--nova-text-muted)] whitespace-nowrap">{time}</span>
             </div>
           )}
 
           <div className={grouped ? 'pl-2' : ''}>
-            {messageContent}
-          </div>
+            <div
+              className={bubbleClasses}
+              style={{
+                ...bubbleStyle,
+                ...innerStyle,
+              }}
+            >
+              {messageContent}
 
-          {(reactions && reactions.length > 0) || (replyCount && replyCount > 0) && (
-            <div className="flex items-center gap-2 mt-2">
-              {reactions && reactions.length > 0 && (
-                <NovaReactionChips
-                  reactions={reactions}
-                  onReactionClick={onReactionClick}
-                />
-              )}
-              {replyCount && replyCount > 0 && (
-                <button
-                  type="button"
-                  onClick={onReply}
-                  className="flex items-center gap-1 text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
-                  aria-label={`${replyCount} replies`}
-                >
-                  <Reply className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{formatCount(replyCount)} replies</span>
-                </button>
+              {showMeta && (
+                <div className="flex items-center gap-2 mt-2 pt-1.5 border-t" style={{ borderColor: isOwn ? 'rgba(255,255,255,0.1)' : 'var(--nova-border-subtle)' }}>
+                  {reactions && reactions.length > 0 && (
+                    <NovaReactionChips
+                      reactions={reactions}
+                      onReactionClick={onReactionClick}
+                    />
+                  )}
+                  {replyCount && replyCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={onReply}
+                      className="flex items-center gap-1 text-[12px] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-secondary)] transition-colors nova-pressable"
+                      aria-label={`${replyCount} replies`}
+                    >
+                      <Reply className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{formatCount(replyCount)} replies</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
-          )}
+          </div>
         </div>
       </div>
     );
-  }
+  },
 );
 
 NovaMessage.displayName = 'NovaMessage';
 
-
-
-
-
-
-
-
-
+export default NovaMessage;
 

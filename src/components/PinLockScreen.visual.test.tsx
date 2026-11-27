@@ -74,9 +74,9 @@ describe('PinLockScreen visual snapshot', () => {
 
   it('renders lock icon chip with accent color', () => {
     render(<PinLockScreen onUnlock={vi.fn()} />);
-    const chip = findByClass(document, 'w-12 h-12 rounded-full')!;
+    const chip = findByClass(document, 'w-10 h-10 rounded-full')!;
     expect(chip.className).toContain('border-[var(--nova-accent-color)]/30');
-    expect(chip.className).toContain('w-12 h-12 rounded-full');
+    expect(chip.className).toContain('w-10 h-10 rounded-full');
     expect(chip.querySelector('svg')).toBeTruthy();
   });
 
@@ -87,11 +87,11 @@ describe('PinLockScreen visual snapshot', () => {
 
   it('renders four PIN dots by default, empty', () => {
     render(<PinLockScreen onUnlock={vi.fn()} />);
-    const row = findByClass(document, 'gap-2.5')!;
+    const row = findByClass(document, 'gap-2')!;
     const dots = Array.from(row.children).filter((c) => c instanceof HTMLElement) as HTMLElement[];
     expect(dots).toHaveLength(4);
     dots.forEach((dot) => {
-      expect(dot.className).toContain('bg-white/15');
+      expect(dot.className).toContain('bg-white/10');
       expect(dot.className).not.toContain('bg-[var(--nova-accent-color)]');
     });
   });
@@ -99,7 +99,7 @@ describe('PinLockScreen visual snapshot', () => {
   it('renders six PIN dots when the passcode length is six', () => {
     securityMock.pinLength = 6;
     render(<PinLockScreen onUnlock={vi.fn()} />);
-    const row = findByClass(document, 'gap-2.5')!;
+    const row = findByClass(document, 'gap-2')!;
     expect(row.children).toHaveLength(6);
   });
 
@@ -108,11 +108,11 @@ describe('PinLockScreen visual snapshot', () => {
     const row = findByClass(document, 'grid-cols-3')!;
     const digit1 = within(row).getByText('1');
     fireEvent.click(digit1);
-    const dotsRow = findByClass(document, 'gap-2.5')!;
+    const dotsRow = findByClass(document, 'gap-2')!;
     const dots = Array.from(dotsRow.children).filter((c) => c instanceof HTMLElement) as HTMLElement[];
     expect(dots[0].className).toContain('bg-[var(--nova-accent-color)]');
-    expect(dots[0].className).not.toContain('bg-white/15');
-    expect(dots[1].className).toContain('bg-white/15');
+    expect(dots[0].className).not.toContain('bg-white/10');
+    expect(dots[1].className).toContain('bg-white/10');
   });
 
   it('shows a fingerprint button only when biometric unlock is enabled', async () => {
@@ -262,7 +262,7 @@ describe('PinLockScreen visual snapshot', () => {
     render(<PinLockScreen onUnlock={vi.fn()} />);
 
     expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'common.unlock' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'common.unlock' })).toBeNull();
     expect(screen.getByRole('alert').textContent).toContain('30s');
   });
 });

@@ -40,14 +40,14 @@ function getInitials(name: string): string {
 
 function getColorFromName(name: string): string {
   const colors = [
-    'var(--c-name-1)',
-    'var(--c-name-2)',
-    'var(--c-name-3)',
-    'var(--c-name-4)',
-    'var(--c-name-5)',
-    'var(--c-name-6)',
-    'var(--c-name-7)',
-    'var(--c-name-8)',
+    'var(--nova-name-1)',
+    'var(--nova-name-2)',
+    'var(--nova-name-3)',
+    'var(--nova-name-4)',
+    'var(--nova-name-5)',
+    'var(--nova-name-6)',
+    'var(--nova-name-7)',
+    'var(--nova-name-8)',
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -78,7 +78,7 @@ export const NovaAvatar = forwardRef<HTMLDivElement, NovaAvatarProps>(
     const fallbackBgColor = useMemo(() => {
       if (fallbackColor) return fallbackColor;
       if (name) return getColorFromName(name);
-      return 'var(--c-primary)';
+      return 'var(--nova-brand-primary)';
     }, [fallbackColor, name]);
 
     const initials = name ? getInitials(name) : '?';
@@ -107,7 +107,7 @@ export const NovaAvatar = forwardRef<HTMLDivElement, NovaAvatarProps>(
             className="w-full h-full rounded-full flex items-center justify-center font-semibold select-none"
             style={{
               backgroundColor: fallbackBgColor,
-              color: 'var(--c-on-primary)',
+              color: 'var(--nova-text-on-accent)',
               fontSize: `${fontSize}px`,
             } as React.CSSProperties}
           >
@@ -117,11 +117,11 @@ export const NovaAvatar = forwardRef<HTMLDivElement, NovaAvatarProps>(
 
         {showStatus && status && status !== 'offline' && (
           <span
-            className="absolute bottom-0 right-0 rounded-full border-2 border-[var(--bg-surface)] flex items-center justify-center"
+            className="absolute bottom-0 right-0 rounded-full border-2 border-[var(--nova-surface)] flex items-center justify-center"
             style={{
               width: statusDotSize,
               height: statusDotSize,
-              backgroundColor: status === 'online' ? 'var(--online)' : 'var(--text-secondary)',
+              backgroundColor: status === 'online' ? 'var(--nova-online)' : 'var(--nova-text-secondary)',
             } as React.CSSProperties}
             aria-label={`Status: ${status}`}
           />

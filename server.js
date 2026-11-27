@@ -236,10 +236,13 @@ function timingSafeStringEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
+const RELAY_ALLOW_UNAUTHENTICATED = process.env.RELAY_ALLOW_UNAUTHENTICATED === '1';
+
 function verifyRelayAuth(req) {
-  // Fail closed in production: an unset secret must never open the relay to
-  // the whole internet. Local development keeps the secretless mode.
-  if (!RELAY_HMAC_SECRET) return !IS_PRODUCTION;
+  // Fail closed by default: an unset secret never opens the relay on its own.
+  // Local development must opt in explicitly with RELAY_ALLOW_UNAUTHENTICATED=1,
+  // so a dev-mode process exposed to the internet is not silently open.
+  if (!RELAY_HMAC_SECRET) return !IS_PRODUCTION && RELAY_ALLOW_UNAUTHENTICATED;
   const auth = req.headers['authorization'];
   if (!auth) return false;
   const token = auth.replace(/^Bearer\s+/i, '');
@@ -1148,7 +1151,8 @@ app.get('/api/paymento/receipts', requireAdmin, (_req, res) => {
     });
     res.json({ receipts: out });
   } catch (err) {
-    res.status(500).json({ ok: false, error: String(err) });
+    console.error('[paymento] receipts read failed', { error: String(err && err.message ? err.message : err) });
+    res.status(500).json({ ok: false, error: 'internal error' });
   }
 });
 
@@ -1281,7 +1285,8 @@ app.get('/api/relay/:destination', (req, res) => {
       try { if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir); } catch {}
     }
   } catch (err) {
-    return res.status(500).json({ ok: false, error: String(err) });
+    console.error('[relay] fetch failed', { error: String(err && err.message ? err.message : err) });
+    return res.status(500).json({ ok: false, error: 'internal error' });
   }
   return res.json({ envelopes });
 });
@@ -1839,6 +1844,27 @@ if (ANON_ROUTING_PRIVATE_KEY) {
 }
 
 const anonRateBuckets = new Map();
+const ANON_RATE_BUCKET_SWEEP_MS = 5 * 60 * 1000;
+const ANON_RATE_BUCKET_MAX_ENTRIES = 20000;
+function sweepAnonRateBuckets() {
+  const now = Date.now();
+  for (const [key, bucket] of anonRateBuckets) {
+    if (now > bucket.resetAt) anonRateBuckets.delete(key);
+  }
+  // Still oversized after dropping expired buckets (e.g. a distributed burst):
+  // drop the oldest windows so the map cannot grow without bound.
+  if (anonRateBuckets.size > ANON_RATE_BUCKET_MAX_ENTRIES) {
+    const excess = anonRateBuckets.size - ANON_RATE_BUCKET_MAX_ENTRIES;
+    let dropped = 0;
+    for (const key of anonRateBuckets.keys()) {
+      if (dropped >= excess) break;
+      anonRateBuckets.delete(key);
+      dropped += 1;
+    }
+  }
+}
+setInterval(sweepAnonRateBuckets, ANON_RATE_BUCKET_SWEEP_MS).unref?.();
+
 function anonRateLimit(key, max, windowMs) {
   const now = Date.now();
   const bucket = anonRateBuckets.get(key);

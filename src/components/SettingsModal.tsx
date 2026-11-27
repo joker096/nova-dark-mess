@@ -237,10 +237,10 @@ const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: React.Rea
 ];
 
 const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string }> = [
-  { value: 'default', grad: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]' },
-  { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
-  { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
-  { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
+  { value: 'default', grad: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]' },
+  { value: 'sapphire', grad: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]' },
+  { value: 'amethyst', grad: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]' },
+  { value: 'emerald', grad: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]' },
 ];
 
 const loadPrefs = (): Prefs => {
@@ -308,7 +308,7 @@ const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v: Privac
           onClick={() => onChange(s.value)}
           className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
             value === s.value
-              ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
+              ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
           }`}
         >
@@ -338,7 +338,7 @@ const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: 
           onClick={() => onChange(l.value)}
           className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
             value === l.value
-              ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
+              ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
           }`}
         >

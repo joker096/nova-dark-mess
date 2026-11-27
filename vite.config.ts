@@ -32,10 +32,13 @@ function miniAppFrameOrigins(raw: string | undefined): string[] {
     .filter((origin): origin is string => Boolean(origin));
 }
 
-function buildCspBase(miniAppOrigins: string): string {
+function buildCspBase(miniAppOrigins: string, isDev: boolean): string {
+  const styleSrc = isDev
+    ? "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"
+    : "style-src 'self' https://fonts.googleapis.com";
   return [
     "default-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    styleSrc,
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https: asset: http://asset.localhost",
     "media-src 'self' blob: https: asset: http://asset.localhost",
@@ -46,11 +49,11 @@ function buildCspBase(miniAppOrigins: string): string {
   ].join('; ');
 }
 
-function buildCsp(miniAppOrigins: string, nonce?: string): string {
+function buildCsp(miniAppOrigins: string, nonce?: string, isDev?: boolean): string {
   const scriptSrc = nonce
     ? `script-src 'self' 'nonce-${nonce}' blob:`
     : "script-src 'self' 'unsafe-inline' blob:";
-  return `${buildCspBase(miniAppOrigins)}; ${scriptSrc}`;
+  return `${buildCspBase(miniAppOrigins, isDev ?? !nonce)}; ${scriptSrc}`;
 }
 
 function generateNonce(): string {
@@ -107,10 +110,10 @@ export default defineConfig(({ mode, command }) => {
   const frameOrigins = miniAppFrameOrigins(env.VITE_MINI_APP_ORIGINS ?? 'https://mess.cvr.name')
     .map((origin) => ` ${origin}`)
     .join('');
-  const sharedCsp = buildCspBase(frameOrigins);
+  const sharedCsp = buildCspBase(frameOrigins, false);
   // Production CSP: no 'unsafe-inline' for scripts (uses nonce), dev CSP: allows inline/eval for HMR
-  const prodCsp = `${sharedCsp}; script-src 'self' 'unsafe-inline' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:`;
-  const devCsp = `${sharedCsp}; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss: data:`;
+  const prodCsp = `${buildCspBase(frameOrigins, false)}; script-src 'self' 'unsafe-inline' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:`;
+  const devCsp = `${buildCspBase(frameOrigins, true)}; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss: data:`;
 
   const isBuild = command === 'build';
   const isAnalyze = process.env.ANALYZE === 'true';
@@ -304,12 +307,12 @@ if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
       chunkSizeWarningLimit: 300,
     },
     server: {
-      host: '0.0.0.0',
+      host: '127.0.0.1',
       port: 3001,
-      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: 'localhost', port: 3001, clientPort: 0 } : false,
+      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: '127.0.0.1', port: 3001, clientPort: 0 } : false,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
-        '/api': { target: 'http://localhost:8080', changeOrigin: true },
+        '/api': { target: 'http://127.0.0.1:8080', changeOrigin: true },
       },
     },
     test: {

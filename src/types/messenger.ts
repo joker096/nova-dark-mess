@@ -232,6 +232,9 @@ export interface ChannelPost {
   image?: string;
   images?: string[];
   imageBadge?: string;
+  video?: string;
+  videoThumbnail?: string;
+  videoDuration?: string;
   commentsCount: number;
   /** View counter; absent until the post has been measured. */
   views?: number;

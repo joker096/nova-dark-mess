@@ -79,6 +79,11 @@ import type { BotCommand, BotMessageEdit, BotOutgoingMessage } from '../lib/bots
 import { BotSession } from '../lib/bots/session';
 import { identityPrivateKeys } from '../lib/crypto/identity';
 import { bufferToBase64 } from '../lib/crypto/aes';
+import { ChatMediaGrid } from './chat/ChatMediaGrid';
+import { VoiceWaveform } from './chat/VoiceWaveform';
+import { ChatThemePicker } from './chat/ChatThemePicker';
+import MediaLightbox from './chat/MediaLightbox';
+import type { ChatTheme } from './chat/chatTheme';
 import {
   loadBotGroupPeers,
   registerBotGroupPeer,
@@ -230,15 +235,15 @@ interface ScheduledMessageItem {
 
 const EMOJI_OPTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉'];
 const QUICK_SEARCH_CHIPS = ["Harry's", 'Sunday', 'hang out', 'Rebecca', 'photos', 'dinner', 'voice', 'remember'];
-const isVideoMediaUrl = (url: string) =>
+export const isVideoMediaUrl = (url: string) =>
   /^data:video\//i.test(url) || /\.(mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(url);
 
 // Premium outgoing bubble themes (additive — default theme keeps the current design untouched)
 const PREMIUM_THEMES: Record<string, { label: string; grad: string; shadow: string; border: string }> = {
-  default: { label: 'Default', grad: 'from-[var(--chat-theme-default-from)] to-[var(--chat-theme-default-to)]', shadow: 'shadow-[var(--chat-theme-default-to)]/25', border: 'border-[var(--chat-theme-default-to)]/45' },
-  sapphire: { label: 'Sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]', shadow: 'shadow-[var(--chat-theme-sapphire-to)]/25', border: 'border-[var(--chat-theme-sapphire-to)]/60' },
-  amethyst: { label: 'Amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]', shadow: 'shadow-[var(--chat-theme-amethyst-to)]/25', border: 'border-[var(--chat-theme-amethyst-to)]/60' },
-  emerald: { label: 'Emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]', shadow: 'shadow-[var(--chat-theme-emerald-to)]/25', border: 'border-[var(--chat-theme-emerald-to)]/60' },
+  default: { label: 'Default', grad: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]', shadow: 'shadow-[var(--nova-chat-theme-default-to)]/25', border: 'border-[var(--nova-chat-theme-default-to)]/45' },
+  sapphire: { label: 'Sapphire', grad: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]', shadow: 'shadow-[var(--nova-chat-theme-sapphire-to)]/25', border: 'border-[var(--nova-chat-theme-sapphire-to)]/60' },
+  amethyst: { label: 'Amethyst', grad: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]', shadow: 'shadow-[var(--nova-chat-theme-amethyst-to)]/25', border: 'border-[var(--nova-chat-theme-amethyst-to)]/60' },
+  emerald: { label: 'Emerald', grad: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]', shadow: 'shadow-[var(--nova-chat-theme-emerald-to)]/25', border: 'border-[var(--nova-chat-theme-emerald-to)]/60' },
 };
 const CHAT_THEME_KEY = 'nova_chat_theme';
 
@@ -3683,41 +3688,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const renderMessageMedia = (msg: ChatMessage) => {
     const urls = msg.images;
     if (!urls?.length) return null;
+    const handleOpenLightbox = (u: string[], index: number) => setMediaLightbox({ urls: u, index });
     return (
-      <div className="grid grid-cols-2 gap-2 mb-2.5">
-        {urls.map((url, index) => {
-          const isVideo = isVideoMediaUrl(url);
-          return (
-            <button
-              key={`${msg.id}-${index}`}
-              type="button"
-              data-testid={`chat-media-${msg.id}-${index}`}
-              aria-label={`Open media ${index + 1}`}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => {
-                event.stopPropagation();
-                setMediaLightbox({ urls, index });
-              }}
-              className="relative h-36 overflow-hidden rounded-[16px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-0 text-left cursor-zoom-in"
-            >
-              {isVideo ? (
-                <>
-                  <video src={url} muted preload="metadata" className="h-full w-full object-cover" />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-[var(--nova-text-primary)]">
-                    <Video className="h-7 w-7 drop-shadow" />
-                  </span>
-                </>
-              ) : (
-                <LazyMedia
-                  src={url}
-                  alt=""
-                  className="h-full w-full object-cover transition duration-300 hover:scale-105"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <ChatMediaGrid
+        urls={urls}
+        onOpenLightbox={handleOpenLightbox}
+        className="mb-2.5"
+        msgId={msg.id}
+      />
     );
   };
 
@@ -3743,6 +3721,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     pinnedMessages.length > 0
       ? pinnedMessages[Math.min(currentPinIndex, pinnedMessages.length - 1)]
       : null;
+
+  const [isThemePickerOpen, setIsThemePickerOpen] = useState(false);
+  const themePickerAnchorRef = useRef<HTMLButtonElement | null>(null);
 
   return (
     <div
@@ -3968,7 +3949,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <p className="text-[11px] text-[var(--nova-text-muted)] mt-0.5">
                   {t('chat.e2eeVerifyDesc')}
                 </p>
-                <p className="text-[10px] font-mono text-[var(--text-tertiary)] mt-1 break-all">
+                <p className="text-[10px] font-mono text-[var(--nova-text-tertiary)] mt-1 break-all">
                   {peerFingerprint ?? '—'}
                 </p>
               </div>
@@ -3979,7 +3960,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 data-testid="peer-key-change-history"
                 className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 mb-2"
               >
-                <p className="text-xs font-semibold text-[var(--text-secondary)] mb-2">
+                <p className="text-xs font-semibold text-[var(--nova-text-secondary)] mb-2">
                   {keyChangedLabel}
                 </p>
                 <div className="space-y-2 max-h-32 overflow-y-auto">
@@ -3987,19 +3968,19 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <div
                       key={change.id}
                       data-testid="peer-key-change-entry"
-                      className="text-[10px] text-[var(--text-secondary)]"
+                      className="text-[10px] text-[var(--nova-text-secondary)]"
                     >
                       <p>{new Date(change.changedAt).toLocaleString()}</p>
                       <p className="font-mono break-all">
                         {change.previousFingerprint} → {change.currentFingerprint}
                       </p>
                       {change.previousSigningKeyId !== change.currentSigningKeyId && (
-                        <p className="font-mono break-all text-[var(--text-tertiary)]">
+                        <p className="font-mono break-all text-[var(--nova-text-tertiary)]">
                           {change.previousSigningKeyId} → {change.currentSigningKeyId}
                         </p>
                       )}
                       {change.previousIdentityKeyId !== change.currentIdentityKeyId && (
-                        <p className="font-mono break-all text-[var(--text-tertiary)]">
+                        <p className="font-mono break-all text-[var(--nova-text-tertiary)]">
                           {change.previousIdentityKeyId} → {change.currentIdentityKeyId}
                         </p>
                       )}
@@ -4566,11 +4547,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   }}
                   className={`relative group touch-manipulation cursor-pointer transition-all duration-150 active:scale-[0.99] ${
                     isCurrentSearchMatch
-                      ? 'ring-2 ring-[var(--nova-accent-color,#ff4e18)] shadow-[0_0_24px_rgba(255,78,24,0.6)] rounded-[24px]'
+                      ? 'ring-2 ring-[var(--nova-accent-color,#ff4e18)] shadow-[0_0_24px_rgba(255,78,24,0.6)] rounded-[22px]'
                       : isHighlighted
-                      ? 'shadow-[0_0_18px_rgba(255,78,24,0.28)] rounded-[24px]'
+                      ? 'shadow-[0_0_18px_rgba(255,78,24,0.28)] rounded-[22px]'
                       : hasWordMatch
-                      ? 'ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 rounded-[24px]'
+                      ? 'ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 rounded-[22px]'
                       : ''
                   }`}
                 >
@@ -4668,7 +4649,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       {forwardSelectedIds.has(msg.id) ? (
                         <Check className="w-4 h-4 text-[var(--nova-text-primary)] stroke-[3]" />
                       ) : (
-                        <div className="w-4 h-4 rounded-full border-2 border-[var(--border-strong)]" />
+                        <div className="w-4 h-4 rounded-full border-2 border-[var(--nova-border-strong)]" />
                       )}
                     </div>
                   )}
@@ -4699,7 +4680,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               e.stopPropagation();
                               handleJumpToMessage(msg.replyTo!.id);
                             }}
-                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]"
+                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]"
                           >
                             <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
                               {msg.replyTo.senderName}
@@ -4713,7 +4694,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           <StickerMedia
                             sticker={msg.sticker}
                             className="w-full h-full object-contain filter drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
-                            emojiClassName="text-5xl"
+                            emojiClassName="text-3xl"
                           />
                         </div>
                         <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
@@ -4726,7 +4707,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[22px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
                         {msg.replyTo && (
                           <div
                             onPointerDown={(e) => e.stopPropagation()}
@@ -4734,7 +4715,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               e.stopPropagation();
                               handleJumpToMessage(msg.replyTo!.id);
                             }}
-                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
+                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
                           >
                             <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate">
                               {msg.replyTo.senderName}
@@ -4760,7 +4741,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.location ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[22px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
                         <LocationBubble location={msg.location} />
                         <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
                           <span>{msg.time}</span>
@@ -4772,7 +4753,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.voiceNote ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 ${theme.border} text-[var(--nova-text-primary)] rounded-[22px] rounded-br-[4px] p-3 max-w-[85%] shadow-lg ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[85%] shadow-lg ${theme.shadow}`}>
                         {msg.forwardedFrom && (
                           <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[var(--nova-text-secondary)]">
                             <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
@@ -4786,7 +4767,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               e.stopPropagation();
                               handleJumpToMessage(msg.replyTo!.id);
                             }}
-                            className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
+                            className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
                             title={t('chat.replyingTo')}
                           >
                             <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
@@ -4824,9 +4805,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : (
-                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[22px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[14px] leading-relaxed`}>
+                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
                         {msg.forwardedFrom && (
-                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-[10px] text-[var(--nova-text-secondary)]">
+                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[10px] text-[var(--nova-text-secondary)]">
                             <Forward className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
                             <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                           </div>
@@ -4838,7 +4819,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               e.stopPropagation();
                               handleJumpToMessage(msg.replyTo!.id);
                             }}
-                            className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
+                            className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
                             title={t('chat.replyingTo')}
                           >
                             <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
@@ -4883,7 +4864,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 }
                                 if (e.key === 'Escape') handleCancelEdit();
                               }}
-                              className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[14px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0"
+                              className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[13px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0"
                               autoFocus
                             />
                             <div className="flex items-center gap-2">
@@ -5051,7 +5032,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           <StickerMedia
                             sticker={msg.sticker}
                             className="w-full h-full object-contain filter drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
-                            emojiClassName="text-5xl"
+                            emojiClassName="text-3xl"
                           />
                         </div>
                         <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
@@ -5059,7 +5040,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
                         {msg.replyTo && (
                           <div
                             onPointerDown={(e) => e.stopPropagation()}
@@ -5088,14 +5069,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </div>
                     ) : msg.location ? (
 
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
                         <LocationBubble location={msg.location} />
                         <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[14px] leading-relaxed">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[13px] leading-relaxed">
                       {msg.forwardedFrom && (
                         <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
@@ -6458,7 +6439,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-              <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">Forward to</h3>
+              <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('chat.forwardTo')}</h3>
               <button
                 onClick={() => setIsForwardModalOpen(false)}
                 className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
@@ -6468,26 +6449,63 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               </button>
             </div>
             <div className="max-h-[300px] overflow-y-auto">
-              {MOCK_CHATS.filter((c) => c.id !== chatId && c.type !== 'channel').map((chat) => (
-                <button
-                  key={chat.id}
-                  onClick={() => handleForwardToChat(chat.id)}
-                  className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-                >
-                  <LazyMedia
-                    src={chat.avatar}
-                    alt=""
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
-                  />
-                  <div className="text-left min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
-                    <p className="text-[11px] text-[var(--nova-text-muted)]">
-                      {chat.type === 'group' ? 'Group' : 'Direct'}
-                    </p>
-                  </div>
-                  <Forward className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
-                </button>
-              ))}
+              {/* Recent chats first */}
+              {(() => {
+                const recentChats = MOCK_CHATS.filter((c) => c.id !== chatId && c.type !== 'channel' && c.unreadCount && c.unreadCount > 0);
+                const otherChats = MOCK_CHATS.filter((c) => c.id !== chatId && c.type !== 'channel' && (!c.unreadCount || c.unreadCount === 0));
+                return (
+                  <>
+                    {recentChats.length > 0 && (
+                      <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+                        {t('chat.recent', { defaultValue: 'Recent' })}
+                      </div>
+                    )}
+                    {recentChats.map((chat) => (
+                      <button
+                        key={chat.id}
+                        onClick={() => handleForwardToChat(chat.id)}
+                        className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                      >
+                        <LazyMedia
+                          src={chat.avatar}
+                          alt=""
+                          className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                        />
+                        <div className="text-left min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
+                          <p className="text-[11px] text-[var(--nova-text-muted)]">
+                            {chat.type === 'group' ? t('chat.group') : t('chat.direct')}
+                          </p>
+                        </div>
+                        <Forward className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
+                      </button>
+                    ))}
+                    {(recentChats.length > 0 || otherChats.length > 0) && (
+                      <div className="h-px bg-[var(--nova-border-subtle)] my-1" />
+                    )}
+                    {otherChats.map((chat) => (
+                      <button
+                        key={chat.id}
+                        onClick={() => handleForwardToChat(chat.id)}
+                        className="w-full flex items-center gap-3 p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                      >
+                        <LazyMedia
+                          src={chat.avatar}
+                          alt=""
+                          className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                        />
+                        <div className="text-left min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
+                          <p className="text-[11px] text-[var(--nova-text-muted)]">
+                            {chat.type === 'group' ? t('chat.group') : t('chat.direct')}
+                          </p>
+                        </div>
+                        <Forward className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
+                      </button>
+                    ))}
+                  </>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -6521,7 +6539,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           </div>
         </div>
       )}
-      {isMoreMenuOpen &&
+
+  {isMoreMenuOpen &&
         createPortal(
           <>
             <div className="fixed inset-0 z-40" onClick={() => setIsMoreMenuOpen(false)} />
@@ -6530,9 +6549,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               role="menu"
               aria-label={t('chat.chatActions')}
               style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
-              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
+              className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--nova-border-strong)] bg-[var(--nova-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
             >
-              <div className="px-3 py-2 border-b border-[var(--border-strong)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+              <div className="px-3 py-2 border-b border-[var(--nova-border-strong)] text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">
                 {t('chat.chatActions')}
               </div>
               <button
@@ -6582,9 +6601,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <span>{t('chat.appearance')}</span>
               </button>
               <button
+                ref={themePickerAnchorRef}
                 type="button"
                 onClick={() => {
-                  handleCycleChatTheme();
+                  setIsThemePickerOpen(true);
                   setIsMoreMenuOpen(false);
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
@@ -6681,202 +6701,48 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           </>,
           document.body,
         )}
-      {mediaLightbox &&
-        createPortal(
-          <div
-            ref={mediaLightboxRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('a11y.mediaViewer')}
-            data-theme-preserve="dark"
-            tabIndex={-1}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 p-4 text-[var(--nova-text-primary)] backdrop-blur-md"
-          >
-            <button
-              type="button"
-              aria-label={t('a11y.closeMediaViewer')}
-              onClick={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-              className="absolute right-4 top-4 z-20 rounded-full bg-[var(--nova-overlay-medium)] p-2 text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div className="absolute inset-0" onClick={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }} />
-            <div className="relative z-10 flex max-h-full max-w-full items-center gap-3" onClick={(event) => event.stopPropagation()}>
-              {mediaLightbox.urls.length > 1 && (
-                <button
-                  type="button"
-                  aria-label={t('a11y.previousMedia')}
-                  onClick={() => {
-                    setMediaLightbox((current) =>
-                      current
-                        ? { ...current, index: (current.index - 1 + current.urls.length) % current.urls.length }
-                        : current,
-                    );
-                    setMediaScale(1);
-                    setMediaPosition({ x: 0, y: 0 });
-                  }}
-                  className="absolute left-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-              )}
-              {isVideoMediaUrl(mediaLightbox.urls[mediaLightbox.index]) ? (
-                <video
-                  src={mediaLightbox.urls[mediaLightbox.index]}
-                  controls
-                  autoPlay
-                  playsInline
-                  aria-label={`Media ${mediaLightbox.index + 1}`}
-                  className="max-h-[85vh] max-w-[85vw]"
-                />
-              ) : (
-                <div
-                  className="relative"
-                  onWheel={(e) => {
-                    e.preventDefault();
-                    if (e.ctrlKey || e.metaKey) {
-                      setMediaScale((s) => Math.max(0.5, Math.min(4, s - e.deltaY * 0.005)));
-                    }
-                  }}
-                  onTouchStart={(e) => {
-                    if (e.touches.length === 2) {
-                      const touch1 = e.touches[0];
-                      const touch2 = e.touches[1];
-                      const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
-                      mediaTouchStartRef.current = { x: (touch1.clientX + touch2.clientX) / 2, y: (touch1.clientY + touch2.clientY) / 2, distance, scale: mediaScale };
-                    } else if (e.touches.length === 1 && mediaScale > 1) {
-                      mediaTouchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, distance: 0, scale: mediaScale };
-                    }
-                  }}
-                  onTouchMove={(e) => {
-                    if (!mediaTouchStartRef.current) return;
-                    if (e.touches.length === 2) {
-                      const touch1 = e.touches[0];
-                      const touch2 = e.touches[1];
-                      const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
-                      const newScale = Math.max(0.5, Math.min(4, mediaTouchStartRef.current.scale * (distance / mediaTouchStartRef.current.distance)));
-                      setMediaScale(newScale);
-                    } else if (e.touches.length === 1 && mediaScale > 1) {
-                      const dx = e.touches[0].clientX - mediaTouchStartRef.current.x;
-                      const dy = e.touches[0].clientY - mediaTouchStartRef.current.y;
-                      setMediaPosition((p) => ({ x: p.x + dx, y: p.y + dy }));
-                      mediaTouchStartRef.current = { ...mediaTouchStartRef.current, x: e.touches[0].clientX, y: e.touches[0].clientY };
-                    }
-                  }}
-                  onTouchEnd={() => {
-                    mediaTouchStartRef.current = null;
-                  }}
-                >
-                  <LazyMedia
-                    src={mediaLightbox.urls[mediaLightbox.index]}
-                    alt={`Media ${mediaLightbox.index + 1}`}
-                    eager
-                    className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
-                    style={{
-                      transform: `translate(${mediaPosition.x}px, ${mediaPosition.y}px) scale(${mediaScale})`,
-                      transformOrigin: 'center center',
-                      transition: mediaScale > 1 ? 'none' : 'transform 0.2s ease-out',
-                    }}
-                  />
-                </div>
-              )}
-              {mediaLightbox.urls.length > 1 && (
-                <button
-                  type="button"
-                  aria-label={t('a11y.nextMedia')}
-                  onClick={() => {
-                    setMediaLightbox((current) =>
-                      current
-                        ? { ...current, index: (current.index + 1) % current.urls.length }
-                        : current,
-                    );
-                    setMediaScale(1);
-                    setMediaPosition({ x: 0, y: 0 });
-                  }}
-                  className="absolute right-2 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/50 p-2 hover:bg-black/75 cursor-pointer sm:static sm:translate-y-0"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              )}
-            </div>
-            {mediaLightbox.urls.length > 1 && (
-              <span className="absolute bottom-5 z-20 text-xs text-[var(--nova-text-secondary)]">
-                {mediaLightbox.index + 1} / {mediaLightbox.urls.length}
-              </span>
-            )}
-
-            {/* Zoom controls & actions */}
-            {!isVideoMediaUrl(mediaLightbox.urls[mediaLightbox.index]) && mediaScale > 1 && (
-              <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
-                <button
-                  type="button"
-                  aria-label={t('a11y.zoomOut')}
-                  onClick={() => setMediaScale((s) => Math.max(1, s - 0.5))}
-                  className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-                >
-                  <ZoomOut className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('a11y.resetZoom')}
-                  onClick={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
-                  className="px-2 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-overlay-medium)] rounded-full hover:bg-[var(--nova-overlay-strong)] cursor-pointer"
-                >
-                  100%
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('a11y.zoomIn')}
-                  onClick={() => setMediaScale((s) => Math.min(4, s + 0.5))}
-                  className="p-1.5 text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-                >
-                  <ZoomIn className="h-5 w-5" />
-                </button>
-              </div>
-            )}
-
-            {/* Share & Save actions */}
-            <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Share"
-                onClick={async () => {
-                  const url = mediaLightbox.urls[mediaLightbox.index];
-                  if (navigator.share) {
-                    await navigator.share({ title: 'Media', url });
-                  } else {
-                    await navigator.clipboard.writeText(url);
-                    triggerPinnedToast('Link copied');
-                  }
-                }}
-                className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-              >
-                <Share2 className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                aria-label="Download"
-                onClick={() => {
-                  const url = mediaLightbox.urls[mediaLightbox.index];
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `media-${Date.now()}`;
-                  a.rel = 'noopener';
-                  document.body.appendChild(a);
-                  a.click();
-                  a.remove();
-                  triggerPinnedToast('Download started');
-                }}
-                className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-text-primary)] hover:text-[var(--nova-accent-color)] cursor-pointer"
-              >
-                <Download className="h-5 w-5" />
-              </button>
-            </div>
-          </div>,
-          document.body,
-        )}
-        {/* Mini App overlay (Phase B7) — opens on top of the chat when a `web_app` button is pressed. */}
-        {/* Text Selection Context Menu */}
+      <MediaLightbox
+        mediaLightbox={mediaLightbox}
+        mediaScale={mediaScale}
+        mediaPosition={mediaPosition}
+        mediaLightboxRef={mediaLightboxRef}
+        t={t}
+        onClose={() => { setMediaLightbox(null); setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
+        onPrevious={() => {
+          setMediaLightbox((current) =>
+            current
+              ? { ...current, index: (current.index - 1 + current.urls.length) % current.urls.length }
+              : current,
+          );
+          setMediaScale(1);
+          setMediaPosition({ x: 0, y: 0 });
+        }}
+        onNext={() => {
+          setMediaLightbox((current) =>
+            current
+              ? { ...current, index: (current.index + 1) % current.urls.length }
+              : current,
+          );
+          setMediaScale(1);
+          setMediaPosition({ x: 0, y: 0 });
+        }}
+        onZoomOut={() => setMediaScale((s) => Math.max(1, s - 0.5))}
+        onResetZoom={() => { setMediaScale(1); setMediaPosition({ x: 0, y: 0 }); }}
+        onZoomIn={() => setMediaScale((s) => Math.min(4, s + 0.5))}
+        onDownload={() => {
+          const url = mediaLightbox?.urls[mediaLightbox?.index ?? 0];
+          if (url) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = url.split('/').pop() || 'download';
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            triggerPinnedToast('Download started');
+          }
+        }}
+      />
       {textSelection && (
         <div
           className="fixed inset-0 z-[80]"
@@ -6934,9 +6800,20 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             />
           </div>
         )}
+
+        {/* Chat Theme Picker */}
+        <ChatThemePicker
+          theme={chatTheme}
+          onThemeChange={setChatTheme}
+          isOpen={isThemePickerOpen}
+          onClose={() => setIsThemePickerOpen(false)}
+          anchorRef={themePickerAnchorRef}
+          position="bottom"
+        />
     </div>
   );
 };
+
 
 
 
