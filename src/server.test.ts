@@ -13,6 +13,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, type WebSocketServer } from 'ws';
 import { ed25519 } from '@noble/curves/ed25519.js';
@@ -1005,4 +1006,50 @@ describe('server: License activation', () => {
     expect(res.json.ok).toBe(false);
     expect(res.json.error).toBe('invalid license');
   });
+});
+
+/**
+ * The fail-closed relay default has to be checked in a fresh process: the suite
+ * above pins `RELAY_ALLOW_UNAUTHENTICATED=1` before importing server.js, and
+ * env is read once at module load.
+ */
+describe('server: relay auth defaults', () => {
+  it('rejects relay traffic when no secret is configured and opt-in is off', () => {
+    const script = path.join(TMP_ROOT, 'relay-default-check.mjs');
+    const serverUrl = pathToFileURL(path.resolve(import.meta.dirname, '..', 'server.js')).href;
+    fs.writeFileSync(
+      script,
+      `
+const { default: app } = await import(${JSON.stringify(serverUrl)});
+const server = app.listen(0, '127.0.0.1');
+await new Promise((resolve) => server.once('listening', resolve));
+const { port } = server.address();
+const base = \`http://127.0.0.1:\${port}\`;
+const post = await fetch(\`\${base}/api/relay\`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ envelope: { destination: 'victim', id: 'packet-1' } }),
+});
+const get = await fetch(\`\${base}/api/relay/victim\`);
+process.stdout.write('RESULT:' + JSON.stringify({ post: post.status, get: get.status }));
+server.close();
+process.exit(0);
+`,
+      'utf8',
+    );
+
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.RELAY_HMAC_SECRET;
+    delete env.RELAY_ALLOW_UNAUTHENTICATED;
+    delete env.TRUST_PROXY;
+    env.DOTENV_CONFIG_PATH = path.join(TMP_ROOT, 'no-such.env');
+    env.RELAY_DIR = path.join(TMP_ROOT, 'relay-default');
+    env.ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports-default');
+    env.ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state-default.sqlite');
+
+    const output = execFileSync(process.execPath, [script], { env, encoding: 'utf8' });
+    // server.js logs its boot state on import, so only the marked line is data.
+    const result = output.slice(output.lastIndexOf('RESULT:') + 'RESULT:'.length);
+    expect(JSON.parse(result)).toEqual({ post: 401, get: 401 });
+  }, 60_000);
 });

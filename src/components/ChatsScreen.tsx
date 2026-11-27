@@ -108,6 +108,8 @@ interface ChatsScreenProps {
   channels?: ChannelInfo[];
   localFingerprint?: string;
   now?: number;
+  /** User-imported contacts (VCF import). Only these are searched. */
+  userContacts?: ParsedContact[];
   onCreateStory?: (draft: StoryDraft) => void;
   onDeleteStory?: (storyId: string) => void;
   onViewStory?: (storyId: string) => void;
@@ -142,6 +144,7 @@ export const ChatsScreen = forwardRef<
     channels = [],
     localFingerprint,
     now = Date.now(),
+    userContacts: userContactsProp = [],
     onCreateStory,
     onDeleteStory,
     onViewStory,
@@ -185,7 +188,7 @@ export const ChatsScreen = forwardRef<
   });
 
   // User-imported contacts (VCF import)
-  const [userContacts, setUserContacts] = useState<ParsedContact[]>([]);
+  const [importedContacts, setImportedContacts] = useState<ParsedContact[]>([]);
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ChatFolder | null>(null);
 
@@ -488,7 +491,7 @@ export const ChatsScreen = forwardRef<
 
     // Append user-imported contacts as direct chats (only in 'all' folder)
     if (currentFolder.id === "all" || currentFolder.filterType === "all") {
-      const contactChats: ChatItem[] = userContacts.map((c) => ({
+      const contactChats: ChatItem[] = importedContacts.map((c) => ({
         id: `contact-${c.name.replace(/\s+/g, "-").toLowerCase()}`,
         name: c.name,
         avatar:
@@ -517,7 +520,7 @@ export const ChatsScreen = forwardRef<
     groupVersion,
     archivedChatIds,
     pinnedChatIds,
-    userContacts,
+    importedContacts,
   ]);
 
   // Per-folder unread totals feed the folder chips in the bottom navigation.
@@ -546,10 +549,11 @@ export const ChatsScreen = forwardRef<
   }, [folderUnreadCounts]);
 
   // Search through chats (by contact name OR message preview / conversation history)
-  const matchedChats = useMemo(() => {
+  // and through user-added contacts (imported via VCF, "my contacts").
+  const matchedChats = useMemo<ChatItem[]>(() => {
     if (!searchQuery.trim()) return [];
     const query = searchQuery.toLowerCase().trim();
-    return MOCK_CHATS.filter((chat) => {
+    const chatMatches = MOCK_CHATS.filter((chat) => {
       // 1. Matches contact / channel / group name
       const nameMatch = chat.name.toLowerCase().includes(query);
       // 2. Matches message preview snippet
@@ -561,7 +565,38 @@ export const ChatsScreen = forwardRef<
       );
       return nameMatch || snippetMatch || historyMatch;
     });
-  }, [searchQuery, groupVersion]);
+
+    // User-added contacts (only those the user imported manually).
+    const allContacts = [...userContactsProp, ...importedContacts];
+    const contactMatches = allContacts.filter(
+      (c) =>
+        c.name.toLowerCase().includes(query) ||
+        c.phone?.toLowerCase().includes(query) ||
+        c.email?.toLowerCase().includes(query) ||
+        c.nickname?.toLowerCase().includes(query),
+    );
+
+    const contactChats: ChatItem[] = contactMatches.map((c) => ({
+      id: `contact-${c.name.replace(/\s+/g, '-').toLowerCase()}`,
+      name: c.name,
+      avatar:
+        c.avatar ??
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=random`,
+      snippet: c.phone ?? c.email ?? 'Imported contact',
+      time: '',
+      unreadCount: 0,
+      isPinned: false,
+      type: 'direct',
+      category: 'Imported',
+    }));
+
+    return [...chatMatches, ...contactChats];
+  }, [
+    searchQuery,
+    userContactsProp,
+    importedContacts,
+    groupVersion,
+  ]);
 
   // Local search index across all conversation history (text, documents,
   // polls, locations, media captions). No server-side index is involved.
@@ -756,7 +791,7 @@ export const ChatsScreen = forwardRef<
       const text = event.target?.result as string;
       const { contacts, errors } = parseVCF(text);
       if (contacts.length > 0) {
-        setUserContacts((prev) => {
+        setImportedContacts((prev) => {
           const existingNames = new Set(prev.map((c) => c.name));
           const newContacts = contacts.filter(
             (c) => !existingNames.has(c.name),

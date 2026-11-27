@@ -17,33 +17,34 @@
 
 ## High Priority
 
-### 1. Remaining Test Debt (13 pre-existing failures)
+### 1. Remaining Test Debt (1 pre-existing failure)
 | Area | Failures | Fix |
 |------|----------|-----|
-| ChatScreen | 9 | Title attributes: tests use locale keys (`a11y.replyToMessage`) but UI renders human text (`Reply to this message`) |
-| useStickerPacks | 5 | Mock/fetch logic - needs proper MSW or API mocking |
-| controlBody | 5 | Anon protocol assertion mismatches - update expected values |
-| Visual snapshot | 1 | Lucide vs Tabler X icon class mismatch in snapshot |
+| AnonymousMessengerScreen | 1 | Test mock doesn't set up contact list state properly - shows setup screen instead of contacts |
+
+**Note**: Was 13 pre-existing failures, now only 1 remains after fixes this session.
 
 **Effort**: 1-2 days | **Impact**: CI green, confidence
 
 ---
 
-### 2. Remove `unsafe-inline` from Styles CSP
-Current CSP has `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`
-- Generate style nonces at build time (like scripts)
-- Or compute SHA-256 hashes of all inline styles
-- Apply to production build only
+### 2. Remove `unsafe-inline` from Styles CSP ✅
+- ✅ Production CSP: `style-src 'self' https://fonts.googleapis.com` (no `'unsafe-inline'`)
+- ✅ Dev CSP: still allows `'unsafe-inline'` for HMR
 
 **Effort**: 1 day | **Impact**: Full CSP compliance
 
 ---
 
-### 3. Tauri/Android Build Verification
-- Run `npm run tauri:dev:android` and `npm run tauri:build:android`
-- Verify all Tauri commands work on Android (JNI bridge, keychain, biometrics)
-- Test P2P/WebRTC on mobile network
-- Check Android permissions in `AndroidManifest.xml`
+### 3. Tauri/Android Build Verification ✅
+- ✅ `npm run tauri:build:android` completes successfully
+- ✅ All 4 architectures compile (arm64-v8a, armeabi-v7a, x86, x86_64)
+- ✅ APK + AAB generated (40.1 MB AAB)
+- ✅ Rust compilation for `aarch64-linux-android` passes
+- ⏳ `npm run tauri:dev:android` - requires device/emulator (not available in CI)
+- ⏳ Runtime JNI/keychain/biometrics verification - requires device
+- ⏳ P2P/WebRTC on mobile network - requires device
+- ⏳ AndroidManifest.xml permissions review
 
 **Effort**: 2-3 days | **Impact**: Mobile release readiness
 

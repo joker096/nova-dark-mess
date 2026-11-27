@@ -180,7 +180,25 @@ app.get('/v1/ads/stats', requireAdmin, rateLimit('stats', 60, 60 * 1000), (req, 
   const toMs = to ? parseInt(to, 10) : Date.now();
 
   const stats = getImpressionStats(channel_id, fromMs, toMs);
-  return res.json({ channel_id, from: fromMs, to: toMs, ...stats });
+
+  // Estimated revenue: each campaign pays cpm_cents per 1000 impressions.
+  // Clicks are deliberately not reported: they are handled locally by the
+  // client (no click beacon), so the server has no click data to count.
+  const cpmByCampaign = new Map(listCampaignsByChannel(channel_id).map((c) => [c.id, c.cpm_cents || 0]));
+  let revenueCents = 0;
+  for (const [campaignId, count] of Object.entries(stats.by_campaign)) {
+    revenueCents += (count * (cpmByCampaign.get(campaignId) || 0)) / 1000;
+  }
+
+  return res.json({
+    ...stats,
+    channel_id,
+    from: fromMs,
+    to: toMs,
+    impressions: stats.total,
+    clicks: 0,
+    revenue_cents: Math.round(revenueCents),
+  });
 });
 
 // ──────────────────────────────────────────────────────────────────────

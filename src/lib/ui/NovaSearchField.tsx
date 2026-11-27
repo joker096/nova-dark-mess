@@ -60,7 +60,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
     return (
       <div
         ref={wrapperRef}
-        className={`relative flex items-center bg-[var(--nova-surface-raised)] rounded-[var(--radius-field)] transition-all duration-200 ${className ?? ''}`}
+        className={`relative flex items-center bg-[var(--nova-surface-raised)] rounded-[var(--nova-radius-field)] transition-all duration-200 ${className ?? ''}`}
         style={style}
       >
         <div className="absolute left-3 flex items-center justify-center pointer-events-none text-[var(--nova-text-secondary)]">

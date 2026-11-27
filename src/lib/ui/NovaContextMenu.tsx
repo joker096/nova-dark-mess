@@ -107,7 +107,7 @@ export function NovaContextMenu({
   const menuContent = (
     <div
       ref={menuRef}
-      className="fixed z-[100] bg-[var(--nova-surface)] border border-[var(--nova-border-divider)] rounded-[var(--radius-card)] shadow-xl min-w-[180px] max-w-[280px] py-1 overflow-hidden animate-in fade-in-20 zoom-in-95 duration-150"
+      className="fixed z-[100] bg-[var(--nova-surface)] border border-[var(--nova-border-divider)] rounded-[var(--nova-radius-card)] shadow-xl min-w-[180px] max-w-[280px] py-1 overflow-hidden animate-in fade-in-20 zoom-in-95 duration-150"
       style={{
         left: menuPosition.x,
         top: menuPosition.y,

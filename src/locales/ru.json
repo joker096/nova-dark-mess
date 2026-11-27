@@ -1963,6 +1963,10 @@
     "torRouting": "Tor connection (.onion)",
     "torUnavailable": "Tor not responding on 127.0.0.1:9050. Start Tor (Tor Browser, Orbot or daemon) and try saving again.",
     "unblock": "Unblock",
+    "senderRateLimited": "Контакт пишет слишком часто: входящие сообщения приостановлены.",
+    "senderRateLimitedNotice": "Входящие от этого контакта приостановлены: превышен лимит спама.",
+    "rateLimitUnblock": "Возобновить приём",
+    "rateLimitCleared": "Ограничение снято, сообщения снова принимаются.",
     "useDefaultRelay": "Reset to local mode"
   },
   "fileSelection": {

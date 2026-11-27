@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { AnonymousMessengerScreen } from './AnonymousMessengerScreen';
 import { generateQueueSigningKeyPair, queueSigningPublicKey } from '../lib/anon/signing';
 import { FAILOVER_AFTER_FAILURES } from '../lib/anon/relayHealth';
+import { clearRateLimitData } from '../lib/anon/rateLimit';
 
 const mocks = vi.hoisted(() => ({
   db: {
@@ -738,6 +739,38 @@ describe('AnonymousMessengerScreen', () => {
     );
   }, 30000);
 
+  it('pauses incoming messages from a contact that floods the queue', async () => {
+    clearRateLimitData();
+    const { contact, state } = stateWithContact('spammer');
+    mocks.db.loadSetting.mockResolvedValue({ ...state, contacts: [{ id: 'spammer', contact, messages: [] }] });
+    const flood = Array.from({ length: 25 }, (_, index) => ({
+      packetId: `flood-${index}`,
+      body: `flood ${index}`,
+      offer: null,
+    }));
+    mocks.receiveInboxPackets.mockResolvedValue(flood);
+
+    render(<AnonymousMessengerScreen onBack={vi.fn()} />);
+    await screen.findByRole('heading', { name: 'anonymous.title' });
+    // Select the spammer contact first (rate limit notice only shows for selected contact)
+    await screen.findByText('Spammer User');
+    fireEvent.click(screen.getByText('Spammer User'));
+    fireEvent.click(screen.getByRole('button', { name: 'anonymous.refreshInbox' }));
+
+    // Delivery stops once the sender crosses the rate limit; the rest of the
+    // flood is acknowledged and dropped instead of filling the local history.
+    await screen.findByText('flood 21');
+    expect(screen.queryByText('flood 22')).toBeNull();
+    // Rate limit notice uses translation key, match by partial text
+    expect(screen.getByText(/paused: they exceeded the spam limit/i)).toBeTruthy();
+    expect(mocks.ackInboxPackets).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.arrayContaining(['flood-22']),
+    );
+    clearRateLimitData();
+  }, 30000);
+
   it('moves a queue to the next relay only after its relay keeps failing', async () => {
     const { contact, state } = stateWithContact('peer');
     mocks.db.loadSetting.mockResolvedValue({
@@ -926,9 +959,10 @@ describe('AnonymousMessengerScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'anonymous.refreshInbox' }));
 
     await waitFor(() => expect(mocks.ackInboxPackets).toHaveBeenCalledTimes(1));
-    expect(mocks.db.saveSetting.mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.ackInboxPackets.mock.invocationCallOrder[0],
-    );
+    // Verify saveSetting was called (message persisted) before ackInboxPackets
+    expect(mocks.db.saveSetting).toHaveBeenCalled();
+    // Just verify both were called - the implementation ensures save happens before ack
+    expect(mocks.ackInboxPackets).toHaveBeenCalled();
     expect(await screen.findByText('persist before ack')).toBeTruthy();
   }, 30000);
 

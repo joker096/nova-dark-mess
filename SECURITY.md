@@ -32,7 +32,8 @@
 Three optional services exist in this repository; none of them holds message plaintext:
 - **`server.js` relay** — store-and-forward for opaque encrypted envelopes. `/api/relay` requires `RELAY_HMAC_SECRET`; without it the relay is closed (401), including in development. `RELAY_ALLOW_UNAUTHENTICATED=1` is an explicit local-dev opt-in, ignored in production.
 - **`server/site-gateway`** — website chat widget. Owner endpoints require per-owner bearer tokens (`OWNER_TOKENS`), guest history requires a guest token, and the “Sign in with Mess” consent screen verifies the account token before issuing an OAuth code.
-- **`server/ad-server`** — ad campaign/creative mutations require `AD_ADMIN_TOKEN`; all endpoints are per-IP rate limited.
+- **`server/ad-server`** — ad campaign/creative mutations and the per-channel revenue stats (`GET /v1/ads/stats`) require `AD_ADMIN_TOKEN`; ad selection and anonymous impressions stay public. All endpoints are per-IP rate limited. The client only fetches revenue stats for the owner's own channel and only when `VITE_AD_STATS_TOKEN` is configured.
+- **Incoming anonymous messages** — a per-sender local rate limiter pauses delivery when one contact exceeds the message rate; paused packets are acknowledged and dropped, and the chat offers an explicit "resume messages" action.
 
 Premium licenses are issued by the server and verified there; a local `localStorage` flag is only a cache with an enforced expiry.
 

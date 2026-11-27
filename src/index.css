@@ -4,7 +4,6 @@
 @source "../index.html";
 @source "../src";
 
-@import "./theme/tokens.css";
 @import "./lib/accessibility/a11y.css";
 
 :root {
@@ -183,71 +182,6 @@
   --nova-skip-link-text: #ffffff;
   --nova-skip-link-radius: 8px;
   --nova-skip-link-padding: 12px 24px;
-
-  /* Legacy token aliases — components can use either naming */
-  --color-primary: var(--nova-brand-primary);
-  --color-accent: var(--nova-brand-accent);
-  --color-info: var(--nova-brand-info);
-  --c-primary: var(--nova-brand-primary);
-  --c-online: var(--nova-online);
-  --c-danger: var(--nova-danger);
-  --bg-app: var(--nova-canvas);
-  --bg-surface: var(--nova-surface);
-  --bg-surface-2: var(--nova-surface-raised);
-  --bg-hover: var(--nova-surface-hover);
-  --bg-pressed: var(--nova-surface-pressed);
-  --bg-overlay: var(--nova-surface-overlay);
-  --bg-field: var(--nova-surface-raised);
-  --text-primary: var(--nova-text-primary);
-  --text-secondary: var(--nova-text-secondary);
-  --text-tertiary: var(--nova-text-tertiary);
-  --text-disabled: var(--nova-text-disabled);
-  --text-on-accent: var(--nova-text-on-accent);
-  --text-link: var(--nova-text-link);
-  --border: var(--nova-border);
-  --border-strong: var(--nova-border-strong);
-  --border-divider: var(--nova-border-divider);
-  --border-focus: var(--nova-border-focus);
-  --focus-ring: var(--nova-focus-ring);
-  --accent: var(--nova-accent-color);
-  --accent-hover: var(--nova-accent-color);
-  --accent-soft: var(--nova-accent-soft);
-  --danger: var(--nova-danger);
-  --danger-soft: var(--nova-danger-soft);
-  --success: var(--nova-success);
-  --success-soft: var(--nova-success-soft);
-  --warning: var(--nova-warning);
-  --warning-soft: var(--nova-warning-soft);
-  --bubble-in-bg: var(--nova-bubble-in-bg);
-  --bubble-in-text: var(--nova-bubble-in-text);
-  --bubble-out-bg: var(--nova-bubble-out-bg);
-  --bubble-out-text: var(--nova-bubble-out-text);
-  --bubble-meta: var(--nova-bubble-meta);
-  --unread-badge-bg: var(--nova-unread-badge-bg);
-  --unread-badge-text: var(--nova-unread-badge-text);
-  --online: var(--nova-online);
-  --c-name-1: var(--nova-name-1);
-  --c-name-2: var(--nova-name-2);
-  --c-name-3: var(--nova-name-3);
-  --c-name-4: var(--nova-name-4);
-  --c-name-5: var(--nova-name-5);
-  --c-name-6: var(--nova-name-6);
-  --c-name-7: var(--nova-name-7);
-  --c-name-8: var(--nova-name-8);
-  --c-icon-1: var(--nova-icon-1);
-  --c-icon-2: var(--nova-icon-2);
-  --c-icon-3: var(--nova-icon-3);
-  --c-icon-4: var(--nova-icon-4);
-  --shadow-1: var(--nova-shadow-1);
-  --shadow-2: var(--nova-shadow-2);
-  --chat-theme-default-from: var(--nova-chat-theme-default-from);
-  --chat-theme-default-to: var(--nova-chat-theme-default-to);
-  --chat-theme-sapphire-from: var(--nova-chat-theme-sapphire-from);
-  --chat-theme-sapphire-to: var(--nova-chat-theme-sapphire-to);
-  --chat-theme-amethyst-from: var(--nova-chat-theme-amethyst-from);
-  --chat-theme-amethyst-to: var(--nova-chat-theme-amethyst-to);
-  --chat-theme-emerald-from: var(--nova-chat-theme-emerald-from);
-  --chat-theme-emerald-to: var(--nova-chat-theme-emerald-to);
 }
 
 /* The Android shell pads the native content view with WindowInsets, so the

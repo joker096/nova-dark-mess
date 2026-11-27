@@ -177,7 +177,7 @@ export function NovaReactionPicker({
             role="dialog"
             aria-label={label}
             onKeyDown={onPickerKeyDown}
-            className="fixed z-[80] rounded-2xl border border-[var(--nova-border)] bg-[var(--nova-surface)] p-1.5 shadow-[var(--shadow-2)]"
+            className="fixed z-[80] rounded-2xl border border-[var(--nova-border)] bg-[var(--nova-surface)] p-1.5 shadow-[var(--nova-shadow-2)]"
             style={{
               top: position.top,
               bottom: position.bottom,

@@ -69,7 +69,7 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         ref={ref}
         role="tablist"
         aria-orientation="horizontal"
-        className={`flex items-center gap-1 ${variant === 'pill' ? 'bg-[var(--nova-surface-raised)] rounded-[var(--radius-field)] p-1' : 'border-b border-[var(--nova-border-divider)]'} ${fullWidth ? 'w-full' : ''} ${className ?? ''}`}
+        className={`flex items-center gap-1 ${variant === 'pill' ? 'bg-[var(--nova-surface-raised)] rounded-[var(--nova-radius-field)] p-1' : 'border-b border-[var(--nova-border-divider)]'} ${fullWidth ? 'w-full' : ''} ${className ?? ''}`}
         style={style}
         {...props}
       >

@@ -216,7 +216,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
         </div>
 
         {showEmojiPicker && (
-          <div className="absolute bottom-full left-0 right-0 mb-2 p-2 bg-[var(--nova-surface)] border border-[var(--nova-border-divider)] rounded-[var(--radius-card)] shadow-lg z-20">
+          <div className="absolute bottom-full left-0 right-0 mb-2 p-2 bg-[var(--nova-surface)] border border-[var(--nova-border-divider)] rounded-[var(--nova-radius-card)] shadow-lg z-20">
             <div className="flex flex-wrap gap-1 justify-center">
               {['😀', '😂', '😍', '😎', '🤔', '😭', '😡', '👍', '👎', '❤️', '🔥', '🎉', '🙏', '🤝', '✅', '❌'].map((emoji) => (
                 <button

@@ -14,44 +14,45 @@ import { sha256 } from '@noble/hashes/sha2.js';
  * "a holder of the recipient token produced these bytes", which rules out a
  * proxy that never talked to the relay and rules out tampering with the
  * packet list. A relay that is itself malicious can still answer "empty".
+ *
+ * `receipt.d.ts` carries the types; this file is the copy `server.js` runs
+ * directly under Node (it cannot import TypeScript).
  */
 
 const RECEIPT_CONTEXT = 'nova-anon-receipt-v1';
 
-export type ReceiptAction = 'create' | 'poll' | 'ack';
-
 /** Deterministic JSON: key order is fixed by the caller's literal. */
-function canonicalJson(value: unknown): string {
+function canonicalJson(value) {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(',')}]`;
-  const entries = Object.entries(value as Record<string, unknown>)
+  const entries = Object.entries(value)
     .filter(([, item]) => item !== undefined)
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
   return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(',')}}`;
 }
 
-function receiptBytes(secret: string): Uint8Array {
+function receiptBytes(secret) {
   // `encode` keeps separators and length-prefixes nothing, so the context,
   // the action and the body cannot be shifted into one another.
   return new TextEncoder().encode(`${RECEIPT_CONTEXT}\u0000${secret}`);
 }
 
-export function receiptMessage(action: ReceiptAction, body: unknown): Uint8Array {
+export function receiptMessage(action, body) {
   return new TextEncoder().encode(`${action}\u0000${canonicalJson(body)}`);
 }
 
-function toBase64Url(bytes: Uint8Array): string {
+function toBase64Url(bytes) {
   return btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/g, '');
 }
 
-export function computeRelayReceipt(secret: string, action: ReceiptAction, body: unknown): string {
+export function computeRelayReceipt(secret, action, body) {
   return toBase64Url(hmac(sha256, receiptBytes(secret), receiptMessage(action, body)));
 }
 
-function constantTimeEqual(left: string, right: string): boolean {
+function constantTimeEqual(left, right) {
   if (left.length !== right.length) return false;
   let diff = 0;
   for (let index = 0; index < left.length; index += 1) {
@@ -65,12 +66,7 @@ function constantTimeEqual(left: string, right: string): boolean {
  * the caller may accept explicitly); `false` means "a receipt that does not
  * match", which must never be treated as a valid answer.
  */
-export function verifyRelayReceipt(
-  secret: string,
-  action: ReceiptAction,
-  body: unknown,
-  receipt: unknown,
-): boolean | null {
+export function verifyRelayReceipt(secret, action, body, receipt) {
   if (receipt === undefined || receipt === null) return null;
   if (typeof receipt !== 'string' || receipt.length === 0) return false;
   try {
@@ -84,6 +80,6 @@ export function verifyRelayReceipt(
  * True when a relay answered without a receipt when one was required.
  * Used to distinguish "old relay, we accept it" from "proxy stripped the tag".
  */
-export function receiptMissing(receipt: unknown): boolean {
+export function receiptMissing(receipt) {
   return receipt === undefined || receipt === null || receipt === '';
 }
