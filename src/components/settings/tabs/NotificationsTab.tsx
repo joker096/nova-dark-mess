@@ -7,6 +7,7 @@ import {
   IconSegmented,
   type IconSegmentOption,
 } from '../settingsPrimitives';
+import { Typography } from '../../../lib/ui';
 import {
   IconBell as BellIcon,
   IconVolumeOff as VolumeXIcon,
@@ -104,14 +105,14 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{title}</span>
+          <Typography.Label>{title}</Typography.Label>
           <button
             type="button"
             onClick={() => setShowList(!showList)}
-            className="text-[11px] text-[var(--nova-accent-color)] hover:underline"
+            className="hover:underline"
             data-testid={`${testIdPrefix}-toggle`}
           >
-            {showList ? t('settings.hideList') : t('settings.showList')} ({items.length})
+            <Typography.Caption className="text-[var(--nova-accent-color)]">{showList ? t('settings.hideList') : t('settings.showList')} ({items.length})</Typography.Caption>
           </button>
         </div>
         {showList && (
@@ -144,8 +145,8 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                           <UserIcon className="w-4 h-4" />
                         )}
                       </div>
-                      <span className="flex-1 text-[13px] text-[var(--nova-text-primary)] truncate">{contactName}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                      <Typography.Title size="sm" className="flex-1 truncate">{contactName}</Typography.Title>
+                      <Typography.Caption className={`px-2 py-0.5 rounded-full font-medium ${
                         c.level === 'all' ? 'bg-green-500/20 text-green-400' :
                         c.level === 'mentions' ? 'bg-yellow-500/20 text-yellow-400' :
                         'bg-red-500/20 text-red-400'
@@ -192,7 +193,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
               {SOUND_IDS.map((id) => (
                 <div
                   key={id}
-                  className={`px-3 py-2 rounded-full text-[11px] border transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
+                  className={`px-3 py-2 rounded-full border transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
                     soundId === id
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/45 text-[var(--nova-text-primary)]'
                       : 'border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -202,6 +203,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                   aria-label={id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
                   onClick={() => handleSoundSelect(id)}
                 >
+                  <Typography.Caption>
                   {id !== 'silent' && (
                     <button
                       type="button"
@@ -217,6 +219,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                     </button>
                   )}
                   {id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
+                  </Typography.Caption>
                 </div>
               ))}
             </div>
@@ -257,7 +260,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
         description={t('settings.notificationSettingsDesc')}
       >
         <div className="space-y-4 px-1">
-          <p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.defaultNotifications')}</p>
+          <Typography.Label>{t('settings.defaultNotifications')}</Typography.Label>
           <div className="space-y-2">
             {NOTIFICATION_CATEGORIES.map((item) => (
               <div
@@ -268,9 +271,9 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                   <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                     {item.icon}
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">
+                  <Typography.Title size="sm" className="group-hover:text-[var(--nova-text-primary)] transition">
                     {item.label}
-                  </span>
+                  </Typography.Title>
                 </div>
                 <IconSegmented
                   options={NOTIFICATION_LEVELS}

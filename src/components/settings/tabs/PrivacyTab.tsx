@@ -163,13 +163,13 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                     <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                       {item.icon}
                     </div>
-                    <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">
+                    <Typography.Title size="sm" className="group-hover:text-[var(--nova-text-primary)] transition">
                       {item.label}
-                    </span>
+                    </Typography.Title>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[var(--nova-text-muted)]">{t('settings.phoneAccessCount', { count: grantedPhoneCount })}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[10px] font-medium text-[var(--nova-accent-color)]">
+                    <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.phoneAccessCount', { count: grantedPhoneCount })}</Typography.Caption>
+                    <span className="px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 font-medium text-[var(--nova-accent-color)]">
                       {grantedPhoneCount}
                     </span>
                   </div>
@@ -182,9 +182,9 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                   <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                     {item.icon}
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">
+                  <Typography.Title size="sm" className="group-hover:text-[var(--nova-text-primary)] transition">
                     {item.label}
-                  </span>
+                  </Typography.Title>
                 </div>
                 <IconSegmented
                   options={PRIVACY_SCOPES}
@@ -205,7 +205,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
         icon={<ShieldExclamationIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
-          <p className="text-[11px] text-[var(--nova-text-muted)]">{t('settings.blockedContactsComingSoon')}</p>
+          <Typography.Caption>{t('settings.blockedContactsComingSoon')}</Typography.Caption>
         </div>
       </SettingsSection>
 
@@ -238,14 +238,14 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                 {torStatus === 'error' && <XIcon className="w-4 h-4 text-red-400" />}
               </button>
               {torStatus !== 'idle' && (
-                <p className={`text-[10px] ${torStatus === 'connected' ? 'text-green-400' : torStatus === 'error' ? 'text-red-400' : 'text-[var(--nova-text-muted)]'}`}>
+                <Typography.Caption className={`${torStatus === 'connected' ? 'text-green-400' : torStatus === 'error' ? 'text-red-400' : 'text-[var(--nova-text-muted)]'}`}>
                   {torStatus === 'testing' && t('settings.torTesting')}
                   {torStatus === 'connecting' && t('settings.torConnecting')}
                   {torStatus === 'connected' && t('settings.torConnected')}
                   {torStatus === 'error' && t('settings.torError')}
-                </p>
+                </Typography.Caption>
               )}
-              <p className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.torTestDesc')}</p>
+              <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.torTestDesc')}</Typography.Caption>
             </div>
           )}
         </div>
@@ -257,7 +257,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
         description={t('settings.turnServersDesc')}
       >
         <div className="px-1 py-2 space-y-2">
-          <p className="text-[11px] text-[var(--nova-text-muted)]">{t('settings.turnServersComingSoon')}</p>
+          <Typography.Caption>{t('settings.turnServersComingSoon')}</Typography.Caption>
         </div>
       </SettingsSection>
     </>

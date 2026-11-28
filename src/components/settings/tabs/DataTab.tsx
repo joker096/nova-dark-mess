@@ -72,9 +72,9 @@ const AutoDownloadMediaType: React.FC<{
       <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--nova-surface-raised)]/50 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]">
         {MEDIA_TYPE_ICONS[mediaType]}
       </div>
-      <span className="text-[10px] text-[var(--nova-text-secondary)] text-center px-1 leading-tight">
+      <Typography.Caption className="text-[var(--nova-text-secondary)] text-center px-1 leading-tight">
         {t(`settings.autoDownload.mediaTypes.${mediaType}`, MEDIA_TYPE_LABELS[mediaType])}
-      </span>
+      </Typography.Caption>
       <label className="flex items-center gap-1.5 cursor-pointer">
         <input
           type="checkbox"
@@ -86,23 +86,23 @@ const AutoDownloadMediaType: React.FC<{
       </label>
       {isEnabled && maxSizeMB > 0 && (
         <div className="flex items-center gap-1">
-          <span className="text-[10px] text-[var(--nova-text-muted)]">≤</span>
+          <Typography.Caption className="text-[var(--nova-text-muted)]">≤</Typography.Caption>
           <input
             type="number"
             min="0"
             max="2000"
             value={maxSizeMB}
             onChange={(e) => handleMaxSizeChange(parseInt(e.target.value) || 0)}
-            className="w-14 px-1.5 py-0.5 text-[10px] text-[var(--nova-text-primary)] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded focus:border-[var(--nova-accent-color)] focus:outline-none"
+            className="w-14 px-1.5 py-0.5 text-[var(--nova-text-primary)] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded focus:border-[var(--nova-accent-color)] focus:outline-none"
             aria-label={t('settings.autoDownload.maxSizeMB', 'Max size (MB)')}
           />
-          <span className="text-[10px] text-[var(--nova-text-muted)]">MB</span>
+          <Typography.Caption className="text-[var(--nova-text-muted)]">MB</Typography.Caption>
         </div>
       )}
       {!isEnabled && (
-        <span className="text-[10px] text-[var(--nova-text-muted)] italic">
+        <Typography.Caption className="text-[var(--nova-text-muted)] italic">
           {t('settings.autoDownload.disabled', 'Disabled')}
-        </span>
+        </Typography.Caption>
       )}
     </div>
   );
@@ -241,9 +241,9 @@ export const DataTab = React.memo(function DataTab() {
         icon={<DatabaseIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-3">
-          <div className="text-right text-[12px] text-[var(--nova-text-secondary)] font-medium">
+          <Typography.Body size="sm" className="text-right text-[var(--nova-text-secondary)] font-medium">
             {t('settings.storageUsage')}: {formatBytes(storageBreakdown.total)}
-          </div>
+          </Typography.Body>
           <div className="space-y-2">
             {[
               { key: 'messages', label: t('settings.storageMessages'), icon: <ChromeIcon className="w-4 h-4" />, color: 'var(--nova-accent-color)' },
@@ -259,16 +259,16 @@ export const DataTab = React.memo(function DataTab() {
                   <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${item.color}15`, border: `1px solid ${item.color}40` }}>
                     <span style={{ color: item.color }}>{item.icon}</span>
                   </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] min-w-[80px]">{item.label}</span>
+                  <Typography.Title size="sm" className="min-w-[80px]">{item.label}</Typography.Title>
                   <div className="flex-1 h-2 rounded-full bg-[var(--nova-border-subtle)] overflow-hidden relative">
                     <div
                       className="h-full rounded-full transition-all duration-500 ease-out"
                       style={{ width: `${percent}%`, backgroundColor: item.color }}
                     />
                   </div>
-                  <span className="text-[11px] text-[var(--nova-text-muted)] tabular-nums w-[55px] text-right">
+                  <Typography.Caption className="tabular-nums w-[55px] text-right">
                     {formatBytes(size)} ({percent.toFixed(0)}%)
-                  </span>
+                  </Typography.Caption>
                 </div>
               );
             })}
@@ -288,9 +288,7 @@ export const DataTab = React.memo(function DataTab() {
                 {network === 'mobile' && <SignalIcon className="w-5 h-5 text-[var(--nova-text-secondary)]" />}
                 {network === 'wifi' && <WifiIcon className="w-5 h-5 text-[var(--nova-text-secondary)]" />}
                 {network === 'roaming' && <RoamingIcon className="w-5 h-5 text-[var(--nova-text-secondary)]" />}
-                <span className="text-[13px] font-medium text-[var(--nova-text-primary)]">
-                  {t(`settings.autoDownload.${network}`, NETWORK_CONDITION_LABELS[network])}
-                </span>
+                <Typography.Label>{t(`settings.autoDownload.${network}`, NETWORK_CONDITION_LABELS[network])}</Typography.Label>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 ml-7.5">
                 {(['photo', 'video', 'file', 'voice', 'videoNote'] as MediaType[]).map((mediaType) => (
@@ -421,7 +419,7 @@ export const DataTab = React.memo(function DataTab() {
                   style={{ width: `${(exportStep / 5) * 100}%` }}
                 />
               </div>
-              <p className="text-[13px] text-[var(--nova-text-secondary)] text-center">
+              <Typography.Body size="sm" className="text-[var(--nova-text-secondary)] text-center">
                 {exportStep > 0 && exportStep <= 5 && [
                   t('settings.exportStepCollecting'),
                   t('settings.exportStepMessages'),
@@ -429,20 +427,20 @@ export const DataTab = React.memo(function DataTab() {
                   t('settings.exportStepSettings'),
                   t('settings.exportStepWriting'),
                 ][exportStep - 1] || t('settings.exporting')}
-              </p>
+              </Typography.Body>
               {exportStep === 5 && exportFileName && (
-                <p className="text-[11px] text-green-400 text-center">
+                <Typography.Caption className="text-green-400 text-center">
                   {t('settings.exportDone', { fileName: exportFileName })}
-                </p>
+                </Typography.Caption>
               )}
               {exportStep === 5 && !exportFileName && (
-                <p className="text-[11px] text-red-400 text-center">
+                <Typography.Caption className="text-red-400 text-center">
                   {t('settings.exportFailed')}
-                </p>
+                </Typography.Caption>
               )}
               <div className="flex items-center justify-center gap-2">
                 <LoaderIcon className="w-5 h-5 text-[var(--nova-accent-color)] animate-spin" />
-                <span className="text-[11px] text-[var(--nova-text-muted)]">{exportStep}/5</span>
+                <Typography.Caption className="text-[var(--nova-text-muted)]">{exportStep}/5</Typography.Caption>
               </div>
             </div>
           </div>

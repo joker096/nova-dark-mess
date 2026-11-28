@@ -489,6 +489,11 @@ channel-orders/<orderId>.json
 `pending`/`expired`/`revoked`, частичную ротацию и недоступность новых эпох
 отозванному подписчику.
 
+Подписка требует proof of possession: клиент подписывает
+`nova-channel-subscribe-v1|…` ключом identity (`signChannelSubscribe`), сервер
+проверяет отпечаток, подпись и nonce; тесты — «server: channel subscribe
+proof of possession» (3) и блок в `channelSigning.test.ts` (2).
+
 ### Статус этапа 2 (2026-11-28, без денег)
 
 Paywall и заглушки в `ChannelScreen` подключены к `useChannelAccess`:

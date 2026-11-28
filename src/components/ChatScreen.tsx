@@ -166,13 +166,18 @@ import {
   type GroupJoinRequest,
   type GroupMembership} from '../lib/social/groupJoinRequests';
 import {
+  canWrite,
+  defaultGroupPermissions,
   ensureGroupRoles,
   getMemberRole,
   isGroupAdmin,
+  loadGroupPermissions,
   loadGroupRoles,
   mergeGroupRoles,
   removeMemberRole,
+  saveGroupPermissions,
   setMemberRole,
+  type GroupPermissions,
   type GroupRoles} from '../lib/social/groupRoles';
 import { FileTransferManager } from '../lib/p2p/fileTransfer';
 import { ReceiptManager, type ReceiptSignal } from '../lib/p2p/receipts';
@@ -428,6 +433,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [newMemberFingerprint, setNewMemberFingerprint] = useState('');
   const [groupInvite, setGroupInvite] = useState<{ token: string; link: string } | null>(null);
   const [groupRoles, setGroupRoles] = useState<GroupRoles>({});
+  const [groupPermissions, setGroupPermissions] = useState<GroupPermissions>(
+    defaultGroupPermissions(),
+  );
   const [joinRequests, setJoinRequests] = useState<GroupJoinRequest[]>(() =>
     chatItem?.type === 'group' ? loadJoinRequests(chatId) : [],
   );
@@ -751,12 +759,14 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       setGroupMembership(chatId, 'member');
       setMembershipStatus('member');
       setGroupRoles(stored);
+      setGroupPermissions(loadGroupPermissions(chatId));
       return;
     }
     // A device that arrived through an invite link has no role until an admin approves it:
     // never seed it as admin, or every invitee could edit the roster.
     setMembershipStatus(getGroupMembership(chatId));
     setGroupRoles(getGroupMembership(chatId) ? stored : ensureGroupRoles(chatId, localFingerprint));
+    setGroupPermissions(loadGroupPermissions(chatId));
   }, [chatId, localFingerprint]);
 
   // Ask the admins for membership. With a peer in the room the request rides
@@ -3645,6 +3655,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       return;
     }
 
+    // Granular permissions: members without write permission cannot send.
+    if (isGroupChat) {
+      const myRole = getMemberRole(groupRoles, localFingerprint);
+      if (!canWrite(groupPermissions, myRole)) {
+        triggerPinnedToast(t('chat.writeOnlyAdmins'));
+        return;
+      }
+    }
+
     const messageId = 'm-' + Date.now();
     const activeReply = forcedReplyTo !== undefined ? forcedReplyTo : replyingTo;
     const currentAttachment = stagedAttachment;
@@ -6429,6 +6448,80 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <p className="mt-1 text-[9px] text-[var(--nova-text-muted)]">
                 {t('chat.slowModeHint')}
               </p>
+            </div>
+
+            {/* Granular group permissions (admin only) */}
+            <div className="p-3 border-t border-[var(--nova-border-subtle)]">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+                  {t('chat.groupPermissions')}
+                </span>
+              </div>
+              <div className="space-y-2">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={groupPermissions.member.has('write')}
+                    onChange={() => {
+                      if (!currentUserIsGroupAdmin) return;
+                      const next = new Set(groupPermissions.member);
+                      if (next.has('write')) next.delete('write'); else next.add('write');
+                      setGroupPermissions((prev) => ({ ...prev, member: next }));
+                      saveGroupPermissions(chatId, {
+                        ...groupPermissions,
+                        member: next,
+                      });
+                    }}
+                    className="rounded bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-accent-color,#ff4e18)] focus:ring-0"
+                  />
+                  <span className="text-[11px] text-[var(--nova-text-secondary)]">
+                    {t('chat.permissionWriteMembers', 'Members can write')}
+                  </span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={groupPermissions.member.has('invite')}
+                    onChange={() => {
+                      if (!currentUserIsGroupAdmin) return;
+                      const next = new Set(groupPermissions.member);
+                      if (next.has('invite')) next.delete('invite'); else next.add('invite');
+                      setGroupPermissions((prev) => ({ ...prev, member: next }));
+                      saveGroupPermissions(chatId, {
+                        ...groupPermissions,
+                        member: next,
+                      });
+                    }}
+                    className="rounded bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-accent-color,#ff4e18)] focus:ring-0"
+                  />
+                  <span className="text-[11px] text-[var(--nova-text-secondary)]">
+                    {t('chat.permissionInviteMembers', 'Members can invite')}
+                  </span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={groupPermissions.member.has('pin')}
+                    onChange={() => {
+                      if (!currentUserIsGroupAdmin) return;
+                      const next = new Set(groupPermissions.member);
+                      if (next.has('pin')) next.delete('pin'); else next.add('pin');
+                      setGroupPermissions((prev) => ({ ...prev, member: next }));
+                      saveGroupPermissions(chatId, {
+                        ...groupPermissions,
+                        member: next,
+                      });
+                    }}
+                    className="rounded bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-accent-color,#ff4e18)] focus:ring-0"
+                  />
+                  <span className="text-[11px] text-[var(--nova-text-secondary)]">
+                    {t('chat.permissionPinMembers', 'Members can pin')}
+                  </span>
+                </label>
+                <p className="mt-1 text-[9px] text-[var(--nova-text-muted)]">
+                  {t('chat.groupPermissionsHint')}
+                </p>
+              </div>
             </div>
           </div>
         </div>
