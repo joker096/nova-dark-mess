@@ -6395,7 +6395,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
+              <Typography.Title size="sm" as="h3">{t('chat.reportBot', { defaultValue: 'Report bot' })}</Typography.Title>
               <button
                 onClick={() => setIsReportBotOpen(false)}
                 className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -6446,7 +6446,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
+              <Typography.Title size="sm" as="h3">{t('chat.blockBot', { defaultValue: 'Block bot' })}</Typography.Title>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
                 className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -6692,7 +6692,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">Thread</h3>
+              <Typography.Title size="sm" as="h3">Thread</Typography.Title>
               <button
                 onClick={() => setActiveThreadRootId(null)}
                 className="p-1.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"

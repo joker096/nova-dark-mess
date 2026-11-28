@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {IconAlertTriangle as AlertTriangle, IconArrowRight as ArrowRight, IconCalendarClock as CalendarClock, IconCheck as Check, IconChevronRight as ChevronRight, IconHelpCircle as CircleHelp, IconClock as Clock3, IconFileText as FileText, IconKey as KeyRound, IconLifebuoy as Lifebuoy, IconLock as Lock, IconMessageCircle as MessageCircle, IconMessage2 as MessageSquare, IconShieldExclamation as ShieldExclamation, IconShieldHeart as ShieldHeart, IconShieldCheck as ShieldCheck, IconX as X} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 import {
   appealDeadline,
   canAppeal,
@@ -101,7 +102,7 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
               <ShieldExclamation className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold leading-tight">{t('moderation.title')}</h3>
+              <Typography.Title size="sm" as="h3" className="leading-tight">{t('moderation.title')}</Typography.Title>
               <p className="text-[10px] text-white/40">{t('moderation.subtitle')}</p>
             </div>
           </div>
@@ -131,11 +132,11 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
                       {sanction.ruleId}
                     </span>
                   </div>
-                  <h2 className="mt-3 text-xl font-bold leading-tight">
+                  <Typography.Display size="md" as="h2" className="mt-3 leading-tight">
                     {sanction.status === 'appealed'
                       ? t('moderation.underAppeal')
                       : t('moderation.restrictedTitle')}
-                  </h2>
+                  </Typography.Display>
                   <p className="mt-1.5 text-[12px] leading-relaxed text-white/60">{sanction.reason}</p>
                   <div className="mt-3 grid grid-cols-2 gap-2 text-[10.5px]">
                     <div className="rounded-xl border border-white/10 bg-black/20 p-2.5">
@@ -263,7 +264,7 @@ export const SanctionScreen: React.FC<SanctionScreenProps> = ({ onClose, mode = 
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-emerald-400">
                   <ShieldCheck className="h-8 w-8" />
                 </div>
-                <h2 className="mt-3 text-lg font-bold">{t('moderation.clearTitle')}</h2>
+                <Typography.Title size="lg" as="h2" className="mt-3">{t('moderation.clearTitle')}</Typography.Title>
                 <p className="mx-auto mt-1 max-w-sm text-[11.5px] leading-relaxed text-[var(--nova-text-primary)]/50">
                   {t('moderation.clearBody')}
                 </p>

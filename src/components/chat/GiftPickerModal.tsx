@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { GIFT_PLANS } from '../../lib/gifts';
 import type { GiftPlanId } from '../../types/messenger';
+import { Typography } from '../../lib/ui';
 
 interface GiftPickerModalProps {
   isOpen: boolean;
@@ -48,9 +49,9 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
               <Gift className="h-5 w-5" />
             </div>
             <div>
-              <h3 id="gift-picker-title" className="text-sm font-bold leading-tight">
+              <Typography.Title size="sm" as="h3" id="gift-picker-title" className="leading-tight">
                 {t('gift.pickTitle')}
-              </h3>
+              </Typography.Title>
               <p className="text-[10px] text-[var(--nova-text-muted)]">{t('gift.pickSubtitle')}</p>
             </div>
           </div>

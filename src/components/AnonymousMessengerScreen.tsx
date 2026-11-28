@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconPaperclip as Paperclip, IconPhone as Phone, IconSend as Send, IconShieldCheck as ShieldCheck, IconVideo as Video} from '@tabler/icons-react';
+import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconPaperclip as Paperclip, IconPhone as Phone, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash as Trash2, IconVideo as Video} from '@tabler/icons-react';
 import { toDataURL } from 'qrcode';
 import { useLanguage } from '../context/LanguageContext';
 import { sanitizeDownloadMime } from '../lib/security/safeUrl';
@@ -70,7 +70,16 @@ import {
   shouldEmitCoverTraffic,
   type BatteryStatus,
   type PrivacyPrefs} from '../lib/network/privacyMode';
-import { clearPendingPremiumGiftOrder, purchasePremiumGiftCode } from '../lib/premium';
+import { clearPendingPremiumGiftOrder, purchasePremiumGiftCode, activatePremiumLicense } from '../lib/premium';
+import { GiftBubble } from './chat/GiftBubble';
+import {
+  encodeGiftMessage,
+  markGiftMessage,
+  decodeGiftMessage,
+  decodeGiftClaimed,
+  getGiftPlan,
+} from '../lib/gifts';
+import type { GiftData, GiftPlanId } from '../types/messenger';
 
 const STORAGE_KEY = 'anon_messenger_state_v1';
 const FAILURES_KEY = 'anon_relay_failures_v1';
@@ -135,6 +144,7 @@ interface StoredMessage {
   createdAt: number;
   status?: 'queued' | 'sent' | 'error';
   file?: StoredFile;
+  gift?: GiftData;
 }
 
 interface StoredContact {
@@ -363,6 +373,7 @@ export const AnonymousMessengerScreen: React.FC<{
   const [isBusy, setIsBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const [openingGiftId, setOpeningGiftId] = useState<string | null>(null);
   // Identity keys the spam limiter paused during this session. The limiter
   // itself persists to localStorage, so the list is only a render trigger.
   const [rateLimitedKeys, setRateLimitedKeys] = useState<string[]>([]);
@@ -1135,6 +1146,46 @@ export const AnonymousMessengerScreen: React.FC<{
               acknowledgements.set(inbox.queueId, bucket);
               continue;
             }
+            const giftPayload = decodeGiftMessage(packet.body);
+            let messageBody = packet.body;
+            let messageGift: GiftData | undefined;
+            if (giftPayload) {
+              messageGift = {
+                code: giftPayload.code,
+                plan: giftPayload.plan,
+                days: giftPayload.days,
+                note: giftPayload.note,
+                status: 'unclaimed',
+              };
+            } else {
+              // A sender's confirmation that a previously sent gift was claimed.
+              const claimedGiftId = decodeGiftClaimed(packet.body);
+              if (claimedGiftId) {
+                next = {
+                  ...next,
+                  contacts: next.contacts.map((entry) =>
+                    entry.id === contactId
+                      ? {
+                          ...entry,
+                          messages: entry.messages.map((m) =>
+                            m.id === claimedGiftId && m.gift
+                              ? {
+                                  ...m,
+                                  gift: { ...m.gift, status: 'claimed', claimedAt: Date.now(), code: undefined },
+                                }
+                              : m,
+                          ),
+                        }
+                      : entry,
+                  ),
+                };
+                changed = true;
+                const bucket = acknowledgements.get(inbox.queueId) ?? { inbox, packetIds: [] };
+                bucket.packetIds.push(packet.packetId);
+                acknowledgements.set(inbox.queueId, bucket);
+                continue;
+              }
+            }
             next = {
               ...next,
               contacts: next.contacts.map((entry) =>
@@ -1145,9 +1196,10 @@ export const AnonymousMessengerScreen: React.FC<{
                         ...entry.messages,
                         {
                           id: packet.packetId,
-                          body: packet.body,
+                          body: messageBody,
                           fromMe: false,
                           createdAt: Date.now(),
+                          gift: messageGift,
                         },
                       ].slice(-MAX_STORED_MESSAGES),
                     }
@@ -1669,11 +1721,33 @@ export const AnonymousMessengerScreen: React.FC<{
       return;
     }
 
-    const body = t('anonymous.giftMessage', { code: gift.code });
+    // The code travels only inside the encoded E2EE payload: never as plain
+    // message body, never in the chat-list preview or localStorage text.
+    const plan: GiftPlanId = 'premium';
+    const { days } = getGiftPlan(plan) ?? { days: 30 };
+    const body = encodeGiftMessage({
+      messageId: gift.messageId,
+      code: gift.code,
+      plan,
+      days,
+    });
+    const giftData: GiftData = {
+      code: gift.code,
+      plan,
+      days,
+      status: 'unclaimed',
+    };
     const existing = entry.messages.find((message) => message.id === gift.messageId);
     const queued: StoredMessage = existing
-      ? { ...existing, status: 'queued' }
-      : { id: gift.messageId, body, fromMe: true, createdAt: gift.createdAt, status: 'queued' };
+      ? { ...existing, status: 'queued', gift: giftData }
+      : {
+          id: gift.messageId,
+          body,
+          fromMe: true,
+          createdAt: gift.createdAt,
+          status: 'queued',
+          gift: giftData,
+        };
     const queuedState: AnonymousMessengerState = {
       ...stateRef.current,
       contacts: stateRef.current.contacts.map((contact) =>
@@ -1731,6 +1805,63 @@ export const AnonymousMessengerScreen: React.FC<{
     }
     if (sent) setStatus(t('anonymous.giftSent'));
     else setError(sendError ? friendlyError(sendError) : t('anonymous.giftDeliveryFailed'));
+  };
+
+  /** Redeems the gift code on this device and tells the sender it is done. */
+  const handleOpenGift = async (message: StoredMessage) => {
+    const code = message.gift?.code;
+    if (!code || openingGiftId) return;
+
+    setOpeningGiftId(message.id);
+    try {
+      const result = await activatePremiumLicense(code);
+      if (!result.ok) {
+        const reason = String(result.error || '');
+        setError(
+          reason.includes('expired')
+            ? t('gift.expired')
+            : reason.includes('already')
+              ? t('gift.already')
+              : reason.includes('device')
+                ? t('gift.deviceMismatch')
+                : t('gift.activationFailed'),
+        );
+        return;
+      }
+
+      setState((prev) => ({
+        ...prev,
+        contacts: prev.contacts.map((entry) =>
+          entry.id === selectedContactId
+            ? {
+                ...entry,
+                messages: entry.messages.map((m) =>
+                  m.id === message.id && m.gift
+                    ? { ...m, gift: { ...m.gift, status: 'claimed', claimedAt: Date.now(), code: undefined } }
+                    : m,
+                ),
+              }
+            : entry,
+        ),
+      }));
+      const selected = selectedContact;
+      if (selected) {
+        const claimTransport = getTransport(selected.contact.peerInvite.relayUrl);
+        if (claimTransport) {
+          void sendContactMessage(
+            claimTransport,
+            selected.contact,
+            markGiftMessage(message.id),
+            { standbyTransport: null },
+          ).catch(() => undefined);
+        }
+      }
+      setStatus(t('gift.activatedToast'));
+    } catch {
+      setError(t('gift.activationFailed'));
+    } finally {
+      setOpeningGiftId(null);
+    }
   };
 
   const giftPremiumToSelectedContact = async () => {
@@ -2354,6 +2485,13 @@ export const AnonymousMessengerScreen: React.FC<{
                           {Math.max(1, Math.ceil(message.file.size / 1024))} KB
                         </span>
                       </a>
+                    ) : message.gift ? (
+                      <GiftBubble
+                        gift={message.gift}
+                        isMine={message.fromMe}
+                        busy={openingGiftId === message.id}
+                        onOpen={() => void handleOpenGift(message)}
+                      />
                     ) : (
                       <p className="whitespace-pre-wrap break-words">{message.body}</p>
                     )}

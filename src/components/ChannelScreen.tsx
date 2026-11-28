@@ -46,7 +46,7 @@ import {
   IconFilter as ListFilter,
 } from '@tabler/icons-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
-import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar } from '../lib/ui';
+import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar, Typography } from '../lib/ui';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
 import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
@@ -1664,9 +1664,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     {/* Title & menu */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-[14.5px] font-bold leading-snug text-[var(--nova-text-primary)]">
+                        <Typography.Title size="md" as="h3" className="leading-snug">
                           {post.title}
-                        </h3>
+                        </Typography.Title>
                         {(post.isPinned || post.editedAt || post.forwardedFrom) && (
                           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--nova-text-muted)]">
                             {post.isPinned && (
@@ -2270,7 +2270,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
           <div className="w-full max-w-3xl bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
+              <Typography.Title size="lg" as="h2">{t('channel.statistics', 'Statistics')}</Typography.Title>
               <button onClick={() => setStatsPanelOpen(false)} aria-label={t('a11y.closeStatistics')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
                 <X className="w-4 h-4" />
               </button>
@@ -2306,7 +2306,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Growth Chart (mock) */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsGrowth', 'Growth')}</h3>
+              <Typography.Label as="h3">{t('channel.statsGrowth', 'Growth')}</Typography.Label>
               <div className="h-32 flex items-end justify-between gap-1">
                 {growthData.map((day, i) => (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1">
@@ -2323,7 +2323,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Top Posts */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsTopPosts', 'Top posts by engagement')}</h3>
+              <Typography.Label as="h3">{t('channel.statsTopPosts', 'Top posts by engagement')}</Typography.Label>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {topPosts.slice(0, 5).map((post) => (
                   <div key={post.id} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
@@ -2345,10 +2345,10 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             {!channel.isOwned ? null : (
               <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)] flex items-center gap-2">
+                  <Typography.Label as="h3" className="flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-amber-400" />
                     {t('channel.statsAdRevenue', 'Ad Revenue')}
-                  </h3>
+                  </Typography.Label>
                   {adStatsLoading && (
                     <div className="w-4 h-4 border-2 border-[var(--nova-accent-color)] border-t-transparent rounded-full animate-spin" />
                   )}
@@ -2385,7 +2385,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Media Gallery Section */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsMedia', 'Media Gallery')}</h3>
+              <Typography.Label as="h3">{t('channel.statsMedia', 'Media Gallery')}</Typography.Label>
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                 {mediaItems.slice(0, 12).map((item, idx) => (
                   <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] relative group cursor-pointer">
@@ -2444,7 +2444,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setAdminsPanelOpen(false)}>
           <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.manageAdmins', 'Manage admins')}</h2>
+              <Typography.Title size="lg" as="h2">{t('channel.manageAdmins', 'Manage admins')}</Typography.Title>
               <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('a11y.closeAdmins')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
                 <X className="w-4 h-4" />
               </button>

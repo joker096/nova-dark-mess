@@ -22,6 +22,7 @@ import {
 } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 import { submitReport } from '../lib/moderation/store';
 import type {
   ModerationReport,
@@ -118,9 +119,9 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-bold text-white">
+            <Typography.Title size="sm" as="h3" className="truncate">
               {submitted ? t('moderation.receivedTitle') : title}
-            </h3>
+            </Typography.Title>
             <p className="truncate text-[10px] text-white/45">
               {submitted
                 ? t('moderation.caseId', { id: submitted.id.slice(-8) })

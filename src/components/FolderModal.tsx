@@ -2,11 +2,12 @@ import React, { useState, useMemo } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 import {IconX as X,
   IconCheck as Check,
   IconFolderPlus as FolderPlus,
-  IconTrashX as Trash2,
   IconTrash as Trash,
+  IconTrash as Trash2,
   IconFolder as Folder,
   IconUser as User,
   IconBriefcase as Briefcase,
@@ -27,7 +28,6 @@ import {IconX as X,
   IconPlus as Plus,
   IconMessageCircle as MessageCircle,
   IconMessageCircle as MessageSquare,
-  IconTrash as TrashX,
 } from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';
@@ -485,9 +485,9 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               <FolderPlus className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 id="folder-modal-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight truncate">
+              <Typography.Title size="sm" as="h3" id="folder-modal-title" className="leading-tight truncate">
                 {editingFolder ? t('foldersObj.editTitle') : t('foldersObj.title')}
-              </h3>
+              </Typography.Title>
               <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('foldersObj.subtitle')}</p>
             </div>
           </div>

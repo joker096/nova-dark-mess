@@ -1401,9 +1401,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {Object.keys(groupedMedia).map((month) => (
               <div key={month} className="space-y-2">
                 <div className="flex items-center justify-between px-0.5">
-                  <h3 className="text-[11px] font-bold text-[var(--nova-text-muted)] tracking-wider uppercase">
-                    {month}
-                  </h3>
+                  <Typography.Label as="h3">{month}</Typography.Label>
                   <span className="text-[10px] text-[var(--nova-text-muted)]">
                     {t('profile.itemsCount', { count: groupedMedia[month].length })}
                   </span>
@@ -1580,7 +1578,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.qrCodeTitle', { name: profile.name })}</h3>
+            <Typography.Title size="lg" as="h3">{t('profile.qrCodeTitle', { name: profile.name })}</Typography.Title>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {qrDataUrl ? (
                 <img src={qrDataUrl} alt="QR Code" className="w-48 h-48 rounded-lg" />
@@ -1857,7 +1855,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.safetyNumberTitle')}</h3>
+            <Typography.Title size="lg" as="h3">{t('profile.safetyNumberTitle')}</Typography.Title>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
                 <img src={safetyQrUrl} alt="Safety QR" className="w-44 h-44 rounded-lg" />
@@ -1911,7 +1909,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.linkNewDevice')}</h3>
+            <Typography.Title size="lg" as="h3">{t('profile.linkNewDevice')}</Typography.Title>
             <div className="flex gap-1 p-1 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl">
               <button
                 onClick={() => {

@@ -336,7 +336,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
     }, [clampPosition]);
 
     const handleZoomWheel = useCallback((e: React.WheelEvent) => {
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       if (activeLightboxItem?.type !== 'image') return;
       setZoom((prev) => {
         const scale = clampScale(prev.scale - e.deltaY * 0.002);

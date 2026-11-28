@@ -106,7 +106,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
             type="button"
             onClick={() => setShowList(!showList)}
             className="text-[11px] text-[var(--nova-accent-color)] hover:underline"
-            testId={`${testIdPrefix}-toggle`}
+            data-testid={`${testIdPrefix}-toggle`}
           >
             {showList ? t('settings.hideList') : t('settings.showList')} ({items.length})
           </button>
@@ -119,7 +119,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('settings.searchContacts')}
               className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:border-[var(--nova-accent-color)] focus:outline-none focus:ring-1 focus:ring-[var(--nova-accent-color)]"
-              testId={`${testIdPrefix}-search`}
+              data-testid={`${testIdPrefix}-search`}
             />
             {items.length === 0 ? (
               <div className="py-4 text-center text-[var(--nova-text-tertiary)] text-sm">{emptyText}</div>
@@ -132,7 +132,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                     <div
                       key={c.id}
                       className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group"
-                      testId={`${testIdPrefix}-contact-${c.id}`}
+                      data-testid={`${testIdPrefix}-contact-${c.id}`}
                     >
                       <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] overflow-hidden">
                         {avatar ? (
@@ -155,7 +155,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                         onChange={(v) => setNotificationException(c.id, v)}
                         ariaLabel={`${contactName} notification level`}
                         className="flex-1 justify-end max-w-xs"
-                        testId={`${testIdPrefix}-level-${c.id}`}
+                        data-testid={`${testIdPrefix}-level-${c.id}`}
                       />
                     </div>
                   );
@@ -182,14 +182,13 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
             onClick={() => updateAppSetting('notificationSound', (v) => !v)}
             badge={state.app.notificationSound ? <Volume2Icon className="w-4 h-4" /> : <VolumeXIcon className="w-4 h-4" />}
             tone="default"
-            testId="settings-notification-sound"
+            data-testid="settings-notification-sound"
           />
           {state.app.notificationSound && (
             <div className="flex flex-wrap gap-1.5 px-1 py-1" role="radiogroup" aria-label={t('settings.notificationSound')}>
               {SOUND_IDS.map((id) => (
-                <button
+                <div
                   key={id}
-                  onClick={() => handleSoundSelect(id)}
                   className={`px-3 py-2 rounded-full text-[11px] border transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
                     soundId === id
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/45 text-[var(--nova-text-primary)]'
@@ -198,6 +197,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                   role="radio"
                   aria-checked={soundId === id}
                   aria-label={id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
+                  onClick={() => handleSoundSelect(id)}
                 >
                   {id !== 'silent' && (
                     <button
@@ -214,7 +214,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                     </button>
                   )}
                   {id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
-                </button>
+                </div>
               ))}
             </div>
           )}
@@ -225,7 +225,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
             description={t('settings.vibrationDesc')}
             onClick={() => updateAppSetting('vibration', (v) => !v)}
             badge={state.app.vibration ? <VibrationIcon className="w-4 h-4" /> : <XIcon className="w-4 h-4" />}
-            testId="settings-vibration"
+            data-testid="settings-vibration"
           />
 
           <SettingsTile
@@ -234,7 +234,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
             description={t('settings.previewMessagesDesc')}
             onClick={() => updateAppSetting('previewMessages', (v) => !v)}
             badge={state.app.previewMessages ? <Check className="w-4 h-4" /> : <XIcon className="w-4 h-4" />}
-            testId="settings-preview-messages"
+            data-testid="settings-preview-messages"
           />
 
           <SettingsTile
@@ -243,7 +243,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
             description={t('settings.pushNotificationsDesc')}
             onClick={() => updateAppSetting('pushEnabled', (v) => !v)}
             badge={state.app.pushEnabled ? <BellIcon className="w-4 h-4" /> : <BellIcon className="w-4 h-4" />}
-            testId="settings-push-notifications"
+            data-testid="settings-push-notifications"
           />
         </div>
       </SettingsSection>
@@ -275,7 +275,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                   onChange={(v) => updateNotificationSetting(item.key, v)}
                   ariaLabel={item.label}
                   className="min-w-0 flex-1 justify-end"
-                  testId={`settings-notify-${item.key}`}
+                  data-testid={`settings-notify-${item.key}`}
                 />
               </div>
             ))}

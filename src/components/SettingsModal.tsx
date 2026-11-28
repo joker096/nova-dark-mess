@@ -2813,7 +2813,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
+              <Typography.Title size="sm" as="h3">{t('bot.install')}</Typography.Title>
               <button
                 onClick={() => setInstallOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2901,7 +2901,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
+              <Typography.Title size="sm" as="h3">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</Typography.Title>
               <button
                 onClick={() => setDevRegistryOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2978,7 +2978,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
+              <Typography.Title size="sm" as="h3">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</Typography.Title>
               <button
                 onClick={() => setInstallFromFile(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"

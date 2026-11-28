@@ -1052,21 +1052,18 @@ describe('AnonymousMessengerScreen', () => {
 
     await screen.findByText('anonymous.giftSent');
     expect(mocks.purchasePremiumGiftCode).toHaveBeenCalledWith('peer-1');
-    expect(mocks.sendContactMessage).toHaveBeenCalledWith(
-      expect.anything(),
-      contact,
-      expect.stringContaining('anonymous.giftMessage'),
-      { standbyTransport: null },
-    );
+    const [, , body] = mocks.sendContactMessage.mock.calls.at(-1)!.slice(0, 3);
+    expect(typeof body).toBe('string');
+    expect((body as string).startsWith('nova-gift:v1:')).toBe(true);
     expect(mocks.clearPendingPremiumGiftOrder).toHaveBeenCalledTimes(1);
     const finalState = mocks.db.saveSetting.mock.calls.at(-1)?.[1] as typeof state & {
       pendingPremiumGift?: unknown;
-      contacts: Array<{ messages: Array<{ body: string; status: string }> }>;
+      contacts: Array<{ messages: Array<{ body: string; status: string; gift?: unknown }> }>;
     };
     expect(finalState.pendingPremiumGift).toBeUndefined();
     expect(finalState.contacts[0].messages.at(-1)).toMatchObject({
-      body: 'anonymous.giftMessage',
       status: 'sent',
+      gift: { plan: 'premium', status: 'unclaimed' },
     });
   }, 30000);
 
