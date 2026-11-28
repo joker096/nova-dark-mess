@@ -868,7 +868,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'restoreBackup' && (
             <div className="space-y-3" data-testid="onboarding-restore-backup">
-              <h2 className="text-lg font-bold">{t('settings.importBackup')}</h2>
+              <Typography.Title size="md" as="h2">{t('settings.importBackup')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBackupBody')}</p>
               <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-file">
                 {t('onboarding.backupFileLabel')}
@@ -916,7 +916,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'security' && (
             <div className="space-y-3" data-testid="onboarding-security">
-              <h2 className="text-lg font-bold">{t('onboarding.securityTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.securityTitle')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.securityBody')}</p>
               <input
                 value={pin}
