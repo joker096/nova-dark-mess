@@ -586,7 +586,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'choice' && (
             <div className="space-y-3" data-testid="onboarding-choice">
-              <h2 className="text-lg font-bold">{t('onboarding.restoreOption')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.restoreOption')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">
                 {t('onboarding.restoreOptionDesc')}
               </p>
@@ -635,7 +635,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'nickname' && (
             <div className="space-y-4" data-testid="onboarding-nickname">
-              <h2 className="text-lg font-bold">{t('onboarding.nameLabel')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.nameLabel')}</Typography.Title>
               <input
                 autoFocus
                 value={nickname}
