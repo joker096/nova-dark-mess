@@ -88,6 +88,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         phone: account.phone,
         avatar: account.avatar,
         status: account.status,
+        bio: account.bio,
       }
     : { ...baseProfile, ...(contactOverride ?? {}) };
   const initials = profile.name
@@ -216,6 +217,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [phoneRevealed, setPhoneRevealed] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
+  const [editingBio, setEditingBio] = useState(false);
+  const [bioDraft, setBioDraft] = useState('');
   const [fieldDraft, setFieldDraft] = useState('');
   const [showContactEdit, setShowContactEdit] = useState(false);
   const [contactDraft, setContactDraft] = useState({ name: '', nickname: '', phone: '' });
@@ -855,6 +858,70 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <p className="text-xs text-[var(--nova-text-muted)] mt-0.5">
           {profile.status}
         </p>
+
+        {/* Bio row (own profile only) */}
+        {isOwnProfile && (
+          <div className="flex items-start gap-2.5 mt-1.5">
+            {editingBio ? (
+              <>
+                <input
+                  value={bioDraft}
+                  onChange={(e) => setBioDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const next = bioDraft.trim();
+                      updateAccount({ bio: next });
+                      setEditingBio(false);
+                    }
+                    if (e.key === 'Escape') setEditingBio(false);
+                  }}
+                  autoFocus
+                  aria-label={t('profile.bio')}
+                  className="flex-1 px-3 py-1.5 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-accent-color)]/50 text-sm text-[var(--nova-text-primary)] outline-none max-w-[260px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateAccount({ bio: bioDraft.trim() });
+                    setEditingBio(false);
+                  }}
+                  className="p-1.5 rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition hover:opacity-90"
+                  title={t('common.save')}
+                  aria-label={t('common.save')}
+                >
+                  <Check className="w-3 h-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingBio(false)}
+                  className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
+                  title={t('common.cancel')}
+                  aria-label={t('common.cancel')}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-[11px] text-[var(--nova-text-secondary)] break-words min-w-[120px] max-w-[260px]">
+                  {profile.bio || t('profile.bioPlaceholder')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBioDraft(profile.bio);
+                    setEditingBio(true);
+                  }}
+                  className="p-1.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                  title={t('common.edit')}
+                  aria-label={t('common.edit')}
+                >
+                  <Edit className="w-3.5 h-3.5" />
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Quick Action Buttons */}
         <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-3 mt-6 w-full max-w-[360px]`}>

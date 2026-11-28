@@ -41,6 +41,16 @@ describe('account store', () => {
     expect(loadAccount()).toEqual(updated);
   });
 
+  it('persists and reloads the bio field', () => {
+    const updated = updateAccount({ bio: '  Hey there  ' });
+    expect(updated.bio).toBe('Hey there');
+    expect(loadAccount().bio).toBe('Hey there');
+  });
+
+  it('defaults bio to an empty string', () => {
+    expect(loadAccount().bio).toBe('');
+  });
+
   it('keeps the stable account id even if a stored profile tries to change it', () => {
     const original = loadAccount();
     // A regular nickname: short unpaid ones are rejected by `saveAccount`.

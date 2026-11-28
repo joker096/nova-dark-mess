@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Typography } from '../lib/ui';
 import {
   IconX as X,
   IconCheck as Check,
@@ -1570,7 +1571,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <Palette className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight truncate">{t('settings.title')}</h3>
+              <Typography.Title size="sm" as="h3" id="settings-title" className="leading-tight truncate">{t('settings.title')}</Typography.Title>
               <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('app.name')}</p>
             </div>
           </div>
@@ -1789,7 +1790,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="space-y-4">
             <div className="text-center py-2">
               <Crown className="w-12 h-12 mx-auto text-[var(--nova-accent-color)]" />
-              <h4 className="mt-2 text-lg font-bold text-[var(--nova-text-primary)]">{premium ? t('settings.premiumActive') : t('settings.premiumTitle')}</h4>
+              <Typography.Title size="md" as="h4" className="mt-2">{premium ? t('settings.premiumActive') : t('settings.premiumTitle')}</Typography.Title>
               <p className="mt-1 text-[13px] text-[var(--nova-text-secondary)]">{premium ? t('settings.premiumActiveDesc') : t('settings.premiumDesc')}</p>
               {freeDaysRemaining() > 0 && !premium && (
                 <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-xs font-medium">
@@ -2008,11 +2009,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2 text-center overflow-x-auto no-scrollbar min-w-0">
               <div className="p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-                <p className="text-2xl font-bold text-[var(--nova-text-primary)]">{analyticsMessageCount}</p>
+                <Typography.Display size="md" as="p">{analyticsMessageCount}</Typography.Display>
                 <p className="text-[11px] text-[var(--nova-text-muted)]">{t('analytics.totalMessages')}</p>
               </div>
               <div className="p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-                <p className="text-2xl font-bold text-[var(--nova-text-primary)]">{analyticsActiveChats}</p>
+                <Typography.Display size="md" as="p">{analyticsActiveChats}</Typography.Display>
                 <p className="text-[11px] text-[var(--nova-text-muted)]">{t('analytics.activeChats')}</p>
               </div>
             </div>
@@ -2327,9 +2328,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">
+              <Typography.Title size="sm" as="h3">
                 {backupModal.mode === 'export' ? t('settings.exportBackup') : t('settings.importBackup')}
-              </h3>
+              </Typography.Title>
               <button
                 onClick={() => setBackupModal(null)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2487,7 +2488,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
+              <Typography.Title size="sm" as="h3">{t('settings.showSeedPhrase')}</Typography.Title>
               <button
                 onClick={() => setShowSeedPhraseModal(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"

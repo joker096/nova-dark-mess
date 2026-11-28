@@ -183,6 +183,7 @@ export function createAccountFromOnboarding(
     phone,
     avatar,
     status,
+    bio: '',
     createdAt: Date.now(),
     isPrimary: false,
     addedAt: Date.now(),

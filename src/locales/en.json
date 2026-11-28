@@ -865,6 +865,7 @@
     "name": "Name",
     "username": "Username",
     "bio": "Bio",
+    "bioPlaceholder": "Add a bio…",
     "phone": "Phone",
     "email": "Email",
     "status": "Status",

@@ -595,7 +595,7 @@ describe('ChatScreen - Premium gifts', () => {
 
   afterEach(() => {
     CONVERSATION_HISTORIES.katie = (CONVERSATION_HISTORIES.katie ?? []).filter(
-      (message) => message.id !== 'gift-test-1',
+      (message) => !(message.gift && message.id.startsWith('gift-')),
     );
   });
 
@@ -626,6 +626,21 @@ describe('ChatScreen - Premium gifts', () => {
       expect(screen.getByTestId('gift-bubble').getAttribute('data-gift-status')).toBe('claimed'),
     );
     expect(screen.getByTestId('gift-bubble').textContent).not.toContain('AAAA');
+  });
+
+  it('buys the chosen term and renders it as a gift bubble', async () => {
+    renderChat();
+
+    fireEvent.click(screen.getByRole('button', { name: 'chat.moreActions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'chat.contactInfo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'gift.menu' }));
+    fireEvent.click(screen.getByTestId('gift-plan-premium_90'));
+    fireEvent.click(screen.getByRole('button', { name: 'gift.buy' }));
+
+    await waitFor(() => expect(screen.getByTestId('gift-bubble')).toBeTruthy());
+    expect(screen.getByTestId('gift-bubble').textContent).toContain('gift.awaiting');
+    expect(screen.getByTestId('gift-bubble').textContent).not.toContain('NOVA-GIFT');
+    expect(giftMocks.purchase).toHaveBeenCalledWith('katie', { plan: 'premium_90' });
   });
 
   it('opens the gift picker from the direct chat actions menu', () => {

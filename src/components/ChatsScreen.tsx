@@ -36,7 +36,8 @@ import {
   IconCheck as Check,
   IconBellOff as BellOff,
   IconDotsVertical as MoreVertical,
-  IconEdit as EditIcon} from "@tabler/icons-react";
+  IconEdit as EditIcon,
+  IconChevronDown as ArrowDown} from "@tabler/icons-react";
 import { getAllDrafts, subscribeDraftChanges } from "../lib/messaging/drafts";
 
 import {
@@ -963,13 +964,7 @@ export const ChatsScreen = forwardRef<
                       },
                     ]
                   : []),
-                {
-                  key: 'premium',
-                  label: t('premium.title'),
-                  icon: <Sparkles />,
-                  separatorBefore: true,
-                  onSelect: onOpenPremium,
-                },
+                
                 {
                   key: 'settings',
                   label: t('settings.title'),
