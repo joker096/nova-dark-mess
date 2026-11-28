@@ -137,6 +137,68 @@ export function verifyChannelEpoch(
   }
 }
 
+export const CHANNEL_SUBSCRIBE_VERSION = 'nova-channel-subscribe-v1';
+
+export interface ChannelSubscribeProof {
+  /** Base64 Ed25519 identity key of the subscriber. */
+  signingPub: string;
+  ts: number;
+  nonce: string;
+  /** Base64 Ed25519 identity signature over `channelSubscribeMessage`. */
+  sig: string;
+}
+
+export function channelSubscribeMessage(options: {
+  ch: string;
+  fp: string;
+  x25519Pub: string;
+  plan: string;
+  ts: number;
+  nonce: string;
+}): string {
+  return [
+    CHANNEL_SUBSCRIBE_VERSION,
+    options.ch,
+    options.fp,
+    options.x25519Pub,
+    options.plan,
+    String(options.ts),
+    options.nonce,
+  ].join('|');
+}
+
+/**
+ * Proof of possession for `POST /api/channels/:id/subscribe`: the identity key
+ * signs the fingerprint, encryption key and plan, so a third party cannot
+ * create or replay an entitlement under someone else's fingerprint.
+ */
+export function signChannelSubscribe(
+  identity: UserIdentity,
+  channelId: string,
+  x25519Pub: string,
+  plan: string,
+  options: { ts?: number; nonce?: string } = {},
+): ChannelSubscribeProof {
+  const ts = options.ts ?? Date.now();
+  const nonce = options.nonce ?? bufferToHex(crypto.getRandomValues(new Uint8Array(16)));
+  return {
+    signingPub: identity.signingPublicKey,
+    ts,
+    nonce,
+    sig: signWithIdentity(
+      identity,
+      channelSubscribeMessage({
+        ch: channelId,
+        fp: identity.fingerprint,
+        x25519Pub,
+        plan,
+        ts,
+        nonce,
+      }),
+    ),
+  };
+}
+
 export interface ChannelAuthorRequest {
   method: string;
   /** Exact request path that is signed, including any prefix. */

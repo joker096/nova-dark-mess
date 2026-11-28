@@ -14,6 +14,7 @@ import {
   IconSegmented,
   type IconSegmentOption,
 } from '../settingsPrimitives';
+import { Typography } from '../../../lib/ui';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { CryptoCheckoutModal } from '../../../components/CryptoCheckoutModal';
 import {
@@ -59,9 +60,9 @@ const THEME_OPTIONS: Array<{
 ];
 
 const FONT_SIZE_OPTIONS: IconSegmentOption<FontSize>[] = [
-  { value: 'small', label: 'Small', icon: <span className="text-[11px] font-bold">A</span> },
-  { value: 'medium', label: 'Medium', icon: <span className="text-[14px] font-bold">A</span> },
-  { value: 'large', label: 'Large', icon: <span className="text-[18px] font-bold">A</span> },
+  { value: 'small', label: 'Small', icon: <Typography.Caption className="font-bold">A</Typography.Caption> },
+  { value: 'medium', label: 'Medium', icon: <Typography.Body size="sm" className="font-bold">A</Typography.Body> },
+  { value: 'large', label: 'Large', icon: <Typography.Title size="sm" className="font-bold">A</Typography.Title> },
 ];
 
 const FAB_SIDE_OPTIONS: IconSegmentOption<'left' | 'right'>[] = [
@@ -158,13 +159,13 @@ const RadioCard = React.memo(function RadioCard({
     >
       {getPreview()}
       <div className="text-center w-full">
-        <span className={`text-sm font-medium ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}`}>
+        <Typography.Body size="sm" className={`font-medium ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}`}>
           {label}
-        </span>
+        </Typography.Body>
         {description && (
-          <span className="text-[11px] text-[var(--nova-text-tertiary)]">
+          <Typography.Caption className="text-[var(--nova-text-tertiary)]">
             {description}
-          </span>
+          </Typography.Caption>
         )}
       </div>
       {isSelected && (
@@ -173,7 +174,7 @@ const RadioCard = React.memo(function RadioCard({
         </div>
       )}
       {isPremiumLocked && (
-        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[11px] font-bold">
+        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center">
           <LockIcon className="w-3 h-3 fill-[var(--nova-text-primary)]" />
         </div>
       )}
@@ -229,11 +230,11 @@ const ChatColorOption = React.memo(function ChatColorOption({
           </div>
         )}
       </div>
-      <span className={`text-[11px] font-medium ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}`}>
+      <Typography.Caption className={`font-medium ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}`}>
         {label}
-      </span>
+      </Typography.Caption>
       {isPremiumLocked && (
-        <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[11px] font-bold">
+        <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center">
           <LockIcon className="w-3 h-3 fill-[var(--nova-text-primary)]" />
         </span>
       )}
@@ -289,7 +290,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
       >
         <div className="space-y-4 px-1">
           <div>
-            <label className="block text-[13px] text-[var(--nova-text-primary)] mb-1.5">{t('settings.theme')}</label>
+            <Typography.Label as="label" className="block mb-1.5">{t('settings.theme')}</Typography.Label>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('settings.theme')}>
               {THEME_OPTIONS.map((opt) => (
                 <RadioCard
@@ -307,7 +308,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
           </div>
 
           <div>
-            <label className="block text-[13px] text-[var(--nova-text-primary)] mb-1.5">{t('settings.fontSize')}</label>
+            <Typography.Label as="label" className="block mb-1.5">{t('settings.fontSize')}</Typography.Label>
             <IconSegmented
               options={FONT_SIZE_OPTIONS}
               value={state.app.fontSize}
@@ -319,8 +320,8 @@ export const GeneralTab = React.memo(function GeneralTab() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fabSide', { defaultValue: 'One-handed button' })}</label>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}</span>
+              <Typography.Label as="label">{t('settings.fabSide', { defaultValue: 'One-handed button' })}</Typography.Label>
+              <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}</Typography.Caption>
             </div>
             <IconSegmented
               options={FAB_SIDE_OPTIONS}
@@ -333,8 +334,8 @@ export const GeneralTab = React.memo(function GeneralTab() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</label>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
+              <Typography.Label as="label">{t('settings.chatColors')}</Typography.Label>
+              <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</Typography.Caption>
             </div>
             <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t('settings.chatColors')}>
               {CHAT_COLOR_OPTIONS.map((opt) => (
@@ -366,7 +367,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
         icon={<SparklesIcon className="w-3.5 h-3.5" />}
       >
         <div className="space-y-3 px-1">
-          <p className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.premiumDesc')}</p>
+          <Typography.Body size="sm">{t('settings.premiumDesc')}</Typography.Body>
           {freeDays > 0 && (
             <div className="px-1 py-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-xs text-[var(--nova-accent-color)]">
               {t('settings.premiumFreeTrial', { days: freeDays })}

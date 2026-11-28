@@ -1111,7 +1111,10 @@ app.get('/api/premium/status', (req, res) => {
 // X25519 secret. See docs/paid-channel-key-delivery.md §6, §11.
 // ───────────────────────────────────────────────────────────────────────────
 const channelsLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
-const channelSubscribeLimiter = createRateLimiter({ max: 10, windowMs: 60_000 });
+// Subscribing is a user action, but shared NAT addresses make a tight per-IP
+// bucket risky for legitimate users; the proof-of-possession check below is what
+// stops entitlement spam per fingerprint.
+const channelSubscribeLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
 const channelNonces = new Map();
 
 // @noble/curves rejects Node Buffers (it wants plain Uint8Array), and every
@@ -1480,6 +1483,52 @@ function verifyChannelAuthor(req, record) {
   return null;
 }
 
+const CHANNEL_SUBSCRIBE_VERSION = 'nova-channel-subscribe-v1';
+
+function channelSubscribeMessage({ ch, fp, x25519Pub, plan, ts, nonce }) {
+  return [CHANNEL_SUBSCRIBE_VERSION, ch, fp, x25519Pub, plan, String(ts), nonce].join('|');
+}
+
+/**
+ * Subscribe proof of possession: the caller must control the identity behind
+ * `fp`, otherwise anyone could pre-empt someone else's fingerprint (or spam
+ * entitlements under fake ones) and block that user from subscribing.
+ * Returns an error string or null.
+ */
+function verifyChannelSubscribeProof({ record, fp, x25519Pub, plan, proof }) {
+  if (!proof || typeof proof !== 'object') return 'subscribe proof required';
+  const signingPub = String(proof.signingPub || '');
+  const ts = Number(proof.ts);
+  const nonce = String(proof.nonce || '');
+  const sig = String(proof.sig || '');
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > CLOCK_SKEW_MS) return 'stale timestamp';
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(nonce)) return 'bad nonce';
+  let ownerPub;
+  try {
+    ownerPub = channelBytes(signingPub, 'base64');
+  } catch {
+    return 'bad signing key';
+  }
+  if (ownerPub.length !== 32) return 'bad signing key';
+  const fingerprint = `nova_pk_${crypto.createHash('sha256').update(ownerPub).digest('hex')}`;
+  if (fingerprint !== fp) return 'signing key does not match fingerprint';
+  let valid = false;
+  try {
+    valid = ed25519.verify(
+      channelBytes(sig, 'base64'),
+      channelBytes(
+        channelSubscribeMessage({ ch: record.certificate.ch, fp, x25519Pub, plan, ts, nonce }),
+      ),
+      ownerPub,
+    );
+  } catch {
+    valid = false;
+  }
+  if (!valid) return 'bad subscribe signature';
+  if (!consumeChannelNonce(`sub:${record.certificate.ch}:${nonce}`)) return 'replayed nonce';
+  return null;
+}
+
 function issueChannelToken({ ch, fp, x25519Pub, exp }) {
   const secret = currentChannelLicenseSecret();
   if (!secret) throw new Error('CHANNEL_LICENSE_SECRET is not configured');
@@ -1737,12 +1786,26 @@ app.post('/api/channels/:id/subscribe', (req, res) => {
   if (!publicKeyBytes || publicKeyBytes.length !== 32) {
     return res.status(400).json({ ok: false, reason: 'invalid encryption key' });
   }
-  const plan = CHANNEL_PLANS[String(body.plan || '30d')];
+  const planId = String(body.plan || '30d');
+  const plan = CHANNEL_PLANS[planId];
   if (!plan) return res.status(400).json({ ok: false, reason: 'unknown plan' });
+  const proofError = verifyChannelSubscribeProof({
+    record,
+    fp,
+    x25519Pub,
+    plan: planId,
+    proof: body.proof,
+  });
+  if (proofError) return res.status(401).json({ ok: false, reason: proofError });
   const now = Date.now();
   const existing = loadEntitlement(record.certificate.ch, fp);
   if (existing && entitlementStatus(existing, now) === 'active') {
     return res.status(409).json({ ok: false, reason: 'already subscribed' });
+  }
+  // A revoked entitlement is final for this fingerprint in stage 1: otherwise a
+  // replayed or re-signed subscribe would silently restore access.
+  if (existing && existing.status === 'revoked') {
+    return res.status(403).json({ ok: false, reason: 'access revoked' });
   }
   if (existing && entitlementStatus(existing, now) === 'pending_grant') {
     // Re-subscribing before the author grants only re-issues the token (the

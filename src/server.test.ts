@@ -1376,8 +1376,37 @@ function makeTestSealedPost(options: {
 }
 
 function newSubscriber() {
+  const secret = ed25519.utils.randomSecretKey();
+  const publicKey = ed25519.getPublicKey(secret);
   return {
-    fp: `nova_pk_${crypto.randomBytes(32).toString('hex')}`,
+    secret,
+    signingPub: Buffer.from(publicKey).toString('base64'),
+    fp: `nova_pk_${crypto.createHash('sha256').update(publicKey).digest('hex')}`,
+  };
+}
+
+/** Body for `POST /subscribe`, including the identity proof of possession. */
+function subscribeBody(
+  subscriber: { secret: Uint8Array; signingPub: string; fp: string },
+  channelId: string,
+  x25519Pub: string,
+  plan = '30d',
+) {
+  const ts = Date.now();
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const message = `nova-channel-subscribe-v1|${channelId}|${subscriber.fp}|${x25519Pub}|${plan}|${ts}|${nonce}`;
+  return {
+    fp: subscriber.fp,
+    x25519Pub,
+    plan,
+    proof: {
+      signingPub: subscriber.signingPub,
+      ts,
+      nonce,
+      sig: Buffer.from(
+        ed25519.sign(channelBytes(message), channelKeyBytes(subscriber.secret)),
+      ).toString('base64'),
+    },
   };
 }
 
@@ -1518,11 +1547,11 @@ describe('server: paid channels (stage 1)', () => {
 
     const subscriber = newSubscriber();
     const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
-    const subscribed = await call('POST', `/api/channels/${channelId}/subscribe`, {
-      fp: subscriber.fp,
-      x25519Pub,
-      plan: '30d',
-    });
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub),
+    );
     expect(subscribed.status).toBe(201);
     expect(subscribed.json.status).toBe('pending_grant');
     const token = subscribed.json.token;
@@ -1625,10 +1654,15 @@ describe('server: paid channels (stage 1)', () => {
     const { author, certificate } = newChannelAuthor(channelId);
     await call('POST', '/api/channels/register', { certificate });
     const subscriber = newSubscriber();
-    const subscribed = await call('POST', `/api/channels/${channelId}/subscribe`, {
-      fp: subscriber.fp,
-      x25519Pub: Buffer.from(crypto.randomBytes(32)).toString('base64'),
-    });
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(
+        subscriber,
+        channelId,
+        Buffer.from(crypto.randomBytes(32)).toString('base64'),
+      ),
+    );
     const token = subscribed.json.token;
 
     const otherChannel = 'chan-limits-2';
@@ -1847,10 +1881,15 @@ describe('server: channel post ciphertext', () => {
     expect(anonymous.status).toBe(401);
 
     const subscriber = newSubscriber();
-    const subscribed = await call('POST', `/api/channels/${channelId}/subscribe`, {
-      fp: subscriber.fp,
-      x25519Pub: Buffer.from(crypto.randomBytes(32)).toString('base64'),
-    });
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(
+        subscriber,
+        channelId,
+        Buffer.from(crypto.randomBytes(32)).toString('base64'),
+      ),
+    );
     const token = subscribed.json.token;
 
     const pending = await call('GET', postsRoute, undefined, {
@@ -1879,5 +1918,253 @@ describe('server: channel post ciphertext', () => {
     expect(granted.json.posts).toHaveLength(1);
     expect(granted.json.posts[0].enc.ct).toBe(post.enc.ct);
     expect(granted.json.access).toBe('paid');
+  });
+});
+
+describe('server: channel rotation and revocation', () => {
+  async function setupPaidChannelWithSubscribers(channelId: string, count: number) {
+    const { author, certificate } = newChannelAuthor(channelId);
+    await call('POST', '/api/channels/register', { certificate });
+    const metaRoute = `/api/channels/${channelId}/meta`;
+    const metaBody = {
+      access: 'paid',
+      pricePlans: [{ id: 'month', days: 30, price: 3.9, currency: 'USD' }],
+    };
+    await call(
+      'PUT',
+      metaRoute,
+      metaBody,
+      channelAuthorHeaders(author, 'PUT', metaRoute, metaBody),
+    );
+    const epochsRoute = `/api/channels/${channelId}/epochs`;
+    const epochMeta = signedEpoch(author, channelId, 1);
+    await call(
+      'POST',
+      epochsRoute,
+      { meta: epochMeta },
+      channelAuthorHeaders(author, 'POST', epochsRoute, { meta: epochMeta }),
+    );
+
+    const subscribers = Array.from({ length: count }, () => ({
+      ...newSubscriber(),
+      x25519Pub: Buffer.from(crypto.randomBytes(32)).toString('base64'),
+      token: '',
+    }));
+    for (const subscriber of subscribers) {
+      const subscribed = await call(
+        'POST',
+        `/api/channels/${channelId}/subscribe`,
+        subscribeBody(subscriber, channelId, subscriber.x25519Pub),
+      );
+      subscriber.token = subscribed.json.token;
+    }
+    return { author, subscribers, epochsRoute };
+  }
+
+  async function uploadEpochEnvelopes(
+    author: TestChannelAuthor,
+    channelId: string,
+    epoch: number,
+    recipients: { fp: string }[],
+  ) {
+    const route = `/api/channels/${channelId}/envelopes/${epoch}`;
+    const body = {
+      envelopes: recipients.map((recipient) =>
+        makeTestEnvelope({
+          channelId,
+          epoch,
+          to: recipient.fp,
+          secret: author.channelSecret,
+        }),
+      ),
+    };
+    return call(
+      'PUT',
+      route,
+      body,
+      channelAuthorHeaders(author, 'PUT', route, body),
+    );
+  }
+
+  it('lists non-revoked subscribers for the author only', async () => {
+    const channelId = 'chan-subscribers-1';
+    const { author, subscribers } = await setupPaidChannelWithSubscribers(channelId, 2);
+    await uploadEpochEnvelopes(author, channelId, 1, subscribers);
+    const route = `/api/channels/${channelId}/subscribers`;
+
+    const anonymous = await call('GET', route);
+    expect(anonymous.status).toBe(401);
+
+    const listed = await call(
+      'GET',
+      route,
+      undefined,
+      channelAuthorHeaders(author, 'GET', route),
+    );
+    expect(listed.status).toBe(200);
+    expect(listed.json.subscribers).toHaveLength(2);
+    expect(listed.json.subscribers.map((entry: { status: string }) => entry.status)).toEqual([
+      'active',
+      'active',
+    ]);
+    // The encryption key is what the author needs to wrap the next epoch.
+    // Directory order is not guaranteed, so compare as a set.
+    const listedKeys = listed.json.subscribers.map(
+      (entry: { x25519Pub: string }) => entry.x25519Pub,
+    );
+    for (const subscriber of subscribers) {
+      expect(listedKeys).toContain(subscriber.x25519Pub);
+    }
+  });
+
+  it('stops a revoked subscriber from getting the next epoch key', async () => {
+    const channelId = 'chan-rotation-1';
+    const { author, subscribers, epochsRoute } = await setupPaidChannelWithSubscribers(
+      channelId,
+      2,
+    );
+    const [kept, revoked] = subscribers;
+    await uploadEpochEnvelopes(author, channelId, 1, subscribers);
+
+    const revokeRoute = `/api/channels/${channelId}/revoke`;
+    const revokedResponse = await call(
+      'POST',
+      revokeRoute,
+      { fp: revoked.fp },
+      channelAuthorHeaders(author, 'POST', revokeRoute, { fp: revoked.fp }),
+    );
+    expect(revokedResponse.status).toBe(200);
+
+    // The next epoch must be declared before any envelope for it is accepted.
+    const earlyUpload = await uploadEpochEnvelopes(author, channelId, 2, [revoked]);
+    expect(earlyUpload.status).toBe(409);
+
+    const epoch2 = signedEpoch(author, channelId, 2);
+    const declared = await call(
+      'POST',
+      epochsRoute,
+      { meta: epoch2 },
+      channelAuthorHeaders(author, 'POST', epochsRoute, { meta: epoch2 }),
+    );
+    expect(declared.status).toBe(201);
+
+    const rejected = await uploadEpochEnvelopes(author, channelId, 2, [revoked]);
+    expect(rejected.json.stored).toBe(0);
+    expect(rejected.json.rejected[0].reason).toBe('revoked');
+
+    const granted = await uploadEpochEnvelopes(author, channelId, 2, [kept]);
+    expect(granted.json.stored).toBe(1);
+
+    const subscribersRoute = `/api/channels/${channelId}/subscribers`;
+    const listed = await call(
+      'GET',
+      subscribersRoute,
+      undefined,
+      channelAuthorHeaders(author, 'GET', subscribersRoute),
+    );
+    expect(listed.json.subscribers.map((entry: { fp: string }) => entry.fp)).toEqual([kept.fp]);
+
+    // The kept subscriber reads both epochs, the revoked one reads neither.
+    const keptEpoch2 = await call(
+      'GET',
+      `/api/channels/${channelId}/envelopes/2`,
+      undefined,
+      { 'X-Nova-Channel-Token': kept.token },
+    );
+    expect(keptEpoch2.status).toBe(200);
+    const keptEpoch1 = await call(
+      'GET',
+      `/api/channels/${channelId}/envelopes/1`,
+      undefined,
+      { 'X-Nova-Channel-Token': kept.token },
+    );
+    expect(keptEpoch1.status).toBe(200);
+
+    for (const epoch of [1, 2]) {
+      const denied = await call(
+        'GET',
+        `/api/channels/${channelId}/envelopes/${epoch}`,
+        undefined,
+        { 'X-Nova-Channel-Token': revoked.token },
+      );
+      expect(denied.status).toBe(403);
+    }
+  });
+});
+
+describe('server: channel subscribe proof of possession', () => {
+  async function registerChannel(channelId: string) {
+    const { author, certificate } = newChannelAuthor(channelId);
+    const registered = await call('POST', '/api/channels/register', { certificate });
+    expect(registered.status).toBe(201);
+    return { author, certificate };
+  }
+
+  it('requires a proof and rejects one for another fingerprint', async () => {
+    const channelId = 'chan-proof-1';
+    await registerChannel(channelId);
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+    const subscriber = newSubscriber();
+
+    const withoutProof = await call('POST', `/api/channels/${channelId}/subscribe`, {
+      fp: subscriber.fp,
+      x25519Pub,
+    });
+    expect(withoutProof.status).toBe(401);
+    expect(withoutProof.json.reason).toBe('subscribe proof required');
+
+    const body = subscribeBody(subscriber, channelId, x25519Pub);
+    const impostor = newSubscriber();
+    const stolenFingerprint = await call('POST', `/api/channels/${channelId}/subscribe`, {
+      ...body,
+      fp: impostor.fp,
+    });
+    expect(stolenFingerprint.status).toBe(401);
+    expect(stolenFingerprint.json.reason).toBe('signing key does not match fingerprint');
+  });
+
+  it('rejects a replayed proof', async () => {
+    const channelId = 'chan-proof-2';
+    await registerChannel(channelId);
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+    const body = subscribeBody(newSubscriber(), channelId, x25519Pub);
+
+    const first = await call('POST', `/api/channels/${channelId}/subscribe`, body);
+    expect(first.status).toBe(201);
+
+    const replay = await call('POST', `/api/channels/${channelId}/subscribe`, body);
+    expect(replay.status).toBe(401);
+    expect(replay.json.reason).toBe('replayed nonce');
+  });
+
+  it('does not let a revoked subscriber re-create the entitlement', async () => {
+    const channelId = 'chan-proof-3';
+    const { author } = await registerChannel(channelId);
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+    const subscriber = newSubscriber();
+
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub),
+    );
+    expect(subscribed.status).toBe(201);
+
+    const revokeRoute = `/api/channels/${channelId}/revoke`;
+    const revoked = await call(
+      'POST',
+      revokeRoute,
+      { fp: subscriber.fp },
+      channelAuthorHeaders(author, 'POST', revokeRoute, { fp: subscriber.fp }),
+    );
+    expect(revoked.status).toBe(200);
+
+    const again = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub),
+    );
+    expect(again.status).toBe(403);
+    expect(again.json.reason).toBe('access revoked');
   });
 });

@@ -36,6 +36,7 @@ import {IconArrowLeft as ArrowLeft,
   IconLink as Link2,
   IconPlayerPlay as Play,
   IconQrcode as QrCode,
+  IconGift as Gift,
 } from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import type { ChatMessage, SharedMediaItem } from '../types/messenger';
@@ -60,6 +61,11 @@ import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
 import { createThumbnail } from '../lib/media/imageThumbnail';
+import {
+  getSentGifts,
+  getReceivedGifts,
+  type GiftLogEntry,
+} from '../lib/social/giftLog';
 
 interface ProfileScreenProps {
   profileId: string;
@@ -110,7 +116,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     .map((c) => SAFETY_EMOJIS[c.charCodeAt(0) % SAFETY_EMOJIS.length])
     .slice(0, 8)
     .join(' ');
-  const [activeTab, setActiveTab] = useState<'media' | 'files' | 'links' | 'voice'>('media');
+  const [activeTab, setActiveTab] = useState<'media' | 'files' | 'links' | 'voice' | 'gifts'>('media');
   const [mediaFilter, setMediaFilter] = useState<'all' | 'photos' | 'videos'>('all');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const profileTabsRef = useRef<HTMLDivElement>(null);
@@ -210,6 +216,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     ...uniqueExtractedMedia,
   ];
   const [showQrModal, setShowQrModal] = useState(false);
+  // Gift shelf (own profile only): local log of sent and received gifts.
+  const [sentGifts, setSentGifts] = useState<GiftLogEntry[]>([]);
+  const [receivedGifts, setReceivedGifts] = useState<GiftLogEntry[]>([]);
+
+  useEffect(() => {
+    if (!isOwnProfile) return;
+    setSentGifts(getSentGifts());
+    setReceivedGifts(getReceivedGifts());
+  }, [isOwnProfile]);
   const [showCallModal, setShowCallModal] = useState<'audio' | null>(null);
   const [showVideoCall, setShowVideoCall] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -1341,6 +1356,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {profile.voiceCount}
             </span>
           </NovaSelectableButton>
+
+          {isOwnProfile && (
+            <NovaSelectableButton
+              selected={activeTab === 'gifts'}
+              onClick={() => setActiveTab('gifts')}
+            >
+              {t('common.gifts')}
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'gifts' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
+                {sentGifts.length + receivedGifts.length}
+              </span>
+            </NovaSelectableButton>
+          )}
         </ScrollableRow>
       </div>
 
@@ -1564,6 +1591,108 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 {t('profile.noVoice')}
               </div>
             )}
+          </div>
+        )}
+
+        {/* GIFTS TAB CONTENT */}
+        {activeTab === 'gifts' && isOwnProfile && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between px-2">
+              <Typography.Label as="h3">{t('gift.shelfTitle')}</Typography.Label>
+              <span className="text-[10px] text-[var(--nova-text-muted)]">
+                {t('gift.shelfHint')}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {/* Sent */}
+              <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Gift className="w-4 h-4 text-[var(--nova-accent-color)]" />
+                  <Typography.Label as="h4">{t('gift.shelfSent')}</Typography.Label>
+                </div>
+                {sentGifts.length === 0 ? (
+                  <div className="text-center text-[11px] text-[var(--nova-text-muted)] py-6">
+                    {t('gift.shelfEmptySent')}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {sentGifts.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex items-center justify-between p-2 rounded-lg bg-[var(--nova-canvas)] border border-[var(--nova-border-subtle)]"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-primary)]">
+                            {entry.peerName ? entry.peerName.slice(0, 1).toUpperCase() : '?'}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[var(--nova-text-primary)] truncate">
+                              {entry.peerName || entry.peer.slice(0, 8)}
+                            </p>
+                            <p className="text-[10px] text-[var(--nova-text-muted)]">
+                              {t('gift.days', { days: entry.days })}
+                              {entry.note ? ` · ${entry.note}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          entry.status === 'claimed'
+                            ? 'bg-emerald-500/20 text-emerald-400'
+                            : 'bg-amber-500/20 text-amber-400'
+                        }`}>
+                          {entry.status === 'claimed' ? t('gift.claimed') : t('gift.unclaimed')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Received */}
+              <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Gift className="w-4 h-4 text-emerald-400" />
+                  <Typography.Label as="h4">{t('gift.shelfReceived')}</Typography.Label>
+                </div>
+                {receivedGifts.length === 0 ? (
+                  <div className="text-center text-[11px] text-[var(--nova-text-muted)] py-6">
+                    {t('gift.shelfEmptyReceived')}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {receivedGifts.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex items-center justify-between p-2 rounded-lg bg-[var(--nova-canvas)] border border-[var(--nova-border-subtle)]"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-primary)]">
+                            {entry.peerName ? entry.peerName.slice(0, 1).toUpperCase() : '?'}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[var(--nova-text-primary)] truncate">
+                              {entry.peerName || entry.peer.slice(0, 8)}
+                            </p>
+                            <p className="text-[10px] text-[var(--nova-text-muted)]">
+                              {t('gift.days', { days: entry.days })}
+                              {entry.note ? ` · ${entry.note}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          entry.status === 'claimed'
+                            ? 'bg-emerald-500/20 text-emerald-400'
+                            : 'bg-amber-500/20 text-amber-400'
+                        }`}>
+                          {entry.status === 'claimed' ? t('gift.claimed') : t('gift.unclaimed')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>

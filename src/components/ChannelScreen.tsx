@@ -65,6 +65,8 @@ import type { AdCampaign } from '../lib/ads/types';
 import { DoodleBackground } from './DoodleBackground';
 import { useLanguage } from '../context/LanguageContext';
 import { usePremium } from '../hooks/usePremium';
+import { useChannelAccess } from '../hooks/useChannelAccess';
+import { PaidChannelPaywall } from './PaidChannelPaywall';
 
 import { ChannelSwitcherModal } from './ChannelSwitcherModal';
 import { ChannelCreateModal } from './ChannelCreateModal';
@@ -187,6 +189,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const fallbackChannels = useMemo(() => [createDefaultChannel()], []);
   const availableChannels = channels ?? fallbackChannels;
   const channel = availableChannels.find((item) => item.id === channelId) ?? availableChannels[0];
+
+  // Paid-channel access (docs/paid-channel-key-delivery.md §13). Owners keep
+  // seeing their own feed; subscribers need an active entitlement.
+  const paidChannel = channel?.access === 'paid' && channel?.isOwned !== true;
+  const channelAccess = useChannelAccess(paidChannel ? channel?.id : undefined);
+  const feedLocked = paidChannel && channelAccess.status !== 'active';
 
   const [localPosts, setLocalPosts] = useState<ChannelPost[] | null>(null);
   const sourcePosts = useMemo(() => {
@@ -1548,6 +1556,25 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
           )}
         </div>
+        {feedLocked && (
+          <div className="mx-auto mb-3 w-full max-w-[840px]">
+            <PaidChannelPaywall
+              plans={channel?.pricePlans ?? []}
+              status={channelAccess.status}
+              expiresAt={channelAccess.expiresAt}
+              busy={channelAccess.busy}
+              error={channelAccess.error}
+              onRequest={() => {
+                // The hook rejects when identity/network is unavailable; the
+                // component surfaces `error`, so swallow the rejection here.
+                void channelAccess.requestAccess().catch(() => undefined);
+              }}
+              onRefresh={() => {
+                void channelAccess.refresh();
+              }}
+            />
+          </div>
+        )}
         <div className="flex items-center justify-end px-1">
           <span className="text-[10px] text-[var(--nova-text-muted)]">
             {t('channel.postsCount', { count: displayPosts.length })}
@@ -1583,6 +1610,31 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         ) : (
           <div className="mx-auto w-full max-w-[840px] space-y-4">
             {displayPosts.map((post, index) => {
+              // Locked feed: the newest post stays as a free preview, the rest
+              // render as placeholders so the payload never reaches the DOM.
+              if (feedLocked && index > 0) {
+                return (
+                  <div
+                    key={post.id}
+                    data-testid="locked-channel-post"
+                    className="rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 p-3.5 shadow-md shadow-black/50"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-medium text-[var(--nova-text-muted)]">
+                      <span>{post.time}</span>
+                      <Lock className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="mt-2 space-y-2" aria-hidden="true">
+                      <div className="h-3 w-2/3 rounded-full bg-[var(--nova-overlay-strong)]" />
+                      <div className="h-3 w-full rounded-full bg-[var(--nova-overlay-weak)]" />
+                      <div className="h-3 w-4/5 rounded-full bg-[var(--nova-overlay-weak)]" />
+                    </div>
+                    <p className="mt-3 text-xs text-[var(--nova-text-muted)]">
+                      {t('channel.paid.lockedPost', 'This post is for subscribers')}
+                    </p>
+                  </div>
+                );
+              }
+
               const scheduled = isPostScheduled(post, now);
               const postCardClassName = scheduled
                 ? 'bg-[var(--nova-surface-raised)]/80 border border-dashed border-[var(--nova-accent-color)]/40 shadow-md shadow-black/40'

@@ -72,6 +72,7 @@ import {
   type PrivacyPrefs} from '../lib/network/privacyMode';
 import { clearPendingPremiumGiftOrder, purchasePremiumGiftCode, activatePremiumLicense } from '../lib/premium';
 import { GiftBubble } from './chat/GiftBubble';
+import { logSentGift } from '../lib/social/giftLog';
 import {
   encodeGiftMessage,
   markGiftMessage,
@@ -1793,6 +1794,16 @@ export const AnonymousMessengerScreen: React.FC<{
       ),
       pendingPremiumGift: sent ? undefined : gift,
     };
+    if (sent) {
+      logSentGift({
+        messageId: gift.messageId,
+        peer: entry.contact.peerInvite.queueId,
+        peerName: entry.contact.peerInvite.displayName ?? undefined,
+        plan: giftData.plan,
+        days: giftData.days,
+        status: 'unclaimed',
+      });
+    }
     try {
       await persist(updatedState);
     } catch (persistError) {

@@ -177,6 +177,10 @@ import {
 import { FileTransferManager } from '../lib/p2p/fileTransfer';
 import { ReceiptManager, type ReceiptSignal } from '../lib/p2p/receipts';
 import { enqueueJoinPayload, JOIN_REQUESTS_CHANGED_EVENT } from '../lib/social/joinRequestRelay';
+import {
+  logReceivedGift,
+  logSentGift,
+} from '../lib/social/giftLog';
 import { getThreadMessages } from '../lib/messaging/threads';
 import { editMessage } from '../lib/messaging/messageLifecycle';
 import { markChatRead } from '../lib/messaging/unread';
@@ -1127,6 +1131,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           prev.some((message) => message.id === giftMessage.id) ? prev : [...prev, giftMessage],
         );
         appendConversationHistory(chatId, [giftMessage]);
+        logReceivedGift({
+          messageId: giftPayload.messageId,
+          peer: event.detail.fromFingerprint,
+          peerName: undefined,
+          plan: giftPayload.plan,
+          days: giftPayload.days,
+          note: giftPayload.note,
+          status: 'unclaimed',
+        });
         return;
       }
 
@@ -3778,6 +3791,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       };
       setMessages((prev) => [...prev, message]);
       appendConversationHistory(chatId, [message]);
+      logSentGift({
+        messageId,
+        peer: chatId,
+        peerName: profile?.name,
+        plan: plan.id,
+        days: plan.days,
+        status: 'unclaimed',
+      });
       setIsGiftPickerOpen(false);
       setIsGiftSending(false);
       playSound('outgoing');

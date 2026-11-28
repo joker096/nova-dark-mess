@@ -113,6 +113,7 @@ import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
+import { CloudMediaSettings } from '../lib/cloud/premium';
 import {
   SettingsSheet,
   SettingsTile,
@@ -144,7 +145,7 @@ const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   echoBotManifest,
 ];
 
-type SettingsTab = 'general' | 'notifications' | 'privacy' | 'data' | 'advanced' | 'about';
+type SettingsTab = 'general' | 'notifications' | 'privacy' | 'data' | 'advanced' | 'about' | 'cloud';
 
 interface SettingsModalTabbedProps {
   isOpen: boolean;
@@ -273,8 +274,9 @@ const TAB_CONFIG: Array<{ id: SettingsTab; label: string; icon: React.ReactNode;
   { id: 'notifications', label: 'notifications', icon: <Bell className="w-4 h-4" />, shortcut: '⌘2' },
   { id: 'privacy', label: 'privacy', icon: <Lock className="w-4 h-4" />, shortcut: '⌘3' },
   { id: 'data', label: 'data', icon: <Database className="w-4 h-4" />, shortcut: '⌘4' },
-  { id: 'advanced', label: 'advanced', icon: <ShieldExclamation className="w-4 h-4" />, shortcut: '⌘5' },
-  { id: 'about', label: 'about', icon: <Info className="w-4 h-4" />, shortcut: '⌘6' },
+  { id: 'cloud', label: 'cloud', icon: <Cloud className="w-4 h-4" />, shortcut: '⌘5' },
+  { id: 'advanced', label: 'advanced', icon: <ShieldExclamation className="w-4 h-4" />, shortcut: '⌘6' },
+  { id: 'about', label: 'about', icon: <Info className="w-4 h-4" />, shortcut: '⌘7' },
 ];
 
 const SectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ icon, title }) => (
@@ -526,6 +528,9 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
           <SectionHeader icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
           <div className="px-1 py-2 space-y-2"><button onClick={handleClearAllData} disabled={clearDataConfirm} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-red-500/10 border border-red-500/20 transition cursor-pointer disabled:opacity-50"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-400"><TrashX className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-red-400">{t('settings.clearAllData')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.clearAllDataDesc')}</span></div></div></button>{clearDataConfirm && (<div className="space-y-2 p-3 rounded-xl border border-red-500/30 bg-red-500/5"><input type="password" placeholder="Enter PIN to confirm" value={clearDataPin} onChange={(e) => setClearDataPin(e.target.value.replace(/\D/g, ''))} className="w-full px-3 py-2 rounded-xl border border-red-500/30 bg-[var(--nova-surface)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:border-red-500/60 focus:outline-none" maxLength={6} /><button onClick={handleClearAllData} disabled={pinEnabled && clearDataPin.length < 4} className="w-full py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition cursor-pointer disabled:opacity-50">{t('settings.confirmClearAll')}</button><button type="button" onClick={() => { setClearDataConfirm(false); setClearDataPin(''); }} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] text-xs font-medium transition cursor-pointer">{t('common.cancel')}</button></div>)}</div>
         </>
+      );
+      case 'cloud': return (
+        <CloudMediaSettings />
       );
       case 'advanced': return (
         <>

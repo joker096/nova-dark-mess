@@ -6,21 +6,16 @@
  * `CH1` bearer token. Nothing here knows about prices or payment providers.
  */
 import { getApiBase } from '../premium';
-import type { ChannelPost } from '../../types/messenger';
+import type { ChannelPost, ChannelPricePlan } from '../../types/messenger';
 import type { UserIdentity } from '../crypto/identity';
 import { isSealedChannelPost } from './channelCrypto';
 import type { ChannelCertificate, ChannelEpochMeta } from './channelSigning';
-import { signChannelRequest } from './channelSigning';
+import { signChannelRequest, signChannelSubscribe } from './channelSigning';
 import type { ChannelKeyEnvelope } from './channelEnvelopes';
 
 export const CHANNEL_TOKEN_HEADER = 'X-Nova-Channel-Token';
 
-export interface ChannelPricePlan {
-  id: string;
-  days: number;
-  price: number;
-  currency: string;
-}
+export type { ChannelPricePlan };
 
 export interface ChannelPublicInfo {
   ch: string;
@@ -186,20 +181,24 @@ export async function fetchCurrentChannelEpoch(
 }
 
 export async function requestChannelAccess(options: {
+  /** Subscriber identity; signs the request and supplies both public keys. */
+  identity: UserIdentity;
   channelId: string;
-  fingerprint: string;
-  x25519Pub: string;
   plan?: string;
 }): Promise<{ status: ChannelEntitlementStatus; expiresAt: number; token: string }> {
+  const { identity, channelId } = options;
+  const plan = options.plan ?? '30d';
+  const proof = signChannelSubscribe(identity, channelId, identity.publicKey, plan);
   const response = await request<
     { status: ChannelEntitlementStatus; expiresAt: number; token: string } & ChannelApiResponse
-  >(channelPath(options.channelId, '/subscribe'), {
+  >(channelPath(channelId, '/subscribe'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      fp: options.fingerprint,
-      x25519Pub: options.x25519Pub,
-      plan: options.plan ?? '30d',
+      fp: identity.fingerprint,
+      x25519Pub: identity.publicKey,
+      plan,
+      proof,
     }),
   });
   return {

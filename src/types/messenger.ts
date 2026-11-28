@@ -55,6 +55,22 @@ export interface ChannelInfo {
   admins?: { id: string; isOwner?: boolean }[];
   /** Linked discussion group ID (for comments/community). */
   discussionGroupId?: string;
+  /** Access model; `paid` channels require an entitlement for the payload. */
+  access?: 'free' | 'paid';
+  /** Price plans published by the channel author. */
+  pricePlans?: ChannelPricePlan[];
+  /** Free preview shown before a subscription is granted. */
+  preview?: string;
+  /** Current key epoch of an owned channel (rotation advances it). */
+  keyEpoch?: number;
+}
+
+export interface ChannelPricePlan {
+  id: string;
+  days: number;
+  /** Price in `currency`; 0 means a free plan. */
+  price: number;
+  currency: string;
 }
 
 export interface ChannelDraft {

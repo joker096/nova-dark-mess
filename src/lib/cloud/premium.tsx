@@ -3,6 +3,7 @@
  * Feature flags and access control for cloud media storage
  */
 
+import React, { useState, useCallback, useEffect } from 'react';
 import { usePremium } from '../hooks/usePremium';
 import { useAccount } from '../hooks/useAccount';
 import { useSettings } from '../context/SettingsContext';
@@ -186,6 +187,3 @@ export function useCloudStorageQuota() {
 
   return { quota, loading, checkQuota };
 }
-
-// Need to import React hooks
-import { useState, useCallback, useEffect } from 'react';

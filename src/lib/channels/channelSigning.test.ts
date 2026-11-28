@@ -1,9 +1,11 @@
 /// <reference types="vitest/globals" />
 
 import { describe, expect, it } from 'vitest';
-import { deriveIdentityFromMnemonic } from '../crypto/identity';
+import { deriveIdentityFromMnemonic, verifyIdentitySignature } from '../crypto/identity';
 import {
+  channelSubscribeMessage,
   createChannelCertificate,
+  signChannelSubscribe,
   signChannelEpoch,
   signChannelRequest,
   verifyChannelCertificate,
@@ -69,6 +71,71 @@ describe('channel epoch metadata', () => {
     expect(verifyChannelEpoch({ ...meta, e: 3 }, signingPub)).toBe(false);
     expect(verifyChannelEpoch({ ...meta, issuedAt: 1001 }, signingPub)).toBe(false);
     expect(verifyChannelEpoch(meta, otherSigningPub)).toBe(false);
+  });
+});
+
+describe('channel subscribe proof', () => {
+  const x25519Pub = identity.publicKey;
+
+  it('signs the fingerprint, encryption key and plan with the identity key', () => {
+    const proof = signChannelSubscribe(identity, CHANNEL_ID, x25519Pub, '30d', {
+      ts: 1000,
+      nonce: 'abcdef0123456789',
+    });
+
+    expect(proof.signingPub).toBe(identity.signingPublicKey);
+    expect(proof.ts).toBe(1000);
+    expect(proof.nonce).toBe('abcdef0123456789');
+    expect(
+      verifyIdentitySignature(
+        proof.signingPub,
+        channelSubscribeMessage({
+          ch: CHANNEL_ID,
+          fp: identity.fingerprint,
+          x25519Pub,
+          plan: '30d',
+          ts: 1000,
+          nonce: 'abcdef0123456789',
+        }),
+        proof.sig,
+      ),
+    ).toBe(true);
+  });
+
+  it('binds the plan and the encryption key', () => {
+    const base = signChannelSubscribe(identity, CHANNEL_ID, x25519Pub, '30d', {
+      ts: 1000,
+      nonce: 'abcdef0123456789',
+    });
+
+    expect(
+      verifyIdentitySignature(
+        base.signingPub,
+        channelSubscribeMessage({
+          ch: CHANNEL_ID,
+          fp: identity.fingerprint,
+          x25519Pub,
+          plan: '365d',
+          ts: 1000,
+          nonce: 'abcdef0123456789',
+        }),
+        base.sig,
+      ),
+    ).toBe(false);
+    expect(
+      verifyIdentitySignature(
+        base.signingPub,
+        channelSubscribeMessage({
+          ch: CHANNEL_ID,
+          fp: identity.fingerprint,
+          x25519Pub: otherIdentity.publicKey,
+          plan: '30d',
+          ts: 1000,
+          nonce: 'abcdef0123456789',
+        }),
+        base.sig,
+      ),
+    ).toBe(false);
   });
 });
 

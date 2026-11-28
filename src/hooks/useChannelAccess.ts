@@ -67,12 +67,7 @@ export function useChannelAccess(channelId: string | undefined): ChannelAccessSt
       setBusy(true);
       setError(null);
       try {
-        const result = await requestChannelAccess({
-          channelId,
-          fingerprint: identity.fingerprint,
-          x25519Pub: identity.publicKey,
-          plan,
-        });
+        const result = await requestChannelAccess({ identity, channelId, plan });
         setChannelAccess({
           channelId,
           status: result.status,
