@@ -9,7 +9,6 @@ export {
   useFocusTrap,
   useAutoFocus,
   useFocusRestore,
-  useReducedMotion,
   usePrefersReducedMotion,
   useAnimationDuration,
   useArrowNavigation,

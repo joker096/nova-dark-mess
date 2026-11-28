@@ -358,7 +358,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
   const renderBadges = () => (
     <div className="flex items-center gap-1.5 shrink-0">
 {isPinned && (
-        <NovaTooltip label={t('common.unpin', { defaultValue: 'Unpin' })} position="top">
+        <NovaTooltip label={t('common.unpin', { defaultValue: 'Unpin' })}>
           <div className="text-[var(--nova-text-muted)]" aria-hidden="true">
             <Pin className="w-3.5 h-3.5 fill-current rotate-45" />
           </div>
@@ -385,7 +385,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
         </span>
       )}
 {isMuted && (
-        <NovaTooltip label={t('common.unmute', { defaultValue: 'Unmute' })} position="top">
+        <NovaTooltip label={t('common.unmute', { defaultValue: 'Unmute' })}>
           <div className="text-[var(--nova-text-muted)]" aria-hidden="true">
             <BellOff className="w-3.5 h-3.5" />
           </div>

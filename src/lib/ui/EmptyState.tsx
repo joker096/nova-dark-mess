@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconInbox, IconSearch, IconUsers, IconWifiOff, IconMessage2, IconChannel, IconFolder, IconX, IconRefresh } from '@tabler/icons-react';
+import { IconInbox, IconSearch, IconUsers, IconWifiOff, IconMessage2, IconFolder, IconX, IconRefresh } from '@tabler/icons-react';
 
 export type EmptyStateVariant = 'default' | 'search' | 'no-results' | 'no-connection' | 'no-chats' | 'no-contacts' | 'no-messages' | 'no-media' | 'no-channels' | 'no-folders' | 'no-bots';
 
@@ -34,8 +34,8 @@ const VARIANT_DEFAULTS: Record<EmptyStateVariant, {
   'no-chats': { icon: <IconMessage2 className="w-12 h-12" />, titleKey: 'emptyState.noChats.title', descKey: 'emptyState.noChats.desc' },
   'no-contacts': { icon: <IconUsers className="w-12 h-12" />, titleKey: 'emptyState.noContacts.title', descKey: 'emptyState.noContacts.desc' },
   'no-messages': { icon: <IconMessage2 className="w-12 h-12" />, titleKey: 'emptyState.noMessages.title', descKey: 'emptyState.noMessages.desc' },
-  'no-media': { icon: <IconChannel className="w-12 h-12" />, titleKey: 'emptyState.noMedia.title', descKey: 'emptyState.noMedia.desc' },
-  'no-channels': { icon: <IconChannel className="w-12 h-12" />, titleKey: 'emptyState.noChannels.title', descKey: 'emptyState.noChannels.desc' },
+  'no-media': { icon: <IconMessage2 className="w-12 h-12" />, titleKey: 'emptyState.noMedia.title', descKey: 'emptyState.noMedia.desc' },
+  'no-channels': { icon: <IconMessage2 className="w-12 h-12" />, titleKey: 'emptyState.noChannels.title', descKey: 'emptyState.noChannels.desc' },
   'no-folders': { icon: <IconFolder className="w-12 h-12" />, titleKey: 'emptyState.noFolders.title', descKey: 'emptyState.noFolders.desc' },
   'no-bots': { icon: <IconInbox className="w-12 h-12" />, titleKey: 'emptyState.noBots.title', descKey: 'emptyState.noBots.desc' },
 };
