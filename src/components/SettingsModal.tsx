@@ -2553,7 +2553,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
+              <Typography.Title size="sm" as="h3">{t('settings.blockedUsers')}</Typography.Title>
               <button
                 onClick={() => setBlockedUsersOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2634,7 +2634,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
+              <Typography.Title size="sm" as="h3">{t('bot.title')}</Typography.Title>
               <button
                 onClick={() => setBotsOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2738,7 +2738,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Available built-in bots */}
               <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-                <h4 className="text-[10px] font-semibold text-[var(--nova-text-secondary)] mb-2 uppercase tracking-wide">{t('bot.availableTitle', { defaultValue: 'Available bots' })}</h4>
+                <Typography.Label as="h4" className="mb-2">{t('bot.availableTitle', { defaultValue: 'Available bots' })}</Typography.Label>
                 <div className="space-y-1.5">
                   {AVAILABLE_BUILTIN_BOTS
                     .filter((manifest) => !getBots().some((b) => b.manifest.id === manifest.id))
