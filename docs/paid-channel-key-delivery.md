@@ -189,6 +189,16 @@ CH1.<base64url({v,ch,fp,x25519Pub,exp,o})>.<HMAC-SHA256(secret)>
 `CHANNEL_LICENSE_SECRET` (fallback — производный от `PAYMENTO_SECRET`, как
 сделано для premium, но с отдельной солью).
 
+Подписка подтверждает владение fingerprint (proof of possession): клиент
+подписывает ключом identity сообщение
+`nova-channel-subscribe-v1|ch|fp|x25519Pub|plan|ts|nonce` и присылает
+`{signingPub, ts, nonce, sig}`. Сервер проверяет
+`SHA-256(signingPub) == fp`, подпись и окно 5 минут, гасит nonce и только потом
+создаёт entitlement. Без этого можно было бы занять чужой fingerprint и
+навсегда заблокировать подписку его владельцу. Отозванный entitlement —
+финальный: повторная подписка с новым валидным proof отвечает 403
+`access revoked` (иначе повторный запрос молча вернул бы доступ).
+
 ## 7. Ротация и отзыв
 
 Триггеры новой эпохи:
@@ -287,6 +297,7 @@ CH1.<base64url({v,ch,fp,x25519Pub,exp,o})>.<HMAC-SHA256(secret)>
 | POST | `/api/channels/register` | подпись канала | сертификат канала (§6.1) |
 | PUT | `/api/channels/:id/meta` | подпись канала | access/price/plans/preview |
 | POST | `/api/channels/:id/checkout` | подпись канала не нужна | создать order + PaymentO (этап 2, не реализовано) |
+| POST | `/api/channels/:id/subscribe` | identity-подпись (proof of possession) | создать `pending_grant` + `CH1` |
 | GET | `/api/channels/:id/entitlement` | `CH1`-токен | статус и срок |
 | GET | `/api/channels/:id/epochs/current` | нет | подписанная мета эпохи |
 | GET | `/api/channels/:id/envelopes/:e` | `CH1`-токен | конверт подписчика |

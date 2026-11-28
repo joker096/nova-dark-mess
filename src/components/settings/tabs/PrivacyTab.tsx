@@ -8,6 +8,7 @@ import {
   IconSegmented,
   type IconSegmentOption,
 } from '../settingsPrimitives';
+import { Typography } from '../../../lib/ui';
 import {
   IconLock as LockIcon,
   IconShieldCheck as ShieldCheckIcon,
@@ -31,9 +32,9 @@ import { PrivacyScope } from '../../../lib/social/socialPrivacy';
 import { probeTor } from '../../../lib/network/privacyMode';
 
 const PRIVACY_SCOPES: IconSegmentOption<PrivacyScope>[] = [
-  { value: 'everyone', label: 'Everyone', icon: <span className="text-[10px] font-medium">Everyone</span> },
-  { value: 'contacts', label: 'Contacts', icon: <span className="text-[10px] font-medium">Contacts</span> },
-  { value: 'nobody', label: 'Nobody', icon: <span className="text-[10px] font-medium">Nobody</span> },
+  { value: 'everyone', label: 'Everyone', icon: <Typography.Caption className="font-medium">Everyone</Typography.Caption> },
+  { value: 'contacts', label: 'Contacts', icon: <Typography.Caption className="font-medium">Contacts</Typography.Caption> },
+  { value: 'nobody', label: 'Nobody', icon: <Typography.Caption className="font-medium">Nobody</Typography.Caption> },
 ];
 
 type SocialPrivacyScopeKey = 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber';
@@ -107,10 +108,10 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
             badge={state.privacy.metadataMinimization ? <CheckIcon className="w-4 h-4" /> : <XIcon className="w-4 h-4" />}
             testId="settings-metadata-minimization"
           />
-          <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1">{t('settings.metadataMinimizationDesc')}</p>
+          <Typography.Caption className="leading-relaxed text-[var(--nova-text-muted)] px-1">{t('settings.metadataMinimizationDesc')}</Typography.Caption>
 
           <div className="space-y-2">
-            <p className="text-[11px] font-medium text-[var(--nova-text-secondary)] px-1">{t('settings.presenceSharing')}</p>
+            <Typography.Label as="p" className="px-1">{t('settings.presenceSharing')}</Typography.Label>
             <SettingsTile
               icon={<UsersIcon className="w-4 h-4" />}
               label={t('settings.presenceShare')}
@@ -127,7 +128,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                   badge={state.privacy.presenceHashing ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
                   testId="settings-presence-hashing"
                 />
-                <p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceHashingDesc')}</p>
+                <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.presenceHashingDesc')}</Typography.Caption>
                 <SettingsTile
                   icon={<ClockIcon className="w-4 h-4" />}
                   label={t('settings.presenceTtl')}
@@ -135,7 +136,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                   badge={state.privacy.presenceTtl === 'short' ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
                   testId="settings-presence-ttl"
                 />
-                <p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceTtlDesc')}</p>
+                <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.presenceTtlDesc')}</Typography.Caption>
               </div>
             )}
           </div>
