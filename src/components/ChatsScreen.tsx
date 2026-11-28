@@ -220,6 +220,7 @@ export const ChatsScreen = forwardRef<
 
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
+  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
 
   // Pull-to-refresh
   const pullStartYRef = useRef<number>(0);
@@ -1265,7 +1266,7 @@ export const ChatsScreen = forwardRef<
             >
               <button
                 onClick={() => setIsStoryComposerOpen(true)}
-                className="w-[76px] h-[104px] rounded-[18px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
+                className="w-[76px] h-[104px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
                 <span className="w-7 h-7 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
@@ -1279,7 +1280,7 @@ export const ChatsScreen = forwardRef<
                 <button
                   key={story.id}
                   onClick={() => setStoryViewerIndex(index)}
-                  className="w-[76px] h-[104px] rounded-[18px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
+                  className="w-[76px] h-[104px] rounded-[20px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
                   aria-label={t('chats.storyFrom', { name: story.name })}
                 >
                   <LazyMedia
@@ -1437,7 +1438,7 @@ export const ChatsScreen = forwardRef<
                 </div>
               </div>
             ) : (
-              categoryChats.map((chat) => {
+              categoryChats.map((chat, index) => {
                 const isSelected = activeChatId === chat.id;
                 const unreadCount = readChats.has(chat.id)
                   ? 0
@@ -1451,6 +1452,19 @@ export const ChatsScreen = forwardRef<
                 const joinPending = joinIndicators[chat.id]?.pending || 0;
                 const joinWaiting = joinIndicators[chat.id]?.membership === 'pending';
                 const joinRequests = joinIndicators[chat.id]?.requests || [];
+                
+                // Determine if this is a channel card (channels folder)
+                const isChannelCard = currentFolder?.filterType === 'channels' && (chat.isChannel || chat.type === 'channel');
+                
+                // Show divider for compact density (not on first item, not on pinned items)
+                const showDivider = density === 'compact' && index > 0 && !isPinned;
+                
+                // Stories ring: unseen if story has unreadCount > 0
+                const story = storyFeed.find(s => s.chatId === chat.id);
+                const storiesRing = story?.unreadCount > 0 ? 'unseen' : story ? 'seen' : 'none';
+                
+                // Mock online status for demo (could be real presence data)
+                const isOnline = chat.type === 'direct' && chat.id !== 'katie' && Math.random() > 0.7;
 
                 return (
                   <NovaChatItem
@@ -1483,6 +1497,12 @@ export const ChatsScreen = forwardRef<
                     selectMode={selectMode}
                     isSelectedInMode={selectedChatIds.has(chat.id)}
                     onSelectionToggle={() => toggleChatSelection(chat.id)}
+                    // New props for Phase 3 enhancements
+                    density={density}
+                    showDivider={showDivider}
+                    isChannelCard={isChannelCard}
+                    storiesRing={storiesRing}
+                    isOnline={isOnline}
                   />
                 );
               })

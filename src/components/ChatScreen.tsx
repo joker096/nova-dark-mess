@@ -3,6 +3,7 @@ import {
   createPortal } from 'react-dom';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { useLiveRegion } from '../lib/accessibility';
 import {IconArrowBackUp as ArrowBackUp,
   IconArrowForwardUp as ArrowForwardUp,
   IconArrowLeft as ArrowLeft,
@@ -281,6 +282,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onScrollToThreadMessage,
 }) => {
   const { t } = useLanguage();
+  const { announce } = useLiveRegion();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
   const { checkout, canUse } = usePremium();
   const { account } = useAccount();
@@ -1269,12 +1271,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     setIsEdgeSwiping(false);
     setEdgeSwipeOffset(0);
   };
-  const [formatState, _setFormatState] = useState<{ bold: boolean; italic: boolean; code: boolean; strike: boolean }>({
-    bold: false,
-    italic: false,
-    code: false,
-    strike: false,
-  });
+  
   const [isTyping, setIsTyping] = useState(false);
   const [typingActivity, setTypingActivity] = useState<'typing' | 'recording'>('typing');
   const [activeReactionMsgId, setActiveReactionMsgId] = useState<string | null>(null);
@@ -3472,21 +3469,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     // а не симулируются через setTimeout.
   };
 
-  const wrapSelection = (open: string, close: string) => {
-    setInputText((prev) => {
-      const el = mainInputRef.current?.getInput();
-      if (el && typeof el.selectionStart === 'number') {
-        const start = el.selectionStart;
-        const end = el.selectionEnd;
-        const before = prev.slice(0, start);
-        const selected = prev.slice(start, end);
-        const after = prev.slice(end);
-        return before + open + selected + close + after;
-      }
-      return prev ? `${open}${prev}${close}` : prev;
-    });
-    mainInputRef.current?.focus();
-  };
+  
 
   // Suggestions follow the last message, so they vanish the moment we send.
   const lastMessage = messages[messages.length - 1];
@@ -3530,6 +3513,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     setMessages((prev) => [...prev, newMessage]);
+    // Announce sent message assertively for screen readers
+    if (text) {
+      announce(`${t('common.you')}: ${text}`, 'assertive');
+    }
     playSound('outgoing');
     // Deliver the user's message to the bot runtime, if this is a bot chat.
     if (botId && text && getBotSession) {
@@ -4243,6 +4230,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           }}
           onClick={() => setActiveReactionMsgId(null)}
           className="flex-1 px-4 py-2 space-y-3 no-scrollbar"
+          role="log"
+          aria-live="polite"
+          aria-label={t('a11y.messageList', 'Messages')}
           getItemKey={(it) =>
             it.type === 'date'
               ? `date-${it.label}`
@@ -4557,11 +4547,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   }}
                   className={`relative group touch-manipulation cursor-pointer transition-all duration-150 active:scale-[0.99] ${
                     isCurrentSearchMatch
-                      ? 'ring-2 ring-[var(--nova-accent-color,#ff4e18)] shadow-[0_0_24px_rgba(255,78,24,0.6)] rounded-[22px]'
+                      ? 'ring-2 ring-[var(--nova-accent-color,#ff4e18)] shadow-[0_0_24px_rgba(255,78,24,0.6)] rounded-[20px]'
                       : isHighlighted
-                      ? 'shadow-[0_0_18px_rgba(255,78,24,0.28)] rounded-[22px]'
+                      ? 'shadow-[0_0_18px_rgba(255,78,24,0.28)] rounded-[20px]'
                       : hasWordMatch
-                      ? 'ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 rounded-[22px]'
+                      ? 'ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 rounded-[20px]'
                       : ''
                   }`}
                 >
@@ -5675,63 +5665,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             <Paperclip className="w-4 h-4" />
           </button>
 
-          {/* Formatting buttons stay on desktop; on phones they pushed the
-              message field down to almost nothing, so the row keeps only the
-              controls needed to write and send. */}
-          <button
-            type="button"
-            onClick={() => wrapSelection('**', '**')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.bold
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.bold', 'Bold')}
-            aria-label={t('chat.format.bold', 'Bold')}
-          >
-            <span className="font-bold text-xs">B</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('*', '*')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.italic
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.italic', 'Italic')}
-            aria-label={t('chat.format.italic', 'Italic')}
-          >
-            <span className="italic text-xs">I</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('`', '`')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.code
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.code', 'Code')}
-            aria-label={t('chat.format.code', 'Code')}
-          >
-            <span className="text-xs font-mono">`</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => wrapSelection('~~', '~~')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-              formatState.strike
-                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
-                : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-            }`}
-            title={t('chat.format.strike', 'Strikethrough')}
-            aria-label={t('chat.format.strike', 'Strikethrough')}
-          >
-            <span className="text-xs line-through">S</span>
-          </button>
-
-          <div className="flex-1 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color,#ff4e18)]/60 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition shadow-md min-w-0">
+          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition min-w-0">
             <ChatTextInput
               ref={mainInputRef}
               resetKey={chatId}

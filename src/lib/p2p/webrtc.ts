@@ -20,13 +20,43 @@ export interface WebRtcOptions {
   icePolicy?: 'direct' | 'relay-only';
 }
 
+// Extended STUN servers for better NAT traversal across different networks
 const DEFAULT_ICE_SERVERS: RTCIceServer[] = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun3.l.google.com:19302' },
+  { urls: 'stun:stun4.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+  { urls: 'stun:stun.miwifi.com:3478' },
 ];
 
-/** TURN servers usable in relay-only mode; empty unless self-hosted. */
+// ICE candidate gathering timeout (ms) - fail fast if no candidates gathered
+export const ICE_GATHERING_TIMEOUT_MS = 10000;
+
+// Connection health check interval (ms)
+export const CONNECTION_HEALTH_CHECK_INTERVAL_MS = 15000;
+
+// Max time without response before considering connection stale (ms)
+export const CONNECTION_STALE_TIMEOUT_MS = 45000;
+
+/** TURN server fallback chain - multiple TURN servers for redundancy.
+ *  Servers are tried in order; first successful connection is used.
+ *  Configure via VITE_TURN_URLS environment variable or setTurnServers().
+ */
 export const TURN_SERVERS: RTCIceServer[] = [];
+
+/** ICE candidate priority configuration for better path selection.
+ *  Higher priority = preferred path. Typical values:
+ *  - host: 126 | 2^24 | 16777216 (highest)
+ *  - srflx (STUN): 100 | 2^24 | 16777216
+ *  - relay (TURN): 0 | 2^24 | 16777216 (lowest)
+ */
+export const ICE_CANDIDATE_PRIORITY = {
+  host: 126 * 65536 + 65535,
+  srflx: 100 * 65536 + 65535,
+  relay: 0 * 65536 + 65535,
+} as const;
 
 /**
  * Replaces the TURN server list at runtime (e.g. from app settings after a
@@ -37,6 +67,14 @@ export const TURN_SERVERS: RTCIceServer[] = [];
 export function setTurnServers(servers: RTCIceServer[]): void {
   TURN_SERVERS.length = 0;
   TURN_SERVERS.push(...servers);
+}
+
+/** Get combined ICE servers: STUN servers + TURN fallback chain.
+ *  Returns STUN servers first, then TURN servers as fallback.
+ *  Used by P2PMessengerChannel for ICE candidate gathering.
+ */
+export function getCombinedIceServers(): RTCIceServer[] {
+  return [...DEFAULT_ICE_SERVERS, ...TURN_SERVERS];
 }
 
 /** Call quality metrics sampled from RTCPeerConnection.getStats(). */
@@ -86,6 +124,21 @@ export class P2PMessengerChannel {
   private onQualityStats: ((stats: CallQualityStats) => void) | null = null;
   private readonly _iceServersExplicitlyProvided: boolean;
 
+  // Connection health monitoring
+  private healthCheckInterval: ReturnType<typeof setInterval> | null = null;
+  private iceGatheringTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastDataReceivedAt = 0;
+  private onHealthCheck: ((status: 'healthy' | 'stale' | 'failed') => void) | null = null;
+
+  // NAT traversal metrics
+  private natTraversalMetrics = {
+    iceCandidatesGathered: 0,
+    iceCandidatesReceived: 0,
+    iceCandidatesSucceeded: 0,
+    connectionStateChanges: 0,
+    lastConnectionState: 'new' as RTCPeerConnectionState,
+  };
+
   public readonly peerFingerprint: string;
   public readonly localFingerprint: string;
   public currentState: P2PConnectionState;
@@ -99,7 +152,8 @@ export class P2PMessengerChannel {
     this.localFingerprint = localFingerprint;
     this.peerFingerprint = peerFingerprint;
     this.signaling = signaling;
-    this.iceServers = options.iceServers ?? DEFAULT_ICE_SERVERS;
+    // Use combined ICE servers (STUN + TURN fallback) unless explicitly provided
+    this.iceServers = options.iceServers ?? getCombinedIceServers();
     // Track whether iceServers were explicitly provided (not default STUN)
     this._iceServersExplicitlyProvided = Array.isArray(options.iceServers) && options.iceServers.length > 0;
     this.icePolicy = options.icePolicy ?? 'direct';
@@ -171,6 +225,73 @@ export class P2PMessengerChannel {
     this.onStateChangeCallback?.(this.currentState);
   }
 
+  /** Start ICE gathering timeout - fails if no candidates gathered in time. */
+  private startIceGatheringTimeout(): void {
+    this.iceGatheringTimer = setTimeout(() => {
+      if (this.pc && this.pc.iceGatheringState === 'gathering') {
+        this.updateState('failed', false);
+      }
+    }, ICE_GATHERING_TIMEOUT_MS);
+  }
+
+  /** Start connection health monitoring - detects stale/dropped connections. */
+  public startHealthMonitoring(onHealthCheck?: (status: 'healthy' | 'stale' | 'failed') => void): void {
+    this.onHealthCheck = onHealthCheck ?? null;
+    this.lastDataReceivedAt = Date.now();
+    this.healthCheckInterval = setInterval(() => {
+      this.checkConnectionHealth();
+    }, CONNECTION_HEALTH_CHECK_INTERVAL_MS);
+  }
+
+  /** Stop health monitoring. */
+  public stopHealthMonitoring(): void {
+    if (this.healthCheckInterval) {
+      clearInterval(this.healthCheckInterval);
+      this.healthCheckInterval = null;
+    }
+    this.onHealthCheck = null;
+  }
+
+  /** Record incoming data activity for health monitoring. */
+  public recordDataReceived(): void {
+    this.lastDataReceivedAt = Date.now();
+  }
+
+  /** Check connection health and notify if stale. */
+  private checkConnectionHealth(): void {
+    if (!this.pc || !this.onHealthCheck) return;
+
+    const now = Date.now();
+    const timeSinceLastData = now - this.lastDataReceivedAt;
+
+    if (this.pc.connectionState === 'connected' && this.dataChannel?.readyState === 'open') {
+      if (timeSinceLastData > CONNECTION_STALE_TIMEOUT_MS) {
+        this.onHealthCheck('stale');
+      } else {
+        this.onHealthCheck('healthy');
+      }
+    } else if (this.pc.connectionState === 'failed' || this.pc.connectionState === 'disconnected') {
+      this.onHealthCheck('failed');
+    }
+  }
+
+  /** Get NAT traversal metrics for monitoring/debugging. */
+  public getNatTraversalMetrics(): {
+    iceCandidatesGathered: number;
+    iceCandidatesReceived: number;
+    iceCandidatesSucceeded: number;
+    connectionStateChanges: number;
+    currentConnectionState: RTCPeerConnectionState;
+  } {
+    return {
+      iceCandidatesGathered: this.natTraversalMetrics.iceCandidatesGathered,
+      iceCandidatesReceived: this.natTraversalMetrics.iceCandidatesReceived,
+      iceCandidatesSucceeded: this.natTraversalMetrics.iceCandidatesSucceeded,
+      connectionStateChanges: this.natTraversalMetrics.connectionStateChanges,
+      currentConnectionState: this.pc?.connectionState ?? 'new',
+    };
+  }
+
   private ensurePeerConnection(): RTCPeerConnection {
     if (this.pc) return this.pc;
 
@@ -208,6 +329,7 @@ export class P2PMessengerChannel {
 
     pc.onicecandidate = (event) => {
       if (!event.candidate) return;
+      this.natTraversalMetrics.iceCandidatesGathered++;
       void this.signaling.sendSignal({
         type: 'candidate',
         senderFingerprint: this.localFingerprint,
@@ -217,6 +339,9 @@ export class P2PMessengerChannel {
     };
 
     pc.onconnectionstatechange = () => {
+      this.natTraversalMetrics.connectionStateChanges++;
+      this.natTraversalMetrics.lastConnectionState = pc.connectionState;
+
       switch (pc.connectionState) {
         case 'connected':
           this.updateState('connected', true);
@@ -255,6 +380,7 @@ export class P2PMessengerChannel {
       this.updateState('failed', false);
     };
     channel.onmessage = (event) => {
+      this.recordDataReceived();
       this.onMessageCallback?.(String(event.data));
     };
   }
@@ -300,9 +426,15 @@ export class P2PMessengerChannel {
         this.remoteDescriptionSet = true;
         await this.flushPendingCandidates();
       } else if (msg.type === 'candidate') {
+        this.natTraversalMetrics.iceCandidatesReceived++;
         const candidate = msg.payload as RTCIceCandidateInit;
         if (this.pc && this.remoteDescriptionSet) {
-          await this.pc.addIceCandidate(candidate);
+          try {
+            await this.pc.addIceCandidate(candidate);
+            this.natTraversalMetrics.iceCandidatesSucceeded++;
+          } catch {
+            this.updateState('failed', false);
+          }
         } else {
           this.pendingCandidates.push(candidate);
         }
@@ -327,6 +459,28 @@ export class P2PMessengerChannel {
       this.attachDataChannel(pc.createDataChannel('nova_p2p_channel', { ordered: true }));
     }
 
+    // Start ICE gathering timeout
+    this.startIceGatheringTimeout();
+
+    // Track ICE candidate gathering
+    pc.onicecandidate = (event) => {
+      if (event.candidate) {
+        this.natTraversalMetrics.iceCandidatesGathered++;
+        this.signaling.sendSignal({
+          type: 'candidate',
+          senderFingerprint: this.localFingerprint,
+          targetFingerprint: this.peerFingerprint,
+          payload: event.candidate.toJSON(),
+        });
+      }
+    };
+
+    // Track connection state changes for NAT traversal metrics
+    pc.onconnectionstatechange = () => {
+      this.natTraversalMetrics.connectionStateChanges++;
+      this.natTraversalMetrics.lastConnectionState = pc.connectionState;
+    };
+
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     await this.signaling.sendSignal({
@@ -335,6 +489,9 @@ export class P2PMessengerChannel {
       targetFingerprint: this.peerFingerprint,
       payload: offer,
     });
+
+    // Start health monitoring after offer sent
+    this.startHealthMonitoring();
   }
 
   public async connectAsResponder(): Promise<void> {
@@ -348,11 +505,36 @@ export class P2PMessengerChannel {
       return;
     }
 
+    // Start ICE gathering timeout
+    this.startIceGatheringTimeout();
+
+    // Track ICE candidate gathering
+    this.pc!.onicecandidate = (event) => {
+      if (event.candidate) {
+        this.natTraversalMetrics.iceCandidatesGathered++;
+        this.signaling.sendSignal({
+          type: 'candidate',
+          senderFingerprint: this.localFingerprint,
+          targetFingerprint: this.peerFingerprint,
+          payload: event.candidate.toJSON(),
+        });
+      }
+    };
+
+    // Track connection state changes
+    this.pc!.onconnectionstatechange = () => {
+      this.natTraversalMetrics.connectionStateChanges++;
+      this.natTraversalMetrics.lastConnectionState = this.pc!.connectionState;
+    };
+
     setTimeout(() => {
       if (this.currentState.status === 'connecting' && !this.remoteDescriptionSet) {
         this.updateState('failed', false);
       }
     }, this.connectTimeoutMs);
+
+    // Start health monitoring
+    this.startHealthMonitoring();
   }
 
   public sendData(data: string): boolean {
@@ -366,6 +548,11 @@ export class P2PMessengerChannel {
   public close(): void {
     this.unsubscribeSignaling?.();
     this.unsubscribeSignaling = null;
+    this.stopHealthMonitoring();
+    if (this.iceGatheringTimer) {
+      clearTimeout(this.iceGatheringTimer);
+      this.iceGatheringTimer = null;
+    }
     if (this.dataChannel) {
       this.dataChannel.close();
       this.dataChannel = null;

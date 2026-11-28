@@ -267,13 +267,13 @@ const loadPrefs = (): Prefs => {
   return DEFAULT_PREFS;
 };
 
-const TAB_CONFIG: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }> = [
-  { id: 'general', label: 'general', icon: <Settings className="w-4 h-4" /> },
-  { id: 'notifications', label: 'notifications', icon: <Bell className="w-4 h-4" /> },
-  { id: 'privacy', label: 'privacy', icon: <Lock className="w-4 h-4" /> },
-  { id: 'data', label: 'data', icon: <Database className="w-4 h-4" /> },
-  { id: 'advanced', label: 'advanced', icon: <ShieldExclamation className="w-4 h-4" /> },
-  { id: 'about', label: 'about', icon: <Info className="w-4 h-4" /> },
+const TAB_CONFIG: Array<{ id: SettingsTab; label: string; icon: React.ReactNode; shortcut: string }> = [
+  { id: 'general', label: 'general', icon: <Settings className="w-4 h-4" />, shortcut: '⌘1' },
+  { id: 'notifications', label: 'notifications', icon: <Bell className="w-4 h-4" />, shortcut: '⌘2' },
+  { id: 'privacy', label: 'privacy', icon: <Lock className="w-4 h-4" />, shortcut: '⌘3' },
+  { id: 'data', label: 'data', icon: <Database className="w-4 h-4" />, shortcut: '⌘4' },
+  { id: 'advanced', label: 'advanced', icon: <ShieldExclamation className="w-4 h-4" />, shortcut: '⌘5' },
+  { id: 'about', label: 'about', icon: <Info className="w-4 h-4" />, shortcut: '⌘6' },
 ];
 
 const SectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ icon, title }) => (
@@ -570,7 +570,7 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
           <div className="flex items-center gap-2.5 flex-1"><div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]"><Palette className="w-4 h-4" /></div><div><h3 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">{t('settings.title')}</h3><p className="text-[10.5px] text-[var(--nova-text-muted)]">{t('app.name')}</p></div></div>
           <div className="flex gap-1">
             {TAB_CONFIG.map((tab) => (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-1.5 px-3 py-2 rounded-xl transition cursor-pointer min-h-[44px] ${activeTab === tab.id ? 'bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] font-semibold' : 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'} min-w-[80px]`}>{tab.icon}<span className="text-[11px]">{t(`settings.tab${tab.id.charAt(0).toUpperCase() + tab.id.slice(1)}`)}</span></button>
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl transition cursor-pointer min-h-[44px] ${activeTab === tab.id ? 'bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] font-semibold' : 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'} min-w-[80px]`} title={tab.shortcut} data-testid={`settings-tab-${tab.id}`} role="tab" aria-selected={activeTab === tab.id} aria-controls={`settings-panel-${tab.id}`}>{tab.icon}<span className="text-[11px]">{t(`settings.tab${tab.id.charAt(0).toUpperCase() + tab.id.slice(1)}`)}</span><kbd className="nova-settings-tab-shortcut">{tab.shortcut}</kbd></button>
             ))}
           </div>
         </div>

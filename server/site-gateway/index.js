@@ -19,6 +19,9 @@ import { WebSocketServer, WebSocket } from 'ws';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { dirname, resolve as pathResolve } from 'path';
+import { isIP } from 'net';
+import { lookup } from 'dns/promises';
+import { Agent } from 'undici';
 import dotenv from 'dotenv';
 
 import {
@@ -83,7 +86,23 @@ const MAX_MESSAGE_BYTES = parseInt(process.env.MAX_MESSAGE_BYTES || '4096', 10);
 // ───────────────────────────────────────────────────────────────────────────
 
 const OAUTH_ISSUER = 'https://mess.cvr.name';
-const oauthKeyPair = ed25519.utils.randomSecretKey();
+
+// A persistent Ed25519 seed keeps previously issued id_tokens verifiable across
+// restarts (and across instances behind a load balancer). Without it every
+// boot mints a new key, so the JWKS endpoint and every existing id_token go
+// stale — acceptable only for local development.
+function loadOauthSigningKey() {
+  const raw = String(process.env.OAUTH_SIGNING_KEY || '').trim();
+  if (!raw) return null;
+  const bytes = Buffer.from(raw, /^[0-9a-f]{64}$/i.test(raw) ? 'hex' : 'base64url');
+  return bytes.length === 32 ? new Uint8Array(bytes) : null;
+}
+
+const OAUTH_SIGNING_KEY = loadOauthSigningKey();
+if (!OAUTH_SIGNING_KEY) {
+  console.warn('[site-gateway] OAUTH_SIGNING_KEY is not set — using an ephemeral signing key; id_tokens will not verify after a restart');
+}
+const oauthKeyPair = OAUTH_SIGNING_KEY || ed25519.utils.randomSecretKey();
 const oauthPublicKey = ed25519.getPublicKey(oauthKeyPair);
 
 function base64UrlUInt8(bytes) {
@@ -146,6 +165,10 @@ function clientKey(req) {
 // ───────────────────────────────────────────────────────────────────────────
 
 const app = express();
+// Behind nginx/Caddy every request arrives from the proxy address, so without
+// this all rate-limit buckets collapse into one shared key and a single abusive
+// client can 429 everyone. Opt in only when a trusted proxy really is in front.
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   res.setHeader('Vary', 'Origin');
@@ -203,6 +226,19 @@ function json(res, status, body) {
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+}
+
+// Notification links are rendered by the messenger client, so only plain web
+// URLs may cross this boundary: `javascript:`/`data:` here would become a
+// stored XSS primitive in every client that displays the notification.
+function isSafeHttpUrl(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 2048) return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password;
+  } catch {
+    return false;
+  }
 }
 
 // Only non-secret, client-facing settings may leave the server via the public config.
@@ -383,6 +419,7 @@ app.post('/v1/sites', (req, res) => {
 // ───────────────────────────────────────────────────────────────────────────
 
 app.get('/v1/widget/config', (req, res) => {
+  if (!apiLimiter(`config:${clientKey(req)}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
   const { site } = req.query;
   if (!site || typeof site !== 'string') return json(res, 400, { ok: false, reason: 'SITE_REQUIRED' });
   const siteRec = getSite(site);
@@ -696,6 +733,7 @@ app.patch('/v1/owner/guests/:id/block', (req, res) => {
 
 // Guest requests a handoff token for their thread
 app.post('/v1/guest/handoff', (req, res) => {
+  if (!apiLimiter(`handoff:${clientKey(req)}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
   const { token: guestToken } = req.body || {};
   if (!guestToken) return json(res, 400, { ok: false, reason: 'GUEST_TOKEN_REQUIRED' });
   const session = guestTokens.get(guestToken);
@@ -715,6 +753,7 @@ app.post('/v1/guest/handoff', (req, res) => {
 // Validate a handoff token (public, no auth — used by landing page)
 // Returns thread info but NOT the guest key (key is in URL fragment only)
 app.get('/v1/guest/handoff/:token/validate', (req, res) => {
+  if (!apiLimiter(`handoff-validate:${clientKey(req)}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
   const { token } = req.params;
   const entry = getHandoffToken(token);
   if (!entry) return json(res, 404, { ok: false, reason: 'INVALID_OR_EXPIRED_TOKEN' });
@@ -733,6 +772,7 @@ app.get('/v1/guest/handoff/:token/validate', (req, res) => {
 
 // Consume a handoff token (marks it used, thread handed off to messenger)
 app.post('/v1/guest/handoff/:token/consume', (req, res) => {
+  if (!apiLimiter(`handoff-consume:${clientKey(req)}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
   const { token } = req.params;
   const entry = consumeHandoffToken(token);
   if (!entry) return json(res, 404, { ok: false, reason: 'INVALID_OR_EXPIRED_TOKEN' });
@@ -775,10 +815,16 @@ app.get('/v1/owner/stats', (req, res) => {
 
 // Client-reported stats tracking (e.g. handoff_clicked from widget)
 app.post('/v1/stats/track', (req, res) => {
+  // Unauthenticated by design (the widget reports its own counters), so bound
+  // both the request rate and the origins allowed to inflate a site's stats.
+  if (!apiLimiter(`stats:${clientKey(req)}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
   const { site, event } = req.body || {};
   if (!site || !event) return json(res, 400, { ok: false, reason: 'SITE_AND_EVENT_REQUIRED' });
   const siteRec = getSite(site);
   if (!siteRec) return json(res, 404, { ok: false, reason: 'SITE_NOT_FOUND' });
+  if (req.headers.origin && !isOriginAllowed(siteRec, req.headers.origin)) {
+    return json(res, 403, { ok: false, reason: 'ORIGIN_NOT_ALLOWED' });
+  }
   // Whitelist: only known counter names may be incremented (prevents arbitrary-field growth).
   const STAT_EVENTS = new Set([
     'loaded', 'opened', 'first_message', 'owner_replied',
@@ -1060,6 +1106,9 @@ app.post('/oauth/authorize', (req, res) => {
 
 // POST /oauth/token — exchange code for access_token + id_token
 app.post('/oauth/token', (req, res) => {
+  if (!apiLimiter(`oauth-token:${clientKey(req)}`)) {
+    return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
+  }
   const { grant_type, code, redirect_uri, code_verifier, client_id } = req.body || {};
 
   if (grant_type !== 'authorization_code') {
@@ -1129,7 +1178,13 @@ app.post('/v1/notify', (req, res) => {
 
   const { sub, title, text, url } = req.body || {};
   if (!sub || !title || !text) return json(res, 400, { ok: false, reason: 'MISSING_FIELDS' });
+  if (typeof title !== 'string' || title.length > 200) {
+    return json(res, 400, { ok: false, reason: 'TITLE_INVALID' });
+  }
   if (text.length > 500) return json(res, 400, { ok: false, reason: 'TEXT_TOO_LONG' });
+  if (url !== undefined && url !== null && url !== '' && !isSafeHttpUrl(url)) {
+    return json(res, 400, { ok: false, reason: 'URL_INVALID' });
+  }
 
   // Parse sub: site:{siteId}:user:{userId}
   const subMatch = sub.match(/^site:([^:]+):user:(.+)$/);
@@ -1228,6 +1283,7 @@ app.post('/api/anon/push/register', (req, res) => {
 });
 
 app.get('/api/anon/push/hint', (req, res) => {
+  if (!apiLimiter(`push-hint:${clientKey(req)}`)) return json(res, 429, { ok: false, reason: 'RATE_LIMITED' });
   const { pushToken } = req.query;
   if (!pushToken || typeof pushToken !== 'string') {
     return json(res, 400, { ok: false, reason: 'PUSH_TOKEN_REQUIRED' });
@@ -1244,28 +1300,178 @@ app.get('/api/anon/push/hint', (req, res) => {
 // Bot webhooks (signed HMAC-SHA256)
 // ───────────────────────────────────────────────────────────────────────────
 
+/* ───── Outbound webhook guard (SSRF) ───── */
+
+const WEBHOOK_TIMEOUT_MS = 5000;
+
+function isLoopbackHost(host) {
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+}
+
+/** True for loopback, private, link-local, CGNAT and other non-public IPs. */
+function isPrivateAddress(address) {
+  const version = isIP(address);
+  if (version === 4) {
+    const [a, b, c] = address.split('.').map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+      (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) ||
+      (a === 203 && b === 0 && c === 113) ||
+      a >= 224
+    );
+  }
+  if (version === 6) {
+    const lower = address.toLowerCase().split('%')[0];
+    if (lower === '::' || lower === '::1') return true;
+    if (/^f[cd]/.test(lower) || /^fe[89ab]/.test(lower) || /^ff/.test(lower)) return true;
+    if (/^2001:0?db8:/.test(lower) || /^3fff:/.test(lower) || /^100:/.test(lower)) return true;
+    if (/^2001:0(?::|$)/.test(lower) || /^2001:0000:/.test(lower) || /^2002:/.test(lower)) return true;
+    if (/^64:ff9b:/.test(lower)) return true;
+    const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return isPrivateAddress(mapped[1]);
+    const hexMapped = lower.match(/^(?:::ffff|0:0:0:0:0:ffff):([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    const compatHex = lower.match(/^::([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    const hexIpv4 = hexMapped ?? compatHex;
+    if (hexIpv4) {
+      const high = parseInt(hexIpv4[1], 16);
+      const low = parseInt(hexIpv4[2], 16);
+      return isPrivateAddress(`${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`);
+    }
+    const compatDotted = lower.match(/^::(\d+\.\d+\.\d+\.\d+)$/);
+    if (compatDotted) return isPrivateAddress(compatDotted[1]);
+    return false;
+  }
+  // Not an IP literal: treat unknown input as unsafe.
+  return true;
+}
+
+/**
+ * Rejects webhook URLs that could turn owner-controlled settings into a
+ * server-side request forgery primitive: only HTTPS, no embedded credentials,
+ * no private/loopback destinations (loopback HTTP is allowed in development).
+ * Returns a reason string, or null when the URL is acceptable.
+ */
+function webhookUrlError(raw) {
+  let url;
+  try {
+    url = new URL(String(raw));
+  } catch {
+    return 'INVALID_URL';
+  }
+  if (url.username || url.password) return 'CREDENTIALS_NOT_ALLOWED';
+  const host = url.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const devLoopback = !IS_PRODUCTION && isLoopbackHost(host);
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && devLoopback)) return 'HTTPS_REQUIRED';
+  if (isIP(host)) return isPrivateAddress(host) && !devLoopback ? 'PRIVATE_ADDRESS' : null;
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) {
+    return devLoopback ? null : 'PRIVATE_ADDRESS';
+  }
+  return null;
+}
+
+/**
+ * Resolves a validated webhook URL to the single address the POST must be sent
+ * to. Returns null when the destination is not acceptable. Checking the answer
+ * is not enough on its own: the hostname is resolved again by the socket layer
+ * at connect time, so a DNS record could be repointed at an internal address
+ * in between (TOCTOU). The caller pins this address in the connect lookup.
+ */
+async function resolveWebhookAddresses(url) {
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  const devLoopback = !IS_PRODUCTION && isLoopbackHost(host);
+  if (isIP(host)) {
+    if (isPrivateAddress(host) && !devLoopback) return [];
+    return [{ address: host, family: isIP(host) }];
+  }
+  const rows = await lookup(host, { all: true, verbatim: true });
+  if (rows.length === 0) return [];
+  if (!devLoopback && rows.some((row) => isPrivateAddress(row.address))) return [];
+  return rows.map((row) => ({ address: row.address, family: row.family }));
+}
+
+/**
+ * Dispatcher whose DNS lookup only ever answers with addresses that already
+ * passed the SSRF guard, so the socket cannot be steered elsewhere by a record
+ * that changed after the check (TOCTOU). All validated answers are offered so
+ * undici can still fall back to a second address when the first is down; SNI
+ * still comes from the URL hostname, so certificate validation is unaffected.
+ */
+function pinnedDispatcher(targets) {
+  return new Agent({
+    connect: {
+      lookup(_hostname, options, callback) {
+        if (options && options.all) callback(null, targets);
+        else callback(null, targets[0].address, targets[0].family);
+      },
+    },
+  });
+}
+
+/** Release the response body so undici can close the connection. */
+async function drainResponse(response) {
+  if (response && typeof response.arrayBuffer === 'function') await response.arrayBuffer();
+}
+
+/**
+ * Fire-and-forget webhook delivery. The URL is re-validated and its hostname
+ * resolved right before every POST; the resulting address is pinned in the
+ * connection lookup so DNS cannot change between the check and the connect.
+ * Redirects are never followed and the request is bounded by a timeout.
+ */
+async function deliverBotWebhook(webhookUrl, headers, payload) {
+  if (webhookUrlError(webhookUrl)) return;
+  let dispatcher;
+  try {
+    const url = new URL(webhookUrl);
+    const targets = await resolveWebhookAddresses(url);
+    if (targets.length === 0) return;
+    dispatcher = pinnedDispatcher(targets);
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: payload,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+      dispatcher,
+    });
+    await drainResponse(response);
+  } catch {
+    /* delivery is best-effort */
+  } finally {
+    if (dispatcher) await dispatcher.close().catch(() => {});
+  }
+}
+
 function sendBotWebhook(siteId, event, data) {
   const siteRec = getSite(siteId);
   if (!siteRec) return;
   const settings = siteRec.settings || {};
   const webhookUrl = settings.bot_webhook_url;
   const secret = settings.bot_secret;
-  if (!webhookUrl || !secret) return;
+  if (typeof webhookUrl !== 'string' || !webhookUrl) return;
+  if (typeof secret !== 'string' || !secret) return;
 
-  const payload = JSON.stringify({ event, ...data, ts: new Date().toISOString() });
-  const signature = crypto.createHmac('sha256', secret).update(payload).digest('hex');
-
+  let payload;
+  let signature;
   try {
-    fetch(webhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Mess-Signature': signature,
-        'X-Mess-Timestamp': new Date().toISOString(),
-      },
-      body: payload,
-    }).catch(() => {}); // fire-and-forget
-  } catch {}
+    payload = JSON.stringify({ event, ...data, ts: new Date().toISOString() });
+    signature = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+  } catch {
+    return;
+  }
+
+  void deliverBotWebhook(webhookUrl, {
+    'Content-Type': 'application/json',
+    'X-Mess-Signature': signature,
+    'X-Mess-Timestamp': new Date().toISOString(),
+  }, payload);
 }
 
 /* ───── Bot token auth ───── */
@@ -1594,7 +1800,9 @@ function handleGuestMessage(ws, session, parsed) {
 // WebSocket server
 // ───────────────────────────────────────────────────────────────────────────
 
-const wss = new WebSocketServer({ noServer: true });
+// `ws` defaults to a 100 MiB frame limit; a single oversized frame would be
+// buffered in memory before any handler sees it. Chat/typing frames are tiny.
+const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 
 wss.on('connection', (ws, req) => {
   const url = new URL(req.url || '', `http://${req.headers.host}`);

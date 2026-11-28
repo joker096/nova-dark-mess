@@ -1590,62 +1590,83 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                     {/* Media grid if present */}
                     {(() => {
-                      const mediaImages =
-                        post.images && post.images.length > 0
-                          ? post.images
-                          : post.image
-                            ? [post.image]
-                            : [];
-                      if (mediaImages.length === 0) return null;
+                      // Collect all media: images + video
+                      const mediaItems: Array<{ type: 'image' | 'video'; src: string; thumbnail?: string; duration?: string }> = [];
+                      if (post.images && post.images.length > 0) {
+                        post.images.forEach((img) => mediaItems.push({ type: 'image', src: img }));
+                      } else if (post.image) {
+                        mediaItems.push({ type: 'image', src: post.image });
+                      }
+                      if (post.video) {
+                        mediaItems.push({ type: 'video', src: post.video, thumbnail: post.videoThumbnail, duration: post.videoDuration });
+                      }
+                      if (mediaItems.length === 0) return null;
 
                       const openLightbox = (index: number) => {
                         setMediaScale(1);
                         setMediaPosition({ x: 0, y: 0 });
-                        setLightbox({ images: mediaImages, index });
+                        setLightbox({ images: mediaItems.map((m) => m.src), index });
                       };
                       const gridClass =
-                        mediaImages.length === 1
+                        mediaItems.length === 1
                           ? 'grid-cols-1'
-                          : mediaImages.length === 2
+                          : mediaItems.length === 2
                             ? 'grid-cols-2'
-                            : mediaImages.length === 3
+                            : mediaItems.length === 3
                               ? 'grid-cols-2 grid-rows-2'
                               : 'grid-cols-2 grid-rows-2';
                       return (
                         <div className={`grid gap-2 ${gridClass}`}>
-                          {mediaImages.slice(0, 4).map((src, index) => {
+                          {mediaItems.slice(0, 4).map((media, index) => {
                             const isLastVisible =
-                              index === 3 && mediaImages.length > 4;
+                              index === 3 && mediaItems.length > 4;
                             const spanClass =
-                              mediaImages.length === 3 && index === 0
+                              mediaItems.length === 3 && index === 0
                                 ? 'row-span-2'
                                 : '';
+                            const isSingle = mediaItems.length === 1;
                             return (
                               <button
                                 key={`${post.id}-media-${index}`}
                                 type="button"
                                 onClick={() => openLightbox(index)}
-                                className={`group relative overflow-hidden rounded-[18px] bg-[var(--nova-surface-high)] cursor-zoom-in ${spanClass} ${
-                                  mediaImages.length === 1
+                                className={`group relative overflow-hidden rounded-[20px] bg-[var(--nova-surface-high)] cursor-zoom-in ${spanClass} ${
+                                  isSingle
                                     ? 'aspect-[16/9] max-h-[min(560px,70vh)]'
                                     : 'aspect-square'
                                 }`}
                               >
-                                <LazyMedia
-                                  src={src}
-                                  alt={post.title}
-                                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                                  eager
-                                />
+                                {media.type === 'video' ? (
+                                  <video
+                                    src={media.src}
+                                    poster={media.thumbnail}
+                                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                    playsInline
+                                    muted
+                                    preload="metadata"
+                                  />
+                                ) : (
+                                  <LazyMedia
+                                    src={media.src}
+                                    alt={post.title}
+                                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                    eager
+                                  />
+                                )}
+                                {media.type === 'video' && media.duration && (
+                                  <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-mono text-[var(--nova-on-accent)] backdrop-blur-sm">
+                                    {media.duration}
+                                  </span>
+                                )}
                                 {isLastVisible && (
                                   <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-bold text-[var(--nova-on-accent)]">
-                                    +{mediaImages.length - 4}
+                                    +{mediaItems.length - 4}
                                   </div>
                                 )}
                               </button>
                             );
                           })}
-                          {post.imageBadge && mediaImages.length === 1 && (
+                          {post.imageBadge && mediaItems.length === 1 && (
                             <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full border border-[var(--nova-border-subtle)] bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-[var(--nova-on-accent)] backdrop-blur-md">
                               {post.imageBadge}
                             </div>

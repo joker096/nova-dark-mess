@@ -603,8 +603,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor เชื่อมต่อแล้ว",
+    "torNotConnected": "Tor ไม่ได้เชื่อมต่อ",
     "activeSessions": "เซสชันที่ใช้งาน",
     "dataStorage": "ข้อมูลและการจัดเก็บ",
     "storageUsage": "การใช้พื้นที่จัดเก็บ",
@@ -922,7 +922,37 @@
     "torRouting": "Tor / การกำหนดเส้นทางแบบ Onion",
     "torRoutingDesc": "กำหนดเส้นทางการรับส่งข้อมูลผ่านพร็อกซี Tor SOCKS ในเครื่อง (ปลายทาง .onion) ต้องเปิดใช้งาน Tor บนอุปกรณ์นี้",
     "turnServersComingSoon": "การกำหนดค่าเซิร์ฟเวอร์ TURN เร็วๆ นี้",
-    "turnServersTitle": "เซิร์ฟเวอร์ TURN สำหรับการโทรแบบปกปิด IP"
+    "turnServersTitle": "เซิร์ฟเวอร์ TURN สำหรับการโทรแบบปกปิด IP",
+    "torTesting": "กำลังทดสอบการเชื่อมต่อ Tor…",
+    "torConnecting": "กำลังเชื่อมต่อ Tor…",
+    "torError": "การเชื่อมต่อ Tor ล้มเหลว",
+    "storageBreakdown": "การแบ่งสัดส่วนพื้นที่จัดเก็บ",
+    "storageMessages": "ข้อความ",
+    "storageMedia": "สื่อ",
+    "storageDatabase": "ฐานข้อมูล",
+    "storageCache": "แคช",
+    "storageOther": "อื่นๆ",
+    "exportProgress": "กำลังส่งออก…",
+    "exportStepCollecting": "กำลังรวบรวมข้อมูล…",
+    "exportStepMessages": "กำลังส่งออกข้อความ…",
+    "exportStepMedia": "กำลังส่งออกสื่อ…",
+    "exportStepSettings": "กำลังส่งออกการตั้งค่า…",
+    "exportStepWriting": "กำลังเขียนไฟล์…",
+    "debug": "ดีบั๊ก",
+    "debugPerformance": "ประสิทธิภาพ",
+    "debugNetwork": "เครือข่าย",
+    "debugStorage": "ที่เก็บข้อมูล",
+    "debugBots": "บอท",
+    "debugCrypto": "เข้ารหัส",
+    "debugSectionDesc": "รายละเอียดสำหรับการดีบั๊ก {section}",
+    "debugLogs": "บันทึก",
+    "logAll": "ทั้งหมด",
+    "logDebug": "ดีบั๊ก",
+    "logInfo": "ข้อมูล",
+    "logWarn": "คำเตือน",
+    "logError": "ข้อผิดพลาด",
+    "copyLogs": "คัดลอกบันทึก",
+    "clearLogs": "ล้างบันทึก"
   },
   "profile": {
     "title": "โปรไฟล์",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "ดูบน GitHub",
     "termsOfService": "เงื่อนไขการบริการ ",
     "termsOfServiceDesc": "อ่านข้อกำหนดของเรา",
-    "version": "เวอร์ชัน"
+    "version": "เวอร์ชัน",
+    "copyFingerprint": "คัดลอกลายนิ้วมือ",
+    "fingerprintCopied": "คัดลอกลายนิ้วมือไปที่คลิปบอร์ดแล้ว",
+    "checkUpdates": "ตรวจสอบการอัปเดต",
+    "checkingUpdates": "กำลังตรวจสอบการอัปเดต…",
+    "updateAvailable": "มีการอัปเดต",
+    "latestVersion": "เวอร์ชันล่าสุด"
   },
   "anonymous": {
     "acceptInvite": "ติดต่อ",
@@ -1956,5 +1992,77 @@
     "mainButton": "ข้อความบนปุ่มหลัก",
     "originNotAllowed": "ไม่อนุญาตแหล่งที่มาของมินิแอป",
     "urlMustBeHttps": "URL ของมินิแอปต้องเป็น HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "ยังไม่มีอะไรที่นี่",
+      "desc": "ไม่มีอะไรให้แสดงในขณะนี้"
+    },
+    "search": {
+      "title": "ค้นหาบางอย่าง",
+      "desc": "พิมพ์คำค้นหาเพื่อหาสิ่งที่คุณต้องการ"
+    },
+    "noResults": {
+      "title": "ไม่พบผลลัพธ์",
+      "desc": "ลองใช้คำค้นหาหรือตัวกรองอื่น"
+    },
+    "noConnection": {
+      "title": "ไม่มีการเชื่อมต่ออินเทอร์เน็ต",
+      "desc": "ตรวจสอบเครือข่ายและลองอีกครั้ง"
+    },
+    "noChats": {
+      "title": "ยังไม่มีแชท",
+      "desc": "เริ่มการสนทนาใหม่เพื่อเริ่มต้น"
+    },
+    "noContacts": {
+      "title": "ยังไม่มีผู้ติดต่อ",
+      "desc": "เพิ่มผู้ติดต่อเพื่อเริ่มส่งข้อความ"
+    },
+    "noMessages": {
+      "title": "ยังไม่มีข้อความ",
+      "desc": "ส่งข้อความเพื่อเริ่มการสนทนา"
+    },
+    "noMedia": {
+      "title": "ยังไม่มีสื่อ",
+      "desc": "รูปภาพ วิดีโอ และไฟล์จะปรากฏที่นี่"
+    },
+    "noChannels": {
+      "title": "ยังไม่มีช่อง",
+      "desc": "สร้างช่องหรือสมัครช่องหนึ่ง"
+    },
+    "noFolders": {
+      "title": "ไม่มีโฟลเดอร์",
+      "desc": "สร้างโฟลเดอร์เพื่อจัดระเบียบแชทของคุณ"
+    },
+    "noBots": {
+      "title": "ไม่มีบอทให้ใช้งาน",
+      "desc": "ติดตั้งบอทเพื่อเริ่มต้น"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "เกิดข้อผิดพลาด",
+      "message": "เกิดข้อผิดพลาดที่ไม่คาดคิด กรุณาลองใหม่อีกครั้ง"
+    },
+    "network": {
+      "title": "สูญเสียการเชื่อมต่อ",
+      "message": "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ โปรดตรวจสอบเครือข่ายและลองใหม่"
+    },
+    "permission": {
+      "title": "ปฏิเสธสิทธิ์",
+      "message": "คุณไม่มีสิทธิ์ดำเนินการนี้"
+    },
+    "notFound": {
+      "title": "ไม่พบ",
+      "message": "ไม่พบเนื้อหาที่ร้องขอ"
+    },
+    "server": {
+      "title": "ข้อผิดพลาดเซิร์ฟเวอร์",
+      "message": "เซิร์ฟเวอร์เกิดข้อผิดพลาด กรุณาลองใหม่ภายหลัง"
+    },
+    "auth": {
+      "title": "ต้องการการยืนยันตัวตน",
+      "message": "กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ"
+    }
   }
 }

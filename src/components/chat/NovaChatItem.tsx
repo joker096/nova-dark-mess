@@ -1,5 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
+﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
 import { triggerHaptic, hapticLight, hapticMedium } from '../../lib/ui/haptics';
 import {
@@ -7,8 +6,7 @@ import {
   IconArchive as Archive,
   IconVolumeOff as VolumeX,
   IconTrash as Trash,
-  IconMute as Mute,
-  IconBellOff as BellOff,
+  IconBellCancel as BellOff,
   IconCheck as Check,
   IconX as X,
   IconUsers as Users,
@@ -19,6 +17,9 @@ import {
 import { NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ChatMessage, ChatItem } from '../../types/messenger';
+
+type DensityMode = 'comfortable' | 'compact';
+type StoriesRing = 'unseen' | 'seen' | 'none';
 
 interface NovaChatItemProps {
   chat: ChatItem;
@@ -45,6 +46,12 @@ interface NovaChatItemProps {
   selectMode?: boolean;
   isSelectedInMode?: boolean;
   onSelectionToggle?: () => void;
+  // New props for Phase 3 enhancements
+  isOnline?: boolean;
+  density?: DensityMode;
+  showDivider?: boolean;
+  storiesRing?: StoriesRing;
+  isChannelCard?: boolean;
 }
 
 const NOVA_CHAT_ITEM = 'nova-chat-item';
@@ -74,6 +81,12 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   selectMode = false,
   isSelectedInMode = false,
   onSelectionToggle,
+  // New props for Phase 3 enhancements
+  isOnline = false,
+  density = 'comfortable',
+  showDivider = false,
+  storiesRing = 'none',
+  isChannelCard = false,
 }) => {
   const { t } = useLanguage();
   const [swipeOffset, setSwipeOffset] = useState(0);
@@ -144,8 +157,8 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (e.button !== 0) return; // Only left click
     setTouchStart({ x: e.clientX, y: e.clientY });
-    longPressTimerRef.current = window.setTimeout(() => {
-      onLongPress?.();
+longPressTimerRef.current = window.setTimeout(() => {
+      onLongPress?.(e.clientX, e.clientY);
       triggerHaptic('medium');
     }, 500);
   }, [onLongPress]);
@@ -241,23 +254,63 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
 
   // Render avatar based on chat type
   const renderAvatar = () => {
-    const size = 'w-10 h-10';
+    const avatarSize = isChannelCard ? 'w-12 h-12' : 'w-10 h-10';
     const borderClass = 'border border-[var(--nova-border-subtle)]';
     const bgClass = 'bg-[var(--nova-surface-high)]';
 
+    // Channel card style
+    if (isChannelCard) {
+      return (
+        <div className={`nova-chat-item-channel-avatar relative overflow-hidden ${borderClass}`}>
+          {chat.avatar ? (
+            <LazyMedia src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] shadow-inner font-bold">
+              <svg className="w-6 h-6 fill-[var(--nova-text-primary)]" viewBox="0 0 24 24">
+                <path d="M12 2L10 7H14L12 2ZM7 6L9 9H5L7 6ZM17 6L15 9H19L17 6ZM11 11H13V19H15V22H9V19H11V11ZM4 11H7V15C7 16.5 8 17.5 9.5 17.8V15.5C8.8 15.2 8.5 14.5 8.5 13.8V11H4ZM20 11H17V15C17 16.5 16 17.5 14.5 17.8V15.5C15.2 15.2 15.5 14.5 15.5 13.8V11H20Z" />
+              </svg>
+            </div>
+          )}
+          {isOnline && (
+            <div className="nova-chat-item-online-indicator" aria-label={t('chats.online')} />
+          )}
+          {storiesRing !== 'none' && (
+            <div
+              className={`nova-chat-item-stories-ring ${storiesRing === 'unseen' ? 'nova-chat-item-stories-ring-unseen' : 'nova-chat-item-stories-ring-seen'}`}
+              aria-label={storiesRing === 'unseen' ? t('chats.newStory') : t('chats.viewedStory')}
+            >
+              <div className="w-full h-full rounded-full overflow-hidden">
+                {chat.avatar ? (
+                  <LazyMedia src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] shadow-inner font-bold">
+                    <svg className="w-6 h-6 fill-[var(--nova-text-primary)]" viewBox="0 0 24 24">
+                      <path d="M12 2L10 7H14L12 2ZM7 6L9 9H5L7 6ZM17 6L15 9H19L17 6ZM11 11H13V19H15V22H9V19H11V11ZM4 11H7V15C7 16.5 8 17.5 9.5 17.8V15.5C8.8 15.2 8.5 14.5 8.5 13.8V11H4ZM20 11H17V15C17 16.5 16 17.5 14.5 17.8V15.5C15.2 15.2 15.5 14.5 15.5 13.8V11H20Z" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // Standard chat item
     if (isChannel) {
       return (
-        <div className={`${size} rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] shadow-inner font-bold`}>
+        <div className={`relative ${avatarSize} rounded-full bg-gradient-to-tr from-[var(--nova-danger-gradient-from)] to-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] shadow-inner font-bold`}>
           <svg className="w-5 h-5 fill-[var(--nova-text-primary)]" viewBox="0 0 24 24">
             <path d="M12 2L10 7H14L12 2ZM7 6L9 9H5L7 6ZM17 6L15 9H19L17 6ZM11 11H13V19H15V22H9V19H11V11ZM4 11H7V15C7 16.5 8 17.5 9.5 17.8V15.5C8.8 15.2 8.5 14.5 8.5 13.8V11H4ZM20 11H17V15C17 16.5 16 17.5 14.5 17.8V15.5C15.2 15.2 15.5 14.5 15.5 13.8V11H20Z" />
           </svg>
+          {isOnline && <div className="nova-chat-item-online-indicator" aria-label={t('chats.online')} />}
         </div>
       );
     }
 
     if (groupAvatars && groupAvatars.length > 0) {
       return (
-        <div className={`${size} rounded-full ${bgClass} ${borderClass} relative overflow-hidden flex items-center justify-center`}>
+        <div className={`relative ${avatarSize} rounded-full ${bgClass} ${borderClass} relative overflow-hidden flex items-center justify-center`}>
           {groupAvatars.slice(0, 3).map((avatar, idx) => (
             <div
               key={avatar}
@@ -272,16 +325,31 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
               <LazyMedia src={avatar} alt="" className="w-full h-full object-cover" />
             </div>
           ))}
+          {isOnline && <div className="nova-chat-item-online-indicator" aria-label={t('chats.online')} />}
         </div>
       );
     }
 
     return (
-      <div className={`${size} rounded-full overflow-hidden ${borderClass} ${bgClass} relative`}>
+      <div className={`relative ${avatarSize} rounded-full overflow-hidden ${borderClass} ${bgClass} relative`}>
         <LazyMedia src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
         <div className="w-full h-full bg-[var(--nova-surface-high)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)]">
           {chat.name.slice(0, 2).toUpperCase()}
         </div>
+        {isOnline && <div className="nova-chat-item-online-indicator" aria-label={t('chats.online')} />}
+        {storiesRing !== 'none' && (
+          <div
+            className={`nova-chat-item-stories-ring ${storiesRing === 'unseen' ? 'nova-chat-item-stories-ring-unseen' : 'nova-chat-item-stories-ring-seen'}`}
+            aria-label={storiesRing === 'unseen' ? t('chats.newStory') : t('chats.viewedStory')}
+          >
+            <div className="w-full h-full rounded-full overflow-hidden">
+              <LazyMedia src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
+              <div className="w-full h-full bg-[var(--nova-surface-high)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)]">
+                {chat.name.slice(0, 2).toUpperCase()}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   };
@@ -326,53 +394,15 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
       {unreadCount > 0 && (
         <div
           data-testid={`unread-${chat.id}`}
-          className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30"
+          className={`min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30 ${unreadCount > 99 ? 'nova-chat-item-unread-pulse' : ''}`}
         >
-          {unreadCount > 99 ? '99+' : unreadCount}
+          {unreadCount > 99 ? (
+            <div className="nova-chat-item-unread-dot" aria-label={t('chats.unreadMany')} />
+          ) : (
+            unreadCount
+          )}
         </div>
       )}
-    </div>
-  );
-
-  // Swipe actions bar
-  const renderSwipeActions = () => (
-    <div
-      className="absolute right-0 top-0 bottom-0 flex items-center gap-0.5 pr-2 pointer-events-none"
-      style={{ transform: `translateX(${swipeOffset}px)` }}
-      aria-hidden={!showSwipeActions}
-    >
-      <button
-        type="button"
-        onClick={() => handleSwipeActionClick('pin')}
-        className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
-        aria-label={isPinned ? t('common.unpin') : t('common.pin')}
-      >
-        <Pin className={`w-4 h-4 ${isPinned ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-      </button>
-      <button
-        type="button"
-        onClick={() => handleSwipeActionClick('archive')}
-        className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
-        aria-label={isArchived ? t('actions.unarchive') : t('actions.archive')}
-      >
-        <Archive className={`w-4 h-4 ${isArchived ? 'rotate-180' : ''}`} />
-      </button>
-      <button
-        type="button"
-        onClick={() => handleSwipeActionClick('mute')}
-        className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
-        aria-label={isMuted ? t('common.unmute') : t('common.mute')}
-      >
-        {isMuted ? <BellOff className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-      </button>
-      <button
-        type="button"
-        onClick={() => handleSwipeActionClick('delete')}
-        className="w-10 h-10 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto"
-        aria-label={t('actions.delete')}
-      >
-        <Trash className="w-4 h-4" />
-      </button>
     </div>
   );
 
@@ -421,11 +451,16 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
     </div>
   );
 
-  const contentClassName = `group relative border rounded-xl p-2 transition-all duration-150 cursor-pointer flex items-center gap-2 shadow-sm ${
-    isSelected
-      ? 'bg-[var(--nova-surface-high)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
-      : 'bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)]'
-  }`;
+  // Build class names based on props
+  const densityClass = density === 'compact' ? 'nova-chat-item-density-compact' : 'nova-chat-item-density-comfortable';
+  const dividerClass = showDivider ? (density === 'compact' ? 'nova-chat-item-divider-compact' : 'nova-chat-item-divider') : '';
+  const channelCardClass = isChannelCard ? 'nova-chat-item-channel' : '';
+  const selectedClass = isSelected
+    ? 'bg-[var(--nova-surface-high)] border-[var(--nova-accent-color)]/60 shadow-lg shadow-[var(--nova-accent-color)]/15 ring-1 ring-[var(--nova-accent-color)]/30'
+    : 'bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)]';
+  const paddingClass = isChannelCard ? 'p-3' : 'p-2';
+  const radiusClass = isChannelCard ? 'rounded-xl' : 'rounded-xl';
+  const gapClass = isChannelCard ? 'gap-3' : 'gap-2';
 
   return (
     <div
@@ -444,14 +479,14 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
-        role="button"
-        aria-label={t('chats.chatWith', { name: chat.name })}
-        tabIndex={0}
-        className={contentClassName}
+        role={isChannelCard ? 'article' : 'button'}
+        aria-label={isChannelCard ? t('chats.channel', { name: chat.name }) : t('chats.chatWith', { name: chat.name })}
+        tabIndex={isChannelCard ? 0 : 0}
+        className={`group relative border ${radiusClass} ${paddingClass} transition-all duration-150 cursor-pointer flex items-center ${gapClass} shadow-sm ${densityClass} ${dividerClass} ${channelCardClass} ${selectedClass}`}
         data-testid={`chat-item-${chat.id}`}
       >
         {/* Selection checkbox */}
-        {selectMode && (
+        {selectMode && !isChannelCard && (
           <div className="flex items-center justify-center mr-2 shrink-0">
             <input
               type="checkbox"
@@ -477,7 +512,7 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
                 {chat.name}
               </h2>
               {chat.isBot && (
-                <span className="flex h-4 items-center rounded-full bg-[var(--color-info)]/10 px-1 text-[9px] text-[var(--nova-accent-color)] font-semibold border border-[var(--color-info)]/20 shrink-0">
+                <span className="flex h-4 items-center rounded-full bg-[var(--nova-icon-1)]/10 px-1 text-[9px] text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-icon-1)]/20 shrink-0">
                   BOT
                 </span>
               )}
@@ -507,11 +542,49 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
           {renderJoinActions()}
         </div>
 
-        {renderSwipeHint()}
+        {!isChannelCard && renderSwipeHint()}
       </div>
 
-      {/* Swipe actions (rendered as portal for proper layering) */}
-      {showSwipeActions && createPortal(renderSwipeActions(), document.body)}
+      {/* Swipe actions - rendered inline for proper positioning */}
+      {!isChannelCard && showSwipeActions && (
+        <div
+          className="absolute right-0 top-0 bottom-0 flex items-center gap-0.5 pr-2 pointer-events-none z-10"
+          aria-hidden={!showSwipeActions}
+        >
+          <button
+            type="button"
+            onClick={() => handleSwipeActionClick('pin')}
+            className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            aria-label={isPinned ? t('common.unpin') : t('common.pin')}
+          >
+            <Pin className={`w-4 h-4 ${isPinned ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwipeActionClick('archive')}
+            className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            aria-label={isArchived ? t('actions.unarchive') : t('actions.archive')}
+          >
+            <Archive className={`w-4 h-4 ${isArchived ? 'rotate-180' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwipeActionClick('mute')}
+            className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            aria-label={isMuted ? t('common.unmute') : t('common.mute')}
+          >
+            {isMuted ? <BellOff className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwipeActionClick('delete')}
+            className="w-10 h-10 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto"
+            aria-label={t('actions.delete')}
+          >
+            <Trash className="w-4 h-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

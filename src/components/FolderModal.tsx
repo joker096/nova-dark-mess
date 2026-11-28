@@ -167,9 +167,9 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
   const tabs = useMemo(
     () => [
-      { key: 'create' as const, label: t('foldersObj.newTab'), icon: <FolderPlus className="w-4 h-4" /> },
-      { key: 'manage' as const, label: t('foldersObj.manageTab', { count: folders.length }), icon: <Folder className="w-4 h-4" /> },
-      { key: 'notifications' as const, label: t('foldersObj.notificationsTab'), icon: <Bell className="w-4 h-4" /> },
+      { key: 'create' as const, label: t('foldersObj.newTab'), icon: <FolderPlus className="w-4 h-4" />, testId: 'folder-tab-create' },
+      { key: 'manage' as const, label: t('foldersObj.manageTab', { count: folders.length }), icon: <Folder className="w-4 h-4" />, testId: 'folder-tab-manage' },
+      { key: 'notifications' as const, label: t('foldersObj.notificationsTab'), icon: <Bell className="w-4 h-4" />, testId: 'folder-tab-notifications' },
     ],
     [t, folders.length]
   );

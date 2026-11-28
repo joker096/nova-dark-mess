@@ -317,7 +317,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-around h-16 px-2">
+        <div className="flex items-center justify-around h-16 px-3">
           {tabs.map((tab, index) => {
             const isActive = activeTab === tab.id;
             const isCenter = index === 2; // Center position (channels)
@@ -328,11 +328,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => onTabChange(tab.id)}
-                  className={`relative flex flex-col items-center justify-center gap-1 px-4 py-2 transition-all duration-200 cursor-pointer min-h-[44px] ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
+                  className={`relative flex flex-col items-center justify-center gap-1 px-3 py-2 transition-all duration-200 cursor-pointer min-h-[44px] ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
                   aria-label={tab.label}
                   aria-current={isActive ? 'page' : undefined}
                 >
-                  <tab.icon className={`w-7 h-7 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+                  <tab.icon className={`w-6 h-6 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
                   <span className={`text-[10px] font-medium ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</span>
                   {tab.unread > 0 && (
                     <span className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[9px] font-bold flex items-center justify-center shadow-sm">
@@ -348,11 +348,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onTabChange(tab.id)}
-                className={`relative flex flex-col items-center justify-center gap-1 px-4 py-2 transition-all duration-200 cursor-pointer min-h-[44px] ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
+                className={`relative flex flex-col items-center justify-center gap-1 px-3 py-2 transition-all duration-200 cursor-pointer min-h-[44px] ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
                 aria-label={tab.label}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <tab.icon className={`w-7 h-7 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+                <tab.icon className={`w-6 h-6 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
                 <span className={`text-[10px] font-medium ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</span>
                 {tab.unread > 0 && (
                   <span className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[9px] font-bold flex items-center justify-center shadow-sm">

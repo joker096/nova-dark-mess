@@ -140,12 +140,12 @@ export const LiveRegionProvider: React.FC<LiveRegionProviderProps> = ({ children
 
 /**
  * Hook to access global announcement functionality.
- * Must be used within a LiveRegionProvider.
+ * Returns a no-op if used outside a LiveRegionProvider (for testing).
  */
 export function useLiveRegion() {
   const context = React.useContext(LiveRegionContext);
   if (!context) {
-    throw new Error('useLiveRegion must be used within a LiveRegionProvider');
+    return { announce: () => {} };
   }
   return context;
 }

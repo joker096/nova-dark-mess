@@ -117,7 +117,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
         ref={cardRef}
         aria-label={`${t('ads.label')}: ${campaign.headline}`}
         data-testid="sponsored-post-card"
-        className="relative overflow-hidden rounded-[24px] border border-[var(--nova-border-color)]/40 bg-[var(--nova-surface-high)]/95 shadow-md shadow-black/50"
+        className="relative overflow-hidden rounded-[20px] border border-[var(--nova-border-color)]/40 bg-[var(--nova-surface-high)]/95 shadow-md shadow-black/50"
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-px"

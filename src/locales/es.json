@@ -923,7 +923,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Probando conexión Tor…",
+    "torConnecting": "Conectando a Tor…",
+    "torError": "Falló la conexión Tor",
+    "storageBreakdown": "Desglose de almacenamiento",
+    "storageMessages": "Mensajes",
+    "storageMedia": "Medios",
+    "storageDatabase": "Base de datos",
+    "storageCache": "Caché",
+    "storageOther": "Otros",
+    "exportProgress": "Exportando…",
+    "exportStepCollecting": "Recopilando datos…",
+    "exportStepMessages": "Exportando mensajes…",
+    "exportStepMedia": "Exportando medios…",
+    "exportStepSettings": "Exportando ajustes…",
+    "exportStepWriting": "Escribiendo archivo…",
+    "debug": "Depuración",
+    "debugPerformance": "Rendimiento",
+    "debugNetwork": "Red",
+    "debugStorage": "Almacenamiento",
+    "debugBots": "Bots",
+    "debugCrypto": "Criptografía",
+    "debugSectionDesc": "Detalles para depuración de {section}",
+    "debugLogs": "Registros",
+    "logAll": "Todos",
+    "logDebug": "Depuración",
+    "logInfo": "Info",
+    "logWarn": "Advertencia",
+    "logError": "Error",
+    "copyLogs": "Copiar registros",
+    "clearLogs": "Limpiar registros"
   },
   "profile": {
     "title": "Perfil",
@@ -1848,7 +1878,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Copiar huella digital",
+    "fingerprintCopied": "Huella digital copiada al portapapeles",
+    "checkUpdates": "Buscar actualizaciones",
+    "checkingUpdates": "Buscando actualizaciones…",
+    "updateAvailable": "Actualización disponible",
+    "latestVersion": "Última versión"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1959,5 +1995,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Aquí no hay nada aún",
+      "desc": "No hay nada que mostrar por el momento"
+    },
+    "search": {
+      "title": "Buscar algo",
+      "desc": "Escribe una consulta para encontrar lo que necesitas"
+    },
+    "noResults": {
+      "title": "No se encontraron resultados",
+      "desc": "Prueba con otro término de búsqueda o filtro"
+    },
+    "noConnection": {
+      "title": "Sin conexión a internet",
+      "desc": "Revisa tu red e inténtalo de nuevo"
+    },
+    "noChats": {
+      "title": "Aún no hay chats",
+      "desc": "Inicia una nueva conversación para empezar"
+    },
+    "noContacts": {
+      "title": "Aún no hay contactos",
+      "desc": "Añade un contacto para empezar a mensajear"
+    },
+    "noMessages": {
+      "title": "Aún no hay mensajes",
+      "desc": "Envía un mensaje para iniciar la conversación"
+    },
+    "noMedia": {
+      "title": "Aún no hay medios",
+      "desc": "Fotos, videos y archivos aparecerán aquí"
+    },
+    "noChannels": {
+      "title": "Aún no hay canales",
+      "desc": "Crea un canal o suscríbete a uno"
+    },
+    "noFolders": {
+      "title": "Sin carpetas",
+      "desc": "Crea una carpeta para organizar tus chats"
+    },
+    "noBots": {
+      "title": "No hay bots disponibles",
+      "desc": "Instala un bot para empezar"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Algo salió mal",
+      "message": "Ocurrió un error inesperado. Por favor, inténtalo de nuevo."
+    },
+    "network": {
+      "title": "Conexión perdida",
+      "message": "No se puede conectar a internet. Revisa tu red e inténtalo de nuevo."
+    },
+    "permission": {
+      "title": "Permiso denegado",
+      "message": "No tienes permiso para realizar esta acción."
+    },
+    "notFound": {
+      "title": "No encontrado",
+      "message": "El contenido solicitado no se encontró."
+    },
+    "server": {
+      "title": "Error del servidor",
+      "message": "El servidor encontró un error. Por favor, inténtalo más tarde."
+    },
+    "auth": {
+      "title": "Autenticación requerida",
+      "message": "Por favor, inicia sesión para continuar."
+    }
   }
 }

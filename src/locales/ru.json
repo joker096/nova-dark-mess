@@ -1216,7 +1216,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Проверка соединения с Tor…",
+    "torConnecting": "Подключение к Tor…",
+    "torError": "Ошибка подключения к Tor",
+    "storageBreakdown": "Разбивка хранилища",
+    "storageMessages": "Сообщения",
+    "storageMedia": "Медиа",
+    "storageDatabase": "База данных",
+    "storageCache": "Кэш",
+    "storageOther": "Прочее",
+    "exportProgress": "Экспорт…",
+    "exportStepCollecting": "Сбор данных…",
+    "exportStepMessages": "Экспорт сообщений…",
+    "exportStepMedia": "Экспорт медиа…",
+    "exportStepSettings": "Экспорт настроек…",
+    "exportStepWriting": "Запись файла…",
+    "debug": "Отладка",
+    "debugPerformance": "Производительность",
+    "debugNetwork": "Сеть",
+    "debugStorage": "Хранилище",
+    "debugBots": "Боты",
+    "debugCrypto": "Криптография",
+    "debugSectionDesc": "Детали для отладки {section}",
+    "debugLogs": "Логи",
+    "logAll": "Все",
+    "logDebug": "Отладка",
+    "logInfo": "Инфо",
+    "logWarn": "Предупреждение",
+    "logError": "Ошибка",
+    "copyLogs": "Копировать логи",
+    "clearLogs": "Очистить логи"
   },
   "profile": {
     "title": "Профиль",
@@ -1878,7 +1908,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Копировать отпечаток",
+    "fingerprintCopied": "Отпечаток скопирован в буфер обмена",
+    "checkUpdates": "Проверить обновления",
+    "checkingUpdates": "Проверка обновлений…",
+    "updateAvailable": "Доступно обновление",
+    "latestVersion": "Последняя версия"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1981,5 +2017,77 @@
     "selectedPhotos": "{{count}} photo selected",
     "selectedPhotos_plural": "{{count}} photos selected",
     "send": "Send"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Здесь пока пусто",
+      "desc": "Нечего показать в данный момент"
+    },
+    "search": {
+      "title": "Поиск",
+      "desc": "Введите запрос, чтобы найти нужное"
+    },
+    "noResults": {
+      "title": "Ничего не найдено",
+      "desc": "Попробуйте другой поисковый запрос или фильтр"
+    },
+    "noConnection": {
+      "title": "Нет подключения к интернету",
+      "desc": "Проверьте сеть и попробуйте снова"
+    },
+    "noChats": {
+      "title": "Чатов пока нет",
+      "desc": "Начните новый диалог, чтобы приступить к общению"
+    },
+    "noContacts": {
+      "title": "Контактов пока нет",
+      "desc": "Добавьте контакт, чтобы начать писать"
+    },
+    "noMessages": {
+      "title": "Сообщений пока нет",
+      "desc": "Отправьте сообщение, чтобы начать диалог"
+    },
+    "noMedia": {
+      "title": "Медиа пока нет",
+      "desc": "Фото, видео и файлы появятся здесь"
+    },
+    "noChannels": {
+      "title": "Каналов пока нет",
+      "desc": "Создайте канал или подпишитесь на один"
+    },
+    "noFolders": {
+      "title": "Папок нет",
+      "desc": "Создайте папку для организации чатов"
+    },
+    "noBots": {
+      "title": "Ботов нет",
+      "desc": "Установите бота, чтобы начать"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Что-то пошло не так",
+      "message": "Произошла непредвиденная ошибка. Пожалуйста, попробуйте снова."
+    },
+    "network": {
+      "title": "Соединение потеряно",
+      "message": "Не удается подключиться к интернету. Проверьте сеть и попробуйте снова."
+    },
+    "permission": {
+      "title": "Доступ запрещен",
+      "message": "У вас нет разрешения на выполнение этого действия."
+    },
+    "notFound": {
+      "title": "Не найдено",
+      "message": "Запрошенный контент не найден."
+    },
+    "server": {
+      "title": "Ошибка сервера",
+      "message": "Сервер столкнулся с ошибкой. Пожалуйста, попробуйте позже."
+    },
+    "auth": {
+      "title": "Требуется авторизация",
+      "message": "Пожалуйста, войдите в систему, чтобы продолжить."
+    }
   }
 }

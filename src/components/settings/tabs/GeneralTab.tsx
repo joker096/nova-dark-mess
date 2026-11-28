@@ -25,12 +25,37 @@ import {
   IconSparkles as SparklesIcon,
   IconHandClick as HandIcon,
   IconLock as LockIcon,
+  IconCheck as CheckIcon,
 } from '@tabler/icons-react';
 
-const THEME_OPTIONS: IconSegmentOption<'light' | 'dark' | 'system'>[] = [
-  { value: 'light', label: 'Light', icon: <SunIcon className="w-4 h-4" /> },
-  { value: 'dark', label: 'Dark', icon: <MoonIcon className="w-4 h-4" /> },
-  { value: 'system', label: 'System', icon: <MonitorIcon className="w-4 h-4" /> },
+const THEME_OPTIONS: Array<{
+  value: 'light' | 'dark' | 'system';
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  preview: string; // CSS for preview swatch
+}> = [
+  { 
+    value: 'light', 
+    label: 'Light', 
+    description: 'Always use light mode',
+    icon: <SunIcon className="w-5 h-5" />,
+    preview: 'bg-white border border-[var(--nova-border-color)]'
+  },
+  { 
+    value: 'dark', 
+    label: 'Dark', 
+    description: 'Always use dark mode',
+    icon: <MoonIcon className="w-5 h-5" />,
+    preview: 'bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]'
+  },
+  { 
+    value: 'system', 
+    label: 'System', 
+    description: 'Match system preference',
+    icon: <MonitorIcon className="w-5 h-5" />,
+    preview: 'bg-gradient-to-r from-white to-[var(--nova-canvas)] border border-[var(--nova-border-color)]'
+  },
 ];
 
 const FONT_SIZE_OPTIONS: IconSegmentOption<FontSize>[] = [
@@ -48,12 +73,113 @@ const CHAT_COLOR_OPTIONS: Array<{
   value: 'default' | 'sapphire' | 'amethyst' | 'emerald';
   label: string;
   gradient: string;
+  description: string;
 }> = [
-  { value: 'default', label: 'Default', gradient: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]' },
-  { value: 'sapphire', label: 'Sapphire', gradient: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]' },
-  { value: 'amethyst', label: 'Amethyst', gradient: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]' },
-  { value: 'emerald', label: 'Emerald', gradient: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]' },
+  { 
+    value: 'default', 
+    label: 'Default', 
+    gradient: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]',
+    description: 'Classic Nova orange'
+  },
+  { 
+    value: 'sapphire', 
+    label: 'Sapphire', 
+    gradient: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]',
+    description: 'Cool blue tones'
+  },
+  { 
+    value: 'amethyst', 
+    label: 'Amethyst', 
+    gradient: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]',
+    description: 'Purple magic'
+  },
+  { 
+    value: 'emerald', 
+    label: 'Emerald', 
+    gradient: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]',
+    description: 'Fresh green vibes'
+  },
 ];
+
+// Radio card component for theme/chat color selection
+interface RadioCardProps {
+  option: (typeof THEME_OPTIONS)[0] | (typeof CHAT_COLOR_OPTIONS)[0];
+  isSelected: boolean;
+  isPremiumLocked?: boolean;
+  onSelect: () => void;
+  label: string;
+  description?: string;
+  t: (...args: any[]) => any;
+  variant?: 'theme' | 'color';
+}
+
+const RadioCard = React.memo(function RadioCard({ 
+  option, 
+  isSelected, 
+  isPremiumLocked = false,
+  onSelect, 
+  label, 
+  description,
+  t,
+  variant = 'theme'
+}: RadioCardProps) {
+  const baseClass = 'relative flex flex-col items-center gap-2 p-3 rounded-xl border transition-all duration-200 cursor-pointer min-h-[44px] w-full';
+  const selectedClass = 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/40 shadow-sm shadow-[var(--nova-accent-color)]/25';
+  const unselectedClass = 'bg-[var(--nova-overlay-weak)] border-transparent hover:bg-[var(--nova-overlay-medium)]';
+  const disabledClass = isPremiumLocked ? ' opacity-60 pointer-events-none' : '';
+  const className = `${baseClass} ${isSelected ? selectedClass : unselectedClass}${disabledClass}`;
+
+  const getPreview = () => {
+    if (variant === 'theme') {
+      return <div className={`w-full h-10 rounded-lg border border-[var(--nova-border-color)] ${(option as typeof THEME_OPTIONS[0]).preview}`} />;
+    } else {
+      return (
+        <div className="relative w-full h-10 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden">
+          <div className={`absolute inset-0 bg-gradient-to-tr ${(option as typeof CHAT_COLOR_OPTIONS[0]).gradient}`} />
+          <div className="absolute inset-1 rounded-full bg-[var(--nova-overlay-strong)]" />
+          {isPremiumLocked && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+              <LockIcon className="w-5 h-5 text-[var(--nova-text-primary)]" />
+            </div>
+          )}
+        </div>
+      );
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      aria-disabled={isPremiumLocked}
+      aria-label={label}
+      aria-pressed={isSelected}
+      onClick={onSelect}
+      className={className}
+    >
+      {getPreview()}
+      <div className="text-center w-full">
+        <span className={`text-sm font-medium ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}`}>
+          {label}
+        </span>
+        {description && (
+          <span className="text-[11px] text-[var(--nova-text-tertiary)]">
+            {description}
+          </span>
+        )}
+      </div>
+      {isSelected && (
+        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center">
+          <CheckIcon className="w-3 h-3 fill-[var(--nova-text-primary)]" />
+        </div>
+      )}
+      {isPremiumLocked && (
+        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[11px] font-bold">
+          <LockIcon className="w-3 h-3 fill-[var(--nova-text-primary)]" />
+        </div>
+      )}
+    </button>
+  );
+});
 
 interface ChatColorOptionProps {
   opt: (typeof CHAT_COLOR_OPTIONS)[0];
@@ -164,13 +290,20 @@ export const GeneralTab = React.memo(function GeneralTab() {
         <div className="space-y-4 px-1">
           <div>
             <label className="block text-[13px] text-[var(--nova-text-primary)] mb-1.5">{t('settings.theme')}</label>
-            <IconSegmented
-              options={THEME_OPTIONS}
-              value={state.app.appTheme}
-              onChange={handleThemeChange}
-              ariaLabel={t('settings.theme')}
-              testId="settings-theme-segmented"
-            />
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('settings.theme')}>
+              {THEME_OPTIONS.map((opt) => (
+                <RadioCard
+                  key={opt.value}
+                  option={opt}
+                  isSelected={state.app.appTheme === opt.value}
+                  onSelect={() => handleThemeChange(opt.value)}
+                  label={t(`settings.theme${opt.value.charAt(0).toUpperCase() + opt.value.slice(1)}`)}
+                  description={t(`settings.theme${opt.value.charAt(0).toUpperCase() + opt.value.slice(1)}Desc`)}
+                  t={t}
+                  variant="theme"
+                />
+              ))}
+            </div>
           </div>
 
           <div>
@@ -203,15 +336,24 @@ export const GeneralTab = React.memo(function GeneralTab() {
               <label className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</label>
               <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
             </div>
-            <div className="flex gap-1" role="radiogroup" aria-label={t('settings.chatColors')}>
+            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t('settings.chatColors')}>
               {CHAT_COLOR_OPTIONS.map((opt) => (
-                <ChatColorOption
+                <RadioCard
                   key={opt.value}
-                  opt={opt}
+                  option={opt}
                   isSelected={state.app.chatColorTheme === opt.value}
                   isPremiumLocked={opt.value !== 'default' && !premium}
                   onSelect={() => handleChatColorChange(opt.value)}
+                  label={opt.value === 'default' 
+                    ? t('settings.chatColorDefault') 
+                    : opt.value === 'sapphire'
+                    ? t('settings.chatColorSapphire')
+                    : opt.value === 'amethyst'
+                    ? t('settings.chatColorAmethyst')
+                    : t('settings.chatColorEmerald')}
+                  description={opt.description}
                   t={t}
+                  variant="color"
                 />
               ))}
             </div>

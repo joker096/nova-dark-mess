@@ -25,6 +25,12 @@ export interface VirtualizedListProps<T> {
   /** Extra scroll handler (in addition to the internal windowing one). */
   onScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
   onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+  /** ARIA role for the list container (e.g., 'log' for message lists) */
+  role?: 'log' | 'list' | 'listbox' | 'menu' | 'tree' | 'grid';
+  /** ARIA live region politeness for dynamic lists */
+  'aria-live'?: 'polite' | 'assertive' | 'off';
+  /** Accessible label for the list */
+  'aria-label'?: string;
 }
 
 /**
@@ -47,6 +53,9 @@ export function VirtualizedList<T>({
   containerRef,
   onScroll,
   onClick,
+  role,
+  'aria-live': ariaLive,
+  'aria-label': ariaLabel,
 }: VirtualizedListProps<T>) {
   const innerContainerRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -194,6 +203,9 @@ export function VirtualizedList<T>({
       style={{ overflow: 'auto' }}
       onScroll={handleScroll}
       onClick={onClick}
+      role={role}
+      aria-live={ariaLive}
+      aria-label={ariaLabel}
     >
       <div style={{ height: totalHeight, position: 'relative' }}>
         <div style={{ transform: `translateY(${offsetY}px)` }}>{rows}</div>

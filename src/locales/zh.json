@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor 已连接",
+    "torNotConnected": "Tor 未连接",
     "activeSessions": "活跃会话",
     "dataStorage": "数据与存储",
     "storageUsage": "存储使用情况",
@@ -826,7 +826,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "正在测试 Tor 连接…",
+    "torConnecting": "正在连接 Tor…",
+    "torError": "Tor 连接失败",
+    "storageBreakdown": "存储分析",
+    "storageMessages": "消息",
+    "storageMedia": "媒体",
+    "storageDatabase": "数据库",
+    "storageCache": "缓存",
+    "storageOther": "其他",
+    "exportProgress": "正在导出…",
+    "exportStepCollecting": "正在收集数据…",
+    "exportStepMessages": "正在导出消息…",
+    "exportStepMedia": "正在导出媒体…",
+    "exportStepSettings": "正在导出设置…",
+    "exportStepWriting": "正在写入文件…",
+    "debug": "调试",
+    "debugPerformance": "性能",
+    "debugNetwork": "网络",
+    "debugStorage": "存储",
+    "debugBots": "机器人",
+    "debugCrypto": "加密",
+    "debugSectionDesc": "{section} 调试详情",
+    "debugLogs": "日志",
+    "logAll": "全部",
+    "logDebug": "调试",
+    "logInfo": "信息",
+    "logWarn": "警告",
+    "logError": "错误",
+    "copyLogs": "复制日志",
+    "clearLogs": "清除日志"
   },
   "profile": {
     "title": "公司简介",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "复制指纹",
+    "fingerprintCopied": "指纹已复制到剪贴板",
+    "checkUpdates": "检查更新",
+    "checkingUpdates": "正在检查更新…",
+    "updateAvailable": "有可用更新",
+    "latestVersion": "最新版本"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "这里还没什么内容",
+      "desc": "暂时没有可显示的内容"
+    },
+    "search": {
+      "title": "搜索内容",
+      "desc": "输入查询以找到您需要的内容"
+    },
+    "noResults": {
+      "title": "未找到结果",
+      "desc": "尝试不同的搜索词或筛选条件"
+    },
+    "noConnection": {
+      "title": "无网络连接",
+      "desc": "检查您的网络并重试"
+    },
+    "noChats": {
+      "title": "暂无聊天",
+      "desc": "开始新的对话以开始使用"
+    },
+    "noContacts": {
+      "title": "暂无联系人",
+      "desc": "添加联系人以开始发送消息"
+    },
+    "noMessages": {
+      "title": "暂无消息",
+      "desc": "发送消息以开始对话"
+    },
+    "noMedia": {
+      "title": "暂无媒体",
+      "desc": "照片、视频和文件将显示在这里"
+    },
+    "noChannels": {
+      "title": "暂无频道",
+      "desc": "创建频道或订阅一个"
+    },
+    "noFolders": {
+      "title": "暂无文件夹",
+      "desc": "创建文件夹以整理您的聊天"
+    },
+    "noBots": {
+      "title": "暂无可用机器人",
+      "desc": "安装机器人以开始使用"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "出错了",
+      "message": "发生意外错误，请重试。"
+    },
+    "network": {
+      "title": "连接丢失",
+      "message": "无法连接到互联网。请检查网络并重试。"
+    },
+    "permission": {
+      "title": "权限被拒绝",
+      "message": "您没有执行此操作的权限。"
+    },
+    "notFound": {
+      "title": "未找到",
+      "message": "找不到请求的内容。"
+    },
+    "server": {
+      "title": "服务器错误",
+      "message": "服务器遇到错误，请稍后重试。"
+    },
+    "auth": {
+      "title": "需要身份验证",
+      "message": "请登录以继续。"
+    }
   }
 }

@@ -603,8 +603,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor bağlı",
+    "torNotConnected": "Tor bağlı değil",
     "activeSessions": "Aktif oturumlar",
     "dataStorage": "Veri ve depolama",
     "storageUsage": "Depolama kullanımı",
@@ -922,7 +922,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Tor bağlantısı test ediliyor…",
+    "torConnecting": "Tor'a bağlanıyor…",
+    "torError": "Tor bağlantısı başarısız",
+    "storageBreakdown": "Depolama Dağılımı",
+    "storageMessages": "Mesajlar",
+    "storageMedia": "Medya",
+    "storageDatabase": "Veritabanı",
+    "storageCache": "Önbellek",
+    "storageOther": "Diğer",
+    "exportProgress": "Dışa aktarılıyor…",
+    "exportStepCollecting": "Veri toplanıyor…",
+    "exportStepMessages": "Mesajlar dışa aktarılıyor…",
+    "exportStepMedia": "Medya dışa aktarılıyor…",
+    "exportStepSettings": "Ayarlar dışa aktarılıyor…",
+    "exportStepWriting": "Dosya yazılıyor…",
+    "debug": "Hata Ayıklama",
+    "debugPerformance": "Performans",
+    "debugNetwork": "Ağ",
+    "debugStorage": "Depolama",
+    "debugBots": "Botlar",
+    "debugCrypto": "Kriptografi",
+    "debugSectionDesc": "{section} hata ayıklama detayları",
+    "debugLogs": "Günlükler",
+    "logAll": "Tümü",
+    "logDebug": "Hata Ayıklama",
+    "logInfo": "Bilgi",
+    "logWarn": "Uyarı",
+    "logError": "Hata",
+    "copyLogs": "Günlükleri Kopyala",
+    "clearLogs": "Günlükleri Temizle"
   },
   "profile": {
     "title": "Profil",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Parmak İzi Kopyala",
+    "fingerprintCopied": "Parmak izi panoya kopyalandı",
+    "checkUpdates": "Güncellemeleri Kontrol Et",
+    "checkingUpdates": "Güncellemeler kontrol ediliyor…",
+    "updateAvailable": "Güncelleme mevcut",
+    "latestVersion": "En son sürüm"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Henüz bir şey yok",
+      "desc": "Şu an gösterilecek bir şey yok"
+    },
+    "search": {
+      "title": "Arama yapın",
+      "desc": "Ne arıyorsanız yazın, bulalım"
+    },
+    "noResults": {
+      "title": "Sonuç bulunamadı",
+      "desc": "Farklı bir arama terimi veya filtre deneyin"
+    },
+    "noConnection": {
+      "title": "İnternet bağlantısı yok",
+      "desc": "Ağınızı kontrol edin ve tekrar deneyin"
+    },
+    "noChats": {
+      "title": "Henüz sohbet yok",
+      "desc": "Yeni bir konuşma başlatın"
+    },
+    "noContacts": {
+      "title": "Henüz kişi yok",
+      "desc": "Mesajlaşmaya başlamak için kişi ekleyin"
+    },
+    "noMessages": {
+      "title": "Henüz mesaj yok",
+      "desc": "Konuşmayı başlatmak için mesaj gönderin"
+    },
+    "noMedia": {
+      "title": "Henüz medya yok",
+      "desc": "Fotoğraflar, videolar ve dosyalar burada görünecek"
+    },
+    "noChannels": {
+      "title": "Henüz kanal yok",
+      "desc": "Kanal oluşturun veya bir kanala abone olun"
+    },
+    "noFolders": {
+      "title": "Klasör yok",
+      "desc": "Sohbetlerinizi organize etmek için klasör oluşturun"
+    },
+    "noBots": {
+      "title": "Kullanılabilir bot yok",
+      "desc": "Başlamak için bir bot kurun"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Bir hata oluştu",
+      "message": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin."
+    },
+    "network": {
+      "title": "Bağlantı kesildi",
+      "message": "İnternete bağlanılamıyor. Ağınızı kontrol edin ve tekrar deneyin."
+    },
+    "permission": {
+      "title": "İzin reddedildi",
+      "message": "Bu işlemi yapma izniniz yok."
+    },
+    "notFound": {
+      "title": "Bulunamadı",
+      "message": "İstenen içerik bulunamadı."
+    },
+    "server": {
+      "title": "Sunucu hatası",
+      "message": "Sunucu bir hata ile karşılaştı. Lütfen daha sonra tekrar deneyin."
+    },
+    "auth": {
+      "title": "Kimlik doğrulama gerekli",
+      "message": "Devam etmek için lütfen giriş yapın."
+    }
   }
 }

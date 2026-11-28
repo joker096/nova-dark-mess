@@ -922,7 +922,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Teste Tor-Verbindung…",
+    "torConnecting": "Verbinde mit Tor…",
+    "torError": "Tor-Verbindung fehlgeschlagen",
+    "storageBreakdown": "Speicheraufteilung",
+    "storageMessages": "Nachrichten",
+    "storageMedia": "Medien",
+    "storageDatabase": "Datenbank",
+    "storageCache": "Cache",
+    "storageOther": "Sonstiges",
+    "exportProgress": "Exportiere…",
+    "exportStepCollecting": "Sammle Daten…",
+    "exportStepMessages": "Exportiere Nachrichten…",
+    "exportStepMedia": "Exportiere Medien…",
+    "exportStepSettings": "Exportiere Einstellungen…",
+    "exportStepWriting": "Schreibe Datei…",
+    "debug": "Debug",
+    "debugPerformance": "Leistung",
+    "debugNetwork": "Netzwerk",
+    "debugStorage": "Speicher",
+    "debugBots": "Bots",
+    "debugCrypto": "Kryptografie",
+    "debugSectionDesc": "Details für {section} Debugging",
+    "debugLogs": "Logs",
+    "logAll": "Alle",
+    "logDebug": "Debug",
+    "logInfo": "Info",
+    "logWarn": "Warnung",
+    "logError": "Fehler",
+    "copyLogs": "Logs kopieren",
+    "clearLogs": "Logs löschen"
   },
   "profile": {
     "title": "Profil",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Fingerprint kopieren",
+    "fingerprintCopied": "Fingerprint in Zwischenablage kopiert",
+    "checkUpdates": "Nach Updates suchen",
+    "checkingUpdates": "Suche nach Updates…",
+    "updateAvailable": "Update verfügbar",
+    "latestVersion": "Neueste Version"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Noch nichts hier",
+      "desc": "Im Moment gibt es nichts anzuzeigen"
+    },
+    "search": {
+      "title": "Suchen",
+      "desc": "Geben Sie einen Suchbegriff ein, um zu finden, was Sie brauchen"
+    },
+    "noResults": {
+      "title": "Keine Ergebnisse",
+      "desc": "Versuchen Sie einen anderen Suchbegriff oder Filter"
+    },
+    "noConnection": {
+      "title": "Keine Internetverbindung",
+      "desc": "Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut"
+    },
+    "noChats": {
+      "title": "Noch keine Chats",
+      "desc": "Starten Sie eine neue Unterhaltung, um zu beginnen"
+    },
+    "noContacts": {
+      "title": "Noch keine Kontakte",
+      "desc": "Fügen Sie einen Kontakt hinzu, um zu schreiben"
+    },
+    "noMessages": {
+      "title": "Noch keine Nachrichten",
+      "desc": "Senden Sie eine Nachricht, um das Gespräch zu beginnen"
+    },
+    "noMedia": {
+      "title": "Noch keine Medien",
+      "desc": "Fotos, Videos und Dateien erscheinen hier"
+    },
+    "noChannels": {
+      "title": "Noch keine Kanäle",
+      "desc": "Erstellen Sie einen Kanal oder abonnieren Sie einen"
+    },
+    "noFolders": {
+      "title": "Keine Ordner",
+      "desc": "Erstellen Sie einen Ordner, um Ihre Chats zu organisieren"
+    },
+    "noBots": {
+      "title": "Keine Bots verfügbar",
+      "desc": "Installieren Sie einen Bot, um zu beginnen"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Etwas ist schiefgelaufen",
+      "message": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+    },
+    "network": {
+      "title": "Verbindung verloren",
+      "message": "Keine Verbindung zum Internet möglich. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut."
+    },
+    "permission": {
+      "title": "Zugriff verweigert",
+      "message": "Sie haben keine Berechtigung für diese Aktion."
+    },
+    "notFound": {
+      "title": "Nicht gefunden",
+      "message": "Der angeforderte Inhalt konnte nicht gefunden werden."
+    },
+    "server": {
+      "title": "Serverfehler",
+      "message": "Der Server hat einen Fehler festgestellt. Bitte versuchen Sie es später erneut."
+    },
+    "auth": {
+      "title": "Authentifizierung erforderlich",
+      "message": "Bitte melden Sie sich an, um fortzufahren."
+    }
   }
 }

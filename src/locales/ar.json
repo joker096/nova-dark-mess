@@ -607,8 +607,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor متصل",
+    "torNotConnected": "Tor غير متصل",
     "activeSessions": "الجلسات النشطة",
     "dataStorage": "البيانات والتخزين",
     "storageUsage": "استخدام التخزين",
@@ -926,7 +926,37 @@
     "torRouting": "تور / توجيه أونيون",
     "torRoutingDesc": "توجيه حركة مرور الترحيل عبر وكيل Tor SOCKS محلي (نقاط نهاية .onion). يتطلب تشغيل Tor على هذا الجهاز.",
     "turnServersComingSoon": "سيتم توفير تكوين خادم TURN قريبًا",
-    "turnServersTitle": "خوادم TURN للمكالمات التي تحافظ على خصوصية عنوان الـ IP"
+    "turnServersTitle": "خوادم TURN للمكالمات التي تحافظ على خصوصية عنوان الـ IP",
+    "torTesting": "جاري اختبار اتصال Tor…",
+    "torConnecting": "جاري الاتصال بـ Tor…",
+    "torError": "فشل اتصال Tor",
+    "storageBreakdown": "تحليل التخزين",
+    "storageMessages": "الرسائل",
+    "storageMedia": "الوسائط",
+    "storageDatabase": "قاعدة البيانات",
+    "storageCache": "المخزن المؤقت",
+    "storageOther": "أخرى",
+    "exportProgress": "جاري التصدير…",
+    "exportStepCollecting": "جاري جمع البيانات…",
+    "exportStepMessages": "جاري تصدير الرسائل…",
+    "exportStepMedia": "جاري تصدير الوسائط…",
+    "exportStepSettings": "جاري تصدير الإعدادات…",
+    "exportStepWriting": "جاري كتابة الملف…",
+    "debug": "تصحيح الأخطاء",
+    "debugPerformance": "الأداء",
+    "debugNetwork": "الشبكة",
+    "debugStorage": "التخزين",
+    "debugBots": "البوتات",
+    "debugCrypto": "التشفير",
+    "debugSectionDesc": "تفاصيل لتصحيح أخطاء {section}",
+    "debugLogs": "السجلات",
+    "logAll": "الكل",
+    "logDebug": "تصحيح",
+    "logInfo": "معلومات",
+    "logWarn": "تحذير",
+    "logError": "خطأ",
+    "copyLogs": "نسخ السجلات",
+    "clearLogs": "مسح السجلات"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -1857,7 +1887,13 @@
     "sourceCodeDesc": "عرض على GitHub",
     "termsOfService": "شروط الخدمة",
     "termsOfServiceDesc": "اقرأ شروطنا",
-    "version": "الإصدار"
+    "version": "الإصدار",
+    "copyFingerprint": "نسخ البصمة",
+    "fingerprintCopied": "تم نسخ البصمة إلى الحافظة",
+    "checkUpdates": "التحقق من التحديثات",
+    "checkingUpdates": "جاري التحقق من التحديثات…",
+    "updateAvailable": "يتوفر تحديث",
+    "latestVersion": "أحدث إصدار"
   },
   "anonymous": {
     "acceptInvite": "إضافة جهة اتصال",
@@ -1968,5 +2004,77 @@
     "mainButton": "زر القائمة الرئيسية",
     "originNotAllowed": "مصدر التطبيق المصغر غير مسموح به",
     "urlMustBeHttps": "يجب أن يكون عنوان URL للتطبيق المصغر HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "لا يوجد شيء هنا بعد",
+      "desc": "لا يوجد ما يمكن عرضه في الوقت الحالي"
+    },
+    "search": {
+      "title": "ابحث عن شيء",
+      "desc": "اكتب استعلاماً للعثور على ما تحتاجه"
+    },
+    "noResults": {
+      "title": "لم يتم العثور على نتائج",
+      "desc": "جرب مصطلح بحث أو فلتر مختلف"
+    },
+    "noConnection": {
+      "title": "لا يوجد اتصال بالإنترنت",
+      "desc": "تحقق من شبكتك وحاول مرة أخرى"
+    },
+    "noChats": {
+      "title": "لا توجد محادثات بعد",
+      "desc": "ابدأ محادثة جديدة للبدء"
+    },
+    "noContacts": {
+      "title": "لا توجد جهات اتصال بعد",
+      "desc": "أضف جهة اتصال لبدء المراسلة"
+    },
+    "noMessages": {
+      "title": "لا توجد رسائل بعد",
+      "desc": "أرسل رسالة لبدء المحادثة"
+    },
+    "noMedia": {
+      "title": "لا يوجد وسائط بعد",
+      "desc": "ستظهر الصور ومقاطع الفيديو والملفات هنا"
+    },
+    "noChannels": {
+      "title": "لا توجد قنوات بعد",
+      "desc": "أنشئ قناة أو اشترك في واحدة"
+    },
+    "noFolders": {
+      "title": "لا توجد مجلدات",
+      "desc": "أنشئ مجلداً لتنظيم محادثاتك"
+    },
+    "noBots": {
+      "title": "لا توجد روبوتات متاحة",
+      "desc": "قم بتثبيت روبوت للبدء"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "حدث خطأ ما",
+      "message": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
+    },
+    "network": {
+      "title": "فقد الاتصال",
+      "message": "لا يمكن الاتصال بالإنترنت. تحقق من شبكتك وحاول مرة أخرى."
+    },
+    "permission": {
+      "title": "تم رفض الإذن",
+      "message": "ليس لديك إذن لتنفيذ هذا الإجراء."
+    },
+    "notFound": {
+      "title": "غير موجود",
+      "message": "تعذر العثور على المحتوى المطلوب."
+    },
+    "server": {
+      "title": "خطأ في الخادم",
+      "message": "واجه الخادم خطأ. يرجى المحاولة لاحقًا."
+    },
+    "auth": {
+      "title": "مطلوب مصادقة",
+      "message": "يرجى تسجيل الدخول للمتابعة."
+    }
   }
 }

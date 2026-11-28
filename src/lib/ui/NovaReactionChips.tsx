@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Avatar } from './Avatar';
 import { NovaBadge } from './NovaBadge';
 
@@ -16,7 +16,7 @@ export interface NovaReactionChipsProps {
   avatarSize?: 'xs' | 's' | 'm';
 }
 
-export function NovaReactionChips({
+const NovaReactionChips = memo(function NovaReactionChips({
   reactions,
   onReactionClick,
   maxVisible = 5,
@@ -49,9 +49,9 @@ export function NovaReactionChips({
           )}
         </button>
       ))}
-      {remainingCount > 0 && (
+      {reactions.length > maxVisible && (
         <NovaBadge
-          value={remainingCount}
+          value={reactions.length - maxVisible}
           variant="muted"
           size="sm"
           className="ml-0.5"
@@ -74,4 +74,9 @@ export function NovaReactionChips({
       )}
     </div>
   );
-}
+});
+
+NovaReactionChips.displayName = 'NovaReactionChips';
+
+export { NovaReactionChips };
+export default NovaReactionChips;

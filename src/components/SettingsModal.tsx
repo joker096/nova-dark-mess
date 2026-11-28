@@ -1542,12 +1542,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // Tab config
   const tabs = [
-    { key: 'general' as const, label: t('settings.tabGeneral'), icon: <SlidersHorizontal className="w-4 h-4" /> },
-    { key: 'notifications' as const, label: t('settings.tabNotifications'), icon: <Bell className="w-4 h-4" /> },
-    { key: 'privacy' as const, label: t('settings.tabPrivacy'), icon: <Shield className="w-4 h-4" /> },
-    { key: 'advanced' as const, label: t('settings.tabAdvanced'), icon: <LayoutGrid className="w-4 h-4" /> },
-    { key: 'data' as const, label: t('settings.tabData'), icon: <Database className="w-4 h-4" /> },
-    { key: 'about' as const, label: t('settings.tabAbout'), icon: <Info className="w-4 h-4" /> },
+    { key: 'general' as const, label: t('settings.tabGeneral'), icon: <SlidersHorizontal className="w-4 h-4" />, testId: 'settings-tab-general' },
+    { key: 'notifications' as const, label: t('settings.tabNotifications'), icon: <Bell className="w-4 h-4" />, testId: 'settings-tab-notifications' },
+    { key: 'privacy' as const, label: t('settings.tabPrivacy'), icon: <Shield className="w-4 h-4" />, testId: 'settings-tab-privacy' },
+    { key: 'advanced' as const, label: t('settings.tabAdvanced'), icon: <LayoutGrid className="w-4 h-4" />, testId: 'settings-tab-advanced' },
+    { key: 'data' as const, label: t('settings.tabData'), icon: <Database className="w-4 h-4" />, testId: 'settings-tab-data' },
+    { key: 'about' as const, label: t('settings.tabAbout'), icon: <Info className="w-4 h-4" />, testId: 'settings-tab-about' },
   ];
 
   return (

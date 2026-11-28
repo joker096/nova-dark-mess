@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor ansluten",
+    "torNotConnected": "Tor inte ansluten",
     "activeSessions": "Aktiva sessioner",
     "dataStorage": "Data & Lagring",
     "storageUsage": "Användning av lagring",
@@ -826,7 +826,37 @@
     "torRouting": "Tor/onion-routning",
     "torRoutingDesc": "Dirigera vidarebefordringstrafik via en lokal Tor SOCKS-proxy (.onion-slutpunkter). Kräver att Tor körs på den här enheten.",
     "turnServersComingSoon": "TURN-serverkonfiguration kommer snart",
-    "turnServersTitle": "TURN-servrar för IP-sekretesssamtal"
+    "turnServersTitle": "TURN-servrar för IP-sekretesssamtal",
+    "torTesting": "Testar Tor-anslutning…",
+    "torConnecting": "Ansluter till Tor…",
+    "torError": "Tor-anslutning misslyckades",
+    "storageBreakdown": "Lagringsfördelning",
+    "storageMessages": "Meddelanden",
+    "storageMedia": "Media",
+    "storageDatabase": "Databas",
+    "storageCache": "Cache",
+    "storageOther": "Övrigt",
+    "exportProgress": "Exporterar…",
+    "exportStepCollecting": "Samlar data…",
+    "exportStepMessages": "Exporterar meddelanden…",
+    "exportStepMedia": "Exporterar media…",
+    "exportStepSettings": "Exporterar inställningar…",
+    "exportStepWriting": "Skriver fil…",
+    "debug": "Felsökning",
+    "debugPerformance": "Prestanda",
+    "debugNetwork": "Nätverk",
+    "debugStorage": "Lagring",
+    "debugBots": "Bots",
+    "debugCrypto": "Kryptografi",
+    "debugSectionDesc": "Detaljer för felsökning av {section}",
+    "debugLogs": "Loggar",
+    "logAll": "Alla",
+    "logDebug": "Felsökning",
+    "logInfo": "Info",
+    "logWarn": "Varning",
+    "logError": "Fel",
+    "copyLogs": "Kopiera loggar",
+    "clearLogs": "Rensa loggar"
   },
   "profile": {
     "title": "Profil",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "Visa på GitHub",
     "termsOfService": "Villkor för användning",
     "termsOfServiceDesc": "Läs våra villkor",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Kopiera fingeravtryck",
+    "fingerprintCopied": "Fingeravtryck kopierat till urklipp",
+    "checkUpdates": "Sök efter uppdateringar",
+    "checkingUpdates": "Söker efter uppdateringar…",
+    "updateAvailable": "Uppdatering tillgänglig",
+    "latestVersion": "Senaste version"
   },
   "anonymous": {
     "acceptInvite": "Lägg till kontakt",
@@ -1956,5 +1992,77 @@
     "mainButton": "Huvudknapp",
     "originNotAllowed": "Mini-appens ursprung är inte tillåtet",
     "urlMustBeHttps": "Mini-appens URL måste vara HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Inget här än",
+      "desc": "Det finns inget att visa just nu"
+    },
+    "search": {
+      "title": "Sök efter något",
+      "desc": "Skriv en sökfråga för att hitta det du behöver"
+    },
+    "noResults": {
+      "title": "Inga resultat",
+      "desc": "Prova en annan sökterm eller filter"
+    },
+    "noConnection": {
+      "title": "Ingen internetanslutning",
+      "desc": "Kontrollera ditt nätverk och försök igen"
+    },
+    "noChats": {
+      "title": "Inga chatter ännu",
+      "desc": "Starta en ny konversation för att komma igång"
+    },
+    "noContacts": {
+      "title": "Inga kontakter ännu",
+      "desc": "Lägg till en kontakt för att börja meddelande"
+    },
+    "noMessages": {
+      "title": "Inga meddelanden ännu",
+      "desc": "Skicka ett meddelande för att starta konversationen"
+    },
+    "noMedia": {
+      "title": "Inga media ännu",
+      "desc": "Foton, videor och filer kommer att visas här"
+    },
+    "noChannels": {
+      "title": "Inga kanaler ännu",
+      "desc": "Skapa en kanal eller prenumerera på en"
+    },
+    "noFolders": {
+      "title": "Inga mappar",
+      "desc": "Skapa en mapp för att organisera dina chatter"
+    },
+    "noBots": {
+      "title": "Inga botar tillgängliga",
+      "desc": "Installera en bot för att komma igång"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Något gick fel",
+      "message": "Ett oväntat fel uppstod. Försök igen."
+    },
+    "network": {
+      "title": "Förlorad anslutning",
+      "message": "Kan inte ansluta till internet. Kontrollera ditt nätverk och försök igen."
+    },
+    "permission": {
+      "title": "Tillstånd nekades",
+      "message": "Du har inte behörighet att utföra den här åtgärden."
+    },
+    "notFound": {
+      "title": "Hittades inte",
+      "message": "Det begärda innehållet kunde inte hittas."
+    },
+    "server": {
+      "title": "Serverfel",
+      "message": "Servern stötte på ett fel. Försök igen senare."
+    },
+    "auth": {
+      "title": "Autentisering krävs",
+      "message": "Logga in för att fortsätta."
+    }
   }
 }

@@ -116,7 +116,7 @@ describe('FolderModal - manage tab', () => {
 
   it('lists folders and shows default badge', () => {
     renderModal();
-    fireEvent.click(screen.getByRole('tab', { name: 'foldersObj.manageTab' }));
+    fireEvent.click(screen.getByTestId('folder-tab-manage'));
     expect(screen.getByText('Work')).toBeTruthy();
     expect(screen.getByText('Crypto')).toBeTruthy();
     expect(screen.getAllByText('foldersObj.defaultBadge').length).toBeGreaterThanOrEqual(1);
@@ -125,7 +125,7 @@ describe('FolderModal - manage tab', () => {
   it('calls onDelete for non-default folder', () => {
     const onDelete = vi.fn();
     render(<FolderModal isOpen folders={FOLDERS} chats={[]} editingFolder={null} onSave={vi.fn()} onDelete={onDelete} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole('tab', { name: 'foldersObj.manageTab' }));
+    fireEvent.click(screen.getByTestId('folder-tab-manage'));
     fireEvent.click(screen.getByTitle('foldersObj.deleteFolder'));
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(onDelete).toHaveBeenCalledWith('custom');

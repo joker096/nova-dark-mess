@@ -603,8 +603,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor terhubung",
+    "torNotConnected": "Tor tidak terhubung",
     "activeSessions": "Sesi aktif",
     "dataStorage": "Data & penyimpanan",
     "storageUsage": "Penggunaan penyimpanan",
@@ -922,7 +922,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Menguji koneksi Tor…",
+    "torConnecting": "Menghubungkan ke Tor…",
+    "torError": "Koneksi Tor gagal",
+    "storageBreakdown": "Rincian Penyimpanan",
+    "storageMessages": "Pesan",
+    "storageMedia": "Media",
+    "storageDatabase": "Database",
+    "storageCache": "Cache",
+    "storageOther": "Lainnya",
+    "exportProgress": "Mengekspor…",
+    "exportStepCollecting": "Mengumpulkan data…",
+    "exportStepMessages": "Mengekspor pesan…",
+    "exportStepMedia": "Mengekspor media…",
+    "exportStepSettings": "Mengekspor pengaturan…",
+    "exportStepWriting": "Menulis file…",
+    "debug": "Debug",
+    "debugPerformance": "Performa",
+    "debugNetwork": "Jaringan",
+    "debugStorage": "Penyimpanan",
+    "debugBots": "Bot",
+    "debugCrypto": "Kriptografi",
+    "debugSectionDesc": "Detail untuk debug {section}",
+    "debugLogs": "Log",
+    "logAll": "Semua",
+    "logDebug": "Debug",
+    "logInfo": "Info",
+    "logWarn": "Peringatan",
+    "logError": "Error",
+    "copyLogs": "Salin log",
+    "clearLogs": "Hapus log"
   },
   "profile": {
     "title": "Profil",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Salin Sidik Jari",
+    "fingerprintCopied": "Sidik jari disalin ke papan klip",
+    "checkUpdates": "Periksa Pembaruan",
+    "checkingUpdates": "Memeriksa pembaruan…",
+    "updateAvailable": "Pembaruan tersedia",
+    "latestVersion": "Versi terbaru"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Belum ada di sini",
+      "desc": "Tidak ada yang ditampilkan untuk saat ini"
+    },
+    "search": {
+      "title": "Cari sesuatu",
+      "desc": "Ketik kueri untuk menemukan yang Anda butuhkan"
+    },
+    "noResults": {
+      "title": "Tidak ada hasil",
+      "desc": "Coba istilah pencarian atau filter yang berbeda"
+    },
+    "noConnection": {
+      "title": "Tidak ada koneksi internet",
+      "desc": "Periksa jaringan Anda dan coba lagi"
+    },
+    "noChats": {
+      "title": "Belum ada obrolan",
+      "desc": "Mulai percakapan baru untuk memulai"
+    },
+    "noContacts": {
+      "title": "Belum ada kontak",
+      "desc": "Tambah kontak untuk mulai mengirim pesan"
+    },
+    "noMessages": {
+      "title": "Belum ada pesan",
+      "desc": "Kirim pesan untuk memulai percakapan"
+    },
+    "noMedia": {
+      "title": "Belum ada media",
+      "desc": "Foto, video, dan file akan muncul di sini"
+    },
+    "noChannels": {
+      "title": "Belum ada saluran",
+      "desc": "Buat saluran atau berlangganan satu"
+    },
+    "noFolders": {
+      "title": "Tidak ada folder",
+      "desc": "Buat folder untuk mengatur obrolan Anda"
+    },
+    "noBots": {
+      "title": "Tidak ada bot tersedia",
+      "desc": "Instal bot untuk memulai"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Sesuatu salah",
+      "message": "Terjadi kesalahan tak terduga. Silakan coba lagi."
+    },
+    "network": {
+      "title": "Koneksi terputus",
+      "message": "Tidak dapat terhubung ke internet. Periksa jaringan Anda dan coba lagi."
+    },
+    "permission": {
+      "title": "Izin ditolak",
+      "message": "Anda tidak memiliki izin untuk melakukan tindakan ini."
+    },
+    "notFound": {
+      "title": "Tidak ditemukan",
+      "message": "Konten yang diminta tidak ditemukan."
+    },
+    "server": {
+      "title": "Kesalahan server",
+      "message": "Server mengalami kesalahan. Silakan coba lagi nanti."
+    },
+    "auth": {
+      "title": "Autentikasi diperlukan",
+      "message": "Silakan masuk untuk melanjutkan."
+    }
   }
 }

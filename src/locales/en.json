@@ -38,6 +38,52 @@
     "dhtDiscovery": "DHT discovery active",
     "meshOnline": "MESH ONLINE"
   },
+  "emptyState": {
+    "default": {
+      "title": "Nothing here yet",
+      "desc": "There's nothing to show at the moment"
+    },
+    "search": {
+      "title": "Search for something",
+      "desc": "Type a query to find what you need"
+    },
+    "noResults": {
+      "title": "No results found",
+      "desc": "Try a different search term or filter"
+    },
+    "noConnection": {
+      "title": "No internet connection",
+      "desc": "Check your network and try again"
+    },
+    "noChats": {
+      "title": "No chats yet",
+      "desc": "Start a new conversation to get started"
+    },
+    "noContacts": {
+      "title": "No contacts yet",
+      "desc": "Add a contact to start messaging"
+    },
+    "noMessages": {
+      "title": "No messages yet",
+      "desc": "Send a message to start the conversation"
+    },
+    "noMedia": {
+      "title": "No media yet",
+      "desc": "Photos, videos and files will appear here"
+    },
+    "noChannels": {
+      "title": "No channels yet",
+      "desc": "Create a channel or subscribe to one"
+    },
+    "noFolders": {
+      "title": "No folders",
+      "desc": "Create a folder to organize your chats"
+    },
+    "noBots": {
+      "title": "No bots available",
+      "desc": "Install a bot to get started"
+    }
+  },
   "common": {
     "unlockWithBiometric": "Unlock with fingerprint",
     "biometricFailed": "Fingerprint not recognized",
@@ -896,6 +942,16 @@
     "bots": "Bots",
     "mutedContacts": "Muted contacts",
     "priorityContacts": "Priority contacts",
+    "showList": "Show list",
+    "hideList": "Hide list",
+    "searchContacts": "Search contacts...",
+    "noMutedContacts": "No muted contacts",
+    "noPriorityContacts": "No priority contacts",
+    "notifyAll": "All",
+    "notifyMentions": "Mentions",
+    "notifyNone": "None",
+    "playSound": "Play sound",
+    "contacts": "Contacts",
     "privacy": "Privacy",
     "advertising": "Advertising",
     "adsPrivacyHint": "The sponsored card is chosen by channel topic and language. We don't use your chats, interests or an advertising ID. Hidden ads and blocked advertisers stay on this device.",
@@ -928,7 +984,7 @@
     "webrtcRelayOnly": "Hide my IP in calls (TURN relay)",
     "webrtcRelayOnlyHint": "Routes call media through a relay so the other person never sees your IP address. Needs a self-hosted TURN server; without one calls may not connect.",
     "turnServers": "TURN Servers",
-    "turnServersDesc": "Configure self-hosted TURN servers for IP-privacy calls. Media will flow through these relays so peers cannot see your IP address.",
+    "turnServersDesc": "Configure TURN servers for WebRTC IP masking during calls.",
     "turnServerUrl": "TURN Server URL",
     "turnServerUrlPlaceholder": "turn:your-turn-server.com:3478?transport=udp",
     "turnUsername": "Username",
@@ -957,23 +1013,52 @@
     "torModeHint": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "torSocksPort": "SOCKS port",
     "torCheck": "Check Tor connection",
+    "torTesting": "Testing Tor connection…",
+    "torConnecting": "Connecting to Tor…",
     "torConnected": "Tor connected",
+    "torError": "Tor connection failed",
     "torNotConnected": "Tor not reachable",
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersTitle": "TURN Servers for IP-Privacy Calls",
-    "turnServersDesc": "Configure TURN servers for WebRTC IP masking during calls.",
     "turnServersComingSoon": "TURN server configuration coming soon",
     "blockedContactsComingSoon": "Blocked contacts management coming soon",
+    "debug": "Debug",
+    "debugPerformance": "Performance",
+    "debugNetwork": "Network",
+    "debugStorage": "Storage",
+    "debugBots": "Bots",
+    "debugCrypto": "Cryptography",
+    "debugSectionDesc": "Details for {section} debugging",
+    "debugLogs": "Logs",
+    "logAll": "All",
+    "logDebug": "Debug",
+    "logInfo": "Info",
+    "logWarn": "Warning",
+    "logError": "Error",
+    "copyLogs": "Copy logs",
+    "clearLogs": "Clear logs",
     "activeSessions": "Active Sessions",
     "dataStorage": "Data & Storage",
     "storageUsage": "Storage Usage",
     "storageLoading": "Loading…",
+    "storageBreakdown": "Storage Breakdown",
+    "storageMessages": "Messages",
+    "storageMedia": "Media",
+    "storageDatabase": "Database",
+    "storageCache": "Cache",
+    "storageOther": "Other",
     "autoDownload": "Auto-Download Media",
     "clearCache": "Clear Cache",
     "exportMyData": "Export My Data",
     "exportMyDataDesc": "Download a copy of your profile, settings and stored messages as JSON.",
     "exporting": "Preparing export…",
+    "exportProgress": "Exporting…",
+    "exportStepCollecting": "Collecting data…",
+    "exportStepMessages": "Exporting messages…",
+    "exportStepMedia": "Exporting media…",
+    "exportStepSettings": "Exporting settings…",
+    "exportStepWriting": "Writing file…",
     "exportDone": "Export saved as {fileName}",
     "exportFailed": "Export failed",
     "dataBackup": "Backup & Restore",
@@ -984,6 +1069,9 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "System",
+    "themeLightDesc": "Always use light mode",
+    "themeDarkDesc": "Always use dark mode",
+    "themeSystemDesc": "Match system preference",
     "darkMode": "Dark Mode",
     "lightMode": "Light Mode",
     "systemDefault": "System Default",
@@ -1055,6 +1143,10 @@
     "chatColorSapphire": "Sapphire",
     "chatColorAmethyst": "Amethyst",
     "chatColorEmerald": "Emerald",
+    "chatColorDefaultDesc": "Classic Nova orange",
+    "chatColorSapphireDesc": "Cool blue tones",
+    "chatColorAmethystDesc": "Purple magic",
+    "chatColorEmeraldDesc": "Fresh green vibes",
     "chatWallpaper": "Chat Wallpaper",
     "wallpaperIntensity": "Wallpaper Intensity",
     "premium": "Premium",
@@ -1121,7 +1213,6 @@
     "pushDisabled": "Push notifications disabled",
     "whoSees": "Who can see",
     "everyone": "Everyone",
-    "contacts": "Contacts",
     "nobody": "Nobody",
     "socialPrivacy": "Social privacy",
     "socialPrivacyDesc": "Choose who can see each part of your profile.",
@@ -1770,7 +1861,13 @@
     "copyAppLinkCopied": "App link copied to clipboard",
     "appVersion": "Nova Dark Messenger {{version}}",
     "builtWith": "Built with React, TypeScript, Tauri & ❤️",
-    "copyright": "© 2024 Nova Messenger Team"
+    "copyright": "© 2024 Nova Messenger Team",
+    "copyFingerprint": "Copy Fingerprint",
+    "fingerprintCopied": "Fingerprint copied to clipboard",
+    "checkUpdates": "Check for Updates",
+    "checkingUpdates": "Checking for updates…",
+    "updateAvailable": "Update available",
+    "latestVersion": "Latest version"
   },
   "botReports": {
     "empty": "You have not reported any bots yet",
@@ -1805,10 +1902,25 @@
       "recording": "{{name}} is recording audio"
     },
     "call": {
-      "connecting": "Connecting...",
-      "noVideoShort": "No video",
-      "turnCameraOff": "Turn camera off",
-      "turnCameraOn": "Turn camera on"
+      "noVideo": "No Video",
+      "endCall": "End call",
+      "cameraOff": "Camera off",
+      "waiting": "Waiting for participants...",
+      "flipCamera": "Flip camera",
+      "switchCamera": "Switch front/rear camera",
+      "connectionFailed": "Connection failed",
+      "requestingMedia": "Requesting media...",
+      "screenSharing": "Screen sharing",
+      "sharingScreen": "Sharing screen",
+      "settings": "Call settings",
+      "closeSettings": "Close call settings",
+      "closeParticipants": "Close participant list",
+      "closeExpanded": "Close expanded participant",
+      "mirrorVideo": "Mirror my video",
+      "hardwareAcceleration": "Hardware acceleration",
+      "noiseSuppression": "Noise suppression",
+      "echoCancellation": "Echo cancellation",
+      "highFidelityAudio": "High-fidelity audio"
     },
     "voiceMemo": "Voice memo",
     "insert": "Insert:",
@@ -1853,27 +1965,6 @@
       "importKeyDesc": "Paste group data from a previous export",
       "importPrompt": "Paste group data JSON:",
       "p2pNote": "Groups use peer-to-peer encryption. Keys are never stored on servers."
-    },
-    "call": {
-      "noVideo": "No Video",
-      "endCall": "End call",
-      "cameraOff": "Camera off",
-      "waiting": "Waiting for participants...",
-      "flipCamera": "Flip camera",
-      "switchCamera": "Switch front/rear camera",
-      "connectionFailed": "Connection failed",
-      "requestingMedia": "Requesting media...",
-      "screenSharing": "Screen sharing",
-      "sharingScreen": "Sharing screen",
-      "settings": "Call settings",
-      "closeSettings": "Close call settings",
-      "closeParticipants": "Close participant list",
-      "closeExpanded": "Close expanded participant",
-      "mirrorVideo": "Mirror my video",
-      "hardwareAcceleration": "Hardware acceleration",
-      "noiseSuppression": "Noise suppression",
-      "echoCancellation": "Echo cancellation",
-      "highFidelityAudio": "High-fidelity audio"
     },
     "threadMessageFrom": "Thread message from {{name}}",
     "selectChats": "Select chats",
@@ -1938,8 +2029,8 @@
     "contacts": "Contacts",
     "emptyContacts": "No contacts yet. Create a link or accept an invite.",
     "messagePlaceholder": "Message…",
-    "copyInvite": "Copy link",
-    "copyInviteWeb": "Copy web link",
+    "copyInvite": "Link copied",
+    "copyInviteWeb": "Web link copied",
     "shareInvite": "Share link",
     "loading": "Loading encrypted storage…",
     "saved": "Contact added.",
@@ -1977,8 +2068,32 @@
     "giftPaymentWindow": "Payment window blocked. Allow popups.",
     "finishGiftFirst": "Finish current gift first.",
     "giftPaymentFailed": "Payment failed. Try again.",
-    "copyInvite": "Link copied",
-    "copyInviteWeb": "Web link copied",
     "giftMessage": "Gift: {{code}}"
+  },
+  "errorState": {
+    "generic": {
+      "title": "Something went wrong",
+      "message": "An unexpected error occurred. Please try again."
+    },
+    "network": {
+      "title": "Connection lost",
+      "message": "Unable to connect to the internet. Check your network and try again."
+    },
+    "permission": {
+      "title": "Permission denied",
+      "message": "You don't have permission to perform this action."
+    },
+    "notFound": {
+      "title": "Not found",
+      "message": "The requested content could not be found."
+    },
+    "server": {
+      "title": "Server error",
+      "message": "The server encountered an error. Please try again later."
+    },
+    "auth": {
+      "title": "Authentication required",
+      "message": "Please log in to continue."
+    }
   }
 }

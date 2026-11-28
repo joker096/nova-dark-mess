@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  memo,
   type HTMLAttributes,
   type ReactNode,
   useMemo,
@@ -127,11 +128,27 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-const CHAT_THEME_GRADIENTS: Record<string, { from: string; to: string }> = {
-  default: { from: 'var(--nova-chat-theme-default-from)', to: 'var(--nova-chat-theme-default-to)' },
-  sapphire: { from: 'var(--nova-chat-theme-sapphire-from)', to: 'var(--nova-chat-theme-sapphire-to)' },
-  amethyst: { from: 'var(--nova-chat-theme-amethyst-from)', to: 'var(--nova-chat-theme-amethyst-to)' },
-  emerald: { from: 'var(--nova-chat-theme-emerald-from)', to: 'var(--nova-chat-theme-emerald-to)' },
+const CHAT_THEME_GRADIENTS: Record<string, { from: string; to: string; text: string }> = {
+  default: {
+    from: 'var(--nova-chat-theme-default-from)',
+    to: 'var(--nova-chat-theme-default-to)',
+    text: 'var(--nova-chat-theme-default-text)',
+  },
+  sapphire: {
+    from: 'var(--nova-chat-theme-sapphire-from)',
+    to: 'var(--nova-chat-theme-sapphire-to)',
+    text: 'var(--nova-chat-theme-sapphire-text)',
+  },
+  amethyst: {
+    from: 'var(--nova-chat-theme-amethyst-from)',
+    to: 'var(--nova-chat-theme-amethyst-to)',
+    text: 'var(--nova-chat-theme-amethyst-text)',
+  },
+  emerald: {
+    from: 'var(--nova-chat-theme-emerald-from)',
+    to: 'var(--nova-chat-theme-emerald-to)',
+    text: 'var(--nova-chat-theme-emerald-text)',
+  },
 };
 
 function getChatThemeGradient(theme: 'default' | 'sapphire' | 'amethyst' | 'emerald') {
@@ -203,7 +220,7 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
       if (isOwn) {
         return {
           backgroundImage: `linear-gradient(135deg, ${themeGradient.from}, ${themeGradient.to})`,
-          color: 'var(--nova-bubble-out-text)',
+          color: themeGradient.text,
           border: '1px solid transparent',
         } as React.CSSProperties;
       }
@@ -478,5 +495,39 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
 
 NovaMessage.displayName = 'NovaMessage';
 
-export default NovaMessage;
+export default memo(NovaMessage, (prev, next) => {
+  // Only re-render if props that affect visual output change
+  return (
+    prev.senderId === next.senderId &&
+    prev.senderName === next.senderName &&
+    prev.senderAvatar === next.senderAvatar &&
+    prev.time === next.time &&
+    prev.text === next.text &&
+    prev.isOwn === next.isOwn &&
+    prev.showAvatar === next.showAvatar &&
+    prev.showName === next.showName &&
+    prev.grouped === next.grouped &&
+    prev.groupPosition === next.groupPosition &&
+    prev.chatTheme === next.chatTheme &&
+    prev.reactions === next.reactions &&
+    prev.replyCount === next.replyCount &&
+    prev.replyPreview === next.replyPreview &&
+    prev.forward === next.forward &&
+    prev.linkPreview === next.linkPreview &&
+    prev.file === next.file &&
+    prev.image === next.image &&
+    prev.video === next.video &&
+    prev.onReply === next.onReply &&
+    prev.onForward === next.onForward &&
+    prev.onEdit === next.onEdit &&
+    prev.onDelete === next.onDelete &&
+    prev.onCopy === next.onCopy &&
+    prev.onReactionClick === next.onReactionClick &&
+    prev.onAvatarClick === next.onAvatarClick &&
+    prev.onTextClick === next.onTextClick &&
+    prev.onMediaClick === next.onMediaClick &&
+    prev.className === next.className &&
+    prev.style === next.style
+  );
+});
 

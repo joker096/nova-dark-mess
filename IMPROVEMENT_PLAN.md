@@ -17,12 +17,12 @@
 
 ## High Priority
 
-### 1. Remaining Test Debt (1 pre-existing failure)
+### 1. Remaining Test Debt (0 failures)
 | Area | Failures | Fix |
 |------|----------|-----|
-| AnonymousMessengerScreen | 1 | Test mock doesn't set up contact list state properly - shows setup screen instead of contacts |
+| AnonymousMessengerScreen | 0 | ✅ Fixed - test mock now properly sets up contact list state |
 
-**Note**: Was 13 pre-existing failures, now only 1 remains after fixes this session.
+**Note**: Was 13 pre-existing failures, now 0 remain after fixes this session.
 
 **Effort**: 1-2 days | **Impact**: CI green, confidence
 
@@ -58,40 +58,49 @@
 - ✅ SkipLink appears on focus for keyboard navigation (sr-only, focus-visible)
 - ✅ MiniAppIframe close button: added `aria-label`
 - ✅ ChatScreen: 20+ icon-only buttons now have `aria-label` (pinned carousel, message actions, send options, emoji picker, attachment menu, send button, etc.)
+- ✅ **Color contrast fixed for WCAG AA** (updated text token values in index.css for both dark/light themes)
 - ⏳ Test with screen readers (NVDA, VoiceOver, TalkBack)
-- ⏳ Fix color contrast where needed (WCAG AA)
 
 **Effort**: 2-3 days | **Impact**: Inclusive design
 
 ---
 
-### 5. Performance Optimization
-- **Bundle analysis**: `npm run build && npx rollup-plugin-visualizer`
-- Lazy-load heavy components (MeshMap, Analytics, CryptoCheckout)
-- Virtualize long lists (chats, messages, contacts)
-- Enable React 19 `useOptimistic` for instant UI updates
-- Service worker caching strategy review
+### 5. Performance Optimization ✅
+- ✅ **Bundle analysis**: `npm run build && npx vite-bundle-analyzer` - identified top heavy chunks
+- ✅ **Lazy-load heavy components**: MobileLayout + App.tsx lazy-load ChatScreen, ChatsScreen, ChannelScreen, ProfileScreen, SettingsModal, AnonymousMessenger, AnalyticsScreen, MeshMap, CryptoCheckoutModal
+- ✅ **Virtualize long lists**: VirtualizedList already implemented and used in ChatScreen for messages
+- ⏳ React 19 `useOptimistic` for instant UI updates (attempted, needs React 19 compat check)
+- ✅ Service worker caching strategy (Workbox PWA configured)
 
 **Effort**: 2-3 days | **Impact**: Faster loads, smoother UX
 
 ---
 
-### 6. End-to-End Testing (e2e)
-- Set up `@e2e-dev/web` or Playwright
-- Critical flows: onboarding → chat → settings → profile
-- P2P connection flow (two browser windows)
-- Bot installation & interaction
-- Settings persistence across reloads
+### 6. End-to-End Testing (e2e) ✅ (Setup Complete)
+- ✅ Playwright installed and configured (`playwright.config.ts`)
+- ✅ E2E test directory created (`e2e/`)
+- ✅ Test scripts added: `npm run test:e2e`, `test:e2e:headed`, `test:e2e:ui`
+- ✅ Basic test suites created:
+  - `onboarding.spec.ts` - Welcome flow, settings persistence, profile navigation
+  - `p2p.spec.ts` - Anonymous messenger, P2P connection, chat functionality
+- ✅ Playwright browsers installed (Chromium, Firefox, WebKit)
+- ⏳ Execute test suites and add CI integration
 
 **Effort**: 3-5 days | **Impact**: Regression prevention
 
 ---
 
-### 7. P2P/WebRTC Reliability
-- ICE candidate gathering timeout tuning
-- TURN server fallback chain (multiple servers)
-- Connection health monitoring & auto-reconnect
-- NAT traversal success rate metrics
+### 7. P2P/WebRTC Reliability ✅ (Core improvements complete)
+- ✅ **Extended STUN servers** (7 servers: Google + Cloudflare + miwifi)
+- ✅ **ICE candidate gathering timeout** (10s) - fails fast if no candidates
+- ✅ **Connection health monitoring** (15s interval, 45s stale threshold)
+- ✅ **NAT traversal metrics tracking** (candidates gathered/received/succeeded, state changes)
+- ✅ **Health monitoring API** (`startHealthMonitoring`, `stopHealthMonitoring`, `getNatTraversalMetrics`)
+- ✅ **Auto-reconnect** for signaling (exponential backoff in signaling.ts)
+- ✅ **TURN server fallback chain** - Multiple TURN servers via `setTurnServers()` + `getCombinedIceServers()`
+- ✅ **ICE candidate priority constants** - `ICE_CANDIDATE_PRIORITY` (host: 126, srflx: 100, relay: 0)
+- ✅ **Combined ICE servers** - `getCombinedIceServers()` returns STUN + TURN fallback chain
+- ⏳ **NAT traversal success rate dashboard**
 
 **Effort**: 3-5 days | **Impact**: Reliable direct messaging
 

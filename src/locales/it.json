@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor connesso",
+    "torNotConnected": "Tor non connesso",
     "activeSessions": "Sessioni attive",
     "dataStorage": "Dati e archiviazione",
     "storageUsage": "Utilizzo dello spazio di archiviazione",
@@ -826,7 +826,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Instrada il traffico di relay attraverso un proxy SOCKS Tor locale (endpoint .onion). È necessario che Tor sia in esecuzione su questo dispositivo.",
     "turnServersComingSoon": "Configurazione del server TURN in arrivo",
-    "turnServersTitle": "Server TURN per chiamate con privacy IP"
+    "turnServersTitle": "Server TURN per chiamate con privacy IP",
+    "torTesting": "Test connessione Tor…",
+    "torConnecting": "Connessione a Tor…",
+    "torError": "Connessione Tor fallita",
+    "storageBreakdown": "Analisi archiviazione",
+    "storageMessages": "Messaggi",
+    "storageMedia": "Media",
+    "storageDatabase": "Database",
+    "storageCache": "Cache",
+    "storageOther": "Altro",
+    "exportProgress": "Esportazione…",
+    "exportStepCollecting": "Raccolta dati…",
+    "exportStepMessages": "Esportazione messaggi…",
+    "exportStepMedia": "Esportazione media…",
+    "exportStepSettings": "Esportazione impostazioni…",
+    "exportStepWriting": "Scrittura file…",
+    "debug": "Debug",
+    "debugPerformance": "Prestazioni",
+    "debugNetwork": "Rete",
+    "debugStorage": "Archiviazione",
+    "debugBots": "Bot",
+    "debugCrypto": "Crittografia",
+    "debugSectionDesc": "Dettagli per debug {section}",
+    "debugLogs": "Log",
+    "logAll": "Tutti",
+    "logDebug": "Debug",
+    "logInfo": "Info",
+    "logWarn": "Avviso",
+    "logError": "Errore",
+    "copyLogs": "Copia log",
+    "clearLogs": "Cancella log"
   },
   "profile": {
     "title": "Profilo",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "Visitaci su GitHub",
     "termsOfService": "Termini di servizio",
     "termsOfServiceDesc": "Leggi i nostri termini",
-    "version": "Versione"
+    "version": "Versione",
+    "copyFingerprint": "Copia impronta",
+    "fingerprintCopied": "Impronta copiata negli appunti",
+    "checkUpdates": "Controlla aggiornamenti",
+    "checkingUpdates": "Controllo aggiornamenti…",
+    "updateAvailable": "Aggiornamento disponibile",
+    "latestVersion": "Ultima versione"
   },
   "anonymous": {
     "acceptInvite": "Aggiungi contatto",
@@ -1956,5 +1992,77 @@
     "mainButton": "Pulsante principale",
     "originNotAllowed": "L'origine della mini app non è consentita",
     "urlMustBeHttps": "L'URL della mini app deve essere HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Niente qui per ora",
+      "desc": "Non c'è nulla da mostrare al momento"
+    },
+    "search": {
+      "title": "Cerca qualcosa",
+      "desc": "Digita una query per trovare ciò che cerchi"
+    },
+    "noResults": {
+      "title": "Nessun risultato",
+      "desc": "Prova con un termine di ricerca o filtro diverso"
+    },
+    "noConnection": {
+      "title": "Nessuna connessione internet",
+      "desc": "Controlla la tua rete e riprova"
+    },
+    "noChats": {
+      "title": "Nessuna chat per ora",
+      "desc": "Inizia una nuova conversazione per iniziare"
+    },
+    "noContacts": {
+      "title": "Nessun contatto per ora",
+      "desc": "Aggiungi un contatto per iniziare a messaggiare"
+    },
+    "noMessages": {
+      "title": "Nessun messaggio per ora",
+      "desc": "Invia un messaggio per iniziare la conversazione"
+    },
+    "noMedia": {
+      "title": "Nessun media per ora",
+      "desc": "Foto, video e file appariranno qui"
+    },
+    "noChannels": {
+      "title": "Nessun canale per ora",
+      "desc": "Crea un canale o iscriviti a uno"
+    },
+    "noFolders": {
+      "title": "Nessuna cartella",
+      "desc": "Crea una cartella per organizzare le tue chat"
+    },
+    "noBots": {
+      "title": "Nessun bot disponibile",
+      "desc": "Installa un bot per iniziare"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Qualcosa è andato storto",
+      "message": "Si è verificato un errore imprevisto. Riprova."
+    },
+    "network": {
+      "title": "Connessione persa",
+      "message": "Impossibile connettersi a internet. Controlla la tua rete e riprova."
+    },
+    "permission": {
+      "title": "Permesso negato",
+      "message": "Non hai il permesso per eseguire questa azione."
+    },
+    "notFound": {
+      "title": "Non trovato",
+      "message": "Il contenuto richiesto non è stato trovato."
+    },
+    "server": {
+      "title": "Errore del server",
+      "message": "Il server ha riscontrato un errore. Riprova più tardi."
+    },
+    "auth": {
+      "title": "Autenticazione richiesta",
+      "message": "Accedi per continuare."
+    }
   }
 }

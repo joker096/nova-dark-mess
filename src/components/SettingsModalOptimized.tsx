@@ -105,6 +105,7 @@ function SettingsModalInner({
         key: tab.id,
         label: t(tab.label),
         icon: tab.icon,
+        testId: `settings-tab-${tab.id}`,
       }));
   }, [t]);
 

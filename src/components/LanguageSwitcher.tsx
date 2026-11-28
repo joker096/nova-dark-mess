@@ -95,7 +95,12 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         title="Change Language / Змінити мову / Сменить язык"
       >
         <span className="text-base leading-none">{currentLang.flag}</span>
-        <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : currentLang.nativeName}</span>
+        <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : (
+                  <span className="flex flex-col items-start leading-tight">
+                    <span>{currentLang.nativeName}</span>
+                    <span className="text-[10px] text-white/40">{currentLang.name}</span>
+                  </span>
+                )}</span>
         <ChevronDown className={`w-3.5 h-3.5 text-white/45 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
@@ -127,7 +132,10 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-base">{lang.flag}</span>
-                  <span>{lang.nativeName}</span>
+                  <div className="flex flex-col items-start leading-tight">
+                    <span className="text-sm font-medium">{lang.nativeName}</span>
+                    <span className="text-[10px] text-white/40">{lang.name}</span>
+                  </div>
                 </div>
                 {language === lang.code && <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />}
               </button>

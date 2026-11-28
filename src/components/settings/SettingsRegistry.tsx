@@ -23,6 +23,7 @@ export interface SettingsTabConfig {
   component: ComponentType<any> | LazyExoticComponent<any>;
   order: number;
   enabled?: () => boolean;
+  shortcut?: string;
 }
 
 const tabRegistry: SettingsTabConfig[] = [];
@@ -51,9 +52,10 @@ export function createTabConfig<T extends SettingsTabId>(
   icon: React.ReactNode,
   component: ComponentType<any> | LazyExoticComponent<any>,
   order: number,
-  enabled?: () => boolean
+  enabled?: () => boolean,
+  shortcut?: string
 ): SettingsTabConfig {
-  return { id, label, icon, component, order, enabled };
+  return { id, label, icon, component, order, enabled, shortcut };
 }
 
 registerSettingsTab(
@@ -62,7 +64,9 @@ registerSettingsTab(
     'General',
     <SettingsIcon className="w-4 h-4" />,
     lazy(() => import('./tabs/GeneralTab').then((m) => ({ default: m.GeneralTab }))),
-    10
+    10,
+    undefined,
+    '⌘1'
   )
 );
 
@@ -72,7 +76,9 @@ registerSettingsTab(
     'Notifications',
     <BellIcon className="w-4 h-4" />,
     lazy(() => import('./tabs/NotificationsTab').then((m) => ({ default: m.NotificationsTab }))),
-    20
+    20,
+    undefined,
+    '⌘2'
   )
 );
 
@@ -82,7 +88,9 @@ registerSettingsTab(
     'Privacy',
     <LockIcon className="w-4 h-4" />,
     lazy(() => import('./tabs/PrivacyTab').then((m) => ({ default: m.PrivacyTab }))),
-    30
+    30,
+    undefined,
+    '⌘3'
   )
 );
 
@@ -92,7 +100,9 @@ registerSettingsTab(
     'Data',
     <DatabaseIcon className="w-4 h-4" />,
     lazy(() => import('./tabs/DataTab').then((m) => ({ default: m.DataTab }))),
-    40
+    40,
+    undefined,
+    '⌘4'
   )
 );
 
@@ -102,7 +112,9 @@ registerSettingsTab(
     'Advanced',
     <ShieldExclamationIcon className="w-4 h-4" />,
     lazy(() => import('./tabs/AdvancedTab').then((m) => ({ default: m.AdvancedTab }))),
-    50
+    50,
+    undefined,
+    '⌘5'
   )
 );
 
@@ -112,6 +124,8 @@ registerSettingsTab(
     'About',
     <InfoIcon className="w-4 h-4" />,
     lazy(() => import('./tabs/AboutTab').then((m) => ({ default: m.AboutTab }))),
-    60
+    60,
+    undefined,
+    '⌘6'
   )
 );

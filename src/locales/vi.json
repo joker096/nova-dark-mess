@@ -603,8 +603,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor đã kết nối",
+    "torNotConnected": "Tor chưa kết nối",
     "activeSessions": "Phiên hoạt động",
     "dataStorage": "Dữ liệu & Bộ nhớ",
     "storageUsage": "Dung lượng bộ nhớ",
@@ -922,7 +922,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Đang kiểm tra kết nối Tor…",
+    "torConnecting": "Đang kết nối Tor…",
+    "torError": "Kết nối Tor thất bại",
+    "storageBreakdown": "Phân tích bộ nhớ",
+    "storageMessages": "Tin nhắn",
+    "storageMedia": "Media",
+    "storageDatabase": "Cơ sở dữ liệu",
+    "storageCache": "Bộ nhớ đệm",
+    "storageOther": "Khác",
+    "exportProgress": "Đang xuất…",
+    "exportStepCollecting": "Đang thu thập dữ liệu…",
+    "exportStepMessages": "Đang xuất tin nhắn…",
+    "exportStepMedia": "Đang xuất media…",
+    "exportStepSettings": "Đang xuất cài đặt…",
+    "exportStepWriting": "Đang ghi tệp…",
+    "debug": "Gỡ lỗi",
+    "debugPerformance": "Hiệu suất",
+    "debugNetwork": "Mạng",
+    "debugStorage": "Bộ nhớ",
+    "debugBots": "Bot",
+    "debugCrypto": "Mã hóa",
+    "debugSectionDesc": "Chi tiết gỡ lỗi {section}",
+    "debugLogs": "Nhật ký",
+    "logAll": "Tất cả",
+    "logDebug": "Gỡ lỗi",
+    "logInfo": "Thông tin",
+    "logWarn": "Cảnh báo",
+    "logError": "Lỗi",
+    "copyLogs": "Sao chép nhật ký",
+    "clearLogs": "Xóa nhật ký"
   },
   "profile": {
     "title": "Hồ sơ",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Sao chép vân tay",
+    "fingerprintCopied": "Đã sao chép vân tay vào bộ nhớ tạm",
+    "checkUpdates": "Kiểm tra cập nhật",
+    "checkingUpdates": "Đang kiểm tra cập nhật…",
+    "updateAvailable": "Có cập nhật",
+    "latestVersion": "Phiên bản mới nhất"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Chưa có gì ở đây",
+      "desc": "Hiện không có gì để hiển thị"
+    },
+    "search": {
+      "title": "Tìm kiếm",
+      "desc": "Nhập truy vấn để tìm thứ bạn cần"
+    },
+    "noResults": {
+      "title": "Không tìm thấy kết quả",
+      "desc": "Thử từ khóa tìm kiếm hoặc bộ lọc khác"
+    },
+    "noConnection": {
+      "title": "Không có kết nối internet",
+      "desc": "Kiểm tra mạng và thử lại"
+    },
+    "noChats": {
+      "title": "Chưa có cuộc trò chuyện",
+      "desc": "Bắt đầu cuộc trò chuyện mới để bắt đầu"
+    },
+    "noContacts": {
+      "title": "Chưa có liên hệ",
+      "desc": "Thêm liên hệ để bắt đầu nhắn tin"
+    },
+    "noMessages": {
+      "title": "Chưa có tin nhắn",
+      "desc": "Gửi tin nhắn để bắt đầu cuộc trò chuyện"
+    },
+    "noMedia": {
+      "title": "Chưa có nội dung media",
+      "desc": "Ảnh, video và tệp sẽ xuất hiện ở đây"
+    },
+    "noChannels": {
+      "title": "Chưa có kênh",
+      "desc": "Tạo kênh hoặc đăng ký một kênh"
+    },
+    "noFolders": {
+      "title": "Không có thư mục",
+      "desc": "Tạo thư mục để tổ chức cuộc trò chuyện"
+    },
+    "noBots": {
+      "title": "Không có bot nào",
+      "desc": "Cài đặt bot để bắt đầu"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Đã xảy ra lỗi",
+      "message": "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại."
+    },
+    "network": {
+      "title": "Mất kết nối",
+      "message": "Không thể kết nối internet. Kiểm tra mạng và thử lại."
+    },
+    "permission": {
+      "title": "Quyền bị từ chối",
+      "message": "Bạn không có quyền thực hiện hành động này."
+    },
+    "notFound": {
+      "title": "Không tìm thấy",
+      "message": "Không tìm thấy nội dung được yêu cầu."
+    },
+    "server": {
+      "title": "Lỗi máy chủ",
+      "message": "Máy chủ gặp lỗi. Vui lòng thử lại sau."
+    },
+    "auth": {
+      "title": "Yêu cầu xác thực",
+      "message": "Vui lòng đăng nhập để tiếp tục."
+    }
   }
 }

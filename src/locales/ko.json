@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor 연결됨",
+    "torNotConnected": "Tor 연결 안 됨",
     "activeSessions": "활성 세션",
     "dataStorage": "데이터 및 스토리지",
     "storageUsage": "스토리지 사용량",
@@ -826,7 +826,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Tor 연결 테스트 중…",
+    "torConnecting": "Tor에 연결 중…",
+    "torError": "Tor 연결 실패",
+    "storageBreakdown": "저장소 분석",
+    "storageMessages": "메시지",
+    "storageMedia": "미디어",
+    "storageDatabase": "데이터베이스",
+    "storageCache": "캐시",
+    "storageOther": "기타",
+    "exportProgress": "내보내는 중…",
+    "exportStepCollecting": "데이터 수집 중…",
+    "exportStepMessages": "메시지 내보내는 중…",
+    "exportStepMedia": "미디어 내보내는 중…",
+    "exportStepSettings": "설정 내보내는 중…",
+    "exportStepWriting": "파일 쓰는 중…",
+    "debug": "디버그",
+    "debugPerformance": "성능",
+    "debugNetwork": "네트워크",
+    "debugStorage": "스토리지",
+    "debugBots": "봇",
+    "debugCrypto": "암호화",
+    "debugSectionDesc": "{section} 디버깅 세부정보",
+    "debugLogs": "로그",
+    "logAll": "전체",
+    "logDebug": "디버그",
+    "logInfo": "정보",
+    "logWarn": "경고",
+    "logError": "오류",
+    "copyLogs": "로그 복사",
+    "clearLogs": "로그 지우기"
   },
   "profile": {
     "title": "프로필",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "지문 복사",
+    "fingerprintCopied": "지문이 클립보드에 복사됨",
+    "checkUpdates": "업데이트 확인",
+    "checkingUpdates": "업데이트 확인 중…",
+    "updateAvailable": "업데이트 사용 가능",
+    "latestVersion": "최신 버전"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "아직 아무것도 없음",
+      "desc": "현재 표시할 내용이 없습니다"
+    },
+    "search": {
+      "title": "무엇인가 검색",
+      "desc": "찾고 싶은 내용을 입력하세요"
+    },
+    "noResults": {
+      "title": "검색 결과 없음",
+      "desc": "다른 검색어나 필터를 시도해 보세요"
+    },
+    "noConnection": {
+      "title": "인터넷 연결 없음",
+      "desc": "네트워크를 확인하고 다시 시도하세요"
+    },
+    "noChats": {
+      "title": "아직 채팅 없음",
+      "desc": "새 대화를 시작하여 시작하세요"
+    },
+    "noContacts": {
+      "title": "아직 연락처 없음",
+      "desc": "연락처를 추가하여 메시지를 시작하세요"
+    },
+    "noMessages": {
+      "title": "아직 메시지 없음",
+      "desc": "메시지를 보내 대화를 시작하세요"
+    },
+    "noMedia": {
+      "title": "아직 미디어 없음",
+      "desc": "사진, 동영상, 파일이 여기에 표시됩니다"
+    },
+    "noChannels": {
+      "title": "아직 채널 없음",
+      "desc": "채널을 만들거나 구독하세요"
+    },
+    "noFolders": {
+      "title": "폴더 없음",
+      "desc": "채팅을 정리하기 위해 폴더를 만드세요"
+    },
+    "noBots": {
+      "title": "사용 가능한 봇 없음",
+      "desc": "봇을 설치하여 시작하세요"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "오류가 발생했습니다",
+      "message": "예기치 않은 오류가 발생했습니다. 다시 시도해 주세요."
+    },
+    "network": {
+      "title": "연결이 끊어졌습니다",
+      "message": "인터넷에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요."
+    },
+    "permission": {
+      "title": "권한이 거부되었습니다",
+      "message": "이 작업을 수행할 권한이 없습니다."
+    },
+    "notFound": {
+      "title": "찾을 수 없음",
+      "message": "요청한 콘텐츠를 찾을 수 없습니다."
+    },
+    "server": {
+      "title": "서버 오류",
+      "message": "서버에서 오류가 발생했습니다. 나중에 다시 시도하세요."
+    },
+    "auth": {
+      "title": "인증이 필요합니다",
+      "message": "로그인하여 계속하세요."
+    }
   }
 }

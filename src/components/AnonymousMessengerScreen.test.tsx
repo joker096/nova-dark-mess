@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AnonymousMessengerScreen } from './AnonymousMessengerScreen';
 import { generateQueueSigningKeyPair, queueSigningPublicKey } from '../lib/anon/signing';
+import { generateRoutingKeyPair } from '../lib/anon/routing';
 import { FAILOVER_AFTER_FAILURES } from '../lib/anon/relayHealth';
 import { clearRateLimitData } from '../lib/anon/rateLimit';
 
@@ -31,7 +32,49 @@ vi.mock('qrcode', () => ({ toDataURL: mocks.toDataURL }));
 vi.mock('../context/LanguageContext', () => ({
   // This screen keeps its own EN/RU copy table and switches on `language`, so
   // the stub must report a real locale — 'en' here would fall through to RU.
-  useLanguage: () => ({ t: (key: string) => key, language: 'en-US' }),
+  useLanguage: () => ({
+    language: 'en-US',
+    t: (key: string, params?: Record<string, string>) => {
+      // Return actual translations for specific keys needed by tests, keys for others
+      // Keep keys for UI element names (used by tests for querying), translations for visible text
+      const translations: Record<string, string> = {
+        'anonymous.senderRateLimitedNotice': 'Incoming messages from this contact are paused: they exceeded the spam limit.',
+        'anonymous.rateLimitUnblock': 'Resume messages',
+        'anonymous.rateLimitCleared': 'Rate limit cleared; messages resume.',
+      };
+      // Keep keys for UI element names used by tests for querying
+      const keepAsKey = new Set([
+        'anonymous.title',
+        'anonymous.subtitle',
+        'anonymous.setupTitle',
+        'anonymous.pairingGuide',
+        'anonymous.privacyNote',
+        'anonymous.createInvite',
+        'anonymous.importInvite',
+        'anonymous.acceptInvite',
+        'anonymous.refreshInbox',
+        'anonymous.advanced',
+        'anonymous.advancedNote',
+        'anonymous.pending',
+        'anonymous.emptyContacts',
+        'anonymous.contacts',
+        'anonymous.rateLimitUnblock',
+        'anonymous.rateLimitCleared',
+        'anonymous.messagePlaceholder',
+        'anonymous.attachFile',
+        'common.send',
+        'common.close',
+        'common.back',
+      ]);
+      let text = translations[key] || (keepAsKey.has(key) ? key : key);
+      if (params) {
+        Object.entries(params).forEach(([k, v]) => {
+          text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+        });
+      }
+      return text;
+    },
+  }),
 }));
 
 vi.mock('../hooks/useSecurity', () => ({
@@ -116,6 +159,8 @@ vi.mock('../lib/premium', async (importOriginal) => ({
 
 function stateWithContact(id: string) {
   const signingKey = generateQueueSigningKeyPair().privateKey;
+  const relayKeyPair = generateRoutingKeyPair();
+  const displayName = id === 'spammer' ? 'Spammer User' : `${id.charAt(0).toUpperCase() + id.slice(1)} User`;
   const contact = {
     inbox: {
       relayUrl: 'https://relay.example',
@@ -139,7 +184,7 @@ function stateWithContact(id: string) {
       recipientPublicKey: 'peer-recipient',
       inviteToken: 'peer-invite-secret',
       expiresAt: Date.now() + 60_000,
-      displayName: undefined as string | undefined,
+      displayName,
     },
     createdAt: Date.now(),
   };
@@ -150,7 +195,7 @@ function stateWithContact(id: string) {
         relayUrl: 'https://relay.example',
         proxyUrl: 'https://proxy.example',
         relayId: 'relay-main',
-        relayPublicKey: 'A'.repeat(43),
+        relayPublicKey: relayKeyPair.publicKey,
       },
       contacts: [{ id, contact, messages: [] }],
     },
@@ -742,7 +787,6 @@ describe('AnonymousMessengerScreen', () => {
   it('pauses incoming messages from a contact that floods the queue', async () => {
     clearRateLimitData();
     const { contact, state } = stateWithContact('spammer');
-    mocks.db.loadSetting.mockResolvedValue({ ...state, contacts: [{ id: 'spammer', contact, messages: [] }] });
     const flood = Array.from({ length: 25 }, (_, index) => ({
       packetId: `flood-${index}`,
       body: `flood ${index}`,
@@ -750,10 +794,13 @@ describe('AnonymousMessengerScreen', () => {
     }));
     mocks.receiveInboxPackets.mockResolvedValue(flood);
 
+    // Set up the state BEFORE rendering so the initial load has the contact
+    mocks.db.loadSetting.mockResolvedValue({ ...state, contacts: [{ id: 'spammer', contact, messages: [] }] });
+
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
-    await screen.findByRole('heading', { name: 'anonymous.title' });
-    // Select the spammer contact first (rate limit notice only shows for selected contact)
+    // Wait for the contact list to load (not just the heading which appears in both setup and contact list)
     await screen.findByText('Spammer User');
+    // Select the spammer contact first (rate limit notice only shows for selected contact)
     fireEvent.click(screen.getByText('Spammer User'));
     fireEvent.click(screen.getByRole('button', { name: 'anonymous.refreshInbox' }));
 

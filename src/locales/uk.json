@@ -829,7 +829,7 @@
     "torModeHint": "Перенаправляти трафік релеїв через локальний SOCKS-проксі Tor (.onion кінцеві точки). Потрібен запущений Tor на цьому пристрої.",
     "torSocksPort": "SOCKS порт",
     "torCheck": "Перевірити з’єднання з Tor",
-    "torConnected": "Tor під’єднано",
+    "torConnected": "Tor під'єднано",
     "torNotConnected": "Tor недоступний",
     "activeSessions": "Активнi сесiї",
     "dataStorage": "Данi та пам'ять",
@@ -1146,7 +1146,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Перевірка з'єднання з Tor…",
+    "torConnecting": "Підключення до Tor…",
+    "torError": "Помилка підключення до Tor",
+    "storageBreakdown": "Розподіл сховища",
+    "storageMessages": "Повідомлення",
+    "storageMedia": "Медіа",
+    "storageDatabase": "База даних",
+    "storageCache": "Кеш",
+    "storageOther": "Інше",
+    "exportProgress": "Експорт…",
+    "exportStepCollecting": "Збір даних…",
+    "exportStepMessages": "Експорт повідомлень…",
+    "exportStepMedia": "Експорт медіа…",
+    "exportStepSettings": "Експорт налаштувань…",
+    "exportStepWriting": "Запис файлу…",
+    "debug": "Налагодження",
+    "debugPerformance": "Продуктивність",
+    "debugNetwork": "Мережа",
+    "debugStorage": "Сховище",
+    "debugBots": "Боти",
+    "debugCrypto": "Криптографія",
+    "debugSectionDesc": "Деталі для налагодження {section}",
+    "debugLogs": "Логи",
+    "logAll": "Усі",
+    "logDebug": "Налагодження",
+    "logInfo": "Інфо",
+    "logWarn": "Попередження",
+    "logError": "Помилка",
+    "copyLogs": "Копіювати логи",
+    "clearLogs": "Очистити логи"
   },
   "profile": {
     "title": "Профіль",
@@ -1851,7 +1881,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "Копіювати відбиток",
+    "fingerprintCopied": "Відбиток скопійовано в буфер обміну",
+    "checkUpdates": "Перевірити оновлення",
+    "checkingUpdates": "Перевірка оновлень…",
+    "updateAvailable": "Доступне оновлення",
+    "latestVersion": "Остання версія"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1962,5 +1998,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Тут ще порожньо",
+      "desc": "Немає чого показати зараз"
+    },
+    "search": {
+      "title": "Пошук",
+      "desc": "Введіть запит, щоб знайти потрібне"
+    },
+    "noResults": {
+      "title": "Нічого не знайдено",
+      "desc": "Спробуйте інший пошуковий запис або фільтр"
+    },
+    "noConnection": {
+      "title": "Немає підключення до інтернету",
+      "desc": "Перевірте мережу і спробуйте знову"
+    },
+    "noChats": {
+      "title": "Чатів ще немає",
+      "desc": "Розпочніть нову розмову, щоб почати спілкування"
+    },
+    "noContacts": {
+      "title": "Контактів ще немає",
+      "desc": "Додайте контакт, щоб почати писати"
+    },
+    "noMessages": {
+      "title": "Повідомлень ще немає",
+      "desc": "Надішліть повідомлення, щоб розпочати розмову"
+    },
+    "noMedia": {
+      "title": "Медіа ще немає",
+      "desc": "Фото, відео та файли з'являться тут"
+    },
+    "noChannels": {
+      "title": "Каналів ще немає",
+      "desc": "Створіть канал або підпишіться на один"
+    },
+    "noFolders": {
+      "title": "Папок немає",
+      "desc": "Створіть папку для організації чатів"
+    },
+    "noBots": {
+      "title": "Ботів немає",
+      "desc": "Встановіть бота, щоб почати"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Щось пішло не так",
+      "message": "Сталася непередбачена помилка. Будь ласка, спробуйте знову."
+    },
+    "network": {
+      "title": "Зв'язок втрачено",
+      "message": "Не вдається підключитися до інтернету. Перевірте мережу і спробуйте знову."
+    },
+    "permission": {
+      "title": "Доступ заборонено",
+      "message": "У вас немає дозволу на виконання цієї дії."
+    },
+    "notFound": {
+      "title": "Не знайдено",
+      "message": "Запитаний контент не знайдено."
+    },
+    "server": {
+      "title": "Помилка сервера",
+      "message": "Сервер зіткнувся з помилкою. Будь ласка, спробуйте пізніше."
+    },
+    "auth": {
+      "title": "Потрібна авторизація",
+      "message": "Будь ласка, увійдіть в систему, щоб продовжити."
+    }
   }
 }

@@ -41,7 +41,9 @@ describe('LanguageSwitcher visual snapshot', () => {
     expect(btn.className).toContain('transition-all');
     expect(btn.className).toContain('backdrop-blur-sm');
     expect(screen.getByText('🇬🇧')).toBeInTheDocument();
-    expect(screen.getByText('English')).toBeInTheDocument();
+    // Now shows both native name and English name
+    const englishTexts = screen.getAllByText('English');
+    expect(englishTexts.length).toBeGreaterThanOrEqual(1);
     const chevron = btn.querySelector('svg')!;
     expect(chevron).toBeTruthy();
   });

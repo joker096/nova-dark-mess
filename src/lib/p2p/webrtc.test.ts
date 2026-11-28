@@ -50,7 +50,15 @@ describe('P2PMessengerChannel — ICE privacy policy', () => {
       // touching the private factory via attachLocalStream-free path:
       (channel as unknown as { ensurePeerConnection(): void }).ensurePeerConnection();
       expect(FakePC.lastConfig).toEqual({
-        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }],
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' },
+          { urls: 'stun:stun4.l.google.com:19302' },
+          { urls: 'stun:stun.cloudflare.com:3478' },
+          { urls: 'stun:stun.miwifi.com:3478' },
+        ],
       });
     } finally {
       vi.unstubAllGlobals();
@@ -73,6 +81,11 @@ describe('P2PMessengerChannel — ICE privacy policy', () => {
       expect(FakePC.lastConfig?.iceServers).toEqual([
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.miwifi.com:3478' },
       ]);
     } finally {
       vi.unstubAllGlobals();

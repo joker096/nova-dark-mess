@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor जुड़ा हुआ",
+    "torNotConnected": "Tor कनेक्ट नहीं",
     "activeSessions": "सक्रिय सत्र",
     "dataStorage": "डेटा एवं भंडारण",
     "storageUsage": "भंडारण उपयोग",
@@ -826,7 +826,37 @@
     "torRouting": "टॉर / ओनियन रूटिंग",
     "torRoutingDesc": "लोकल Tor SOCKS प्रॉक्सी (.onion एंडपॉइंट) के ज़रिए रिले ट्रैफ़िक रूट करें। इस डिवाइस पर Tor चलना ज़रूरी है।",
     "turnServersComingSoon": "TURN सर्वर कॉन्फ़िगरेशन जल्द ही आ रहा है",
-    "turnServersTitle": "IP-प्राइवेसी कॉल्स के लिए TURN सर्वर"
+    "turnServersTitle": "IP-प्राइवेसी कॉल्स के लिए TURN सर्वर",
+    "torTesting": "Tor कनेक्शन जांच रहे हैं…",
+    "torConnecting": "Tor से कनेक्ट हो रहे हैं…",
+    "torError": "Tor कनेक्शन विफल",
+    "storageBreakdown": "स्टोरेज ब्रेकडाउन",
+    "storageMessages": "संदेश",
+    "storageMedia": "मीडिया",
+    "storageDatabase": "डेटाबेस",
+    "storageCache": "कैश",
+    "storageOther": "अन्य",
+    "exportProgress": "निर्यात हो रहा है…",
+    "exportStepCollecting": "डेटा एकत्रित कर रहे हैं…",
+    "exportStepMessages": "संदेश निर्यात कर रहे हैं…",
+    "exportStepMedia": "मीडिया निर्यात कर रहे हैं…",
+    "exportStepSettings": "सेटिंग्स निर्यात कर रहे हैं…",
+    "exportStepWriting": "फ़ाइल लिख रहे हैं…",
+    "debug": "डिबग",
+    "debugPerformance": "प्रदर्शन",
+    "debugNetwork": "नेटवर्क",
+    "debugStorage": "स्टोरेज",
+    "debugBots": "बॉट्स",
+    "debugCrypto": "क्रिप्टोग्राफी",
+    "debugSectionDesc": "{section} डीबगिंग के लिए विवरण",
+    "debugLogs": "लॉग्स",
+    "logAll": "सभी",
+    "logDebug": "डिबग",
+    "logInfo": "जानकारी",
+    "logWarn": "चेतावनी",
+    "logError": "त्रुटि",
+    "copyLogs": "लॉग्स कॉपी करें",
+    "clearLogs": "लॉग्स साफ़ करें"
   },
   "profile": {
     "title": "प्रोफाइल",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "GitHub पर देखें",
     "termsOfService": "सेवा की शर्तें",
     "termsOfServiceDesc": "हमारी शर्तें पढ़ें",
-    "version": "संस्करण"
+    "version": "संस्करण",
+    "copyFingerprint": "फिंगरप्रिंट कॉपी करें",
+    "fingerprintCopied": "फिंगरप्रिंट क्लिपबोर्ड पर कॉपी किया गया",
+    "checkUpdates": "अपडेट जांचें",
+    "checkingUpdates": "अपडेट जांच रहे हैं…",
+    "updateAvailable": "अपडेट उपलब्ध",
+    "latestVersion": "नवीनतम संस्करण"
   },
   "anonymous": {
     "acceptInvite": "संपर्क जोड़ें",
@@ -1956,5 +1992,77 @@
     "mainButton": "मुख्य बटन",
     "originNotAllowed": "मिनी ऐप का ओरिजिन मान्य नहीं है",
     "urlMustBeHttps": "मिनी ऐप का URL HTTPS होना चाहिए"
+  },
+  "emptyState": {
+    "default": {
+      "title": "यहाँ अभी कुछ नहीं",
+      "desc": "फिलहाल दिखाने के लिए कुछ नहीं है"
+    },
+    "search": {
+      "title": "कुछ खोजें",
+      "desc": "वह ढूंढने के लिए एक क्वेरी टाइप करें जो आपको चाहिए"
+    },
+    "noResults": {
+      "title": "कोई परिणाम नहीं मिला",
+      "desc": "एक अलग खोज शब्द या फ़िल्टर आज़माएं"
+    },
+    "noConnection": {
+      "title": "इंटरनेट कनेक्शन नहीं",
+      "desc": "अपने नेटवर्क की जाँच करें और पुनः प्रयास करें"
+    },
+    "noChats": {
+      "title": "अभी तक कोई चैट नहीं",
+      "desc": "शुरू करने के लिए एक नई बातचीत शुरू करें"
+    },
+    "noContacts": {
+      "title": "अभी तक कोई संपर्क नहीं",
+      "desc": "संदेश भेजना शुरू करने के लिए एक संपर्क जोड़ें"
+    },
+    "noMessages": {
+      "title": "अभी तक कोई संदेश नहीं",
+      "desc": "बातचीत शुरू करने के लिए एक संदेश भेजें"
+    },
+    "noMedia": {
+      "title": "अभी तक कोई मीडिया नहीं",
+      "desc": "फोटो, वीडियो और फ़ाइलें यहाँ दिखाई देंगी"
+    },
+    "noChannels": {
+      "title": "अभी तक कोई चैनल नहीं",
+      "desc": "एक चैनल बनाएं या एक को सब्सक्राइब करें"
+    },
+    "noFolders": {
+      "title": "कोई फ़ोल्डर नहीं",
+      "desc": "अपने चैट व्यवस्थित करने के लिए एक फ़ोल्डर बनाएं"
+    },
+    "noBots": {
+      "title": "कोई बॉट उपलब्ध नहीं",
+      "desc": "शुरू करने के लिए एक बॉट इंस्टॉल करें"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "कुछ गलत हो गया",
+      "message": "एक अप्रत्याशित त्रुटि हुई। कृपया पुनः प्रयास करें।"
+    },
+    "network": {
+      "title": "कनेक्शन खो गया",
+      "message": "इंटरनेट से कनेक्ट नहीं हो सका। अपने नेटवर्क की जाँच करें और पुनः प्रयास करें।"
+    },
+    "permission": {
+      "title": "अनुमति अस्वीकृत",
+      "message": "इस क्रिया को करने की अनुमति नहीं है।"
+    },
+    "notFound": {
+      "title": "नहीं मिला",
+      "message": "अनुरोधित सामग्री नहीं मिली।"
+    },
+    "server": {
+      "title": "सर्वर त्रुटि",
+      "message": "सर्वर को त्रुटि का सामना करना पड़ा। कृपया बाद में पुनः प्रयास करें।"
+    },
+    "auth": {
+      "title": "प्रमाणीकरण आवश्यक",
+      "message": "जारी रखने के लिए कृपया लॉग इन करें।"
+    }
   }
 }

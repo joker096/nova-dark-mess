@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useSettings } from '../../../context/SettingsContext';
 import {
@@ -19,9 +19,12 @@ import {
   IconStar as StarIcon,
   IconVolume2 as Volume2Icon,
   IconX as XIcon,
+  IconSearch as SearchIcon,
+  IconUser as UserIcon,
 } from '@tabler/icons-react';
 import { SOUND_IDS, SOUNDS, playSound, saveSoundId, loadSoundId, type SoundId } from '../../../lib/notifications/sounds';
-import { getMutedContacts, getPriorityContacts, type NotificationLevel } from '../../../lib/notifications/notificationPrefs';
+import { getMutedContacts, getPriorityContacts, setNotificationException, type NotificationLevel } from '../../../lib/notifications/notificationPrefs';
+import { CONTACT_PROFILES } from '../../../data/mockMessengerData';
 
 const NOTIFICATION_LEVELS: IconSegmentOption<NotificationLevel>[] = [
   { value: 'all', label: 'All', icon: <BellIcon className="w-3.5 h-3.5" /> },
@@ -40,6 +43,10 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
   const { t } = useLanguage();
   const { state, updateAppSetting, updateNotificationSetting } = useSettings();
   const [soundId, setSoundId] = useState<SoundId>(loadSoundId());
+  const [mutedSearch, setMutedSearch] = useState('');
+  const [prioritySearch, setPrioritySearch] = useState('');
+  const [showMutedList, setShowMutedList] = useState(false);
+  const [showPriorityList, setShowPriorityList] = useState(false);
 
   useEffect(() => {
     setSoundId(state.app.soundId);
@@ -51,6 +58,115 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
     if (id !== 'silent') playSound('notification', id);
     updateAppSetting('soundId', id);
   }, [updateAppSetting]);
+
+  const mutedContacts = useMemo(() => getMutedContacts(), []);
+  const priorityContacts = useMemo(() => getPriorityContacts(), []);
+
+  const getContactName = (contactId: string) => {
+    const profile = CONTACT_PROFILES[contactId];
+    return profile?.name || contactId;
+  };
+
+  const getContactAvatar = (contactId: string) => {
+    const profile = CONTACT_PROFILES[contactId];
+    return profile?.avatar || '';
+  };
+
+  const renderContactList = ({
+    contacts: list,
+    search,
+    setSearch,
+    showList,
+    setShowList,
+    title,
+    emptyText,
+    testIdPrefix,
+  }: {
+    contacts: Array<{ id: string; level: NotificationLevel }> | string[];
+    search: string;
+    setSearch: (v: string) => void;
+    showList: boolean;
+    setShowList: (v: boolean) => void;
+    title: string;
+    emptyText: string;
+    testIdPrefix: string;
+  }) => {
+    const items = Array.isArray(list[0]) ? list : list.map((c: any) => ({ id: c.id || c, level: c.level || 'none' }));
+    const filtered = useMemo(() => {
+      if (!search) return items;
+      const q = search.toLowerCase();
+      return items.filter((c) => getContactName(c.id).toLowerCase().includes(q));
+    }, [items, search]);
+
+    return (
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{title}</span>
+          <button
+            type="button"
+            onClick={() => setShowList(!showList)}
+            className="text-[11px] text-[var(--nova-accent-color)] hover:underline"
+            testId={`${testIdPrefix}-toggle`}
+          >
+            {showList ? t('settings.hideList') : t('settings.showList')} ({items.length})
+          </button>
+        </div>
+        {showList && (
+          <div className="space-y-1 pt-1">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('settings.searchContacts')}
+              className="w-full px-3 py-2 text-sm rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:border-[var(--nova-accent-color)] focus:outline-none focus:ring-1 focus:ring-[var(--nova-accent-color)]"
+              testId={`${testIdPrefix}-search`}
+            />
+            {items.length === 0 ? (
+              <div className="py-4 text-center text-[var(--nova-text-tertiary)] text-sm">{emptyText}</div>
+            ) : (
+              <div className="max-h-60 overflow-y-auto space-y-1">
+                {filtered.map((c) => {
+                  const contactName = getContactName(c.id);
+                  const avatar = getContactAvatar(c.id);
+                  return (
+                    <div
+                      key={c.id}
+                      className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group"
+                      testId={`${testIdPrefix}-contact-${c.id}`}
+                    >
+                      <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] overflow-hidden">
+                        {avatar ? (
+                          <img src={avatar} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <UserIcon className="w-4 h-4" />
+                        )}
+                      </div>
+                      <span className="flex-1 text-[13px] text-[var(--nova-text-primary)] truncate">{contactName}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                        c.level === 'all' ? 'bg-green-500/20 text-green-400' :
+                        c.level === 'mentions' ? 'bg-yellow-500/20 text-yellow-400' :
+                        'bg-red-500/20 text-red-400'
+                      }`}>
+                        {c.level === 'all' ? t('settings.notifyAll') : c.level === 'mentions' ? t('settings.notifyMentions') : t('settings.notifyNone')}
+                      </span>
+                      <IconSegmented
+                        options={NOTIFICATION_LEVELS}
+                        value={c.level}
+                        onChange={(v) => setNotificationException(c.id, v)}
+                        ariaLabel={`${contactName} notification level`}
+                        className="flex-1 justify-end max-w-xs"
+                        testId={`${testIdPrefix}-level-${c.id}`}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -74,7 +190,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                 <button
                   key={id}
                   onClick={() => handleSoundSelect(id)}
-                  className={`px-3 py-2 rounded-full text-[11px] border transition cursor-pointer min-h-[44px] flex items-center ${
+                  className={`px-3 py-2 rounded-full text-[11px] border transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
                     soundId === id
                       ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/45 text-[var(--nova-text-primary)]'
                       : 'border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -83,6 +199,20 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                   aria-checked={soundId === id}
                   aria-label={id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
                 >
+                  {id !== 'silent' && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        playSound('notification', id);
+                      }}
+                      className="p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] transition"
+                      aria-label={t('settings.playSound')}
+                    >
+                      <Volume2Icon className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   {id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
                 </button>
               ))}
@@ -151,23 +281,29 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
             ))}
           </div>
 
-          <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-            <SettingsTile
-              icon={<VolumeXIcon className="w-4 h-4" />}
-              label={t('settings.mutedContacts')}
-              description={`${getMutedContacts().length} ${t('settings.contacts')}`}
-              onClick={() => { /* TODO: open muted contacts list */ }}
-              badge={<ChevronRightIcon className="w-4 h-4" />}
-              testId="settings-muted-contacts"
-            />
-            <SettingsTile
-              icon={<StarIcon className="w-4 h-4" />}
-              label={t('settings.priorityContacts')}
-              description={`${getPriorityContacts().length} ${t('settings.contacts')}`}
-              onClick={() => { /* TODO: open priority contacts list */ }}
-              badge={<ChevronRightIcon className="w-4 h-4" />}
-              testId="settings-priority-contacts"
-            />
+          <div className="pt-2 border-t border-[var(--nova-border-subtle)] space-y-4">
+            {renderContactList({
+              contacts: mutedContacts,
+              search: mutedSearch,
+              setSearch: setMutedSearch,
+              showList: showMutedList,
+              setShowList: setShowMutedList,
+              title: t('settings.mutedContacts'),
+              emptyText: t('settings.noMutedContacts'),
+              level: 'none',
+              testIdPrefix: 'settings-muted',
+            })}
+            {renderContactList({
+              contacts: priorityContacts,
+              search: prioritySearch,
+              setSearch: setPrioritySearch,
+              showList: showPriorityList,
+              setShowList: setShowPriorityList,
+              title: t('settings.priorityContacts'),
+              emptyText: t('settings.noPriorityContacts'),
+              level: 'all',
+              testIdPrefix: 'settings-priority',
+            })}
           </div>
         </div>
       </SettingsSection>
@@ -175,5 +311,4 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
   );
 });
 
-import { useState, useEffect } from 'react';
 import { IconCheck as Check, IconX as X } from '@tabler/icons-react';

@@ -961,6 +961,10 @@ app.post('/api/premium/gift/redeem', (req, res) => {
   }
 
   const codeHash = giftCodeHash(code);
+  // Only the request that actually took the lock may release it: the `finally`
+  // below runs on every path, including the early 409 for a concurrent
+  // redemption, and deleting there would hand a third request the same code.
+  let lockHeld = false;
   try {
     let gift = loadGift(codeHash);
     if (!gift || gift.codeHash !== codeHash) {
@@ -984,6 +988,7 @@ app.post('/api/premium/gift/redeem', (req, res) => {
     }
 
     redeemingGifts.add(codeHash);
+    lockHeld = true;
     gift = loadGift(codeHash);
     if (!gift || gift.status !== 'available') {
       return res.status(409).json({ ok: false, error: 'gift code unavailable' });
@@ -1013,7 +1018,7 @@ app.post('/api/premium/gift/redeem', (req, res) => {
     console.error('[premium] gift redemption failed', { codeHash, error: String(err && err.message ? err.message : err) });
     return res.status(500).json({ ok: false, error: 'gift redemption failed' });
   } finally {
-    redeemingGifts.delete(codeHash);
+    if (lockHeld) redeemingGifts.delete(codeHash);
   }
 });
 

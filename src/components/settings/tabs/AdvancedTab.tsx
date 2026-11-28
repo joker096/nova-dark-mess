@@ -32,6 +32,12 @@ import {
   IconCheck as CheckIcon,
   IconInfoCircle as InfoCircleIcon,
   IconSettings as SettingsIcon,
+  IconChevronDown as ChevronDownIcon,
+  IconCopy as CopyIcon,
+  IconFileText as FileTextIcon,
+  IconTrash as TrashIcon,
+  IconFilter as FilterIcon,
+  IconAlertCircle as AlertCircleIcon,
 } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences } from '../../../lib/ads/localAds';
@@ -43,7 +49,6 @@ import {
   IconCheck as Check,
   IconX as X,
   IconSparkles as Sparkles,
-  IconCopy as CopyIcon,
   IconKey as KeyIcon,
 } from '@tabler/icons-react';
 const PERMISSION_LABELS: Record<BotPermission, string> = {
@@ -63,6 +68,24 @@ const PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
   mention_only: 'Only receive commands and mentions in groups',
   manage_bots: 'Install and manage other bots',
 };
+
+// Mock logs for debug section
+const mockLogs = [
+  { level: 'info' as const, time: '14:32:15', msg: 'App initialized' },
+  { level: 'debug' as const, time: '14:32:16', msg: 'Loading settings from IndexedDB' },
+  { level: 'info' as const, time: '14:32:16', msg: 'Settings loaded' },
+  { level: 'debug' as const, time: '14:32:17', msg: 'Connecting to relay wss://relay.nova.example' },
+  { level: 'info' as const, time: '14:32:18', msg: 'Relay connection established' },
+  { level: 'debug' as const, time: '14:32:19', msg: 'Starting ICE gathering' },
+  { level: 'info' as const, time: '14:32:20', msg: 'ICE candidates gathered: 6' },
+  { level: 'warn' as const, time: '14:32:21', msg: 'Peer connection timeout, retrying...' },
+  { level: 'info' as const, time: '14:32:23', msg: 'Peer connection established' },
+  { level: 'debug' as const, time: '14:32:24', msg: 'Syncing message queue' },
+  { level: 'info' as const, time: '14:32:25', msg: 'Queue synced: 42 messages' },
+  { level: 'error' as const, time: '14:32:26', msg: 'Failed to decrypt message: invalid key' },
+  { level: 'debug' as const, time: '14:32:27', msg: 'Re-keying session' },
+  { level: 'info' as const, time: '14:32:28', msg: 'Session re-keyed successfully' },
+];
 
 export const AdvancedTab = React.memo(function AdvancedTab({
   onOpenAnalytics,
@@ -89,6 +112,10 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [selectedBot, setSelectedBot] = useState<string | null>(null);
   const [peerFingerprintInput, setPeerFingerprintInput] = useState('');
   const [gatewayUrlInput, setGatewayUrlInput] = useState('');
+
+  // Debug section state
+  const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
+  const [logLevelFilter, setLogLevelFilter] = useState<'all' | 'debug' | 'info' | 'warn' | 'error'>('all');
 
   const retryAll = useCallback(async () => {
     setIsRetryingJoin(true);
@@ -533,6 +560,126 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-mesh-map"
           />
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('settings.debug')}
+        icon={<BugIcon className="w-3.5 h-3.5" />}
+      >
+        <div className="px-1 py-2 space-y-2">
+          {/* Collapsible debug sections */}
+          <div className="space-y-2">
+            {[
+              { id: 'performance', label: t('settings.debugPerformance'), icon: <BarChart3Icon className="w-4 h-4" /> },
+              { id: 'network', label: t('settings.debugNetwork'), icon: <GlobeIcon className="w-4 h-4" /> },
+              { id: 'storage', label: t('settings.debugStorage'), icon: <FileTextIcon className="w-4 h-4" /> },
+              { id: 'bots', label: t('settings.debugBots'), icon: <BugIcon className="w-4 h-4" /> },
+              { id: 'crypto', label: t('settings.debugCrypto'), icon: <LockIcon className="w-4 h-4" /> },
+            ].map((section) => {
+              const expanded = debugExpanded[section.id] ?? false;
+              return (
+                <div key={section.id} className="border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setDebugExpanded((prev) => ({ ...prev, [section.id]: !expanded }))}
+                    className="w-full flex items-center justify-between p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                    aria-expanded={expanded}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                        {section.icon}
+                      </div>
+                      <span className="text-[13px] font-medium text-[var(--nova-text-primary)]">
+                        {section.label}
+                      </span>
+                    </div>
+                    <ChevronDownIcon
+                      className={`w-4 h-4 text-[var(--nova-text-muted)] transition-transform ${expanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {expanded && (
+                    <div className="px-3 pb-3 border-t border-[var(--nova-border-subtle)]">
+                      <p className="text-[11px] text-[var(--nova-text-muted)] mb-2">
+                        {t('settings.debugSectionDesc', { section: section.label })}
+                      </p>
+                      <div className="space-y-1 text-[10px] font-mono text-[var(--nova-text-secondary)]">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[var(--nova-text-muted)]">●</span>
+                          <span>WebRTC ICE candidates: gathering</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-emerald-400">●</span>
+                          <span>Relay connection: established</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-amber-400">●</span>
+                          <span>Queue sync: pending (3)</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Log viewer with level filter */}
+          <div className="border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between p-3 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                  <FileTextIcon className="w-4 h-4" />
+                </div>
+                <span className="text-[13px] font-medium text-[var(--nova-text-primary)]">
+                  {t('settings.debugLogs')}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={logLevelFilter}
+                  onChange={(e) => setLogLevelFilter(e.target.value as typeof logLevelFilter)}
+                  className="px-2 py-1 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-[11px] focus:border-[var(--nova-accent-color)] focus:outline-none"
+                >
+                  <option value="all">{t('settings.logAll')}</option>
+                  <option value="debug">{t('settings.logDebug')}</option>
+                  <option value="info">{t('settings.logInfo')}</option>
+                  <option value="warn">{t('settings.logWarn')}</option>
+                  <option value="error">{t('settings.logError')}</option>
+                </select>
+                <button
+                  onClick={() => navigator.clipboard.writeText(mockLogs.filter(l => logLevelFilter === 'all' || l.level === logLevelFilter).map(l => `[${l.level.toUpperCase()}] ${l.time} ${l.msg}`).join('\n'))}
+                  className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
+                  aria-label={t('settings.copyLogs')}
+                >
+                  <CopyIcon className="w-4 h-4" />
+                </button>
+                <button
+                  className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
+                  aria-label={t('settings.clearLogs')}
+                >
+                  <TrashIcon className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="max-h-64 overflow-y-auto p-2 font-mono text-[10px] bg-[var(--nova-canvas)]">
+              {mockLogs
+                .filter((l) => logLevelFilter === 'all' || l.level === logLevelFilter)
+                .map((log, idx) => (
+                  <div key={idx} className={`py-0.5 px-2 select-all ${log.level === 'error' ? 'text-red-400' : log.level === 'warn' ? 'text-amber-400' : log.level === 'info' ? 'text-blue-400' : log.level === 'debug' ? 'text-[var(--nova-text-muted)]' : ''}`}>
+                    <span className="text-[var(--nova-text-muted)]">[{log.time}]</span>
+                    <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-normal {
+                      log.level === 'error' ? 'bg-red-500/15 text-red-400' :
+                      log.level === 'warn' ? 'bg-amber-500/15 text-amber-400' :
+                      log.level === 'info' ? 'bg-blue-500/15 text-blue-400' :
+                      'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]'
+                    }">
+                      {log.level.toUpperCase()}
+                    </span>
+                    <span className="ml-2">{log.msg}</span>
+                  </div>
+                ))}
+            </div>
+          </div>
         </div>
       </SettingsSection>
 

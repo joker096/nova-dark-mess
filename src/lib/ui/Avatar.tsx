@@ -10,10 +10,10 @@
  * - Custom fallback colors, special channel icons
  */
 
-import { forwardRef, useMemo, type HTMLAttributes } from 'react';
+import { forwardRef, memo, useMemo, type HTMLAttributes } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
 
-export type AvatarSize = 'xs' | 'sm' | 's' | 'md' | 'm' | 'lg' | 'l' | 'xl' | number;
+export type AvatarSize = 'xs' | 'sm' | 's' | 'md' | 'm' | 'lg' | 'l' | 'xl' | '2xl' | number;
 export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away';
 
 const SIZE_PX_MAP: Record<string, number> = {
@@ -25,6 +25,7 @@ const SIZE_PX_MAP: Record<string, number> = {
   lg: 56,
   l: 56,
   xl: 80,
+  '2xl': 120,
 };
 
 const STATUS_SIZE_MAP: Record<number, number> = {
@@ -34,6 +35,7 @@ const STATUS_SIZE_MAP: Record<number, number> = {
   40: 12,
   56: 14,
   80: 18,
+  120: 24,
 };
 
 export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
@@ -69,6 +71,10 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   style?: React.CSSProperties;
   /** Force use of initials even if src provided */
   forceInitials?: boolean;
+  /** Show border for separation on similar backgrounds */
+  border?: boolean;
+  /** Show loading skeleton while image loads */
+  loading?: boolean;
 }
 
 function getInitials(name: string): string {
@@ -123,6 +129,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
       className,
       style,
       forceInitials = false,
+      border = false,
+      loading = false,
       ...props
     },
     ref
@@ -157,6 +165,13 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     const renderSingleAvatar = () => {
       const hasImage = !forceInitials && isImageUrl(src);
       const isUkraine = isUkraineChannel;
+
+      // Loading skeleton
+      if (loading && hasImage) {
+        return (
+          <div className="w-full h-full rounded-full animate-pulse bg-[var(--nova-surface-raised)]" />
+        );
+      }
 
       if (hasImage) {
         return (
@@ -246,7 +261,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         } as React.CSSProperties}
         {...props}
       >
-        <div className="relative w-full h-full rounded-full overflow-hidden">
+        <div className={`relative w-full h-full rounded-full overflow-hidden ${border ? 'border border-[var(--nova-border-subtle)]' : ''}`}>
           {avatarContent}
         </div>
 
@@ -273,3 +288,21 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
 );
 
 Avatar.displayName = 'Avatar';
+
+export default memo(Avatar, (prev, next) => {
+  return (
+    prev.src === next.src &&
+    prev.name === next.name &&
+    prev.size === next.size &&
+    prev.status === next.status &&
+    prev.fallbackColor === next.fallbackColor &&
+    prev.border === next.border &&
+    prev.loading === next.loading &&
+    prev.groupSources === next.groupSources &&
+    prev.groupNames === next.groupNames &&
+    prev.maxGroupAvatars === next.maxGroupAvatars &&
+    prev.showGroup === next.showGroup &&
+    prev.className === next.className &&
+    prev.style === next.style
+  );
+});

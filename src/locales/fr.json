@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor connecté",
+    "torNotConnected": "Tor non connecté",
     "activeSessions": "Séances actives",
     "dataStorage": "Données et stockage",
     "storageUsage": "Utilisation du stockage",
@@ -826,7 +826,37 @@
     "torRouting": "le routage en oignon",
     "torRoutingDesc": "Acheminer le trafic de relais via un proxy SOCKS Tor local (points de terminaison .onion). Nécessite que Tor soit exécuté sur cet appareil.",
     "turnServersComingSoon": "Configuration du serveur TURN bientôt disponible",
-    "turnServersTitle": "Serveurs TURN pour les appels avec confidentialité IP"
+    "turnServersTitle": "Serveurs TURN pour les appels avec confidentialité IP",
+    "torTesting": "Test de connexion Tor…",
+    "torConnecting": "Connexion à Tor…",
+    "torError": "Échec de la connexion Tor",
+    "storageBreakdown": "Répartition du stockage",
+    "storageMessages": "Messages",
+    "storageMedia": "Médias",
+    "storageDatabase": "Base de données",
+    "storageCache": "Cache",
+    "storageOther": "Autres",
+    "exportProgress": "Exportation…",
+    "exportStepCollecting": "Collecte des données…",
+    "exportStepMessages": "Exportation des messages…",
+    "exportStepMedia": "Exportation des médias…",
+    "exportStepSettings": "Exportation des réglages…",
+    "exportStepWriting": "Écriture du fichier…",
+    "debug": "Débogage",
+    "debugPerformance": "Performance",
+    "debugNetwork": "Réseau",
+    "debugStorage": "Stockage",
+    "debugBots": "Bots",
+    "debugCrypto": "Cryptographie",
+    "debugSectionDesc": "Détails pour le débogage de {section}",
+    "debugLogs": "Journaux",
+    "logAll": "Tous",
+    "logDebug": "Débogage",
+    "logInfo": "Info",
+    "logWarn": "Avertissement",
+    "logError": "Erreur",
+    "copyLogs": "Copier les journaux",
+    "clearLogs": "Effacer les journaux"
   },
   "profile": {
     "title": "Profil",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "Vue sur GitHub",
     "termsOfService": "Conditions d'utilisation",
     "termsOfServiceDesc": "Lire nos conditions",
-    "version": "Utilisation optimale de tous les propulseurs"
+    "version": "Utilisation optimale de tous les propulseurs",
+    "copyFingerprint": "Copier l'empreinte",
+    "fingerprintCopied": "Empreinte copiée dans le presse-papiers",
+    "checkUpdates": "Vérifier les mises à jour",
+    "checkingUpdates": "Vérification des mises à jour…",
+    "updateAvailable": "Mise à jour disponible",
+    "latestVersion": "Dernière version"
   },
   "anonymous": {
     "acceptInvite": "Ajouter un contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Bouton Principal",
     "originNotAllowed": "L'origine de la mini-application n'est pas autorisée",
     "urlMustBeHttps": "L'URL de la mini-application doit être HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Rien ici pour l'instant",
+      "desc": "Il n'y a rien à afficher pour le moment"
+    },
+    "search": {
+      "title": "Rechercher quelque chose",
+      "desc": "Tapez une requête pour trouver ce que vous cherchez"
+    },
+    "noResults": {
+      "title": "Aucun résultat",
+      "desc": "Essayez un autre terme de recherche ou filtre"
+    },
+    "noConnection": {
+      "title": "Pas de connexion internet",
+      "desc": "Vérifiez votre réseau et réessayez"
+    },
+    "noChats": {
+      "title": "Aucune discussion pour l'instant",
+      "desc": "Démarrez une nouvelle conversation pour commencer"
+    },
+    "noContacts": {
+      "title": "Aucun contact pour l'instant",
+      "desc": "Ajoutez un contact pour commencer à discuter"
+    },
+    "noMessages": {
+      "title": "Aucun message pour l'instant",
+      "desc": "Envoyez un message pour démarrer la conversation"
+    },
+    "noMedia": {
+      "title": "Aucun média pour l'instant",
+      "desc": "Photos, vidéos et fichiers apparaîtront ici"
+    },
+    "noChannels": {
+      "title": "Aucun canal pour l'instant",
+      "desc": "Créez un canal ou abonnez-vous à un"
+    },
+    "noFolders": {
+      "title": "Aucun dossier",
+      "desc": "Créez un dossier pour organiser vos discussions"
+    },
+    "noBots": {
+      "title": "Aucun bot disponible",
+      "desc": "Installez un bot pour commencer"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Quelque chose s'est mal passé",
+      "message": "Une erreur inattendue s'est produite. Veuillez réessayer."
+    },
+    "network": {
+      "title": "Connexion perdue",
+      "message": "Impossible de se connecter à internet. Vérifiez votre réseau et réessayez."
+    },
+    "permission": {
+      "title": "Permission refusée",
+      "message": "Vous n'avez pas la permission d'effectuer cette action."
+    },
+    "notFound": {
+      "title": "Introuvable",
+      "message": "Le contenu demandé n'a pas été trouvé."
+    },
+    "server": {
+      "title": "Erreur serveur",
+      "message": "Le serveur a rencontré une erreur. Veuillez réessayer plus tard."
+    },
+    "auth": {
+      "title": "Authentification requise",
+      "message": "Veuillez vous connecter pour continuer."
+    }
   }
 }

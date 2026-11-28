@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor verbonden",
+    "torNotConnected": "Tor niet verbonden",
     "activeSessions": "Actieve sessies",
     "dataStorage": "Gegevens en opslag",
     "storageUsage": "Opslaggebruik",
@@ -826,7 +826,37 @@
     "torRouting": "Tor-/onion-routing",
     "torRoutingDesc": "Routeer relayverkeer via een lokale Tor SOCKS-proxy (.onion-eindpunten). Tor moet op dit apparaat actief zijn.",
     "turnServersComingSoon": "TURN-serverconfiguratie binnenkort beschikbaar",
-    "turnServersTitle": "TURN-servers voor IP-privacygesprekken"
+    "turnServersTitle": "TURN-servers voor IP-privacygesprekken",
+    "torTesting": "Tor-verbinding testen…",
+    "torConnecting": "Verbinden met Tor…",
+    "torError": "Tor-verbinding mislukt",
+    "storageBreakdown": "Opslagverdeling",
+    "storageMessages": "Berichten",
+    "storageMedia": "Media",
+    "storageDatabase": "Database",
+    "storageCache": "Cache",
+    "storageOther": "Overig",
+    "exportProgress": "Exporteren…",
+    "exportStepCollecting": "Data verzamelen…",
+    "exportStepMessages": "Berichten exporteren…",
+    "exportStepMedia": "Media exporteren…",
+    "exportStepSettings": "Instellingen exporteren…",
+    "exportStepWriting": "Bestand schrijven…",
+    "debug": "Debug",
+    "debugPerformance": "Prestaties",
+    "debugNetwork": "Netwerk",
+    "debugStorage": "Opslag",
+    "debugBots": "Bots",
+    "debugCrypto": "Cryptografie",
+    "debugSectionDesc": "Details voor {section} debugging",
+    "debugLogs": "Logboeken",
+    "logAll": "Alles",
+    "logDebug": "Debug",
+    "logInfo": "Info",
+    "logWarn": "Waarschuwing",
+    "logError": "Fout",
+    "copyLogs": "Logboeken kopiëren",
+    "clearLogs": "Logboeken wissen"
   },
   "profile": {
     "title": "Profiel",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "Bekijk op GitHub",
     "termsOfService": "Servicevoorwaarden",
     "termsOfServiceDesc": "Lees onze voorwaarden",
-    "version": "Versie"
+    "version": "Versie",
+    "copyFingerprint": "Vingerafdruk kopiëren",
+    "fingerprintCopied": "Vingerafdruk gekopieerd naar klembord",
+    "checkUpdates": "Controleren op updates",
+    "checkingUpdates": "Controleren op updates…",
+    "updateAvailable": "Update beschikbaar",
+    "latestVersion": "Laatste versie"
   },
   "anonymous": {
     "acceptInvite": "Contact toevoegen",
@@ -1956,5 +1992,77 @@
     "mainButton": "Hoofdknop",
     "originNotAllowed": "De oorsprong van de mini-app is niet toegestaan",
     "urlMustBeHttps": "De URL van de mini-app moet HTTPS zijn"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Nog niets hier",
+      "desc": "Er is op dit moment niets te tonen"
+    },
+    "search": {
+      "title": "Zoek iets",
+      "desc": "Typ een zoekopdracht om te vinden wat je nodig hebt"
+    },
+    "noResults": {
+      "title": "Geen resultaten",
+      "desc": "Probeer een andere zoekterm of filter"
+    },
+    "noConnection": {
+      "title": "Geen internetverbinding",
+      "desc": "Controleer je netwerk en probeer opnieuw"
+    },
+    "noChats": {
+      "title": "Nog geen gesprekken",
+      "desc": "Start een nieuw gesprek om te beginnen"
+    },
+    "noContacts": {
+      "title": "Nog geen contacten",
+      "desc": "Voeg een contact toe om te beginnen met berichten"
+    },
+    "noMessages": {
+      "title": "Nog geen berichten",
+      "desc": "Stuur een bericht om het gesprek te starten"
+    },
+    "noMedia": {
+      "title": "Nog geen media",
+      "desc": "Foto's, video's en bestanden verschijnen hier"
+    },
+    "noChannels": {
+      "title": "Nog geen kanalen",
+      "desc": "Maak een kanaal aan of abonneer je op er een"
+    },
+    "noFolders": {
+      "title": "Geen mappen",
+      "desc": "Maak een map aan om je gesprekken te organiseren"
+    },
+    "noBots": {
+      "title": "Geen bots beschikbaar",
+      "desc": "Installeer een bot om te beginnen"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Er is iets misgegaan",
+      "message": "Er is een onverwachte fout opgetreden. Probeer het opnieuw."
+    },
+    "network": {
+      "title": "Verbinding verloren",
+      "message": "Kan geen verbinding maken met internet. Controleer je netwerk en probeer opnieuw."
+    },
+    "permission": {
+      "title": "Toestemming geweigerd",
+      "message": "Je hebt geen toestemming voor deze actie."
+    },
+    "notFound": {
+      "title": "Niet gevonden",
+      "message": "De aangevraagde inhoud kon niet worden gevonden."
+    },
+    "server": {
+      "title": "Serverfout",
+      "message": "De server heeft een fout aangetroffen. Probeer het later opnieuw."
+    },
+    "auth": {
+      "title": "Authenticatie vereist",
+      "message": "Log in om door te gaan."
+    }
   }
 }

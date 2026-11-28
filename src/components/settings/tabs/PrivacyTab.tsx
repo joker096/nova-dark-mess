@@ -21,6 +21,10 @@ import {
   IconRotateClockwise as RotateCcwIcon,
   IconAlertTriangle as AlertTriangleIcon,
   IconX as CloseIcon,
+  IconRefresh as RefreshIcon,
+  IconCheck as CheckIcon,
+  IconX as XIcon,
+  IconLoader as LoaderIcon,
 } from '@tabler/icons-react';
 import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
@@ -46,8 +50,6 @@ const SOCIAL_PRIVACY_ITEMS: Array<{
   { key: 'calls', label: 'Calls', icon: <PhoneIcon className="w-3.5 h-3.5" /> },
 ];
 
-import { IconCheck as Check, IconX as XIcon } from '@tabler/icons-react';
-
 export const PrivacyTab = React.memo(function PrivacyTab() {
   const { t } = useLanguage();
   const { state, updatePrivacySetting, updateSocialPrivacySetting } = useSettings();
@@ -55,7 +57,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
   const [phoneAccessSheetOpen, setPhoneAccessSheetOpen] = useState(false);
   const [clearDataConfirm, setClearDataConfirm] = useState(false);
   const [clearDataPin, setClearDataPin] = useState('');
-  const [torTestResult, setTorTestResult] = useState<string | null>(null);
+  const [torStatus, setTorStatus] = useState<'idle' | 'testing' | 'connecting' | 'connected' | 'error'>('idle');
 
   const grantedPhoneCount = getPhoneAccessContacts().filter((c) => c.hasAccess).length;
 
@@ -77,8 +79,17 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
   }, [clearDataConfirm, clearDataPin, pinEnabled, verifyPin, clearLocalEncryptedData]);
 
   const handleTorTest = useCallback(async () => {
-    const result = await probeTor(state.privacy.torSocksPort);
-    setTorTestResult(result.ok ? 'Tor reachable' : 'Tor not reachable');
+    setTorStatus('testing');
+    try {
+      const result = await probeTor(state.privacy.torSocksPort);
+      if (result.ok) {
+        setTorStatus('connected');
+      } else {
+        setTorStatus('error');
+      }
+    } catch {
+      setTorStatus('error');
+    }
   }, [state.privacy.torSocksPort]);
 
   return (
@@ -93,7 +104,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
             label={t('settings.metadataMinimization')}
             description={t('settings.metadataMinimizationDesc')}
             onClick={() => updatePrivacySetting('metadataMinimization', (v) => !v)}
-            badge={state.privacy.metadataMinimization ? <Check className="w-4 h-4" /> : <XIcon className="w-4 h-4" />}
+            badge={state.privacy.metadataMinimization ? <CheckIcon className="w-4 h-4" /> : <XIcon className="w-4 h-4" />}
             testId="settings-metadata-minimization"
           />
           <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1">{t('settings.metadataMinimizationDesc')}</p>
@@ -104,7 +115,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
               icon={<UsersIcon className="w-4 h-4" />}
               label={t('settings.presenceShare')}
               onClick={() => updatePrivacySetting('presenceSharing', (v) => !v)}
-              badge={state.privacy.presenceSharing ? <Check className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+              badge={state.privacy.presenceSharing ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
               testId="settings-presence-sharing"
             />
             {state.privacy.presenceSharing && (
@@ -113,7 +124,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                   icon={<LockIcon className="w-4 h-4" />}
                   label={t('settings.presenceHashing')}
                   onClick={() => updatePrivacySetting('presenceHashing', (v) => !v)}
-                  badge={state.privacy.presenceHashing ? <Check className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+                  badge={state.privacy.presenceHashing ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
                   testId="settings-presence-hashing"
                 />
                 <p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceHashingDesc')}</p>
@@ -121,7 +132,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                   icon={<ClockIcon className="w-4 h-4" />}
                   label={t('settings.presenceTtl')}
                   onClick={() => updatePrivacySetting('presenceTtl', (v) => (v === 'short' ? 'normal' : 'short'))}
-                  badge={state.privacy.presenceTtl === 'short' ? <Check className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+                  badge={state.privacy.presenceTtl === 'short' ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
                   testId="settings-presence-ttl"
                 />
                 <p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceTtlDesc')}</p>
@@ -207,20 +218,30 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
             icon={<RotateCcwIcon className="w-4 h-4" />}
             label={t('settings.torEnabled')}
             onClick={() => updatePrivacySetting('torEnabled', (v) => !v)}
-            badge={state.privacy.torEnabled ? <Check className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+            badge={state.privacy.torEnabled ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
             testId="settings-tor-enabled"
           />
           {state.privacy.torEnabled && (
             <div className="px-1 py-1 space-y-2">
               <button
                 onClick={handleTorTest}
-                className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer"
+                disabled={torStatus === 'testing' || torStatus === 'connecting'}
+                className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                {t('settings.torTest')}
+                {torStatus === 'testing' && <LoaderIcon className="w-4 h-4 animate-spin" />}
+                {torStatus === 'connecting' && <RefreshIcon className="w-4 h-4 animate-spin" />}
+                {torStatus === 'idle' && !torStatus && t('settings.torTest')}
+                {torStatus === 'testing' && t('settings.torTesting')}
+                {torStatus === 'connecting' && t('settings.torConnecting')}
+                {torStatus === 'connected' && <CheckIcon className="w-4 h-4 text-green-400" />}
+                {torStatus === 'error' && <XIcon className="w-4 h-4 text-red-400" />}
               </button>
-              {torTestResult && (
-                <p className="text-[10px] text-[var(--nova-text-muted)]">
-                  {torTestResult}
+              {torStatus !== 'idle' && (
+                <p className={`text-[10px] ${torStatus === 'connected' ? 'text-green-400' : torStatus === 'error' ? 'text-red-400' : 'text-[var(--nova-text-muted)]'}`}>
+                  {torStatus === 'testing' && t('settings.torTesting')}
+                  {torStatus === 'connecting' && t('settings.torConnecting')}
+                  {torStatus === 'connected' && t('settings.torConnected')}
+                  {torStatus === 'error' && t('settings.torError')}
                 </p>
               )}
               <p className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.torTestDesc')}</p>

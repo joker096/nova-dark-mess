@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor conectado",
+    "torNotConnected": "Tor não conectado",
     "activeSessions": "Sessões ativas",
     "dataStorage": "Dados e armazenamento",
     "storageUsage": "Uso de armazenamento",
@@ -826,7 +826,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Testando conexão Tor…",
+    "torConnecting": "Conectando ao Tor…",
+    "torError": "Falha na conexão Tor",
+    "storageBreakdown": "Análise de armazenamento",
+    "storageMessages": "Mensagens",
+    "storageMedia": "Mídia",
+    "storageDatabase": "Banco de dados",
+    "storageCache": "Cache",
+    "storageOther": "Outros",
+    "exportProgress": "Exportando…",
+    "exportStepCollecting": "Coletando dados…",
+    "exportStepMessages": "Exportando mensagens…",
+    "exportStepMedia": "Exportando mídia…",
+    "exportStepSettings": "Exportando configurações…",
+    "exportStepWriting": "Escrevendo arquivo…",
+    "debug": "Depuração",
+    "debugPerformance": "Desempenho",
+    "debugNetwork": "Rede",
+    "debugStorage": "Armazenamento",
+    "debugBots": "Bots",
+    "debugCrypto": "Criptografia",
+    "debugSectionDesc": "Detalhes para depuração de {section}",
+    "debugLogs": "Logs",
+    "logAll": "Todos",
+    "logDebug": "Depuração",
+    "logInfo": "Info",
+    "logWarn": "Aviso",
+    "logError": "Erro",
+    "copyLogs": "Copiar logs",
+    "clearLogs": "Limpar logs"
   },
   "profile": {
     "title": "Perfil",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "Ver no GitHub",
     "termsOfService": "Termos de Serviço",
     "termsOfServiceDesc": "Leia nossos termos",
-    "version": "Versão:"
+    "version": "Versão:",
+    "copyFingerprint": "Copiar impressão digital",
+    "fingerprintCopied": "Impressão digital copiada para a área de transferência",
+    "checkUpdates": "Verificar atualizações",
+    "checkingUpdates": "Verificando atualizações…",
+    "updateAvailable": "Atualização disponível",
+    "latestVersion": "Versão mais recente"
   },
   "anonymous": {
     "acceptInvite": "Adicionar contacto",
@@ -1956,5 +1992,77 @@
     "mainButton": "Botão principal da carroçaria",
     "originNotAllowed": "A origem do miniapp não é permitida",
     "urlMustBeHttps": "O URL do miniapp deve ser HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "Ainda nada por aqui",
+      "desc": "Não há nada para mostrar no momento"
+    },
+    "search": {
+      "title": "Buscar algo",
+      "desc": "Digite uma consulta para encontrar o que precisa"
+    },
+    "noResults": {
+      "title": "Nenhum resultado encontrado",
+      "desc": "Tente um termo de busca ou filtro diferente"
+    },
+    "noConnection": {
+      "title": "Sem conexão com a internet",
+      "desc": "Verifique sua rede e tente novamente"
+    },
+    "noChats": {
+      "title": "Ainda não há conversas",
+      "desc": "Inicie uma nova conversa para começar"
+    },
+    "noContacts": {
+      "title": "Ainda não há contatos",
+      "desc": "Adicione um contato para começar a enviar mensagens"
+    },
+    "noMessages": {
+      "title": "Ainda não há mensagens",
+      "desc": "Envie uma mensagem para iniciar a conversa"
+    },
+    "noMedia": {
+      "title": "Ainda não há mídia",
+      "desc": "Fotos, vídeos e arquivos aparecerão aqui"
+    },
+    "noChannels": {
+      "title": "Ainda não há canais",
+      "desc": "Crie um canal ou inscreva-se em um"
+    },
+    "noFolders": {
+      "title": "Sem pastas",
+      "desc": "Crie uma pasta para organizar suas conversas"
+    },
+    "noBots": {
+      "title": "Nenhum bot disponível",
+      "desc": "Instale um bot para começar"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "Algo deu errado",
+      "message": "Ocorreu um erro inesperado. Por favor, tente novamente."
+    },
+    "network": {
+      "title": "Conexão perdida",
+      "message": "Não foi possível conectar à internet. Verifique sua rede e tente novamente."
+    },
+    "permission": {
+      "title": "Permissão negada",
+      "message": "Você não tem permissão para realizar esta ação."
+    },
+    "notFound": {
+      "title": "Não encontrado",
+      "message": "O conteúdo solicitado não foi encontrado."
+    },
+    "server": {
+      "title": "Erro do servidor",
+      "message": "O servidor encontrou um erro. Por favor, tente novamente mais tarde."
+    },
+    "auth": {
+      "title": "Autenticação necessária",
+      "message": "Por favor, faça login para continuar."
+    }
   }
 }

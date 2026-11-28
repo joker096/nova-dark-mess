@@ -505,8 +505,8 @@
     "torModeHint": "Route traffic through Tor",
     "torSocksPort": "Tor SOCKS port",
     "torCheck": "Tor check",
-    "torConnected": "Tor connected",
-    "torNotConnected": "Tor not connected",
+    "torConnected": "Tor接続済み",
+    "torNotConnected": "Tor未接続",
     "activeSessions": "アクティブなセッション",
     "dataStorage": "データとストレージ",
     "storageUsage": "ストレージの使用量",
@@ -826,7 +826,37 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersComingSoon": "TURN server configuration coming soon",
-    "turnServersTitle": "TURN Servers for IP-Privacy Calls"
+    "turnServersTitle": "TURN Servers for IP-Privacy Calls",
+    "torTesting": "Tor接続をテスト中…",
+    "torConnecting": "Torに接続中…",
+    "torError": "Tor接続失敗",
+    "storageBreakdown": "ストレージ内訳",
+    "storageMessages": "メッセージ",
+    "storageMedia": "メディア",
+    "storageDatabase": "データベース",
+    "storageCache": "キャッシュ",
+    "storageOther": "その他",
+    "exportProgress": "エクスポート中…",
+    "exportStepCollecting": "データ収集中…",
+    "exportStepMessages": "メッセージをエクスポート中…",
+    "exportStepMedia": "メディアをエクスポート中…",
+    "exportStepSettings": "設定をエクスポート中…",
+    "exportStepWriting": "ファイル書き込み中…",
+    "debug": "デバッグ",
+    "debugPerformance": "パフォーマンス",
+    "debugNetwork": "ネットワーク",
+    "debugStorage": "ストレージ",
+    "debugBots": "ボット",
+    "debugCrypto": "暗号",
+    "debugSectionDesc": "{section} のデバッグ詳細",
+    "debugLogs": "ログ",
+    "logAll": "すべて",
+    "logDebug": "デバッグ",
+    "logInfo": "情報",
+    "logWarn": "警告",
+    "logError": "エラー",
+    "copyLogs": "ログをコピー",
+    "clearLogs": "ログをクリア"
   },
   "profile": {
     "title": "プロフィール",
@@ -1845,7 +1875,13 @@
     "sourceCodeDesc": "View on GitHub",
     "termsOfService": "Terms of Service",
     "termsOfServiceDesc": "Read our terms",
-    "version": "Version"
+    "version": "Version",
+    "copyFingerprint": "フィンガープリントをコピー",
+    "fingerprintCopied": "フィンガープリントをクリップボードにコピーしました",
+    "checkUpdates": "更新を確認",
+    "checkingUpdates": "更新を確認中…",
+    "updateAvailable": "更新があります",
+    "latestVersion": "最新バージョン"
   },
   "anonymous": {
     "acceptInvite": "Add contact",
@@ -1956,5 +1992,77 @@
     "mainButton": "Main Button",
     "originNotAllowed": "Mini App origin is not allowed",
     "urlMustBeHttps": "Mini App URL must be HTTPS"
+  },
+  "emptyState": {
+    "default": {
+      "title": "まだ何もありません",
+      "desc": "現時点では表示するものがありません"
+    },
+    "search": {
+      "title": "何かを検索",
+      "desc": "クエリを入力して必要なものを見つけてください"
+    },
+    "noResults": {
+      "title": "結果が見つかりません",
+      "desc": "別の検索語やフィルターを試してください"
+    },
+    "noConnection": {
+      "title": "インターネット接続なし",
+      "desc": "ネットワークを確認して再試行してください"
+    },
+    "noChats": {
+      "title": "まだチャットがありません",
+      "desc": "新しい会話を開始して始めましょう"
+    },
+    "noContacts": {
+      "title": "まだ連絡先がありません",
+      "desc": "連絡先を追加してメッセージを始めましょう"
+    },
+    "noMessages": {
+      "title": "まだメッセージがありません",
+      "desc": "メッセージを送って会話を始めましょう"
+    },
+    "noMedia": {
+      "title": "まだメディアがありません",
+      "desc": "写真、動画、ファイルはここに表示されます"
+    },
+    "noChannels": {
+      "title": "まだチャンネルがありません",
+      "desc": "チャンネルを作成するか、購読してください"
+    },
+    "noFolders": {
+      "title": "フォルダがありません",
+      "desc": "チャットを整理するためにフォルダを作成してください"
+    },
+    "noBots": {
+      "title": "利用可能なボットがありません",
+      "desc": "ボットをインストールして始めましょう"
+    }
+  },
+  "errorState": {
+    "generic": {
+      "title": "エラーが発生しました",
+      "message": "予期しないエラーが発生しました。再試行してください。"
+    },
+    "network": {
+      "title": "接続が失われました",
+      "message": "インターネットに接続できません。ネットワークを確認して再試行してください。"
+    },
+    "permission": {
+      "title": "権限が拒否されました",
+      "message": "このアクションを実行する権限がありません。"
+    },
+    "notFound": {
+      "title": "見つかりません",
+      "message": "リクエストされたコンテンツが見つかりません。"
+    },
+    "server": {
+      "title": "サーバーエラー",
+      "message": "サーバーでエラーが発生しました。後で再試行してください。"
+    },
+    "auth": {
+      "title": "認証が必要です",
+      "message": "ログインして続行してください。"
+    }
   }
 }

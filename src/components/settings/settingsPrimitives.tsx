@@ -281,13 +281,14 @@ export const SettingsTile: React.FC<{
   testId?: string;
   tone?: 'default' | 'danger';
   className?: string;
-}> = ({ icon, label, description, badge, onClick, disabled, testId, tone = 'default', className = '' }) => (
+  shortcut?: string;
+}> = ({ icon, label, description, badge, onClick, disabled, testId, tone = 'default', className = '', shortcut }) => (
   <button
     type="button"
     data-testid={testId}
     onClick={onClick}
     disabled={disabled}
-    className={`nova-settings-tile ${tone === 'danger' ? '' : ''} ${className}`}
+    className={`nova-settings-tile ${tone === 'danger' ? 'nova-settings-tile-danger' : ''} ${className}`}
   >
     <span
       className={`nova-settings-tile-icon ${tone === 'danger' ? 'nova-settings-tile-icon-danger' : ''}`}
@@ -296,11 +297,14 @@ export const SettingsTile: React.FC<{
       {icon}
     </span>
     <span className="nova-settings-tile-content">
-      <span className="nova-settings-tile-label">{label}</span>
+      <span className={`nova-settings-tile-label ${tone === 'danger' ? 'nova-settings-tile-label-danger' : ''}`}>{label}</span>
       {description && <span className="nova-settings-tile-description">{description}</span>}
     </span>
     {badge !== undefined && badge !== '' && (
       <span className="nova-settings-tile-badge">{badge}</span>
+    )}
+    {shortcut && (
+      <kbd className="nova-settings-tile-shortcut">{shortcut}</kbd>
     )}
   </button>
 );
@@ -317,8 +321,16 @@ export const InfoHint: React.FC<{ label: string; onClick?: () => void; className
   </button>
 );
 
+export interface SettingsTabConfig {
+  key: string;
+  label: string;
+  icon: ReactNode;
+  shortcut?: string;
+  testId?: string;
+}
+
 export const SettingsTabs: React.FC<{
-  tabs: { key: string; label: string; icon: ReactNode }[];
+  tabs: SettingsTabConfig[];
   active: string;
   onChange: (key: string) => void;
   className?: string;
@@ -339,16 +351,20 @@ export const SettingsTabs: React.FC<{
     listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
 
+  const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
+
   return (
     <div
       ref={listRef}
       role="tablist"
       aria-orientation="horizontal"
       onKeyDown={onKeyDown}
-      className={`nova-settings-tabs ${className}`}
+      className={`nova-settings-tabs ${className} overflow-x-auto scrollbar-thin scrollbar-thumb-[var(--nova-border-subtle)] scrollbar-track-transparent`}
+      style={{ scrollbarGutter: 'stable' }}
     >
-      {tabs.map((tab) => {
+      {tabs.map((tab, idx) => {
         const selected = tab.key === active;
+        const shortcut = tab.shortcut ?? (isMac ? `⌘${idx + 1}` : `Ctrl+${idx + 1}`);
         return (
           <button
             key={tab.key}
@@ -360,12 +376,15 @@ export const SettingsTabs: React.FC<{
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.key)}
             className={`nova-settings-tab ${selected ? 'nova-settings-tab-selected' : ''}`}
+            title={shortcut}
+            data-testid={tab.testId}
           >
             <span className="[&>svg]:h-[20px] [&>svg]:w-[20px]" aria-hidden="true">{tab.icon}</span>
             <span className={`max-w-full truncate px-1 ${selected ? 'font-semibold' : 'font-medium'}`}>{tab.label}</span>
             {selected && (
               <span className="absolute bottom-0 inset-x-3 h-1 rounded-full bg-[var(--nova-accent-color)]" />
             )}
+            <kbd className="nova-settings-tab-shortcut">{shortcut}</kbd>
           </button>
         );
       })}

@@ -381,7 +381,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 }}
               >
                 <div className="flex items-center gap-1.5 max-w-full">
-                  <span className="font-semibold text-[15px] leading-tight text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
+                  <span className="font-semibold text-[13px] leading-tight text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
                     {profile.name}
                   </span>
                   {roomPeerCount > 0 && (
@@ -412,7 +412,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     )}
                   </div>
                 ) : (
-                  <span className="max-w-[180px] sm:max-w-[260px] truncate text-[12px] leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
+                  <span className="max-w-[180px] sm:max-w-[260px] truncate text-[11px] leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
                     {profile.status}
                   </span>
                 )}

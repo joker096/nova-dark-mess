@@ -963,7 +963,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* Contact Details Card */}
       <div className="px-5 mb-4">
-        <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] rounded-[24px] p-4 space-y-4 shadow-md shadow-black/50">
+        <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] rounded-[20px] p-4 space-y-4 shadow-md shadow-black/50">
 
           <div className="h-[1px] bg-[var(--nova-overlay-weak)]" />
 

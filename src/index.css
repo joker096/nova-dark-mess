@@ -47,11 +47,11 @@
   --nova-surface-pressed: #3a3a3a;
   --nova-surface-overlay: rgba(0, 0, 0, 0.6);
 
-  /* Text (dark) */
-  --nova-text-secondary: #94a3b8;
-  --nova-text-tertiary: #64748b;
-  --nova-text-muted: #64748b;
-  --nova-text-disabled: #7b7b7b;
+  /* Text (dark) - WCAG AA compliant contrast ratios on #0c0d11 */
+  --nova-text-secondary: #a5b4c8;
+  --nova-text-tertiary: #7d8da8;
+  --nova-text-muted: #7d8da8;
+  --nova-text-disabled: #6b7a8c;
   --nova-text-on-accent: #171717;
   --nova-text-link: #339ffd;
 
@@ -119,15 +119,21 @@
   --nova-avatar-m: 40px;
   --nova-avatar-l: 100px;
 
-  /* Chat theme colors (dark) */
-  --nova-chat-theme-default-from: #ff521a;
-  --nova-chat-theme-default-to: #ff3b00;
-  --nova-chat-theme-sapphire-from: #0f2550;
-  --nova-chat-theme-sapphire-to: #1e4db4;
-  --nova-chat-theme-amethyst-from: #2d0f4e;
-  --nova-chat-theme-amethyst-to: #5b2dc7;
-  --nova-chat-theme-emerald-from: #032d1e;
-  --nova-chat-theme-emerald-to: #086b3a;
+  /* Chat theme colors (dark) — WCAG AA compliant with white text */
+  --nova-chat-theme-default-from: #e84a0a;
+  --nova-chat-theme-default-to: #cc3300;
+  --nova-chat-theme-sapphire-from: #0d1f3d;
+  --nova-chat-theme-sapphire-to: #1a3d94;
+  --nova-chat-theme-amethyst-from: #240d42;
+  --nova-chat-theme-amethyst-to: #4a24b0;
+  --nova-chat-theme-emerald-from: #022618;
+  --nova-chat-theme-emerald-to: #065730;
+
+  /* Chat theme text colors (dark) — WCAG AA compliant */
+  --nova-chat-theme-default-text: #ffffff;
+  --nova-chat-theme-sapphire-text: #ffffff;
+  --nova-chat-theme-amethyst-text: #ffffff;
+  --nova-chat-theme-emerald-text: #ffffff;
 
   /* Chat theme mesh/noise textures (dark) */
   --nova-chat-theme-default-mesh: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
@@ -229,8 +235,8 @@ html[data-theme='light'] {
   --nova-surface-hover: #e2e8f0;
   --nova-surface-pressed: #cbd5e1;
   --nova-surface-overlay: rgba(15, 23, 42, 0.45);
-  --nova-text-tertiary: #94a3b8;
-  --nova-text-disabled: #a3a3a3;
+  --nova-text-tertiary: #5b6b87;
+  --nova-text-disabled: #8c8c8c;
   --nova-text-on-accent: #ffffff;
   --nova-text-link: #0087fd;
   --nova-border: rgba(15, 23, 42, 0.12);
@@ -247,7 +253,7 @@ html[data-theme='light'] {
   --nova-bubble-in-text: #171717;
   --nova-bubble-out-bg: #d6f0ff;
   --nova-bubble-out-text: #000e19;
-  --nova-bubble-meta: #a3a3a3;
+  --nova-bubble-meta: #7d8da8;
   --nova-bubble-out-inner: rgba(0, 0, 0, 0.02);
   --nova-bubble-out-highlight: rgba(255, 255, 255, 0.5);
   --nova-bubble-in-inner: rgba(0, 0, 0, 0.03);
@@ -285,14 +291,20 @@ html[data-theme='light'] {
   --nova-avatar-m: 40px;
   --nova-avatar-l: 100px;
 
-  --nova-chat-theme-default-from: #ff521a;
-  --nova-chat-theme-default-to: #ff3b00;
+  --nova-chat-theme-default-from: #ff6b35;
+  --nova-chat-theme-default-to: #ff8c42;
   --nova-chat-theme-sapphire-from: #1e3a8a;
-  --nova-chat-theme-sapphire-to: #3b82f6;
+  --nova-chat-theme-sapphire-to: #2563eb;
   --nova-chat-theme-amethyst-from: #4c1d95;
-  --nova-chat-theme-amethyst-to: #8b5cf6;
-  --nova-chat-theme-emerald-from: #064e3b;
-  --nova-chat-theme-emerald-to: #10b981;
+  --nova-chat-theme-amethyst-to: #7c3aed;
+  --nova-chat-theme-emerald-from: #055a3c;
+  --nova-chat-theme-emerald-to: #047857;
+
+  /* Chat theme text colors (light) — WCAG AA compliant */
+  --nova-chat-theme-default-text: #1a0d04;
+  --nova-chat-theme-sapphire-text: #ffffff;
+  --nova-chat-theme-amethyst-text: #ffffff;
+  --nova-chat-theme-emerald-text: #ffffff;
 
   /* Chat theme mesh/noise textures (light) */
   --nova-chat-theme-default-mesh: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
@@ -356,6 +368,63 @@ html[data-theme='light'] {
   --nova-chat-item-swipe-hint-bg: var(--nova-overlay-weak);
   --nova-chat-item-swipe-hint-border: var(--nova-border-subtle);
   --nova-chat-item-swipe-hint-icon: var(--nova-text-muted);
+
+  /* Chat list density modes (light) */
+  --nova-chat-item-gap-comfortable: 12px;
+  --nova-chat-item-gap-compact: 6px;
+  --nova-chat-item-divider: var(--nova-border-divider);
+  --nova-chat-item-divider-compact: rgba(15, 23, 42, 0.06);
+
+  /* Online indicator (light) */
+  --nova-chat-item-online-ring: #34c759;
+  --nova-chat-item-online-ring-stroke: #ffffff;
+  --nova-chat-item-online-size: 10px;
+  --nova-chat-item-online-stroke-width: 2px;
+
+  /* Unread badge pulse (light) */
+  --nova-chat-item-unread-pulse-color: var(--nova-accent-color);
+  --nova-chat-item-unread-dot-size: 8px;
+
+  /* Stories ring (light) */
+  --nova-chat-item-stories-unseen-from: var(--nova-accent-color);
+  --nova-chat-item-stories-unseen-to: rgba(255, 78, 24, 0);
+  --nova-chat-item-stories-seen: var(--nova-border-subtle);
+  --nova-chat-item-stories-ring-width: 2px;
+  --nova-chat-item-stories-gap: 2px;
+
+  /* Channel card (light) */
+  --nova-chat-item-channel-bg: var(--nova-surface-raised);
+  --nova-chat-item-channel-border: var(--nova-border-color);
+  --nova-chat-item-channel-radius: 16px;
+  --nova-chat-item-channel-avatar-size: 48px;
+
+  /* Search chips (light) */
+  --nova-search-chip-bg: var(--nova-overlay-medium);
+  --nova-search-chip-bg-active: var(--nova-accent-color)/15;
+  --nova-search-chip-border: transparent;
+  --nova-search-chip-border-active: var(--nova-accent-color);
+  --nova-chat-item-search-chip-text: var(--nova-text-secondary);
+  --nova-chat-item-search-chip-text-active: var(--nova-accent-color);
+  --nova-search-chip-radius: 9999px;
+  --nova-search-chip-gap: 8px;
+
+  /* Filter bar (light) */
+  --nova-filter-bar-bg: rgba(244, 246, 250, 0.8);
+  --nova-filter-bar-border: var(--nova-border-divider);
+  --nova-filter-bar-backdrop: blur(8px);
+  --nova-filter-bar-height: 48px;
+  --nova-filter-bar-radius: 12px;
+  --nova-filter-bar-padding: 0 16px;
+
+  /* Empty state (light) */
+  --nova-empty-state-bg: var(--nova-surface);
+  --nova-empty-state-border: var(--nova-border-divider);
+  --nova-empty-state-radius: 16px;
+  --nova-empty-state-illustration-color: var(--nova-text-tertiary);
+  --nova-empty-state-title-color: var(--nova-text-primary);
+  --nova-empty-state-desc-color: var(--nova-text-secondary);
+  --nova-empty-state-cta-bg: var(--nova-accent-color);
+  --nova-empty-state-cta-text: var(--nova-on-accent);
 
   /* Motion/A11y (light) */
   --nova-focus-ring: var(--nova-accent-color);
@@ -434,8 +503,8 @@ html[data-theme='dark'] {
   --nova-surface-hover: #2a2a2a;
   --nova-surface-pressed: #3a3a3a;
   --nova-surface-overlay: rgba(0, 0, 0, 0.6);
-  --nova-text-tertiary: #64748b;
-  --nova-text-disabled: #7b7b7b;
+  --nova-text-tertiary: #7d8da8;
+  --nova-text-disabled: #6b7a8c;
   --nova-text-on-accent: #171717;
   --nova-text-link: #339ffd;
   --nova-border: rgba(255, 255, 255, 0.08);
@@ -452,7 +521,7 @@ html[data-theme='dark'] {
   --nova-bubble-in-text: #ffffff;
   --nova-bubble-out-bg: #001f33;
   --nova-bubble-out-text: #171717;
-  --nova-bubble-meta: #7b7b7b;
+  --nova-bubble-meta: #7d8da8;
   --nova-bubble-out-inner: rgba(255, 255, 255, 0.03);
   --nova-bubble-out-highlight: rgba(255, 255, 255, 0.08);
   --nova-bubble-in-inner: rgba(0, 0, 0, 0.2);
@@ -473,18 +542,18 @@ html[data-theme='dark'] {
   --nova-name-8: #d48aff;
   --nova-icon-1: #339ffd;
   --nova-icon-2: #34c759;
-  --nova-icon-3: #ff9500;
-  --nova-icon-4: #00c7be;
+  --nova-icon-3: #ff9500.
+  --nova-icon-4: #00c7be.
   --nova-shadow-1: 0 1px 2px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.5);
   --nova-shadow-2: 0 8px 24px rgba(0,0,0,0.6);
   --nova-chat-theme-default-from: #ff521a;
-  --nova-chat-theme-default-to: #ff3b00;
-  --nova-chat-theme-sapphire-from: #0f2550;
-  --nova-chat-theme-sapphire-to: #1e4db4;
-  --nova-chat-theme-amethyst-from: #2d0f4e;
-  --nova-chat-theme-amethyst-to: #5b2dc7;
-  --nova-chat-theme-emerald-from: #032d1e;
-  --nova-chat-theme-emerald-to: #086b3a;
+  --nova-chat-theme-default-to: #ff3b00.
+  --nova-chat-theme-sapphire-from: #0f2550.
+  --nova-chat-theme-sapphire-to: #1e4db4.
+  --nova-chat-theme-amethyst-from: #2d0f4e.
+  --nova-chat-theme-amethyst-to: #5b2dc7.
+  --nova-chat-theme-emerald-from: #032d1e.
+  --nova-chat-theme-emerald-to: #086b3a.
 
   /* Chat theme mesh/noise textures (dark) */
   --nova-chat-theme-default-mesh: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
@@ -548,6 +617,63 @@ html[data-theme='dark'] {
   --nova-chat-item-swipe-hint-bg: var(--nova-overlay-weak);
   --nova-chat-item-swipe-hint-border: var(--nova-border-subtle);
   --nova-chat-item-swipe-hint-icon: var(--nova-text-muted);
+
+  /* Chat list density modes (dark) */
+  --nova-chat-item-gap-comfortable: 12px;
+  --nova-chat-item-gap-compact: 6px;
+  --nova-chat-item-divider: var(--nova-border-divider);
+  --nova-chat-item-divider-compact: rgba(255, 255, 255, 0.04);
+
+  /* Online indicator (dark) */
+  --nova-chat-item-online-ring: #34c759;
+  --nova-chat-item-online-ring-stroke: #0c0d11;
+  --nova-chat-item-online-size: 10px;
+  --nova-chat-item-online-stroke-width: 2px;
+
+  /* Unread badge pulse (dark) */
+  --nova-chat-item-unread-pulse-color: var(--nova-accent-color);
+  --nova-chat-item-unread-dot-size: 8px;
+
+  /* Stories ring (dark) */
+  --nova-chat-item-stories-unseen-from: var(--nova-accent-color);
+  --nova-chat-item-stories-unseen-to: rgba(255, 78, 24, 0);
+  --nova-chat-item-stories-seen: var(--nova-border-subtle);
+  --nova-chat-item-stories-ring-width: 2px;
+  --nova-chat-item-stories-gap: 2px;
+
+  /* Channel card (dark) */
+  --nova-chat-item-channel-bg: var(--nova-surface-raised);
+  --nova-chat-item-channel-border: var(--nova-border-color);
+  --nova-chat-item-channel-radius: 16px;
+  --nova-chat-item-channel-avatar-size: 48px;
+
+  /* Search chips (dark) */
+  --nova-search-chip-bg: var(--nova-overlay-medium);
+  --nova-search-chip-bg-active: var(--nova-accent-color)/15;
+  --nova-search-chip-border: transparent;
+  --nova-search-chip-border-active: var(--nova-accent-color);
+  --nova-chat-item-search-chip-text: var(--nova-text-secondary);
+  --nova-chat-item-search-chip-text-active: var(--nova-accent-color);
+  --nova-search-chip-radius: 9999px;
+  --nova-search-chip-gap: 8px;
+
+  /* Filter bar (dark) */
+  --nova-filter-bar-bg: rgba(9, 10, 14, 0.8);
+  --nova-filter-bar-border: var(--nova-border-divider);
+  --nova-filter-bar-backdrop: blur(8px);
+  --nova-filter-bar-height: 48px;
+  --nova-filter-bar-radius: 12px;
+  --nova-filter-bar-padding: 0 16px;
+
+  /* Empty state (dark) */
+  --nova-empty-state-bg: var(--nova-surface);
+  --nova-empty-state-border: var(--nova-border-divider);
+  --nova-empty-state-radius: 16px;
+  --nova-empty-state-illustration-color: var(--nova-text-tertiary);
+  --nova-empty-state-title-color: var(--nova-text-primary);
+  --nova-empty-state-desc-color: var(--nova-text-secondary);
+  --nova-empty-state-cta-bg: var(--nova-accent-color);
+  --nova-empty-state-cta-text: var(--nova-on-accent);
 
   /* Settings (dark) */
   --nova-settings-bg: var(--nova-canvas);
@@ -952,6 +1078,200 @@ html[data-theme='dark'] {
   font-size: 10px;
 }
 
+/* Chat list density modes */
+@utility nova-chat-item-density-comfortable {
+  gap: var(--nova-chat-item-gap-comfortable);
+}
+@utility nova-chat-item-density-compact {
+  gap: var(--nova-chat-item-gap-compact);
+}
+@utility nova-chat-item-divider {
+  border-bottom: 1px solid var(--nova-chat-item-divider);
+}
+@utility nova-chat-item-divider-compact {
+  border-bottom: 1px solid var(--nova-chat-item-divider-compact);
+}
+
+/* Online indicator */
+@utility nova-chat-item-online-indicator {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: var(--nova-chat-item-online-size);
+  height: var(--nova-chat-item-online-size);
+  border-radius: 50%;
+  background: var(--nova-chat-item-online-ring);
+  border: var(--nova-chat-item-online-stroke-width) solid var(--nova-chat-item-online-ring-stroke);
+  box-shadow: 0 0 0 1px var(--nova-chat-item-online-ring-stroke);
+}
+
+/* Unread badge pulse */
+@utility nova-chat-item-unread-pulse {
+  animation: nova-pulse 2s ease-in-out infinite;
+}
+@keyframes nova-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+}
+@utility nova-chat-item-unread-dot {
+  width: var(--nova-chat-item-unread-dot-size);
+  height: var(--nova-chat-item-unread-dot-size);
+  border-radius: 50%;
+  background: var(--nova-chat-item-unread-pulse-color);
+  animation: nova-pulse 2s ease-in-out infinite;
+}
+
+/* Stories ring */
+@utility nova-chat-item-stories-ring {
+  position: relative;
+}
+.nova-chat-item-stories-ring-unseen {
+  position: relative;
+}
+.nova-chat-item-stories-ring-unseen::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--nova-chat-item-stories-ring-width)) calc(-1 * var(--nova-chat-item-stories-gap)) calc(-1 * var(--nova-chat-item-stories-gap)) calc(-1 * var(--nova-chat-item-stories-ring-width));
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--nova-chat-item-stories-unseen-from), var(--nova-chat-item-stories-unseen-to));
+  z-index: -1;
+  padding: var(--nova-chat-item-stories-ring-width);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.nova-chat-item-stories-ring-seen {
+  position: relative;
+}
+.nova-chat-item-stories-ring-seen::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--nova-chat-item-stories-ring-width)) calc(-1 * var(--nova-chat-item-stories-gap)) calc(-1 * var(--nova-chat-item-stories-gap)) calc(-1 * var(--nova-chat-item-stories-ring-width));
+  border-radius: 50%;
+  border: var(--nova-chat-item-stories-ring-width) solid var(--nova-chat-item-stories-seen);
+  z-index: -1;
+}
+
+/* Channel card */
+@utility nova-chat-item-channel {
+  background: var(--nova-chat-item-channel-bg);
+  border: 1px solid var(--nova-chat-item-channel-border);
+  border-radius: var(--nova-chat-item-channel-radius);
+  padding: 12px 16px;
+  gap: 12px;
+}
+@utility nova-chat-item-channel-avatar {
+  width: var(--nova-chat-item-channel-avatar-size);
+  height: var(--nova-chat-item-channel-avatar-size);
+  border-radius: 12px;
+}
+
+/* Base chat item - handles swipe gestures and prevents overflow */
+.nova-chat-item {
+  position: relative;
+  contain: layout style paint;
+  overflow: hidden;
+  /* Ensure the card stays within bounds during swipe animations */
+  min-width: 0;
+}
+.nova-chat-item > div {
+  /* Inner content should not overflow during swipe */
+  min-width: 0;
+}
+
+/* Search chips */
+@utility nova-search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--nova-search-chip-radius);
+  background: var(--nova-search-chip-bg);
+  border: 1px solid var(--nova-search-chip-border);
+  color: var(--nova-chat-item-search-chip-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--nova-duration-fast) var(--nova-ease-out);
+}
+@utility nova-search-chip-active {
+  background: var(--nova-search-chip-bg-active);
+  border-color: var(--nova-search-chip-border-active);
+  color: var(--nova-chat-item-search-chip-text-active);
+}
+.nova-search-chip:hover:not(.nova-search-chip-active) {
+  background: var(--nova-overlay-strong);
+}
+
+/* Filter bar */
+@utility nova-filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--nova-filter-bar-height);
+  background: var(--nova-filter-bar-bg);
+  backdrop-filter: var(--nova-filter-bar-backdrop);
+  border-bottom: 1px solid var(--nova-filter-bar-border);
+  border-radius: var(--nova-filter-bar-radius) var(--nova-filter-bar-radius) 0 0;
+  padding: var(--nova-filter-bar-padding);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Empty state */
+@utility nova-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background: var(--nova-empty-state-bg);
+  border: 1px solid var(--nova-empty-state-border);
+  border-radius: var(--nova-empty-state-radius);
+  text-align: center;
+  gap: 16px;
+}
+@utility nova-empty-state-illustration {
+  width: 80px;
+  height: 80px;
+  color: var(--nova-empty-state-illustration-color);
+  opacity: 0.6;
+}
+@utility nova-empty-state-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--nova-empty-state-title-color);
+}
+@utility nova-empty-state-desc {
+  font-size: 14px;
+  color: var(--nova-empty-state-desc-color);
+  max-width: 280px;
+  line-height: 1.5;
+}
+@utility nova-empty-state-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--nova-radius-field);
+  background: var(--nova-empty-state-cta-bg);
+  color: var(--nova-empty-state-cta-text);
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-empty-state-cta:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+.nova-empty-state-cta:active {
+  transform: scale(0.98);
+}
+
 /* Settings utilities */
 @utility nova-settings-container {
   background: var(--nova-settings-bg);
@@ -1008,6 +1328,12 @@ html[data-theme='dark'] {
   border: 1px solid var(--nova-settings-icon-danger-border);
   color: var(--nova-settings-icon-danger-color);
 }
+@utility nova-settings-tile-danger {
+  border-color: var(--nova-danger);
+}
+@utility nova-settings-tile-label-danger {
+  color: var(--nova-danger);
+}
 @utility nova-settings-tile-content {
   flex: 1;
   min-width: 0;
@@ -1041,6 +1367,41 @@ html[data-theme='dark'] {
   font-weight: 700;
   color: var(--nova-text-secondary);
   flex-shrink: 0;
+}
+@utility nova-settings-tile-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--nova-overlay-medium);
+  border: 1px solid var(--nova-border-subtle);
+  font-size: 10px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--nova-text-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@utility nova-settings-tab-shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--nova-overlay-weak);
+  border: 1px solid var(--nova-border-subtle);
+  font-size: 9px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--nova-text-muted);
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-top: 2px;
 }
 @utility nova-settings-tabs {
   display: flex;
@@ -2017,4 +2378,182 @@ select:disabled {
 [dir='rtl'] .font-mono {
   direction: ltr;
   text-align: right;
+}
+
+/* ── Skeleton loading states ───────────────────────────────────────────────
+   Shimmer pulse animation for skeleton placeholders. Match final layout
+   structure, not generic bars. Reduced motion disables animation. */
+@keyframes nova-skeleton-pulse {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes nova-skeleton-wave {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+@utility nova-skeleton {
+  background: linear-gradient(90deg, var(--nova-overlay-medium) 25%, var(--nova-overlay-strong) 50%, var(--nova-overlay-medium) 75%);
+  background-size: 200% 100%;
+  animation: nova-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-skeleton {
+    animation: none !important;
+    background: var(--nova-overlay-medium) !important;
+  }
+}
+
+/* ── Empty state utilities ───────────────────────────────────────────────── */
+@utility nova-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+@utility nova-empty-state-illustration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: var(--nova-radius-xl, 1rem);
+  background: var(--nova-overlay-medium);
+  color: var(--nova-text-tertiary);
+}
+
+@utility nova-empty-state-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--nova-text-primary);
+}
+
+@utility nova-empty-state-desc {
+  font-size: 0.875rem;
+  color: var(--nova-text-secondary);
+}
+
+@utility nova-empty-state-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--nova-radius-lg, 0.75rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all var(--nova-duration-fast) var(--nova-ease-out);
+}
+
+@utility nova-empty-state-cta-primary {
+  background: var(--nova-accent-color);
+  color: var(--nova-on-accent, #fff);
+  transition: opacity var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-empty-state-cta-primary:hover {
+  opacity: 0.9;
+}
+
+@utility nova-empty-state-cta-secondary {
+  background: var(--nova-overlay-medium);
+  color: var(--nova-text-primary);
+  transition: background var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-empty-state-cta-secondary:hover {
+  background: var(--nova-overlay-strong);
+}
+
+/* ── Error state utilities ───────────────────────────────────────────────── */
+@utility nova-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@utility nova-error-state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+@utility nova-error-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@utility nova-error-state-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--nova-text-primary);
+}
+
+@utility nova-error-state-message {
+  font-size: 0.875rem;
+  color: var(--nova-text-secondary);
+  max-width: 20rem;
+}
+
+@utility nova-error-state-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--nova-radius-lg, 0.75rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: var(--nova-accent-color);
+  color: var(--nova-on-accent, #fff);
+  transition: opacity var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-error-state-retry:hover {
+  opacity: 0.9;
+}
+
+@utility nova-error-state-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--nova-radius-lg, 0.75rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: var(--nova-overlay-medium);
+  color: var(--nova-text-primary);
+  transition: background var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-error-state-action:hover {
+  background: var(--nova-overlay-strong);
+}
+
+@utility nova-error-state-dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: var(--nova-radius-lg, 0.75rem);
+  color: var(--nova-text-tertiary);
+  transition: all var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-error-state-dismiss:hover {
+  color: var(--nova-text-secondary);
+  background: var(--nova-overlay-medium);
+}
+
+/* ── Network status banner ───────────────────────────────────────────────── */
+@utility nova-network-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
 }
