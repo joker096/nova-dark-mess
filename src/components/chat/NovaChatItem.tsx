@@ -160,7 +160,7 @@ longPressTimerRef.current = window.setTimeout(() => {
 longPressTimerRef.current = window.setTimeout(() => {
       onLongPress?.(e.clientX, e.clientY);
       triggerHaptic('medium');
-    }, 500);
+    }, 500) as unknown as ReturnType<typeof setTimeout>;
   }, [onLongPress]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
