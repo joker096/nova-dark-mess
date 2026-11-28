@@ -13,6 +13,7 @@ import {
 import type { AdCampaign } from '../lib/ads/types';
 import type { ModerationReport } from '../types/moderation';
 import { ReportSheet } from './ReportSheet';
+import { Typography } from '../lib/ui';
 
 interface SponsoredPostCardProps {
   campaign: AdCampaign;

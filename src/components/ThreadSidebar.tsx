@@ -5,7 +5,7 @@ import { ChatMessage, ContactProfile } from '../types/messenger';
 import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import { CONTACT_PROFILES } from '../data/mockMessengerData';
 import { useLanguage } from '../context/LanguageContext';
-import { NovaIconButton } from '../lib/ui';
+import { NovaIconButton, Typography } from '../lib/ui';
 
 interface ThreadSidebarProps {
   threadRootId: string | null;
@@ -179,7 +179,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
             onClick={onClose}
           />
           <MessageSquare className="w-5 h-5 text-[var(--nova-accent-color)]" />
-          <h2 className="font-semibold text-[15px] text-[var(--nova-text-primary)] truncate">{t('chat.thread')}</h2>
+          <Typography.Title size="md" as="h2" className="truncate">{t('chat.thread')}</Typography.Title>
         </div>
         <span className="text-[11px] text-[#8c919d]">{threadMessages.length} {t('chat.messages')}</span>
       </header>
