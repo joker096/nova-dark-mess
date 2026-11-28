@@ -598,21 +598,21 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                   </button>
                   {expanded && (
                     <div className="px-3 pb-3 border-t border-[var(--nova-border-subtle)]">
-                      <p className="text-[11px] text-[var(--nova-text-muted)] mb-2">
+                      <Typography.Caption className="mb-2">
                         {t('settings.debugSectionDesc', { section: section.label })}
-                      </p>
-                      <div className="space-y-1 text-[10px] font-mono text-[var(--nova-text-secondary)]">
+                      </Typography.Caption>
+                      <div className="space-y-1 font-mono text-[var(--nova-text-secondary)]">
                         <div className="flex items-center gap-2">
                           <span className="text-[var(--nova-text-muted)]">●</span>
-                          <span>WebRTC ICE candidates: gathering</span>
+                          <Typography.Caption>WebRTC ICE candidates: gathering</Typography.Caption>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-emerald-400">●</span>
-                          <span>Relay connection: established</span>
+                          <Typography.Caption>Relay connection: established</Typography.Caption>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-amber-400">●</span>
-                          <span>Queue sync: pending (3)</span>
+                          <Typography.Caption>Queue sync: pending (3)</Typography.Caption>
                         </div>
                       </div>
                     </div>
@@ -629,15 +629,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                 <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                   <FileTextIcon className="w-4 h-4" />
                 </div>
-                <span className="text-[13px] font-medium text-[var(--nova-text-primary)]">
-                  {t('settings.debugLogs')}
-                </span>
+                <Typography.Label>{t('settings.debugLogs')}</Typography.Label>
               </div>
               <div className="flex items-center gap-2">
                 <select
                   value={logLevelFilter}
                   onChange={(e) => setLogLevelFilter(e.target.value as typeof logLevelFilter)}
-                  className="px-2 py-1 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-[11px] focus:border-[var(--nova-accent-color)] focus:outline-none"
+                  className="px-2 py-1 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] focus:border-[var(--nova-accent-color)] focus:outline-none"
                 >
                   <option value="all">{t('settings.logAll')}</option>
                   <option value="debug">{t('settings.logDebug')}</option>
@@ -660,7 +658,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                 </button>
               </div>
             </div>
-            <div className="max-h-64 overflow-y-auto p-2 font-mono text-[10px] bg-[var(--nova-canvas)]">
+            <div className="max-h-64 overflow-y-auto p-2 font-mono bg-[var(--nova-canvas)]">
               {mockLogs
                 .filter((l) => logLevelFilter === 'all' || l.level === logLevelFilter)
                 .map((log, idx) => (
@@ -739,25 +737,25 @@ function BotListItem({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 truncate">
-              <span className="text-[12px] font-medium text-[var(--nova-text-primary)] truncate">
+              <Typography.Body size="sm" className="font-medium truncate">
                 @{bot.manifest.username}
-              </span>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{bot.manifest.name}</span>
+              </Typography.Body>
+              <Typography.Caption>{bot.manifest.name}</Typography.Caption>
               {bot.blocked && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-red-500/15 text-red-400 border border-red-500/30">
+                <Typography.Caption className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30">
                   {t('bot.blocked')}
-                </span>
+                </Typography.Caption>
               )}
               {!bot.enabled && !bot.blocked && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] border border-[var(--nova-border-subtle)]">
+                <Typography.Caption className="px-1.5 py-0.5 rounded bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] border border-[var(--nova-border-subtle)]">
                   {t('bot.disabled')}
-                </span>
+                </Typography.Caption>
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-[var(--nova-text-muted)]">
-              <span className="truncate">{bot.grantedPermissions.length} permissions</span>
+            <div className="flex items-center gap-1.5 text-[var(--nova-text-muted)]">
+              <Typography.Caption className="truncate">{bot.grantedPermissions.length} permissions</Typography.Caption>
               <span>·</span>
-              <span>{bot.manifest.commands?.length || 0} commands</span>
+              <Typography.Caption>{bot.manifest.commands?.length || 0} commands</Typography.Caption>
             </div>
           </div>
         </div>

@@ -1,0 +1,11 @@
+
+> nova-dark-messenger@1.0.65 dev
+> vite --port=3000 --host=0.0.0.0
+
+Port 3000 is in use, trying another one...
+WebSocket server error: Port 3001 is already in use
+
+  [32m[1mVITE[22m v8.3.8[39m  [2mready in [0m[1m637[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3001[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://10.60.119.100:[1m3001[22m/[39m  [2mБеспроводная сеть[22m

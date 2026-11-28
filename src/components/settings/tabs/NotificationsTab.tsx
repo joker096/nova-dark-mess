@@ -204,21 +204,21 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                   onClick={() => handleSoundSelect(id)}
                 >
                   <Typography.Caption>
-                  {id !== 'silent' && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        playSound('notification', id);
-                      }}
-                      className="p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] transition"
-                      aria-label={t('settings.playSound')}
-                    >
-                      <Volume2Icon className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  {id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
+                    {id !== 'silent' && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          playSound('notification', id);
+                        }}
+                        className="p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] transition"
+                        aria-label={t('settings.playSound')}
+                      >
+                        <Volume2Icon className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}
                   </Typography.Caption>
                 </div>
               ))}

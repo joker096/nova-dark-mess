@@ -149,6 +149,7 @@ import { TransportManager } from './lib/network/TransportManager';
 import type { TransportBackend } from './lib/network/TransportManager';
 import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
+import { useChannelGrantDaemon } from './hooks/useChannelGrantDaemon';
 import { KYIV_CHANNEL_ID } from './lib/social/store';
 import {
   ACCENT_COLORS,
@@ -259,6 +260,13 @@ export default function App() {
     toggleChannelPopular,
     toggleChannelSubscriberPrivacy,
   } = useSocialData();
+  // Paid channels owned by this device: their pending entitlements can only be
+  // granted while the author is online, so the daemon runs with the app open.
+  const ownedPaidChannelIds = useMemo(
+    () => channels.filter((channel) => channel.isOwned && channel.access === 'paid').map((channel) => channel.id),
+    [channels],
+  );
+  useChannelGrantDaemon(ownedPaidChannelIds);
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('chats');
   // Navigation history: each entry is the screen state we came from, so the
   // back button restores the previous view instead of jumping to a fixed menu.

@@ -6,6 +6,7 @@ import {
   SettingsSection,
   SettingsTile,
 } from '../settingsPrimitives';
+import { Typography } from '../../../lib/ui';
 import {
   IconInfoCircle as InfoIcon,
   IconCopy as CopyIcon,
@@ -89,8 +90,8 @@ export const AboutTab = React.memo(function AboutTab() {
                 <InfoIcon className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-[var(--nova-text-primary)]">{t('settings.version')}</p>
-                <p className="text-[12px] text-[var(--nova-text-muted)]">{t('about.version', { version: '1.0.59' })}</p>
+                <Typography.Label>{t('settings.version')}</Typography.Label>
+                <Typography.Caption>{t('about.version', { version: '1.0.59' })}</Typography.Caption>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--nova-border-subtle)]">
@@ -98,16 +99,16 @@ export const AboutTab = React.memo(function AboutTab() {
                 type="button"
                 onClick={copyFingerprint}
                 disabled={!identity?.fingerprint}
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] hover:bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] text-[12px] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] hover:bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <FingerprintIcon className="w-4 h-4" />
-                <span>{t('about.copyFingerprint')}</span>
+                <Typography.Body size="sm">{t('about.copyFingerprint')}</Typography.Body>
               </button>
               <button
                 type="button"
                 onClick={checkForUpdates}
                 disabled={updateState === 'checking'}
-                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] hover:bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] text-[12px] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] hover:bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {updateState === 'checking' && <LoaderIcon className="w-4 h-4 animate-spin" />}
                 {updateState !== 'checking' && <RefreshIcon className="w-4 h-4" />}
@@ -216,10 +217,10 @@ export const AboutTab = React.memo(function AboutTab() {
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-copy-link"
           />
-          <div className="px-1 py-2 text-center text-[11px] text-[var(--nova-text-muted)] border-t border-[var(--nova-border-subtle)]">
-            <p>{t('about.appVersion', { version: '1.0.59' })}</p>
-            <p className="mt-1">{t('about.builtWith')}</p>
-            <p className="mt-1">{t('about.copyright')}</p>
+          <div className="px-1 py-2 text-center border-t border-[var(--nova-border-subtle)]">
+            <Typography.Caption>{t('about.appVersion', { version: '1.0.59' })}</Typography.Caption>
+            <Typography.Caption className="mt-1">{t('about.builtWith')}</Typography.Caption>
+            <Typography.Caption className="mt-1">{t('about.copyright')}</Typography.Caption>
           </div>
         </div>
       </SettingsSection>
