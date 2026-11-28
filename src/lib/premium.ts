@@ -1,3 +1,6 @@
+import { getGiftPlan } from './gifts';
+import type { GiftPlanId } from '../types/messenger';
+
 const PREMIUM_KEY = 'nova_premium_active';
 const PREMIUM_EXPIRY_KEY = 'nova_premium_expiry';
 const PREMIUM_FREE_UNTIL_KEY = 'nova_premium_free_until';
@@ -266,6 +269,7 @@ export interface PendingOrder {
 
 export interface PendingGiftOrder extends PendingOrder {
   contactId: string;
+  plan: GiftPlanId;
 }
 
 export function savePendingOrder(order: PendingOrder) {
@@ -304,7 +308,9 @@ function loadPendingGiftOrder(): PendingGiftOrder | null {
       typeof parsed.contactId !== 'string' ||
       !Number.isFinite(parsed.createdAt)
     ) return null;
-    return parsed;
+    // Orders created before gift terms existed are 30-day Premium.
+    const plan = getGiftPlan(String(parsed.plan || ''))?.id ?? 'premium';
+    return { ...parsed, plan };
   } catch {
     return null;
   }
@@ -455,9 +461,13 @@ export interface PremiumGiftPurchaseResult {
   error?: string;
 }
 
+export interface GiftPurchaseOptions extends CheckoutOptions {
+  plan?: GiftPlanId;
+}
+
 export async function purchasePremiumGiftCode(
   contactId: string,
-  options: CheckoutOptions = {},
+  options: GiftPurchaseOptions = {},
 ): Promise<PremiumGiftPurchaseResult> {
   if (!contactId) return { ok: false, error: 'contact required' };
 
@@ -466,10 +476,14 @@ export async function purchasePremiumGiftCode(
   if (pending && pending.contactId !== contactId) {
     return { ok: false, error: 'another gift pending' };
   }
+  // A resumed order keeps the term it was created with; a new order accepts the
+  // plan chosen in the picker. The server re-validates the plan and the price.
+  const plan = getGiftPlan(pending?.plan ?? options.plan ?? 'premium')?.id;
+  if (!plan) return { ok: false, error: 'unknown plan' };
   if (!pending) {
     const response = await apiFetch('/api/premium/gift/checkout', {
       method: 'POST',
-      body: JSON.stringify({ device: getDeviceId() }),
+      body: JSON.stringify({ device: getDeviceId(), plan }),
     });
     const data = response.json as { ok?: boolean; orderId?: string; url?: string };
     if (!response.ok || !data.ok || !data.orderId || !data.url) {
@@ -479,6 +493,7 @@ export async function purchasePremiumGiftCode(
       orderId: String(data.orderId),
       url: String(data.url),
       contactId,
+      plan,
       createdAt: Date.now(),
     };
     savePendingGiftOrder(pending);

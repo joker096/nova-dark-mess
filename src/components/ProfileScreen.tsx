@@ -3,7 +3,8 @@ import {
   ScrollableRow,
   NovaSelectableButton,
   NovaModal,
-  NovaMenu } from '../lib/ui';
+  NovaMenu,
+  Typography } from '../lib/ui';
 import {IconArrowLeft as ArrowLeft,
   IconShare2 as Share2,
   IconEdit as Edit,
@@ -838,7 +839,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         ) : (
           <div className="flex items-center justify-center gap-1.5">
-            <h1 className="text-xl font-bold text-[var(--nova-text-primary)] tracking-tight">{profile.name}</h1>
+            <Typography.Display size="md" as="h1" className="tracking-tight">{profile.name}</Typography.Display>
             {isOwnProfile && premium && (
               <span
                 data-testid="premium-crown"
@@ -1547,9 +1548,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 eager
               />
             </div>
-            <h2 className="text-2xl font-bold text-[var(--nova-text-primary)] tracking-tight">
+            <Typography.Display size="md" as="h2" className="tracking-tight">
               {profile.name}
-            </h2>
+            </Typography.Display>
             <p className="text-sm text-[var(--nova-accent-color)] font-medium">{t('profile.calling')}</p>
           </div>
 

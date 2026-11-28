@@ -955,6 +955,78 @@ describe('server: Premium checkout flow', () => {
     expect(res.json.url).toContain('token=');
   });
 
+  it('accepts 90- and 365-day gift terms and rejects unknown plans', async () => {
+    for (const plan of ['premium_90', 'premium_365']) {
+      const res = await call('POST', '/api/premium/gift/checkout', {
+        device: 'dev_test_1234567890abcdef1234567890abcdef',
+        plan,
+      });
+      expect(res.status, plan).toBe(200);
+      expect(res.json.ok).toBe(true);
+    }
+
+    const unknown = await call('POST', '/api/premium/gift/checkout', {
+      device: 'dev_test_1234567890abcdef1234567890abcdef',
+      plan: 'premium_999',
+    });
+    expect(unknown.status).toBe(400);
+    expect(unknown.json.error).toBe('unknown plan');
+  });
+
+  it('redeems a 90-day gift for the plan term', async () => {
+    const code = `NOVA-GIFT-${'B'.repeat(32)}`;
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    fs.mkdirSync(GIFTS_DIR, { recursive: true });
+    fs.writeFileSync(
+      path.join(GIFTS_DIR, `${codeHash}.json`),
+      JSON.stringify({
+        codeHash,
+        orderId: 'ord_gift_90_test',
+        plan: 'premium_90',
+        status: 'available',
+        createdAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      }),
+    );
+
+    const res = await call('POST', '/api/premium/gift/redeem', {
+      code,
+      device: 'dev_gift_90_1234567890abcdef',
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.json.ok).toBe(true);
+    const days = (Number(res.json.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(days).toBeGreaterThan(89.9);
+    expect(days).toBeLessThan(90.1);
+  });
+
+  it('rejects an unactivated gift code after its TTL', async () => {
+    const code = `NOVA-GIFT-${'C'.repeat(32)}`;
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    fs.mkdirSync(GIFTS_DIR, { recursive: true });
+    fs.writeFileSync(
+      path.join(GIFTS_DIR, `${codeHash}.json`),
+      JSON.stringify({
+        codeHash,
+        orderId: 'ord_gift_expired_test',
+        plan: 'premium',
+        status: 'available',
+        createdAt: new Date(Date.now() - 200 * 24 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(),
+      }),
+    );
+
+    const res = await call('POST', '/api/premium/gift/redeem', {
+      code,
+      device: 'dev_gift_expired_1234567890abcd',
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.json.ok).toBe(false);
+    expect(res.json.error).toBe('gift code expired');
+  });
+
   it('rejects checkout with missing device', async () => {
     const res = await call('POST', '/api/premium/checkout', {
       plan: 'premium',

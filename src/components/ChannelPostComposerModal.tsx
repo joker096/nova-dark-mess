@@ -1,14 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
-  IconChartBar as BarChart,
   IconPencil as PenSquare,
   IconPlus as Plus,
-  IconMoodSmile as Smile,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
+  IconMoodSmile as MoodSmile,
   IconX as X,
   IconChartBar as BarChart2,
-  IconMoodSmile as MoodSmile,
   IconTrash as TrashX,
 } from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';

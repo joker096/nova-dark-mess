@@ -4,14 +4,14 @@ import {
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useLiveRegion } from '../lib/accessibility';
-import {IconArrowBackUp as ArrowBackUp,
-  IconArrowForwardUp as ArrowForwardUp,
+import {
+  IconArrowBackUp as Reply,
+  IconArrowForward as Forward,
   IconArrowLeft as ArrowLeft,
   IconBell as Bell,
   IconCamera as Camera,
-  IconChartBar as ChartBar,
+  IconChartBar as BarChart2,
   IconCheck as Check,
-  IconChecks as Checks,
   IconChecks as CheckCheck2,
   IconChevronDown as ChevronDown,
   IconChevronLeft as ChevronLeft,
@@ -19,50 +19,40 @@ import {IconArrowBackUp as ArrowBackUp,
   IconChevronUp as ChevronUp,
   IconClock as Clock,
   IconCopy as Copy,
-  IconDots as Dots,
+  IconDots as MoreHorizontal,
   IconDownload as Download,
   IconEye as Eye,
   IconFileText as FileText,
   IconFlag as Flag,
+  IconGift as Gift,
   IconHeart as Heart,
   IconLanguage as Language,
   IconLoader2 as Loader2,
   IconLock as Lock,
   IconMapPin as MapPin,
-  IconMicrophone as Microphone,
+  IconMicrophone as Mic,
   IconMoodSmile as MoodSmile,
   IconPalette as Palette,
   IconPaperclip as Paperclip,
   IconPencil as Pencil,
-  IconPhone as Phone,
+  IconPhoto as ImageIcon,
   IconPhoto as Photo,
+  IconPhone as Phone,
   IconPin as Pin,
-  IconPinnedOff as PinnedOff,
+  IconPinnedOff as PinOff,
   IconRefresh as Refresh,
-  IconRobot as Robot,
+  IconRobot as Bot,
   IconSearch as Search,
   IconSend as Send,
-  IconShare as Share,
+  IconShare2 as Share2,
   IconShieldCheck as ShieldCheck,
   IconShieldExclamation as ShieldExclamation,
   IconSparkles as Sparkles,
   IconUserMinus as UserMinus,
   IconUsers as Users,
   IconVideo as Video,
-  IconVolumeOff as VolumeOff,
-  IconX as X,
-  IconZoomIn as ZoomIn,
-  IconZoomOut as ZoomOut,
-  IconChartBar as BarChart2,
-  IconRobot as Bot,
-  IconArrowForward as Forward,
-  IconPhoto as ImageIcon,
-  IconMicrophone as Mic,
-  IconDots as MoreHorizontal,
-  IconPinnedOff as PinOff,
-  IconArrowBackUp as Reply,
-  IconShare as Share2,
   IconVolumeOff as VolumeX,
+  IconX as X,
 } from '@tabler/icons-react';
 import {
   CONVERSATION_HISTORIES,
@@ -74,7 +64,17 @@ import {
   registerCreatedGroups,
   saveCreatedGroups} from '../data/mockMessengerData';
 import { LinkPreview, extractUrls } from './LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
+import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId } from '../types/messenger';
+import { GiftBubble } from './chat/GiftBubble';
+import { GiftPickerModal } from './chat/GiftPickerModal';
+import {
+  encodeGiftMessage,
+  markGiftMessage,
+  decodeGiftMessage,
+  decodeGiftClaimed,
+  getGiftPlan,
+} from '../lib/gifts';
+import { purchasePremiumGiftCode, activatePremiumLicense } from '../lib/premium';
 import { translateText, getUserPreferredLanguage } from '../lib/translation/translate';
 import type { BotCommand, BotMessageEdit, BotOutgoingMessage } from '../lib/bots/types';
 import { BotSession } from '../lib/bots/session';
@@ -114,8 +114,6 @@ import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
-import { useEdgeSwipe } from '../hooks/useEdgeSwipe';
-import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
 // Lazy-loaded modals/overlays - only loaded when needed (heaviest components)
 const VideoCallOverlay = React.lazy(() => import('./VideoCallOverlay').then(m => ({ default: m.VideoCallOverlay })));
@@ -127,7 +125,6 @@ import {
   setNotificationsEnabledForChannel} from '../lib/social/channelSubscriptions';
 import { renderMarkdown } from '../lib/markdown';
 import { suggestSmartReplies } from '../lib/chat/smartReplies';
-import { NovaIconButton, NovaMenu, NovaTooltip } from '../lib/ui';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
 import { Avatar } from '../lib/ui';
 import { useAccount } from '../hooks/useAccount';
@@ -148,7 +145,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { usePremium } from '../hooks/usePremium';
 import { P2PMediaCall, MediaCallMode, MediaCallStatus } from '../lib/p2p/mediaCall';
-import { GroupCallManager, GroupCallStatus, GroupCallParticipant } from '../lib/p2p/groupCall';
+import { GroupCallManager, GroupCallStatus } from '../lib/p2p/groupCall';
 import { P2PSignalingClient } from '../lib/p2p/signaling';
 import { resolveSignalingUrl, resolveTurnServers } from '../lib/p2p/signalingConfig';
 import { loadPrivacyPrefs } from '../lib/network/privacyMode';
@@ -284,7 +281,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { t } = useLanguage();
   const { announce } = useLiveRegion();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
-  const { checkout, canUse } = usePremium();
+  const { checkout, canUse, refresh: refreshPremium } = usePremium();
   const { account } = useAccount();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
@@ -342,7 +339,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           answerCallback: async () => {},
         };
     session.setMessageSink(sink);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [getBotSession, chatId, botId]);
 
   // Local bot output is broadcast; only the instance owning this chat applies it.
@@ -501,6 +498,33 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+
+  /** Applies a gift claim on both the live transcript and the stored history. */
+  const markGiftClaimed = useCallback(
+    (messageId: string) => {
+      const claim = (gift: GiftData): GiftData => ({
+        ...gift,
+        status: 'claimed',
+        claimedAt: Date.now(),
+        code: undefined,
+      });
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === messageId && message.gift
+            ? { ...message, gift: claim(message.gift) }
+            : message,
+        ),
+      );
+      const history = CONVERSATION_HISTORIES[chatId];
+      if (history) {
+        const index = history.findIndex((message) => message.id === messageId);
+        if (index >= 0 && history[index].gift) {
+          history[index] = { ...history[index], gift: claim(history[index].gift!) };
+        }
+      }
+    },
+    [chatId],
+  );
 
   const appendSystemMessage = (text: string) => {
     const message = {
@@ -1055,6 +1079,43 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     const onMessage = (event: CustomEvent<{ chatId: string; fromFingerprint: string; text: string }>) => {
       if (event.detail.chatId !== chatId) return;
       const { text } = event.detail;
+
+      // A Premium gift is an ordinary encrypted payload: keep the code in the
+      // bubble and out of the text pipeline, previews and bot updates.
+      const giftPayload = decodeGiftMessage(text);
+      if (giftPayload) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const giftMessage: ChatMessage = {
+          id: giftPayload.messageId,
+          senderId: 'other',
+          gift: {
+            code: giftPayload.code,
+            plan: giftPayload.plan,
+            days: giftPayload.days,
+            note: giftPayload.note,
+            status: 'unclaimed',
+          },
+          time,
+          createdAt: Date.now(),
+          isRead: false,
+        };
+        playSound('incoming');
+        vibrate();
+        setMessages((prev) =>
+          prev.some((message) => message.id === giftMessage.id) ? prev : [...prev, giftMessage],
+        );
+        appendConversationHistory(chatId, [giftMessage]);
+        return;
+      }
+
+      // The recipient confirms activation with a marker; the sender then shows
+      // the gift as activated and the code is erased on both sides.
+      const claimedGiftId = decodeGiftClaimed(text);
+      if (claimedGiftId) {
+        markGiftClaimed(claimedGiftId);
+        return;
+      }
+
       const messageId = 'p2p-' + Date.now();
       playSound('incoming');
       vibrate();
@@ -1126,7 +1187,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       window.removeEventListener('nova:p2p:file', onFile as EventListener);
       window.removeEventListener('nova:scrollToThreadMessage', handleScrollToThread as EventListener);
     };
-  }, [chatId, chatItem?.type, identity, botId, getBotSession, receiptManager]);
+  }, [chatId, chatItem?.type, identity, botId, getBotSession, receiptManager, markGiftClaimed]);
 
   useEffect(() => {
     if (loadedMessagesChatId !== chatId) return;
@@ -1550,6 +1611,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // Scheduled Messages State
   const [scheduledMessages, setScheduledMessages] = useState<ScheduledMessageItem[]>([]);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+
+  // Premium gifts (G1): pick a term, pay, deliver the one-time code as an
+  // ordinary E2EE message. The code never appears in previews or logs.
+  const [isGiftPickerOpen, setIsGiftPickerOpen] = useState(false);
+  const [isGiftSending, setIsGiftSending] = useState(false);
+  const [giftPurchaseError, setGiftPurchaseError] = useState<string | null>(null);
+  const [openingGiftId, setOpeningGiftId] = useState<string | null>(null);
   const sendLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSendLongPressTriggeredRef = useRef(false);
   const [isSendOptionsOpen, setIsSendOptionsOpen] = useState(false);
@@ -3584,6 +3652,124 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
   };
 
+  const giftFailureText = useCallback(
+    (error?: string) => {
+      switch (error) {
+        case 'payment window blocked':
+          return t('gift.paymentBlocked');
+        case 'waiting for payment':
+          return t('gift.paymentPending');
+        case 'another gift pending':
+          return t('gift.pendingOrder');
+        case 'checkout unavailable':
+          return t('gift.unavailable');
+        default:
+          return t('gift.purchaseFailed');
+      }
+    },
+    [t],
+  );
+
+  /** Buys a gift and sends the one-time code as an ordinary E2EE message. */
+  const handleSendGift = async (planId: GiftPlanId) => {
+    if (isGiftSending) return;
+    const plan = getGiftPlan(planId);
+    if (!plan) return;
+
+    setIsGiftSending(true);
+    setGiftPurchaseError(null);
+    try {
+      const purchase = await purchasePremiumGiftCode(chatId, { plan: plan.id });
+      if (!purchase.ok || !purchase.giftCode) {
+        setGiftPurchaseError(giftFailureText(purchase.error));
+        return;
+      }
+
+      const messageId = `gift-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const message: ChatMessage = {
+        id: messageId,
+        senderId: 'me',
+        gift: {
+          code: purchase.giftCode,
+          plan: plan.id,
+          days: plan.days,
+          status: 'unclaimed',
+        },
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: Date.now(),
+        isRead: false,
+        deliveryStatus: 'queued',
+      };
+      setMessages((prev) => [...prev, message]);
+      appendConversationHistory(chatId, [message]);
+      setIsGiftPickerOpen(false);
+      setIsGiftSending(false);
+      playSound('outgoing');
+
+      const encoded = encodeGiftMessage({
+        messageId,
+        code: purchase.giftCode,
+        plan: plan.id,
+        days: plan.days,
+      });
+      void encryptAndSendMessage(chatId, encoded, { messageId })
+        .then(() => {
+          setMessages((prev) =>
+            prev.map((entry) =>
+              entry.id === messageId ? { ...entry, deliveryStatus: 'sent' as const } : entry,
+            ),
+          );
+        })
+        .catch(() => {
+          setMessages((prev) =>
+            prev.map((entry) =>
+              entry.id === messageId ? { ...entry, deliveryStatus: 'error' as const } : entry,
+            ),
+          );
+          triggerPinnedToast(t('gift.deliveryFailed'));
+        });
+    } catch {
+      setGiftPurchaseError(t('gift.purchaseFailed'));
+    } finally {
+      setIsGiftSending(false);
+    }
+  };
+
+  /** Redeems the gift code on this device and tells the sender it is done. */
+  const handleOpenGift = async (message: ChatMessage) => {
+    const code = message.gift?.code;
+    if (!code || openingGiftId) return;
+
+    setOpeningGiftId(message.id);
+    try {
+      const result = await activatePremiumLicense(code);
+      if (!result.ok) {
+        const reason = String(result.error || '');
+        triggerPinnedToast(
+          reason.includes('expired')
+            ? t('gift.expired')
+            : reason.includes('already')
+              ? t('gift.already')
+              : reason.includes('device')
+                ? t('gift.deviceMismatch')
+                : t('gift.activationFailed'),
+        );
+        return;
+      }
+
+      markGiftClaimed(message.id);
+      void refreshPremium?.();
+      triggerPinnedToast(t('gift.activatedToast'));
+      void encryptAndSendMessage(chatId, markGiftMessage(message.id), {
+        messageId: `gift-claim-${message.id}`,
+      }).catch(() => undefined);
+    } catch {
+      triggerPinnedToast(t('gift.activationFailed'));
+    } finally {
+      setOpeningGiftId(null);
+    }
+  };
+
   /** Send /start <payload> once when arriving from a nova://bot/<id>?start=… link. */
   useEffect(() => {
     if (!pendingBotStart || pendingBotStart.chatId !== chatId) return;
@@ -4671,7 +4857,19 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   )}
 
                   {isMine ? (
-                    msg.sticker ? (
+                    msg.gift ? (
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                        <GiftBubble
+                          gift={msg.gift}
+                          isMine
+                          busy={openingGiftId === msg.id}
+                        />
+                        <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                          <span>{msg.time}</span>
+                          {renderMessageStatus(msg)}
+                        </div>
+                      </div>
+                    ) : msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-end my-1">
                         {msg.replyTo && (
                           <div
@@ -5009,7 +5207,19 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </div>
                     )
                   ) : (
-                    msg.sticker ? (
+                    msg.gift ? (
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+                        <GiftBubble
+                          gift={msg.gift}
+                          isMine={false}
+                          busy={openingGiftId === msg.id}
+                          onOpen={() => void handleOpenGift(msg)}
+                        />
+                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                          <span>{msg.time}</span>
+                        </div>
+                      </div>
+                    ) : msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-start my-1">
                         {msg.replyTo && (
                           <div
@@ -6164,6 +6374,20 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         />
       </React.Suspense>
 
+      {/* PREMIUM GIFT PICKER (G1) */}
+      <GiftPickerModal
+        isOpen={isGiftPickerOpen}
+        busy={isGiftSending}
+        error={giftPurchaseError}
+        onSelect={(plan) => void handleSendGift(plan)}
+        onClose={() => {
+          if (!isGiftSending) {
+            setIsGiftPickerOpen(false);
+            setGiftPurchaseError(null);
+          }
+        }}
+      />
+
       {/* REPORT BOT MODAL */}
       {isReportBotOpen && (
         <div
@@ -6514,6 +6738,20 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <Users className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                 <span>{t('chat.contactInfo')}</span>
               </button>
+              {!isGroupChat && !botId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGiftPurchaseError(null);
+                    setIsGiftPickerOpen(true);
+                    setIsMoreMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                >
+                  <Gift className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{t('gift.menu')}</span>
+                </button>
+              )}
               {isGroupChat && (
                 <button
                   type="button"

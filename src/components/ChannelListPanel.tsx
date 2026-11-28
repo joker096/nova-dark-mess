@@ -4,12 +4,10 @@ import {
   IconRadio as Radio,
   IconSearch as Search,
   IconStar as Star,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
   IconCheck as Check,
   IconLock as Lock,
   IconArrowLeft as ArrowLeft,
-  IconTrash as TrashX,
+  IconTrashX as TrashX,
   IconDotsVertical as MoreVertical,
 } from '@tabler/icons-react';
 import type { ChannelDraft, ChannelInfo } from '../types/messenger';

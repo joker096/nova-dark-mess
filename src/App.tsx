@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import {
-  IconMessageCircle as MessageCircle,
   IconRadio as Radio,
   IconSettings as Settings,
   IconFolder as Folder,

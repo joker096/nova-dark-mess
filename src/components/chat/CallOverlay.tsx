@@ -9,6 +9,7 @@ import {
   IconMicrophoneOff as MicOff,
 } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { Typography } from '../../lib/ui';
 
 interface CallOverlayProps {
   isOpen: boolean;
@@ -57,7 +58,7 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-gray-900">
             <div className="text-center text-white">
-              <h2 className="text-xl font-semibold">{contactName}</h2>
+              <Typography.Title size="lg" as="h2">{contactName}</Typography.Title>
               <p className="text-gray-400 mt-2">{t('chat.connecting')}</p>
             </div>
           </div>

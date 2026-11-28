@@ -455,8 +455,8 @@ html[data-theme='light'] {
   --nova-settings-icon-danger-bg: var(--nova-danger)/10;
   --nova-settings-icon-danger-border: var(--nova-danger)/30;
   --nova-settings-icon-danger-color: var(--nova-danger);
-  --nova-settings-title-text: var(--nova-text-muted);
-  --nova-settings-title-size: 11px;
+  --nova-settings-title-text: var(--nova-text-secondary);
+  --nova-settings-title-size: 13px;
   --nova-settings-tile-height: 64px;
   --nova-settings-tile-hover: var(--nova-overlay-medium);
   --nova-settings-tile-active-scale: 0.99;
@@ -692,8 +692,8 @@ html[data-theme='dark'] {
   --nova-settings-icon-danger-bg: var(--nova-danger)/10;
   --nova-settings-icon-danger-border: var(--nova-danger)/30;
   --nova-settings-icon-danger-color: var(--nova-danger);
-  --nova-settings-title-text: var(--nova-text-muted);
-  --nova-settings-title-size: 11px;
+  --nova-settings-title-text: var(--nova-text-secondary);
+  --nova-settings-title-size: 13px;
   --nova-settings-tile-height: 64px;
   --nova-settings-tile-hover: var(--nova-overlay-medium);
   --nova-settings-tile-active-scale: 0.99;
@@ -1272,6 +1272,184 @@ html[data-theme='dark'] {
   transform: scale(0.98);
 }
 
+/* Typography utilities — unified text styles respecting user font-size setting */
+@utility nova-display-xl {
+  font-size: clamp(2.25rem, 5vw + 1rem, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--nova-text-primary);
+}
+@utility nova-display-lg {
+  font-size: clamp(1.75rem, 4vw + 0.5rem, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--nova-text-primary);
+}
+@utility nova-display-md {
+  font-size: clamp(1.5rem, 3vw + 0.5rem, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--nova-text-primary);
+}
+
+@utility nova-heading-1 {
+  font-size: clamp(1.5rem, 2.5vw + 0.75rem, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--nova-text-primary);
+}
+@utility nova-heading-2 {
+  font-size: clamp(1.25rem, 2vw + 0.5rem, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--nova-text-primary);
+}
+@utility nova-heading-3 {
+  font-size: clamp(1.125rem, 1.5vw + 0.5rem, 1.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--nova-text-primary);
+}
+@utility nova-heading-4 {
+  font-size: clamp(1rem, 1vw + 0.5rem, 1.125rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--nova-text-primary);
+}
+
+@utility nova-title-lg {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--nova-text-primary);
+}
+@utility nova-title-md {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--nova-text-primary);
+}
+@utility nova-title-sm {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--nova-text-primary);
+}
+
+@utility nova-subtitle {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--nova-text-secondary);
+}
+
+@utility nova-body-lg {
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--nova-text-primary);
+}
+@utility nova-body-md {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--nova-text-primary);
+}
+@utility nova-body-sm {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--nova-text-primary);
+}
+
+@utility nova-caption {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--nova-text-muted);
+}
+
+@utility nova-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--nova-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+@utility nova-overline {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--nova-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@utility nova-code-inline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8125em;
+  font-weight: 500;
+  background: var(--nova-overlay-medium);
+  color: var(--nova-accent-color);
+  padding: 0.125em 0.375em;
+  border-radius: 4px;
+}
+@utility nova-code-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  background: var(--nova-surface);
+  color: var(--nova-text-primary);
+  padding: 1rem;
+  border-radius: var(--nova-radius-card);
+  overflow-x: auto;
+  border: 1px solid var(--nova-border-subtle);
+}
+
+@utility nova-link {
+  color: var(--nova-accent-color);
+  text-decoration: none;
+  transition: color var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-link:hover {
+  color: var(--nova-accent-color);
+  text-decoration: underline;
+}
+@utility nova-link-subtle {
+  color: var(--nova-text-secondary);
+  text-decoration: none;
+  transition: color var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-link-subtle:hover {
+  color: var(--nova-text-primary);
+  text-decoration: underline;
+}
+@utility nova-link-accent {
+  color: var(--nova-accent-color);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--nova-duration-fast) var(--nova-ease-out);
+}
+.nova-link-accent:hover {
+  color: var(--nova-accent-color);
+  text-decoration: underline;
+}
+
+@utility nova-list {
+  padding-left: 1.5rem;
+  line-height: 1.6;
+  color: var(--nova-text-primary);
+}
+.nova-list > li {
+  margin: 0.375rem 0;
+}
+
 /* Settings utilities */
 @utility nova-settings-container {
   background: var(--nova-settings-bg);
@@ -1284,11 +1462,9 @@ html[data-theme='dark'] {
   padding: var(--nova-settings-gap);
 }
 @utility nova-settings-section-title {
-  font-size: var(--nova-settings-title-size);
-  font-weight: 700;
+  @apply nova-title-sm;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--nova-settings-title-text);
   padding-left: 4px;
 }
 @utility nova-settings-tile {

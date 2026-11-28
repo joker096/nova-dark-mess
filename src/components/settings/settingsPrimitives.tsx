@@ -8,6 +8,7 @@ import React, {
 import { createPortal } from 'react-dom';
 import {IconCheck as Check, IconInfoCircle as Info, IconX as X, IconSearch as Search, IconEye as Eye, IconEyeOff as EyeOff} from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
+import { Typography } from '../../lib/ui/Typography';
 
 /* --------------------------------------------------------------------------
  * Shared settings primitives.
@@ -589,8 +590,8 @@ export const SettingsSection: React.FC<{
           </span>
         )}
         <div className="min-w-0">
-          <h3 className="nova-settings-section-title">{title}</h3>
-          {description && <p className="mt-0.5 text-[10px] text-[var(--nova-text-muted)]">{description}</p>}
+          <Typography.Title size="sm" as="h3" className="uppercase tracking-wider">{title}</Typography.Title>
+          {description && <Typography.Caption className="mt-0.5">{description}</Typography.Caption>}
         </div>
       </div>
       {action}

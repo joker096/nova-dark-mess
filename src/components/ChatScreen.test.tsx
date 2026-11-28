@@ -48,8 +48,22 @@ vi.mock('../hooks/usePremium', () => ({
     loading: false,
     checkout: vi.fn(),
     canUse: () => false,
+    refresh: vi.fn(async () => false),
   }),
 }));
+
+const giftMocks = vi.hoisted(() => ({
+  activate: vi.fn(async () => ({ ok: true, expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 })),
+  purchase: vi.fn(async () => ({ ok: true, giftCode: `NOVA-GIFT-${'A'.repeat(32)}` })),
+}));
+vi.mock('../lib/premium', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/premium')>();
+  return {
+    ...actual,
+    activatePremiumLicense: giftMocks.activate,
+    purchasePremiumGiftCode: giftMocks.purchase,
+  };
+});
 
 vi.mock('./AudioWaveformPlayer', () => ({
   AudioWaveformPlayer: vi.fn(() => null),
@@ -571,6 +585,59 @@ describe('ChatScreen - smart replies', () => {
   it('shows suggestions after an incoming message', () => {
     renderChat({ chatId: 'kurt', onBack: vi.fn(), onOpenProfile: vi.fn() });
     expect(screen.getByTestId('smart-replies')).toBeTruthy();
+  });
+});
+
+describe('ChatScreen - Premium gifts', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    CONVERSATION_HISTORIES.katie = (CONVERSATION_HISTORIES.katie ?? []).filter(
+      (message) => message.id !== 'gift-test-1',
+    );
+  });
+
+  it('renders an incoming gift with a hidden code and activates it', async () => {
+    const code = `NOVA-GIFT-${'A'.repeat(32)}`;
+    CONVERSATION_HISTORIES.katie = [
+      ...(CONVERSATION_HISTORIES.katie ?? []),
+      {
+        id: 'gift-test-1',
+        senderId: 'other',
+        gift: { code, plan: 'premium', days: 30, status: 'unclaimed' },
+        time: '12:00',
+        createdAt: Date.now(),
+        isRead: false,
+      },
+    ];
+
+    renderChat();
+
+    const bubble = screen.getByTestId('gift-bubble');
+    expect(bubble.textContent).toContain('gift.days');
+    expect(bubble.textContent).not.toContain('NOVA-GIFT-AAAA');
+
+    fireEvent.click(within(bubble).getByRole('button', { name: 'gift.open' }));
+
+    await waitFor(() => expect(giftMocks.activate).toHaveBeenCalledWith(code));
+    await waitFor(() =>
+      expect(screen.getByTestId('gift-bubble').getAttribute('data-gift-status')).toBe('claimed'),
+    );
+    expect(screen.getByTestId('gift-bubble').textContent).not.toContain('AAAA');
+  });
+
+  it('opens the gift picker from the direct chat actions menu', () => {
+    renderChat();
+
+    fireEvent.click(screen.getByRole('button', { name: 'chat.moreActions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'chat.contactInfo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'gift.menu' }));
+
+    expect(screen.getByTestId('gift-picker')).toBeTruthy();
+    expect(screen.getByTestId('gift-plan-premium')).toBeTruthy();
+    expect(screen.getByTestId('gift-plan-premium_365')).toBeTruthy();
   });
 });
 

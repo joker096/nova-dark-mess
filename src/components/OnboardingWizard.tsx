@@ -16,6 +16,7 @@ import {
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard, saveTextFile, type TextSaveOutcome } from '../lib/ui/download';
+import { Typography } from '../lib/ui';
 
 interface OnboardingWizardProps {
   onDone: () => void;
@@ -529,7 +530,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <Sparkles className="w-9 h-9" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.welcomeTitle')}</h1>
+                <Typography.Display size="md" as="h1" className="tracking-tight">{t('onboarding.welcomeTitle')}</Typography.Display>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
@@ -555,7 +556,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'language' && (
             <div className="space-y-4" data-testid="onboarding-language">
               <div className="text-center space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.languageTitle')}</h1>
+                <Typography.Display size="md" as="h1" className="tracking-tight">{t('onboarding.languageTitle')}</Typography.Display>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.languageBody')}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto no-scrollbar pr-1">

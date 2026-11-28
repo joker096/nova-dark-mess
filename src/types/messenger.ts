@@ -164,6 +164,18 @@ export interface LocationData {
   duration?: string;
 }
 
+export type GiftPlanId = 'premium' | 'premium_90' | 'premium_365';
+
+export interface GiftData {
+  /** One-time NOVA-GIFT code. Cleared once the gift is claimed. */
+  code?: string;
+  plan: GiftPlanId;
+  days: number;
+  note?: string;
+  status: 'unclaimed' | 'claimed';
+  claimedAt?: number;
+}
+
 export interface ChatMessage {
   id: string;
   /** Server/peer message id, when it differs from the local `id`. */
@@ -181,6 +193,7 @@ export interface ChatMessage {
   voiceNote?: VoiceNoteData;
   poll?: PollData;
   sticker?: StickerData;
+  gift?: GiftData;
   location?: LocationData;
   time: string;
   /** Optional ISO/epoch timestamp used for smart-reply recency and date grouping. */

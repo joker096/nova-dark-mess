@@ -77,6 +77,9 @@ export type { ContextMenuItem, NovaContextMenuProps } from './NovaContextMenu';
 export { NovaSegmentedTabs } from './NovaSegmentedTabs';
 export type { NovaSegmentedTabsProps, TabItem as NovaSegmentedTabItem } from './NovaSegmentedTabs';
 
+export { Typography } from './Typography';
+export type { DisplayProps, HeadingProps, TitleProps, SubtitleProps, BodyProps, CaptionProps, LabelProps, OverlineProps, CodeProps, LinkProps, ListProps } from './Typography';
+
 export {
   DEFAULT_MEDIA_PREFERENCES,
   MEDIA_PREFERENCES_EVENT,

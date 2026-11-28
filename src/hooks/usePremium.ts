@@ -60,6 +60,7 @@ export function usePremium() {
     loading,
     checkout,
     canUse,
+    refresh,
     freeDaysRemaining,
     minSubscriptionCost: getMinSubscriptionCost(),
   };

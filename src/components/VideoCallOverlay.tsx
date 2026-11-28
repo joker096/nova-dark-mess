@@ -3,6 +3,7 @@ import {IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, Ico
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
+import { Typography } from '../lib/ui';
 
 interface VideoCallOverlayProps {
   isOpen: boolean;
@@ -516,9 +517,9 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       >
         {/* Remote Participant Info */}
         <div className="text-center">
-          <h2 className="text-lg font-bold text-[var(--nova-text-primary)] drop-shadow-md">
+          <Typography.Title size="lg" as="h2" className="drop-shadow-md">
             {name}
-          </h2>
+          </Typography.Title>
           <p className="text-xs text-[var(--nova-text-primary)]/70 font-medium drop-shadow-sm">
             {callStatus === 'failed'
               ? isVoiceCall

@@ -5,7 +5,6 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { ChatsScreen } from './ChatsScreen';
 import { FolderModal } from './FolderModal';
 import type { ParsedContact } from '../lib/contacts/vcfParser';
-import { loadAccount } from '../lib/account/account';
 import { selectFolder } from '../lib/chat/folders';
 import { invalidateCachedItem } from '../lib/storage/localStorageCache';
 

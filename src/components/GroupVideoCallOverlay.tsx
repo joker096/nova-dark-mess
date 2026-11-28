@@ -3,6 +3,7 @@ import {IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, Ico
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
+import { Typography } from '../lib/ui';
 import { GroupCallManager, GroupCallParticipant, GroupCallStatus } from '../lib/p2p/groupCall';
 
 interface GroupVideoCallOverlayProps {
@@ -488,9 +489,9 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
       <div className={`relative z-30 p-5 pb-8 flex flex-col items-center gap-4 transition-opacity duration-300 ${showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
         {/* Call info */}
         <div className="text-center w-full max-w-2xl px-4">
-          <h2 className="text-lg font-bold text-white drop-shadow-md truncate">
+          <Typography.Title size="lg" as="h2" className="text-white drop-shadow-md truncate">
             {mainParticipant?.name || (callStatus === 'connecting' ? 'Connecting...' : 'Group Call')}
-          </h2>
+          </Typography.Title>
           <p className="text-xs text-white/70 font-medium drop-shadow-sm flex items-center justify-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>{participants.size} participant{participants.size !== 1 ? 's' : ''}</span>
@@ -549,7 +550,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
       {showParticipantList && (
         <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[90vw] bg-[#12131c] border-l border-white/10 shadow-2xl shadow-black/80 animate-in slide-in-from-right-4 duration-300 flex flex-col">
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
-            <h3 className="font-semibold text-white">Participants ({participants.size})</h3>
+            <Typography.Title size="sm" as="h3" className="text-white">Participants ({participants.size})</Typography.Title>
             <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(false); }} aria-label={t('a11y.call.closeParticipants')} className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
               <UserX className="w-4 h-4" />
             </button>
@@ -591,7 +592,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
       {showSettings && (
         <div className="fixed inset-y-0 right-0 z-40 w-80 max-w-[90vw] bg-[#12131c] border-l border-white/10 shadow-2xl shadow-black/80 animate-in slide-in-from-right-4 duration-300 flex flex-col">
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
-            <h3 className="font-semibold text-white">{t('a11y.call.settings')}</h3>
+            <Typography.Title size="sm" as="h3" className="text-white">{t('a11y.call.settings')}</Typography.Title>
             <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} aria-label={t('a11y.call.closeSettings')} className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
               <UserX className="w-4 h-4" />
             </button>

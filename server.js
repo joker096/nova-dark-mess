@@ -303,7 +303,12 @@ const PREMIUM_LICENSE_SECRET = (
 ).trim();
 const PREMIUM_PLANS = {
   premium: { id: 'premium', days: 30, price: 3.9, currency: 'USD' },
+  premium_90: { id: 'premium_90', days: 90, price: 9.9, currency: 'USD' },
+  premium_365: { id: 'premium_365', days: 365, price: 29.9, currency: 'USD' },
 };
+// An unredeemed gift code stops working after this long, so a code found in a
+// years-old backup cannot resurrect a purchase.
+const GIFT_TTL_DAYS = 180;
 const ORDERS_DIR = process.env.ORDERS_DIR ? path.resolve(process.env.ORDERS_DIR) : path.join(__dirname, 'orders');
 const LICENSES_DIR = process.env.LICENSES_DIR ? path.resolve(process.env.LICENSES_DIR) : path.join(__dirname, 'licenses');
 const GIFTS_DIR = process.env.GIFTS_DIR ? path.resolve(process.env.GIFTS_DIR) : path.join(__dirname, 'gifts');
@@ -679,6 +684,7 @@ function ensureGiftEntitlement(order) {
       plan: order.plan,
       status: 'available',
       createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + GIFT_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
     });
   } else if (existing.orderId !== order.orderId || existing.codeHash !== order.giftCodeHash) {
     throw new Error('gift entitlement does not match order');
@@ -875,8 +881,10 @@ app.post('/api/premium/gift/checkout', async (req, res) => {
     const ip = req.ip || 'unknown';
     if (!checkoutLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
     const device = String((req.body && req.body.device) || '');
-    const plan = PREMIUM_PLANS.premium;
+    const requestedPlan = String((req.body && req.body.plan) || 'premium');
+    const plan = PREMIUM_PLANS[requestedPlan];
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
+    if (!plan) return res.status(400).json({ ok: false, error: 'unknown plan' });
     if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
     if (!PREMIUM_LICENSE_SECRET && !currentPremiumLicenseSecret()) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
 
@@ -969,6 +977,15 @@ app.post('/api/premium/gift/redeem', (req, res) => {
     let gift = loadGift(codeHash);
     if (!gift || gift.codeHash !== codeHash) {
       return res.status(400).json({ ok: false, error: 'invalid gift code' });
+    }
+    if (
+      gift.status === 'available' &&
+      gift.expiresAt &&
+      Date.parse(gift.expiresAt) + CLOCK_SKEW_MS < Date.now()
+    ) {
+      gift.status = 'expired';
+      saveGift(gift);
+      return res.status(400).json({ ok: false, error: 'gift code expired' });
     }
     if (gift.status === 'redeemed') {
       if (gift.device !== device || typeof gift.license !== 'string') {
