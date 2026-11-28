@@ -671,7 +671,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'shortNicknamePayment' && (
             <div className="space-y-4" data-testid="onboarding-short-nickname-payment">
-              <h2 className="text-lg font-bold">{t('onboarding.shortNicknameTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.shortNicknameTitle')}</Typography.Title>
               <div className="bg-[#1e2029]/80 border border-white/10 rounded-xl p-4">
                 <p className="text-white/80 text-sm leading-relaxed">
                   {t('onboarding.shortNicknameDesc')}
@@ -730,7 +730,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'phrase' && path === 'restore' && (
             <div className="space-y-3" data-testid="onboarding-restore">
-              <h2 className="text-lg font-bold">{t('onboarding.restoreTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.restoreTitle')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBody')}</p>
               <textarea
                 value={phraseInput}
@@ -777,7 +777,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'phrase' && path !== 'restore' && (
             <div className="space-y-3" data-testid="onboarding-seed">
-              <h2 className="text-lg font-bold">{t('onboarding.identityTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.identityTitle')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.identityBody')}</p>
               <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
                 {words.map((word, index) => (
@@ -825,7 +825,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'phraseCheck' && (
             <div className="space-y-4" data-testid="onboarding-phrase-check" data-round={String(quizRound)}>
               <div className="space-y-1.5">
-                <h2 className="text-lg font-bold">{t('onboarding.phraseCheckTitle')}</h2>
+                <Typography.Title size="md" as="h2">{t('onboarding.phraseCheckTitle')}</Typography.Title>
                 <p className="text-[12px] leading-relaxed text-white/60">
                   {t('onboarding.phraseCheckPrompt', {
                     position: (quiz[quizRound]?.index ?? 0) + 1,

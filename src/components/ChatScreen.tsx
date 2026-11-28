@@ -36,7 +36,6 @@ import {
   IconPaperclip as Paperclip,
   IconPencil as Pencil,
   IconPhoto as ImageIcon,
-  IconPhoto as Photo,
   IconPhone as Phone,
   IconPin as Pin,
   IconPinnedOff as PinOff,
