@@ -44,12 +44,25 @@ vi.mock('../hooks/useChannelAccess', () => ({
     status: accessState.status,
     expiresAt: accessState.expiresAt,
     epoch: null,
+    token: accessState.status === 'active' ? 'CH1.payload.sig' : null,
     hasAccess: accessState.status === 'active',
     busy: accessState.busy,
     error: accessState.error,
     requestAccess: accessState.requestAccess,
     refresh: accessState.refresh,
     unlockEpoch: accessState.unlockEpoch,
+  }),
+}));
+
+const feedPostsHolder = vi.hoisted(() => ({ value: [] as ChannelPost[] }));
+
+vi.mock('../hooks/useChannelFeed', () => ({
+  useChannelFeed: () => ({
+    posts: feedPostsHolder.value,
+    loading: false,
+    error: null,
+    unreadable: 0,
+    refresh: vi.fn(),
   }),
 }));
 
@@ -103,6 +116,7 @@ const posts: ChannelPost[] = [
 ];
 
 function renderChannel(channel: ChannelInfo = paidChannel) {
+  feedPostsHolder.value = accessState.status === 'active' ? posts : [];
   return render(
     <ChannelScreen
       onBack={() => {}}
@@ -123,6 +137,7 @@ describe('ChannelScreen paid channel paywall', () => {
     accessState.expiresAt = null;
     accessState.requestAccess.mockClear();
     accessState.refresh.mockClear();
+    feedPostsHolder.value = [];
   });
 
   it('locks everything but the newest post and shows the paywall', () => {

@@ -5,6 +5,7 @@ import {
   openChannelPosts,
   sealOwnedChannelPosts,
 } from '../lib/channels/channelCrypto';
+import { publishOwnedChannelPosts } from '../lib/channels/ownedChannelPublisher';
 import { useSecurity } from './useSecurity';
 import type {
   ChannelDraft,
@@ -97,6 +98,23 @@ export function useSocialData() {
       cancelled = true;
     };
   }, [identity, state.posts]);
+
+  // Owned paid channels publish only ciphertext to the server. The publisher
+  // deduplicates by content, so reactions and pins do not re-upload the feed.
+  useEffect(() => {
+    if (!canSealChannelPosts(identity)) return;
+    const paidOwnedChannels = state.channels.filter(
+      (channel) => channel.isOwned && channel.access === 'paid',
+    );
+    for (const channel of paidOwnedChannels) {
+      const channelPosts = state.posts.filter(
+        (post) => post.channelId === channel.id && !isSealedChannelPost(post),
+      );
+      void publishOwnedChannelPosts(identity, channel.id, channelPosts).catch((error) => {
+        console.error('social store: failed to publish channel posts', error);
+      });
+    }
+  }, [state.posts, state.channels, identity]);
 
   // Sealed records that cannot be opened (tampered, another identity) are not
   // rendered as empty posts.

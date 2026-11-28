@@ -68,26 +68,24 @@ vi.mock('../lib/premium', async (importOriginal) => {
 vi.mock('./AudioWaveformPlayer', () => ({
   AudioWaveformPlayer: vi.fn(() => null),
 }));
-vi.mock('./VoiceMemoInput', () => ({
-  VoiceMemoInput: vi.fn(
-    ({ onSendVoiceMemo }: { onSendVoiceMemo: (note: { duration: string; durationSeconds: number; waveform: number[]; audioUrl: string }) => void }) => (
+vi.mock('./VideoMemoInput', () => ({
+  VideoMemoInput: vi.fn(
+    ({ onSendVideoMemo }: { onSendVideoMemo: (note: { duration: string; durationSeconds: number; url?: string }) => void }) => (
       <button
         type="button"
-        data-testid="test-send-voice-note"
+        data-testid="test-send-video-note"
         onClick={() =>
-          onSendVoiceMemo({
+          onSendVideoMemo({
             duration: '0:01',
             durationSeconds: 1,
-            waveform: [35],
-            audioUrl: 'blob:voice-test',
+            url: 'blob:video-test',
           })
         }
       >
-        Send test voice note
+        Send test video note
       </button>
     ),
   ),
-  VoiceMemoInputHandle: Symbol('VoiceMemoInputHandle'),
 }));
 vi.mock('./WallpaperSettingsModal', () => ({
   WallpaperSettingsModal: vi.fn(() => null),
@@ -418,7 +416,7 @@ describe('ChatScreen - send button interactions', () => {
     fireEvent.change(screen.getByPlaceholderText('chat.typeMessage'), { target: { value: '' } });
     const sentVoiceBubblesBefore = screen.queryAllByTestId(/^bubble-m-/).length;
 
-    fireEvent.click(screen.getByTestId('test-send-voice-note'));
+    fireEvent.click(screen.getByTestId('test-send-video-note'));
 
     expect(screen.getAllByTestId(/^bubble-m-/)).toHaveLength(sentVoiceBubblesBefore + 1);
   });

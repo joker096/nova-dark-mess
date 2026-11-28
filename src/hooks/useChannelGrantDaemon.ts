@@ -37,11 +37,23 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function useChannelGrantDaemon(channelIds: readonly string[]): GrantDaemonStatus {
+export interface GrantDaemonOptions {
+  /** Delay before the first pass; tests shorten it. */
+  firstDelayMs?: number;
+  /** Base polling interval. */
+  intervalMs?: number;
+}
+
+export function useChannelGrantDaemon(
+  channelIds: readonly string[],
+  options: GrantDaemonOptions = {},
+): GrantDaemonStatus {
   const { identity } = useSecurity();
   const [status, setStatus] = useState<GrantDaemonStatus>(INITIAL_STATUS);
   // A stable dependency: the parent may pass a fresh array on every render.
   const channelKey = channelIds.slice().sort().join(',');
+  const firstDelayMs = options.firstDelayMs ?? GRANT_FIRST_DELAY_MS;
+  const intervalMs = options.intervalMs ?? GRANT_POLL_INTERVAL_MS;
 
   useEffect(() => {
     if (!canSealChannelPosts(identity) || !channelKey) return;
@@ -81,15 +93,15 @@ export function useChannelGrantDaemon(channelIds: readonly string[]): GrantDaemo
         inFlight = false;
         if (!cancelled) {
           const wait = Math.min(
-            GRANT_POLL_INTERVAL_MS * 2 ** Math.min(failures, 4),
-            GRANT_MAX_BACKOFF_MS,
+            intervalMs * 2 ** Math.min(failures, 4),
+            Math.max(GRANT_MAX_BACKOFF_MS, intervalMs),
           );
           timer = window.setTimeout(run, wait);
         }
       }
     };
 
-    timer = window.setTimeout(run, GRANT_FIRST_DELAY_MS);
+    timer = window.setTimeout(run, firstDelayMs);
 
     const wake = () => {
       if (cancelled || inFlight) return;
@@ -108,7 +120,7 @@ export function useChannelGrantDaemon(channelIds: readonly string[]): GrantDaemo
       window.removeEventListener('online', wake);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [identity, channelKey]);
+  }, [identity, channelKey, firstDelayMs, intervalMs]);
 
   return status;
 }

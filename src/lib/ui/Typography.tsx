@@ -204,9 +204,9 @@ export interface CodeProps extends PolymorphicComponentProps<'code', {
   block?: boolean;
 }> {}
 
-const Code = forwardRef<HTMLElement, CodeProps>(
-  ({ block = false, className = '', children, ...props }, ref) => {
-    const Tag = block ? 'pre' : 'code';
+const Code = forwardRef<PolymorphicRef<'code'>, CodeProps>(
+  ({ block = false, as: Component = 'code', className = '', children, ...props }, ref) => {
+    const Tag = block ? 'pre' : Component;
     return (
       <Tag
         ref={ref}
@@ -254,9 +254,9 @@ export interface ListProps extends PolymorphicComponentProps<'ul', {
   type?: 'bullet' | 'numbered';
 }> {}
 
-const List = forwardRef<HTMLUListElement, ListProps>(
-  ({ type = 'bullet', className = '', children, ...props }, ref) => {
-    const Tag = type === 'numbered' ? 'ol' : 'ul';
+const List = forwardRef<PolymorphicRef<'ul'>, ListProps>(
+  ({ type = 'bullet', as: Component = 'ul', className = '', children, ...props }, ref) => {
+    const Tag = type === 'numbered' ? 'ol' : Component;
     return (
       <Tag
         ref={ref}

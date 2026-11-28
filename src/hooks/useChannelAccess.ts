@@ -28,6 +28,8 @@ export interface ChannelAccessState {
   status: ChannelAccessStatus | 'none';
   expiresAt: number | null;
   epoch: number | null;
+  /** Entitlement bearer token for the envelope/post endpoints. */
+  token: string | null;
   hasAccess: boolean;
   busy: boolean;
   error: string | null;
@@ -157,6 +159,7 @@ export function useChannelAccess(channelId: string | undefined): ChannelAccessSt
     status: record?.status ?? 'none',
     expiresAt: record?.expiresAt ?? null,
     epoch: record?.epoch ?? null,
+    token: record?.token ?? null,
     hasAccess: record?.status === 'active',
     busy,
     error,

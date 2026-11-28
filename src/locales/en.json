@@ -435,6 +435,9 @@
       "revokedTitle": "Access revoked",
       "revokedBody": "The author revoked access to this channel.",
       "lockedPost": "This post is for subscribers",
+      "loading": "Loading posts...",
+      "feedError": "Could not load posts",
+      "retry": "Retry",
       "planDays": "{{count}} days",
       "freePlan": "Free",
       "activeUntil": "Access until {{date}}",
@@ -824,7 +827,12 @@
       "disappearing": "Disappearing messages",
       "off": "Off",
       "seconds": "{{count}} s",
-      "minute": "1 min"
+      "minute": "1 min",
+      "effects": "Message effects",
+      "effectConfetti": "Confetti",
+      "effectHearts": "Hearts",
+      "effectExplode": "Explode",
+      "effectLove": "Love"
     },
     "chatActions": "Chat actions",
     "contactInfo": "Contact info",
@@ -1512,6 +1520,20 @@
     "sendNow": "Send now",
     "recordingFailed": "Voice recording failed",
     "microphoneUnavailable": "Microphone unavailable"
+  },
+  "videoMemo": {
+    "tapToRecord": "Hold to record video",
+    "oneHandHint": "Hold to record video · slide up to lock · slide left to cancel",
+    "recording": "Recording video…",
+    "cancel": "Cancel",
+    "send": "Send Video Note",
+    "stopAndPreview": "Stop and preview",
+    "sendNow": "Send now",
+    "releaseToCancel": "Release to cancel",
+    "slideToCancelShort": "‹ cancel · lock ↑",
+    "locked": "Locked",
+    "recordingFailed": "Video recording failed",
+    "cameraUnavailable": "Camera unavailable"
   },
   "notifications": {
     "newMessage": "New Message",

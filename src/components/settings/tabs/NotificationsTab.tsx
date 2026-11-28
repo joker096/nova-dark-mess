@@ -93,7 +93,8 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
     emptyText: string;
     testIdPrefix: string;
   }) => {
-    const items = list.length > 0 && 'contactId' in list[0]
+    const isMutedList = Array.isArray(list) && list.length > 0 && typeof list[0] === 'object' && 'contactId' in list[0];
+    const items = isMutedList
       ? (list as Array<{ contactId: string; remainingMs: number }>).map(c => ({ id: c.contactId, level: exceptions[c.contactId] || 'none' as NotificationLevel }))
       : (list as string[]).map(c => ({ id: c, level: exceptions[c] || 'none' as NotificationLevel }));
     const filtered = useMemo(() => {
@@ -152,7 +153,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                         'bg-red-500/20 text-red-400'
                       }`}>
                         {c.level === 'all' ? t('settings.notifyAll') : c.level === 'mentions' ? t('settings.notifyMentions') : t('settings.notifyNone')}
-                      </span>
+                      </Typography.Caption>
                       <IconSegmented
                         options={NOTIFICATION_LEVELS}
                         value={c.level}

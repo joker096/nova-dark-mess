@@ -754,8 +754,53 @@ async function fulfillOrder(orderId) {
     const fresh = loadOrder(orderId) || order;
     if (
       fresh.license ||
-      (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeHash)
+      (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeHash) ||
+      (fresh.kind === 'channel_sub' && fresh.status === 'paid')
     ) return fresh;
+    if (fresh.kind === 'channel_sub') {
+      const record = loadChannelRecord(fresh.channelId);
+      if (record) {
+        const existing = loadEntitlement(record.certificate.ch, fresh.fp);
+        if (existing && existing.status === 'revoked') {
+          fresh.status = 'revoked';
+          fresh.paidAt = new Date().toISOString();
+          fresh.paymentId = paymentId;
+          saveOrder(fresh);
+          console.log('[paymento] channel subscription blocked (revoked)', { orderId: fresh.orderId });
+          return fresh;
+        }
+        const plan = (record.pricePlans || []).find((entry) => entry.id === fresh.plan);
+        const days = plan ? plan.days : (CHANNEL_PLANS[fresh.plan] ? CHANNEL_PLANS[fresh.plan].days : 30);
+        const now = Date.now();
+        if (!existing || existing.status === 'expired') {
+          saveEntitlement({
+            v: 1,
+            ch: record.certificate.ch,
+            fp: fresh.fp,
+            x25519Pub: fresh.x25519Pub,
+            plan: fresh.plan,
+            status: 'pending_grant',
+            startedAt: now,
+            expiresAt: now + days * 24 * 60 * 60 * 1000,
+            createdAt: new Date(now).toISOString(),
+            orderId: fresh.orderId,
+          });
+        } else if (existing.status === 'pending_grant') {
+          // Retry of the same payment must not stack periods.
+          saveEntitlement({
+            ...existing,
+            orderId: fresh.orderId,
+          });
+        }
+        // An already-active entitlement is left untouched (no period extension).
+      }
+      fresh.status = 'paid';
+      fresh.paidAt = new Date().toISOString();
+      fresh.paymentId = paymentId;
+      saveOrder(fresh);
+      console.log('[paymento] channel subscription paid', { orderId: fresh.orderId });
+      return fresh;
+    }
     if (fresh.kind === 'gift') {
       ensureGiftEntitlement(fresh);
     } else {
@@ -2032,6 +2077,97 @@ app.post('/api/channels/:id/revoke', (req, res) => {
     revokedAt: new Date().toISOString(),
   });
   return res.json({ ok: true, status: 'revoked' });
+});
+
+app.post('/api/channels/:id/checkout', async (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!checkoutLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  if (record.access !== 'paid') return res.status(400).json({ ok: false, reason: 'channel is not paid' });
+  const body = req.body || {};
+  const fp = String(body.fp || '');
+  const x25519Pub = String(body.x25519Pub || '');
+  const planId = String(body.plan || '');
+  if (!CHANNEL_FP_PATTERN.test(fp)) return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
+  let publicKeyBytes;
+  try {
+    publicKeyBytes = Buffer.from(x25519Pub, 'base64');
+  } catch {
+    publicKeyBytes = null;
+  }
+  if (!publicKeyBytes || publicKeyBytes.length !== 32) {
+    return res.status(400).json({ ok: false, reason: 'invalid encryption key' });
+  }
+  const plan = (record.pricePlans || []).find((entry) => entry.id === planId);
+  if (!plan) return res.status(400).json({ ok: false, reason: 'unknown plan' });
+  if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, reason: 'payments disabled' });
+
+  const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
+  const order = {
+    orderId,
+    kind: 'channel_sub',
+    channelId: record.certificate.ch,
+    plan: plan.id,
+    fp,
+    x25519Pub,
+    amount: plan.price,
+    currency: plan.currency,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+  saveOrder(order);
+  try {
+    const returnUrl = resolveReturnUrl(req);
+    const { token, paymentUrl } = await paymentoCreate({
+      amount: plan.price,
+      currency: plan.currency,
+      orderId,
+      returnUrl,
+    });
+    order.token = token;
+    saveOrder(order);
+    return res.json({ ok: true, orderId, token, url: paymentUrl });
+  } catch (err) {
+    console.error('[paymento] channel checkout failed', { error: String(err && err.message ? err.message : err) });
+    return res.status(502).json({ ok: false, reason: 'payment provider error' });
+  }
+});
+
+app.get('/api/channels/:id/order/:orderId', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const order = loadOrder(req.params.orderId);
+  if (!order || order.kind !== 'channel_sub' || order.channelId !== record.certificate.ch) {
+    return res.status(404).json({ ok: false, reason: 'order not found' });
+  }
+  const fp = String(req.query && req.query.fp || '');
+  if (fp && fp !== order.fp) return res.status(403).json({ ok: false, reason: 'fingerprint mismatch' });
+  if (order.token && PAYMENTO_API_KEY && order.status !== 'paid') {
+    try {
+      const fresh = await fulfillOrder(order.orderId);
+      if (fresh) Object.assign(order, fresh);
+    } catch (err) {
+      console.error('[paymento] channel order fulfillment failed', { orderId: order.orderId, error: String(err && err.message ? err.message : err) });
+    }
+  }
+  const response = { ok: true, status: order.status, orderId: order.orderId };
+  if (order.status === 'paid') {
+    const entitlement = loadEntitlement(record.certificate.ch, order.fp);
+    if (entitlement) {
+      response.entitlementStatus = entitlementStatus(entitlement);
+      response.expiresAt = entitlement.expiresAt;
+      response.token = issueChannelToken({
+        ch: record.certificate.ch,
+        fp: order.fp,
+        x25519Pub: order.x25519Pub,
+        exp: entitlement.expiresAt,
+      });
+    }
+  }
+  return res.json(response);
 });
 
 // ───────────────────────────────────────────────────────────────────────────

@@ -66,6 +66,7 @@ import { DoodleBackground } from './DoodleBackground';
 import { useLanguage } from '../context/LanguageContext';
 import { usePremium } from '../hooks/usePremium';
 import { useChannelAccess } from '../hooks/useChannelAccess';
+import { useChannelFeed } from '../hooks/useChannelFeed';
 import { PaidChannelPaywall } from './PaidChannelPaywall';
 
 import { ChannelSwitcherModal } from './ChannelSwitcherModal';
@@ -195,6 +196,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const paidChannel = channel?.access === 'paid' && channel?.isOwned !== true;
   const channelAccess = useChannelAccess(paidChannel ? channel?.id : undefined);
   const feedLocked = paidChannel && channelAccess.status !== 'active';
+  // Subscriber side: server posts are ciphertext until `K_e` is unwrapped.
+  const subscriberFeed = useChannelFeed({
+    channelId: paidChannel ? channel?.id : undefined,
+    enabled: Boolean(paidChannel && channel?.id),
+    status: channelAccess.status,
+    token: channelAccess.token,
+    unlockEpoch: channelAccess.unlockEpoch,
+  });
 
   const [localPosts, setLocalPosts] = useState<ChannelPost[] | null>(null);
   const sourcePosts = useMemo(() => {
@@ -261,13 +270,16 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     return date.getTime();
   };
 
-  const channelPosts = useMemo(
-    () =>
-      sourcePosts.filter(
-        (post) => (post.channelId ?? KYIV_CHANNEL_ID) === channel?.id,
-      ),
-    [sourcePosts, channel?.id],
-  );
+  const channelPosts = useMemo(() => {
+    // A subscribed paid channel renders what the server delivered and the
+    // client could decrypt; local posts are only the author's own source.
+    // Until access is active we keep the local list so the paywall can lock
+    // the non-preview posts instead of blanking the feed.
+    if (paidChannel && !feedLocked) return subscriberFeed.posts;
+    return sourcePosts.filter(
+      (post) => (post.channelId ?? KYIV_CHANNEL_ID) === channel?.id,
+    );
+  }, [sourcePosts, channel?.id, paidChannel, feedLocked, subscriberFeed.posts]);
 
   // Enhanced Statistics computed values
   const totalViews = channelPosts.reduce((acc, post) => acc + (post.views ?? 0), 0);
@@ -1575,6 +1587,20 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             />
           </div>
         )}
+        {paidChannel && !feedLocked && subscriberFeed.error && (
+          <div className="mx-auto mb-2 flex w-full max-w-[840px] items-center justify-between gap-2 rounded-xl border border-[var(--nova-danger)]/30 bg-[var(--nova-danger)]/10 px-3 py-2 text-xs">
+            <span className="text-[var(--nova-text-secondary)]">
+              {t('channel.paid.feedError', 'Could not load posts')}
+            </span>
+            <button
+              type="button"
+              onClick={subscriberFeed.refresh}
+              className="rounded-full border border-[var(--nova-border-subtle)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-weak)]"
+            >
+              {t('channel.paid.retry', 'Retry')}
+            </button>
+          </div>
+        )}
         <div className="flex items-center justify-end px-1">
           <span className="text-[10px] text-[var(--nova-text-muted)]">
             {t('channel.postsCount', { count: displayPosts.length })}
@@ -1587,7 +1613,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             <Radio className="h-4 w-4" />
             </div>
             <p className="text-sm font-semibold text-[var(--nova-text-secondary)]">
-              {query ? t('channel.noSearchResults') : t('channel.noPosts')}
+              {paidChannel && subscriberFeed.loading
+                ? t('channel.paid.loading', 'Loading posts...')
+                : query
+                  ? t('channel.noSearchResults')
+                  : t('channel.noPosts')}
             </p>
             <p className="mt-1 max-w-[230px] text-xs text-[var(--nova-text-muted)]">
               {query

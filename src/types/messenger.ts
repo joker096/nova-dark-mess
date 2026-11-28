@@ -123,6 +123,25 @@ export interface VoiceNoteData {
   audioUrl?: string;
 }
 
+export interface VideoNoteData {
+  duration: string;
+  durationSeconds: number;
+  url?: string;
+  /** Round video plays muted by default; tap to unmute. */
+  isRound?: boolean;
+}
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  checked: boolean;
+}
+
+export interface ChecklistData {
+  title?: string;
+  items: ChecklistItem[];
+}
+
 export interface DocumentAttachment {
   name: string;
   size: string;
@@ -207,11 +226,15 @@ export interface ChatMessage {
   images?: string[];
   document?: DocumentAttachment;
   voiceNote?: VoiceNoteData;
+  videoNote?: VideoNoteData;
+  checklist?: ChecklistData;
   poll?: PollData;
   sticker?: StickerData;
   gift?: GiftData;
   location?: LocationData;
   time: string;
+  /** Optional message effect rendered when the bubble appears. */
+  effect?: 'confetti' | 'hearts' | 'explode' | 'love';
   /** Optional ISO/epoch timestamp used for smart-reply recency and date grouping. */
   createdAt?: number;
   /** Delivery lifecycle: queued → sent → delivered → read, or error with retry. */

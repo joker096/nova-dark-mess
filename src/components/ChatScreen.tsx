@@ -36,6 +36,7 @@ import {
   IconPaperclip as Paperclip,
   IconPencil as Pencil,
   IconPhoto as ImageIcon,
+  IconPhoto as Photo,
   IconPhone as Phone,
   IconPin as Pin,
   IconPinnedOff as PinOff,
@@ -63,7 +64,7 @@ import {
   registerCreatedGroups,
   saveCreatedGroups} from '../data/mockMessengerData';
 import { LinkPreview, extractUrls } from './LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId } from '../types/messenger';
+import { ChatMessage, VoiceNoteData, VideoNoteData, ChecklistData, ChecklistItem, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId } from '../types/messenger';
 import { GiftBubble } from './chat/GiftBubble';
 import { GiftPickerModal } from './chat/GiftPickerModal';
 import {
@@ -113,6 +114,9 @@ import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
+import { ChatChecklist } from './chat/ChatChecklist';
+import { VideoMemoInput } from './VideoMemoInput';
+import { MessageEffect } from './chat/MessageEffect';
 
 // Lazy-loaded modals/overlays - only loaded when needed (heaviest components)
 const VideoCallOverlay = React.lazy(() => import('./VideoCallOverlay').then(m => ({ default: m.VideoCallOverlay })));
@@ -125,7 +129,7 @@ import {
 import { renderMarkdown } from '../lib/markdown';
 import { suggestSmartReplies } from '../lib/chat/smartReplies';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
-import { Avatar, Typography } from '../lib/ui';
+import { Avatar } from '../lib/ui';
 import { useAccount } from '../hooks/useAccount';
 import {
   MEDIA_PREFERENCES_EVENT,
@@ -134,10 +138,6 @@ import {
   type MediaPreferences} from '../lib/ui/mediaPreferences';
 import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
-import {
-  saveMessage as saveSavedMessage,
-  unsaveMessage as unsaveSavedMessage,
-} from '../lib/messaging/savedMessages';
 import { dbInstance } from '../lib/storage/db';
 import {
   WALLPAPER_OPTIONS,
@@ -166,26 +166,17 @@ import {
   type GroupJoinRequest,
   type GroupMembership} from '../lib/social/groupJoinRequests';
 import {
-  canWrite,
-  defaultGroupPermissions,
   ensureGroupRoles,
   getMemberRole,
   isGroupAdmin,
-  loadGroupPermissions,
   loadGroupRoles,
   mergeGroupRoles,
   removeMemberRole,
-  saveGroupPermissions,
   setMemberRole,
-  type GroupPermissions,
   type GroupRoles} from '../lib/social/groupRoles';
 import { FileTransferManager } from '../lib/p2p/fileTransfer';
 import { ReceiptManager, type ReceiptSignal } from '../lib/p2p/receipts';
 import { enqueueJoinPayload, JOIN_REQUESTS_CHANGED_EVENT } from '../lib/social/joinRequestRelay';
-import {
-  logReceivedGift,
-  logSentGift,
-} from '../lib/social/giftLog';
 import { getThreadMessages } from '../lib/messaging/threads';
 import { editMessage } from '../lib/messaging/messageLifecycle';
 import { markChatRead } from '../lib/messaging/unread';
@@ -433,9 +424,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [newMemberFingerprint, setNewMemberFingerprint] = useState('');
   const [groupInvite, setGroupInvite] = useState<{ token: string; link: string } | null>(null);
   const [groupRoles, setGroupRoles] = useState<GroupRoles>({});
-  const [groupPermissions, setGroupPermissions] = useState<GroupPermissions>(
-    defaultGroupPermissions(),
-  );
   const [joinRequests, setJoinRequests] = useState<GroupJoinRequest[]>(() =>
     chatItem?.type === 'group' ? loadJoinRequests(chatId) : [],
   );
@@ -474,10 +462,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isContactVerified, setIsContactVerified] = useState(false);
   const [phishingAnalyses, setPhishingAnalyses] = useState<Record<string, ReturnType<typeof analyzeMessageForPhishing>>>({});
   const [dismissedPhishingWarnings, setDismissedPhishingWarnings] = useState<Set<string>>(new Set());
-  // Slow mode (group only): seconds between messages; admin sets it, all
-  // members including the admin are bound by it.
-  const [slowModeSeconds, setSlowModeSeconds] = useState<number>(0);
-  const [slowModeDraft, setSlowModeDraft] = useState('');
   const [isDemo, setIsDemo] = useState<boolean | null>(() => {
     if (!identity || chatItem?.type !== 'direct') return null;
     return isDemoPeer(chatId);
@@ -569,7 +553,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         groupId: chatId,
         localFingerprint,
         members: isGroupChat ? groupMembersKey.split('|').filter(Boolean) : [],
-        slowModeSeconds: isGroupChat ? slowModeSeconds : 0,
         sendToPeer: async (peer, payload) => {
           const toBot = Boolean(peer) && botGroupPeersRef.current.includes(peer);
           if (toBot) {
@@ -759,14 +742,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       setGroupMembership(chatId, 'member');
       setMembershipStatus('member');
       setGroupRoles(stored);
-      setGroupPermissions(loadGroupPermissions(chatId));
       return;
     }
     // A device that arrived through an invite link has no role until an admin approves it:
     // never seed it as admin, or every invitee could edit the roster.
     setMembershipStatus(getGroupMembership(chatId));
     setGroupRoles(getGroupMembership(chatId) ? stored : ensureGroupRoles(chatId, localFingerprint));
-    setGroupPermissions(loadGroupPermissions(chatId));
   }, [chatId, localFingerprint]);
 
   // Ask the admins for membership. With a peer in the room the request rides
@@ -862,20 +843,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     persistGroupMembers(members);
     setNewMemberFingerprint('');
     triggerPinnedToast(t('chat.memberAdded'));
-  };
-
-  const handleSetSlowMode = () => {
-    if (!currentUserIsGroupAdmin) {
-      triggerPinnedToast(t('chat.adminOnly'));
-      return;
-    }
-    const seconds = Math.max(0, Math.floor(Number(slowModeDraft || 0)));
-    setSlowModeSeconds(seconds);
-    setSlowModeDraft('');
-    groupManager.setSlowModeSeconds(seconds);
-    triggerPinnedToast(
-      seconds === 0 ? t('chat.slowModeOffSet') : t('chat.slowModeSet', { seconds: String(seconds) }),
-    );
   };
 
   const handleApproveJoinRequest = async (member: string) => {
@@ -1141,15 +1108,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           prev.some((message) => message.id === giftMessage.id) ? prev : [...prev, giftMessage],
         );
         appendConversationHistory(chatId, [giftMessage]);
-        logReceivedGift({
-          messageId: giftPayload.messageId,
-          peer: event.detail.fromFingerprint,
-          peerName: undefined,
-          plan: giftPayload.plan,
-          days: giftPayload.days,
-          note: giftPayload.note,
-          status: 'unclaimed',
-        });
         return;
       }
 
@@ -1650,23 +1608,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [forwardSelectedIds, setForwardSelectedIds] = useState<Set<string>>(new Set());
   const [isForwardModalOpen, setIsForwardModalOpen] = useState(false);
 
-  // Messages saved by the user to "Saved" (savedMessages storage)
-  const [savedMessageIds, setSavedMessageIds] = useState<Set<string>>(() => {
-    const saved = new Set<string>();
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (!key || !key.startsWith('nova_saved_')) continue;
-        const chatPart = key.slice('nova_saved_'.length);
-        const colon = chatPart.indexOf(':');
-        if (colon >= 0 && chatPart.slice(0, colon) === chatId) {
-          saved.add(chatPart.slice(colon + 1));
-        }
-      }
-    } catch { /* ignore */ }
-    return saved;
-  });
-
   // Message deletion animation: the id of the bubble currently collapsing.
   const [deletingMsgId, setDeletingMsgId] = useState<string | null>(null);
 
@@ -1699,6 +1640,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // Voice recording & waveform staging states
   const voiceMemoRef = useRef<VoiceMemoInputHandle>(null);
   const [recordedVoiceNote, setRecordedVoiceNote] = useState<VoiceNoteData | null>(null);
+  // Video round recording & staging states
+  const videoMemoRef = useRef<React.ComponentRef<typeof VideoMemoInput>>(null);
+  const [recordedVideoNote, setRecordedVideoNote] = useState<VideoNoteData | null>(null);
+  // Checklist composition state
+  const [composingChecklist, setComposingChecklist] = useState<ChecklistData | null>(null);
+  const [checklistTitleDraft, setChecklistTitleDraft] = useState('');
+  const [checklistItemDraft, setChecklistItemDraft] = useState('');
+  // Message effect shown when a message with effect appears
+  const [activeEffects, setActiveEffects] = useState<Set<string>>(new Set());
+  const [sendEffect, setSendEffect] = useState<'confetti' | 'hearts' | 'explode' | 'love' | null>(null);
 
   // Text selection state for message bubbles
   const [textSelection, setTextSelection] = useState<{
@@ -2762,6 +2713,35 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     appendConversationHistory(chatId, [newMessage]);
   };
 
+  const handleSendVideoNote = (customNote?: VideoNoteData) => {
+    const noteToSend = customNote || recordedVideoNote;
+    if (!noteToSend) return;
+
+    const messageId = 'm-' + Date.now();
+    const newMessage: ChatMessage = {
+      id: messageId,
+      senderId: 'me',
+      videoNote: noteToSend,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      isRead: false,
+      expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
+            viewOnce: viewOnceMode || undefined,
+      replyTo: replyingTo
+        ? {
+            id: replyingTo.id,
+            text: replyingTo.text || (replyingTo.videoNote ? t('chat.videoMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
+          }
+        : undefined,
+    };
+
+    setMessages((prev) => [...prev, newMessage]);
+    setRecordedVideoNote(null);
+    setReplyingTo(null);
+
+    appendConversationHistory(chatId, [newMessage]);
+  };
+
   const handleCycleChatTheme = () => {
     const isPremiumTheme = chatTheme !== 'default';
     if (isPremiumTheme && !canUse('chat_themes')) {
@@ -3094,34 +3074,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setMessages((prev) =>
       prev.map((m) => (m.id === msgId ? { ...m, isPinned: !m.isPinned } : m))
     );
-  };
-
-  const handleToggleSavedMessage = (msg: ChatMessage) => {
-    const currentlySaved = savedMessageIds.has(msg.id);
-    if (currentlySaved) {
-      unsaveSavedMessage(chatId, msg.id);
-      setSavedMessageIds((prev) => {
-        const next = new Set(prev);
-        next.delete(msg.id);
-        return next;
-      });
-      triggerPinnedToast(t('chat.messageActions.unsaved', { defaultValue: 'Removed from Saved' }));
-    } else {
-      saveSavedMessage({
-        chatId,
-        chatName: chatItem?.name,
-        messageId: msg.id,
-        text: msg.text,
-        senderId: msg.senderId,
-        createdAt: msg.createdAt ?? Date.now(),
-      });
-      setSavedMessageIds((prev) => {
-        const next = new Set(prev);
-        next.add(msg.id);
-        return next;
-      });
-      triggerPinnedToast(t('chat.messageActions.saved', { defaultValue: 'Saved' }));
-    }
   };
 
   // Duration of the bubble-collapse animation (must match .msg-deleting in
@@ -3646,24 +3598,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSendMessage = (customText?: string, forcedReplyTo?: ChatMessage | null) => {
     const text = (customText ?? inputTextRef.current).trim();
 
-    // Slow mode: block sends while the cooldown is running.
-    if (isGroupChat && !groupManager.canSend()) {
-      const remaining = Math.ceil(groupManager.slowModeRemainingMs() / 1000);
-      triggerPinnedToast(
-        t('chat.slowModeWait', { seconds: String(remaining) }),
-      );
-      return;
-    }
-
-    // Granular permissions: members without write permission cannot send.
-    if (isGroupChat) {
-      const myRole = getMemberRole(groupRoles, localFingerprint);
-      if (!canWrite(groupPermissions, myRole)) {
-        triggerPinnedToast(t('chat.writeOnlyAdmins'));
-        return;
-      }
-    }
-
     const messageId = 'm-' + Date.now();
     const activeReply = forcedReplyTo !== undefined ? forcedReplyTo : replyingTo;
     const currentAttachment = stagedAttachment;
@@ -3679,6 +3613,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       deliveryStatus: 'queued',
       expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
             viewOnce: viewOnceMode || undefined,
+      effect: sendEffect ?? undefined,
       replyTo: activeReply
         ? {
             id: activeReply.id,
@@ -3689,6 +3624,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     setMessages((prev) => [...prev, newMessage]);
+    if (sendEffect) {
+      setActiveEffects((prev) => new Set([...prev, messageId]));
+      setTimeout(() => setActiveEffects((prev) => { const next = new Set(prev); next.delete(messageId); return next; }), 2500);
+      setSendEffect(null);
+    }
     // Announce sent message assertively for screen readers
     if (text) {
       announce(`${t('common.you')}: ${text}`, 'assertive');
@@ -3810,14 +3750,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       };
       setMessages((prev) => [...prev, message]);
       appendConversationHistory(chatId, [message]);
-      logSentGift({
-        messageId,
-        peer: chatId,
-        peerName: profile?.name,
-        plan: plan.id,
-        days: plan.days,
-        status: 'unclaimed',
-      });
       setIsGiftPickerOpen(false);
       setIsGiftSending(false);
       playSound('outgoing');
@@ -4200,9 +4132,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
                   {t('chat.e2eeEncrypted')}
                 </p>
-                <p className="text-[11px] text-[var(--nova-text-muted)] mt-0.5">
-                  {t('chat.e2eeEncryptedDesc', { name: profile.name })}
-                </p>
+                <Typography.Caption as="p" className="mt-0.5">{t('chat.e2eeEncryptedDesc', { name: profile.name })}</Typography.Caption>
               </div>
             </div>
 
@@ -4236,9 +4166,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     {t('chat.e2eeUnverified')}
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--nova-text-muted)] mt-0.5">
-                  {t('chat.e2eeVerifyDesc')}
-                </p>
+                <Typography.Caption as="p" className="mt-0.5">{t('chat.e2eeVerifyDesc')}</Typography.Caption>
                 <p className="text-[10px] font-mono text-[var(--nova-text-tertiary)] mt-1 break-all">
                   {peerFingerprint ?? '—'}
                 </p>
@@ -4485,18 +4413,18 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         {isGroupChat && membershipStatus === 'pending' && (
           <div
             data-testid="join-request-status"
-            className="mb-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center gap-2"
+            className="mb-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 flex items-center gap-2"
           >
             <Clock className="w-3.5 h-3.5 shrink-0" />
-            <span className="flex-1">{t('chat.joinRequestWaiting')}</span>
+            <Typography.Body as="span" size="sm" className="flex-1">{t('chat.joinRequestWaiting')}</Typography.Body>
           </div>
         )}
         {isGroupChat && membershipStatus === 'rejected' && (
           <div
             data-testid="join-request-status"
-            className="mb-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-[11px] text-red-200 flex items-center gap-2"
+            className="mb-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 flex items-center gap-2"
           >
-            <span className="flex-1">{t('chat.joinRequestDeclined')}</span>
+            <Typography.Body as="span" size="sm" className="flex-1">{t('chat.joinRequestDeclined')}</Typography.Body>
             <button
               type="button"
               onClick={handleAskToJoinAgain}
@@ -4620,6 +4548,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 isMine ? 'items-end' : 'items-start'
               } ${isDeleting ? 'msg-deleting' : ''}`}
             >
+              {msg.effect && activeEffects.has(msg.id) && (
+                <MessageEffect
+                  effect={msg.effect}
+                  onFinish={() => {
+                    setActiveEffects((prev) => { const next = new Set(prev); next.delete(msg.id); return next; });
+                  }}
+                  className="absolute inset-0 pointer-events-none"
+                />
+              )}
               {/* Sender avatar at the start of a message group, so the other
                   person's picture is visible in the conversation itself. */}
               {item.groupStart && (
@@ -4664,12 +4601,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <Reply className="w-3 h-3" />
                     <span>Replying to {msg.senderId === 'me' ? 'Yourself' : profile.name}</span>
                   </div>
-                  <p className="text-[var(--nova-text-secondary)] truncate text-[11px]">
+                  <Typography.Caption as="p" className="truncate">
                     {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
-                  </p>
-                  <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--nova-text-muted)]">
+                  </Typography.Caption>
+                  <div className="mt-1 flex items-center gap-1 text-[var(--nova-text-muted)]">
                     <X className="w-3 h-3" />
-                    <span>Release to cancel</span>
+                    <Typography.Caption as="span">Release to cancel</Typography.Caption>
                   </div>
                 </div>
               )}
@@ -4917,7 +4854,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       text: msg.text,
                       isPinned: msg.isPinned,
                       replyTo: msg.replyTo,
-                      isSaved: savedMessageIds.has(msg.id),
                     }}
                     isMine={isMine}
                     onReply={() => handleReplyMessage(msg)}
@@ -4934,7 +4870,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         triggerPinnedToast('User blocked');
                       }
                     }}
-                    onSave={() => handleToggleSavedMessage(msg)}
                     hasThread={messages.some((m) => m.replyTo?.id === msg.id)}
                     triggerRef={getHoverActionsTriggerRef(msg.id)}
                     isOpen={hoverActionsMsgId === msg.id}
@@ -5001,9 +4936,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
                               {msg.replyTo.senderName}
                             </div>
-                            <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                            <Typography.Caption as="p" className="truncate text-[var(--nova-text-secondary)]">
                               {msg.replyTo.text}
-                            </p>
+                            </Typography.Caption>
                           </div>
                         )}
                         <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
@@ -5351,9 +5286,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             <div className="font-bold text-[10px] text-[var(--nova-accent-color)] truncate">
                               {msg.replyTo.senderName}
                             </div>
-                            <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                            <Typography.Caption as="p" className="truncate text-[var(--nova-text-secondary)]">
                               {msg.replyTo.text}
-                            </p>
+                            </Typography.Caption>
                           </div>
                         )}
                         <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
@@ -5638,6 +5573,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               title={t('common.next')}
             >
               <span className="text-[11px] font-semibold">Next</span>
+              <Typography.Caption as="span" className="font-semibold">Next</Typography.Caption>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -5655,7 +5591,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <span className="text-xs font-semibold text-[var(--nova-text-primary)]">
                 {forwardSelectedIds.size} message{forwardSelectedIds.size > 1 ? 's' : ''} selected
               </span>
-              <p className="text-[10px] text-[var(--nova-text-muted)]">Tap messages to select or deselect</p>
+              <Typography.Caption as="p">Tap messages to select or deselect</Typography.Caption>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -5691,14 +5627,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </div>
             <div className="truncate flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
+                <Typography.Link variant="accent" as="span" className="font-bold group-hover:underline">
                   Replying to {replyingTo.senderId === 'me' ? 'Yourself' : profile.name}
-                </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">· Click to jump</span>
+                </Typography.Link>
+                <Typography.Caption as="span">· Click to jump</Typography.Caption>
               </div>
-              <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
+              <Typography.Caption as="p" className="truncate mt-0.5">
                 {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
-              </p>
+              </Typography.Caption>
             </div>
           </div>
           <button
@@ -5720,13 +5656,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         <div className="px-4 py-1.5 bg-[#181926]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
           <div className="flex items-center gap-2 truncate">
             <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0 animate-pulse" />
-            <span className="text-[var(--nova-text-secondary)] truncate text-[11px]">
+            <Typography.Caption as="span" className="truncate">
               <strong className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">
                 {scheduledMessages.length}
               </strong>{' '}
               {scheduledMessages.length === 1 ? 'message scheduled' : 'messages scheduled'} (
               {scheduledMessages[0].formattedTime})
-            </span>
+            </Typography.Caption>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -5851,7 +5787,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         {/* EMOJI QUICK BAR */}
         {isEmojiPickerOpen && (
           <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
-            <span className="text-[10px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">Insert:</span>
+            <Typography.Caption as="span" className="font-semibold px-1 shrink-0">Insert:</Typography.Caption>
             {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
               <button
                 key={emoji}
@@ -5936,7 +5872,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                     {stagedAttachment.document.name}
                   </span>
-                  <span className="text-[10px] text-[var(--nova-text-muted)]">{stagedAttachment.document.size}</span>
+                  <Typography.Caption as="span">{stagedAttachment.document.size}</Typography.Caption>
                 </div>
               </div>
             )}
@@ -6106,11 +6042,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             </div>
           ) : (
-            <VoiceMemoInput
-              ref={voiceMemoRef}
-              onSendVoiceMemo={handleSendVoiceNote}
-              onScheduleVoiceMemo={(note) => {
-                setRecordedVoiceNote(note);
+            <VideoMemoInput
+              ref={videoMemoRef}
+              onSendVideoMemo={handleSendVideoNote}
+              onScheduleVideoMemo={(note) => {
+                setRecordedVideoNote(note);
                 setIsScheduleModalOpen(true);
               }}
               disabled={isSearchOpen}
@@ -6208,6 +6144,36 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   </button>
                 ))}
               </div>
+
+              <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
+              <div className="px-3 py-1 font-bold uppercase tracking-wider text-[10px] text-[var(--nova-text-muted)]">
+                {t('chat.sendOptions.effects')}
+              </div>
+              <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
+                {[
+                  { value: 'confetti' as const, label: t('chat.sendOptions.effectConfetti') },
+                  { value: 'hearts' as const, label: t('chat.sendOptions.effectHearts') },
+                  { value: 'explode' as const, label: t('chat.sendOptions.effectExplode') },
+                  { value: 'love' as const, label: t('chat.sendOptions.effectLove') },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => {
+                      setSendEffect(option.value);
+                      setIsSendOptionsOpen(false);
+                    }}
+                    aria-pressed={sendEffect === option.value}
+                    className={`rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
+                      sendEffect === option.value
+                        ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
+                        : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </>,
           document.body,
@@ -6252,9 +6218,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 data-testid="join-requests"
                 className="border-b border-[var(--nova-border-subtle)] px-4 py-3 space-y-2"
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
-                  {t('chat.joinRequests')}
-                </span>
+                <Typography.Overline>{t('chat.joinRequests')}</Typography.Overline>
                 {pendingJoinRequests.map((request) => (
                   <div key={request.fingerprint} className="flex items-center gap-2">
                     <span className="flex-1 min-w-0 truncate text-xs text-[var(--nova-text-primary)] font-mono">
@@ -6349,9 +6313,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             {groupInvite && (
               <div className="px-4 py-3 border-t border-[var(--nova-border-subtle)] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
-                    {t('chat.inviteTitle')}
-                  </span>
+                  <Typography.Overline>{t('chat.inviteTitle')}</Typography.Overline>
                   <button
                     type="button"
                     onClick={handleRegenerateGroupInvite}
@@ -6381,7 +6343,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     {t('chat.inviteCopy')}
                   </button>
                 </div>
-                <p className="text-[10px] leading-snug text-[var(--nova-text-muted)]">{t('chat.inviteHint')}</p>
+                <Typography.Caption as="p" className="leading-snug">{t('chat.inviteHint')}</Typography.Caption>
               </div>
             )}
 
@@ -6410,118 +6372,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   </button>
                 </>
               ) : (
-                <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.adminOnly')}</p>
+                <Typography.Caption as="p">{t('chat.adminOnly')}</Typography.Caption>
               )}
-            </div>
-
-            {/* Slow mode (admin only) */}
-            <div className="p-3 border-t border-[var(--nova-border-subtle)]">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-                  {t('chat.slowMode')}
-                </span>
-                <span className="text-[10px] text-[var(--nova-text-secondary)]">
-                  {slowModeSeconds === 0 ? t('chat.slowModeOff') : `${slowModeSeconds} ${t('chat.slowModeSec')}`}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  value={slowModeDraft}
-                  onChange={(event) => setSlowModeDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') void handleSetSlowMode();
-                  }}
-                  placeholder="0"
-                  aria-label={t('chat.slowModeSeconds')}
-                  className="w-16 min-w-0 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-2 py-1.5 text-xs text-[var(--nova-text-primary)] outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
-                />
-                <button
-                  type="button"
-                  onClick={() => void handleSetSlowMode()}
-                  disabled={!currentUserIsGroupAdmin}
-                  className="px-2.5 py-1.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[10px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer shrink-0"
-                  title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
-                >
-                  {t('common.save')}
-                </button>
-              </div>
-              <p className="mt-1 text-[9px] text-[var(--nova-text-muted)]">
-                {t('chat.slowModeHint')}
-              </p>
-            </div>
-
-            {/* Granular group permissions (admin only) */}
-            <div className="p-3 border-t border-[var(--nova-border-subtle)]">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-                  {t('chat.groupPermissions')}
-                </span>
-              </div>
-              <div className="space-y-2">
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={groupPermissions.member.has('write')}
-                    onChange={() => {
-                      if (!currentUserIsGroupAdmin) return;
-                      const next = new Set(groupPermissions.member);
-                      if (next.has('write')) next.delete('write'); else next.add('write');
-                      setGroupPermissions((prev) => ({ ...prev, member: next }));
-                      saveGroupPermissions(chatId, {
-                        ...groupPermissions,
-                        member: next,
-                      });
-                    }}
-                    className="rounded bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-accent-color,#ff4e18)] focus:ring-0"
-                  />
-                  <span className="text-[11px] text-[var(--nova-text-secondary)]">
-                    {t('chat.permissionWriteMembers', 'Members can write')}
-                  </span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={groupPermissions.member.has('invite')}
-                    onChange={() => {
-                      if (!currentUserIsGroupAdmin) return;
-                      const next = new Set(groupPermissions.member);
-                      if (next.has('invite')) next.delete('invite'); else next.add('invite');
-                      setGroupPermissions((prev) => ({ ...prev, member: next }));
-                      saveGroupPermissions(chatId, {
-                        ...groupPermissions,
-                        member: next,
-                      });
-                    }}
-                    className="rounded bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-accent-color,#ff4e18)] focus:ring-0"
-                  />
-                  <span className="text-[11px] text-[var(--nova-text-secondary)]">
-                    {t('chat.permissionInviteMembers', 'Members can invite')}
-                  </span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={groupPermissions.member.has('pin')}
-                    onChange={() => {
-                      if (!currentUserIsGroupAdmin) return;
-                      const next = new Set(groupPermissions.member);
-                      if (next.has('pin')) next.delete('pin'); else next.add('pin');
-                      setGroupPermissions((prev) => ({ ...prev, member: next }));
-                      saveGroupPermissions(chatId, {
-                        ...groupPermissions,
-                        member: next,
-                      });
-                    }}
-                    className="rounded bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-accent-color,#ff4e18)] focus:ring-0"
-                  />
-                  <span className="text-[11px] text-[var(--nova-text-secondary)]">
-                    {t('chat.permissionPinMembers', 'Members can pin')}
-                  </span>
-                </label>
-                <p className="mt-1 text-[9px] text-[var(--nova-text-muted)]">
-                  {t('chat.groupPermissionsHint')}
-                </p>
-              </div>
             </div>
           </div>
         </div>
@@ -6624,7 +6476,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('chat.reportBot', { defaultValue: 'Report bot' })}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
               <button
                 onClick={() => setIsReportBotOpen(false)}
                 className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -6675,7 +6527,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('chat.blockBot', { defaultValue: 'Block bot' })}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
                 className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
@@ -6874,9 +6726,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
-                          <p className="text-[11px] text-[var(--nova-text-muted)]">
+                          <Typography.Caption as="p">
                             {chat.type === 'group' ? t('chat.group') : t('chat.direct')}
-                          </p>
+                          </Typography.Caption>
                         </div>
                         <Forward className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] shrink-0" />
                       </button>
@@ -6921,7 +6773,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3 max-h-[70vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <Typography.Title size="sm" as="h3">Thread</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">Thread</h3>
               <button
                 onClick={() => setActiveThreadRootId(null)}
                 className="p-1.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"

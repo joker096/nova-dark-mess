@@ -284,9 +284,20 @@ CH1.<base64url({v,ch,fp,x25519Pub,exp,o})>.<HMAC-SHA256(secret)>
   `pending_grant`, подписчик видит «Оплачено, готовим доступ». Если конверт не
   появился за 24 ч — авто-возврат или ручная поддержка (продуктовое решение,
   §17);
-- автору не нужно быть онлайн в момент оплаты, но нужен хотя бы один его
-  девайс, который периодически выходит в сеть. Для always-on сценария —
+- автору не нужно быть онлайн в момент оплаты, но нужен хотя бы один его девайс, который периодически выходит в сеть. Для always-on сценария —
   «grant daemon» на десктопе (тот же код, фоновый цикл).
+
+Grant daemon реализован: `src/lib/channels/grantDaemon.ts` (один проход по
+каналу) + `src/hooks/useChannelGrantDaemon.ts` (фоновый цикл), подключён в
+`App.tsx` для собственных платных каналов (`isOwned && access === 'paid'`).
+Цикл — цепочка `setTimeout`, проходы не перекрываются; интервал 60 с, при
+ошибках экспоненциальный backoff до 10 мин, досрочное пробуждение по `online`
+и `visibilitychange`. Проход выдаёт конверты `pending_grant`, перевыдаёт
+текущую эпоху активным подписчикам с устаревшей эпохой (догнать прерванную
+ротацию) и объявляет эпоху 1, если она ещё не создана, а подписчик уже есть.
+Статус (`running`, `lastRunAt`, `lastGranted`, `lastError`) — для будущего
+индикатора у автора. Это не системный сервис: работает, пока приложение
+открыто.
 
 ## 11. Сервер
 
@@ -352,6 +363,11 @@ channel-orders/<orderId>.json
 | `src/lib/channels/keyStore.ts` | IndexedDB: неизвлекаемые `CryptoKey`, `exp`, максимальная `e` |
 | `src/lib/channels/paidAccess.ts` | состояние entitlement, `hasAccess(ch, e)`, события |
 | `src/lib/channels/paidChannelApi.ts` | checkout, токен, конверты, ретраи |
+| `src/lib/channels/paidChannelFeed.ts` | загрузка и расшифровка серверных постов подписчика |
+| `src/lib/channels/ownedChannelPublisher.ts` | публикация ciphertext автором (дедупликация, удаления) |
+| `src/lib/channels/grantDaemon.ts` | проход выдачи `pending_grant` и устаревших эпох |
+| `src/hooks/useChannelFeed.ts` | хук ленты подписчика (загрузка, поллинг, retry) |
+| `src/hooks/useChannelGrantDaemon.ts` | фоновый цикл автора (интервал, backoff, wake) |
 | `src/hooks/useChannelAccess.ts` | подписка UI на статус доступа |
 
 Точки интеграции:
@@ -433,7 +449,7 @@ channel-orders/<orderId>.json
 | 0 | Формат `enc`+`sig`, ключи эпох, шифрование постов для всех каналов (в т.ч. бесплатных), кэш и рендер | 4–5 дней; **✅ авторская сторона** (см. ниже) |
 | 1 | Сертификат канала, регистрация, entitlement-токен, конверты, `pending_grant` (флаг, без денег) | 1–1.5 недели; **✅ без UI** (см. ниже) |
 | 2 | PaymentO checkout/IPN для каналов, paywall UI, планы | 1 неделя; **✅ paywall/заглушки без денег** |
-| 3 | Ротация/отзыв, мультидевайс, офлайн-истечение, grant daemon | 1 неделя; **✅ ротация/отзыв без UI** |
+| 3 | Ротация/отзыв, мультидевайс, офлайн-истечение, grant daemon | 1 неделя; **✅ ротация/отзыв без UI, ✅ grant daemon** |
 | 4 | История для новых подписчиков, тиры, аналитика | отдельно |
 
 ### Статус этапа 0 (2026-11-28)
@@ -494,6 +510,20 @@ channel-orders/<orderId>.json
 проверяет отпечаток, подпись и nonce; тесты — «server: channel subscribe
 proof of possession» (3) и блок в `channelSigning.test.ts` (2).
 
+Grant daemon: `grantDaemon.ts` + `useChannelGrantDaemon.ts`, запущен в `App`
+для собственных платных каналов. Тесты: `grantDaemon.test.ts` (7: pending +
+устаревшая эпоха, бесплатный канал, объявление эпохи 1, отсутствие работы,
+битый сертификат, изоляция ошибок) и `useChannelGrantDaemon.test.tsx` (3:
+первый проход, повтор по интервалу, без каналов).
+
+Лента подписчика: `ChannelScreen` при активном доступе читает ciphertext с
+сервера через `useChannelFeed` → `loadPaidChannelFeed`, расшифровывает в
+память и отбрасывает нерасшифровываемые посты (счётчик). Автор публикует
+только ciphertext: `useSocialData` → `publishOwnedChannelPosts` (дедупликация
+по содержимому, удаления через DELETE, сериализация на канал). Тесты:
+`paidChannelFeed.test.ts` (4), `ownedChannelPublisher.test.ts` (4),
+`ChannelScreen.serverFeed.test.tsx` (5).
+
 ### Статус этапа 2 (2026-11-28, без денег)
 
 Paywall и заглушки в `ChannelScreen` подключены к `useChannelAccess`:
@@ -504,10 +534,12 @@ Paywall и заглушки в `ChannelScreen` подключены к `useChann
 refresh → active, revoked, без channelId).
 
 Не сделано: `POST /api/channels/:id/checkout` и IPN `kind=channel_sub`
-(оплата), загрузка/скачивание постов из UI (`ChannelScreen` пока читает
-только локальные посты), выбор эпохи при публикации (локальное шифрование
+(оплата), выбор эпохи при публикации (локальное шифрование
 в `useSocialData` пока всегда пишет `e = 1`), кнопки «Ротировать
-ключ»/«Отозвать» в UI, grant daemon.
+ключ»/«Отозвать» в UI. Загрузка/скачивание постов подключены: автор
+публикует ciphertext, подписчик читает и расшифровывает серверную ленту.
+Grant daemon работает, пока приложение открыто, но не как системный
+сервис/трей.
 
 Этап 0 полезен сам по себе: шифрует каналы at rest и проверяет пайплайн без
 биллинга. Этап 1 можно тестировать на бесплатных «платных» каналах с ручной
