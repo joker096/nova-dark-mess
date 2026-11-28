@@ -971,7 +971,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'backup' && (
             <div className="space-y-3" data-testid="onboarding-backup">
-              <h2 className="text-lg font-bold">{t('settings.exportBackup')}</h2>
+              <Typography.Title size="md" as="h2">{t('settings.exportBackup')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.backupSetupBody')}</p>
               <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-passphrase">
                 {t('onboarding.backupPassphrase')}
@@ -1030,7 +1030,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <h2 className="text-xl font-bold">{t('onboarding.doneTitle')}</h2>
+              <Typography.Display size="md" as="h2" className="tracking-tight">{t('onboarding.doneTitle')}</Typography.Display>
               <p className="text-[12.5px] leading-relaxed text-white/60">{t('onboarding.doneBody')}</p>
               {identity?.fingerprint && (
                 <p className="text-[10.5px] font-mono text-white/40 break-all">{identity.fingerprint}</p>
