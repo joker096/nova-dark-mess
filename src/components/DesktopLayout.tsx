@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Typography } from '../lib/ui';
 import {
   IconLock as Lock,
   IconInfoCircle as Info,
@@ -232,7 +233,7 @@ export const DesktopLayout: React.FC<DesktopLayoutProps> = ({
       <div className="flex-1 flex flex-col items-center justify-center p-8">
         <div className="text-center text-[var(--nova-text-muted)]">
           <LayoutDashboard className="w-16 h-16 mx-auto mb-4 text-[var(--nova-text-muted)]/30" />
-          <h2 className="text-xl font-semibold text-[var(--nova-text-primary)] mb-2">Desktop Layout</h2>
+          <Typography.Title size="lg" as="h2" className="mb-2">Desktop Layout</Typography.Title>
           <p>Navigation Provider and Desktop Layout components created. Integration needed.</p>
           <p className="text-sm mt-2">Current screen: {currentScreen}</p>
         </div>

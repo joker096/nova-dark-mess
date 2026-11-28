@@ -30,6 +30,7 @@ import {
   IconZoomOut as ZoomOut,
   IconPictureInPicture as IconPictureInPicture,
 } from '@tabler/icons-react';
+import { Typography } from '../lib/ui';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
 import { LazyMedia } from './LazyMedia';
@@ -335,7 +336,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
       });
     }, [clampPosition]);
 
-    const handleZoomWheel = useCallback((e: React.WheelEvent) => {
+    const handleZoomWheel = useCallback((e: WheelEvent) => {
       if (e.cancelable) e.preventDefault();
       if (activeLightboxItem?.type !== 'image') return;
       setZoom((prev) => {
@@ -344,6 +345,29 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
         return { scale, x: clamped.x, y: clamped.y, velocityX: 0, velocityY: 0 };
       });
     }, [activeLightboxItem, clampScale, clampPosition]);
+
+    // Set up event listeners with { passive: false } to avoid passive event listener warnings
+    useEffect(() => {
+      const container = containerLightboxRef.current;
+      if (!container) return;
+
+      const handleWheel = (e: WheelEvent) => handleZoomWheel(e);
+      const handleTouchStart = (e: TouchEvent) => handleTouchStartInternal(e);
+      const handleTouchMove = (e: TouchEvent) => handleTouchMoveInternal(e);
+      const handleTouchEnd = (e: TouchEvent) => handleTouchEndInternal(e);
+
+      container.addEventListener('wheel', handleWheel, { passive: false });
+      container.addEventListener('touchstart', handleTouchStart, { passive: false });
+      container.addEventListener('touchmove', handleTouchMove, { passive: false });
+      container.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+      return () => {
+        container.removeEventListener('wheel', handleWheel);
+        container.removeEventListener('touchstart', handleTouchStart);
+        container.removeEventListener('touchmove', handleTouchMove);
+        container.removeEventListener('touchend', handleTouchEnd);
+      };
+    }, [handleZoomWheel, activeLightboxItem]);
 
     const handleZoomDblClick = useCallback(() => {
       if (activeLightboxItem?.type !== 'image') return;
@@ -377,7 +401,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
       applyMomentum();
     }, [applyMomentum]);
 
-    const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    const handleTouchStartInternal = useCallback((e: TouchEvent) => {
       if (activeLightboxItem?.type !== 'image') return;
       if (e.touches.length === 2) {
         isPinching.current = true;
@@ -394,7 +418,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
       }
     }, [activeLightboxItem, zoom.scale, zoom.x, zoom.y]);
 
-    const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    const handleTouchMoveInternal = useCallback((e: TouchEvent) => {
       if (activeLightboxItem?.type !== 'image') return;
       if (e.touches.length === 2 && isPinching.current) {
         e.preventDefault();
@@ -429,7 +453,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
       }
     }, [activeLightboxItem, zoom.scale, zoom.x, zoom.y, dragging, dragPos, dragStart, clampScale, clampPosition]);
 
-    const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    const handleTouchEndInternal = useCallback((e: TouchEvent) => {
       if (e.touches.length < 2) isPinching.current = false;
       if (e.touches.length === 0 && dragging) {
         setDragging(false);
@@ -572,7 +596,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                   <Photo className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-[var(--nova-text-primary)] leading-tight">Shared Media</h2>
+                  <Typography.Title size="md" as="h2" className="leading-tight">Shared Media</Typography.Title>
                   <p className="text-[10px] text-[var(--nova-text-primary)]/50">
                     {allMediaItems.length} photos & videos with {displayName.split(' ')[0]}
                   </p>
@@ -752,7 +776,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                 <ChevronLeft className="w-6 h-6" />
               </button>
 
-              <div ref={containerLightboxRef} onWheel={handleZoomWheel} onDoubleClick={handleZoomDblClick} onPointerDown={handleZoomPointerDown} onPointerMove={handleZoomPointerMove} onPointerUp={handleZoomPointerUp} onPointerLeave={handleZoomPointerUp} onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd} className="max-w-4xl max-h-[75vh] w-full h-full flex items-center justify-center" style={{ touchAction: zoom.scale > 1 ? 'none' : 'auto' }}>
+              <div ref={containerLightboxRef} onDoubleClick={handleZoomDblClick} onPointerDown={handleZoomPointerDown} onPointerMove={handleZoomPointerMove} onPointerUp={handleZoomPointerUp} onPointerLeave={handleZoomPointerUp} className="max-w-4xl max-h-[75vh] w-full h-full flex items-center justify-center" style={{ touchAction: zoom.scale > 1 ? 'none' : 'auto' }}>
                 {activeLightboxItem.type === 'video' ? (
                   <div className="relative w-full max-h-[70vh] rounded-2xl overflow-hidden shadow-2xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
                     <VideoPlayer

@@ -422,7 +422,7 @@ export const SettingsSheet: React.FC<{
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--nova-border-subtle)] p-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-sm font-bold leading-tight">{title}</h2>
+            <Typography.Title size="sm" as="h2" id={titleId} className="leading-tight">{title}</Typography.Title>
             {description && <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">{description}</p>}
           </div>
           <button

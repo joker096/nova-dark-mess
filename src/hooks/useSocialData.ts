@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  canSealChannelPosts,
+  isSealedChannelPost,
+  openChannelPosts,
+  sealOwnedChannelPosts,
+} from '../lib/channels/channelCrypto';
+import { useSecurity } from './useSecurity';
 import type {
   ChannelDraft,
   ChannelInfo,
@@ -35,6 +42,11 @@ const CLOCK_TICK_MS = 30 * 1000;
 export function useSocialData() {
   const [state, setState] = useState<SocialState>(loadSocialState);
   const [now, setNow] = useState(() => Date.now());
+  const { identity } = useSecurity();
+  // Writes are async (sealing encrypts), so out-of-order completion must not
+  // overwrite a newer snapshot with an older one.
+  const saveSequence = useRef(0);
+  const hydratedForIdentity = useRef<string | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
@@ -50,8 +62,45 @@ export function useSocialData() {
   }, [state.channels]);
 
   useEffect(() => {
-    saveChannelPosts(state.posts);
-  }, [state.posts]);
+    const sequence = ++saveSequence.current;
+    const ownedChannelIds = new Set(
+      state.channels.filter((channel) => channel.isOwned).map((channel) => channel.id),
+    );
+    const persist = async () => {
+      const posts =
+        ownedChannelIds.size > 0 && canSealChannelPosts(identity)
+          ? await sealOwnedChannelPosts(state.posts, ownedChannelIds, identity)
+          : state.posts;
+      if (sequence === saveSequence.current) {
+        saveChannelPosts(posts);
+      }
+    };
+    void persist().catch((error) => {
+      console.error('social store: failed to seal channel posts', error);
+    });
+  }, [state.posts, state.channels, identity]);
+
+  useEffect(() => {
+    if (!canSealChannelPosts(identity)) return;
+    if (hydratedForIdentity.current === identity.fingerprint) return;
+    hydratedForIdentity.current = identity.fingerprint;
+    if (!state.posts.some(isSealedChannelPost)) return;
+    let cancelled = false;
+    void openChannelPosts(state.posts, identity)
+      .then((posts) => {
+        if (!cancelled) setState((prev) => ({ ...prev, posts }));
+      })
+      .catch((error) => {
+        console.error('social store: failed to open channel posts', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [identity, state.posts]);
+
+  // Sealed records that cannot be opened (tampered, another identity) are not
+  // rendered as empty posts.
+  const posts = useMemo(() => state.posts.filter((post) => !isSealedChannelPost(post)), [state.posts]);
 
   const createStory = useCallback((draft: StoryDraft): Story => {
     const story = buildStory(draft);
@@ -260,7 +309,7 @@ export function useSocialData() {
   return {
     stories: state.stories,
     channels: state.channels,
-    posts: state.posts,
+    posts,
     now,
     createStory,
     deleteStory,

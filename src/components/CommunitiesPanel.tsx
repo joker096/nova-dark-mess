@@ -11,6 +11,7 @@ import {
   updateCommunity} from '../lib/social/communities';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 
 export interface CommunitiesPanelProps {
   channels?: ChannelInfo[];
@@ -131,7 +132,7 @@ export function CommunitiesPanel({
     >
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-xs font-semibold text-white/90 truncate">{t('communities.title')}</h3>
+          <Typography.Label as="h3" className="truncate">{t('communities.title')}</Typography.Label>
           <p className="text-[10px] text-[#7d8290] truncate">{t('communities.subtitle')}</p>
         </div>
         <button
@@ -246,9 +247,9 @@ export function CommunitiesPanel({
         >
           <div ref={createDialogRef} className="bg-[#181922] border border-white/10 rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-base text-white">
+              <Typography.Title size="md" as="h3">
                 {editingId ? t('communities.editTitle') : t('communities.create')}
-              </h3>
+              </Typography.Title>
               <button
                 type="button"
                 onClick={() => setIsCreating(false)}

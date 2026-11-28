@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {IconLock as Lock, IconAlertCircle as AlertCircle, IconTrash as Delete, IconFingerprint as Fingerprint, IconChevronRight as ChevronRight, IconKey as KeyRound, IconArrowLeft as ArrowLeft} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
+import { Typography } from '../lib/ui';
 
 function formatTimeRemaining(ms: number): string {
   if (ms <= 0) return '00:00:00';
@@ -85,9 +86,9 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
       </div>
 
       <div className="flex flex-col items-center gap-1 text-center">
-        <h2 className="text-base font-semibold text-white">
+        <Typography.Title size="md" as="h2">
           {isSetting ? t('settings.passcodeLock') : t('common.passcodeLock')}
-        </h2>
+        </Typography.Title>
         <p className="text-[11px] leading-relaxed text-[#8c919d]">
           {placementHint}
           {!isSetting && <span className="text-white/40 ml-1">({dots}-digit)</span>}
@@ -226,7 +227,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <h2 className="text-base font-semibold">{t('common.recoverTitle')}</h2>
+          <Typography.Title size="md" as="h2">{t('common.recoverTitle')}</Typography.Title>
         </div>
 
         <p className="text-[12px] leading-relaxed text-[#8c919d]">{t('common.recoverBody')}</p>

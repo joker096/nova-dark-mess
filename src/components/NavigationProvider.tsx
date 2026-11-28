@@ -11,7 +11,8 @@ type ScreenId =
   | 'analytics'
   | 'mesh-map'
   | 'premium'
-  | 'crypto-checkout';
+  | 'crypto-checkout'
+  | 'saved';
 
 interface NavState {
   currentScreen: ScreenId;

@@ -1,0 +1,263 @@
+/**
+ * HTTP client for the paid-channel endpoints
+ * (docs/paid-channel-key-delivery.md §11.1, stage 1 — no money yet).
+ *
+ * Author calls are signed with the channel key; subscriber calls carry the
+ * `CH1` bearer token. Nothing here knows about prices or payment providers.
+ */
+import { getApiBase } from '../premium';
+import type { UserIdentity } from '../crypto/identity';
+import type { ChannelCertificate, ChannelEpochMeta } from './channelSigning';
+import { signChannelRequest } from './channelSigning';
+import type { ChannelKeyEnvelope } from './channelEnvelopes';
+
+export const CHANNEL_TOKEN_HEADER = 'X-Nova-Channel-Token';
+
+export interface ChannelPricePlan {
+  id: string;
+  days: number;
+  price: number;
+  currency: string;
+}
+
+export interface ChannelPublicInfo {
+  ch: string;
+  certificate: ChannelCertificate;
+  access: 'free' | 'paid';
+  pricePlans: ChannelPricePlan[];
+  preview: string | null;
+  currentEpoch: number;
+  updatedAt: string;
+}
+
+export type ChannelEntitlementStatus = 'pending_grant' | 'active' | 'expired' | 'revoked';
+
+export interface ChannelEntitlementInfo {
+  status: ChannelEntitlementStatus;
+  expiresAt: number;
+  plan: string;
+  epoch: number | null;
+}
+
+export interface ChannelGrantRequest {
+  fp: string;
+  x25519Pub: string;
+  expiresAt: number;
+}
+
+export class ChannelApiError extends Error {
+  readonly status: number;
+  readonly reason: string;
+
+  constructor(reason: string, status: number) {
+    super(reason);
+    this.name = 'ChannelApiError';
+    this.reason = reason;
+    this.status = status;
+  }
+}
+
+interface ChannelApiResponse {
+  ok?: boolean;
+  reason?: string;
+  [key: string]: unknown;
+}
+
+export function channelPath(channelId: string, suffix = ''): string {
+  return `/api/channels/${encodeURIComponent(channelId)}${suffix}`;
+}
+
+async function readJson(response: Response): Promise<ChannelApiResponse | null> {
+  try {
+    return (await response.json()) as ChannelApiResponse;
+  } catch {
+    return null;
+  }
+}
+
+async function request<T extends ChannelApiResponse>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBase()}${path}`, init);
+  } catch (error) {
+    throw new ChannelApiError(
+      `network: ${error instanceof Error ? error.message : 'unreachable'}`,
+      0,
+    );
+  }
+  const json = await readJson(response);
+  if (!response.ok || !json || json.ok === false) {
+    throw new ChannelApiError(json?.reason || `HTTP ${response.status}`, response.status);
+  }
+  return json as T;
+}
+
+/** Author-authenticated request; the signed path and body must match exactly. */
+async function authorRequest<T extends ChannelApiResponse>(
+  identity: UserIdentity,
+  channelId: string,
+  method: 'GET' | 'POST' | 'PUT',
+  path: string,
+  body?: unknown,
+): Promise<T> {
+  const bodyString = body === undefined ? '' : JSON.stringify(body);
+  const headers = await signChannelRequest(identity, channelId, {
+    method,
+    path,
+    body: bodyString,
+  });
+  return request<T>(path, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...headers,
+    },
+    body: bodyString || undefined,
+  });
+}
+
+function tokenHeaders(token: string): Record<string, string> {
+  return { [CHANNEL_TOKEN_HEADER]: token };
+}
+
+export async function registerChannel(
+  identity: UserIdentity,
+  certificate: ChannelCertificate,
+): Promise<ChannelPublicInfo> {
+  const response = await request<{ channel: ChannelPublicInfo }>('/api/channels/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ certificate }),
+  });
+  return response.channel;
+}
+
+export async function fetchChannel(channelId: string): Promise<ChannelPublicInfo> {
+  const response = await request<{ channel: ChannelPublicInfo }>(channelPath(channelId));
+  return response.channel;
+}
+
+export async function updateChannelMeta(
+  identity: UserIdentity,
+  channelId: string,
+  meta: {
+    access: 'free' | 'paid';
+    pricePlans: ChannelPricePlan[];
+    preview?: string | null;
+  },
+): Promise<ChannelPublicInfo> {
+  const response = await authorRequest<{ channel: ChannelPublicInfo }>(
+    identity,
+    channelId,
+    'PUT',
+    channelPath(channelId, '/meta'),
+    meta,
+  );
+  return response.channel;
+}
+
+export async function declareChannelEpoch(
+  identity: UserIdentity,
+  channelId: string,
+  meta: ChannelEpochMeta,
+): Promise<ChannelEpochMeta> {
+  const response = await authorRequest<{ epoch: ChannelEpochMeta }>(
+    identity,
+    channelId,
+    'POST',
+    channelPath(channelId, '/epochs'),
+    { meta },
+  );
+  return response.epoch;
+}
+
+export async function fetchCurrentChannelEpoch(
+  channelId: string,
+): Promise<{ epoch: ChannelEpochMeta | null; currentEpoch: number }> {
+  const response = await request<{ epoch: ChannelEpochMeta | null; currentEpoch: number }>(
+    channelPath(channelId, '/epochs/current'),
+  );
+  return { epoch: response.epoch, currentEpoch: response.currentEpoch };
+}
+
+export async function requestChannelAccess(options: {
+  channelId: string;
+  fingerprint: string;
+  x25519Pub: string;
+  plan?: string;
+}): Promise<{ status: ChannelEntitlementStatus; expiresAt: number; token: string }> {
+  return request(
+    channelPath(options.channelId, '/subscribe'),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fp: options.fingerprint,
+        x25519Pub: options.x25519Pub,
+        plan: options.plan ?? '30d',
+      }),
+    },
+  );
+}
+
+export async function fetchChannelEntitlement(
+  channelId: string,
+  token: string,
+): Promise<ChannelEntitlementInfo> {
+  return request(
+    channelPath(channelId, '/entitlement'),
+    { headers: tokenHeaders(token) },
+  );
+}
+
+export async function fetchChannelEnvelope(
+  channelId: string,
+  epoch: number,
+  token: string,
+): Promise<ChannelKeyEnvelope> {
+  const response = await request<{ envelope: ChannelKeyEnvelope }>(
+    channelPath(channelId, `/envelopes/${epoch}`),
+    { headers: tokenHeaders(token) },
+  );
+  return response.envelope;
+}
+
+export async function uploadChannelEnvelopes(
+  identity: UserIdentity,
+  channelId: string,
+  epoch: number,
+  envelopes: ChannelKeyEnvelope[],
+): Promise<{ stored: number; rejected: { to?: string; reason: string }[] }> {
+  return authorRequest(
+    identity,
+    channelId,
+    'PUT',
+    channelPath(channelId, `/envelopes/${epoch}`),
+    { envelopes },
+  );
+}
+
+export async function fetchPendingGrants(
+  identity: UserIdentity,
+  channelId: string,
+): Promise<{ currentEpoch: number; pending: ChannelGrantRequest[] }> {
+  return authorRequest(
+    identity,
+    channelId,
+    'GET',
+    channelPath(channelId, '/pending'),
+  );
+}
+
+export async function revokeChannelAccess(
+  identity: UserIdentity,
+  channelId: string,
+  fingerprint: string,
+): Promise<void> {
+  await authorRequest(identity, channelId, 'POST', channelPath(channelId, '/revoke'), {
+    fp: fingerprint,
+  });
+}

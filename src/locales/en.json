@@ -106,6 +106,7 @@
     "chats": "Chats",
     "channels": "Channels",
     "contacts": "Contacts",
+    "saved": "Saved",
     "folders": "Folders",
     "createFolder": "Create Folder",
     "editFolder": "Edit Folder",
@@ -726,7 +727,9 @@
       "pin": "Pin",
       "unpin": "Unpin",
       "react": "React",
-      "select": "Select"
+      "select": "Select",
+      "save": "Save to Saved",
+      "unsave": "Remove from Saved"
     },
     "replyingTo": "Replying to",
     "replyingToName": "Replying to {{name}}...",
@@ -743,6 +746,13 @@
     "morseDecode": "Show text",
     "morseSample": "АБВ",
     "messageDeleted": "This message was deleted",
+    "saved": {
+      "title": "Saved",
+      "emptyTitle": "No saved messages yet",
+      "emptyDesc": "Saved messages appear here. Long-press any message and choose “Save to Saved.”",
+      "openInChat": "Open in chat",
+      "noText": "(no text)"
+    },
     "messageDeletedToast": "Message deleted",
     "edited": "(edited)",
     "forwardedFrom": "Forwarded from",

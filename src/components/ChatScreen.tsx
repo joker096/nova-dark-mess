@@ -134,6 +134,11 @@ import {
   type MediaPreferences} from '../lib/ui/mediaPreferences';
 import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
+import {
+  saveMessage as saveSavedMessage,
+  unsaveMessage as unsaveSavedMessage,
+  isSaved as isMessageSaved,
+} from '../lib/messaging/savedMessages';
 import { dbInstance } from '../lib/storage/db';
 import {
   WALLPAPER_OPTIONS,
@@ -1604,6 +1609,23 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [forwardSelectedIds, setForwardSelectedIds] = useState<Set<string>>(new Set());
   const [isForwardModalOpen, setIsForwardModalOpen] = useState(false);
 
+  // Messages saved by the user to "Saved" (savedMessages storage)
+  const [savedMessageIds, setSavedMessageIds] = useState<Set<string>>(() => {
+    const saved = new Set<string>();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith('nova_saved_')) continue;
+        const chatPart = key.slice('nova_saved_'.length);
+        const colon = chatPart.indexOf(':');
+        if (colon >= 0 && chatPart.slice(0, colon) === chatId) {
+          saved.add(chatPart.slice(colon + 1));
+        }
+      }
+    } catch { /* ignore */ }
+    return saved;
+  });
+
   // Message deletion animation: the id of the bubble currently collapsing.
   const [deletingMsgId, setDeletingMsgId] = useState<string | null>(null);
 
@@ -3031,6 +3053,34 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setMessages((prev) =>
       prev.map((m) => (m.id === msgId ? { ...m, isPinned: !m.isPinned } : m))
     );
+  };
+
+  const handleToggleSavedMessage = (msg: ChatMessage) => {
+    const currentlySaved = savedMessageIds.has(msg.id);
+    if (currentlySaved) {
+      unsaveSavedMessage(chatId, msg.id);
+      setSavedMessageIds((prev) => {
+        const next = new Set(prev);
+        next.delete(msg.id);
+        return next;
+      });
+      triggerPinnedToast(t('chat.messageActions.unsaved', { defaultValue: 'Removed from Saved' }));
+    } else {
+      saveSavedMessage({
+        chatId,
+        chatName: chatItem?.name,
+        messageId: msg.id,
+        text: msg.text,
+        senderId: msg.senderId,
+        createdAt: msg.createdAt ?? Date.now(),
+      });
+      setSavedMessageIds((prev) => {
+        const next = new Set(prev);
+        next.add(msg.id);
+        return next;
+      });
+      triggerPinnedToast(t('chat.messageActions.saved', { defaultValue: 'Saved' }));
+    }
   };
 
   // Duration of the bubble-collapse animation (must match .msg-deleting in
@@ -4800,6 +4850,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       text: msg.text,
                       isPinned: msg.isPinned,
                       replyTo: msg.replyTo,
+                      isSaved: savedMessageIds.has(msg.id),
                     }}
                     isMine={isMine}
                     onReply={() => handleReplyMessage(msg)}
@@ -4816,6 +4867,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         triggerPinnedToast('User blocked');
                       }
                     }}
+                    onSave={() => handleToggleSavedMessage(msg)}
                     hasThread={messages.some((m) => m.replyTo?.id === msg.id)}
                     triggerRef={getHoverActionsTriggerRef(msg.id)}
                     isOpen={hoverActionsMsgId === msg.id}

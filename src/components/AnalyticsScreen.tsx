@@ -215,10 +215,10 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
         <div className="lg:col-span-2 p-6 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] flex items-center gap-2">
+              <Typography.Title size="lg" as="h2" className="flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-[var(--nova-accent-color)]" />
                 {t('analytics.activityDynamics')}
-              </h2>
+              </Typography.Title>
               <p className="text-xs text-[#868b98]">
                 {t('analytics.activitySubtitle')}
               </p>
@@ -248,10 +248,10 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
 
         <div className="p-6 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] flex items-center gap-2 mb-1">
+            <Typography.Title size="lg" as="h2" className="flex items-center gap-2 mb-1">
               <Activity className="w-5 h-5 text-[var(--nova-accent-color)]" />
               {t('analytics.events')}
-            </h2>
+            </Typography.Title>
             <p className="text-xs text-[var(--nova-text-secondary)] mb-6">
               {t('analytics.eventsSubtitle')}
             </p>
@@ -277,10 +277,10 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="p-6 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
-          <h2 className="text-lg font-semibold text-[#e8ebf0] flex items-center gap-2 mb-4">
+          <Typography.Title size="lg" as="h2" className="flex items-center gap-2 mb-4">
             <Users className="w-5 h-5 text-emerald-400" />
             {t('analytics.topContacts')}
-          </h2>
+          </Typography.Title>
           <div className="space-y-4">
             {topContacts.length > 0 ? (
               topContacts.map((contact, idx) => (
@@ -310,10 +310,10 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
 
         <div className="p-6 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] flex items-center gap-2 mb-4">
+            <Typography.Title size="lg" as="h2" className="flex items-center gap-2 mb-4">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />
               {t('analytics.securityStatus')}
-            </h2>
+            </Typography.Title>
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]">
                 <span className="text-[var(--nova-text-secondary)] font-medium">{t('analytics.e2ee')}</span>

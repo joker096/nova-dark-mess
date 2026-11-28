@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconSettings as Settings, IconUserCheck as UserCheck} from '@tabler/icons-react';
+import {IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconSettings as Settings, IconUserCheck as UserCheck, IconBookmark as Bookmark} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
 import type { BottomTab } from '../types/navigation';
@@ -48,6 +48,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     { id: 'chats' as const, icon: MessageSquare, label: t('common.chats'), unread: unreadChats },
     { id: 'contacts' as const, icon: Users, label: t('common.contacts'), unread: unreadContacts },
     { id: 'channels' as const, icon: Megaphone, label: t('common.channels'), unread: unreadChannels },
+    { id: 'saved' as const, icon: Bookmark, label: t('common.saved'), unread: 0 },
     { id: 'profile' as const, icon: UserCheck, label: t('common.profile'), unread: 0 },
   ];
 

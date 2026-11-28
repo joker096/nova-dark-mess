@@ -60,6 +60,9 @@ const AnonymousMessengerScreen = lazy(() =>
 const SitesScreen = lazy(() =>
   import('./features/sites/SitesScreen').then((m) => ({ default: m.default })),
 );
+const SavedMessagesScreen = lazy(() =>
+  import('./components/SavedMessagesScreen').then((m) => ({ default: m.SavedMessagesScreen })),
+);
 const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
@@ -533,6 +536,7 @@ export default function App() {
       else if (screen === 'channel') setActiveBottomTab('channels');
       else if (screen === 'anonymous' || screen === 'contacts') setActiveBottomTab('contacts');
       else if (screen === 'profile') setActiveBottomTab('profile');
+      else if (screen === 'saved') setActiveBottomTab('saved');
       else if (screen === 'sites' || screen === 'analytics' || screen === 'mesh-map') {
         // These open as modals/full screens, keep current tab
       }
@@ -934,6 +938,16 @@ export default function App() {
             onBack={goBack}
             initialInvite={pendingContactInvite}
             onInviteConsumed={() => setPendingContactInvite(null)}
+          />
+        );
+      case 'saved':
+        return (
+          <SavedMessagesScreen
+            onBack={goBack}
+            onOpenChat={(chatId) => {
+              goBack();
+              navigate('chat', { chatId });
+            }}
           />
         );
       case 'chat':

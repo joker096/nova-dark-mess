@@ -25,6 +25,8 @@ interface MessageHoverActionsProps {
     text?: string;
     isPinned?: boolean;
     replyTo?: { id: string };
+    /** Whether this message is currently in the user's Saved list. */
+    isSaved?: boolean;
   };
   isMine: boolean;
   onReply: () => void;
@@ -35,6 +37,7 @@ interface MessageHoverActionsProps {
   onDelete: () => void;
   onReaction: () => void;
   onBlock: () => void;
+  onSave: () => void;
   hasThread: boolean;
   triggerRef: React.RefObject<HTMLElement | null>;
   isOpen: boolean;
@@ -52,6 +55,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
   onDelete,
   onReaction,
   onBlock,
+  onSave,
   hasThread,
   triggerRef,
   isOpen,
@@ -149,6 +153,19 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
           },
         ]
       : []),
+    ...([
+      {
+        key: msg.isSaved ? 'unsave' : 'save',
+        label: msg.isSaved ? t('chat.messageActions.unsave') : t('chat.messageActions.save'),
+        icon: <Flag className="w-4 h-4" />,
+        separatorBefore: true,
+        active: msg.isSaved,
+        onSelect: () => {
+          onClose();
+          onSave();
+        },
+      },
+    ]),
     ...(isMine
       ? [
           {
@@ -237,6 +254,19 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
             onClick={(e) => {
               e.stopPropagation();
               onPin();
+            }}
+          />
+        </NovaTooltip>
+        <NovaTooltip label={msg.isSaved ? t('chat.messageActions.unsave') : t('chat.messageActions.save')}>
+          <NovaIconButton
+            label={msg.isSaved ? t('chat.messageActions.unsave') : t('chat.messageActions.save')}
+            icon={<Flag className={`w-5 h-5 ${msg.isSaved ? 'text-[var(--nova-accent-color)]' : ''}`} />}
+            size={36}
+            active={msg.isSaved}
+            className={msg.isSaved ? 'text-[var(--nova-accent-color)]' : ''}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSave();
             }}
           />
         </NovaTooltip>

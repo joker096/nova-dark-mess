@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {IconActivity as Activity, IconGlobe as Globe, IconShieldExclamation as ShieldExclamation, IconShieldHeart as ShieldHeart, IconLink as Link, IconMinus as Minus, IconPlus as Plus} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
+import { Typography } from '../lib/ui';
 
 export interface MeshNode {
   id: string;
@@ -212,7 +213,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       <div className="absolute inset-x-0 top-0 z-30 px-6 py-4 bg-[#12131c]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Globe className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)]" />
-          <h2 className="text-sm font-semibold text-white" data-testid="mesh-radar-title">{t('meshMap.title')}</h2>
+          <Typography.Title size="sm" as="h2" data-testid="mesh-radar-title" className="text-white">{t('meshMap.title')}</Typography.Title>
         </div>
         {/* Zoom controls */}
         <div className="flex items-center gap-1">

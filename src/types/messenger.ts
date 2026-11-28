@@ -267,6 +267,18 @@ export interface ChannelPost {
   isPinned?: boolean;
   editedAt?: number;
   forwardedFrom?: string;
+  /**
+   * Sealed payload of an encrypted channel post (see
+   * `src/lib/channels/channelCrypto.ts`). When present, the text, media and
+   * poll fields above are empty until the post is opened in memory.
+   */
+  enc?: { iv: string; ct: string };
+  /** Key epoch the post was sealed with. */
+  e?: number;
+  /** Ed25519 signature of the channel over the sealed record. */
+  sig?: string;
+  /** Channel signing public key the signature was made with. */
+  signingPub?: string;
 }
 
 export interface SharedMediaItem {

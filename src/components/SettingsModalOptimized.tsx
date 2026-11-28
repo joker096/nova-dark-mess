@@ -4,6 +4,7 @@ import { SettingsProvider, useSettings } from '../context/SettingsContext';
 import { getSettingsTabs } from './settings/SettingsRegistry';
 import { SettingsTabs } from './settings/settingsPrimitives';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { IconX as X, IconSettings as SettingsIcon } from '@tabler/icons-react';
 
@@ -144,7 +145,7 @@ function SettingsModalInner({
                 <SettingsIcon className="w-4 h-4" />
               </div>
               <div>
-                <h2 id="settings-modal-title" className="text-sm font-bold leading-tight">
+                <Typography.Title size="sm" as="h2" id="settings-modal-title" className="leading-tight">
                   {t('settings.title')}
                 </h2>
                 <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">

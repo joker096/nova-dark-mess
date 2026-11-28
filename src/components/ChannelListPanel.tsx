@@ -14,7 +14,7 @@ import type { ChannelDraft, ChannelInfo } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { Avatar } from '../lib/ui';
 import { ChannelCreateModal } from './ChannelCreateModal';
-import { NovaBadge, NovaIconButton, NovaMenu } from '../lib/ui';
+import { NovaBadge, NovaIconButton, NovaMenu, Typography } from '../lib/ui';
 
 interface ChannelListPanelProps {
   channels: ChannelInfo[];
@@ -291,10 +291,10 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
       <div className="flex-1 space-y-1 overflow-y-auto px-3 pb-2 pt-1">
         {privateChannels.length > 0 && (
           <section className="mb-2">
-            <h2 className="mb-1.5 flex items-center gap-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+            <Typography.Label as="h2" className="mb-1.5 flex items-center gap-1 px-2">
               <Lock className="h-3 w-3" />
               {t('channel.privateChannels')}
-            </h2>
+            </Typography.Label>
             <div className="space-y-0.5">
               {privateChannels.map((channel) => {
                 const isActive = channel.id === activeChannelId;
@@ -317,7 +317,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         )}
         {followingChannels.length > 0 && (
           <section className="mb-2">
-            <h2 className="px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)] mb-1.5">{t('channel.following')}</h2>
+            <Typography.Label as="h2" className="px-2 mb-1.5">{t('channel.following')}</Typography.Label>
             <div className="space-y-0.5">
               {followingChannels.map((channel) => {
                 const isActive = channel.id === activeChannelId;
@@ -345,7 +345,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         )}
         {recommendedChannels.length > 0 && (
           <section className="mb-2">
-            <h2 className="px-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)] mb-1.5">{t('channel.recommended')}</h2>
+            <Typography.Label as="h2" className="px-2 mb-1.5">{t('channel.recommended')}</Typography.Label>
             <div className="space-y-0.5">
               {recommendedChannels.map((channel) => {
                 const isActive = channel.id === activeChannelId;

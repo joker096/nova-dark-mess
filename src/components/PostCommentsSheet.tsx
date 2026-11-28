@@ -3,6 +3,7 @@ import {IconMessageCircle as MessageCircle, IconSend as Send, IconX as X} from '
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 
 interface PostCommentsSheetProps {
   post: ChannelPost;
@@ -76,7 +77,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
       >
         <header className="flex h-[52px] shrink-0 items-center gap-2 border-b border-[var(--nova-border-color)] px-4 backdrop-blur-xl">
           <MessageCircle className="h-4 w-4 shrink-0 text-[var(--nova-accent-color)]" aria-hidden="true" />
-          <h2 id="post-comments-title" className="min-w-0 flex-1 truncate text-sm font-bold text-[var(--nova-text-primary)]">
+          <Typography.Title size="md" as="h2" id="post-comments-title" className="min-w-0 flex-1 truncate">
             {t('channel.commentsCount', { count: comments.length })}
           </h2>
           <button

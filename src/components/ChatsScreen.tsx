@@ -18,7 +18,7 @@ import {
   publishFolderUnreadCounts,
   selectFolder} from "../lib/chat/folders";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
-import { NovaIconButton, NovaMenu } from "../lib/ui";
+import { NovaIconButton, NovaMenu, Typography } from "../lib/ui";
 import { useAccount } from "../hooks/useAccount";
 import {
   IconSearch as Search,
@@ -1526,9 +1526,9 @@ export const ChatsScreen = forwardRef<
             onClick={(e) => e.stopPropagation()}
             className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4"
           >
-            <h3 className="font-bold text-base text-[var(--nova-text-primary)]">
+            <Typography.Title size="md" as="h3">
               {t('chats.startNewConversation')}
-            </h3>
+            </Typography.Title>
             <p className="text-xs text-[var(--nova-text-muted)]">
               {t('chats.addContactOrGroup')}
             </p>
