@@ -236,7 +236,7 @@ longPressTimerRef.current = window.setTimeout(() => {
     triggerHaptic('light');
   }, [onRejectJoin]);
 
-  const handleSelectionToggle = useCallback((e: React.MouseEvent) => {
+const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement> | React.MouseEvent) => {
     e.stopPropagation();
     onSelectionToggle?.();
   }, [onSelectionToggle]);
@@ -357,8 +357,8 @@ longPressTimerRef.current = window.setTimeout(() => {
   // Badge components
   const renderBadges = () => (
     <div className="flex items-center gap-1.5 shrink-0">
-      {isPinned && (
-        <NovaTooltip content={t('common.unpin', { defaultValue: 'Unpin' })} position="top">
+{isPinned && (
+        <NovaTooltip label={t('common.unpin', { defaultValue: 'Unpin' })} position="top">
           <div className="text-[var(--nova-text-muted)]" aria-hidden="true">
             <Pin className="w-3.5 h-3.5 fill-current rotate-45" />
           </div>
@@ -384,8 +384,8 @@ longPressTimerRef.current = window.setTimeout(() => {
           {t('chats.joinWaiting')}
         </span>
       )}
-      {isMuted && (
-        <NovaTooltip content={t('common.unmute', { defaultValue: 'Unmute' })} position="top">
+{isMuted && (
+        <NovaTooltip label={t('common.unmute', { defaultValue: 'Unmute' })} position="top">
           <div className="text-[var(--nova-text-muted)]" aria-hidden="true">
             <BellOff className="w-3.5 h-3.5" />
           </div>

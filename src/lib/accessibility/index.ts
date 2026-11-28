@@ -12,8 +12,6 @@ export {
   useReducedMotion,
   usePrefersReducedMotion,
   useAnimationDuration,
-  useFocusRestore,
-  useAutoFocus,
   useArrowNavigation,
   useSkipLink,
   useHeadingStructure,

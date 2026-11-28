@@ -94,6 +94,7 @@ export interface ChatItem {
   unreadCount?: number;
   isPinned?: boolean;
   isChannel?: boolean;
+  isBot?: boolean;
   type: 'direct' | 'group' | 'channel';
   category?: string;
   members?: string[];

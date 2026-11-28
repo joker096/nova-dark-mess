@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useMemo } from 'react';
+import React, { useCallback, useState, useMemo, useEffect } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useSettings } from '../../../context/SettingsContext';
 import { useSecurity } from '../../../hooks/useSecurity';
@@ -23,9 +23,89 @@ import {
   IconBox as BoxIcon,
   IconChevronRight as ChevronRightIcon,
   IconSparkles as Sparkles,
+  IconWifi as WifiIcon,
+  IconSignal5g as SignalIcon,
+  IconPlane as RoamingIcon,
+  IconPhoto as PhotoIcon,
+  IconVideo as VideoIcon,
+  IconFile as FileIcon,
+  IconMicrophone as MicIcon,
+  IconVideo as VideoNoteIcon,
+  IconCheck as CheckIcon,
+  IconX as XIcon,
 } from '@tabler/icons-react';
 import { downloadMyDataExport } from '../../../lib/dataExport';
 import { createPortal } from 'react-dom';
+import { loadMediaPreferences, saveMediaPreferences, MEDIA_PREFERENCES_EVENT, type MediaPreferences, type MediaType, type NetworkCondition, type NetworkAutoDownloadSettings, MEDIA_TYPE_LABELS, NETWORK_CONDITION_LABELS } from '../../../lib/ui/mediaPreferences';
+
+const MEDIA_TYPE_ICONS: Record<MediaType, React.ReactNode> = {
+  photo: <PhotoIcon className="w-4 h-4" />,
+  video: <VideoIcon className="w-4 h-4" />,
+  file: <FileIcon className="w-4 h-4" />,
+  voice: <MicIcon className="w-4 h-4" />,
+  videoNote: <VideoNoteIcon className="w-4 h-4" />,
+};
+
+const AutoDownloadMediaType: React.FC<{
+  mediaType: MediaType;
+  network: NetworkCondition;
+  prefs: MediaPreferences;
+  onChange: (network: NetworkCondition, mediaType: MediaType, field: 'enabled' | 'maxSizeMB', value: boolean | number) => void;
+  t: ReturnType<typeof useLanguage>['t'];
+}> = ({ mediaType, network, prefs, onChange, t }) => {
+  const networkKey = `autoDownload${network.charAt(0).toUpperCase() + network.slice(1)}` as keyof MediaPreferences;
+  const rule = prefs[networkKey]?.[mediaType] ?? { enabled: true, maxSizeMB: 0 };
+  const isEnabled = rule.enabled;
+  const maxSizeMB = rule.maxSizeMB;
+
+  const toggleEnabled = () => {
+    onChange(network, mediaType, 'enabled', !isEnabled);
+  };
+
+  const handleMaxSizeChange = (value: number) => {
+    onChange(network, mediaType, 'maxSizeMB', Math.max(0, value));
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-[var(--nova-overlay-weak)]/50 transition">
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--nova-surface-raised)]/50 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]">
+        {MEDIA_TYPE_ICONS[mediaType]}
+      </div>
+      <span className="text-[10px] text-[var(--nova-text-secondary)] text-center px-1 leading-tight">
+        {t(`settings.autoDownload.mediaTypes.${mediaType}`, MEDIA_TYPE_LABELS[mediaType])}
+      </span>
+      <label className="flex items-center gap-1.5 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={isEnabled}
+          onChange={toggleEnabled}
+          className="w-3.5 h-3.5 rounded border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/30 transition cursor-pointer"
+          aria-label={t(`settings.autoDownload.mediaTypes.${mediaType}`, MEDIA_TYPE_LABELS[mediaType])}
+        />
+      </label>
+      {isEnabled && maxSizeMB > 0 && (
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] text-[var(--nova-text-muted)]">≤</span>
+          <input
+            type="number"
+            min="0"
+            max="2000"
+            value={maxSizeMB}
+            onChange={(e) => handleMaxSizeChange(parseInt(e.target.value) || 0)}
+            className="w-14 px-1.5 py-0.5 text-[10px] text-[var(--nova-text-primary)] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded focus:border-[var(--nova-accent-color)] focus:outline-none"
+            aria-label={t('settings.autoDownload.maxSizeMB', 'Max size (MB)')}
+          />
+          <span className="text-[10px] text-[var(--nova-text-muted)]">MB</span>
+        </div>
+      )}
+      {!isEnabled && (
+        <span className="text-[10px] text-[var(--nova-text-muted)] italic">
+          {t('settings.autoDownload.disabled', 'Disabled')}
+        </span>
+      )}
+    </div>
+  );
+};
 
 export const DataTab = React.memo(function DataTab() {
   const { t } = useLanguage();
@@ -37,6 +117,32 @@ export const DataTab = React.memo(function DataTab() {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportStep, setExportStep] = useState(0);
   const [exportFileName, setExportFileName] = useState('');
+  const [mediaPrefs, setMediaPrefs] = useState<MediaPreferences>(() => loadMediaPreferences());
+
+  useEffect(() => {
+    const handlePrefsChange = (event: CustomEvent<MediaPreferences>) => {
+      setMediaPrefs(event.detail);
+    };
+    window.addEventListener(MEDIA_PREFERENCES_EVENT, handlePrefsChange as EventListener);
+    return () => window.removeEventListener(MEDIA_PREFERENCES_EVENT, handlePrefsChange as EventListener);
+  }, []);
+
+  const updateAutoDownloadSetting = (network: NetworkCondition, mediaType: MediaType, field: 'enabled' | 'maxSizeMB', value: boolean | number) => {
+    const networkKey = `autoDownload${network.charAt(0).toUpperCase() + network.slice(1)}` as keyof MediaPreferences;
+    const currentNetworkSettings = mediaPrefs[networkKey] as NetworkAutoDownloadSettings;
+    const nextPrefs: MediaPreferences = {
+      ...mediaPrefs,
+      [networkKey]: {
+        ...currentNetworkSettings,
+        [mediaType]: {
+          ...currentNetworkSettings[mediaType],
+          [field]: value,
+        },
+      },
+    };
+    const saved = saveMediaPreferences(nextPrefs);
+    setMediaPrefs(saved);
+  };
 
   const storageBreakdown = useMemo(() => {
     const sizes = {
@@ -170,6 +276,39 @@ export const DataTab = React.memo(function DataTab() {
       </SettingsSection>
 
       <SettingsSection
+        title={t('settings.autoDownload')}
+        icon={<DownloadIcon className="w-3.5 h-3.5" />}
+        description={t('settings.autoDownloadDesc')}
+      >
+        <div className="px-1 py-2 space-y-4">
+          {(['mobile', 'wifi', 'roaming'] as NetworkCondition[]).map((network) => (
+            <div key={network} className="space-y-3 p-3 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]/30">
+              <div className="flex items-center gap-2.5">
+                {network === 'mobile' && <SignalIcon className="w-5 h-5 text-[var(--nova-text-secondary)]" />}
+                {network === 'wifi' && <WifiIcon className="w-5 h-5 text-[var(--nova-text-secondary)]" />}
+                {network === 'roaming' && <RoamingIcon className="w-5 h-5 text-[var(--nova-text-secondary)]" />}
+                <span className="text-[13px] font-medium text-[var(--nova-text-primary)]">
+                  {t(`settings.autoDownload.${network}`, NETWORK_CONDITION_LABELS[network])}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 ml-7.5">
+                {(['photo', 'video', 'file', 'voice', 'videoNote'] as MediaType[]).map((mediaType) => (
+                  <AutoDownloadMediaType
+                    key={mediaType}
+                    mediaType={mediaType}
+                    network={network}
+                    prefs={mediaPrefs}
+                    onChange={updateAutoDownloadSetting}
+                    t={t}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
         title={t('settings.dataBackup')}
         icon={<DatabaseIcon className="w-3.5 h-3.5" />}
       >
@@ -223,7 +362,7 @@ export const DataTab = React.memo(function DataTab() {
             onClick={handleClearAllData}
             disabled={clearDataConfirm}
             tone="danger"
-            badge={clearDataConfirm ? <X className="w-4 h-4" /> : <ChevronRightIcon className="w-4 h-4" />}
+            badge={clearDataConfirm ? <XIcon className="w-4 h-4" /> : <ChevronRightIcon className="w-4 h-4" />}
             testId="settings-clear-all-data"
           />
           {clearDataConfirm && (
