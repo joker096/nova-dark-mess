@@ -93,7 +93,7 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   const [showSwipeActions, setShowSwipeActions] = useState(false);
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const itemRef = useRef<HTMLDivElement>(null);
-  const longPressTimerRef = useRef<number>();
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Swipe threshold for revealing actions
   const SWIPE_THRESHOLD = 80;
@@ -102,10 +102,10 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches[0];
     setTouchStart({ x: touch.clientX, y: touch.clientY });
-    longPressTimerRef.current = window.setTimeout(() => {
+longPressTimerRef.current = window.setTimeout(() => {
       onLongPress?.(touch.clientX, touch.clientY);
       triggerHaptic('medium');
-    }, 500);
+    }, 500) as unknown as ReturnType<typeof setTimeout>;
   }, [onLongPress]);
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
