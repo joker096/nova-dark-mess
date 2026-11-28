@@ -23,7 +23,7 @@ import {
   IconUser as UserIcon,
 } from '@tabler/icons-react';
 import { SOUND_IDS, SOUNDS, playSound, saveSoundId, loadSoundId, type SoundId } from '../../../lib/notifications/sounds';
-import { getMutedContacts, getPriorityContacts, setNotificationException, type NotificationLevel } from '../../../lib/notifications/notificationPrefs';
+import { getMutedContacts, getPriorityContacts, setNotificationException, getNotificationExceptions, type NotificationLevel } from '../../../lib/notifications/notificationPrefs';
 import { CONTACT_PROFILES } from '../../../data/mockMessengerData';
 
 const NOTIFICATION_LEVELS: IconSegmentOption<NotificationLevel>[] = [
@@ -61,6 +61,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
 
   const mutedContacts = useMemo(() => getMutedContacts(), []);
   const priorityContacts = useMemo(() => getPriorityContacts(), []);
+  const exceptions = useMemo(() => getNotificationExceptions(), []);
 
   const getContactName = (contactId: string) => {
     const profile = CONTACT_PROFILES[contactId];
@@ -82,7 +83,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
     emptyText,
     testIdPrefix,
   }: {
-    contacts: Array<{ id: string; level: NotificationLevel }> | string[];
+    contacts: Array<{ contactId: string; remainingMs: number }> | string[];
     search: string;
     setSearch: (v: string) => void;
     showList: boolean;
@@ -91,7 +92,9 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
     emptyText: string;
     testIdPrefix: string;
   }) => {
-    const items = Array.isArray(list[0]) ? list : list.map((c: any) => ({ id: c.id || c, level: c.level || 'none' }));
+    const items = list.length > 0 && 'contactId' in list[0]
+      ? (list as Array<{ contactId: string; remainingMs: number }>).map(c => ({ id: c.contactId, level: exceptions[c.contactId] || 'none' as NotificationLevel }))
+      : (list as string[]).map(c => ({ id: c, level: exceptions[c] || 'none' as NotificationLevel }));
     const filtered = useMemo(() => {
       if (!search) return items;
       const q = search.toLowerCase();
@@ -290,7 +293,6 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
               setShowList: setShowMutedList,
               title: t('settings.mutedContacts'),
               emptyText: t('settings.noMutedContacts'),
-              level: 'none',
               testIdPrefix: 'settings-muted',
             })}
             {renderContactList({
@@ -301,7 +303,6 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
               setShowList: setShowPriorityList,
               title: t('settings.priorityContacts'),
               emptyText: t('settings.noPriorityContacts'),
-              level: 'all',
               testIdPrefix: 'settings-priority',
             })}
           </div>

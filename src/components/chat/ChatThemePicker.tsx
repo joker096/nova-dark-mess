@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { IconPalette, IconX, IconCheck, IconLock } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePremium } from '../../hooks/usePremium';
-import { NovaTooltip } from '../../lib/ui';
+import { NovaTooltip, Typography } from '../../lib/ui';
 import type { ChatTheme } from './chatTheme';
 
 interface ChatThemePickerProps {
@@ -130,7 +130,7 @@ export const ChatThemePicker: React.FC<ChatThemePickerProps> = ({
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-[var(--nova-text-primary)]">{t('chat.themePicker', 'Chat theme')}</h3>
+          <Typography.Title size="md" as="h3">{t('chat.themePicker', 'Chat theme')}</Typography.Title>
           <button
             type="button"
             onClick={onClose}

@@ -1,8 +1,8 @@
 # Платные подписки на каналы: доставка ключей
 
-Статус: дизайн; **этап 0 реализован частично** (§16): посты собственных
-каналов шифруются at rest в `src/lib/channels/channelCrypto.ts`. Решение по
-схеме — §5, рекомендуемый вариант B.
+Статус: дизайн; **этапы 0 и 1 реализованы** (§16): посты собственных каналов
+шифруются at rest, сертификаты, entitlement-токены, эпохи и конверты ключей —
+на сервере и в клиентских модулях. Решение по схеме — §5, вариант B.
 Связанные документы: [product-improvement-plan.md](product-improvement-plan.md) §3.3,
 [monetization-roadmap.md](monetization-roadmap.md) §7.3, [monetization-phase-b-spec.md](monetization-phase-b-spec.md).
 
@@ -20,7 +20,7 @@
 | Есть | Где | Что это даёт |
 |---|---|---|
 | Подписка на канал — локальный флаг | `src/lib/social/channelSubscriptions.ts` | «Подписан» — это `localStorage`, сервер о ней не знает. Переиспользуем для бесплатных каналов, но не для платных |
-| Каналы и посты — локальные моки | `data/mockMessengerData.ts`, `src/lib/social/store.ts` (`nova_channel_posts_v1`) | Серверных эндпоинтов каналов нет; посты лежат открытым текстом в localStorage |
+| Каналы и посты | `data/mockMessengerData.ts`, `src/lib/social/store.ts` (`nova_channel_posts_v1`) | UI читает локальные посты; свои каналы шифруются at rest (этап 0), а серверное хранение шифротекста добавлено на этапе 1 (`/api/channels/:id/posts`) |
 | Identity: Ed25519 + X25519 | `src/lib/crypto/identity.ts` | `fingerprint = SHA-256(signingPub)`, X25519-секрет выводится из мнемоники. Готовый получатель ключа |
 | AES-256-GCM | `src/lib/crypto/aes.ts` | Шифрование постов и обёрток |
 | ECIES-подобный DH | `src/lib/crypto/ratchet.ts`, `postQuantum.ts` | X25519 + HKDF уже используется, примитивы проверены |
@@ -276,11 +276,14 @@ CH1.<base64url({v,ch,fp,x25519Pub,exp,o})>.<HMAC-SHA256(secret)>
 |---|---|---|---|
 | POST | `/api/channels/register` | подпись канала | сертификат канала (§6.1) |
 | PUT | `/api/channels/:id/meta` | подпись канала | access/price/plans/preview |
-| POST | `/api/channels/:id/checkout` | подпись канала не нужна | создать order + PaymentO |
+| POST | `/api/channels/:id/checkout` | подпись канала не нужна | создать order + PaymentO (этап 2, не реализовано) |
 | GET | `/api/channels/:id/entitlement` | `CH1`-токен | статус и срок |
 | GET | `/api/channels/:id/epochs/current` | нет | подписанная мета эпохи |
 | GET | `/api/channels/:id/envelopes/:e` | `CH1`-токен | конверт подписчика |
 | PUT | `/api/channels/:id/envelopes/:e` | подпись канала | батч конвертов (≤500) |
+| PUT | `/api/channels/:id/posts` | подпись канала | батч шифротекста постов (≤100) |
+| GET | `/api/channels/:id/posts` | `CH1`-токен для платных | посты `enc`+`sig`, `since`/`limit` |
+| DELETE | `/api/channels/:id/posts/:postId` | подпись канала | удалить шифротекст поста |
 | POST | `/api/channels/:id/epochs` | подпись канала | объявить эпоху |
 | POST | `/api/channels/:id/revoke` | подпись канала | отозвать entitlement |
 | POST | `/api/paymento/ipn` | подпись PaymentO | существующий, добавить `kind=channel_sub` |
@@ -299,6 +302,7 @@ channels/<ch>/channel.json
 channels/<ch>/epochs/<e>.json
 channels/<ch>/entitlements/<fp>.json
 channels/<ch>/envelopes/<e>/<fp>.json
+channels/<ch>/posts/<postId>.json
 channel-orders/<orderId>.json
 ```
 
@@ -307,6 +311,14 @@ channel-orders/<orderId>.json
 
 Сервер **не** хранит `K_e`, открытый текст и приватные ключи. Он хранит
 шифротекст постов, конверты и метаданные подписки.
+
+Запись поста (`PUT .../posts`) проверяется строго: подпись `SK_ch`, `e` не
+выше объявленной эпохи, `signingPub` совпадает с сертификатом, а поля
+`title`/`text`/`image`/`poll`/`sticker`/`comments` должны быть пустыми —
+открытый текст отвергается (R1). Хранится только whitelist открытых
+метаданных + `enc`/`sig`; запланированные посты не выдаются до
+`scheduledFor`. Чтение платного канала — только с активным entitlement; после
+отзыва `GET .../posts` отвечает 403.
 
 ## 12. Клиент
 
@@ -388,7 +400,7 @@ channel-orders/<orderId>.json
 | Этап | Содержание | Оценка |
 |---|---|---|
 | 0 | Формат `enc`+`sig`, ключи эпох, шифрование постов для всех каналов (в т.ч. бесплатных), кэш и рендер | 4–5 дней; **✅ авторская сторона** (см. ниже) |
-| 1 | Сертификат канала, регистрация, entitlement-токен, конверты, `pending_grant` (флаг, без денег) | 1–1.5 недели |
+| 1 | Сертификат канала, регистрация, entitlement-токен, конверты, `pending_grant` (флаг, без денег) | 1–1.5 недели; **✅ без UI** (см. ниже) |
 | 2 | PaymentO checkout/IPN для каналов, paywall UI, планы | 1 неделя |
 | 3 | Ротация/отзыв, мультидевайс, офлайн-истечение, grant daemon | 1 неделя |
 | 4 | История для новых подписчиков, тиры, аналитика | отдельно |
@@ -415,10 +427,36 @@ channel-orders/<orderId>.json
 Сигнатура `sealChannelPost` уже принимает эпоху, поэтому переход на случайный
 `K_e` из конверта не меняет вызовы.
 
-Не сделано и остаётся на этапы 1–3: сертификат канала и проверка `signingPub`
-по нему (сейчас ключ выводится локально), конверты и entitlement-токен,
-шифрование постов каналов, которыми владеет кто-то другой (читательская
-сторона), ротация эпох и отзыв, офлайн-кэш ключей с `exp`.
+Осталось на этапы 1–3: проверка `signingPub` по сертификату в авторском
+пайплайне шифрования, читательская сторона постов (скачивание и расшифровка
+чужих каналов), ротация эпох из UI и офлайн-кэш ключей с `exp`.
+
+### Статус этапа 1 (2026-11-28)
+
+Сделано без платежей и без paywall-UI (это этап 2):
+
+- сервер (`server.js`): `POST /api/channels/register`, `GET /api/channels/:id`,
+  `PUT /api/channels/:id/meta`, `POST /api/channels/:id/epochs`,
+  `GET /api/channels/:id/epochs/current`, `POST /api/channels/:id/subscribe`,
+  `GET /api/channels/:id/entitlement`, `GET|PUT /api/channels/:id/envelopes/:e`,
+  `GET /api/channels/:id/pending`, `POST /api/channels/:id/revoke`,
+  `PUT|GET /api/channels/:id/posts` и `DELETE /api/channels/:id/posts/:postId`
+  (хранение только шифротекста);
+- авторизация автора — подпись `SK_ch` над `METHOD\nPATH\nSHA-256(body)\nts\nnonce`
+  (nonce гасится, окно 5 мин); подписчик ходит с `CH1.<payload>.<HMAC>`;
+- `pending_grant` → `active` при загрузке конверта автором; отзыв отдельным
+  эндпоинтом, истечение вычисляется при чтении;
+- клиент: `src/lib/channels/channelSigning.ts` (сертификат, эпохи, подпись
+  запросов), `channelEnvelopes.ts` (wrap/unwrap `K_e`), `paidChannelApi.ts`,
+  `paidAccess.ts` (статус/токен локально) и `src/hooks/useChannelAccess.ts`
+  (`requestAccess`, `refresh`, `unlockEpoch`);
+- тесты: `channelSigning.test.ts`, `channelEnvelopes.test.ts`,
+  `paidAccess.test.ts` и блок «server: paid channels» в `src/server.test.ts`.
+
+Не сделано: UI paywall/заглушек и подключение `useChannelAccess` к
+`ChannelScreen` (этап 2), загрузка/скачивание постов из UI (API готов, но
+`ChannelScreen` пока читает только локальные посты), ротация из UI, grant
+daemon, деньги и `POST /api/channels/:id/checkout` + `kind=channel_sub` в IPN.
 
 Этап 0 полезен сам по себе: шифрует каналы at rest и проверяет пайплайн без
 биллинга. Этап 1 можно тестировать на бесплатных «платных» каналах с ручной

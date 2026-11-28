@@ -147,7 +147,7 @@ function SettingsModalInner({
               <div>
                 <Typography.Title size="sm" as="h2" id="settings-modal-title" className="leading-tight">
                   {t('settings.title')}
-                </h2>
+                </Typography.Title>
                 <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">
                   {t('settings.subtitle')}
                 </p>

@@ -9,6 +9,7 @@ import {
   IconShield as Shield,
   IconMessageCircle as MessageSquare,
   IconVolumeOff as VolumeX,
+  IconLayoutDashboard as LayoutDashboard,
 } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';

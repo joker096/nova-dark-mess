@@ -125,7 +125,7 @@ import {
 import { renderMarkdown } from '../lib/markdown';
 import { suggestSmartReplies } from '../lib/chat/smartReplies';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
-import { Avatar } from '../lib/ui';
+import { Avatar, Typography } from '../lib/ui';
 import { useAccount } from '../hooks/useAccount';
 import {
   MEDIA_PREFERENCES_EVENT,
@@ -137,7 +137,6 @@ import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import {
   saveMessage as saveSavedMessage,
   unsaveMessage as unsaveSavedMessage,
-  isSaved as isMessageSaved,
 } from '../lib/messaging/savedMessages';
 import { dbInstance } from '../lib/storage/db';
 import {
@@ -463,6 +462,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isContactVerified, setIsContactVerified] = useState(false);
   const [phishingAnalyses, setPhishingAnalyses] = useState<Record<string, ReturnType<typeof analyzeMessageForPhishing>>>({});
   const [dismissedPhishingWarnings, setDismissedPhishingWarnings] = useState<Set<string>>(new Set());
+  // Slow mode (group only): seconds between messages; admin sets it, all
+  // members including the admin are bound by it.
+  const [slowModeSeconds, setSlowModeSeconds] = useState<number>(0);
+  const [slowModeDraft, setSlowModeDraft] = useState('');
   const [isDemo, setIsDemo] = useState<boolean | null>(() => {
     if (!identity || chatItem?.type !== 'direct') return null;
     return isDemoPeer(chatId);
@@ -554,6 +557,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         groupId: chatId,
         localFingerprint,
         members: isGroupChat ? groupMembersKey.split('|').filter(Boolean) : [],
+        slowModeSeconds: isGroupChat ? slowModeSeconds : 0,
         sendToPeer: async (peer, payload) => {
           const toBot = Boolean(peer) && botGroupPeersRef.current.includes(peer);
           if (toBot) {
@@ -844,6 +848,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     persistGroupMembers(members);
     setNewMemberFingerprint('');
     triggerPinnedToast(t('chat.memberAdded'));
+  };
+
+  const handleSetSlowMode = () => {
+    if (!currentUserIsGroupAdmin) {
+      triggerPinnedToast(t('chat.adminOnly'));
+      return;
+    }
+    const seconds = Math.max(0, Math.floor(Number(slowModeDraft || 0)));
+    setSlowModeSeconds(seconds);
+    setSlowModeDraft('');
+    groupManager.setSlowModeSeconds(seconds);
+    triggerPinnedToast(
+      seconds === 0 ? t('chat.slowModeOffSet') : t('chat.slowModeSet', { seconds: String(seconds) }),
+    );
   };
 
   const handleApproveJoinRequest = async (member: string) => {
@@ -3605,6 +3623,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSendMessage = (customText?: string, forcedReplyTo?: ChatMessage | null) => {
     const text = (customText ?? inputTextRef.current).trim();
 
+    // Slow mode: block sends while the cooldown is running.
+    if (isGroupChat && !groupManager.canSend()) {
+      const remaining = Math.ceil(groupManager.slowModeRemainingMs() / 1000);
+      triggerPinnedToast(
+        t('chat.slowModeWait', { seconds: String(remaining) }),
+      );
+      return;
+    }
+
     const messageId = 'm-' + Date.now();
     const activeReply = forcedReplyTo !== undefined ? forcedReplyTo : replyingTo;
     const currentAttachment = stagedAttachment;
@@ -6345,6 +6372,42 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               ) : (
                 <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.adminOnly')}</p>
               )}
+            </div>
+
+            {/* Slow mode (admin only) */}
+            <div className="p-3 border-t border-[var(--nova-border-subtle)]">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+                  {t('chat.slowMode')}
+                </span>
+                <span className="text-[10px] text-[var(--nova-text-secondary)]">
+                  {slowModeSeconds === 0 ? t('chat.slowModeOff') : `${slowModeSeconds} ${t('chat.slowModeSec')}`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  value={slowModeDraft}
+                  onChange={(event) => setSlowModeDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') void handleSetSlowMode();
+                  }}
+                  placeholder="0"
+                  aria-label={t('chat.slowModeSeconds')}
+                  className="w-16 min-w-0 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-2 py-1.5 text-xs text-[var(--nova-text-primary)] outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleSetSlowMode()}
+                  disabled={!currentUserIsGroupAdmin}
+                  className="px-2.5 py-1.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[10px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer shrink-0"
+                  title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
+                >
+                  {t('common.save')}
+                </button>
+              </div>
+              <p className="mt-1 text-[9px] text-[var(--nova-text-muted)]">
+                {t('chat.slowModeHint')}
+              </p>
             </div>
           </div>
         </div>

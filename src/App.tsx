@@ -879,6 +879,11 @@ export default function App() {
     onToggleSubscriberPrivacy: toggleChannelSubscriberPrivacy,
     initialCommentsPostId: pendingCommentsPostId,
     onInitialCommentsHandled: () => setPendingCommentsPostId(null),
+    localFingerprint: identity?.fingerprint ?? null,
+    onChannelJoinRequest: (channelId) => {
+      // Owner-side request handling lives in localStorage; nothing to relay.
+      void channelId;
+    },
   };
 
   // Desktop main stage.

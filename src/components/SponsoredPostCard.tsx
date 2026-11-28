@@ -189,9 +189,9 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
             />
           </div>
 
-          <h3 className="mt-3 text-[14.5px] font-bold leading-snug text-[var(--nova-text-primary)]">
+          <Typography.Title size="md" as="h3" className="mt-3 leading-snug">
             {campaign.headline}
-          </h3>
+          </Typography.Title>
           <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#a0a5b2]">
             {campaign.body}
           </p>

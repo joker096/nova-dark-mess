@@ -6,6 +6,7 @@ import {IconPlus as Plus,
   IconUserCheck as UserCheck,
   IconStar as Star,
   IconLogin as LogOut,
+  IconTrash as TrashX,
 } from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui';
 import { removeAccount, setPrimaryAccount } from '../lib/account/multiAccount';

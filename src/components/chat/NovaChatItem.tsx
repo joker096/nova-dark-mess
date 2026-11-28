@@ -508,7 +508,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-0.5">
             <div className="flex items-center gap-1 truncate">
-              <h2 className="font-semibold text-[var(--nova-text-primary)] text-[13px] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
+              <h2 className="nova-title-md truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
                 {chat.name}
               </h2>
               {chat.isBot && (

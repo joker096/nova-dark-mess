@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
 import {IconX as X,
@@ -297,9 +298,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl animate-in slide-in-from-bottom-2"
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">
+          <Typography.Title size="lg" as="h3">
             {existingGroup ? 'Group Settings' : 'Create Group'}
-          </h3>
+          </Typography.Title>
           <button
             onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
             className="p-1 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]"
@@ -454,9 +455,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         {activeTab === 'members' && session && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)]">
-                {t('group.members')} ({members.length})
-              </h4>
+              <Typography.Label as="h4">{t('group.members')} ({members.length})</Typography.Label>
               <button
                 onClick={handleAddMember}
                 className="px-3 py-1.5 text-xs font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 flex items-center gap-1.5"
@@ -516,9 +515,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             {session && (
               <div className="pt-4 border-t border-[var(--nova-border-subtle)]">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-medium text-sm text-[var(--nova-text-secondary)]">
-                    {t('group.session')}
-                  </h4>
+                  <Typography.Label as="h4">{t('group.session')}</Typography.Label>
                   <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
                     v{session.version} • {session.members.length} members
                   </span>
@@ -547,9 +544,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         {activeTab === 'manage' && session && (
           <div className="space-y-4">
             <div>
-              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)] mb-2">
-                {t('group.dangerZone')}
-              </h4>
+              <Typography.Label as="h4" className="mb-2">{t('group.dangerZone')}</Typography.Label>
               <button
                 onClick={() => {
                   if (confirm(t('group.confirmDelete'))) {
@@ -565,9 +560,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             </div>
 
             <div>
-              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)] mb-2">
-                {t('group.exportImport')}
-              </h4>
+              <Typography.Label as="h4" className="mb-2">{t('group.exportImport')}</Typography.Label>
               <div className="space-y-2">
                 <button
                   onClick={() => {

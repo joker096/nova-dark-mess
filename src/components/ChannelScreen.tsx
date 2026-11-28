@@ -34,6 +34,7 @@ import {
   IconZoomOut as ZoomOut,
   IconDownload as Download,
   IconMessageShare as MessageShare,
+  IconMessageCircle as MessageCircle,
   IconTrendingUp as TrendingUp,
   IconTrendingDown as TrendingDown,
   IconCurrencyDollar as DollarSign,
@@ -48,6 +49,11 @@ import {
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
 import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar, Typography } from '../lib/ui';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
+import {
+  getPendingChannelJoinRequests,
+  setChannelJoinRequestStatus,
+  upsertChannelJoinRequest,
+} from '../lib/social/channelJoinRequests';
 import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
 import type {
@@ -120,6 +126,10 @@ interface ChannelScreenProps {
   onToggleAdmin?: (memberId: string, makeAdmin: boolean) => void;
   /** Set the linked discussion group for the channel. */
   onSetDiscussionGroup?: (discussionGroupId: string | undefined) => void;
+  /** Local device fingerprint (used to tag join requests). */
+  localFingerprint?: string | null;
+  /** Fired when a visitor requests to join this private channel. */
+  onChannelJoinRequest?: (channelId: string, name?: string) => void;
 }
 
 const POST_REACTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉', '😍', '😎', '🙏', '💯', '🤔', '😢', '😡', '🎊', '🍻', '🎁', '👀', '💪'];
@@ -169,6 +179,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onRemoveAdmin,
   onToggleAdmin,
   onSetDiscussionGroup,
+  localFingerprint,
+  onChannelJoinRequest,
 }) => {
   const { t, language } = useLanguage();
   const { checkout, canUse } = usePremium();
@@ -333,12 +345,30 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     showToast(next ? t('channel.subscribed') : t('channel.unsubscribed'));
   };
 
+  const requestToJoin = () => {
+    if (!channelId || !localFingerprint) return;
+    upsertChannelJoinRequest(channelId, { fingerprint: localFingerprint });
+    setMyJoinRequestStatus('pending');
+    onChannelJoinRequest?.(channelId, undefined);
+    showToast(t('channel.joinRequestSent'));
+  };
+
   const toggleNotifications = () => {
     const next = !notificationsEnabled;
     setNotificationsEnabled(next);
     setNotificationsEnabledForChannel(channelId, next);
     showToast(next ? t('channel.notificationsEnabled') : t('channel.notificationsDisabled'));
   };
+  const [joinRequestsOpen, setJoinRequestsOpen] = useState(false);
+  const [myJoinRequestStatus, setMyJoinRequestStatus] = useState<'pending' | 'approved' | 'rejected' | null>(null);
+
+  useEffect(() => {
+    if (!channel || channel.visibility !== 'private' || !localFingerprint) return;
+    const pending = getPendingChannelJoinRequests(channelId).find(
+      (request) => request.fingerprint === localFingerprint,
+    );
+    setMyJoinRequestStatus(pending ? pending.status : null);
+  }, [channel, localFingerprint]);
   const [createChannelOpen, setCreateChannelOpen] = useState(false);
   const [postComposerOpen, setPostComposerOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<ChannelPost | null>(null);
@@ -1075,22 +1105,40 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                 {/* Subscribe/Notifications button - like Telegram */}
                 <NovaIconButton
-                  label={!subscribed
+                  label={
+                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
+                      ? t('channel.requestToJoin')
+                    : !subscribed
                     ? t('channel.subscribe')
                     : notificationsEnabled
                     ? t('channel.disableNotifications')
                     : t('channel.enableNotifications')}
-                  icon={!subscribed ? <Bell /> : notificationsEnabled ? <Bell /> : <BellOff />}
+                  icon={
+                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
+                      ? <Users />
+                      : !subscribed
+                      ? <Bell />
+                      : notificationsEnabled
+                      ? <Bell />
+                      : <BellOff />}
                   size={36}
                   variant="ghost"
                   className={`transition active:scale-95 cursor-pointer ${
-                    !subscribed
+                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
+                      ? 'text-emerald-400 hover:bg-emerald-500/10'
+                      : !subscribed
                       ? 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                       : notificationsEnabled
                       ? 'text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15'
                       : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-secondary)]'
                   }`}
-                  onClick={subscribed ? toggleNotifications : toggleSubscription}
+                  onClick={
+                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
+                      ? requestToJoin
+                      : subscribed
+                      ? toggleNotifications
+                      : toggleSubscription
+                  }
                   aria-pressed={subscribed && notificationsEnabled}
                 />
 
@@ -1190,6 +1238,19 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                             label: t('channel.manageAdmins', 'Manage admins'),
                             icon: <Users />,
                             onSelect: openAdmins,
+                          },
+                        ]
+                      : []),
+                    ...(channel.isOwned && channel.visibility === 'private'
+                      ? [
+                          {
+                            key: 'join-requests',
+                            label: t('channel.joinRequests', 'Join requests'),
+                            icon: <Users />,
+                            onSelect: () => {
+                              setAdminsPanelOpen(false);
+                              setJoinRequestsOpen(true);
+                            },
                           },
                         ]
                       : []),
@@ -2510,6 +2571,69 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
 
             <button onClick={() => setAdminsPanelOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-surface-hover)] mt-2">
+              {t('common.close')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Channel Join Requests Panel (owner only) */}
+      {joinRequestsOpen && channel?.visibility === 'private' && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setJoinRequestsOpen(false)}>
+          <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <Typography.Title size="lg" as="h2">{t('channel.joinRequests', 'Join requests')}</Typography.Title>
+              <button onClick={() => setJoinRequestsOpen(false)} aria-label={t('a11y.closeAdmins')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-[13px] text-[var(--nova-text-secondary)]">
+              {t('channel.joinRequestsDesc', 'Approve or decline requests to join this private channel.')}
+            </p>
+
+            <div className="space-y-2">
+              {getPendingChannelJoinRequests(channel.id).map((request) => (
+                <div key={request.fingerprint} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold">
+                      {request.fingerprint.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="font-medium text-[var(--nova-text-primary)]">{request.name || request.fingerprint.slice(0, 12)}</p>
+                      <p className="text-[11px] text-[var(--nova-text-tertiary)]">{t('channel.joinRequestPending', 'Pending')}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => {
+                        setChannelJoinRequestStatus(channel.id, request.fingerprint, 'approved');
+                        showToast(t('channel.joinRequestApproved'));
+                      }}
+                      className="px-3 py-2.5 rounded-lg text-[11px] font-medium transition bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 min-h-[44px] flex items-center"
+                    >
+                      {t('channel.approveJoinRequest', 'Approve')}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setChannelJoinRequestStatus(channel.id, request.fingerprint, 'rejected');
+                        showToast(t('channel.joinRequestDeclined'));
+                      }}
+                      className="px-3 py-2.5 rounded-lg text-[11px] font-medium transition bg-red-500/20 text-red-400 hover:bg-red-500/30 min-h-[44px] flex items-center"
+                    >
+                      {t('channel.rejectJoinRequest', 'Decline')}
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {getPendingChannelJoinRequests(channel.id).length === 0 && (
+                <p className="text-[11px] text-center text-[var(--nova-text-tertiary)] py-4">
+                  {t('channel.joinRequestsNone', 'No pending requests')}
+                </p>
+              )}
+            </div>
+
+            <button onClick={() => setJoinRequestsOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-surface-hover)] mt-2">
               {t('common.close')}
             </button>
           </div>

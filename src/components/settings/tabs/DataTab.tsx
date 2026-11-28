@@ -6,6 +6,7 @@ import {
   SettingsSection,
   SettingsTile,
 } from '../settingsPrimitives';
+import { Typography } from '../../../lib/ui';
 import {
   IconDatabase as DatabaseIcon,
   IconFileText as FileTextIcon,
@@ -411,7 +412,7 @@ export const DataTab = React.memo(function DataTab() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in" onClick={() => {}} role="dialog" aria-modal="true" aria-label={t('settings.exportProgress')}>
           <div className="w-full max-w-md mx-4 bg-[var(--nova-surface)] rounded-2xl border border-[var(--nova-border-color)] shadow-2xl overflow-hidden animate-in zoom-in-95 fade-in">
             <div className="p-4 border-b border-[var(--nova-border-color)]">
-              <h3 className="text-[15px] font-semibold text-[var(--nova-text-primary)]">{t('settings.exportProgress')}</h3>
+              <Typography.Title size="md" as="h3">{t('settings.exportProgress')}</Typography.Title>
             </div>
             <div className="p-4 space-y-4">
               <div className="h-2 rounded-full bg-[var(--nova-border-subtle)] overflow-hidden">

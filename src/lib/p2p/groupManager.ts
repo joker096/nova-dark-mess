@@ -32,6 +32,8 @@ export interface GroupChatManagerOptions {
   groupId: string;
   localFingerprint: string;
   members: string[];
+  /** Minimum seconds between messages from any member (0 = off). Admins are not exempt. */
+  slowModeSeconds?: number;
   sendToPeer?: (peerFingerprint: string, payload: GroupPayload) => void | Promise<void>;
   onMessage?: (senderFingerprint: string, plaintext: string) => void;
   onRoles?: (senderFingerprint: string, roles: GroupRoleMap) => void;
@@ -61,6 +63,10 @@ export class GroupChatManager {
   private readonly remoteStates = new Map<string, SenderKeyState>();
   /** Members that already accepted our current sender key. */
   private readonly keyDelivered = new Set<string>();
+  /** Slow mode: minimum seconds between messages from any member. */
+  private slowModeSeconds = 0;
+  /** Timestamp of the last sent message (epoch ms). */
+  private lastSendAt = 0;
 
   constructor(options: GroupChatManagerOptions) {
     this.groupId = options.groupId;
@@ -72,10 +78,34 @@ export class GroupChatManager {
     this.onJoinRequest = options.onJoinRequest;
     this.onJoinResponse = options.onJoinResponse;
     this.onError = options.onError;
+    this.slowModeSeconds = options.slowModeSeconds ?? 0;
   }
 
   public getMembers(): string[] {
     return [...this.members];
+  }
+
+  public getSlowModeSeconds(): number {
+    return this.slowModeSeconds;
+  }
+
+  public setSlowModeSeconds(seconds: number): void {
+    this.slowModeSeconds = Math.max(0, Math.floor(seconds));
+  }
+
+  /**
+   * Returns how many milliseconds remain before another message may be sent,
+   * or 0 when slow mode allows sending now.
+   */
+  public slowModeRemainingMs(): number {
+    if (this.slowModeSeconds <= 0) return 0;
+    const remaining = this.lastSendAt + this.slowModeSeconds * 1000 - Date.now();
+    return Math.max(0, remaining);
+  }
+
+  /** True when a message may be sent right now under slow mode. */
+  public canSend(): boolean {
+    return this.slowModeRemainingMs() === 0;
   }
 
   public setMembers(members: string[]): void {
@@ -163,6 +193,7 @@ export class GroupChatManager {
   }
 
   public async sendText(text: string): Promise<boolean> {
+    if (!this.canSend()) return false;
     if (!this.ownState) {
       // First send also publishes our sender key: without it every other
       // member (including a bot added before the first message) would answer
@@ -198,6 +229,7 @@ export class GroupChatManager {
 
     // Local echo.
     this.onMessage?.(this.localFingerprint, text);
+    this.lastSendAt = Date.now();
     return delivered || this.members.filter((m) => m !== this.localFingerprint).length === 0;
   }
 

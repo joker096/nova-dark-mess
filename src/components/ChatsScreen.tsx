@@ -1,4 +1,4 @@
-import { IconTrash as TrashX, IconUserCircle as UserCircle } from '@tabler/icons-react';
+import { IconTrash as TrashX, IconTrash as Trash2, IconLoader2 as Loader2, IconRotate as RotateCcw, IconUserCircle as UserCircle } from '@tabler/icons-react';
 import React, {
   useState,
   useMemo,

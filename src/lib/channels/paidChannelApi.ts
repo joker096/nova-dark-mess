@@ -6,7 +6,9 @@
  * `CH1` bearer token. Nothing here knows about prices or payment providers.
  */
 import { getApiBase } from '../premium';
+import type { ChannelPost } from '../../types/messenger';
 import type { UserIdentity } from '../crypto/identity';
+import { isSealedChannelPost } from './channelCrypto';
 import type { ChannelCertificate, ChannelEpochMeta } from './channelSigning';
 import { signChannelRequest } from './channelSigning';
 import type { ChannelKeyEnvelope } from './channelEnvelopes';
@@ -99,7 +101,7 @@ async function request<T extends ChannelApiResponse>(
 async function authorRequest<T extends ChannelApiResponse>(
   identity: UserIdentity,
   channelId: string,
-  method: 'GET' | 'POST' | 'PUT',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   path: string,
   body?: unknown,
 ): Promise<T> {
@@ -189,28 +191,38 @@ export async function requestChannelAccess(options: {
   x25519Pub: string;
   plan?: string;
 }): Promise<{ status: ChannelEntitlementStatus; expiresAt: number; token: string }> {
-  return request(
-    channelPath(options.channelId, '/subscribe'),
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        fp: options.fingerprint,
-        x25519Pub: options.x25519Pub,
-        plan: options.plan ?? '30d',
-      }),
-    },
-  );
+  const response = await request<
+    { status: ChannelEntitlementStatus; expiresAt: number; token: string } & ChannelApiResponse
+  >(channelPath(options.channelId, '/subscribe'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fp: options.fingerprint,
+      x25519Pub: options.x25519Pub,
+      plan: options.plan ?? '30d',
+    }),
+  });
+  return {
+    status: response.status,
+    expiresAt: Number(response.expiresAt),
+    token: String(response.token),
+  };
 }
 
 export async function fetchChannelEntitlement(
   channelId: string,
   token: string,
 ): Promise<ChannelEntitlementInfo> {
-  return request(
+  const response = await request<Partial<ChannelEntitlementInfo> & ChannelApiResponse>(
     channelPath(channelId, '/entitlement'),
     { headers: tokenHeaders(token) },
   );
+  return {
+    status: (response.status as ChannelEntitlementStatus) ?? 'expired',
+    expiresAt: Number(response.expiresAt) || 0,
+    plan: String(response.plan ?? ''),
+    epoch: typeof response.epoch === 'number' ? response.epoch : null,
+  };
 }
 
 export async function fetchChannelEnvelope(
@@ -250,6 +262,80 @@ export async function fetchPendingGrants(
     'GET',
     channelPath(channelId, '/pending'),
   );
+}
+
+export interface ChannelPostsPage {
+  posts: ChannelPost[];
+  currentEpoch: number;
+  access: 'free' | 'paid';
+}
+
+/**
+ * Uploads post ciphertext. Only sealed records are sent: the server rejects
+ * plaintext, and the signature covers every sealed field.
+ */
+export async function uploadChannelPosts(
+  identity: UserIdentity,
+  channelId: string,
+  posts: ChannelPost[],
+): Promise<{ stored: number; rejected: { id?: string; reason: string }[] }> {
+  const sealed = posts.filter(isSealedChannelPost);
+  if (sealed.length === 0) return { stored: 0, rejected: [] };
+  return authorRequest(identity, channelId, 'PUT', channelPath(channelId, '/posts'), {
+    posts: sealed,
+  });
+}
+
+/**
+ * Reads stored post ciphertext. Paid channels need an active entitlement
+ * token; the records stay unreadable without the epoch key.
+ */
+export async function fetchChannelPosts(
+  channelId: string,
+  options: { token?: string; since?: number; limit?: number } = {},
+): Promise<ChannelPostsPage> {
+  const params = new URLSearchParams();
+  if (options.since) params.set('since', String(options.since));
+  if (options.limit) params.set('limit', String(options.limit));
+  const query = params.toString();
+  const response = await request<ChannelPostsPage & ChannelApiResponse>(
+    `${channelPath(channelId, '/posts')}${query ? `?${query}` : ''}`,
+    { headers: options.token ? tokenHeaders(options.token) : {} },
+  );
+  return {
+    posts: response.posts ?? [],
+    currentEpoch: Number(response.currentEpoch) || 0,
+    access: response.access === 'paid' ? 'paid' : 'free',
+  };
+}
+
+export async function deleteChannelPost(
+  identity: UserIdentity,
+  channelId: string,
+  postId: string,
+): Promise<void> {
+  await authorRequest(
+    identity,
+    channelId,
+    'DELETE',
+    channelPath(channelId, `/posts/${encodeURIComponent(postId)}`),
+  );
+}
+
+export interface ChannelSubscriber {
+  fp: string;
+  x25519Pub: string;
+  status: ChannelEntitlementStatus;
+  expiresAt: number;
+  epoch: number | null;
+}
+
+/** Author view: non-revoked entitlements, used to wrap a new epoch key. */
+export async function fetchChannelSubscribers(
+  identity: UserIdentity,
+  channelId: string,
+): Promise<{ currentEpoch: number; subscribers: ChannelSubscriber[] }> {
+  return authorRequest(identity, channelId, 'GET', channelPath(channelId, '/subscribers'));
 }
 
 export async function revokeChannelAccess(

@@ -79,7 +79,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
           <MessageCircle className="h-4 w-4 shrink-0 text-[var(--nova-accent-color)]" aria-hidden="true" />
           <Typography.Title size="md" as="h2" id="post-comments-title" className="min-w-0 flex-1 truncate">
             {t('channel.commentsCount', { count: comments.length })}
-          </h2>
+          </Typography.Title>
           <button
             ref={closeRef}
             type="button"

@@ -301,6 +301,7 @@ export interface ContactProfile {
   status: string;
   phone: string;
   nickname: string;
+  bio?: string;
   mediaCount: number;
   filesCount: number;
   linksCount: number;
