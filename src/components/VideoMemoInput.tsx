@@ -511,7 +511,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
               playsInline
               loop
               className="w-20 h-20 rounded-full object-cover border border-[var(--nova-accent-color)]/45 shadow-lg shadow-black/50 shrink-0"
-              aria-label="Video preview"
+              aria-label={t('settings.videoMemo.videoPreview')}
             />
           )}
 
