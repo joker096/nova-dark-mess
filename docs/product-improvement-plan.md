@@ -40,6 +40,7 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 - **Developer Experience**: Storybook, TypeDoc, CONTRIBUTING.md, Husky + lint-staged + Prettier
 - **Расширенные настройки приватности (7.12)**: статус в соцприватности (Everyone/Contacts/Nobody), экспорт/импорт JSON настроек приватности, дефолтный таймер автоудаления сообщений (defaultDisappearingTimer)
 - **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — выявлены отсутствующие разрешения для мобильного релиза (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED); capabilities/mobile.json требует расширения
+- **Визуальная регрессионная тест-система (7.10)**: Storybook 10 + Vite, stories для NovaButton/NovaIconButton/NovaToggle/NovaPillButton, Chromatic GitHub Action, npm scripts
 
 ## 2. Главный пробел: подарки
 
@@ -326,9 +327,11 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - Читаемость относительного времени
 - Быстрое "прочитано" свайпом
 
-### 7.10 Визуальная регрессионная тест-система
-- Chromatic/Storybook visual tests
-- Скриншот-тесты для критических UI
+### 7.10 Визуальная регрессионная тест-система ✅ реализовано
+- Storybook 10 + Vite настроен (`.storybook/main.ts`, `.storybook/preview.tsx`)
+- Stories для критических UI компонентов: `NovaButton`, `NovaIconButton`, `NovaToggle`, `NovaPillButton`
+- Chromatic GitHub Action (`.github/workflows/chromatic.yml`) — автопубликация при push/PR, сравнение скриншотов, автопринятие на main
+- npm scripts: `storybook` (dev), `build-storybook` (CI), `chromatic` (publish)
 
 ### 7.11 Мобильное тестирование P2P
 - **AndroidManifest permissions аудит** ✅ — см. `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` (статический анализ: нехватка CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED; capabilities/mobile.json требует обновления)

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import { useTauriTray } from './hooks/useTauriTray';
 import {
   IconRadio as Radio,
   IconSettings as Settings,
@@ -1151,6 +1152,10 @@ return () => {
    const isDesktopChannelActive = currentScreen === 'channel';
    const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
+   const totalUnread = totalUnreadChats + totalUnreadChannels;
+
+   // Tauri tray integration for unread badge and native notifications
+   useTauriTray(() => totalUnread);
 
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.

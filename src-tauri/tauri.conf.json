@@ -40,6 +40,7 @@
         }
       ]
     },
+    "notification": {},
     "updater": {
       "active": true,
       "endpoints": [

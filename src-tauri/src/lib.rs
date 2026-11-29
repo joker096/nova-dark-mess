@@ -16,6 +16,40 @@ fn show_main_window(app: &tauri::AppHandle) {
   }
 }
 
+/// Update tray icon badge with unread count
+#[cfg(desktop)]
+fn update_tray_badge(app: &tauri::AppHandle, count: u32) {
+  if let Some(tray) = app.tray_by_id("nova-tray") {
+    if count > 0 {
+      let _ = tray.set_title(Some(count.to_string()));
+    } else {
+      let _ = tray.set_title(None);
+    }
+  }
+}
+
+/// Send a native OS notification
+#[cfg(desktop)]
+fn send_notification(app: &tauri::AppHandle, title: &str, body: &str) {
+  use tauri_plugin_notification::NotificationExt;
+  let _ = app.notification().builder()
+    .title(title)
+    .body(body)
+    .show();
+}
+
+/// Set unread count from frontend (called via invoke)
+#[tauri::command]
+fn set_unread_count(app: tauri::AppHandle, count: u32) {
+  update_tray_badge(&app, count);
+}
+
+/// Send native notification from frontend (called via invoke)
+#[tauri::command]
+fn send_native_notification(app: tauri::AppHandle, title: String, body: String) {
+  send_notification(&app, &title, &body);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
@@ -29,6 +63,8 @@ pub fn run() {
         push::register_push_token,
         push::unregister_push_token,
         push::get_push_token,
+        set_unread_count,
+        send_native_notification,
     ])
     .on_permission_request(|_, kind| match kind {
       tauri::webview::PermissionKind::Camera
@@ -67,8 +103,10 @@ pub fn run() {
         use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 
         let show = MenuItem::with_id(app, "show", "Show Nova", true, None::<&str>)?;
+        let new_chat = MenuItem::with_id(app, "new_chat", "New Chat", true, Some("CmdOrCtrl+N"))?;
+        let settings = MenuItem::with_id(app, "settings", "Settings", true, Some("CmdOrCtrl+,"))?;
         let quit = MenuItem::with_id(app, "quit", "Quit Nova", true, None::<&str>)?;
-        let menu = Menu::with_items(app, &[&show, &quit])?;
+        let menu = Menu::with_items(app, &[&show, &new_chat, &settings, &quit])?;
 
         let mut tray = TrayIconBuilder::with_id("nova-tray")
           .menu(&menu)
@@ -76,6 +114,18 @@ pub fn run() {
           .tooltip("Nova Dark Messenger")
           .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main_window(app),
+            "new_chat" => {
+              if let Some(window) = app.get_webview_window("main") {
+                let _ = window.emit("new-chat", ());
+              }
+              show_main_window(app);
+            }
+            "settings" => {
+              if let Some(window) = app.get_webview_window("main") {
+                let _ = window.emit("open-settings", ());
+              }
+              show_main_window(app);
+            }
             "quit" => app.exit(0),
             _ => {}
           })
