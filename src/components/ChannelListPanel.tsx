@@ -147,12 +147,12 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
           />
         )}
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <h1 className="truncate text-[16px] font-bold leading-tight tracking-tight text-[var(--nova-text-primary)]">
+          <Typography.Title size="lg" className="truncate text-[var(--nova-text-primary)]">
             {t('channel.channels')}
-          </h1>
-          <span className="shrink-0 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--nova-text-muted)]">
+          </Typography.Title>
+          <Typography.Caption className="shrink-0 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] px-2 py-0.5 tabular-nums text-[var(--nova-text-muted)]">
             {channels.length}
-          </span>
+          </Typography.Caption>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <NovaIconButton
@@ -207,9 +207,9 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
       {selectionMode ? (
         <div className="flex-1 space-y-1.5 overflow-y-auto px-3 pb-3 pt-1.5">
           <div className="mb-1 flex items-center justify-between rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2">
-            <span className="text-[11px] font-semibold text-[var(--nova-text-secondary)]">
+            <Typography.Label className="text-[var(--nova-text-secondary)]">
               {selectedIds.length} / {ownedChannels.length}
-            </span>
+            </Typography.Label>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -218,14 +218,14 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                     allSelected ? [] : ownedChannels.map((channel) => channel.id),
                   )
                 }
-                className="text-[11px] font-semibold text-[var(--nova-accent-color)] transition hover:brightness-110"
+                className="text-[var(--nova-accent-color)] transition hover:brightness-110"
               >
                 {allSelected ? t('common.deselectAll') : t('common.selectAll')}
               </button>
               <button
                 type="button"
                 onClick={exitSelection}
-                className="text-[11px] font-semibold text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
+                className="text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
               >
                 {t('common.cancel')}
               </button>
@@ -247,16 +247,16 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
               >
                 <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] font-semibold text-[var(--nova-text-primary)]">
+                  <Typography.Title size="sm" className="block truncate text-[var(--nova-text-primary)]">
                     {channel.name}
-                  </span>
-<p className="truncate text-[10.5px] text-[var(--nova-text-muted)]">
+                  </Typography.Title>
+                  <Typography.Caption className="truncate text-[var(--nova-text-muted)]">
                     {channel.description ||
                       t('channel.subscribersCompact', {
                         value: formatSubscribers(channel.subscribers),
                         count: channel.subscribers,
                       })}
-                  </p>
+                  </Typography.Caption>
                 </div>
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${
@@ -291,10 +291,10 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
       <div className="flex-1 space-y-1 overflow-y-auto px-3 pb-2 pt-1">
         {privateChannels.length > 0 && (
           <section className="mb-2">
-            <Typography.Label as="h2" className="mb-1.5 flex items-center gap-1 px-2">
+            <Typography.Title size="sm" className="mb-1.5 flex items-center gap-1 px-2">
               <Lock className="h-3 w-3" />
               {t('channel.privateChannels')}
-            </Typography.Label>
+            </Typography.Title>
             <div className="space-y-0.5">
               {privateChannels.map((channel) => {
                 const isActive = channel.id === activeChannelId;
@@ -303,10 +303,10 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                     <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
-                        <span className="truncate text-[13px] font-semibold text-[var(--nova-text-primary)]">{channel.name}</span>
-                        <span className="shrink-0 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[var(--nova-text-muted)]">{t('channel.privateBadge')}</span>
+                        <Typography.Title size="sm" className="truncate text-[var(--nova-text-primary)]">{channel.name}</Typography.Title>
+                        <Typography.Overline className="shrink-0 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-1.5 py-0.5 text-[var(--nova-text-muted)]">{t('channel.privateBadge')}</Typography.Overline>
                       </div>
-                      <p className="truncate text-[10.5px] text-[var(--nova-text-muted)]">{t('channel.inviteCode', { code: channel.inviteCode ?? '—' })}</p>
+                      <Typography.Caption className="truncate text-[var(--nova-text-muted)]">{t('channel.inviteCode', { code: channel.inviteCode ?? '—' })}</Typography.Caption>
                     </div>
                     {isActive && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--nova-accent-color)] shadow-sm shadow-[var(--nova-accent-color)]" />}
                   </button>
@@ -317,7 +317,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         )}
         {followingChannels.length > 0 && (
           <section className="mb-2">
-            <Typography.Label as="h2" className="px-2 mb-1.5">{t('channel.following')}</Typography.Label>
+            <Typography.Title size="sm" className="px-2 mb-1.5">{t('channel.following')}</Typography.Title>
             <div className="space-y-0.5">
               {followingChannels.map((channel) => {
                 const isActive = channel.id === activeChannelId;
@@ -327,12 +327,12 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                     <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
-                        <span className="truncate text-[13px] font-semibold text-[var(--nova-text-primary)]">{channel.name}</span>
-                        {channel.isOwned && <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">{t('channel.owned')}</span>}
+                        <Typography.Title size="sm" className="truncate text-[var(--nova-text-primary)]">{channel.name}</Typography.Title>
+                        {channel.isOwned && <Typography.Overline className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[var(--nova-accent-color)]">{t('channel.owned')}</Typography.Overline>}
                       </div>
-                      <p className="truncate text-[10.5px] text-[var(--nova-text-muted)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
+                      <Typography.Caption className="truncate text-[var(--nova-text-muted)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</Typography.Caption>
                       <div className="mt-1 flex items-center gap-1.5">
-                        {previewTime && <span className="text-[9px] tabular-nums text-[var(--nova-text-muted)]">{previewTime}</span>}
+                        {previewTime && <Typography.Caption className="tabular-nums text-[var(--nova-text-muted)]">{previewTime}</Typography.Caption>}
                         {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'muted' : 'danger'} />}
                       </div>
                     </div>
@@ -345,7 +345,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         )}
         {recommendedChannels.length > 0 && (
           <section className="mb-2">
-            <Typography.Label as="h2" className="px-2 mb-1.5">{t('channel.recommended')}</Typography.Label>
+            <Typography.Title size="sm" className="px-2 mb-1.5">{t('channel.recommended')}</Typography.Title>
             <div className="space-y-0.5">
               {recommendedChannels.map((channel) => {
                 const isActive = channel.id === activeChannelId;
@@ -355,13 +355,13 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                     <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
-                        <span className="truncate text-[13px] font-semibold text-[var(--nova-text-primary)]">{channel.name}</span>
+                        <Typography.Title size="sm" className="truncate text-[var(--nova-text-primary)]">{channel.name}</Typography.Title>
                         {channel.isPopular && <Star className="w-3.5 h-3.5 fill-[var(--nova-accent-color)] text-[var(--nova-accent-color)] shrink-0" aria-label={t('channel.popular', 'Popular')} />}
-                        {channel.isOwned && <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">{t('channel.owned')}</span>}
+                        {channel.isOwned && <Typography.Overline className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[var(--nova-accent-color)]">{t('channel.owned')}</Typography.Overline>}
                       </div>
-                      <p className="truncate text-[10.5px] text-[var(--nova-text-muted)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</p>
+                      <Typography.Caption className="truncate text-[var(--nova-text-muted)]">{channel.lastPostPreview || channel.description || t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}</Typography.Caption>
                       <div className="mt-1 flex items-center gap-1.5">
-                        {previewTime && <span className="text-[9px] tabular-nums text-[var(--nova-text-muted)]">{previewTime}</span>}
+                        {previewTime && <Typography.Caption className="tabular-nums text-[var(--nova-text-muted)]">{previewTime}</Typography.Caption>}
                         {channel.unreadCount && channel.unreadCount > 0 && <NovaBadge value={channel.unreadCount} max={99} variant={channel.muted ? 'muted' : 'danger'} />}
                       </div>
                     </div>
@@ -401,9 +401,9 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
         {selectionMode ? (
           confirmingDelete ? (
             <div className="space-y-2">
-              <p className="text-center text-[11px] font-semibold text-red-200">
+              <Typography.Label className="text-center text-red-200">
                 {t('channel.confirmDelete')}
-              </p>
+              </Typography.Label>
               <div className="flex gap-2">
                 <button
                   type="button"

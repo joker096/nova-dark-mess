@@ -1043,7 +1043,7 @@ describe('AnonymousMessengerScreen', () => {
   }, 30000);
 
   it('purchases a gift and sends its one-time code to the selected saved contact', async () => {
-    const { contact, state } = stateWithContact('peer-1');
+    const { contact: _contact, state } = stateWithContact('peer-1');
     mocks.db.loadSetting.mockResolvedValue(state);
 
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);

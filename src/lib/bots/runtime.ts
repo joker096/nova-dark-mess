@@ -116,8 +116,12 @@ export class EncryptedBotStorage implements BotStorage {
         typeof b === 'object' &&
         isValidBotManifest((b as InstalledBot).manifest) &&
         Array.isArray((b as InstalledBot).grantedPermissions) &&
-        (b as InstalledBot).grantedPermissions.every((p) => (ALL_BOT_PERMISSIONS as readonly string[]).includes(p)),
-      );
+        (b as InstalledBot).grantedPermissions.every((p) => (ALL_BOT_PERMISSIONS as readonly string[]).includes(p)) &&
+        typeof (b as InstalledBot).enabled === 'boolean'
+      ).map((b) => ({
+        ...b,
+        enabled: (b as InstalledBot).enabled ?? true,
+      }));
       return { bots };
     } catch {
       return emptyBotRegistry();

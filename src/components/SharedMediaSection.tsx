@@ -7,29 +7,7 @@ import React, {
   useImperativeHandle,
   forwardRef,
 } from 'react';
-import {
-  IconX as X,
-  IconCirclePlay as Play,
-  IconPhoto as Photo,
-  IconMovie as Movie,
-  IconCalendar as Calendar,
-  IconMessage2 as MessageSquare,
-  IconSearch as Search,
-  IconChevronLeft as ChevronLeft,
-  IconChevronRight as ChevronRight,
-  IconMaximize as Maximize,
-  IconPlus as Plus,
-  IconMinus as Minus,
-  IconShare2 as Share2,
-  IconSparkles as Sparkles,
-  IconDownload as Download,
-  IconCheck as Check,
-  IconTrash as Trash,
-  IconInfoCircle as Info,
-  IconZoomIn as ZoomIn,
-  IconZoomOut as ZoomOut,
-  IconPictureInPicture as IconPictureInPicture,
-} from '@tabler/icons-react';
+import { IconX as X, IconCirclePlay as Play, IconPhoto as Photo, IconMovie as Movie, IconCalendar as Calendar, IconMessage2 as MessageSquare, IconSearch as Search, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMaximize as Maximize, IconShare2 as Share2, IconSparkles as Sparkles, IconDownload as Download, IconCheck as Check, IconTrash as Trash, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconPictureInPicture as IconPictureInPicture } from '@tabler/icons-react';
 import { Typography } from '../lib/ui';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
@@ -76,7 +54,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
-    const lightboxRef = useRef<HTMLDivElement>(null);
+    const _lightboxRef = useRef<HTMLDivElement>(null);
     const thumbnailStripRef = useRef<HTMLDivElement>(null);
     const videoPlayerRef = useRef<React.ComponentRef<typeof VideoPlayer>>(null);
 
@@ -211,7 +189,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
       [thumbnailCache]
     );
 
-    const getBlurDataUrl = useCallback(
+    const _getBlurDataUrl = useCallback(
       async (item: SharedMediaItem): Promise<string | undefined> => {
         const cached = thumbnailCache.get(item.url);
         if (cached?.blurDataUrl) return cached.blurDataUrl;
@@ -284,7 +262,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
         document.body.appendChild(a);
         a.click();
         a.remove();
-        showToast('Photo saved');
+        showToast(t('sharedMediaSection.photoSaved'));
       }
     }, [activeLightboxItem, showToast]);
 
@@ -832,7 +810,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                 {activeLightboxItem.type === 'image' && (
                   <button onClick={handleSavePhoto} className="px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-xs font-medium flex items-center gap-1.5 transition-colors shrink-0">
                     <Download className="w-3.5 h-3.5" />
-                    <span>Save</span>
+                    <span>{t('common.save')}</span>
                   </button>
                 )}
 
@@ -847,7 +825,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                 {activeLightboxItem.messageId && onJumpToMessage && (
                   <button onClick={handleJumpToChat} className="px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5d2b)] text-white text-xs font-semibold flex items-center gap-2 shadow-lg shadow-[var(--nova-accent-color)]/30 transition active:scale-95 cursor-pointer shrink-0 self-start sm:self-auto">
                     <MessageSquare className="w-3.5 h-3.5" />
-                    <span>View in Chat</span>
+                    <span>{t('chat.viewInChat')}</span>
                   </button>
                 )}
               </div>

@@ -40,13 +40,7 @@ import {
   IconChevronDown as ArrowDown} from "@tabler/icons-react";
 import { getAllDrafts, subscribeDraftChanges } from "../lib/messaging/drafts";
 
-import {
-  MOCK_STORIES,
-  MOCK_CHATS,
-  CONVERSATION_HISTORIES,
-  registerCreatedGroups,
-  loadCreatedGroupHistories,
-  saveCreatedGroupHistories} from "../data/mockMessengerData";
+import { MOCK_STORIES, MOCK_CHATS, CONVERSATION_HISTORIES, registerCreatedGroups } from "../data/mockMessengerData";
 import {
   ChatItem,
   Story,
@@ -80,7 +74,7 @@ import {
   CHAT_READ_EVENT,
   loadReadChats,
   markChatRead} from "../lib/messaging/unread";
-import { triggerHaptic, hapticLight, hapticMedium } from "../lib/ui/haptics";
+import { triggerHaptic, hapticLight } from "../lib/ui/haptics";
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -125,7 +119,7 @@ export const ChatsScreen = forwardRef<
     onSelectChat,
     onOpenChannel,
     onOpenSettings,
-    onOpenPremium,
+    onOpenPremium: _onOpenPremium,
     onOpenAnonymous,
     activeChatId,
     stories = MOCK_STORIES,
@@ -141,7 +135,7 @@ export const ChatsScreen = forwardRef<
   } = props;
   const { t } = useLanguage();
   const { account } = useAccount();
-  const isBotChat = (id: string) => getBotSession?.().isBot(id);
+  const _isBotChat = (id: string) => getBotSession?.().isBot(id);
   const [readChats, setReadChats] = useState(loadReadChats);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [groupModalExisting, setGroupModalExisting] = useState<{
@@ -208,7 +202,7 @@ export const ChatsScreen = forwardRef<
 
   const [isPullRefreshing, setIsPullRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
-  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
+  const [density, _setDensity] = useState<'comfortable' | 'compact'>('comfortable');
 
   // Pull-to-refresh
   const pullStartYRef = useRef<number>(0);
@@ -307,7 +301,7 @@ export const ChatsScreen = forwardRef<
   );
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const startLongPress = (e: React.TouchEvent, chatId: string) => {
+  const _startLongPress = (e: React.TouchEvent, chatId: string) => {
     const touch = e.touches[0];
     longPressTimerRef.current = setTimeout(() => {
       setContextMenuChatId(chatId);
@@ -997,10 +991,10 @@ export const ChatsScreen = forwardRef<
 
           <div className="absolute right-2 flex items-center gap-1">
             {searchQuery.trim() && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-accent-color)]/30 shrink-0">
+              <Typography.Overline className="font-mono px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-accent-color)]/30 shrink-0">
                 {matchedChats.length}{" "}
                 {matchedChats.length === 1 ? "chat" : "chats"}
-              </span>
+              </Typography.Overline>
             )}
             {searchQuery ? (
               <button
@@ -1012,9 +1006,9 @@ export const ChatsScreen = forwardRef<
                 <X className="w-3.5 h-3.5" />
               </button>
             ) : (
-              <span className="hidden sm:inline-block text-[10px] text-[var(--nova-text-tertiary)] font-mono pr-1 pointer-events-none">
+              <Typography.Overline className="hidden sm:inline-block text-[var(--nova-text-tertiary)] font-mono pr-1 pointer-events-none">
                 ⌘K
-              </span>
+              </Typography.Overline>
             )}
           </div>
         </div>
@@ -1061,9 +1055,9 @@ export const ChatsScreen = forwardRef<
           {/* Search Scope Filter Pills */}
           <div className="flex items-center justify-between pt-1 pb-0.5">
             <div className="flex items-center gap-1.5 bg-[var(--nova-surface-raised)] p-1 rounded-xl border border-[var(--nova-border-strong)]">
-              <button
+              <Typography.Label as="button"
                 onClick={() => setSearchFilter("all")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
                   searchFilter === "all"
                     ? "bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)] shadow-sm"
                     : "text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)]"
@@ -1071,10 +1065,10 @@ export const ChatsScreen = forwardRef<
                 aria-label={t('chats.searchFilterAll', { count: totalResults })}
               >
                 All ({totalResults})
-              </button>
-              <button
+              </Typography.Label>
+              <Typography.Label as="button"
                 onClick={() => setSearchFilter("chats")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
                   searchFilter === "chats"
                     ? "bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)] shadow-sm"
                     : "text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)]"
@@ -1082,10 +1076,10 @@ export const ChatsScreen = forwardRef<
                 aria-label={t('chats.searchFilterChats', { count: matchedChats.length })}
               >
                 Chats ({matchedChats.length})
-              </button>
-              <button
+              </Typography.Label>
+              <Typography.Label as="button"
                 onClick={() => setSearchFilter("messages")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg font-medium transition cursor-pointer ${
                   searchFilter === "messages"
                     ? "bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm"
                     : "text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]"
@@ -1093,11 +1087,11 @@ export const ChatsScreen = forwardRef<
                 aria-label={t('chats.searchFilterMessages', { count: matchedMessages.length })}
               >
                 Messages ({matchedMessages.length})
-              </button>
+              </Typography.Label>
             </div>
-            <span className="text-[10px] text-[#636875]">
+            <Typography.Overline className="text-[#636875]">
               {totalResults} matches
-            </span>
+            </Typography.Overline>
           </div>
 
           {/* Results Lists */}
@@ -1121,12 +1115,12 @@ export const ChatsScreen = forwardRef<
                   matchedChats.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between px-1">
-                        <span className="text-[11px] font-bold text-[var(--nova-text-tertiary)] uppercase tracking-wider">
+                        <Typography.Overline className="font-bold text-[var(--nova-text-tertiary)] uppercase tracking-wider">
                           Matching Chats ({matchedChats.length})
-                        </span>
-                        <span className="text-[10px] text-[var(--nova-accent-color)] font-medium">
+                        </Typography.Overline>
+                        <Typography.Overline className="text-[var(--nova-accent-color)] font-medium">
                           Real-time match
-                        </span>
+                        </Typography.Overline>
                       </div>
 {matchedChats.map((chat) => {
                         const isSelected = activeChatId === chat.id;
@@ -1184,9 +1178,9 @@ export const ChatsScreen = forwardRef<
                 {(searchFilter === "all" || searchFilter === "messages") &&
                   matchedMessages.length > 0 && (
                     <div className="space-y-2 pt-1">
-                      <div className="text-[11px] font-bold text-[var(--nova-text-muted)] uppercase tracking-wider px-1">
+                      <Typography.Overline className="font-bold text-[var(--nova-text-muted)] uppercase tracking-wider px-1">
                         Found in Messages ({matchedMessages.length})
-                      </div>
+                      </Typography.Overline>
                       {matchedMessages.map((match) => (
                         <div
                           key={match.messageId}
@@ -1216,13 +1210,13 @@ export const ChatsScreen = forwardRef<
                             <div className="flex items-center justify-between mb-1">
                               <span className="font-semibold text-[var(--nova-text-primary)] text-xs truncate">
                                 {match.chatName}
-                                <span className="text-[10px] text-[var(--nova-text-muted)] font-normal ml-2">
+                                <Typography.Overline className="text-[var(--nova-text-muted)] font-normal ml-2">
                                   · {match.senderName}
-                                </span>
+                                </Typography.Overline>
                               </span>
-                              <span className="text-[10px] text-[var(--nova-text-muted)] shrink-0">
+                              <Typography.Overline className="text-[var(--nova-text-muted)] shrink-0">
                                 {match.time}
-                              </span>
+                              </Typography.Overline>
                             </div>
                             <p className="text-xs text-[var(--nova-text-secondary)] leading-snug line-clamp-2">
                               {highlightMatch(match.text, searchQuery)}
@@ -1254,9 +1248,9 @@ export const ChatsScreen = forwardRef<
                 <span className="w-7 h-7 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
                   <Plus className="w-3.5 h-3.5" />
                 </span>
-                <span className="text-[10px] font-medium text-center leading-tight max-w-[64px]">
+                <Typography.Overline className="font-medium text-center leading-tight max-w-[64px]">
                   {t("stories.addStory")}
-                </span>
+                </Typography.Overline>
               </button>
               {storyFeed.map((story, index) => (
                 <button
@@ -1289,9 +1283,9 @@ export const ChatsScreen = forwardRef<
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <span className="text-[10px] font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[70px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                    <Typography.Overline className="font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[70px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                       {story.name}
-                    </span>
+                    </Typography.Overline>
                   </div>
                 </button>
               ))}
@@ -1550,9 +1544,9 @@ export const ChatsScreen = forwardRef<
                     <span className="block text-xs font-semibold text-[var(--nova-text-primary)]">
                       {t('chats.addContact')}
                     </span>
-                    <span className="mt-0.5 block text-[10px] font-normal text-[var(--nova-text-secondary)]">
+                    <Typography.Overline className="mt-0.5 block font-normal text-[var(--nova-text-secondary)]">
                       {t('chats.shareLinkOrQr')}
-                    </span>
+                    </Typography.Overline>
                   </span>
                 </span>
               </button>
@@ -1566,9 +1560,9 @@ export const ChatsScreen = forwardRef<
                 className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
                 aria-label={t('chats.startConversationWith', { name: 'Katie Rogers' })}
               >
-                <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[10px]">
+                <Typography.Overline className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center">
                   KR
-                </div>
+                </Typography.Overline>
                 <span>Katie Rogers</span>
               </button>
             </div>
@@ -1581,9 +1575,9 @@ export const ChatsScreen = forwardRef<
               className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
               aria-label={t('chats.createGroupChat')}
             >
-              <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
+              <Typography.Overline className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                 <Users className="w-3.5 h-3.5" />
-              </div>
+              </Typography.Overline>
               <span>{t('chats.createGroupChatTitle')}</span>
             </button>
             <button
@@ -1595,9 +1589,9 @@ export const ChatsScreen = forwardRef<
               className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
               aria-label={t('chats.importContactsVcf')}
             >
-              <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
+              <Typography.Overline className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                 <Cloud className="w-3.5 h-3.5" />
-              </div>
+              </Typography.Overline>
               <span>{t('chats.importContactsVcfTitle')}</span>
             </button>
             <input
@@ -1626,7 +1620,7 @@ export const ChatsScreen = forwardRef<
         isOpen={groupModalOpen}
         onClose={() => setGroupModalOpen(false)}
         existingGroup={groupModalExisting}
-        onGroupCreated={(groupId) => {
+        onGroupCreated={(_groupId) => {
           setGroupVersion((value) => value + 1);
         }}
       />

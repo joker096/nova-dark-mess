@@ -7,26 +7,11 @@ import {
   SettingsTile,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import {
-  IconInfoCircle as InfoIcon,
-  IconCopy as CopyIcon,
-  IconExternalLink as ExternalLinkIcon,
-  IconGitBranch as GitBranchIcon,
-  IconShieldCheck as ShieldCheckIcon,
-  IconBug as BugIcon,
-  IconHeart as HeartIcon,
-  IconSparkles as SparklesIcon,
-  IconChevronRight as ChevronRightIcon,
-  IconRefresh as RefreshIcon,
-  IconFingerprint as FingerprintIcon,
-  IconLoader as LoaderIcon,
-  IconCheck as CheckIcon,
-  IconX as XIcon,
-} from '@tabler/icons-react';
+import { IconInfoCircle as InfoIcon, IconCopy as CopyIcon, IconExternalLink as ExternalLinkIcon, IconGitBranch as GitBranchIcon, IconShieldCheck as ShieldCheckIcon, IconBug as BugIcon, IconHeart as HeartIcon, IconSparkles as SparklesIcon, IconChevronRight as ChevronRightIcon, IconRefresh as RefreshIcon, IconFingerprint as FingerprintIcon, IconLoader as LoaderIcon } from '@tabler/icons-react';
 
 export const AboutTab = React.memo(function AboutTab() {
   const { t } = useLanguage();
-  const { state } = useSettings();
+  const { state: _state } = useSettings();
   const { identity } = useSecurity();
   const [aboutMsg, setAboutMsg] = useState<string | null>(null);
   const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'update' | 'latest' | 'error'>('idle');
@@ -35,7 +20,7 @@ export const AboutTab = React.memo(function AboutTab() {
     try {
       navigator.clipboard.writeText(window.location.href);
       setAboutMsg(t('about.copyAppLinkCopied'));
-    } catch {}
+    } catch { /* noop */ }
   }, []);
 
   const copyFingerprint = useCallback(() => {
@@ -44,7 +29,7 @@ export const AboutTab = React.memo(function AboutTab() {
     try {
       navigator.clipboard.writeText(fp);
       setAboutMsg(t('about.fingerprintCopied'));
-    } catch {}
+    } catch { /* noop */ }
   }, [identity]);
 
   const checkForUpdates = useCallback(async () => {

@@ -169,6 +169,21 @@ describe('channel crypto - post sealing', () => {
     expect(opened.some(isSealedChannelPost)).toBe(false);
   });
 
+  it('seals each owned channel with its current epoch', async () => {
+    const sealed = await sealOwnedChannelPosts(
+      [makePost({ id: 'epoch-post' })],
+      new Set(['channel-1']),
+      identity,
+      new Map([['channel-1', 4]]),
+    );
+
+    expect(isSealedChannelPost(sealed[0])).toBe(true);
+    expect(sealed[0].e).toBe(4);
+    expect((await openChannelPost(identity, sealed[0]))?.text).toBe(
+      'Secret text that must not reach localStorage',
+    );
+  });
+
   it('returns an unreadable sealed record as-is when batch-opening', async () => {
     const sealed = await sealChannelPost(identity, 'channel-1', makePost());
     const opened = await openChannelPosts([sealed], otherIdentity as UserIdentity);

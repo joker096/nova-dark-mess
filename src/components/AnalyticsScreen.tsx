@@ -230,9 +230,9 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
               const heightPercent = Math.max(12, Math.round((item.messages / maxMessages) * 100));
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                  <div className="text-[11px] font-semibold text-[var(--nova-text-secondary)] opacity-0 group-hover:opacity-100 transition-opacity bg-[var(--nova-surface-high)] px-2 py-0.5 rounded text-[var(--nova-accent-color)]">
+                  <Typography.Label className="opacity-0 group-hover:opacity-100 transition-opacity bg-[var(--nova-surface-high)] px-2 py-0.5 rounded text-[var(--nova-accent-color)]">
                     {item.messages}
-                  </div>
+                  </Typography.Label>
                   <div className="w-full bg-[var(--nova-surface-high)] rounded-t-xl overflow-hidden h-full flex items-end p-1">
                     <div
                       style={{ height: `${heightPercent}%` }}
@@ -296,7 +296,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-[var(--nova-accent-color)]">{contact.messages}</p>
-                    <p className="text-[11px] text-[var(--nova-text-secondary)]">{t('analytics.messagesCount')}</p>
+                    <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('analytics.messagesCount')}</Typography.Caption>
                   </div>
                 </div>
               ))

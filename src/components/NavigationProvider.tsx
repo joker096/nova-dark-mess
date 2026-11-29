@@ -70,7 +70,7 @@ function navReducer(state: NavState, action: NavAction): NavState {
         activeProfileId: action.profileId ?? state.activeProfileId,
         activeChannelId: action.channelId ?? state.activeChannelId,
       };
-    case 'GO_BACK':
+    case 'GO_BACK': {
       if (state.navHistory.length === 0) return state;
       const previous = state.navHistory[state.navHistory.length - 1];
       return {
@@ -81,6 +81,7 @@ function navReducer(state: NavState, action: NavAction): NavState {
         activeChannelId: previous.channelId,
         navHistory: state.navHistory.slice(0, -1),
       };
+    }
     case 'SET_BOTTOM_TAB':
       return {
         ...state,

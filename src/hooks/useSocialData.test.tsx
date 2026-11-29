@@ -2,7 +2,7 @@
 
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChannelPost } from '../types/messenger';
+import type { ChannelInfo, ChannelPost } from '../types/messenger';
 import { deriveIdentityFromMnemonic } from '../lib/crypto/identity';
 import { CHANNEL_POSTS_STORAGE_KEY, CHANNELS_STORAGE_KEY } from '../lib/social/store';
 import { isSealedChannelPost, sealChannelPost } from '../lib/channels/channelCrypto';
@@ -35,7 +35,7 @@ const post: ChannelPost = {
   authorName: 'Author',
 };
 
-const ownedChannel = {
+const ownedChannel: ChannelInfo = {
   id: 'chan-1',
   name: 'Paid channel',
   subscribers: 1,
@@ -43,8 +43,8 @@ const ownedChannel = {
   isOwned: true,
 };
 
-function seedStorage(posts: ChannelPost[]): void {
-  localStorage.setItem(CHANNELS_STORAGE_KEY, JSON.stringify([ownedChannel]));
+function seedStorage(posts: ChannelPost[], channel = ownedChannel): void {
+  localStorage.setItem(CHANNELS_STORAGE_KEY, JSON.stringify([channel]));
   localStorage.setItem(CHANNEL_POSTS_STORAGE_KEY, JSON.stringify(posts));
 }
 
@@ -67,6 +67,17 @@ describe('useSocialData - encrypted channel posts', () => {
     expect(result.current.posts).toHaveLength(1);
     expect(result.current.posts[0].text).toBe('Secret body');
     expect(result.current.posts[0].enc).toBeUndefined();
+  });
+
+  it('seals new posts with the channel current epoch', async () => {
+    seedStorage([post], { ...ownedChannel, keyEpoch: 3 });
+
+    renderHook(() => useSocialData());
+
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem(CHANNEL_POSTS_STORAGE_KEY) ?? '[]');
+      expect(stored[0]?.e).toBe(3);
+    });
   });
 
   it('opens sealed posts loaded from storage back into memory', async () => {

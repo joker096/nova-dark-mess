@@ -132,7 +132,7 @@ export function CommunitiesPanel({
     >
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <Typography.Label as="h3" className="truncate">{t('communities.title')}</Typography.Label>
+          <Typography.Title size="md" className="truncate">{t('communities.title')}</Typography.Title>
           <p className="text-[10px] text-[#7d8290] truncate">{t('communities.subtitle')}</p>
         </div>
         <button

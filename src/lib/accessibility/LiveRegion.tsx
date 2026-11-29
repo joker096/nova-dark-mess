@@ -20,7 +20,7 @@ export const LiveRegion: React.FC<LiveRegionProps> = ({
 }) => {
   const regionRef = useRef<HTMLDivElement>(null);
 
-  const announce = useCallback(
+  const _announce = useCallback(
     (message: string, overridePoliteness?: 'polite' | 'assertive') => {
       if (!regionRef.current) return;
 

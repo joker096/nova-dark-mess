@@ -9,9 +9,9 @@ interface ChannelAvatarProps {
 }
 
 const SIZE_CLASS: Record<string, string> = {
-  sm: 'w-8 h-8 text-[10px]',
-  md: 'w-10 h-10 text-xs',
-  lg: 'w-12 h-12 text-sm',
+  sm: 'w-8 h-8',
+  md: 'w-10 h-10',
+  lg: 'w-12 h-12',
 };
 
 const isImageAvatar = (avatar?: string): boolean =>
@@ -37,12 +37,13 @@ export const ChannelAvatar: React.FC<ChannelAvatarProps> = ({
   className,
 }) => {
   if (isImageAvatar(avatar)) {
+    const avatarSrc = avatar!;
     return (
       <div
         className={`${SIZE_CLASS[size]} shrink-0 overflow-hidden rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] ${className ?? ''}`.trim()}
       >
         <LazyMedia
-  src={avatar}
+  src={avatarSrc}
   alt={name}
   className="h-full w-full object-cover"
   eager

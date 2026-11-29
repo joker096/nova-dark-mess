@@ -1,6 +1,6 @@
 import { useMemo, useCallback } from 'react';
 import { useBotSession as useBotSessionContext } from '../context/BotSessionContext';
-import { BotSession } from '../lib/bots/session';
+
 import type { BotPermission } from '../lib/bots/types';
 
 export function useBotSession() {

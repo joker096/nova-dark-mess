@@ -4,9 +4,9 @@
  */
 
 import React, { useState, useCallback, useEffect } from 'react';
-import { usePremium } from '../hooks/usePremium';
-import { useAccount } from '../hooks/useAccount';
-import { useSettings } from '../context/SettingsContext';
+import { usePremium } from '../../hooks/usePremium';
+import { useAccount } from '../../hooks/useAccount';
+import type { CloudProvider } from './crypto';
 
 export const CLOUD_MEDIA_PREMIUM_FEATURES = {
   cloudSync: 'cloud_media_sync',
@@ -18,6 +18,40 @@ export const CLOUD_MEDIA_PREMIUM_FEATURES = {
 
 export type CloudMediaFeature = keyof typeof CLOUD_MEDIA_PREMIUM_FEATURES;
 
+const PREFS_KEY = 'nova_cloud_media_prefs';
+
+export interface CloudMediaPrefs {
+  enabled: boolean;
+  backup: boolean;
+  autoBackup: boolean;
+  provider: CloudProvider;
+}
+
+const DEFAULT_PREFS: CloudMediaPrefs = {
+  enabled: false,
+  backup: false,
+  autoBackup: false,
+  provider: 'google',
+};
+
+function loadPrefs(): CloudMediaPrefs {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) return { ...DEFAULT_PREFS, ...(JSON.parse(raw) as Partial<CloudMediaPrefs>) };
+  } catch {
+    // fall through to defaults
+  }
+  return DEFAULT_PREFS;
+}
+
+function persistPrefs(prefs: CloudMediaPrefs): void {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // preferences are non-critical
+  }
+}
+
 /**
  * Check if user has premium access to cloud media features
  */
@@ -27,13 +61,12 @@ export function useCloudMediaPremium(): {
   features: Record<CloudMediaFeature, boolean>;
   upgradeUrl: string;
 } {
-  const { isPremium, isLoading } = usePremium();
+  const { premium, loading } = usePremium();
   const { activeAccount } = useAccount();
-  const { settings } = useSettings();
 
-  // Cloud media features require premium
-  const hasPremium = isPremium && !!activeAccount;
-  
+  // Cloud media features require premium on a signed-in account
+  const hasPremium = premium && !!activeAccount;
+
   const features: Record<CloudMediaFeature, boolean> = {
     cloudSync: hasPremium,
     cloudBackup: hasPremium,
@@ -44,7 +77,7 @@ export function useCloudMediaPremium(): {
 
   return {
     hasPremium,
-    isLoading,
+    isLoading: loading,
     features,
     upgradeUrl: '/settings?tab=premium',
   };
@@ -63,49 +96,61 @@ export function useCloudMediaFeature(feature: CloudMediaFeature): boolean {
  */
 export function useCloudMediaSettings() {
   const { hasPremium, isLoading, features, upgradeUrl } = useCloudMediaPremium();
-  const { settings, updateSetting } = useSettings();
+  const [prefs, setPrefs] = useState<CloudMediaPrefs>(loadPrefs);
 
-  const isEnabled = settings.cloudMediaSync ?? false;
+  const update = useCallback((patch: Partial<CloudMediaPrefs>) => {
+    setPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      persistPrefs(next);
+      return next;
+    });
+  }, []);
 
-  const toggleSync = async (enabled: boolean) => {
-    if (!hasPremium) {
-      // Show upgrade prompt
-      window.location.href = upgradeUrl;
-      return;
-    }
-    await updateSetting('cloudMediaSync', enabled);
-  };
+  const requirePremium = useCallback(() => {
+    if (hasPremium) return true;
+    window.location.href = upgradeUrl;
+    return false;
+  }, [hasPremium, upgradeUrl]);
 
-  const toggleBackup = async (enabled: boolean) => {
-    if (!hasPremium) {
-      window.location.href = upgradeUrl;
-      return;
-    }
-    await updateSetting('cloudMediaBackup', enabled);
-  };
+  const toggleSync = useCallback(
+    async (enabled: boolean) => {
+      if (!requirePremium()) return;
+      update({ enabled });
+    },
+    [requirePremium, update],
+  );
 
-  const toggleAutoBackup = async (enabled: boolean) => {
-    if (!hasPremium) {
-      window.location.href = upgradeUrl;
-      return;
-    }
-    await updateSetting('cloudMediaAutoBackup', enabled);
-  };
+  const toggleBackup = useCallback(
+    async (enabled: boolean) => {
+      if (!requirePremium()) return;
+      update({ backup: enabled });
+    },
+    [requirePremium, update],
+  );
 
-  const selectProvider = async (provider: string) => {
-    if (!hasPremium) {
-      window.location.href = upgradeUrl;
-      return;
-    }
-    await updateSetting('cloudMediaProvider', provider);
-  };
+  const toggleAutoBackup = useCallback(
+    async (enabled: boolean) => {
+      if (!requirePremium()) return;
+      update({ autoBackup: enabled });
+    },
+    [requirePremium, update],
+  );
+
+  const selectProvider = useCallback(
+    async (provider: string) => {
+      if (!requirePremium()) return;
+      update({ provider: provider as CloudProvider });
+    },
+    [requirePremium, update],
+  );
 
   return {
     hasPremium,
     isLoading,
-    isEnabled,
+    isEnabled: prefs.enabled,
     features,
     upgradeUrl,
+    prefs,
     toggleSync,
     toggleBackup,
     toggleAutoBackup,
@@ -122,11 +167,11 @@ export function withCloudMediaPremium<T extends React.ComponentType<any>>(
 ): T {
   const WithPremium: React.FC<any> = (props) => {
     const { hasPremium, isLoading, upgradeUrl } = useCloudMediaPremium();
-    
+
     if (isLoading) {
       return <div className="flex items-center justify-center p-8">Loading...</div>;
     }
-    
+
     if (!hasPremium) {
       return (
         <div className="flex flex-col items-center justify-center p-8 gap-4 text-center">
@@ -141,8 +186,8 @@ export function withCloudMediaPremium<T extends React.ComponentType<any>>(
               Cloud media sync is a premium feature. Upgrade to sync your channel media across devices.
             </p>
           </div>
-          <a 
-            href="/settings?tab=premium" 
+          <a
+            href={upgradeUrl}
             className="px-4 py-2 bg-[var(--nova-accent-color)] text-white rounded-xl font-medium hover:opacity-90 transition"
           >
             Upgrade to Premium
@@ -150,10 +195,10 @@ export function withCloudMediaPremium<T extends React.ComponentType<any>>(
         </div>
       );
     }
-    
-    return <Component {...props} />;
+
+    return <Component feature={feature} {...props} />;
   };
-  
+
   return WithPremium as T;
 }
 
@@ -162,18 +207,19 @@ export function withCloudMediaPremium<T extends React.ComponentType<any>>(
  */
 export function useCloudStorageQuota() {
   const { hasPremium } = useCloudMediaPremium();
-  const [quota, setQuota] = useState<{ used: number; total: number; available: number } | null>(null);
+  const [quota, setQuota] = useState<{ used: number; total: number; available: number; percentage: number; warning: boolean; critical: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const checkQuota = useCallback(async () => {
     if (!hasPremium) return;
     setLoading(true);
     try {
-      // Implementation would call syncEngine.getQuotaInfo
-      // For now return mock data
-      setQuota({ used: 0, total: 15 * 1024 * 1024 * 1024, available: 15 * 1024 * 1024 * 1024 });
+      const { getQuotaInfo } = await import('./syncEngine');
+      const info = await getQuotaInfo('google');
+      setQuota(info);
     } catch (error) {
       console.error('Failed to check quota:', error);
+      setQuota({ used: 0, total: 15 * 1024 * 1024 * 1024, available: 15 * 1024 * 1024 * 1024, percentage: 0, warning: false, critical: false });
     } finally {
       setLoading(false);
     }

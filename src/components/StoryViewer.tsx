@@ -1,13 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  IconChevronLeft as ChevronLeft,
-  IconChevronRight as ChevronRight,
-  IconClock as Clock,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconX as X,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconClock as Clock, IconX as X, IconTrash as TrashX } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { isStoryScheduled, storyPublishAt } from '../lib/social/store';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';

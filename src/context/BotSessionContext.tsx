@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useMemo, ReactNode } from 'react';
 import { BotSession } from '../lib/bots/session';
 
 interface BotSessionContextValue {

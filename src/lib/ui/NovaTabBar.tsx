@@ -17,7 +17,7 @@ interface NovaTabBarProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
-  ({ tabs, activeTab, onTabChange, fabSide = 'right', className, ...props }, ref) => {
+  ({ tabs, activeTab, onTabChange, fabSide: _fabSide = 'right', className, ...props }, ref) => {
     const tabElements = useMemo(() => tabs.map((tab) => (
       <button
         key={tab.key}

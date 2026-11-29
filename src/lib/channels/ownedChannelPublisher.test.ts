@@ -91,6 +91,14 @@ describe('owned channel publisher', () => {
     expect(uploads()).toHaveLength(1);
   });
 
+  it('seals uploaded posts with the channel epoch at publish time', async () => {
+    await publishOwnedChannelPosts(identity, CHANNEL_ID, [post('post-1', 'First')], 5);
+
+    const sent = uploads()[0].body?.posts ?? [];
+    expect(sent).toHaveLength(1);
+    expect(sent[0].e).toBe(5);
+  });
+
   it('re-uploads only an edited post', async () => {
     const posts = [post('post-1', 'First'), post('post-2', 'Second')];
     await publishOwnedChannelPosts(identity, CHANNEL_ID, posts);

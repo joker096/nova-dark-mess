@@ -181,6 +181,7 @@
     "poll": "Poll",
     "emojis": "Emojis",
     "voice": "Voice",
+    "voiceMemo": "Voice Memo",
     "camera": "Camera",
     "gallery": "Gallery",
     "document": "Document",
@@ -226,7 +227,8 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "copyFailed": "Could not copy",
     "dismiss": "Dismiss",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "premium": "Premium"
   },
   "channels": "Channels",
   "chats": {
@@ -395,6 +397,8 @@
     "postDeleted": "Post deleted",
     "deletePost": "Delete post",
     "linkCopied": "Link copied",
+    "savedToDevice": "Saved to device",
+    "failedToSave": "Failed to save",
     "reactionAdded": "Reaction updated",
     "youReacted": "You reacted",
     "scheduledBadge": "Scheduled",
@@ -441,7 +445,26 @@
       "planDays": "{{count}} days",
       "freePlan": "Free",
       "activeUntil": "Access until {{date}}",
-      "manualNote": "Access is granted by the author; no payment is taken yet."
+      "manualNote": "Access is granted by the author; no payment is taken yet.",
+      "grant": {
+        "title": "Key delivery",
+        "awaiting_one": "{{count}} awaiting key",
+        "awaiting_other": "{{count}} awaiting key",
+        "running": "Granting keys...",
+        "active": "Daemon active",
+        "waiting": "Waiting for first pass",
+        "checked": "Checked at {{time}}",
+        "granted_one": "{{count}} granted",
+        "granted_other": "{{count}} granted",
+        "error": "Key delivery error",
+        "unknown": "—",
+        "awaiting_few": "{{value}}",
+        "awaiting_many": "{{value}}",
+        "granted_few": "{{value}}",
+        "granted_many": "{{value}}"
+      },
+      "grantDaemonIdle": "Daemon idle",
+      "grantDaemonRunning": "Daemon active"
     },
     "subscribe": "Subscribe",
     "subscribed": "Subscribed",
@@ -526,7 +549,17 @@
     "joinRequestApproved": "Join request approved",
     "joinRequestDeclined": "Join request declined",
     "approveJoinRequest": "Approve",
-    "rejectJoinRequest": "Decline"
+    "rejectJoinRequest": "Decline",
+    "couldNotLoadPosts": "Could not load posts",
+    "loadingPosts": "Loading posts...",
+    "postsCount_few": "{{count}} posts",
+    "postsCount_many": "{{count}} posts",
+    "postsCount_zero": "{{count}} posts",
+    "postsCount_two": "{{count}} posts",
+    "subscribersCompact_few": "{{value}} subscribers",
+    "subscribersCompact_many": "{{value}} subscribers",
+    "subscribersCompact_zero": "{{value}} subscribers",
+    "subscribersCompact_two": "{{value}} subscribers"
   },
   "location": {
     "shareTitle": "Share Location",
@@ -576,8 +609,13 @@
     "errorQuestionRequired": "Please enter a poll question",
     "errorOptionsRequired": "Please provide at least 2 options",
     "errorSelectCorrectOption": "Please choose the correct answer for the quiz",
+    "dismissError": "Dismiss error",
     "votesCount_one": "{{count}} vote",
-    "votesCount_other": "{{count}} votes"
+    "votesCount_other": "{{count}} votes",
+    "votesCount_few": "{{count}} votes",
+    "votesCount_many": "{{count}} votes",
+    "votesCount_two": "{{value}}",
+    "votesCount_zero": "{{value}}"
   },
   "stickers": {
     "title": "Stickers",
@@ -618,6 +656,9 @@
     "configureGiphy": "Configure Giphy API Key",
     "configureTenor": "Configure Tenor API Key",
     "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
+  },
+  "sharedMediaSection": {
+    "photoSaved": "Photo saved"
   },
   "miniApp": {
     "header": "Mini App · {{botId}}",
@@ -789,6 +830,10 @@
     },
     "replyingTo": "Replying to",
     "replyingToName": "Replying to {{name}}...",
+    "replyCancelled": "Reply cancelled",
+    "replyToMessage": "Reply to this message",
+    "thread": "Thread",
+    "viewInChat": "View in Chat",
     "yourself": "Yourself",
     "voiceMessage": "Voice message",
     "photoAttachment": "Photo attachment",
@@ -837,6 +882,7 @@
     "chatActions": "Chat actions",
     "contactInfo": "Contact info",
     "mediaLinks": "Media, files, links",
+    "mediaGrid": "Message media",
     "appearance": "Chat appearance",
     "chatTheme": "Chat theme",
     "scheduledCount": "Scheduled ({{count}})",
@@ -905,7 +951,13 @@
     "botBlocked": "Bot blocked",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "you": "You"
+    "you": "You",
+    "themePicker": "Chat theme",
+    "themePickerHint": "Outgoing messages use the theme gradient. Incoming messages stay neutral.",
+    "themePreview": {
+      "incoming": "Incoming message",
+      "outgoing": "Your message"
+    }
   },
   "stories": {
     "title": "Stories",
@@ -995,7 +1047,9 @@
     "downloading": "Downloading {{name}}...",
     "downloaded": "Downloaded to camera roll",
     "linkCopied": "Link copied to clipboard",
-    "sharedToClipboard": "Shared to clipboard"
+    "sharedToClipboard": "Shared to clipboard",
+    "deviceLinkReply": "Device link reply",
+    "deviceLinkOffer": "Device link offer"
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
@@ -1146,7 +1200,10 @@
     "storageDatabase": "Database",
     "storageCache": "Cache",
     "storageOther": "Other",
-    "autoDownload": "Auto-Download Media",
+    "autoDownload": {
+      "disabled": "Disabled",
+      "maxSizeMB": "Max size (MB)"
+    },
     "autoDownloadDesc": "Configure when media is automatically downloaded based on network type. Disable to save data or enable for instant media access.",
     "autoDownloadMobile": "Mobile data",
     "autoDownloadWifi": "Wi-Fi",
@@ -1269,6 +1326,7 @@
     "premiumCurrency": "USD",
     "fontSize": "Font Size",
     "language": "Language",
+    "changeLanguage": "Change Language",
     "aboutApp": "About Nova Messenger",
     "version": "Version",
     "help": "Help & Support",
@@ -1438,7 +1496,25 @@
     "deviceLinkSyncHistory": "Sync history stream",
     "deviceLinkClose": "Close",
     "deviceLinkStopCamera": "Stop camera scan",
-    "deviceLinkScanQrCamera": "Scan QR with camera"
+    "deviceLinkScanQrCamera": "Scan QR with camera",
+    "deviceLinkErrorNoOffer": "No pending link offer",
+    "deviceLinkErrorCameraUnsupported": "Camera not supported on this device",
+    "autoRefresh": "Auto Refresh",
+    "natTraversalDashboard": "NAT Traversal Dashboard",
+    "refreshInterval": {
+      "10s": "10s",
+      "2s": "2s",
+      "30s": "30s",
+      "5s": "5s"
+    },
+    "timeRange": {
+      "1h": "1h",
+      "24h": "24h",
+      "30d": "30d",
+      "7d": "7d"
+    },
+    "relayUrlInvalid": "Relay URL must start with http:// or https://",
+    "invalidBackupFile": "This is not a .nova-backup file"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -2049,7 +2125,11 @@
       "hardwareAcceleration": "Hardware acceleration",
       "noiseSuppression": "Noise suppression",
       "echoCancellation": "Echo cancellation",
-      "highFidelityAudio": "High-fidelity audio"
+      "highFidelityAudio": "High-fidelity audio",
+      "connecting": "Connecting...",
+      "noVideoShort": "No video",
+      "turnCameraOff": "Turn camera off",
+      "turnCameraOn": "Turn camera on"
     },
     "voiceMemo": "Voice memo",
     "insert": "Insert:",
@@ -2108,7 +2188,8 @@
     "copyMediaUrl": "Copy media URL",
     "closeLightbox": "Close lightbox",
     "previousMediaArrow": "Previous media (Left Arrow)",
-    "nextMediaArrow": "Next media (Right Arrow)"
+    "nextMediaArrow": "Next media (Right Arrow)",
+    "messageList": "Messages"
   },
   "anonymous": {
     "title": "Contacts",
@@ -2197,7 +2278,14 @@
     "giftPaymentWindow": "Payment window blocked. Allow popups.",
     "finishGiftFirst": "Finish current gift first.",
     "giftPaymentFailed": "Payment failed. Try again.",
-    "giftMessage": "Gift: {{code}}"
+    "giftMessage": "Gift: {{code}}",
+    "encryptedStorageUnavailable": "Encrypted local storage is unavailable",
+    "inviteInvalidOrExpired": "Invite is invalid or expired.",
+    "couldNotAcceptInvite": "Could not accept this invite.",
+    "couldNotCreateAbuseReport": "Could not create an anonymous abuse report.",
+    "reportCategorySpam": "Spam",
+    "reportCategoryHarassment": "Harassment",
+    "reportCategoryIllegal": "Illegal content"
   },
   "errorState": {
     "generic": {
@@ -2223,6 +2311,30 @@
     "auth": {
       "title": "Authentication required",
       "message": "Please log in to continue."
+    },
+    "linkPreview": {
+      "fetchFailed": "Failed to fetch"
+    }
+  },
+  "checklist": {
+    "completed": "Completed",
+    "title": "Checklist",
+    "toggleItem": "Toggle item"
+  },
+  "dashboard": {
+    "nat": {
+      "connectionHistory": "Connection History",
+      "connectionStateChanges": "Connection State Changes",
+      "connectionStatus": "Connection Status",
+      "currentState": "Current State",
+      "iceCandidatesGathered": "ICE Candidates Gathered",
+      "iceCandidatesSucceeded": "ICE Candidates Succeeded",
+      "iceServers": "ICE Servers",
+      "noHistory": "No connection history yet",
+      "noIceServers": "No ICE servers configured",
+      "stateChanges": "State Changes",
+      "successRate": "Success Rate",
+      "username": "User:"
     }
   }
 }

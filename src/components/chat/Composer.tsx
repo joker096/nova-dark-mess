@@ -2,20 +2,9 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
-import {IconClock as Clock,
-  IconEye as Eye,
-  IconMicrophone as Microphone,
-  IconMoodSmile as MoodSmile,
-  IconPaperclip as Paperclip,
-  IconSend as Send,
-  IconVolumeOff as VolumeOff,
-  IconMicrophone as MicIcon,
-  IconPaperclip as PaperclipIcon,
-  IconSend as SendIcon,
-  IconVolumeOff as VolumeX,
-} from '@tabler/icons-react';
+import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { NovaTooltip } from '../../lib/ui';
+
 
 interface ComposerProps {
   draft: string;
@@ -40,8 +29,8 @@ export const Composer: React.FC<ComposerProps> = ({
   onVoiceEnd,
   isRecording,
   disabled = false,
-  showOptions = false,
-  onOptionsToggle,
+  showOptions: _showOptions = false,
+  onOptionsToggle: _onOptionsToggle,
   hasAttachment = false,
 }) => {
   const { t } = useLanguage();

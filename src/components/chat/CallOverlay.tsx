@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  IconMicrophone as Microphone,
-  IconMicrophoneOff as MicrophoneOff,
-  IconPhone as Phone,
-  IconVideo as Video,
-  IconVideoOff as VideoOff,
-  IconMicrophone as Mic,
-  IconMicrophoneOff as MicOff,
-} from '@tabler/icons-react';
+import { IconPhone as Phone, IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { Typography } from '../../lib/ui';
 
@@ -28,7 +20,7 @@ interface CallOverlayProps {
 
 export const CallOverlay: React.FC<CallOverlayProps> = ({
   isOpen,
-  onClose,
+  onClose: _onClose,
   isVideo,
   isMuted,
   isCameraOn,

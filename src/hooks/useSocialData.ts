@@ -64,13 +64,15 @@ export function useSocialData() {
 
   useEffect(() => {
     const sequence = ++saveSequence.current;
-    const ownedChannelIds = new Set(
-      state.channels.filter((channel) => channel.isOwned).map((channel) => channel.id),
+    const ownedChannels = state.channels.filter((channel) => channel.isOwned);
+    const ownedChannelIds = new Set(ownedChannels.map((channel) => channel.id));
+    const epochs = new Map(
+      ownedChannels.map((channel) => [channel.id, channel.keyEpoch ?? 1] as const),
     );
     const persist = async () => {
       const posts =
         ownedChannelIds.size > 0 && canSealChannelPosts(identity)
-          ? await sealOwnedChannelPosts(state.posts, ownedChannelIds, identity)
+          ? await sealOwnedChannelPosts(state.posts, ownedChannelIds, identity, epochs)
           : state.posts;
       if (sequence === saveSequence.current) {
         saveChannelPosts(posts);
@@ -110,7 +112,7 @@ export function useSocialData() {
       const channelPosts = state.posts.filter(
         (post) => post.channelId === channel.id && !isSealedChannelPost(post),
       );
-      void publishOwnedChannelPosts(identity, channel.id, channelPosts).catch((error) => {
+      void publishOwnedChannelPosts(identity, channel.id, channelPosts, channel.keyEpoch).catch((error) => {
         console.error('social store: failed to publish channel posts', error);
       });
     }

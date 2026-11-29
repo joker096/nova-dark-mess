@@ -7,23 +7,7 @@ import React, {
   ForwardRefExoticComponent,
   RefAttributes,
 } from 'react';
-import {
-  IconCirclePlay as Play,
-  IconCirclePause as Pause,
-  IconVolume2 as Volume2,
-  IconVolumeOff as VolumeOff,
-  IconMaximize as Maximize,
-  IconMinimize as Minimize,
-  IconSettings as Settings,
-  IconGauge as Speed,
-  IconPictureInPicture as PictureInPicture,
-  IconArrowLeft as ArrowLeft,
-  IconArrowRight as ArrowRight,
-  IconPlayerSkipBack as SkipBack,
-  IconPlayerSkipForward as SkipForward,
-  IconLoader as Loader,
-  IconX as X,
-} from '@tabler/icons-react';
+import { IconCirclePlay as Play, IconCirclePause as Pause, IconVolume2 as Volume2, IconVolumeOff as VolumeOff, IconMaximize as Maximize, IconMinimize as Minimize, IconSettings as Settings, IconPictureInPicture as PictureInPicture, IconPlayerSkipBack as SkipBack, IconPlayerSkipForward as SkipForward, IconLoader as Loader, IconX as X } from '@tabler/icons-react';
 
 export interface VideoPlayerProps {
   src: string;
@@ -63,7 +47,7 @@ const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const SEEK_STEP = 10;
 const VOLUME_STEP = 0.1;
 const CONTROLS_HIDE_DELAY = 3000;
-const LOADING_THRESHOLD = 0.5;
+const _LOADING_THRESHOLD = 0.5;
 
 const formatTime = (seconds: number): string => {
   if (!isFinite(seconds) || seconds < 0) return '0:00';
@@ -209,7 +193,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
       }
     }, [loop, onEnded]);
 
-    const handleError = useCallback((e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const handleError = useCallback((_e: React.SyntheticEvent<HTMLVideoElement>) => {
       const video = videoRef.current;
       const error = video?.error
         ? new Error(`Media error: ${video.error.code} - ${video.error.message}`)
@@ -304,11 +288,12 @@ export const VideoPlayer: ForwardRefExoticComponent<
           case '6':
           case '7':
           case '8':
-          case '9':
+          case '9': {
             e.preventDefault();
             const percent = parseInt(e.key, 10) * 10;
             video.currentTime = (video.duration || 0) * (percent / 100);
             break;
+          }
           case 'Home':
             e.preventDefault();
             video.currentTime = 0;
@@ -367,7 +352,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
       setState((s) => ({ ...s, playbackRate: rate, showSettings: false }));
     }, []);
 
-    const seekTo = useCallback((time: number) => {
+    const _seekTo = useCallback((time: number) => {
       const video = videoRef.current;
       if (!video) return;
       video.currentTime = Math.max(0, Math.min(video.duration || 0, time));

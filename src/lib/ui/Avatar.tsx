@@ -301,7 +301,6 @@ export default memo(Avatar, (prev, next) => {
     prev.groupSources === next.groupSources &&
     prev.groupNames === next.groupNames &&
     prev.maxGroupAvatars === next.maxGroupAvatars &&
-    prev.showGroup === next.showGroup &&
     prev.className === next.className &&
     prev.style === next.style
   );

@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
 import { Avatar } from './Avatar';
 import { NovaBadge } from './NovaBadge';
 
@@ -24,7 +24,7 @@ const NovaReactionChips = memo(function NovaReactionChips({
   avatarSize = 'xs',
 }: NovaReactionChipsProps) {
   const visibleReactions = reactions.slice(0, maxVisible);
-  const remainingCount = reactions.length - maxVisible;
+  const _remainingCount = reactions.length - maxVisible;
 
   return (
     <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Reactions">

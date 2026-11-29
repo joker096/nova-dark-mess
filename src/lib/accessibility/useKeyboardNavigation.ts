@@ -72,7 +72,7 @@ export function useKeyboardNavigation<T extends HTMLElement = HTMLElement>({
     [loop, onSelectionChange]
   );
 
-  const handleKeyDown = useCallback(
+  const _handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (!enabled) return;
 
@@ -116,7 +116,7 @@ export function useKeyboardNavigation<T extends HTMLElement = HTMLElement>({
           newIndex = items.length - 1;
           break;
         case 'Enter':
-        case ' ':
+        case ' ': {
           handled = true;
           const currentItem = items[selectedIndexRef.current];
           if (currentItem) {
@@ -124,6 +124,7 @@ export function useKeyboardNavigation<T extends HTMLElement = HTMLElement>({
             currentItem.click();
           }
           break;
+        }
         case 'Escape':
           // Let parent handle escape (close modal, etc.)
           break;

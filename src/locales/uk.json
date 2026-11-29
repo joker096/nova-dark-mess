@@ -386,7 +386,10 @@
     "votesCount_one": "{{count}} голос",
     "votesCount_few": "{{count}} голоси",
     "votesCount_many": "{{count}} голосів",
-    "votesCount_other": "{{count}} голосу"
+    "votesCount_other": "{{count}} голосу",
+    "votesCount_two": "{{value}}",
+    "votesCount_zero": "{{value}}",
+    "dismissError": "Dismiss error"
   },
   "location": {
     "shareTitle": "Поділитися місцезнаходженням",
@@ -558,7 +561,68 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "paid": {
+      "title": "Paid channel",
+      "subtitle": "Subscribe to unlock the full feed and future posts.",
+      "request": "Request access",
+      "requesting": "Sending request...",
+      "pendingTitle": "Waiting for the author",
+      "pendingBody": "Your request was sent. The author needs to grant the access key.",
+      "pendingHint": "Access is usually granted within 24 hours. You can close this screen.",
+      "check": "Check again",
+      "checking": "Checking...",
+      "expiredTitle": "Subscription expired",
+      "expiredBody": "Renew access to read new posts.",
+      "renew": "Renew access",
+      "revokedTitle": "Access revoked",
+      "revokedBody": "The author revoked access to this channel.",
+      "lockedPost": "This post is for subscribers",
+      "loading": "Loading posts...",
+      "feedError": "Could not load posts",
+      "retry": "Retry",
+      "planDays": "{{count}} days",
+      "freePlan": "Free",
+      "activeUntil": "Access until {{date}}",
+      "manualNote": "Access is granted by the author; no payment is taken yet.",
+      "grant": {
+        "title": "Key delivery",
+        "awaiting_one": "{{count}} awaiting key",
+        "awaiting_other": "{{count}} awaiting key",
+        "running": "Granting keys...",
+        "active": "Daemon active",
+        "waiting": "Waiting for first pass",
+        "checked": "Checked at {{time}}",
+        "granted_one": "{{count}} granted",
+        "granted_other": "{{count}} granted",
+        "error": "Key delivery error",
+        "unknown": "—",
+        "awaiting_few": "{{value}}",
+        "awaiting_many": "{{value}}",
+        "granted_few": "{{value}}",
+        "granted_many": "{{value}}"
+      },
+      "grantDaemonIdle": "Daemon idle",
+      "grantDaemonRunning": "Daemon active"
+    },
+    "requestToJoin": "Request to join",
+    "joinRequests": "Join requests",
+    "joinRequestsDesc": "Approve or decline requests to join this private channel.",
+    "joinRequestsNone": "No pending requests",
+    "joinRequestPending": "Pending",
+    "joinRequestSent": "Join request sent",
+    "joinRequestApproved": "Join request approved",
+    "joinRequestDeclined": "Join request declined",
+    "approveJoinRequest": "Approve",
+    "rejectJoinRequest": "Decline",
+    "couldNotLoadPosts": "Could not load posts",
+    "loadingPosts": "Loading posts...",
+    "postsCount_zero": "{{count}} posts",
+    "postsCount_two": "{{count}} posts",
+    "subscribersCompact_zero": "{{value}} subscribers",
+    "subscribersCompact_two": "{{value}} subscribers",
+    "savedToDevice": "Saved to device",
+    "failedToSave": "Failed to save"
   },
   "gift": {
     "title": "Premium gift",
@@ -584,7 +648,14 @@
     "deviceMismatch": "This gift belongs to another device.",
     "activationFailed": "Could not activate the gift.",
     "activatedToast": "Gift activated",
-    "deliveryFailed": "The gift was paid for, but the message was not delivered."
+    "deliveryFailed": "The gift was paid for, but the message was not delivered.",
+    "shelfTitle": "Gifts",
+    "shelfHint": "Premium gifts you sent and received — stored locally on this device only.",
+    "shelfSent": "Sent",
+    "shelfReceived": "Received",
+    "shelfEmptySent": "No gifts sent yet.",
+    "shelfEmptyReceived": "No gifts received yet.",
+    "unclaimed": "Unclaimed"
   },
   "schedule": {
     "title": "Час публікації",
@@ -861,7 +932,10 @@
     "dataStorage": "Данi та пам'ять",
     "storageUsage": "Використання пам'ятi",
     "storageLoading": "Завантаження…",
-    "autoDownload": "Автозавантаження медiа",
+    "autoDownload": {
+      "disabled": "Disabled",
+      "maxSizeMB": "Max size (MB)"
+    },
     "clearCache": "Очистити кеш",
     "dataBackup": "Резервне копіювання",
     "exportBackup": "Експорт бекапу",
@@ -1202,7 +1276,55 @@
     "logWarn": "Попередження",
     "logError": "Помилка",
     "copyLogs": "Копіювати логи",
-    "clearLogs": "Очистити логи"
+    "clearLogs": "Очистити логи",
+    "showList": "Show list",
+    "hideList": "Hide list",
+    "searchContacts": "Search contacts...",
+    "noMutedContacts": "No muted contacts",
+    "noPriorityContacts": "No priority contacts",
+    "notifyAll": "All",
+    "notifyMentions": "Mentions",
+    "notifyNone": "None",
+    "playSound": "Play sound",
+    "autoDownloadDesc": "Configure when media is automatically downloaded based on network type. Disable to save data or enable for instant media access.",
+    "autoDownloadMobile": "Mobile data",
+    "autoDownloadWifi": "Wi-Fi",
+    "autoDownloadRoaming": "Roaming",
+    "autoDownloadMediaTypes": {
+      "photo": "Photos",
+      "video": "Videos",
+      "file": "Files",
+      "voice": "Voice messages",
+      "videoNote": "Video messages"
+    },
+    "autoDownloadMaxSize": "Max size (MB)",
+    "autoDownloadDisabled": "Disabled",
+    "themeLightDesc": "Always use light mode",
+    "themeDarkDesc": "Always use dark mode",
+    "themeSystemDesc": "Match system preference",
+    "chatColorDefaultDesc": "Classic Nova orange",
+    "chatColorSapphireDesc": "Cool blue tones",
+    "chatColorAmethystDesc": "Purple magic",
+    "chatColorEmeraldDesc": "Fresh green vibes",
+    "autoRefresh": "Auto Refresh",
+    "natTraversalDashboard": "NAT Traversal Dashboard",
+    "refreshInterval": {
+      "10s": "10s",
+      "2s": "2s",
+      "30s": "30s",
+      "5s": "5s"
+    },
+    "timeRange": {
+      "1h": "1h",
+      "24h": "24h",
+      "30d": "30d",
+      "7d": "7d"
+    },
+    "relayUrlInvalid": "Relay URL must start with http:// or https://",
+    "invalidBackupFile": "This is not a .nova-backup file",
+    "changeLanguage": "Change Language",
+    "deviceLinkErrorNoOffer": "No pending link offer",
+    "deviceLinkErrorCameraUnsupported": "Camera not supported on this device"
   },
   "profile": {
     "title": "Профіль",
@@ -1268,7 +1390,8 @@
     "thisDevice": "This device",
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
-    "stopCameraScan": "Stop camera scan"
+    "stopCameraScan": "Stop camera scan",
+    "bioPlaceholder": "Add a bio…"
   },
   "stories": {
     "title": "Сторіз",
@@ -1368,7 +1491,9 @@
       "unpin": "Відкріпити",
       "react": "Реакція",
       "select": "Вибрати",
-      "title": "Message actions"
+      "title": "Message actions",
+      "save": "Save to Saved",
+      "unsave": "Remove from Saved"
     },
     "replyingTo": "Відповідь на",
     "replyingToName": "Відповідь: {{name}}...",
@@ -1399,7 +1524,12 @@
       "disappearing": "Зникаючі повідомлення",
       "off": "Вимк.",
       "seconds": "{{count}} с",
-      "minute": "1 хв"
+      "minute": "1 хв",
+      "effects": "Message effects",
+      "effectConfetti": "Confetti",
+      "effectHearts": "Hearts",
+      "effectExplode": "Explode",
+      "effectLove": "Love"
     },
     "chatActions": "Дії чату",
     "contactInfo": "Інформація про контакт",
@@ -1478,7 +1608,39 @@
     "safetyNumberMatch": "Match",
     "safetyNumberMismatch": "Mismatch",
     "safetyNumberPlaceholder": "Paste contact safety number",
-    "safetyNumberTitle": "Safety number"
+    "safetyNumberTitle": "Safety number",
+    "slowMode": "Slow mode",
+    "slowModeOff": "Off",
+    "slowModeSec": "sec",
+    "slowModeSeconds": "Seconds between messages",
+    "slowModeHint": "Members must wait between messages before sending again.",
+    "slowModeWait": "Slow mode: wait {{seconds}}s before sending again",
+    "slowModeSet": "Slow mode set to {{seconds}}s",
+    "slowModeOffSet": "Slow mode turned off",
+    "groupPermissions": "Group permissions",
+    "permissionWriteMembers": "Members can write",
+    "permissionInviteMembers": "Members can invite",
+    "permissionPinMembers": "Members can pin",
+    "groupPermissionsHint": "Admins always keep all permissions.",
+    "writeOnlyAdmins": "Only admins can send messages in this group.",
+    "saved": {
+      "title": "Saved",
+      "emptyTitle": "No saved messages yet",
+      "emptyDesc": "Saved messages appear here. Long-press any message and choose “Save to Saved.”",
+      "openInChat": "Open in chat",
+      "noText": "(no text)"
+    },
+    "themePicker": "Chat theme",
+    "themePickerHint": "Outgoing messages use the theme gradient. Incoming messages stay neutral.",
+    "themePreview": {
+      "incoming": "Incoming message",
+      "outgoing": "Your message"
+    },
+    "replyCancelled": "Reply cancelled",
+    "replyToMessage": "Reply to this message",
+    "thread": "Thread",
+    "viewInChat": "View in Chat",
+    "mediaGrid": "Message media"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просить долучитися",
@@ -1671,17 +1833,13 @@
     "dismiss": "Dismiss",
     "unknown": "Unknown",
     "menu": "Menu",
-    "voiceMemo": {
-      "cancel": "Discard",
-      "rerecord": "Re-record",
-      "stopAndPreview": "Stop and preview",
-      "sendNow": "Send now",
-      "slideUpToLock": "Slide up to lock",
-      "tapToRecord": "Tap to record"
-    },
+    "voiceMemo": "Voice Memo",
     "pullToRefresh": "Pull to refresh",
     "releaseToRefresh": "Release to refresh",
-    "refreshing": "Refreshing..."
+    "refreshing": "Refreshing...",
+    "saved": "Saved",
+    "gifts": "Gifts",
+    "premium": "Premium"
   },
   "meshMap": {
     "title": "Меш-карта",
@@ -1768,7 +1926,22 @@
     "mutedUntil": "Вимкнено до {{time}}",
     "notificationLevel": "Рівень: {{level}}",
     "noCustomFolders": "Користувацьких папок немає",
-    "createFolderFirst": "Створіть папку, щоб налаштувати її сповіщення"
+    "createFolderFirst": "Створіть папку, щоб налаштувати її сповіщення",
+    "nameDesc": "This name will be shown in the folder list and on the tab",
+    "iconDesc": "Choose an icon to help quickly identify the folder",
+    "chatsDesc": "Select which chats will be included in this folder",
+    "filterChats": "Filter chat types",
+    "directChats": "Direct chats",
+    "groups": "Groups",
+    "channels": "Channels",
+    "notifyLevelAria": "Notification level: {{level}}",
+    "level": {
+      "all": "All",
+      "mentions": "Mentions",
+      "none": "None"
+    },
+    "muted": "Muted",
+    "muteOptions": "Mute options"
   },
   "a11y": {
     "clickToSeek": "Click to seek",
@@ -1879,7 +2052,8 @@
     "copyMediaUrl": "Copy media URL",
     "closeLightbox": "Close lightbox",
     "previousMediaArrow": "Previous media (Left Arrow)",
-    "nextMediaArrow": "Next media (Right Arrow)"
+    "nextMediaArrow": "Next media (Right Arrow)",
+    "messageList": "Messages"
   },
   "about": {
     "appInfo": "App Info",
@@ -2002,7 +2176,18 @@
     "torRouting": "Tor connection (.onion)",
     "torUnavailable": "Tor not responding on 127.0.0.1:9050. Start Tor (Tor Browser, Orbot or daemon) and try saving again.",
     "unblock": "Unblock",
-    "useDefaultRelay": "Reset to local mode"
+    "useDefaultRelay": "Reset to local mode",
+    "senderRateLimited": "This contact is sending too fast; incoming messages are paused.",
+    "senderRateLimitedNotice": "Incoming messages from this contact are paused: they exceeded the spam limit.",
+    "rateLimitUnblock": "Resume messages",
+    "rateLimitCleared": "Rate limit cleared; messages resume.",
+    "encryptedStorageUnavailable": "Encrypted local storage is unavailable",
+    "inviteInvalidOrExpired": "Invite is invalid or expired.",
+    "couldNotAcceptInvite": "Could not accept this invite.",
+    "couldNotCreateAbuseReport": "Could not create an anonymous abuse report.",
+    "reportCategorySpam": "Spam",
+    "reportCategoryHarassment": "Harassment",
+    "reportCategoryIllegal": "Illegal content"
   },
   "fileSelection": {
     "attach": "Attach",
@@ -2099,6 +2284,47 @@
     "auth": {
       "title": "Потрібна авторизація",
       "message": "Будь ласка, увійдіть в систему, щоб продовжити."
+    },
+    "linkPreview": {
+      "fetchFailed": "Failed to fetch"
     }
+  },
+  "videoMemo": {
+    "tapToRecord": "Hold to record video",
+    "oneHandHint": "Hold to record video · slide up to lock · slide left to cancel",
+    "recording": "Recording video…",
+    "cancel": "Cancel",
+    "send": "Send Video Note",
+    "stopAndPreview": "Stop and preview",
+    "sendNow": "Send now",
+    "releaseToCancel": "Release to cancel",
+    "slideToCancelShort": "‹ cancel · lock ↑",
+    "locked": "Locked",
+    "recordingFailed": "Video recording failed",
+    "cameraUnavailable": "Camera unavailable"
+  },
+  "checklist": {
+    "completed": "Completed",
+    "title": "Checklist",
+    "toggleItem": "Toggle item"
+  },
+  "dashboard": {
+    "nat": {
+      "connectionHistory": "Connection History",
+      "connectionStateChanges": "Connection State Changes",
+      "connectionStatus": "Connection Status",
+      "currentState": "Current State",
+      "iceCandidatesGathered": "ICE Candidates Gathered",
+      "iceCandidatesSucceeded": "ICE Candidates Succeeded",
+      "iceServers": "ICE Servers",
+      "noHistory": "No connection history yet",
+      "noIceServers": "No ICE servers configured",
+      "stateChanges": "State Changes",
+      "successRate": "Success Rate",
+      "username": "User:"
+    }
+  },
+  "sharedMediaSection": {
+    "photoSaved": "Photo saved"
   }
 }

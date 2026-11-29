@@ -54,7 +54,7 @@ export interface MediaPreferences {
 export const MEDIA_PREFERENCES_KEY = 'nova_media_preferences';
 export const MEDIA_PREFERENCES_EVENT = 'nova:media-preferences';
 
-const DEFAULT_AUTO_DOWNLOAD_RULE: AutoDownloadRule = { enabled: true, maxSizeMB: 0 };
+const _DEFAULT_AUTO_DOWNLOAD_RULE: AutoDownloadRule = { enabled: true, maxSizeMB: 0 };
 
 const DEFAULT_NETWORK_AUTO_DOWNLOAD: NetworkAutoDownloadSettings = {
   photo: { enabled: true, maxSizeMB: 0 },

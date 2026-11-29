@@ -38,7 +38,7 @@ interface ChatTextInputProps {
  */
 export const ChatTextInput = forwardRef<ChatTextInputHandle, ChatTextInputProps>(
   function ChatTextInput(props, ref) {
-    const { resetKey, initialValue, placeholder, commandMenuOpen, enableSlash } = props;
+    const { resetKey, initialValue, placeholder, commandMenuOpen: _commandMenuOpen, enableSlash: _enableSlash } = props;
     const [value, setValue] = useState(initialValue);
     const inputRef = useRef<HTMLInputElement>(null);
     const valueRef = useRef(value);

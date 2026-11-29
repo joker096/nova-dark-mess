@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Typography } from '../lib/ui';
 import {
   IconX as X,
   IconCheck as Check,
@@ -238,10 +237,10 @@ const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: React.Rea
 ];
 
 const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string }> = [
-  { value: 'default', grad: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]' },
-  { value: 'sapphire', grad: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]' },
-  { value: 'amethyst', grad: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]' },
-  { value: 'emerald', grad: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]' },
+  { value: 'default', grad: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]' },
+  { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
+  { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
+  { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
 ];
 
 const loadPrefs = (): Prefs => {
@@ -309,7 +308,7 @@ const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v: Privac
           onClick={() => onChange(s.value)}
           className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
             value === s.value
-              ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-sm'
+              ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
           }`}
         >
@@ -339,7 +338,7 @@ const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: 
           onClick={() => onChange(l.value)}
           className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
             value === l.value
-              ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-sm'
+              ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
           }`}
         >
@@ -912,7 +911,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const operator = newRelayOperator.trim() || undefined;
     if (!url) return;
     if (!/^https?:\/\//i.test(url)) {
-      showToast('Relay URL must start with http:// or https://');
+      showToast(t('settings.relayUrlInvalid'));
       return;
     }
     const id = 'relay_' + Math.random().toString(36).slice(2, 10);
@@ -1157,7 +1156,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const text = await source.text();
       if (!text.includes('NOVA_BACKUP')) {
-        throw new Error('This is not a .nova-backup file');
+        throw new Error(t('settings.invalidBackupFile'));
       }
       await importEncryptedBackup(text, importPassphrase);
       setBackupMsg('Backup imported');
@@ -1571,7 +1570,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <Palette className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <Typography.Title size="sm" as="h3" id="settings-title" className="leading-tight truncate">{t('settings.title')}</Typography.Title>
+              <h3 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight truncate">{t('settings.title')}</h3>
               <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('app.name')}</p>
             </div>
           </div>
@@ -1790,7 +1789,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="space-y-4">
             <div className="text-center py-2">
               <Crown className="w-12 h-12 mx-auto text-[var(--nova-accent-color)]" />
-              <Typography.Title size="md" as="h4" className="mt-2">{premium ? t('settings.premiumActive') : t('settings.premiumTitle')}</Typography.Title>
+              <h4 className="mt-2 text-lg font-bold text-[var(--nova-text-primary)]">{premium ? t('settings.premiumActive') : t('settings.premiumTitle')}</h4>
               <p className="mt-1 text-[13px] text-[var(--nova-text-secondary)]">{premium ? t('settings.premiumActiveDesc') : t('settings.premiumDesc')}</p>
               {freeDaysRemaining() > 0 && !premium && (
                 <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-xs font-medium">
@@ -2009,11 +2008,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2 text-center overflow-x-auto no-scrollbar min-w-0">
               <div className="p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-                <Typography.Display size="md" as="p">{analyticsMessageCount}</Typography.Display>
+                <p className="text-2xl font-bold text-[var(--nova-text-primary)]">{analyticsMessageCount}</p>
                 <p className="text-[11px] text-[var(--nova-text-muted)]">{t('analytics.totalMessages')}</p>
               </div>
               <div className="p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-                <Typography.Display size="md" as="p">{analyticsActiveChats}</Typography.Display>
+                <p className="text-2xl font-bold text-[var(--nova-text-primary)]">{analyticsActiveChats}</p>
                 <p className="text-[11px] text-[var(--nova-text-muted)]">{t('analytics.activeChats')}</p>
               </div>
             </div>
@@ -2328,9 +2327,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">
                 {backupModal.mode === 'export' ? t('settings.exportBackup') : t('settings.importBackup')}
-              </Typography.Title>
+              </h3>
               <button
                 onClick={() => setBackupModal(null)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2488,7 +2487,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('settings.showSeedPhrase')}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
               <button
                 onClick={() => setShowSeedPhraseModal(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2553,7 +2552,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('settings.blockedUsers')}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
               <button
                 onClick={() => setBlockedUsersOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2634,7 +2633,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('bot.title')}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
                 onClick={() => setBotsOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2738,7 +2737,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {/* Available built-in bots */}
               <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
-                <Typography.Label as="h4" className="mb-2">{t('bot.availableTitle', { defaultValue: 'Available bots' })}</Typography.Label>
+                <h4 className="text-[10px] font-semibold text-[var(--nova-text-secondary)] mb-2 uppercase tracking-wide">{t('bot.availableTitle', { defaultValue: 'Available bots' })}</h4>
                 <div className="space-y-1.5">
                   {AVAILABLE_BUILTIN_BOTS
                     .filter((manifest) => !getBots().some((b) => b.manifest.id === manifest.id))
@@ -2813,7 +2812,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('bot.install')}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
                 onClick={() => setInstallOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2901,7 +2900,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
               <button
                 onClick={() => setDevRegistryOpen(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
@@ -2978,7 +2977,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
-              <Typography.Title size="sm" as="h3">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</Typography.Title>
+              <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
               <button
                 onClick={() => setInstallFromFile(false)}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"

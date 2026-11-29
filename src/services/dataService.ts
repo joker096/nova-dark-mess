@@ -24,15 +24,15 @@ class ProductionDataService implements DataService {
     throw new Error('Production data service not implemented');
   }
 
-  async getContactProfile(contactId: string): Promise<ContactProfile | null> {
+  async getContactProfile(_contactId: string): Promise<ContactProfile | null> {
     throw new Error('Production data service not implemented');
   }
 
-  async getConversationHistory(chatId: string): Promise<ChatMessage[]> {
+  async getConversationHistory(_chatId: string): Promise<ChatMessage[]> {
     throw new Error('Production data service not implemented');
   }
 
-  async getSharedMedia(chatId: string): Promise<{ id: string; type: 'photo' | 'video'; url: string; thumbnail: string; timestamp: number }[]> {
+  async getSharedMedia(_chatId: string): Promise<{ id: string; type: 'photo' | 'video'; url: string; thumbnail: string; timestamp: number }[]> {
     throw new Error('Production data service not implemented');
   }
 
@@ -40,7 +40,7 @@ class ProductionDataService implements DataService {
     throw new Error('Production data service not implemented');
   }
 
-  async getChannelPosts(channelId: string): Promise<ChannelPost[]> {
+  async getChannelPosts(_channelId: string): Promise<ChannelPost[]> {
     throw new Error('Production data service not implemented');
   }
 }
@@ -92,7 +92,7 @@ class DevDataService implements DataService {
     return this.mockData?.STICKER_PACKS ?? [];
   }
 
-  async getChannelPosts(channelId: string) {
+  async getChannelPosts(_channelId: string) {
     await this.init();
     return [];
   }

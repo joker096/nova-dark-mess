@@ -3,34 +3,10 @@ import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
-import {IconX as X,
-  IconCheck as Check,
-  IconFolderPlus as FolderPlus,
-  IconTrash as TrashX,
-  IconFolder as Folder,
-  IconUser as User,
-  IconBriefcase as Briefcase,
-  IconRadio as Radio,
-  IconStar as Star,
-  IconUsers as Users,
-  IconShield as Shield,
-  IconCrown as Crown,
-  IconGift as Gift,
-  IconRocket as Rocket,
-  IconSparkles as Sparkles,
-  IconHeart as Heart,
-  IconLock as Lock,
-  IconBell as Bell,
-  IconBellOff as BellOff,
-  IconVolumeOff as VolumeX,
-  IconVolume2 as Volume2,
-  IconPlus as Plus,
-  IconMessageCircle as MessageCircle,
-  IconMessageCircle as MessageSquare,
-} from '@tabler/icons-react';
+import { IconX as X, IconCheck as Check, IconFolderPlus as FolderPlus, IconTrash as TrashX, IconFolder as Folder, IconUser as User, IconBriefcase as Briefcase, IconRadio as Radio, IconStar as Star, IconUsers as Users, IconShield as Shield, IconCrown as Crown, IconGift as Gift, IconRocket as Rocket, IconSparkles as Sparkles, IconHeart as Heart, IconLock as Lock, IconBell as Bell, IconBellOff as BellOff, IconVolumeOff as VolumeX, IconMessageCircle as MessageSquare } from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';
-import { LazyMedia } from './LazyMedia';
+
 import {
   getFolderNotificationLevel,
   setFolderNotificationLevel,
@@ -38,12 +14,7 @@ import {
   getFolderMuteUntil,
   getEffectiveFolderNotificationLevel,
   type NotificationLevel} from '../lib/notifications/notificationPrefs';
-import {
-  SettingsTabs,
-  SettingsSection,
-  SettingsTile,
-  IconCycleButton,
-  SettingsSheet} from './settings/settingsPrimitives';
+import { SettingsTabs, SettingsSection, SettingsTile, IconCycleButton } from './settings/settingsPrimitives';
 import { NovaIconButton } from '../lib/ui/NovaIconButton';
 
 const FOLDER_ICONS = [
@@ -114,7 +85,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   const [selectedChatIds, setSelectedChatIds] = useState<string[]>(editingFolder?.chatIds || []);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const toggleChatSelection = (chatId: string) => {
+  const _toggleChatSelection = (chatId: string) => {
     setSelectedChatIds((prev) =>
       prev.includes(chatId) ? prev.filter((id) => id !== chatId) : [...prev, chatId]
     );
@@ -384,7 +355,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         description={t('foldersObj.notificationsDescription')}
       >
         {folders.filter((f) => !f.isDefault).map((folder) => {
-          const level = getFolderNotificationLevel(folder.id);
+          const _level = getFolderNotificationLevel(folder.id);
           const muteUntil = getFolderMuteUntil(folder.id);
           const isMuted = muteUntil && muteUntil > Date.now();
           const effectiveLevel = getEffectiveFolderNotificationLevel(folder.id);

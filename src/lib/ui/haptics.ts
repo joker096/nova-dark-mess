@@ -33,7 +33,7 @@ export function triggerHaptic(type: HapticType = 'light'): void {
 }
 
 export function useHaptic(): (type?: HapticType) => void {
-  return useCallback(triggerHaptic, []);
+  return useCallback((type?: HapticType) => triggerHaptic(type), []);
 }
 
 // For React components that need haptic feedback on click

@@ -47,6 +47,7 @@ async function publish(
   identity: UserIdentity,
   channelId: string,
   posts: readonly ChannelPost[],
+  epoch?: number,
 ): Promise<PublishOwnedPostsResult> {
   const synced = syncedByChannel.get(channelId) ?? new Map<string, string>();
   syncedByChannel.set(channelId, synced);
@@ -65,7 +66,9 @@ async function publish(
   const changed = plainPosts.filter((post) => synced.get(post.id) !== contentKey(post));
   if (changed.length === 0) return { ...EMPTY_RESULT, deleted };
 
-  const sealed = await sealOwnedChannelPosts(changed, new Set([channelId]), identity);
+  const epochs = new Map<string, number>();
+  if (typeof epoch === 'number') epochs.set(channelId, epoch);
+  const sealed = await sealOwnedChannelPosts(changed, new Set([channelId]), identity, epochs);
   const uploadable = sealed.filter(isSealedChannelPost);
   if (uploadable.length === 0) return { ...EMPTY_RESULT, deleted };
 
@@ -85,13 +88,15 @@ export function publishOwnedChannelPosts(
   identity: unknown,
   channelId: string,
   posts: readonly ChannelPost[],
+  /** Channel epoch at publish time; new posts are sealed with it. */
+  epoch?: number,
 ): Promise<PublishOwnedPostsResult> {
   if (!canSealChannelPosts(identity)) return Promise.resolve(EMPTY_RESULT);
 
   const previous = queues.get(channelId) ?? Promise.resolve();
   const run = previous
     .catch(() => undefined)
-    .then(() => publish(identity, channelId, posts));
+    .then(() => publish(identity, channelId, posts, epoch));
   queues.set(
     channelId,
     run.then(

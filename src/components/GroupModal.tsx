@@ -1,27 +1,11 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
-import {IconX as X,
-  IconCheck as Check,
-  IconUsers as Users,
-  IconUserPlus as UserPlus,
-  IconUserMinus as UserMinus,
-  IconCrown as Crown,
-  IconShield as Shield,
-  IconSettings as Settings,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconUserX as UserX,
-  IconSend as Send,
-  IconMessageCircle as MessageCircle,
-  IconKey as Key,
-  IconRotate as Rotate,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconX as X, IconUserPlus as UserPlus, IconCrown as Crown, IconUserX as UserX, IconSend as Send, IconKey as Key, IconTrash as TrashX } from '@tabler/icons-react';
 import {
   createGroupSession,
   rotateGroupSession,
@@ -109,18 +93,18 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  const { encryptAndSendMessage, identity } = useSecurity();
+  const { encryptAndSendMessage: _encryptAndSendMessage, identity: _identity } = useSecurity();
   const { account } = useAccount();
 
   const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'members'>(existingGroup ? 'members' : 'create');
   const [groupName, setGroupName] = useState('');
-  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [_selectedMembers, _setSelectedMembers] = useState<string[]>([]);
   const [members, setMembers] = useState<GroupMember[]>(existingGroup?.members || []);
   const [session, setSession] = useState<GroupSession | null>(existingGroup?.session || null);
   const [relayUrl, setRelayUrl] = useState(existingGroup?.relayUrl || 'http://localhost');
   const [groupId, setGroupId] = useState(existingGroup?.id || '');
   const [isCreating, setIsCreating] = useState(false);
-  const [isDistributing, setIsDistributing] = useState(false);
+  const [_isDistributing, setIsDistributing] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -218,7 +202,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       const newSession = await rotateGroupSession(session!, remainingMembers.map(m => m.invite.queueId));
       
       // Distribute new key
-      const result = await distributeGroupSession(
+      const _result = await distributeGroupSession(
         () => transport,
         remainingMembers.map(m => ({ memberId: m.memberId, invite: m.invite })),
         newSession
@@ -368,7 +352,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               <input
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
-                placeholder="Group name"
+                placeholder={t('group.namePlaceholder')}
                 className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
               />
             </div>
@@ -455,7 +439,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         {activeTab === 'members' && session && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <Typography.Label as="h4">{t('group.members')} ({members.length})</Typography.Label>
+              <Typography.Title size="sm">{t('group.members')} ({members.length})</Typography.Title>
               <button
                 onClick={handleAddMember}
                 className="px-3 py-1.5 text-xs font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 flex items-center gap-1.5"
@@ -515,7 +499,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             {session && (
               <div className="pt-4 border-t border-[var(--nova-border-subtle)]">
                 <div className="flex items-center justify-between">
-                  <Typography.Label as="h4">{t('group.session')}</Typography.Label>
+                  <Typography.Title size="sm">{t('group.session')}</Typography.Title>
                   <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
                     v{session.version} • {session.members.length} members
                   </span>
@@ -544,7 +528,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         {activeTab === 'manage' && session && (
           <div className="space-y-4">
             <div>
-              <Typography.Label as="h4" className="mb-2">{t('group.dangerZone')}</Typography.Label>
+              <Typography.Title size="sm" className="mb-2">{t('group.dangerZone')}</Typography.Title>
               <button
                 onClick={() => {
                   if (confirm(t('group.confirmDelete'))) {
@@ -560,7 +544,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             </div>
 
             <div>
-              <Typography.Label as="h4" className="mb-2">{t('group.exportImport')}</Typography.Label>
+              <Typography.Title size="sm" className="mb-2">{t('group.exportImport')}</Typography.Title>
               <div className="space-y-2">
                 <button
                   onClick={() => {

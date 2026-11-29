@@ -1,4 +1,4 @@
-import React, { forwardRef, type HTMLAttributes, type ElementType, type ComponentPropsWithoutRef } from 'react';
+import React, { forwardRef, type ElementType, type ComponentPropsWithoutRef } from 'react';
 
 /**
  * Unified typography components for consistent text styling across the app.

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import {IconCirclePlay as Play, IconPlayerPause as Pause} from '@tabler/icons-react';
 import { VoiceNoteData } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
+import { Typography } from '../lib/ui';
 
 interface AudioWaveformPlayerProps {
   voiceNote: VoiceNoteData;
@@ -298,7 +299,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         </div>
 
         {/* Time Progress and Total Duration */}
-        <div className="mt-0.5 flex items-center justify-between gap-2 px-0.5 font-mono text-[10px] text-[var(--nova-text-muted)]">
+        <Typography.Caption className="mt-0.5 flex items-center justify-between gap-2 px-0.5 font-mono text-[var(--nova-text-muted)]">
           <span className="whitespace-nowrap">
             {isPlaying || currentTime > 0
               ? formatTime(currentTime)
@@ -307,18 +308,19 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
           <span className="whitespace-nowrap text-[var(--nova-text-muted)]/70">
             {voiceNote.duration || formatTime(duration)}
           </span>
-        </div>
+        </Typography.Caption>
       </div>
 
       {/* Speed Multiplier Pill (1x, 1.5x, 2x) */}
       {showSpeedButton && (
-        <button
+        <Typography.Label
+          as="button"
           onClick={cycleSpeed}
-          className="min-w-6 min-h-6 px-1.5 py-0.5 rounded-full bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+          className="min-w-6 min-h-6 px-1.5 py-0.5 rounded-full bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
           title={t('a11y.playbackSpeed')}
         >
           {playbackSpeed}x
-        </button>
+        </Typography.Label>
       )}
     </div>
   );

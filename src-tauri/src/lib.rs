@@ -2,6 +2,18 @@ mod anon_net;
 mod keychain;
 mod push;
 
+/// Bring the hidden main window back from the tray.
+#[cfg(desktop)]
+fn show_main_window(app: &tauri::AppHandle) {
+  use tauri::Manager;
+
+  if let Some(window) = app.get_webview_window("main") {
+    let _ = window.show();
+    let _ = window.unminimize();
+    let _ = window.set_focus();
+  }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
@@ -28,7 +40,61 @@ pub fn run() {
     })
     .plugin(tauri_plugin_deep_link::init())
     .plugin(tauri_plugin_notification::init())
+    // Closing the window must not stop the grant daemon. Keep the webview
+    // alive and hide it; the tray icon restores it or exits the app.
+    .on_window_event(|window, event| {
+      #[cfg(desktop)]
+      {
+        if window.label() == "main" {
+          if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            api.prevent_close();
+            let _ = window.hide();
+          }
+        }
+      }
+
+      #[cfg(not(desktop))]
+      let _ = (window, event);
+    })
     .setup(|app| {
+      // Desktop tray: the app lives in the notification area so the paid
+      // channel grant loop keeps polling while the window is hidden.
+      #[cfg(desktop)]
+      {
+        use tauri::menu::{Menu, MenuItem};
+        use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+
+        let show = MenuItem::with_id(app, "show", "Show Nova", true, None::<&str>)?;
+        let quit = MenuItem::with_id(app, "quit", "Quit Nova", true, None::<&str>)?;
+        let menu = Menu::with_items(app, &[&show, &quit])?;
+
+        let mut tray = TrayIconBuilder::with_id("nova-tray")
+          .menu(&menu)
+          .show_menu_on_left_click(false)
+          .tooltip("Nova Dark Messenger")
+          .on_menu_event(|app, event| match event.id.as_ref() {
+            "show" => show_main_window(app),
+            "quit" => app.exit(0),
+            _ => {}
+          })
+          .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+              button: MouseButton::Left,
+              button_state: MouseButtonState::Up,
+              ..
+            } = event
+            {
+              show_main_window(tray.app_handle());
+            }
+          });
+
+        if let Some(icon) = app.default_window_icon() {
+          tray = tray.icon(icon.clone());
+        }
+
+        tray.build(app)?;
+      }
+
       if cfg!(debug_assertions) {
         app.handle().plugin(
           tauri_plugin_log::Builder::default()

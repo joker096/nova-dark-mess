@@ -6,26 +6,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCloudMediaSettings, useCloudStorageQuota } from '../../lib/cloud/premium';
-import { syncEngine, getQuotaInfo } from '../../lib/cloud/syncEngine';
 import { CloudProvider } from '../../lib/cloud/crypto';
 import { NovaButton } from '../../lib/ui/NovaButton';
 import { NovaToggle } from '../../lib/ui/NovaToggle';
-import { NovaSelect } from '../../lib/ui/NovaSelect';
 import { NovaCard } from '../../lib/ui/NovaCard';
 import { NovaTooltip } from '../../lib/ui/NovaTooltip';
 import { 
   IconCloud as Cloud, 
   IconCloudUpload as CloudUpload, 
-  IconCloudDownload as CloudDownload,
-  IconCloudCheck as CloudCheck,
-  IconCloudOff as CloudOff,
-  IconSettings as Settings,
   IconLock as Lock,
   IconInfoCircle as InfoCircle,
-  IconChevronRight as ChevronRight,
   IconRefresh as Refresh,
-  IconTrash as Trash,
-  IconExternalLink as ExternalLink,
+  IconDownload as Download,
 } from '@tabler/icons-react';
 
 const PROVIDER_OPTIONS: { value: CloudProvider; label: string; icon: React.ReactNode; description: string }[] = [
@@ -53,8 +45,6 @@ export const CloudMediaSettings: React.FC = () => {
   const { t } = useLanguage();
   const { 
     hasPremium, 
-    isLoading, 
-    features, 
     isEnabled, 
     upgradeUrl,
     toggleSync,
@@ -66,8 +56,8 @@ export const CloudMediaSettings: React.FC = () => {
   
   const [selectedProvider, setSelectedProvider] = useState<CloudProvider>('google');
   const [isSyncing, setIsSyncing] = useState(false);
-  const [lastSync, setLastSync] = useState<Date | null>(null);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [lastSync] = useState<Date | null>(null);
+  const [, setShowUpgradeModal] = useState(false);
 
   useEffect(() => {
     // Load saved provider preference
@@ -191,7 +181,7 @@ export const CloudMediaSettings: React.FC = () => {
                 </div>
                 <div>
                   <p className="font-medium text-[var(--nova-text-primary)]">{provider.label}</p>
-                  <p className="text-[var(--nova-text-muted)] text-xs">{provider.description}</p>
+                  <p className="text-[var(--nova-text-secondary)] text-xs">{provider.description}</p>
                 </div>
               </div>
               {selectedProvider === provider.value && (
@@ -230,50 +220,40 @@ export const CloudMediaSettings: React.FC = () => {
             onChange={handleSyncToggle}
             disabled={isSyncing || !hasPremium}
             label={t('settings.cloudMedia.enableSync')}
-            description={t('settings.cloudMedia.enableSyncDescription')}
           />
 
           {isEnabled && (
-            <div className="space-y-3 pt-2 border-t border-[var(--nova-border-color)]">
+            <div className="space-y-4 pt-2 border-t border-[var(--nova-border-color)]">
               <NovaToggle
-                checked={false} // settings.cloudMediaBackup
+                checked={false}
                 onChange={handleBackupToggle}
                 disabled={!hasPremium}
                 label={t('settings.cloudMedia.backup')}
-                description={t('settings.cloudMedia.backupDescription')}
               />
 
               <NovaToggle
-                checked={false} // settings.cloudMediaAutoBackup
+                checked={false}
                 onChange={handleAutoBackupToggle}
                 disabled={!hasPremium}
                 label={t('settings.cloudMedia.autoBackup')}
-                description={t('settings.cloudMedia.autoBackupDescription')}
-              />
-
-              <NovaSelect
-                value={selectedProvider}
-                onChange={handleProviderChange}
-                disabled={!hasPremium}
-                label={t('settings.cloudMedia.provider')}
-                options={PROVIDER_OPTIONS.map(p => ({ value: p.value, label: p.label }))}
               />
 
               <div className="flex gap-2">
                 <NovaButton
                   onClick={handleSyncNow}
                   disabled={isSyncing || !hasPremium}
-                  className="flex-1"
-                  icon={<Refresh className="w-4 h-4" />}
+                  className="flex-1 flex items-center justify-center gap-2"
                 >
+                  <Refresh className="w-4 h-4" />
                   {t('settings.cloudMedia.syncNow')}
                 </NovaButton>
                 <NovaButton
-                  variant="outline"
-                  onClick={() => checkQuota()}
-                  disabled={quotaLoading}
-                  icon={<Refresh className="w-4 h-4" />}
+                  variant="ghost"
+                  onClick={handleQuotaCheck}
+                  disabled={false}
+                  className="flex-1 flex items-center justify-center gap-2"
                 >
+                  <Refresh className="w-4 h-4" />
                   {t('settings.cloudMedia.checkQuota')}
                 </NovaButton>
               </div>
@@ -287,7 +267,7 @@ export const CloudMediaSettings: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/10 flex items-center justify-center">
-              <IconDownload className="w-5 h-5 text-[var(--nova-accent-color)]" />
+              <Download className="w-5 h-5 text-[var(--nova-accent-color)]" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-[var(--nova-text-primary)]">
@@ -302,7 +282,7 @@ export const CloudMediaSettings: React.FC = () => {
             <NovaTooltip label={t('settings.cloudMedia.quotaWarning')}>
               <div className="w-6 h-6 rounded-full bg-yellow-500/20 flex items-center justify-center">
                 <svg className="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c.86.63 2.25.19 2.34-.91l1.7-5.48c.09-.62-.38-1.2-.97-1.2H3.22c-.6 0-1.08.58-.98 1.2L3 18.5c-.09.62.38 1.2 1 .2l7.5-4.5c.5-.23 1.13-.09 1.52.32l.2.2c.16.16.38.24.6.24h.01c.22 0 .44-.08.6-.24l.2-.2c.39-.41.92-.58 1.52-.32l7.5-4.5c.5-.23 1.13-.09 1.52.32l.2.2c.16.16.38.24.6.24h.01z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c.86.63 2.25.19 2.34-.91l1.7-5.48c.09-.62-.38-1.2-.97-1.2H3.22c-.6 0-1.08.58-.98 1.2L3 18.5c-.09.62.38 1.2 1 .2l7.5-4.5c.5-.23 1.13-.09 1.52.32l.2.2c.16.16.38.24.6.24h.01c.22 0 .44-.08.6-.24l.2-.2c.39-.41.92-.58 1.52-.32l7.5-4.5c.5-.23 1.13-.09 1.52.32l.2.2c.16.16.38.24.6.24h.01c.22 0 .44-.08.6-.24l.2-.2c.39-.41.92-.58 1.52-.32l7.5-4.5c.5-.23 1.13-.09 1.52.32l.2.2c.16.16.38.24.6.24h.01c.22 0 .44-.08.6-.24l.2-.2c.39-.41.92-.58 1.52-.32l7.5-4.5c.5-.23 1.13-.09 1.52.32l.2.2c.16.16.38.24.6.24h.01z" />
                 </svg>
               </div>
             </NovaTooltip>

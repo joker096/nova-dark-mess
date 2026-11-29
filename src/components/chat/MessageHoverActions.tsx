@@ -1,21 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   createPortal } from 'react-dom';
-import {IconArrowBackUp as ArrowBackUp,
-  IconArrowForwardUp as ArrowForwardUp,
-  IconCopy as Copy,
-  IconDots as Dots,
-  IconFlag as Flag,
-  IconHeart as Heart,
-  IconPencil as Pencil,
-  IconPin as Pin,
-  IconShieldExclamation as ShieldExclamation,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconArrowForward as Forward,
-  IconArrowBackUp as Reply,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconCopy as Copy, IconFlag as Flag, IconHeart as Heart, IconPencil as Pencil, IconPin as Pin, IconShieldExclamation as ShieldExclamation, IconArrowForward as Forward, IconArrowBackUp as Reply, IconTrash as TrashX } from '@tabler/icons-react';
 import { NovaIconButton, NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -73,7 +59,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
       const menuRect = menuRef.current?.getBoundingClientRect();
       const menuWidth = menuRect?.width ?? 280;
       const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
+      const _viewportHeight = window.innerHeight;
 
       const offset = 14;
       const triggerTop = triggerRect.top;

@@ -1,22 +1,10 @@
-﻿import React, { useState, useRef, useEffect, useCallback } from 'react';
+﻿import React, { useState, useRef, useCallback } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
-import { triggerHaptic, hapticLight, hapticMedium } from '../../lib/ui/haptics';
-import {
-  IconPin as Pin,
-  IconArchive as Archive,
-  IconVolumeOff as VolumeX,
-  IconTrash as Trash,
-  IconBellCancel as BellOff,
-  IconCheck as Check,
-  IconX as X,
-  IconUsers as Users,
-  IconUserCircle as UserCircle,
-  IconClock as Clock,
-  IconGripVertical as GripVertical,
-} from '@tabler/icons-react';
+import { triggerHaptic } from '../../lib/ui/haptics';
+import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical } from '@tabler/icons-react';
 import { NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
-import type { ChatMessage, ChatItem } from '../../types/messenger';
+import type { ChatItem } from '../../types/messenger';
 
 type DensityMode = 'comfortable' | 'compact';
 type StoriesRing = 'unseen' | 'seen' | 'none';
@@ -101,6 +89,7 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches[0];
+    if (!touch) return;
     setTouchStart({ x: touch.clientX, y: touch.clientY });
 longPressTimerRef.current = window.setTimeout(() => {
       onLongPress?.(touch.clientX, touch.clientY);
@@ -111,6 +100,7 @@ longPressTimerRef.current = window.setTimeout(() => {
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
     if (!touchStart) return;
     const touch = e.touches[0];
+    if (!touch) return;
     const deltaX = touch.clientX - touchStart.x;
     const deltaY = touch.clientY - touchStart.y;
 

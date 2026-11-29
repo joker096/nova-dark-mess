@@ -2168,3 +2168,122 @@ describe('server: channel subscribe proof of possession', () => {
     expect(again.json.reason).toBe('access revoked');
   });
 });
+
+describe('server: channel subscription checkout + IPN', () => {
+  async function paidChannel(channelId: string) {
+    const { author, certificate } = newChannelAuthor(channelId);
+    const registered = await call('POST', '/api/channels/register', { certificate });
+    expect(registered.status).toBe(201);
+    const route = `/api/channels/${channelId}/meta`;
+    const body = {
+      access: 'paid',
+      pricePlans: [{ id: 'month', days: 30, price: 3.9, currency: 'USD' }],
+    };
+    const updated = await call('PUT', route, body, channelAuthorHeaders(author, 'PUT', route, body));
+    expect(updated.status).toBe(200);
+    return { author, certificate };
+  }
+
+  it('rejects checkout for a free channel and an unknown plan', async () => {
+    const freeId = 'chan-checkout-free';
+    const { certificate } = newChannelAuthor(freeId);
+    await call('POST', '/api/channels/register', { certificate });
+    const fp = `nova_pk_${'a'.repeat(64)}`;
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+
+    const free = await call('POST', `/api/channels/${freeId}/checkout`, { plan: 'month', fp, x25519Pub });
+    expect(free.status).toBe(400);
+    expect(free.json.reason).toBe('channel is not paid');
+
+    const paidId = 'chan-checkout-plans';
+    await paidChannel(paidId);
+    const unknownPlan = await call('POST', `/api/channels/${paidId}/checkout`, { plan: 'year', fp, x25519Pub });
+    expect(unknownPlan.status).toBe(400);
+    expect(unknownPlan.json.reason).toBe('unknown plan');
+
+    const badFp = await call('POST', `/api/channels/${paidId}/checkout`, { plan: 'month', fp: 'x', x25519Pub });
+    expect(badFp.status).toBe(400);
+  });
+
+  it('accepts a signed subscription for a plan declared by the channel', async () => {
+    const channelId = 'chan-subscribe-plans';
+    await paidChannel(channelId);
+    const subscriber = newSubscriber();
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub, 'month'),
+    );
+    expect(subscribed.status).toBe(201);
+    expect(subscribed.json.status).toBe('pending_grant');
+    expect(subscribed.json.token).toContain('CH1.');
+  });
+
+  it('creates an order and the IPN grants a pending entitlement', async () => {
+    const channelId = 'chan-checkout-ipn';
+    await paidChannel(channelId);
+    const subscriber = newSubscriber();
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+
+    const checkout = await call('POST', `/api/channels/${channelId}/checkout`, {
+      plan: 'month',
+      fp: subscriber.fp,
+      x25519Pub,
+    });
+    expect(checkout.status).toBe(200);
+    expect(checkout.json.orderId).toMatch(/^ord_/);
+    expect(checkout.json.url).toContain('app.paymento.io');
+
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(typeof input === 'string' ? input : input?.url || '');
+      if (url.includes('/v1/payment/verify')) {
+        return new Response(JSON.stringify({ orderStatus: 8, amount: 3.9, currency: 'USD' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+
+    try {
+      const payload = {
+        payment_id: 'pay_channel_test_1',
+        order_id: checkout.json.orderId,
+        amount: 3.9,
+        currency: 'USD',
+        status: 'paid',
+      };
+      const raw = JSON.stringify(payload);
+      const signature = crypto.createHmac('sha256', PAYMENTO_SECRET).update(raw).digest('hex');
+      const ipn = await call('POST', '/api/paymento/ipn', payload, {
+        'X-Hmac-Sha256-Signature': signature,
+      });
+      expect(ipn.status).toBe(200);
+
+      let order: any = null;
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        order = await call(
+          'GET',
+          `/api/channels/${channelId}/order/${checkout.json.orderId}?fp=${encodeURIComponent(subscriber.fp)}`,
+        );
+        if (order.json.status === 'paid') break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(order.status).toBe(200);
+      expect(order.json.status).toBe('paid');
+      expect(order.json.token).toContain('CH1.');
+
+      const entitlement = await call('GET', `/api/channels/${channelId}/entitlement`, undefined, {
+        'X-Nova-Channel-Token': order.json.token,
+      });
+      expect(entitlement.status).toBe(200);
+      expect(entitlement.json.status).toBe('pending_grant');
+      expect(entitlement.json.plan).toBe('month');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});

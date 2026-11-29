@@ -2,48 +2,14 @@ import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useSettings } from '../../../context/SettingsContext';
 import { useSecurity } from '../../../hooks/useSecurity';
-import {
-  SettingsSection,
-  SettingsTile,
-  IconSegmented,
-  type IconSegmentOption,
-} from '../settingsPrimitives';
+import type { ScreenId } from '../../../types/navigation';
+import { SettingsSection, SettingsTile } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import {
-  IconSpeakerphone as MegaphoneIcon,
-  IconSend as SendIcon,
-  IconLock as LockIcon,
-  IconShieldExclamation as ShieldExclamationIcon,
-  IconChartBar as BarChart3Icon,
-  IconGlobe as GlobeIcon,
-  IconMapPin as MapPinIcon,
-  IconBug as BugIcon,
-  IconTrashX as TrashXIcon,
-  IconToggleLeft as ToggleLeftIcon,
-  IconToggleRight as ToggleRightIcon,
-  IconShieldOff as ShieldOffIcon,
-  IconShieldCheck as ShieldCheckIcon,
-  IconLink as LinkIcon,
-  IconFingerprint as FingerprintIcon,
-  IconEdit as EditIcon,
-  IconExternalLink as ExternalLinkIcon,
-  IconEye as EyeIcon,
-  IconEyeOff as EyeOffIcon,
-  IconX as XIcon,
-  IconCheck as CheckIcon,
-  IconInfoCircle as InfoCircleIcon,
-  IconSettings as SettingsIcon,
-  IconChevronDown as ChevronDownIcon,
-  IconCopy as CopyIcon,
-  IconFileText as FileTextIcon,
-  IconTrash as TrashIcon,
-  IconFilter as FilterIcon,
-  IconAlertCircle as AlertCircleIcon,
-} from '@tabler/icons-react';
+import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
-import { type BotPermission, type BotCommand, ALL_BOT_PERMISSIONS } from '../../../lib/bots/types';
+import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
 import {
   IconChevronRight as ChevronRightIcon,
@@ -61,7 +27,7 @@ const PERMISSION_LABELS: Record<BotPermission, string> = {
   manage_bots: 'Manage bots',
 };
 
-const PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
+const _PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
   read_messages: 'Read messages in chats the bot participates in',
   send_messages: 'Send messages on behalf of the bot',
   inline_keyboard: 'Attach inline keyboards to its own messages',
@@ -92,21 +58,21 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   onOpenAnalytics,
   onOpenSites,
   onOpenMeshMap,
-  navigate,
+  navigate: _navigate,
 }: {
   onOpenAnalytics?: () => void;
   onOpenSites?: () => void;
   onOpenMeshMap?: () => void;
-  navigate?: (screen: string, params?: any) => void;
+  navigate?: (screen: ScreenId, params?: any) => void;
 }) {
   const { t } = useLanguage();
-  const { state } = useSettings();
+  const { state: _state } = useSettings();
   const { pinEnabled, identity, setPin, removePin } = useSecurity();
-  const { session, listBots, installBot, uninstallBot, setBotEnabled, setBotBlocked, setPeerFingerprint, setGatewayUrl } = useBotSession();
+  const { session, listBots: _listBots, installBot: _installBot, uninstallBot, setBotEnabled, setBotBlocked, setPeerFingerprint, setGatewayUrl } = useBotSession();
   
   const [joinOutbox, setJoinOutbox] = useState(loadJoinOutbox());
   const [isRetryingJoin, setIsRetryingJoin] = useState(false);
-  const [adPrefs, setAdPrefs] = useState(loadAdPreferences());
+  const [_adPrefs, setAdPrefs] = useState(loadAdPreferences());
   const [aboutMsg, setAboutMsg] = useState<string | null>(null);
   const [bots, setBots] = useState<InstalledBot[]>([]);
   const [loadingBots, setLoadingBots] = useState(true);
@@ -125,7 +91,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
     setIsRetryingJoin(false);
   }, []);
 
-  const handleClearAdPrefs = useCallback(async () => {
+  const _handleClearAdPrefs = useCallback(async () => {
     await clearLocalAdPrefs();
     setAdPrefs(loadAdPreferences());
     setAboutMsg('Ad preferences cleared');
@@ -151,7 +117,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
     try {
       await navigator.clipboard.writeText(phrase);
       setAboutMsg('Seed phrase copied to clipboard');
-    } catch {}
+    } catch { /* noop */ }
   }, [identity]);
 
   const loadBots = useCallback(async () => {
@@ -697,8 +663,8 @@ function BotListItem({
   onEnable,
   onBlock,
   onUninstall,
-  onSetPeerFingerprint,
-  onSetGatewayUrl,
+  onSetPeerFingerprint: _onSetPeerFingerprint,
+  onSetGatewayUrl: _onSetGatewayUrl,
   t,
 }: {
   bot: { manifest: any; grantedPermissions: string[]; enabled: boolean; blocked?: boolean; installedAt: number; peerFingerprint?: string };

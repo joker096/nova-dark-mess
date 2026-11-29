@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconSettings as Settings, IconUserCheck as UserCheck, IconBookmark as Bookmark} from '@tabler/icons-react';
+import { IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconUserCheck as UserCheck, IconBookmark as Bookmark } from '@tabler/icons-react';
+import { Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
 import type { BottomTab } from '../types/navigation';
@@ -262,7 +263,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     selectChatFolder(folder.id);
                     if (activeTab !== 'chats') onTabChange('chats');
                   }}
-                  className={`shrink-0 inline-flex items-center rounded-full px-3 py-1.5 text-[11px] font-semibold transition active:scale-95 cursor-pointer min-h-[32px] ${
+                  className={`shrink-0 inline-flex items-center rounded-full px-3 py-1.5 transition active:scale-95 cursor-pointer min-h-[32px] ${
                     isActive
                       ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/25'
                       : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
@@ -270,19 +271,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   aria-pressed={isActive}
                   aria-label={unread > 0 ? `${folder.name}: ${unread} ${t('chats.unreadCount')}` : folder.name}
                 >
-                  <span>{folder.name}</span>
+                  <Typography.Label>{folder.name}</Typography.Label>
                   {unread > 0 && (
-                    <span
+                    <Typography.Overline
                       data-testid={`folder-unread-${folder.id}`}
                       aria-hidden="true"
-                      className={`ml-1 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-[16px] ${
+                      className={`ml-1 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 leading-[16px] ${
                         isActive
                           ? 'bg-[var(--nova-on-accent)] text-[var(--nova-accent-color)]'
                           : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                       }`}
                     >
                       {unread > 99 ? '99+' : unread}
-                    </span>
+                    </Typography.Overline>
                   )}
                 </button>
               );
@@ -334,11 +335,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   aria-current={isActive ? 'page' : undefined}
                 >
                   <tab.icon className={`w-6 h-6 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-                  <span className={`text-[10px] font-medium ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</span>
+                  <Typography.Caption className={`${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</Typography.Caption>
                   {tab.unread > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[9px] font-bold flex items-center justify-center shadow-sm">
+                    <Typography.Overline className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-sm">
                       {tab.unread > 99 ? '99+' : tab.unread}
-                    </span>
+                    </Typography.Overline>
                   )}
                 </button>
               );
@@ -354,11 +355,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 aria-current={isActive ? 'page' : undefined}
               >
                 <tab.icon className={`w-6 h-6 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-                <span className={`text-[10px] font-medium ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</span>
+                <Typography.Caption className={`${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</Typography.Caption>
                 {tab.unread > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[9px] font-bold flex items-center justify-center shadow-sm">
+                  <Typography.Overline className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-sm">
                     {tab.unread > 99 ? '99+' : tab.unread}
-                  </span>
+                  </Typography.Overline>
                 )}
               </button>
             );

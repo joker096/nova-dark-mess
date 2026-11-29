@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, useRef, useState, useEffect } from 'react';
+import { forwardRef, type HTMLAttributes, useRef, useState } from 'react';
 
 interface NovaAlphabetIndexProps extends HTMLAttributes<HTMLDivElement> {
   letters?: string[];
@@ -17,7 +17,7 @@ export const NovaAlphabetIndex = forwardRef<HTMLDivElement, NovaAlphabetIndexPro
     letters = DEFAULT_LETTERS,
     onLetterClick,
     activeLetter,
-    scrollContainer,
+    scrollContainer: _scrollContainer,
     className,
     style,
     ...props
@@ -27,7 +27,7 @@ export const NovaAlphabetIndex = forwardRef<HTMLDivElement, NovaAlphabetIndexPro
     const touchStartYRef = useRef(0);
     const touchLetterIndexRef = useRef(-1);
 
-    const handleLetterClick = (letter: string, index: number) => {
+    const handleLetterClick = (letter: string, _index: number) => {
       onLetterClick?.(letter);
     };
 

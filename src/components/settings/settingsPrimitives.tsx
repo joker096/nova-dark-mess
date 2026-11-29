@@ -6,7 +6,7 @@ import React, {
   useState,
   type ReactNode} from 'react';
 import { createPortal } from 'react-dom';
-import {IconCheck as Check, IconInfoCircle as Info, IconX as X, IconSearch as Search, IconEye as Eye, IconEyeOff as EyeOff} from '@tabler/icons-react';
+import { IconInfoCircle as Info, IconX as X } from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { Typography } from '../../lib/ui/Typography';
 
@@ -25,7 +25,7 @@ const FOCUS_RING =
 
 /* Layout constants */
 const TILE_SIZE = 'min-w-[56px] min-h-[56px]';
-const TILE_GAP = 'gap-2';
+const _TILE_GAP = 'gap-2';
 
 export interface IconControlProps {
   icon: ReactNode;

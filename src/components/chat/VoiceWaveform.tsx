@@ -39,8 +39,8 @@ export const VoiceWaveform: React.FC<VoiceWaveformProps> = ({
   waveformData,
   progress = 0,
   isPlaying = false,
-  duration = 0,
-  currentTime = 0,
+  duration: _duration = 0,
+  currentTime: _currentTime = 0,
   barCount = 60,
   height = 32,
   playedColor = 'var(--nova-waveform-bar)',
@@ -49,7 +49,7 @@ export const VoiceWaveform: React.FC<VoiceWaveformProps> = ({
   gap = 2,
   className = '',
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const _canvasRef = useRef<HTMLCanvasElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const [generatedWaveform, setGeneratedWaveform] = useState<number[] | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -80,7 +80,8 @@ export const VoiceWaveform: React.FC<VoiceWaveformProps> = ({
           const end = Math.min(start + samplesPerBar, channelData.length);
           let sum = 0;
           for (let j = start; j < end; j++) {
-            sum += Math.abs(channelData[j]);
+            const sample = channelData[j];
+            if (sample !== undefined) sum += Math.abs(sample);
           }
           peaks.push(Math.min(sum / samplesPerBar * 10, 1)); // Normalize and clamp
         }

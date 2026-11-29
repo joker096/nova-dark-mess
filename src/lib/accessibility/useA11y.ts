@@ -3,15 +3,7 @@
  */
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import {
-  useReducedMotion,
-  announce,
-  trapFocus,
-  getFocusableElements,
-  focusElement,
-  initAccessibility,
-  REDUCED_MOTION_QUERY,
-} from './a11y';
+import { useReducedMotion, announce, trapFocus, initAccessibility } from './a11y';
 
 // ─── Reduced Motion Hook ──────────────────────────────────────────────
 
@@ -113,7 +105,7 @@ export function useArrowNavigation(
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent) => {
-      const { currentIndex, total: t, onChange, orientation: o, cols: c, loop: l } = {
+      const { currentIndex, total: t, onChange: _onChange, orientation: o, cols: c, loop: l } = {
         currentIndex: index,
         total,
         onChange: setIndex,

@@ -4,7 +4,7 @@ import ru from '../locales/ru.json';
 
 type Locale = Record<string, unknown>;
 
-const LOCALES: Record<string, Locale> = { en, ru };
+const _LOCALES: Record<string, Locale> = { en, ru };
 
 function collectKeys(obj: unknown, prefix = ''): string[] {
   const keys: string[] = [];

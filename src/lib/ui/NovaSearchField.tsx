@@ -28,7 +28,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
     style,
     ...props
   }, ref) => {
-    const [isFocused, setIsFocused] = useState(false);
+    const [_isFocused, setIsFocused] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -42,12 +42,12 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
       onChange(e.target.value);
     };
 
-    const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    const handleFocus = (_e: React.FocusEvent<HTMLInputElement>) => {
       setIsFocused(true);
       onFocus?.();
     };
 
-    const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const handleBlur = (_e: React.FocusEvent<HTMLInputElement>) => {
       setIsFocused(false);
       onBlur?.();
     };

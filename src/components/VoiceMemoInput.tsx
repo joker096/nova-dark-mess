@@ -5,7 +5,7 @@ import React, {
   useCallback,
   useImperativeHandle,
   forwardRef} from 'react';
-import {IconMicrophone as Mic, IconTrashX as Trash2, IconTrash as Trash, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock} from '@tabler/icons-react';
+import { IconMicrophone as Mic, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VoiceNoteData } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';

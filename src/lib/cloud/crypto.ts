@@ -5,6 +5,10 @@
 
 import { subtle, getRandomValues } from 'crypto';
 
+// Re-export Web Crypto types for consumers
+export type CryptoKey = globalThis.CryptoKey;
+export type CryptoKeyPair = globalThis.CryptoKeyPair;
+
 export const CRYPTO_CONFIG = {
   AES_ALGORITHM: 'AES-GCM',
   AES_KEY_LENGTH: 256,
@@ -55,6 +59,29 @@ export interface CloudFileReference {
 
 export type CloudProvider = 'google' | 'onedrive' | 'dropbox' | 'webdav' | 's3';
 
+export interface StoredUserKeys {
+  identityKey: {
+    publicKey: string; // base64url SPKI
+    privateKey: string; // base64url PKCS8
+  };
+  keyEncryptionKey: string; // base64url raw AES key
+  cloudProviderKeys: Record<CloudProvider, string>; // base64url raw AES keys
+  channelKeys: Record<string, StoredChannelKeys>;
+  version: number;
+  createdAt: number;
+}
+
+export interface StoredChannelKeys {
+  channelId: string;
+  encryptionKey: string; // base64url raw AES key
+  signingKey: {
+    publicKey: string; // base64url SPKI
+    privateKey: string; // base64url PKCS8
+  };
+  createdAt: number;
+  version: number;
+}
+
 export interface ChannelEncryptionKeys {
   channelId: string;
   encryptionKey: CryptoKey;
@@ -70,6 +97,87 @@ export interface UserEncryptionKeys {
   channelKeys: Map<string, ChannelEncryptionKeys>;
   createdAt: number;
   version: number;
+}
+
+// Sync types
+export interface SyncState {
+  channelId: string;
+  provider: CloudProvider;
+  lastSyncAt: number;
+  cursor?: string;
+  lastFileId?: string;
+  pendingUploads: PendingUpload[];
+  pendingDeletes: string[];
+  lastError?: string;
+  lastErrorAt?: number;
+}
+
+export interface PendingUpload {
+  localId: string;
+  cloudFileId?: string;
+  fileKey: string; // base64url wrapped key
+  fileSize: number;
+  mimeType: string;
+  path: string;
+  progress: number;
+  status: 'pending' | 'uploading' | 'completed' | 'failed';
+  error?: string;
+  retries: number;
+}
+
+export interface CloudTokens {
+  provider: CloudProvider;
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+  scope: string;
+  accountId: string;
+  accountEmail: string;
+}
+
+export interface SyncProgress {
+  phase: 'initializing' | 'listing' | 'uploading' | 'downloading' | 'completed' | 'error';
+  totalFiles: number;
+  completedFiles: number;
+  currentFile?: string;
+  bytesTransferred: number;
+  totalBytes: number;
+  percentage: number;
+  speed?: number; // bytes/sec
+  eta?: number; // seconds
+}
+
+export interface SyncResult {
+  success: boolean;
+  uploaded: number;
+  downloaded: number;
+  deleted: number;
+  errors: SyncError[];
+  duration: number;
+  bytesTransferred: number;
+}
+
+export interface SyncError {
+  fileId: string;
+  error: string;
+  recoverable: boolean;
+  timestamp: number;
+}
+
+export interface QuotaInfo {
+  used: number;
+  total: number;
+  available: number;
+  percentage: number;
+  warning: boolean;
+  critical: boolean;
+}
+
+export interface ConflictResolution {
+  strategy: 'local' | 'remote' | 'newer' | 'manual';
+  localVersion?: any;
+  remoteVersion?: any;
+  resolvedVersion?: any;
 }
 
 /**
@@ -95,7 +203,7 @@ export function generateRandomString(length: number = 32): string {
 export function base64urlEncode(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i]);
+    binary += String.fromCharCode(bytes[i] ?? 0);
   }
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
@@ -126,7 +234,8 @@ export function arrayBufferToBase64url(buffer: ArrayBuffer): string {
  * Convert base64url string to ArrayBuffer
  */
 export function base64urlToArrayBuffer(str: string): ArrayBuffer {
-  return base64urlDecode(str).buffer;
+  const decoded = base64urlDecode(str);
+  return decoded.buffer instanceof ArrayBuffer ? decoded.buffer : new ArrayBuffer(decoded.buffer.byteLength);
 }
 
 /**
@@ -175,7 +284,7 @@ export async function generateEd25519KeyPair(): Promise<CryptoKeyPair> {
     { name: 'Ed25519' },
     true,
     ['sign', 'verify']
-  );
+  ) as Promise<CryptoKeyPair>;
 }
 
 /**
@@ -217,9 +326,9 @@ export async function encryptAESGCM(
   key: CryptoKey,
   additionalData?: Uint8Array
 ): Promise<EncryptedData> {
-  const nonce = generateRandomBytes(CRYPTO_CONFIG.NONCE_LENGTH);
+  const iv = generateRandomBytes(CRYPTO_CONFIG.NONCE_LENGTH);
   const ciphertext = await subtle.encrypt(
-    { name: 'AES-GCM', nonce, additionalData },
+    { name: 'AES-GCM', iv, additionalData },
     key,
     data
   );
@@ -231,7 +340,7 @@ export async function encryptAESGCM(
 
   return {
     ciphertext: ciphertextOnly,
-    nonce,
+    nonce: iv,
     tag,
   };
 }
@@ -252,7 +361,7 @@ export async function decryptAESGCM(
 
   return new Uint8Array(
     await subtle.decrypt(
-      { name: 'AES-GCM', nonce: encryptedData.nonce, additionalData },
+      { name: 'AES-GCM', iv: encryptedData.nonce, additionalData },
       key,
       combined
     )
@@ -497,8 +606,8 @@ export async function unwrapFileKey(
  * Create thumbnail from image/video (placeholder - implement with canvas/OffscreenCanvas)
  */
 export async function createThumbnail(
-  file: File | Uint8Array,
-  maxDimension: number = 256
+  _file: File | Uint8Array,
+  _maxDimension: number = 256
 ): Promise<Uint8Array> {
   // Implementation would use canvas/OffscreenCanvas
   // For now, return empty - implement based on file type
@@ -521,7 +630,7 @@ export function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
   let result = 0;
   for (let i = 0; i < a.length; i++) {
-    result |= a[i] ^ b[i];
+    result |= (a[i] ?? 0) ^ (b[i] ?? 0);
   }
   return result === 0;
 }

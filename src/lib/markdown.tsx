@@ -21,7 +21,7 @@ import React, { ReactNode } from 'react';
 import { toSafeExternalUrl } from './security/safeUrl';
 
 const ALLOWED_HTML_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 'code', 'a', 'br', 'p']);
-const ALLOWED_HTML_ATTRS = new Set(['href']);
+const _ALLOWED_HTML_ATTRS = new Set(['href']);
 
 function sanitizeHtml(html: string): string {
   return html
@@ -100,7 +100,7 @@ function processHtmlInText(text: string, opts: { onLinkPress?: (url: string) => 
     }
 
     const innerContent = remaining.slice(fullMatch.length, closeIndex);
-    const beforeClose = remaining.slice(0, closeIndex + closeTag.length);
+    const _beforeClose = remaining.slice(0, closeIndex + closeTag.length);
     remaining = remaining.slice(closeIndex + closeTag.length);
 
     let element: ReactNode;
@@ -399,7 +399,7 @@ function renderStrike(
  * Block-level rendering: quotes, headers, lists, paragraphs.
  * Calls renderInline for inline formatting within each line.
  */
-function renderBlocks(
+function _renderBlocks(
   text: string,
   opts: { onLinkPress?: (url: string) => void },
   keyBase: string,

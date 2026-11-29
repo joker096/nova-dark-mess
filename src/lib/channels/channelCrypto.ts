@@ -395,13 +395,20 @@ export async function sealOwnedChannelPosts(
   posts: ChannelPost[],
   ownedChannelIds: ReadonlySet<string>,
   identity: UserIdentity,
+  /** Current epoch per channel; omitted channels start at epoch 1. */
+  epochs: ReadonlyMap<string, number> = new Map(),
 ): Promise<ChannelPost[]> {
   return Promise.all(
     posts.map(async (post) => {
       if (isSealedChannelPost(post)) return post;
       const channelId = post.channelId;
       if (!channelId || !ownedChannelIds.has(channelId)) return post;
-      return sealChannelPost(identity, channelId, post);
+      const requested = epochs.get(channelId);
+      const epoch =
+        typeof requested === 'number' && Number.isInteger(requested) && requested >= 1
+          ? requested
+          : INITIAL_CHANNEL_EPOCH;
+      return sealChannelPost(identity, channelId, post, epoch);
     }),
   );
 }

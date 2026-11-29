@@ -5,7 +5,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { SettingsModal } from './SettingsModal';
 import { usePremium } from '../hooks/usePremium';
-import { PIN_ENABLED_KEY, PIN_HASH_KEY } from '../context/SecurityContext';
+
 
 const languageMock = vi.hoisted(() => ({
   changeLanguage: vi.fn(),

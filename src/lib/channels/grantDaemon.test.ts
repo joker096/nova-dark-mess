@@ -117,6 +117,7 @@ describe('grant daemon pass', () => {
       channelId: CHANNEL_ID,
       epoch: 2,
       skipped: false,
+      pending: 0,
       targets: 2,
       granted: 2,
       failed: [],

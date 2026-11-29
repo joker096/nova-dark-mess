@@ -7,34 +7,7 @@ import {
   SettingsTile,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import {
-  IconDatabase as DatabaseIcon,
-  IconFileText as FileTextIcon,
-  IconUpload as UploadIcon,
-  IconDownload as DownloadIcon,
-  IconCloud as CloudIcon,
-  IconAlertTriangle as AlertTriangleIcon,
-  IconTrashX as TrashXIcon,
-  IconKey as KeyIcon,
-  IconCopy as CopyIcon,
-  IconLoader as LoaderIcon,
-  IconBrandChrome as ChromeIcon,
-  IconPhoto as ImageIcon,
-  IconDatabase as DatabaseIcon2,
-  IconBox as BoxIcon,
-  IconChevronRight as ChevronRightIcon,
-  IconSparkles as Sparkles,
-  IconWifi as WifiIcon,
-  IconSignal5g as SignalIcon,
-  IconPlane as RoamingIcon,
-  IconPhoto as PhotoIcon,
-  IconVideo as VideoIcon,
-  IconFile as FileIcon,
-  IconMicrophone as MicIcon,
-  IconVideo as VideoNoteIcon,
-  IconCheck as CheckIcon,
-  IconX as XIcon,
-} from '@tabler/icons-react';
+import { IconDatabase as DatabaseIcon, IconFileText as FileTextIcon, IconUpload as UploadIcon, IconDownload as DownloadIcon, IconCloud as CloudIcon, IconAlertTriangle as AlertTriangleIcon, IconTrashX as TrashXIcon, IconKey as KeyIcon, IconCopy as CopyIcon, IconLoader as LoaderIcon, IconBrandChrome as ChromeIcon, IconPhoto as ImageIcon, IconDatabase as DatabaseIcon2, IconBox as BoxIcon, IconChevronRight as ChevronRightIcon, IconSparkles as Sparkles, IconWifi as WifiIcon, IconSignal5g as SignalIcon, IconPlane as RoamingIcon, IconPhoto as PhotoIcon, IconVideo as VideoIcon, IconFile as FileIcon, IconMicrophone as MicIcon, IconVideo as VideoNoteIcon, IconX as XIcon } from '@tabler/icons-react';
 import { downloadMyDataExport } from '../../../lib/dataExport';
 import { createPortal } from 'react-dom';
 import { loadMediaPreferences, saveMediaPreferences, MEDIA_PREFERENCES_EVENT, type MediaPreferences, type MediaType, type NetworkCondition, type NetworkAutoDownloadSettings, MEDIA_TYPE_LABELS, NETWORK_CONDITION_LABELS } from '../../../lib/ui/mediaPreferences';
@@ -110,7 +83,7 @@ const AutoDownloadMediaType: React.FC<{
 
 export const DataTab = React.memo(function DataTab() {
   const { t } = useLanguage();
-  const { state, updateAppSetting, resetToDefaults } = useSettings();
+  const { state: _state, updateAppSetting: _updateAppSetting, resetToDefaults } = useSettings();
   const { identity, pinEnabled, verifyPin, clearLocalEncryptedData } = useSecurity();
   const [clearDataConfirm, setClearDataConfirm] = useState(false);
   const [clearDataPin, setClearDataPin] = useState('');
@@ -215,7 +188,7 @@ export const DataTab = React.memo(function DataTab() {
     try {
       await navigator.clipboard.writeText(phrase);
       setAboutMsg('Seed phrase copied to clipboard');
-    } catch {}
+    } catch { /* noop */ }
   }, [identity]);
 
   return (

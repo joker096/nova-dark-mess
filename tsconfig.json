@@ -16,6 +16,7 @@
     "moduleDetection": "force",
     "allowJs": true,
     "jsx": "react-jsx",
+    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./*"
@@ -25,5 +26,5 @@
     "noEmit": true
   },
   "include": ["src", "src/test/vitest-env.d.ts"],
-  "exclude": ["dist", "node_modules", "tests", "e2e*.ts"]
+  "exclude": ["dist", "node_modules", "tests", "e2e*.ts", "examples", "examples/**"]
 }

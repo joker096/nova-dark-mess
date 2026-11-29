@@ -32,6 +32,8 @@ export interface GrantRunResult {
   epoch: number | null;
   /** No paid epoch, no recipients, or the channel is free. */
   skipped: boolean;
+  /** Entitlements still waiting for a key envelope after this pass. */
+  pending: number;
   targets: number;
   granted: number;
   failed: { fp: string; reason: string }[];
@@ -48,8 +50,17 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-function skipped(channelId: string, epoch: number | null): GrantRunResult {
-  return { channelId, epoch, skipped: true, targets: 0, granted: 0, failed: [], rejected: [] };
+function skipped(channelId: string, epoch: number | null, pending = 0): GrantRunResult {
+  return {
+    channelId,
+    epoch,
+    skipped: true,
+    pending,
+    targets: 0,
+    granted: 0,
+    failed: [],
+    rejected: [],
+  };
 }
 
 /** One grant pass for a single channel. Throws only on channel-level errors. */
@@ -67,13 +78,14 @@ export async function grantChannelPendingEnvelopes(
     fetchPendingGrants(identity, channelId),
     fetchChannelSubscribers(identity, channelId),
   ]);
+  const pendingCount = pending.pending.length;
 
   let epoch = channel.currentEpoch;
   if (epoch < INITIAL_CHANNEL_EPOCH) {
     // No epoch exists yet: without a key there is nothing to grant. Declaring
     // epoch 1 here is the same signed metadata an author UI would send, and it
     // is idempotent on the server.
-    if (pending.pending.length === 0) return skipped(channelId, null);
+    if (pending.pending.length === 0) return skipped(channelId, null, 0);
     await declareChannelEpoch(
       identity,
       channelId,
@@ -83,6 +95,7 @@ export async function grantChannelPendingEnvelopes(
   }
 
   const now = Date.now();
+  const pendingFps = new Set(pending.pending.map((grant) => grant.fp));
   const targets = new Map<string, GrantTarget>();
   for (const grant of pending.pending) {
     targets.set(grant.fp, { fp: grant.fp, x25519Pub: grant.x25519Pub, reason: 'pending' });
@@ -98,7 +111,7 @@ export async function grantChannelPendingEnvelopes(
     });
   }
 
-  if (targets.size === 0) return skipped(channelId, epoch);
+  if (targets.size === 0) return skipped(channelId, epoch, pendingCount);
 
   const epochKey = deriveChannelEpochKey(identity, channelId, epoch);
   const failed: { fp: string; reason: string }[] = [];
@@ -130,10 +143,16 @@ export async function grantChannelPendingEnvelopes(
     rejected.push(...response.rejected);
   }
 
+  const failedPending = failed.filter((entry) => pendingFps.has(entry.fp)).length;
+  const rejectedPending = rejected.filter(
+    (entry) => entry.to !== undefined && pendingFps.has(entry.to),
+  ).length;
+
   return {
     channelId,
     epoch,
     skipped: false,
+    pending: failedPending + rejectedPending,
     targets: targets.size,
     granted,
     failed,

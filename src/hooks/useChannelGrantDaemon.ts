@@ -8,7 +8,7 @@
  * back — a subscription should not wait a whole minute on a phone that just
  * reconnected.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useSecurity } from './useSecurity';
 import { canSealChannelPosts } from '../lib/channels/channelCrypto';
 import { runGrantPass, type GrantPassEntry } from '../lib/channels/grantDaemon';
@@ -32,6 +32,37 @@ const INITIAL_STATUS: GrantDaemonStatus = {
   lastError: null,
   entries: [],
 };
+
+// The loop is mounted once (App) but the author's channel screen also needs
+// its state. A tiny external store keeps a single daemon while letting any
+// screen subscribe to the latest pass.
+let publishedStatus: GrantDaemonStatus = INITIAL_STATUS;
+const statusListeners = new Set<() => void>();
+
+function publishGrantDaemonStatus(next: GrantDaemonStatus) {
+  publishedStatus = next;
+  statusListeners.forEach((listener) => listener());
+}
+
+function subscribeGrantDaemonStatus(listener: () => void): () => void {
+  statusListeners.add(listener);
+  return () => {
+    statusListeners.delete(listener);
+  };
+}
+
+function getGrantDaemonStatus(): GrantDaemonStatus {
+  return publishedStatus;
+}
+
+/** Latest pass published by `useChannelGrantDaemon` (App-level instance). */
+export function useGrantDaemonStatus(): GrantDaemonStatus {
+  return useSyncExternalStore(
+    subscribeGrantDaemonStatus,
+    getGrantDaemonStatus,
+    getGrantDaemonStatus,
+  );
+}
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -121,6 +152,10 @@ export function useChannelGrantDaemon(
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [identity, channelKey, firstDelayMs, intervalMs]);
+
+  useEffect(() => {
+    publishGrantDaemonStatus(status);
+  }, [status]);
 
   return status;
 }

@@ -5,21 +5,9 @@ import {
   type ReactNode,
   useMemo,
 } from 'react';
-import {
-  IconChevronRight as ChevronRight,
-  IconDownload as Download,
-  IconPlayerPlay as PlayCircle,
-  IconFileText as FileText,
-  IconPhoto as Photo,
-  IconLink as Link,
-  IconX as X,
-  IconMessageReply as Reply,
-  IconShare2 as Share2,
-  IconPhoto as ImageIcon,
-  IconPlayerPlay as Play,
-} from '@tabler/icons-react';
+import { IconDownload as Download, IconPlayerPlay as PlayCircle, IconFileText as FileText, IconMessageReply as Reply, IconShare2 as Share2, IconPhoto as ImageIcon, IconPlayerPlay as Play } from '@tabler/icons-react';
 import { Avatar } from './Avatar';
-import { NovaBadge } from './NovaBadge';
+
 import { NovaReactionChips } from './NovaReactionChips';
 import { LazyMedia } from '../../components/LazyMedia';
 import { formatCount } from './formatCount';
@@ -178,17 +166,17 @@ export const NovaMessage = forwardRef<HTMLDivElement, NovaMessageProps>(
       groupPosition = 'solo',
       chatTheme = 'default',
       onReply,
-      onForward,
-      onEdit,
-      onDelete,
-      onCopy,
+      onForward: _onForward,
+      onEdit: _onEdit,
+      onDelete: _onDelete,
+      onCopy: _onCopy,
       onReactionClick,
       onAvatarClick,
       onTextClick,
       onMediaClick,
       className,
       style,
-      children,
+      children: _children,
       ...props
     },
     ref,

@@ -5,14 +5,7 @@ import {
   useRef,
   useEffect,
   useImperativeHandle } from 'react';
-import {IconPaperclip as Paperclip,
-  IconSend as Send,
-  IconMicrophone as Mic,
-  IconMoodSmile as Smile,
-  IconX as X,
-  IconChevronDown as ChevronDown,
-  IconMoodSmile as MoodSmile,
-} from '@tabler/icons-react';
+import { IconPaperclip as Paperclip, IconSend as Send, IconMicrophone as Mic, IconX as X, IconChevronDown as ChevronDown, IconMoodSmile as MoodSmile } from '@tabler/icons-react';
 
 interface NovaComposerHandle {
   focus: () => void;
@@ -46,7 +39,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
       onAttach,
       onVoiceStart,
       onVoiceEnd,
-      onEmojiClick,
+      onEmojiClick: _onEmojiClick,
       placeholder = 'Message',
       disabled = false,
       maxLines = 5,

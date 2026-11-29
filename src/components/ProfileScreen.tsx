@@ -5,41 +5,9 @@ import {
   NovaModal,
   NovaMenu,
   Typography } from '../lib/ui';
-import {IconArrowLeft as ArrowLeft,
-  IconShare2 as Share2,
-  IconEdit as Edit,
-  IconMessageCircle as MessageCircle,
-  IconMessage2 as MessageSquare,
-  IconDots as MoreHorizontal,
-  IconPhone as Phone,
-  IconVideo as Video,
-  IconBorderHorizontal as BorderHorizontal,
-  IconQrcode as Qrcode,
-  IconFileText as FileText,
-  IconKey as Key,
-  IconLink as Link,
-  IconMicrophone as Mic,
-  IconCheck as Check,
-  IconCopy as Copy,
-  IconPlayerPlay as PlayCircle,
-  IconPlayerPause as Pause,
-  IconChevronLeft as ChevronLeft,
-  IconChevronRight as ChevronRight,
-  IconX as X,
-  IconDownload as Download,
-  IconVolume2 as Volume2,
-  IconVolumeOff as VolumeX,
-  IconSparkles as Sparkles,
-  IconShieldCheck as ShieldCheck,
-  IconCamera as Camera,
-  IconCrown as Crown,
-  IconLink as Link2,
-  IconPlayerPlay as Play,
-  IconQrcode as QrCode,
-  IconGift as Gift,
-} from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconShare2 as Share2, IconEdit as Edit, IconMessage2 as MessageSquare, IconDots as MoreHorizontal, IconPhone as Phone, IconVideo as Video, IconFileText as FileText, IconKey as Key, IconMicrophone as Mic, IconCheck as Check, IconCopy as Copy, IconPlayerPause as Pause, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconDownload as Download, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconShieldCheck as ShieldCheck, IconCamera as Camera, IconCrown as Crown, IconLink as Link2, IconPlayerPlay as Play, IconQrcode as QrCode, IconGift as Gift } from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
-import type { ChatMessage, SharedMediaItem } from '../types/messenger';
+import type { SharedMediaItem } from '../types/messenger';
 import {
   loadContactOverrides,
   saveContactOverride,
@@ -458,7 +426,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       return;
     }
     try {
-      if (!deviceLinkManagerRef.current) throw new Error('No pending link offer');
+      if (!deviceLinkManagerRef.current) throw new Error(t('settings.deviceLinkErrorNoOffer'));
       const session = deviceLinkManagerRef.current.finalizeFromResponse(response);
       setLinkedDeviceCount((count) => count + 1);
       setDeviceLinkReplyInput('');
@@ -512,7 +480,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     setDeviceLinkError(null);
     try {
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Camera not supported on this device');
+        throw new Error(t('settings.deviceLinkErrorCameraUnsupported'));
       }
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       cameraStreamRef.current = stream;
@@ -1428,7 +1396,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {Object.keys(groupedMedia).map((month) => (
               <div key={month} className="space-y-2">
                 <div className="flex items-center justify-between px-0.5">
-                  <Typography.Label as="h3">{month}</Typography.Label>
+                  <Typography.Title size="sm">{month}</Typography.Title>
                   <span className="text-[10px] text-[var(--nova-text-muted)]">
                     {t('profile.itemsCount', { count: groupedMedia[month].length })}
                   </span>
@@ -1598,7 +1566,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         {activeTab === 'gifts' && isOwnProfile && (
           <div className="space-y-3">
             <div className="flex items-center justify-between px-2">
-              <Typography.Label as="h3">{t('gift.shelfTitle')}</Typography.Label>
+              <Typography.Title size="md">{t('gift.shelfTitle')}</Typography.Title>
               <span className="text-[10px] text-[var(--nova-text-muted)]">
                 {t('gift.shelfHint')}
               </span>
@@ -1609,7 +1577,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3">
                 <div className="flex items-center gap-2 mb-2">
                   <Gift className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                  <Typography.Label as="h4">{t('gift.shelfSent')}</Typography.Label>
+                  <Typography.Title size="sm">{t('gift.shelfSent')}</Typography.Title>
                 </div>
                 {sentGifts.length === 0 ? (
                   <div className="text-center text-[11px] text-[var(--nova-text-muted)] py-6">
@@ -1653,7 +1621,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3">
                 <div className="flex items-center gap-2 mb-2">
                   <Gift className="w-4 h-4 text-emerald-400" />
-                  <Typography.Label as="h4">{t('gift.shelfReceived')}</Typography.Label>
+                  <Typography.Title size="sm">{t('gift.shelfReceived')}</Typography.Title>
                 </div>
                 {receivedGifts.length === 0 ? (
                   <div className="text-center text-[11px] text-[var(--nova-text-muted)] py-6">
@@ -2104,7 +2072,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   value={deviceLinkReplyInput}
                   onChange={(e) => setDeviceLinkReplyInput(e.target.value)}
                   placeholder={t('profile.deviceLinkPlaceholderReply')}
-                  aria-label="Device link reply"
+                  aria-label={t('profile.deviceLinkReply')}
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[11px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60"
                 />
                 <button

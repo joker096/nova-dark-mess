@@ -428,13 +428,6 @@ export async function checkoutPremium(options: CheckoutOptions = {}): Promise<Ch
   return { ok: false, error: result === 'pending' ? 'waiting for payment' : 'checkout failed' };
 }
 
-export interface CheckoutResult {
-  ok: boolean;
-  error?: string;
-  orderId?: string;
-  url?: string;
-}
-
 export async function createPremiumCheckout(options: CheckoutOptions = {}): Promise<CheckoutResult> {
   const started = await startPremiumCheckout();
   if (!started) return { ok: false, error: 'checkout unavailable' };

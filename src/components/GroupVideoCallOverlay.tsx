@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import {IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings, IconBorderHorizontal as BorderHorizontal} from '@tabler/icons-react';
+import { IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings } from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
@@ -34,10 +34,10 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   callManager,
   mode = 'video',
   hidesIp = false,
-  localName,
-  localAvatar,
+  localName: _localName,
+  localAvatar: _localAvatar,
 }) => {
-  const { account } = useAccount();
+  const { account: _account } = useAccount();
   const { t } = useLanguage();
   const isVoiceCall = mode === 'voice';
 
@@ -131,8 +131,6 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     return () => { if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current); };
   }, [isOpen, isMinimized]);
 
-  if (!isOpen) return null;
-
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
     const s = secs % 60;
@@ -179,7 +177,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const otherParticipants = useMemo(() => {
     const localFp = callManager?.getParticipants().keys().next().value;
     return Array.from(participants.entries())
-      .filter(([fp, p]) => fp !== localFp && fp !== expandedParticipant && fp !== mainParticipant?.fingerprint)
+      .filter(([fp, _p]) => fp !== localFp && fp !== expandedParticipant && fp !== mainParticipant?.fingerprint)
       .map(([fp, p]) => ({ fingerprint: fp, ...p }));
   }, [participants, expandedParticipant, mainParticipant, callManager]);
 
@@ -187,6 +185,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     const localFp = callManager?.getParticipants().keys().next().value;
     return localFp ? participants.get(localFp) : null;
   }, [participants, callManager]);
+
+  if (!isOpen) return null;
 
   // =================== MINIMIZED PIP ===================
   if (isMinimized) {

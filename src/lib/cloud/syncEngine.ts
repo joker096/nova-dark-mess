@@ -5,27 +5,56 @@
 
 import { 
   CloudProvider, 
-  CloudFileReference, 
-  EncryptedMedia, 
   SyncState, 
-  PendingUpload,
+  SyncProgress,
+  SyncResult,
+  SyncError,
   EncryptedData,
-  CloudFileReference,
-  CloudTokens,
+  base64urlEncode,
+  base64urlDecode,
+  encryptFileForCloud,
+  decryptFileFromCloud,
+  unwrapFileKey,
 } from './crypto';
 
-import { CloudProviderBase, createProvider, ProviderCapabilities } from './providers';
+import { createProvider } from './providers';
 import { 
   loadSyncState, 
   saveSyncState, 
-  savePendingUpload, 
   removePendingUpload,
   loadCloudTokens,
-  saveCloudTokens,
 } from './keyManager';
-import { encryptFileForCloud, decryptFileFromCloud, createWrappedFileKey, unwrapFileKey, EncryptedData, wrapKeyAES, unwrapKeyAES } from './crypto';
-import { loadUserKeys, getChannelKeys, saveChannelKeys } from './keyManager';
-import { showToast } from '../ui/toast';
+import { getChannelKeys } from './keyManager';
+
+const SYNC_INTERVAL = 5 * 60 * 1000; // 5 minutes
+const MAX_RETRIES = 3;
+const FILE_META_PREFIX = 'nova_cloud_file_meta_';
+
+/** Wire format for encrypted blobs: nonce | ciphertext | tag. */
+function packEncrypted(data: EncryptedData): Uint8Array {
+  const packed = new Uint8Array(data.nonce.length + data.ciphertext.length + data.tag.length);
+  packed.set(data.nonce, 0);
+  packed.set(data.ciphertext, data.nonce.length);
+  packed.set(data.tag, data.nonce.length + data.ciphertext.length);
+  return packed;
+}
+
+function unpackEncrypted(packed: Uint8Array): EncryptedData {
+  if (packed.length < 12 + 16) throw new Error('Encrypted payload is too short');
+  return {
+    nonce: packed.slice(0, 12),
+    ciphertext: packed.slice(12, -16),
+    tag: packed.slice(-16),
+  };
+}
+
+function serializeWrappedKey(wrappedKey: EncryptedData): string {
+  return base64urlEncode(packEncrypted(wrappedKey));
+}
+
+function deserializeWrappedKey(encoded: string): EncryptedData {
+  return unpackEncrypted(base64urlDecode(encoded));
+}
 
 export interface SyncOptions {
   channelId: string;
@@ -33,80 +62,8 @@ export interface SyncOptions {
   direction: 'upload' | 'download' | 'both';
   forceFullSync?: boolean;
   onProgress?: (progress: SyncProgress) => void;
-  onFileComplete?: (file: EncryptedMedia, direction: 'upload' | 'download') => void;
+  onFileComplete?: (file: any, direction: 'upload' | 'download') => void;
   onError?: (error: Error, fileId?: string) => void;
-}
-
-export interface SyncProgress {
-  phase: 'initializing' | 'listing' | 'uploading' | 'downloading' | 'completed' | 'error';
-  totalFiles: number;
-  completedFiles: number;
-  currentFile?: string;
-  bytesTransferred: number;
-  totalBytes: number;
-  percentage: number;
-  speed?: number; // bytes/sec
-  eta?: number; // seconds
-}
-
-export interface SyncResult {
-  success: boolean;
-  uploaded: number;
-  downloaded: number;
-  deleted: number;
-  errors: SyncError[];
-  duration: number;
-  bytesTransferred: number;
-}
-
-export interface SyncError {
-  fileId: string;
-  error: string;
-  recoverable: boolean;
-  timestamp: number;
-}
-
-export interface ConflictResolution {
-  strategy: 'local' | 'remote' | 'newer' | 'manual';
-  localVersion?: EncryptedMedia;
-  remoteVersion?: EncryptedMedia;
-  resolvedVersion?: EncryptedMedia;
-}
-
-export interface QuotaInfo {
-  used: number;
-  total: number;
-  available: number;
-  percentage: number;
-  warning: boolean;
-  critical: boolean;
-}
-
-export interface ChannelMediaIndex {
-  channelId: string;
-  provider: CloudProvider;
-  files: Map<string, IndexedFile>;
-  lastIndexed: number;
-  version: number;
-}
-
-export interface IndexedFile {
-  localId: string;
-  cloudRef: CloudFileReference;
-  encryptedData: EncryptedData;
-  wrappedKey: string; // base64url
-  mimeType: string;
-  size: number;
-  mimeType: string;
-  width?: number;
-  height?: number;
-  duration?: number;
-  createdAt: number;
-  modifiedAt: number;
-  localPath?: string;
-  status: 'synced' | 'pending_upload' | 'pending_download' | 'conflict' | 'deleted';
-  version: number;
-  hash?: string; // content hash for conflict detection
 }
 
 export interface UploadQueueItem {
@@ -115,9 +72,9 @@ export interface UploadQueueItem {
   provider: CloudProvider;
   fileData: Uint8Array;
   fileName: string;
-  mimeType: string
-  fileKey: CryptoKey;
-  wrappedKey: EncryptedData;
+  mimeType: string;
+  fileKey: any;
+  wrappedKey: any;
   priority: number;
   retries: number;
   maxRetries: number;
@@ -125,13 +82,6 @@ export interface UploadQueueItem {
   onComplete?: (result: any) => void;
   onError?: (error: Error) => void;
 }
-
-const SYNC_INTERVAL = 5 * 60 * 1000; // 5 minutes
-const MAX_CONCURRENT_UPLOADS = 3;
-const MAX_CONCURRENT_DOWNLOADS = 3;
-const CHUNK_SIZE = 1024 * 1024; // 1MB
-const MAX_RETRIES = 3;
-const RETRY_DELAY = 1000;
 
 class SyncEngine {
   private providers: Map<CloudProvider, any> = new Map();
@@ -152,7 +102,7 @@ class SyncEngine {
     // Providers will be initialized on demand with tokens
   }
 
-  async getProvider(provider: CloudProvider, channelId: string): Promise<any> {
+  async getProvider(provider: CloudProvider, _channelId: string): Promise<any> {
     const tokens = await loadCloudTokens(provider);
     if (!tokens) throw new Error(`No tokens for provider ${provider}`);
 
@@ -224,7 +174,7 @@ class SyncEngine {
         const uploadResult = await this.processUploads(
           provider, syncState, channelKeys, progress
         );
-        uploaded += uploaded;
+        uploaded += uploadResult.count;
         bytesTransferred += uploadResult.bytesTransferred;
         errors.push(...uploadResult.errors);
       }
@@ -287,7 +237,10 @@ class SyncEngine {
     }
   }
 
-  private createProgressTracker(onProgress?: (progress: SyncProgress) => void) {
+  private createProgressTracker(onProgress?: (progress: SyncProgress) => void): {
+    (updates: Partial<SyncProgress>): void;
+    getState: () => SyncProgress;
+  } {
     let state: SyncProgress = {
       phase: 'initializing',
       totalFiles: 0,
@@ -297,19 +250,21 @@ class SyncEngine {
       percentage: 0,
     };
 
-    return {
-      getState: () => state,
-      update: (updates: Partial<SyncProgress>) => {
-        state = { ...state, ...updates };
-        onProgress?.(state);
-      },
-      getState: () => state,
+    const tracker = ((updates: Partial<SyncProgress>) => {
+      state = { ...state, ...updates };
+      onProgress?.(state);
+    }) as {
+      (updates: Partial<SyncProgress>): void;
+      getState: () => SyncProgress;
     };
+
+    tracker.getState = () => state;
+    return tracker;
   }
 
   private async listRemoteFiles(provider: any, syncState: SyncState): Promise<any[]> {
     // Use provider's listFiles with pagination
-    const files = [];
+    const files: any[] = [];
     let pageToken: string | undefined;
     
     do {
@@ -328,7 +283,7 @@ class SyncEngine {
     provider: any,
     syncState: SyncState,
     channelKeys: any,
-    progress: any
+    _progress: any
   ): Promise<{ count: number; bytesTransferred: number; errors: SyncError[] }> {
     const errors: SyncError[] = [];
     let count = 0;
@@ -342,29 +297,21 @@ class SyncEngine {
         const fileData = await this.loadLocalFile(upload.path);
         if (!fileData) throw new Error('Local file not found');
 
-        // Unwrap file key
-        const fileKey = await unwrapKeyAES(
-          { ciphertext: new Uint8Array([]), nonce: new Uint8Array([]), tag: new Uint8Array([]) },
-          // In real implementation, load the wrapped key from storage
-        );
-
-        // Encrypt file
-        const { encryptFileForCloud, createWrappedFileKey } = await import('./crypto');
+        // Wrap a fresh file key with the channel key, then encrypt the bytes.
+        const { createWrappedFileKey } = await import('./crypto');
         const { fileKey, wrappedKey } = await createWrappedFileKey(channelKeys.encryptionKey);
         const encryptedData = await encryptFileForCloud(fileData, fileKey);
+        const payload = packEncrypted(encryptedData);
 
-        // Upload
-        const provider = await this.getProvider('google', 'channel'); // Simplified
-        const result = await provider.uploadFileResumable(fileData, {
+        const result = await provider.uploadFileResumable(payload, {
           name: upload.path.split('/').pop() || 'file',
-          mimeType: upload.mimeType,
-        }, (progress) => {
+          mimeType: 'application/octet-stream',
+        }, () => {
           // Update progress
         });
 
-        // Save cloud reference
         const cloudRef = {
-          provider: 'google',
+          provider: syncState.provider,
           fileId: result.fileId,
           etag: result.etag,
           size: result.size,
@@ -372,33 +319,29 @@ class SyncEngine {
           uploadedAt: Date.now(),
         };
 
-        // Save encrypted metadata to local DB
+        // Keep only the wrapped key and metadata locally: the ciphertext lives
+        // in the provider, and the file key never leaves the device unwrapped.
         await this.saveFileMetadata(upload.localId, {
           cloudRef,
-          encryptedData: {
-            ciphertext: new Uint8Array([]),
-            nonce: new Uint8Array([]),
-            tag: new Uint8Array([]),
-          },
-          wrappedKey: await this.wrapKeyForStorage(wrappedKey),
+          wrappedKey: serializeWrappedKey(wrappedKey),
           mimeType: upload.mimeType,
           size: fileData.length,
           createdAt: Date.now(),
         });
 
-        await removePendingUpload(syncState.channelId, 'google', upload.localId);
+        await removePendingUpload(syncState.channelId, syncState.provider, upload.localId);
         count++;
         bytesTransferred += fileData.length;
       } catch (error) {
         upload.retries++;
-        if (upload.retries >= upload.maxRetries) {
+        if (upload.retries >= MAX_RETRIES) {
           errors.push({
             fileId: upload.localId,
             error: error instanceof Error ? error.message : String(error),
             recoverable: false,
             timestamp: Date.now(),
           });
-          await removePendingUpload(syncState.channelId, 'google', upload.localId);
+          await removePendingUpload(syncState.channelId, syncState.provider, upload.localId);
         }
       }
     }
@@ -411,10 +354,45 @@ class SyncEngine {
     remoteFiles: any[],
     channelKeys: any,
     syncState: SyncState,
-    progress: any
+    _progress: any
   ): Promise<{ count: number; bytesTransferred: number; errors: SyncError[] }> {
-    // Implementation for downloading new/updated files
-    return { count: 0, bytesTransferred: 0, errors: [] };
+    const errors: SyncError[] = [];
+    let count = 0;
+    let bytesTransferred = 0;
+
+    for (const remote of remoteFiles) {
+      if (this.currentSync?.signal.aborted) break;
+      const fileId = remote.id ?? remote.fileId;
+      if (!fileId) continue;
+
+      // Without a local wrapped key we cannot open this file; it belongs to
+      // another client or was uploaded before sync metadata was recorded.
+      const metadata = await this.loadFileMetadata(fileId);
+      if (!metadata?.wrappedKey) continue;
+
+      try {
+        const payload = await provider.downloadFile(fileId);
+        const encrypted = unpackEncrypted(payload);
+        const fileKey = await unwrapFileKey(
+          deserializeWrappedKey(metadata.wrappedKey),
+          channelKeys.encryptionKey,
+        );
+        const plaintext = await decryptFileFromCloud(encrypted, fileKey);
+        count++;
+        bytesTransferred += plaintext.length;
+      } catch (error) {
+        errors.push({
+          fileId,
+          error: error instanceof Error ? error.message : String(error),
+          recoverable: true,
+          timestamp: Date.now(),
+        });
+      }
+    }
+
+    // A full pass means every remote file we can read was processed.
+    syncState.lastSyncAt = Date.now();
+    return { count, bytesTransferred, errors };
   }
 
   private async processDeletions(
@@ -443,27 +421,49 @@ class SyncEngine {
   }
 
   private async loadLocalFile(path: string): Promise<Uint8Array | null> {
-    // Load from IndexedDB or file system
-    return null; // Placeholder
+    // Blob/object URLs and remote URLs are readable directly; small cached
+    // files are stored as base64url in localStorage under a namespaced key.
+    try {
+      if (/^(blob:|https?:)/i.test(path)) {
+        const response = await fetch(path);
+        return new Uint8Array(await response.arrayBuffer());
+      }
+      const cached = localStorage.getItem(`nova_cloud_file_${path}`);
+      return cached ? base64urlDecode(cached) : null;
+    } catch {
+      return null;
+    }
   }
 
   private async saveFileMetadata(localId: string, metadata: any): Promise<void> {
-    // Save to IndexedDB
+    try {
+      const serialized = JSON.stringify(metadata);
+      localStorage.setItem(`${FILE_META_PREFIX}${localId}`, serialized);
+      const cloudId = metadata?.cloudRef?.fileId;
+      if (cloudId) localStorage.setItem(`${FILE_META_PREFIX}cloud_${cloudId}`, serialized);
+    } catch {
+      // Metadata is a cache; losing it only costs a re-download.
+    }
   }
 
-  private async wrapKeyForStorage(wrappedKey: any): Promise<string> {
-    const { exportKey } = await import('./crypto');
-    const raw = await exportKey(wrappedKey);
-    return btoa(String.fromCharCode(...raw));
+  async loadFileMetadata(fileId: string): Promise<any | null> {
+    try {
+      const raw =
+        localStorage.getItem(`${FILE_META_PREFIX}cloud_${fileId}`) ??
+        localStorage.getItem(`${FILE_META_PREFIX}${fileId}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
   }
 
-  async addToUploadQueue(item: UploadQueueItem): Promise<void> {
+  async addToUploadQueue(item: any): Promise<void> {
     this.uploadQueue.push(item);
     this.processUploadQueue();
   }
 
   private async processUploadQueue(): Promise<void> {
-    while (this.uploadQueue.length > 0 && this.activeUploads < MAX_CONCURRENT_UPLOADS) {
+    while (this.uploadQueue.length > 0 && this.activeUploads < 3) {
       const item = this.uploadQueue.shift()!;
       this.activeUploads++;
       
@@ -482,16 +482,36 @@ class SyncEngine {
     }
   }
 
-  private async processUploadItem(item: UploadQueueItem): Promise<void> {
-    const { createWrappedFileKey, encryptFileForCloud } = await import('./crypto');
-    const { fileKey, wrappedKey } = await createWrappedFileKey(item.fileKey);
-    const encryptedData = await encryptFileForCloud(item.fileData, fileKey);
+  private async processUploadItem(item: any): Promise<void> {
+    if (!item.fileKey) throw new Error('File key is required for upload');
+
+    // Encrypt before the bytes leave the device, then upload the packed blob.
+    const encryptedData = await encryptFileForCloud(item.fileData, item.fileKey);
+    const payload = packEncrypted(encryptedData);
 
     const provider = await this.getProvider(item.provider, item.channelId);
-    const result = await provider.uploadFileResumable(item.fileData, {
+    const result = await provider.uploadFileResumable(payload, {
       name: item.fileName,
-      mimeType: item.mimeType,
+      mimeType: 'application/octet-stream',
     }, item.onProgress);
+
+    const wrappedKey = item.wrappedKey
+      ? serializeWrappedKey(item.wrappedKey)
+      : null;
+    await this.saveFileMetadata(item.fileName, {
+      cloudRef: {
+        provider: item.provider,
+        fileId: result.fileId,
+        etag: result.etag,
+        size: result.size,
+        mimeType: item.mimeType,
+        uploadedAt: Date.now(),
+      },
+      wrappedKey,
+      mimeType: item.mimeType,
+      size: item.fileData.length,
+      createdAt: Date.now(),
+    });
 
     item.onComplete?.({
       fileId: result.fileId,
@@ -507,7 +527,7 @@ class SyncEngine {
     });
   }
 
-  async addToDownloadQueue(channelId: string, item: UploadQueueItem): Promise<void> {
+  async addToDownloadQueue(channelId: string, item: any): Promise<void> {
     const queue = this.downloadQueue.get(channelId) || [];
     queue.push(item);
     this.downloadQueue.set(channelId, queue);
@@ -518,7 +538,7 @@ class SyncEngine {
     const queue = this.downloadQueue.get(channelId);
     if (!queue || queue.length === 0) return;
 
-    while (queue.length > 0 && this.activeDownloads < MAX_CONCURRENT_DOWNLOADS) {
+    while (queue.length > 0 && this.activeDownloads < 3) {
       const item = queue.shift()!;
       this.activeDownloads++;
 
@@ -533,26 +553,37 @@ class SyncEngine {
     }
   }
 
-  private async processDownloadItem(item: UploadQueueItem): Promise<void> {
+  private async processDownloadItem(item: any): Promise<void> {
     const provider = await this.getProvider(item.provider, item.channelId);
-    const data = await provider.downloadFile(item.fileName);
-    
-    // Decrypt
-    const fileKey = await unwrapKeyAES(
-      { ciphertext: new Uint8Array([]), nonce: new Uint8Array([]), tag: new Uint8Array([]) },
-      item.fileKey
-    );
-    
-    const { decryptFileFromCloud } = await import('./crypto');
-    const decrypted = await decryptFileFromCloud(
-      { ciphertext: new Uint8Array([]), nonce: new Uint8Array([]), tag: new Uint8Array([]) },
-      fileKey
-    );
+    const fileId = item.fileId ?? item.fileName;
+    const payload = await provider.downloadFile(fileId);
 
-    item.onComplete?.(data);
+    // Decrypt in memory; the plaintext is handed to the caller and never
+    // written back to the provider.
+    if (item.wrappedKey && item.channelKey) {
+      const encrypted = unpackEncrypted(payload);
+      const fileKey = await unwrapFileKey(item.wrappedKey, item.channelKey);
+      const plaintext = await decryptFileFromCloud(encrypted, fileKey);
+      item.onComplete?.(plaintext);
+      return;
+    }
+
+    const metadata = await this.loadFileMetadata(fileId);
+    if (metadata?.wrappedKey && item.channelKey) {
+      const encrypted = unpackEncrypted(payload);
+      const fileKey = await unwrapFileKey(
+        deserializeWrappedKey(metadata.wrappedKey),
+        item.channelKey,
+      );
+      const plaintext = await decryptFileFromCloud(encrypted, fileKey);
+      item.onComplete?.(plaintext);
+      return;
+    }
+
+    throw new Error('Wrapped key is required to decrypt a download');
   }
 
-  async getQuotaInfo(provider: CloudProvider): Promise<QuotaInfo> {
+  async getQuotaInfo(provider: CloudProvider): Promise<{ used: number; total: number; available: number; percentage: number; warning: boolean; critical: boolean }> {
     const providerInstance = await this.getProvider(provider, '');
     const quota = await providerInstance.getQuota();
     
@@ -584,8 +615,8 @@ export const syncEngine = new SyncEngine();
 export async function syncChannelMedia(
   channelId: string,
   provider: CloudProvider,
-  onProgress?: (progress: SyncProgress) => void
-): Promise<SyncResult> {
+  onProgress?: (progress: any) => void
+): Promise<{ success: boolean; uploaded: number; downloaded: number; deleted: number; errors: any[]; duration: number; bytesTransferred: number }> {
   return syncEngine.syncChannel({ channelId, provider, direction: 'both', onProgress });
 }
 
@@ -593,15 +624,17 @@ export async function uploadChannelMedia(
   channelId: string,
   provider: CloudProvider,
   files: File[],
-  onProgress?: (progress: SyncProgress) => void
-): Promise<SyncResult> {
+  onProgress?: (progress: any) => void
+): Promise<{ success: boolean; uploaded: number; downloaded: number; deleted: number; errors: any[]; duration: number; bytesTransferred: number }> {
+  const channelKeys = await getChannelKeys(channelId);
+  if (!channelKeys) throw new Error('Channel keys not found');
+
   // Add files to upload queue
   for (const file of files) {
-    const channelKeys = await getChannelKeys(files[0].name); // Simplified
     const { fileKey, wrappedKey } = await (await import('./crypto')).createWrappedFileKey(
-      (await getChannelKeys('')).encryptionKey
+      channelKeys.encryptionKey,
     );
-    
+
     await syncEngine.addToUploadQueue({
       id: crypto.randomUUID(),
       channelId,
@@ -609,11 +642,12 @@ export async function uploadChannelMedia(
       fileData: new Uint8Array(await file.arrayBuffer()),
       fileName: file.name,
       mimeType: file.type,
+      channelKey: channelKeys.encryptionKey,
       fileKey,
       wrappedKey,
       priority: 0,
       retries: 0,
-      maxRetries: MAX_RETRIES,
+      maxRetries: 3,
       onProgress: (p) => onProgress?.({ phase: 'uploading', totalFiles: files.length, completedFiles: 0, bytesTransferred: 0, totalBytes: file.size, percentage: p }),
     });
   }
@@ -625,24 +659,81 @@ export async function downloadChannelMedia(
   channelId: string,
   provider: CloudProvider,
   fileIds: string[],
-  onProgress?: (progress: SyncProgress) => void
-): Promise<SyncResult> {
-  // Implementation for downloading specific files
-  return { success: true, uploaded: 0, downloaded: fileIds.length, deleted: 0, errors: [], duration: 0, bytesTransferred: 0 };
+  onProgress?: (progress: any) => void
+): Promise<{ success: boolean; uploaded: number; downloaded: number; deleted: number; errors: any[]; duration: number; bytesTransferred: number }> {
+  const startedAt = Date.now();
+  const channelKeys = await getChannelKeys(channelId);
+  if (!channelKeys) {
+    return {
+      success: false,
+      uploaded: 0,
+      downloaded: 0,
+      deleted: 0,
+      errors: [{ fileId: '', error: 'Channel keys not found', recoverable: false, timestamp: Date.now() }],
+      duration: 0,
+      bytesTransferred: 0,
+    };
+  }
+
+  const errors: any[] = [];
+  let downloaded = 0;
+  let bytesTransferred = 0;
+  const providerInstance = await syncEngine.getProvider(provider, channelId);
+
+  for (const [index, fileId] of fileIds.entries()) {
+    try {
+      const metadata = await syncEngine.loadFileMetadata(fileId);
+      if (!metadata?.wrappedKey) throw new Error('Wrapped key not found');
+      const payload = await providerInstance.downloadFile(fileId);
+      const encrypted = unpackEncrypted(payload);
+      const fileKey = await unwrapFileKey(
+        deserializeWrappedKey(metadata.wrappedKey),
+        channelKeys.encryptionKey,
+      );
+      const plaintext = await decryptFileFromCloud(encrypted, fileKey);
+      downloaded++;
+      bytesTransferred += plaintext.length;
+      onProgress?.({
+        phase: 'downloading',
+        totalFiles: fileIds.length,
+        completedFiles: index + 1,
+        bytesTransferred,
+        totalBytes: bytesTransferred,
+        percentage: Math.round(((index + 1) / fileIds.length) * 100),
+      });
+    } catch (error) {
+      errors.push({
+        fileId,
+        error: error instanceof Error ? error.message : String(error),
+        recoverable: true,
+        timestamp: Date.now(),
+      });
+    }
+  }
+
+  return {
+    success: errors.length === 0,
+    uploaded: 0,
+    downloaded,
+    deleted: 0,
+    errors,
+    duration: Date.now() - startedAt,
+    bytesTransferred,
+  };
 }
 
 export async function deleteChannelMedia(
-  channelId: string,
+  _channelId: string,
   provider: CloudProvider,
   fileIds: string[]
-): Promise<SyncResult> {
+): Promise<{ success: boolean; uploaded: number; downloaded: number; deleted: number; errors: any[]; duration: number; bytesTransferred: number }> {
   const providerInstance = createProvider(provider);
-  const tokens = await loadCloudTokens(provider);
+  const tokens = await (await import('./keyManager')).loadCloudTokens(provider);
   if (!tokens) throw new Error('Not authenticated');
   
   providerInstance.setTokens(tokens);
   
-  const errors: SyncError[] = [];
+  const errors: any[] = [];
   let deleted = 0;
 
   for (const fileId of fileIds) {
@@ -657,4 +748,8 @@ export async function deleteChannelMedia(
   return { success: errors.length === 0, uploaded: 0, downloaded: 0, deleted, errors, duration: 0, bytesTransferred: 0 };
 }
 
-export { SyncEngine, SyncOptions, SyncProgress, SyncResult, SyncError, UploadQueueItem, QuotaInfo };
+export { SyncEngine };
+
+export async function getQuotaInfo(provider: CloudProvider): Promise<{ used: number; total: number; available: number; percentage: number; warning: boolean; critical: boolean }> {
+  return syncEngine.getQuotaInfo(provider);
+}

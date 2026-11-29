@@ -481,6 +481,7 @@ function normalizeIpn(input) {
     amount: Number(body.Amount ?? body.amount ?? 0) || null,
     currency: String(body.Currency ?? body.currency ?? '').toUpperCase() || null,
     plan: String(body.Plan ?? body.plan ?? (Array.isArray(additional) ? '' : '') ?? ''),
+    kind: String(body.Kind ?? body.kind ?? ''),
   };
 }
 
@@ -757,6 +758,7 @@ async function fulfillOrder(orderId) {
       (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeHash) ||
       (fresh.kind === 'channel_sub' && fresh.status === 'paid')
     ) return fresh;
+    const paymentId = verified.paymentId || verified.id || verified.txnId || null;
     if (fresh.kind === 'channel_sub') {
       const record = loadChannelRecord(fresh.channelId);
       if (record) {
@@ -804,7 +806,6 @@ async function fulfillOrder(orderId) {
     if (fresh.kind === 'gift') {
       ensureGiftEntitlement(fresh);
     } else {
-      const paymentId = verified.paymentId || verified.id || verified.txnId || null;
       const { license, expiresAt } = issueLicense({
         device: fresh.device,
         plan: fresh.plan,
@@ -876,6 +877,16 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
 
   const id = persistReceipt(ipn);
   console.log('[paymento] IPN accepted', { id, amount: ipn.amount, plan: ipn.plan, orderId: ipn.orderId });
+
+  // A channel subscription IPN may arrive before the order row carries its
+  // kind (older clients); trust the body's kind when it is explicit.
+  if (ipn.kind === 'channel_sub' && ipn.orderId) {
+    const existingOrder = loadOrder(ipn.orderId);
+    if (existingOrder && existingOrder.kind !== 'channel_sub') {
+      existingOrder.kind = 'channel_sub';
+      saveOrder(existingOrder);
+    }
+  }
 
   res.json({ ok: true, id });
 
@@ -1160,6 +1171,9 @@ const channelsLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
 // bucket risky for legitimate users; the proof-of-possession check below is what
 // stops entitlement spam per fingerprint.
 const channelSubscribeLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
+// Checkout calls the payment provider; keep it separate from the premium
+// checkout bucket so premium traffic does not starve channel purchases.
+const channelCheckoutLimiter = createRateLimiter({ max: 20, windowMs: 60_000 });
 const channelNonces = new Map();
 
 // @noble/curves rejects Node Buffers (it wants plain Uint8Array), and every
@@ -1832,7 +1846,11 @@ app.post('/api/channels/:id/subscribe', (req, res) => {
     return res.status(400).json({ ok: false, reason: 'invalid encryption key' });
   }
   const planId = String(body.plan || '30d');
-  const plan = CHANNEL_PLANS[planId];
+  // Paid channels sell the plans declared in their own meta (arbitrary ids such
+  // as `month`); built-in terms remain as a fallback for older clients. The
+  // proof below binds this exact plan id, so it cannot be swapped here.
+  const plan =
+    (record.pricePlans || []).find((entry) => entry.id === planId) || CHANNEL_PLANS[planId];
   if (!plan) return res.status(400).json({ ok: false, reason: 'unknown plan' });
   const proofError = verifyChannelSubscribeProof({
     record,
@@ -2081,7 +2099,7 @@ app.post('/api/channels/:id/revoke', (req, res) => {
 
 app.post('/api/channels/:id/checkout', async (req, res) => {
   const ip = req.ip || 'unknown';
-  if (!checkoutLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  if (!channelCheckoutLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const record = loadChannelRecord(req.params.id);
   if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
   if (record.access !== 'paid') return res.status(400).json({ ok: false, reason: 'channel is not paid' });
@@ -2101,6 +2119,13 @@ app.post('/api/channels/:id/checkout', async (req, res) => {
   }
   const plan = (record.pricePlans || []).find((entry) => entry.id === planId);
   if (!plan) return res.status(400).json({ ok: false, reason: 'unknown plan' });
+  const existing = loadEntitlement(record.certificate.ch, fp);
+  if (existing && entitlementStatus(existing) === 'active') {
+    return res.status(409).json({ ok: false, reason: 'already subscribed' });
+  }
+  if (existing && existing.status === 'revoked') {
+    return res.status(403).json({ ok: false, reason: 'access revoked' });
+  }
   if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, reason: 'payments disabled' });
 
   const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
@@ -2134,7 +2159,7 @@ app.post('/api/channels/:id/checkout', async (req, res) => {
   }
 });
 
-app.get('/api/channels/:id/order/:orderId', (req, res) => {
+app.get('/api/channels/:id/order/:orderId', async (req, res) => {
   const ip = req.ip || 'unknown';
   if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   const record = loadChannelRecord(req.params.id);

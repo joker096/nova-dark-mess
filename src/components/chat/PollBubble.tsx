@@ -1,16 +1,5 @@
 import React from 'react';
-import {
-  IconBulb as Bulb,
-  IconChartBar as ChartBar,
-  IconCheck as Check,
-  IconHelpCircle as HelpCircle,
-  IconRotate as Rotate,
-  IconX as X,
-  IconChartBar as BarChart3,
-  IconBulb as Lightbulb,
-  IconRotate as RotateCcw,
-  IconX as XIcon,
-} from '@tabler/icons-react';
+import { IconCheck as Check, IconHelpCircle as HelpCircle, IconChartBar as BarChart3, IconBulb as Lightbulb, IconRotate as RotateCcw, IconX as XIcon } from '@tabler/icons-react';
 import { PollData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 

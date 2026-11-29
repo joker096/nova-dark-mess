@@ -255,6 +255,7 @@ describe('premium gifts', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/premium/gift/checkout');
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       device: expect.stringMatching(/^dev_[a-f0-9]{32}$/),
+      plan: 'premium',
     });
     expect(localStorage.getItem('nova_premium_pending_gift_order')).toContain('"contactId":"peer-1"');
   });

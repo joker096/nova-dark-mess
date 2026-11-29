@@ -1,4 +1,4 @@
-import { x25519, ed25519 } from '@noble/curves/ed25519.js';
+import { x25519 } from '@noble/curves/ed25519.js';
 import { bufferToBase64 } from '../crypto/aes';
 import { isQueueId, isQueueToken } from './ids';
 import {

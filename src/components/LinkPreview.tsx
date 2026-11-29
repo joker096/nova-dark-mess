@@ -41,7 +41,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
   const { t } = useLanguage();
   const [data, setData] = useState<LinkPreviewData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, _setError] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
               jinaUrl = `https://r.jina.ai/https://${url}`;
             }
             const response = await fetch(jinaUrl, { signal });
-            if (!response.ok) throw new Error('Failed to fetch');
+            if (!response.ok) throw new Error(t('errorState.linkPreview.fetchFailed'));
             const html = await response.text();
 
             // Parse OpenGraph tags from HTML
@@ -191,7 +191,7 @@ export function LinkPreviewList({ urls, onRemove }: { urls: string[]; onRemove?:
 
 // URLs in free text, deduplicated in first-seen order.
 export function extractUrls(text: string): string[] {
-  const urlRegex = /https?:\/\/[^\s<>"{}|\\^`\[\]]+/g;
+  const urlRegex = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
   const matches = text.match(urlRegex) || [];
   return [...new Set(matches)];
 }

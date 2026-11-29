@@ -1,59 +1,8 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import {
-  IconArrowLeft as ArrowLeft,
-  IconSearch as Search,
-  IconShare2 as Share2,
-  IconVolume2 as Volume2,
-  IconVolumeOff as VolumeX,
-  IconPlus as Plus,
-  IconChevronLeft as ChevronLeft,
-  IconChevronRight as ChevronRight,
-  IconChevronDown as ChevronDown,
-  IconChevronUp as ChevronUp,
-  IconBell as Bell,
-  IconBellOff as BellOff,
-  IconClock as Clock,
-  IconCopy as Copy,
-  IconCheck as Check,
-  IconRadio as Radio,
-  IconMoodPlus as SmilePlus,
-  IconPencil as PenSquare,
-  IconX as X,
-  IconEye as Eye,
-  IconEyeOff as EyeOff,
-  IconLock as Lock,
-  IconBookmark as Bookmark,
-  IconLanguage as Language,
-  IconFlag as Flag,
-  IconCalendar as Calendar,
-  IconPin as Pin,
-  IconMapPinOff as PinOff,
-  IconUsers as Users,
-  IconHeart as Heart,
-  IconZoomIn as ZoomIn,
-  IconZoomOut as ZoomOut,
-  IconDownload as Download,
-  IconMessageShare as MessageShare,
-  IconMessageCircle as MessageCircle,
-  IconTrendingUp as TrendingUp,
-  IconTrendingDown as TrendingDown,
-  IconCurrencyDollar as DollarSign,
-  IconChartBar as BarChart3,
-  IconSelector as ChevronsUpDown,
-  IconDotsVertical as MoreVertical,
-  IconClick as MousePointerClick,
-  IconPlayerPlay as Play,
-  IconTrash as TrashX,
-  IconFilter as ListFilter,
-} from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconPlus as Plus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconBell as Bell, IconBellOff as BellOff, IconClock as Clock, IconCopy as Copy, IconCheck as Check, IconRadio as Radio, IconMoodPlus as SmilePlus, IconPencil as PenSquare, IconX as X, IconEye as Eye, IconEyeOff as EyeOff, IconLock as Lock, IconBookmark as Bookmark, IconLanguage as Language, IconFlag as Flag, IconCalendar as Calendar, IconPin as Pin, IconMapPinOff as PinOff, IconUsers as Users, IconHeart as Heart, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconDownload as Download, IconMessageShare as MessageShare, IconMessageCircle as MessageCircle, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconChartBar as BarChart3, IconSelector as ChevronsUpDown, IconDotsVertical as MoreVertical, IconClick as MousePointerClick, IconPlayerPlay as Play, IconTrash as TrashX } from '@tabler/icons-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
-import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar, Typography } from '../lib/ui';
+import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar } from '../lib/ui';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
-import {
-  getPendingChannelJoinRequests,
-  setChannelJoinRequestStatus,
-  upsertChannelJoinRequest,
-} from '../lib/social/channelJoinRequests';
 import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
 import type {
@@ -67,6 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { usePremium } from '../hooks/usePremium';
 import { useChannelAccess } from '../hooks/useChannelAccess';
 import { useChannelFeed } from '../hooks/useChannelFeed';
+import { useGrantDaemonStatus } from '../hooks/useChannelGrantDaemon';
 import { PaidChannelPaywall } from './PaidChannelPaywall';
 
 import { ChannelSwitcherModal } from './ChannelSwitcherModal';
@@ -129,10 +79,6 @@ interface ChannelScreenProps {
   onToggleAdmin?: (memberId: string, makeAdmin: boolean) => void;
   /** Set the linked discussion group for the channel. */
   onSetDiscussionGroup?: (discussionGroupId: string | undefined) => void;
-  /** Local device fingerprint (used to tag join requests). */
-  localFingerprint?: string | null;
-  /** Fired when a visitor requests to join this private channel. */
-  onChannelJoinRequest?: (channelId: string, name?: string) => void;
 }
 
 const POST_REACTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉', '😍', '😎', '🙏', '💯', '🤔', '😢', '😡', '🎊', '🍻', '🎁', '👀', '💪'];
@@ -153,6 +99,59 @@ const MONTHS = [
 const HEADER_AUTO_COLLAPSE_OFFSET = 64;
 const HEADER_SCROLL_DELTA = 12;
 const HEADER_MANUAL_GRACE_MS = 700;
+
+/** Latest grant-daemon pass for one owned paid channel. */
+const OwnerGrantPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
+  const { t } = useLanguage();
+  const status = useGrantDaemonStatus();
+  const entry = status.entries.find((item) => item.channelId === channelId);
+  const pending = entry?.result?.pending ?? 0;
+  const granted = entry?.result?.granted ?? 0;
+  const checkedAt = status.lastRunAt
+    ? new Date(status.lastRunAt).toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    : null;
+
+  return (
+    <div
+      data-testid="channel-grant-status"
+      className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span data-testid="channel-grant-pending" className="font-semibold">
+          {t('channel.paid.grantPending', {
+            count: pending,
+            defaultValue: '{{count}} awaiting key',
+          })}
+        </span>
+        <span data-testid="channel-grant-daemon">
+          {status.lastRunAt
+            ? t('channel.paid.grantDaemonRunning', 'Daemon active')
+            : t('channel.paid.grantDaemonIdle', 'Daemon idle')}
+        </span>
+        <span>
+          {t('channel.paid.grantGranted', {
+            count: granted,
+            defaultValue: '{{count}} granted',
+          })}
+        </span>
+        {checkedAt && (
+          <span className="text-[var(--nova-text-muted)]">
+            {t('channel.paid.grantCheckedAt', {
+              time: checkedAt,
+              defaultValue: 'Checked at {{time}}',
+            })}
+          </span>
+        )}
+      </div>
+      {status.lastError && (
+        <p className="mt-1 text-[var(--nova-danger)]">{status.lastError}</p>
+      )}
+    </div>
+  );
+};
 
 export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onBack,
@@ -179,11 +178,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onOpenStats,
   onManageAdmins,
   onAddAdmin,
-  onRemoveAdmin,
+  onRemoveAdmin: _onRemoveAdmin,
   onToggleAdmin,
   onSetDiscussionGroup,
-  localFingerprint,
-  onChannelJoinRequest,
 }) => {
   const { t, language } = useLanguage();
   const { checkout, canUse } = usePremium();
@@ -196,10 +193,10 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const paidChannel = channel?.access === 'paid' && channel?.isOwned !== true;
   const channelAccess = useChannelAccess(paidChannel ? channel?.id : undefined);
   const feedLocked = paidChannel && channelAccess.status !== 'active';
-  // Subscriber side: server posts are ciphertext until `K_e` is unwrapped.
-  const subscriberFeed = useChannelFeed({
-    channelId: paidChannel ? channel?.id : undefined,
-    enabled: Boolean(paidChannel && channel?.id),
+  const subscriberFeed = paidChannel && channelAccess.status === 'active';
+  const channelFeed = useChannelFeed({
+    channelId: channel?.id,
+    enabled: Boolean(paidChannel),
     status: channelAccess.status,
     token: channelAccess.token,
     unlockEpoch: channelAccess.unlockEpoch,
@@ -207,10 +204,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   const [localPosts, setLocalPosts] = useState<ChannelPost[] | null>(null);
   const sourcePosts = useMemo(() => {
+    if (subscriberFeed) return channelFeed.posts;
     if (localPosts !== null) return localPosts;
     if (posts !== undefined) return posts;
     return channel?.id === KYIV_CHANNEL_ID ? MOCK_CHANNEL_POSTS : [];
-  }, [localPosts, posts, channel?.id]);
+  }, [subscriberFeed, channelFeed.posts, localPosts, posts, channel?.id]);
 
   const handleChannelPollVote = (pollId: string, optionId: string) => {
     // Votes go through the store when it is wired up, so they land in
@@ -265,21 +263,20 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     if (post.dateKey !== new Date(now).getDate()) {
       date.setDate(date.getDate() - 1);
     }
-    const [hours, minutes] = post.time.split(':').map(Number);
+    const timeParts = post.time.split(':');
+    const hours = Number(timeParts[0] ?? '0');
+    const minutes = Number(timeParts[1] ?? '0');
     date.setHours(hours, minutes, 0, 0);
     return date.getTime();
   };
 
-  const channelPosts = useMemo(() => {
-    // A subscribed paid channel renders what the server delivered and the
-    // client could decrypt; local posts are only the author's own source.
-    // Until access is active we keep the local list so the paywall can lock
-    // the non-preview posts instead of blanking the feed.
-    if (paidChannel && !feedLocked) return subscriberFeed.posts;
-    return sourcePosts.filter(
-      (post) => (post.channelId ?? KYIV_CHANNEL_ID) === channel?.id,
-    );
-  }, [sourcePosts, channel?.id, paidChannel, feedLocked, subscriberFeed.posts]);
+  const channelPosts = useMemo(
+    () =>
+      sourcePosts.filter(
+        (post) => (post.channelId ?? KYIV_CHANNEL_ID) === channel?.id,
+      ),
+    [sourcePosts, channel?.id],
+  );
 
   // Enhanced Statistics computed values
   const totalViews = channelPosts.reduce((acc, post) => acc + (post.views ?? 0), 0);
@@ -349,46 +346,32 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const [subscribed, setSubscribedState] = useState(() => isSubscribed(channelId));
-  const [notificationsEnabled, setNotificationsEnabled] = useState(() => isNotificationsEnabled(channelId));
+  const [subscribed, setSubscribedState] = useState(() => channelId ? isSubscribed(channelId) : false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => channelId ? isNotificationsEnabled(channelId) : false);
 
   // The channel can change without unmounting this screen.
   useEffect(() => {
-    setSubscribedState(isSubscribed(channelId));
-    setNotificationsEnabled(isNotificationsEnabled(channelId));
+    if (channelId) {
+      setSubscribedState(isSubscribed(channelId));
+      setNotificationsEnabled(isNotificationsEnabled(channelId));
+    }
   }, [channelId]);
 
   const toggleSubscription = () => {
+    if (!channelId) return;
     const next = !subscribed;
     setSubscribedState(next);
     setSubscribed(channelId, next);
     showToast(next ? t('channel.subscribed') : t('channel.unsubscribed'));
   };
 
-  const requestToJoin = () => {
-    if (!channelId || !localFingerprint) return;
-    upsertChannelJoinRequest(channelId, { fingerprint: localFingerprint });
-    setMyJoinRequestStatus('pending');
-    onChannelJoinRequest?.(channelId, undefined);
-    showToast(t('channel.joinRequestSent'));
-  };
-
   const toggleNotifications = () => {
+    if (!channelId) return;
     const next = !notificationsEnabled;
     setNotificationsEnabled(next);
     setNotificationsEnabledForChannel(channelId, next);
     showToast(next ? t('channel.notificationsEnabled') : t('channel.notificationsDisabled'));
   };
-  const [joinRequestsOpen, setJoinRequestsOpen] = useState(false);
-  const [myJoinRequestStatus, setMyJoinRequestStatus] = useState<'pending' | 'approved' | 'rejected' | null>(null);
-
-  useEffect(() => {
-    if (!channel || channel.visibility !== 'private' || !localFingerprint) return;
-    const pending = getPendingChannelJoinRequests(channelId).find(
-      (request) => request.fingerprint === localFingerprint,
-    );
-    setMyJoinRequestStatus(pending ? pending.status : null);
-  }, [channel, localFingerprint]);
   const [createChannelOpen, setCreateChannelOpen] = useState(false);
   const [postComposerOpen, setPostComposerOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<ChannelPost | null>(null);
@@ -457,6 +440,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   // Helper to detect video URLs (same as ChatScreen)
   const isVideoMediaUrl = (url: string) => /\.(mp4|webm|mov|mkv|m4v|3gp)(\?.*)?$/i.test(url);
+
+  // Current lightbox image for type-safe access in JSX
+  const currentImage = lightbox?.images[lightbox?.index ?? 0];
 
   useEffect(() => {
     return () => {
@@ -821,6 +807,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     setAdStatsLoading(true);
     
     async function loadAdStats() {
+      if (!channel) return;
       try {
         const now = Date.now();
         let fromMs: number | undefined;
@@ -849,6 +836,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const showSponsoredCard =
     !query &&
     !canUse('ads_free') &&
+    channel &&
     !channel.isOwned &&
     channel.visibility !== 'private' &&
     displayPosts.length >= 5 &&
@@ -858,21 +846,23 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   // Record server-side impression when a real (non-demo) ad becomes visible.
   useEffect(() => {
-    if (!adCampaign) return;
+    if (!adCampaign || !channel) return;
     recordImpression(adCampaign.id, adCampaign.id, channel.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adCampaign]);
+  }, [adCampaign, channel]);
 
   useEffect(() => {
     const root = postsScrollRef.current;
     if (!root) return;
     const observer = new IntersectionObserver(
-      (entries) => {
+      (entries: IntersectionObserverEntry[]) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible.length === 0) return;
-        const key = Number(visible[0].target.getAttribute('data-day-key'));
+        const first = visible[0];
+        if (!first) return;
+        const key = Number(first.target.getAttribute('data-day-key'));
         if (!Number.isNaN(key)) setSelectedDay(key);
       },
       { root, rootMargin: '0px 0px -85% 0px', threshold: 0 },
@@ -1125,40 +1115,22 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                 {/* Subscribe/Notifications button - like Telegram */}
                 <NovaIconButton
-                  label={
-                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
-                      ? t('channel.requestToJoin')
-                    : !subscribed
+                  label={!subscribed
                     ? t('channel.subscribe')
                     : notificationsEnabled
                     ? t('channel.disableNotifications')
                     : t('channel.enableNotifications')}
-                  icon={
-                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
-                      ? <Users />
-                      : !subscribed
-                      ? <Bell />
-                      : notificationsEnabled
-                      ? <Bell />
-                      : <BellOff />}
+                  icon={!subscribed ? <Bell /> : notificationsEnabled ? <Bell /> : <BellOff />}
                   size={36}
                   variant="ghost"
                   className={`transition active:scale-95 cursor-pointer ${
-                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
-                      ? 'text-emerald-400 hover:bg-emerald-500/10'
-                      : !subscribed
+                    !subscribed
                       ? 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                       : notificationsEnabled
                       ? 'text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15'
                       : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-secondary)]'
                   }`}
-                  onClick={
-                    channel?.visibility === 'private' && !subscribed && !myJoinRequestStatus
-                      ? requestToJoin
-                      : subscribed
-                      ? toggleNotifications
-                      : toggleSubscription
-                  }
+                  onClick={subscribed ? toggleNotifications : toggleSubscription}
                   aria-pressed={subscribed && notificationsEnabled}
                 />
 
@@ -1258,19 +1230,6 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                             label: t('channel.manageAdmins', 'Manage admins'),
                             icon: <Users />,
                             onSelect: openAdmins,
-                          },
-                        ]
-                      : []),
-                    ...(channel.isOwned && channel.visibility === 'private'
-                      ? [
-                          {
-                            key: 'join-requests',
-                            label: t('channel.joinRequests', 'Join requests'),
-                            icon: <Users />,
-                            onSelect: () => {
-                              setAdminsPanelOpen(false);
-                              setJoinRequestsOpen(true);
-                            },
                           },
                         ]
                       : []),
@@ -1420,7 +1379,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 }
               }}
             >
-              {weekDays.map((date, index) => {
+              {weekDays.map((date, _index) => {
                 const key = dayKey(date);
                 const count = dayPostCounts.get(key) ?? 0;
                 const isSelected = key === selectedDay;
@@ -1587,19 +1546,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             />
           </div>
         )}
-        {paidChannel && !feedLocked && subscriberFeed.error && (
-          <div className="mx-auto mb-2 flex w-full max-w-[840px] items-center justify-between gap-2 rounded-xl border border-[var(--nova-danger)]/30 bg-[var(--nova-danger)]/10 px-3 py-2 text-xs">
-            <span className="text-[var(--nova-text-secondary)]">
-              {t('channel.paid.feedError', 'Could not load posts')}
-            </span>
-            <button
-              type="button"
-              onClick={subscriberFeed.refresh}
-              className="rounded-full border border-[var(--nova-border-subtle)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-weak)]"
-            >
-              {t('channel.paid.retry', 'Retry')}
-            </button>
-          </div>
+        {channel?.access === 'paid' && channel.isOwned && (
+          <OwnerGrantPanel channelId={channel.id} />
         )}
         <div className="flex items-center justify-end px-1">
           <span className="text-[10px] text-[var(--nova-text-muted)]">
@@ -1607,17 +1555,31 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           </span>
         </div>
 
-        {displayPosts.length === 0 ? (
+        {subscriberFeed && channelFeed.loading ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-[var(--nova-text-muted)]">
+            {t('channel.loadingPosts', 'Loading posts...')}
+          </div>
+        ) : subscriberFeed && channelFeed.error ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+            <p className="text-sm font-semibold text-[var(--nova-text-secondary)]">
+              {t('channel.couldNotLoadPosts', 'Could not load posts')}
+            </p>
+            <p className="max-w-[260px] text-xs text-[var(--nova-text-muted)]">{channelFeed.error}</p>
+            <button
+              type="button"
+              onClick={() => channelFeed.refresh()}
+              className="mt-1 rounded-2xl bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)]"
+            >
+              {t('common.retry', 'Retry')}
+            </button>
+          </div>
+        ) : displayPosts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)]">
             <Radio className="h-4 w-4" />
             </div>
             <p className="text-sm font-semibold text-[var(--nova-text-secondary)]">
-              {paidChannel && subscriberFeed.loading
-                ? t('channel.paid.loading', 'Loading posts...')
-                : query
-                  ? t('channel.noSearchResults')
-                  : t('channel.noPosts')}
+              {query ? t('channel.noSearchResults') : t('channel.noPosts')}
             </p>
             <p className="mt-1 max-w-[230px] text-xs text-[var(--nova-text-muted)]">
               {query
@@ -1807,9 +1769,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     {/* Title & menu */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <Typography.Title size="md" as="h3" className="leading-snug">
+                        <h3 className="text-[14.5px] font-bold leading-snug text-[var(--nova-text-primary)]">
                           {post.title}
-                        </Typography.Title>
+                        </h3>
                         {(post.isPinned || post.editedAt || post.forwardedFrom) && (
                           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--nova-text-muted)]">
                             {post.isPinned && (
@@ -2159,9 +2121,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <ChevronLeft className="h-5 w-5" />
               </button>
             )}
-            {isVideoMediaUrl(lightbox.images[lightbox.index]) ? (
+            {isVideoMediaUrl(currentImage!) ? (
               <video
-                src={lightbox.images[lightbox.index]}
+                src={currentImage!}
                 controls
                 playsInline
                 aria-label={`Media ${lightbox.index + 1}`}
@@ -2177,28 +2139,36 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   }
                 }}
                 onTouchStart={(e) => {
-                  if (e.touches.length === 2) {
-                    const touch1 = e.touches[0];
-                    const touch2 = e.touches[1];
+                  const touches = e.touches;
+                  if (touches.length === 2) {
+                    const touch1 = touches[0];
+                    const touch2 = touches[1];
+                    if (!touch1 || !touch2) return;
                     const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
                     mediaTouchStartRef.current = { x: (touch1.clientX + touch2.clientX) / 2, y: (touch1.clientY + touch2.clientY) / 2, distance, scale: mediaScale };
-                  } else if (e.touches.length === 1 && mediaScale > 1) {
-                    mediaTouchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, distance: 0, scale: mediaScale };
+                  } else if (touches.length === 1 && mediaScale > 1) {
+                    const touch = touches[0];
+                    if (!touch) return;
+                    mediaTouchStartRef.current = { x: touch.clientX, y: touch.clientY, distance: 0, scale: mediaScale };
                   }
                 }}
                 onTouchMove={(e) => {
                   if (!mediaTouchStartRef.current) return;
-                  if (e.touches.length === 2) {
-                    const touch1 = e.touches[0];
-                    const touch2 = e.touches[1];
+                  const touches = e.touches;
+                  if (touches.length === 2) {
+                    const touch1 = touches[0];
+                    const touch2 = touches[1];
+                    if (!touch1 || !touch2) return;
                     const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
                     const newScale = Math.max(0.5, Math.min(4, mediaTouchStartRef.current.scale * (distance / mediaTouchStartRef.current.distance)));
                     setMediaScale(newScale);
-                  } else if (e.touches.length === 1 && mediaScale > 1) {
-                    const dx = e.touches[0].clientX - mediaTouchStartRef.current.x;
-                    const dy = e.touches[0].clientY - mediaTouchStartRef.current.y;
+                  } else if (touches.length === 1 && mediaScale > 1) {
+                    const touch = touches[0];
+                    if (!touch) return;
+                    const dx = touch.clientX - mediaTouchStartRef.current.x;
+                    const dy = touch.clientY - mediaTouchStartRef.current.y;
                     setMediaPosition((p) => ({ x: p.x + dx, y: p.y + dy }));
-                    mediaTouchStartRef.current = { ...mediaTouchStartRef.current, x: e.touches[0].clientX, y: e.touches[0].clientY };
+                    mediaTouchStartRef.current = { ...mediaTouchStartRef.current, x: touch.clientX, y: touch.clientY };
                   }
                 }}
                 onTouchEnd={() => {
@@ -2206,7 +2176,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 }}
               >
                 <LazyMedia
-                  src={lightbox.images[lightbox.index]}
+                  src={currentImage!}
                   alt={`Media ${lightbox.index + 1}`}
                   eager
                   className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
@@ -2244,7 +2214,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           )}
 
           {/* Zoom controls */}
-          {!isVideoMediaUrl(lightbox.images[lightbox.index]) && mediaScale > 1 && (
+          {!isVideoMediaUrl(currentImage!) && mediaScale > 1 && (
             <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
               <button
                 type="button"
@@ -2277,14 +2247,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
             <button
               type="button"
-              aria-label="Share"
+              aria-label={t('common.share')}
               onClick={async () => {
-                const url = lightbox.images[lightbox.index];
+                const url = currentImage!;
                 if (navigator.share) {
                   await navigator.share({ title: 'Media', url });
                 } else {
                   await navigator.clipboard.writeText(url);
-                  showToast('Link copied');
+                  showToast(t('channel.linkCopied'));
                 }
               }}
               className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
@@ -2295,7 +2265,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               type="button"
               aria-label="Save"
               onClick={async () => {
-                const url = lightbox.images[lightbox.index];
+                const url = currentImage!;
                 try {
                   const response = await fetch(url);
                   const blob = await response.blob();
@@ -2307,9 +2277,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   a.click();
                   document.body.removeChild(a);
                   URL.revokeObjectURL(blobUrl);
-                  showToast('Saved to device');
+                  showToast(t('channel.savedToDevice'));
                 } catch {
-                  showToast('Failed to save');
+                  showToast(t('channel.failedToSave'));
                 }
               }}
               className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
@@ -2413,7 +2383,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
           <div className="w-full max-w-3xl bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <Typography.Title size="lg" as="h2">{t('channel.statistics', 'Statistics')}</Typography.Title>
+              <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
               <button onClick={() => setStatsPanelOpen(false)} aria-label={t('a11y.closeStatistics')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
                 <X className="w-4 h-4" />
               </button>
@@ -2449,7 +2419,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Growth Chart (mock) */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <Typography.Label as="h3">{t('channel.statsGrowth', 'Growth')}</Typography.Label>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsGrowth', 'Growth')}</h3>
               <div className="h-32 flex items-end justify-between gap-1">
                 {growthData.map((day, i) => (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1">
@@ -2466,7 +2436,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Top Posts */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <Typography.Label as="h3">{t('channel.statsTopPosts', 'Top posts by engagement')}</Typography.Label>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsTopPosts', 'Top posts by engagement')}</h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {topPosts.slice(0, 5).map((post) => (
                   <div key={post.id} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
@@ -2488,10 +2458,10 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             {!channel.isOwned ? null : (
               <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <Typography.Label as="h3" className="flex items-center gap-2">
+                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)] flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-amber-400" />
                     {t('channel.statsAdRevenue', 'Ad Revenue')}
-                  </Typography.Label>
+                  </h3>
                   {adStatsLoading && (
                     <div className="w-4 h-4 border-2 border-[var(--nova-accent-color)] border-t-transparent rounded-full animate-spin" />
                   )}
@@ -2528,7 +2498,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Media Gallery Section */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <Typography.Label as="h3">{t('channel.statsMedia', 'Media Gallery')}</Typography.Label>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsMedia', 'Media Gallery')}</h3>
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                 {mediaItems.slice(0, 12).map((item, idx) => (
                   <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] relative group cursor-pointer">
@@ -2542,7 +2512,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     {item.type === 'video' && (
                       <>
                         <LazyMedia
-                          src={item.thumbnail}
+                          src={item.thumbnail ?? ''}
                           alt={item.alt}
                           className="w-full h-full object-cover"
                         />
@@ -2587,7 +2557,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setAdminsPanelOpen(false)}>
           <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <Typography.Title size="lg" as="h2">{t('channel.manageAdmins', 'Manage admins')}</Typography.Title>
+              <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.manageAdmins', 'Manage admins')}</h2>
               <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('a11y.closeAdmins')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
                 <X className="w-4 h-4" />
               </button>
@@ -2653,69 +2623,6 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
 
             <button onClick={() => setAdminsPanelOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-surface-hover)] mt-2">
-              {t('common.close')}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Channel Join Requests Panel (owner only) */}
-      {joinRequestsOpen && channel?.visibility === 'private' && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setJoinRequestsOpen(false)}>
-          <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <Typography.Title size="lg" as="h2">{t('channel.joinRequests', 'Join requests')}</Typography.Title>
-              <button onClick={() => setJoinRequestsOpen(false)} aria-label={t('a11y.closeAdmins')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-[13px] text-[var(--nova-text-secondary)]">
-              {t('channel.joinRequestsDesc', 'Approve or decline requests to join this private channel.')}
-            </p>
-
-            <div className="space-y-2">
-              {getPendingChannelJoinRequests(channel.id).map((request) => (
-                <div key={request.fingerprint} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold">
-                      {request.fingerprint.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div>
-                      <p className="font-medium text-[var(--nova-text-primary)]">{request.name || request.fingerprint.slice(0, 12)}</p>
-                      <p className="text-[11px] text-[var(--nova-text-tertiary)]">{t('channel.joinRequestPending', 'Pending')}</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => {
-                        setChannelJoinRequestStatus(channel.id, request.fingerprint, 'approved');
-                        showToast(t('channel.joinRequestApproved'));
-                      }}
-                      className="px-3 py-2.5 rounded-lg text-[11px] font-medium transition bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 min-h-[44px] flex items-center"
-                    >
-                      {t('channel.approveJoinRequest', 'Approve')}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setChannelJoinRequestStatus(channel.id, request.fingerprint, 'rejected');
-                        showToast(t('channel.joinRequestDeclined'));
-                      }}
-                      className="px-3 py-2.5 rounded-lg text-[11px] font-medium transition bg-red-500/20 text-red-400 hover:bg-red-500/30 min-h-[44px] flex items-center"
-                    >
-                      {t('channel.rejectJoinRequest', 'Decline')}
-                    </button>
-                  </div>
-                </div>
-              ))}
-              {getPendingChannelJoinRequests(channel.id).length === 0 && (
-                <p className="text-[11px] text-center text-[var(--nova-text-tertiary)] py-4">
-                  {t('channel.joinRequestsNone', 'No pending requests')}
-                </p>
-              )}
-            </div>
-
-            <button onClick={() => setJoinRequestsOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-surface-hover)] mt-2">
               {t('common.close')}
             </button>
           </div>

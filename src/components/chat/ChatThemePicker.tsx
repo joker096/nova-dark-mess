@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { IconPalette, IconX, IconCheck, IconLock } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePremium } from '../../hooks/usePremium';
-import { NovaTooltip, Typography } from '../../lib/ui';
+import { Typography } from '../../lib/ui';
 import type { ChatTheme } from './chatTheme';
 
 interface ChatThemePickerProps {
@@ -40,7 +40,7 @@ export const ChatThemePicker: React.FC<ChatThemePickerProps> = ({
 }) => {
   const { t } = useLanguage();
   const { canUse, checkout } = usePremium();
-  const [hoveredTheme, setHoveredTheme] = useState<ChatTheme | null>(null);
+  const [_hoveredTheme, setHoveredTheme] = useState<ChatTheme | null>(null);
 
   // Close on escape key
   useEffect(() => {
@@ -143,7 +143,7 @@ export const ChatThemePicker: React.FC<ChatThemePickerProps> = ({
 
         {/* Theme options */}
         <div className="space-y-3" role="menu">
-          {THEMES.map(({ id, label, icon }) => {
+          {THEMES.map(({ id, label, icon: _icon }) => {
             const isPremium = PREMIUM_THEMES.includes(id);
             const isSelected = theme === id;
             const canUseTheme = !isPremium || canUse('chat_themes');

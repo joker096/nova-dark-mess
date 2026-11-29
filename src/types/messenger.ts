@@ -10,6 +10,7 @@ export interface Story {
   scheduledFor?: number;
   viewed?: boolean;
   isMine?: boolean;
+  chatId?: string;
   reactions?: {
     emoji: string;
     count: number;

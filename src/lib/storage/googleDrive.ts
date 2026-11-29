@@ -6,7 +6,7 @@
  * - Resumable upload for large encrypted backups
  */
 
-import { EncryptedDatabase, type DatabaseSnapshot } from './db';
+import { EncryptedDatabase } from './db';
 import { createEncryptedBackupBlob, restoreEncryptedBackup, type BackupPayload } from './backup';
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ const DEFAULT_CONFIG: GoogleDriveConfig = {
 };
 
 const FOLDER_NAME = 'MessengerBackups';
-const CHUNK_SIZE = 4 * 1024 * 1024; // 4 MiB chunks for resumable upload
+const _CHUNK_SIZE = 4 * 1024 * 1024; // 4 MiB chunks for resumable upload
 const ACCESS_TOKEN_BUFFER_MS = 5 * 60 * 1000; // Refresh 5 min before expiry
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -266,7 +266,7 @@ async function ensureValidToken(config: GoogleDriveConfig): Promise<GoogleDriveT
       const refreshed = await refreshAccessToken(config, tokens.refreshToken);
       tokens = { ...tokens, ...refreshed };
       await saveGoogleDriveTokens(tokens);
-    } catch (err) {
+    } catch {
       await clearGoogleDriveTokens();
       await clearGoogleDriveFolderId();
       throw new Error('Google Drive session expired. Please reconnect.');

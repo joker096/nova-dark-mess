@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconInbox, IconSearch, IconUsers, IconWifiOff, IconMessage2, IconFolder, IconX, IconRefresh } from '@tabler/icons-react';
+import { IconInbox, IconSearch, IconUsers, IconWifiOff, IconMessage2, IconFolder } from '@tabler/icons-react';
 
 export type EmptyStateVariant = 'default' | 'search' | 'no-results' | 'no-connection' | 'no-chats' | 'no-contacts' | 'no-messages' | 'no-media' | 'no-channels' | 'no-folders' | 'no-bots';
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import {IconActivity as Activity, IconGlobe as Globe, IconShieldExclamation as ShieldExclamation, IconShieldHeart as ShieldHeart, IconLink as Link, IconMinus as Minus, IconPlus as Plus} from '@tabler/icons-react';
+import { IconActivity as Activity, IconGlobe as Globe, IconShieldExclamation as ShieldExclamation, IconLink as Link, IconMinus as Minus, IconPlus as Plus } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
 

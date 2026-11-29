@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { IconCheck as Check, IconSquare as Square } from '@tabler/icons-react';
 import type { ChecklistData, ChecklistItem } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
+import { Typography } from '../../lib/ui';
 
 interface ChatChecklistProps {
   checklist: ChecklistData;
@@ -39,12 +40,12 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
     <div className={`bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3 shadow-sm ${className ?? ''}`}>
       {checklist.title && (
         <div className="mb-2.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)] block mb-1">
+          <Typography.Overline className="block mb-1 text-[var(--nova-text-muted)]">
             {t('checklist.title', 'Checklist')}
-          </span>
-          <span className="text-xs font-medium text-[var(--nova-text-primary)] break-words">
+          </Typography.Overline>
+          <Typography.Title size="sm" className="break-words text-[var(--nova-text-primary)]">
             {checklist.title}
-          </span>
+          </Typography.Title>
         </div>
       )}
 
@@ -84,13 +85,13 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
 
       {totalCount > 0 && (
         <div className="mt-2.5 flex items-center justify-between">
-          <span className="text-[10px] text-[var(--nova-text-muted)]">
+          <Typography.Caption className="text-[var(--nova-text-muted)]">
             {completedCount} / {totalCount}
-          </span>
+          </Typography.Caption>
           {completedCount === totalCount && completedCount > 0 && (
-            <span className="text-[10px] font-semibold text-emerald-400">
+            <Typography.Label className="text-emerald-400">
               {t('checklist.completed', 'Completed')}
-            </span>
+            </Typography.Label>
           )}
         </div>
       )}

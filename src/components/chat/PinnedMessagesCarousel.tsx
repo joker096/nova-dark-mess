@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  IconChevronLeft as ChevronLeft,
-  IconChevronRight as ChevronRight,
-  IconMicrophone as Microphone,
-  IconPin as Pin,
-  IconPinnedOff as PinnedOff,
-  IconX as X,
-  IconMicrophone as Mic,
-  IconPinnedOff as PinOff,
-} from '@tabler/icons-react';
+import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconPin as Pin, IconX as X, IconMicrophone as Mic, IconPinnedOff as PinOff } from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 import { LazyMedia } from '../LazyMedia';
@@ -107,7 +98,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                 {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
                   <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-white/10">
                     <LazyMedia
-                      src={currentPinnedMsg.images[0]}
+                      src={currentPinnedMsg.images[0]!}
                       alt=""
                       className="w-full h-full object-cover"
                     />

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useSettings } from '../../../context/SettingsContext';
 import { useSecurity } from '../../../hooks/useSecurity';
@@ -9,24 +9,7 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import {
-  IconLock as LockIcon,
-  IconShieldCheck as ShieldCheckIcon,
-  IconShieldExclamation as ShieldExclamationIcon,
-  IconPhone as PhoneIcon,
-  IconClock as ClockIcon,
-  IconUserCircle as UserCircleIcon,
-  IconInfoCircle as InfoIcon,
-  IconUsers as UsersIcon,
-  IconMapPin as MapPinIcon,
-  IconRotateClockwise as RotateCcwIcon,
-  IconAlertTriangle as AlertTriangleIcon,
-  IconX as CloseIcon,
-  IconRefresh as RefreshIcon,
-  IconCheck as CheckIcon,
-  IconX as XIcon,
-  IconLoader as LoaderIcon,
-} from '@tabler/icons-react';
+import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon } from '@tabler/icons-react';
 import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
 import { probeTor } from '../../../lib/network/privacyMode';
@@ -55,14 +38,14 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
   const { t } = useLanguage();
   const { state, updatePrivacySetting, updateSocialPrivacySetting } = useSettings();
   const { pinEnabled, verifyPin, clearLocalEncryptedData } = useSecurity();
-  const [phoneAccessSheetOpen, setPhoneAccessSheetOpen] = useState(false);
+  const [_phoneAccessSheetOpen, setPhoneAccessSheetOpen] = useState(false);
   const [clearDataConfirm, setClearDataConfirm] = useState(false);
   const [clearDataPin, setClearDataPin] = useState('');
   const [torStatus, setTorStatus] = useState<'idle' | 'testing' | 'connecting' | 'connected' | 'error'>('idle');
 
   const grantedPhoneCount = getPhoneAccessContacts().filter((c) => c.hasAccess).length;
 
-  const handleClearAllData = useCallback(async () => {
+  const _handleClearAllData = useCallback(async () => {
     if (!clearDataConfirm) {
       setClearDataConfirm(true);
       setClearDataPin('');

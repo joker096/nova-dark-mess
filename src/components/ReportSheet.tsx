@@ -1,25 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  IconAlertTriangle as AlertTriangle,
-  IconArrowLeft as ArrowLeft,
-  IconBadge as BadgeCheck,
-  IconBan as Ban,
-  IconCopyright as Copyright,
-  IconFlag as Flag,
-  IconHeartCheck as HeartCheck,
-  IconLock as Lock,
-  IconSpeakerphone as Megaphone,
-  IconPill as Pill,
-  IconScale as Scale,
-  IconShieldCheck as ShieldCheck,
-  IconSend as Send,
-  IconUser as UserRound,
-  IconUserX as UserRoundX,
-  IconX as X,
-  IconHeartBroken as HeartCrack,
-  IconAlertOctagon as Siren,
-  IconUserX as UserCircleX,
-} from '@tabler/icons-react';
+import { IconAlertTriangle as AlertTriangle, IconArrowLeft as ArrowLeft, IconBadge as BadgeCheck, IconBan as Ban, IconCopyright as Copyright, IconFlag as Flag, IconLock as Lock, IconSpeakerphone as Megaphone, IconPill as Pill, IconScale as Scale, IconShieldCheck as ShieldCheck, IconX as X, IconHeartBroken as HeartCrack, IconAlertOctagon as Siren, IconUserX as UserCircleX } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';

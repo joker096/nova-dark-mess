@@ -28,7 +28,7 @@ class MediaPreloader {
   }
 
   preload(url: string, type: 'image' | 'video', options: PreloadOptions = {}): Promise<void> {
-    const { priority = 'auto', maxConcurrent, prefetchOnly = false } = options;
+    const { priority = 'auto', maxConcurrent: _maxConcurrent, prefetchOnly = false } = options;
 
     if (this.completed.has(url)) {
       return this.completed.get(url)!;

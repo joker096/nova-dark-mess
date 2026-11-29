@@ -12,7 +12,7 @@ const AUTHOR_MNEMONIC =
 const OTHER_MNEMONIC =
   'legal winner thank year wave sausage worth useful legal winner thank yellow';
 const author = deriveIdentityFromMnemonic(AUTHOR_MNEMONIC);
-const other = deriveIdentityFromMnemonic(OTHER_MNEMONIC);
+const _other = deriveIdentityFromMnemonic(OTHER_MNEMONIC);
 
 const CHANNEL_ID = 'chan-feed-1';
 const certificate = createChannelCertificate(author, CHANNEL_ID);

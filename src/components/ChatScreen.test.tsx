@@ -68,21 +68,21 @@ vi.mock('../lib/premium', async (importOriginal) => {
 vi.mock('./AudioWaveformPlayer', () => ({
   AudioWaveformPlayer: vi.fn(() => null),
 }));
-vi.mock('./VideoMemoInput', () => ({
-  VideoMemoInput: vi.fn(
-    ({ onSendVideoMemo }: { onSendVideoMemo: (note: { duration: string; durationSeconds: number; url?: string }) => void }) => (
+vi.mock('./VoiceMemoInput', () => ({
+  VoiceMemoInput: vi.fn(
+    ({ onSendVoiceMemo }: { onSendVoiceMemo: (note: { duration: string; durationSeconds: number; url?: string }) => void }) => (
       <button
         type="button"
         data-testid="test-send-video-note"
         onClick={() =>
-          onSendVideoMemo({
+          onSendVoiceMemo({
             duration: '0:01',
             durationSeconds: 1,
-            url: 'blob:video-test',
+            url: 'blob:voice-test',
           })
         }
       >
-        Send test video note
+        Send test voice note
       </button>
     ),
   ),

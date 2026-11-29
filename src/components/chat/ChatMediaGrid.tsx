@@ -18,13 +18,13 @@ export const ChatMediaGrid: React.FC<ChatMediaGridProps> = ({
 }) => {
   if (!urls?.length) return null;
 
-  const columns = urls.length === 1 ? 1 : urls.length === 2 ? 2 : urls.length === 4 ? 2 : 3;
+  const _columns = urls.length === 1 ? 1 : urls.length === 2 ? 2 : urls.length === 4 ? 2 : 3;
 
   return (
     <div
       className={`nova-media-grid ${className}`}
       role="list"
-      aria-label="Message media"
+      aria-label={t('chat.mediaGrid', 'Message media')}
     >
       {urls.map((url, index) => {
         const isVideo = isVideoMediaUrl(url);

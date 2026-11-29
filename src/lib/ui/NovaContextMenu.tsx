@@ -3,18 +3,7 @@ import {
 import { useEffect,
   useRef,
   useState } from 'react';
-import {IconX as X,
-  IconMessageReply as Reply,
-  IconShare2 as Share2,
-  IconCopy as Copy,
-  IconEdit as Edit,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconMessageForward as Forward,
-  IconPin as Pin,
-  IconFlag as Flag,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconMessageReply as Reply, IconCopy as Copy, IconEdit as Edit, IconMessageForward as Forward, IconPin as Pin, IconFlag as Flag, IconTrash as TrashX } from '@tabler/icons-react';
 
 interface ContextMenuItem {
   key: string;
@@ -115,7 +104,7 @@ export function NovaContextMenu({
       role="menu"
       aria-orientation="vertical"
     >
-      {items.map((item, index) => (
+      {items.map((item, _index) => (
         <button
           key={item.key}
           type="button"

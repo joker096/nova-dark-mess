@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconAlertTriangle as AlertTriangle, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconGlobe as Globe, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUpload as Upload, IconUser as User, IconUserCircle as UserCircle, IconUserCircle as UserRound} from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconAlertTriangle as AlertTriangle, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconGlobe as Globe, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUpload as Upload, IconUserCircle as UserCircle } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
@@ -8,11 +8,7 @@ import {
   normalizeNickname,
   isShortNicknamePaid,
   setShortNicknamePaid} from '../lib/account/account';
-import {
-  createAccountFromOnboarding,
-  addAccount,
-  switchAccount,
-  loadAllAccounts} from '../lib/account/multiAccount';
+import { createAccountFromOnboarding, loadAllAccounts } from '../lib/account/multiAccount';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard, saveTextFile, type TextSaveOutcome } from '../lib/ui/download';
@@ -90,7 +86,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     exportEncryptedBackup,
     importEncryptedBackup,
   } = useSecurity();
-  const { account, updateAccount, addAccount, switchAccount } = useAccount();
+  const { account, updateAccount: _updateAccount, addAccount, switchAccount } = useAccount();
 
   // Two onboarding paths share this wizard: the first-run flow creates the
   // primary account, while "Add account" from Settings must add and activate a

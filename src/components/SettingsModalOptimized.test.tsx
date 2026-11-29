@@ -64,7 +64,7 @@ vi.mock('../hooks/usePremium', () => ({
 
 // Mock lazy-loaded tab components to render synchronously in tests
 vi.mock('./settings/tabs/GeneralTab', () => ({
-  GeneralTab: ({ onOpenAnalytics }: { onOpenAnalytics?: () => void }) => (
+  GeneralTab: ({ onOpenAnalytics: _onOpenAnalytics }: { onOpenAnalytics?: () => void }) => (
     <div data-testid="settings-panel-general" role="tabpanel">
       <h3>General</h3>
       <button data-testid="theme-control">theme</button>

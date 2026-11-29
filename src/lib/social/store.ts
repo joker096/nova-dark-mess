@@ -36,6 +36,8 @@ function normalizeChannel(channel: ChannelInfo): ChannelInfo {
   return {
     ...channel,
     visibility,
+    // Existing owned channels predate rotation; their first epoch is 1.
+    keyEpoch: channel.isOwned ? channel.keyEpoch ?? 1 : channel.keyEpoch,
     inviteCode:
       visibility === 'private'
         ? channel.inviteCode ?? createInviteCode()
@@ -212,7 +214,7 @@ export function getStoryFeed(stories: Story[], now: number): Story[] {
   return [...mine, ...others];
 }
 
-export function buildStory(draft: StoryDraft, now = Date.now()): Story {
+export function buildStory(draft: StoryDraft, now = Date.now(), chatId?: string): Story {
   const publishAt = draft.scheduledFor ?? now;
   const account = loadAccount();
   return {
@@ -227,6 +229,7 @@ export function buildStory(draft: StoryDraft, now = Date.now()): Story {
     scheduledFor: draft.scheduledFor,
     viewed: true,
     isMine: true,
+    chatId,
   };
 }
 
@@ -244,6 +247,7 @@ export function buildChannel(draft: ChannelDraft, now = Date.now()): ChannelInfo
     isOwned: true,
     soundEnabled: true,
     visibility,
+    keyEpoch: 1,
     inviteCode: visibility === 'private' ? createInviteCode() : undefined,
   };
 }

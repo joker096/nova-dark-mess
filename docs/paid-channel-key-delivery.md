@@ -307,7 +307,8 @@ Grant daemon реализован: `src/lib/channels/grantDaemon.ts` (один �
 |---|---|---|---|
 | POST | `/api/channels/register` | подпись канала | сертификат канала (§6.1) |
 | PUT | `/api/channels/:id/meta` | подпись канала | access/price/plans/preview |
-| POST | `/api/channels/:id/checkout` | подпись канала не нужна | создать order + PaymentO (этап 2, не реализовано) |
+| POST | `/api/channels/:id/checkout` | нет (цена берётся с сервера) | создать order `kind=channel_sub` + PaymentO |
+| GET | `/api/channels/:id/order/:orderId` | `fp` в query сверяется с order | статус оплаты, `CH1`-токен после `paid` |
 | POST | `/api/channels/:id/subscribe` | identity-подпись (proof of possession) | создать `pending_grant` + `CH1` |
 | GET | `/api/channels/:id/entitlement` | `CH1`-токен | статус и срок |
 | GET | `/api/channels/:id/epochs/current` | нет | подписанная мета эпохи |
@@ -319,7 +320,7 @@ Grant daemon реализован: `src/lib/channels/grantDaemon.ts` (один �
 | POST | `/api/channels/:id/epochs` | подпись канала | объявить эпоху |
 | POST | `/api/channels/:id/revoke` | подпись канала | отозвать entitlement |
 | GET | `/api/channels/:id/subscribers` | подпись канала | активные подписчики для ротации (fp + X25519) |
-| POST | `/api/paymento/ipn` | подпись PaymentO | существующий, добавить `kind=channel_sub` |
+| POST | `/api/paymento/ipn` | подпись PaymentO | существующий, обрабатывает `kind=channel_sub` |
 
 Авторизация автора: заголовки `X-Nova-Channel-Pub`, `X-Nova-Channel-Ts`,
 `X-Nova-Channel-Nonce`, `X-Nova-Channel-Sig`, где подпись покрывает
@@ -448,7 +449,7 @@ channel-orders/<orderId>.json
 |---|---|---|
 | 0 | Формат `enc`+`sig`, ключи эпох, шифрование постов для всех каналов (в т.ч. бесплатных), кэш и рендер | 4–5 дней; **✅ авторская сторона** (см. ниже) |
 | 1 | Сертификат канала, регистрация, entitlement-токен, конверты, `pending_grant` (флаг, без денег) | 1–1.5 недели; **✅ без UI** (см. ниже) |
-| 2 | PaymentO checkout/IPN для каналов, paywall UI, планы | 1 неделя; **✅ paywall/заглушки без денег** |
+| 2 | PaymentO checkout/IPN для каналов, paywall UI, планы | 1 неделя; **✅ checkout/IPN, ✅ paywall/заглушки без денег** |
 | 3 | Ротация/отзыв, мультидевайс, офлайн-истечение, grant daemon | 1 неделя; **✅ ротация/отзыв без UI, ✅ grant daemon** |
 | 4 | История для новых подписчиков, тиры, аналитика | отдельно |
 
@@ -533,13 +534,25 @@ Paywall и заглушки в `ChannelScreen` подключены к `useChann
 `useChannelAccess.test.tsx` (4: запрос → токен в `nova_channel_access_v1`,
 refresh → active, revoked, без channelId).
 
-Не сделано: `POST /api/channels/:id/checkout` и IPN `kind=channel_sub`
-(оплата), выбор эпохи при публикации (локальное шифрование
-в `useSocialData` пока всегда пишет `e = 1`), кнопки «Ротировать
-ключ»/«Отозвать» в UI. Загрузка/скачивание постов подключены: автор
+Оплата: `POST /api/channels/:id/checkout` создаёт order `kind=channel_sub`
+(цена/валюта — из `pricePlans` канала, `fp`/`x25519Pub` — из запроса) и
+возвращает PaymentO `url`; IPN с этим `orderId` через `fulfillOrder` проверяет
+платёж, сверяет сумму и создаёт entitlement `pending_grant` на срок плана
+(revoked не переоткрывается, активный период не продлевается, повтор IPN не
+начисляет второй срок). `GET /api/channels/:id/order/:orderId?fp=…` отдаёт
+статус и `CH1`-токен после оплаты.
+
+Публикация использует текущую эпоху канала: `ChannelInfo.keyEpoch` (по
+умолчанию 1, ротация его поднимает) передаётся в `sealOwnedChannelPosts` и
+`publishOwnedChannelPosts`, поэтому и локальный шифротекст, и серверная лента
+получают `e = currentEpoch`, а не жёстко 1.
+
+Не сделано: UI-оплата в paywall (кнопка пока вызывает бесплатный
+`/subscribe`), кнопки «Ротировать ключ»/«Отозвать» в UI. Загрузка/скачивание постов подключены: автор
 публикует ciphertext, подписчик читает и расшифровывает серверную ленту.
-Grant daemon работает, пока приложение открыто, но не как системный
-сервис/трей.
+Grant daemon работает в фоне: на десктопе закрытие окна скрывает приложение в
+трей, webview не уничтожается, поэтому цикл продолжает опрашивать сеть. На
+мобильных daemon живёт, пока ОС не приостановит приложение.
 
 Этап 0 полезен сам по себе: шифрует каналы at rest и проверяет пайплайн без
 биллинга. Этап 1 можно тестировать на бесплатных «платных» каналах с ручной

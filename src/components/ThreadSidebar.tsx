@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import {IconChevronLeft as ChevronLeft, IconMessageCircle as MessageCircle, IconMessageCircle as MessageSquare} from '@tabler/icons-react';
+import { IconChevronLeft as ChevronLeft, IconMessageCircle as MessageSquare } from '@tabler/icons-react';
 import { LazyMedia } from './LazyMedia';
 import { ChatMessage, ContactProfile } from '../types/messenger';
 import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';
@@ -24,7 +24,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   onClose,
   onScrollToMessage,
   profile,
-  isOwnProfile,
+  isOwnProfile: _isOwnProfile,
   accountDisplayName,
   accountAvatar,
 }) => {

@@ -8,12 +8,7 @@ import {
   applyFontSize,
   FontSize,
 } from '../../../lib/ui/appearance';
-import {
-  SettingsSection,
-  SettingsTile,
-  IconSegmented,
-  type IconSegmentOption,
-} from '../settingsPrimitives';
+import { SettingsSection, IconSegmented, type IconSegmentOption } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { CryptoCheckoutModal } from '../../../components/CryptoCheckoutModal';
@@ -121,7 +116,7 @@ const RadioCard = React.memo(function RadioCard({
   onSelect, 
   label, 
   description,
-  t,
+  t: _t,
   variant = 'theme'
 }: RadioCardProps) {
   const baseClass = 'relative flex flex-col items-center gap-2 p-3 rounded-xl border transition-all duration-200 cursor-pointer min-h-[44px] w-full';
@@ -190,7 +185,7 @@ interface ChatColorOptionProps {
   t: (...args: any[]) => any;
 }
 
-const ChatColorOption = React.memo(function ChatColorOption({
+const _ChatColorOption = React.memo(function ChatColorOption({
   opt,
   isSelected,
   isPremiumLocked,

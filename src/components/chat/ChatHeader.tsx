@@ -463,7 +463,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   aria-label={t('chat.tabGallery', { defaultValue: 'Gallery' })}
                 >
                   <ImageIcon className="w-3 h-3" />
-                  <span>Gallery</span>
+                  <span>{t('chat.tabGallery')}</span>
                   <span className="text-[10px] opacity-80 font-mono">({sharedMediaCount})</span>
                 </button>
               </div>

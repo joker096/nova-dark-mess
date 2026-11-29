@@ -1,145 +1,40 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Typography } from '../lib/ui';
-import {
-  IconX as X,
-  IconCheck as Check,
-  IconBell as Bell,
-  IconLock as Lock,
-  IconDatabase as Database,
-  IconPalette as Palette,
-  IconInfoCircle as Info,
-  IconLanguage as Language,
-  IconDownload as Download,
-  IconUpload as Upload,
-  IconFileText as FileText,
-  IconMoon as Moon,
-  IconDeviceDesktop as Monitor,
-  IconSun as Sun,
-  IconCopy as Copy,
-  IconAlertTriangle as AlertTriangle,
-  IconSparkles as Sparkles,
-  IconCurrencyDollar as DollarSign,
-  IconSend as Send,
-  IconChartBar as BarChart,
-  IconChevronRight as ChevronRight,
-  IconShieldHeart as ShieldHeart,
-  IconSpeakerphone as Megaphone,
-  IconRotate as Rotate,
-  IconBan as Ban,
-  IconSettings as Settings,
-  IconHandClick as Hand,
-  IconMapPin as MapPin,
-  IconPlus as Plus,
-  IconMovie as Film,
-  IconRobot as Bot,
-  IconCloud as Cloud,
-  IconDeviceFloppy as HardDrive,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconGlobe as Globe,
-  IconUser as User,
-  IconUsers as Users,
-  IconUserCircle as UserRound,
-  IconPhone as Phone,
-  IconClock as Clock,
-  IconShieldCheck as ShieldCheck,
-  IconMessageCircle as MessageCircle,
-  IconVolumeOff as VolumeX,
-  IconStar as Star,
-  IconKey as Key,
-  IconBug as Bug,
-  IconChecks as CheckCheck2,
-  IconChartBar as BarChart3,
-  IconMessageCircle as MessageSquare,
-  IconRotate as RotateCcw,
-  IconShieldExclamation as ShieldExclamation,
-  IconTrash as TrashX,
-  IconUserCircle as UserCircle,
-  IconSearch as Search,
-} from '@tabler/icons-react';
+import { IconX as X, IconBell as Bell, IconLock as Lock, IconDatabase as Database, IconPalette as Palette, IconInfoCircle as Info, IconLanguage as Language, IconDownload as Download, IconUpload as Upload, IconFileText as FileText, IconMoon as Moon, IconDeviceDesktop as Monitor, IconSun as Sun, IconCopy as Copy, IconAlertTriangle as AlertTriangle, IconSparkles as Sparkles, IconCurrencyDollar as DollarSign, IconSend as Send, IconChevronRight as ChevronRight, IconSpeakerphone as Megaphone, IconSettings as Settings, IconHandClick as Hand, IconMapPin as MapPin, IconRobot as Bot, IconCloud as Cloud, IconGlobe as Globe, IconUsers as Users, IconPhone as Phone, IconClock as Clock, IconShieldCheck as ShieldCheck, IconVolumeOff as VolumeX, IconStar as Star, IconKey as Key, IconBug as Bug, IconChecks as CheckCheck2, IconChartBar as BarChart3, IconMessageCircle as MessageSquare, IconRotate as RotateCcw, IconShieldExclamation as ShieldExclamation, IconTrash as TrashX, IconUserCircle as UserCircle, IconSearch as Search } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
-import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
-import type { BotManifest, BotPermission } from '../lib/bots/types';
-import { createAnonymousIdentity } from '../lib/crypto/identity';
+
+import type { BotManifest } from '../lib/bots/types';
+
 import { usePremium } from '../hooks/usePremium';
 import { resetOnboarding } from '../lib/onboarding';
-import { PIN_HASH_KEY, PIN_ENABLED_KEY } from '../context/SecurityContext';
-import { createKeychain } from '../lib/storage/keychain';
-import { downloadEncryptedBackup, uploadEncryptedBackup } from '../lib/storage/cloudBackup';
+
+
+
 import { downloadMyDataExport } from '../lib/dataExport';
-import { localAnalytics } from '../lib/analytics/localAnalytics';
-import {
-  loadPrivacyPrefs,
-  readBatteryStatus,
-  savePrivacyPrefs,
-  shouldEmitCoverTraffic,
-  probeTor,
-  type BatteryStatus,
-  type PrivacyPrefs} from '../lib/network/privacyMode';
-import { loadJoinOutbox, retryJoinOutboxNow } from '../lib/social/joinRequestRelay';
-import {
-  getSocialPrivacy,
-  setSocialPrivacy,
-  setContactBlocked,
-  getBlockedContactsWithProfiles,
-  getPhoneAccessContacts,
-  grantPhoneAccess,
-  revokePhoneAccess,
-  type SocialPrivacySettings,
-  type PrivacyScope} from '../lib/social/socialPrivacy';
-import {
-  clearLocalAdPrefs,
-  loadAdPreferences,
-  restoreHiddenAd,
-  unblockAdvertiser,
-  type LocalAdPreferences} from '../lib/ads/localAds';
+
+import { loadPrivacyPrefs, readBatteryStatus, savePrivacyPrefs, probeTor, type BatteryStatus, type PrivacyPrefs } from '../lib/network/privacyMode';
+import { loadJoinOutbox } from '../lib/social/joinRequestRelay';
+import { getSocialPrivacy, setSocialPrivacy, getPhoneAccessContacts, grantPhoneAccess, revokePhoneAccess, type SocialPrivacySettings, type PrivacyScope } from '../lib/social/socialPrivacy';
+import { loadAdPreferences, type LocalAdPreferences } from '../lib/ads/localAds';
 import { loadSoundId, playSound, saveSoundId, SOUND_IDS, SOUNDS, type SoundId } from '../lib/notifications/sounds';
-import {
-  getNotificationPrefs,
-  setNotificationPref,
-  setNotificationException,
-  setNotificationSound,
-  muteContact,
-  getMutedContacts,
-  setPriorityContact,
-  getPriorityContacts,
-  type NotificationPrefs,
-  type NotificationLevel,
-  type MuteDurationKey} from '../lib/notifications/notificationPrefs';
+import { getNotificationPrefs, setNotificationPref, type NotificationPrefs, type NotificationLevel } from '../lib/notifications/notificationPrefs';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { CryptoCheckoutModal } from './CryptoCheckoutModal';
-import { LegalModal } from './LegalModal';
-import { SanctionScreen } from './SanctionScreen';
-import { AccountSwitcher } from './AccountSwitcher';
-import { CloudMediaSettings } from '../lib/cloud/premium';
-import {
-  SettingsSheet,
-  SettingsTile,
-  SettingsSection,
-} from './settings/settingsPrimitives';
-import {
-  ACCENT_COLORS,
-  APP_THEME_KEY,
-  FONT_SIZE_KEY,
-  FontSize,
-  applyAppTheme,
-  applyAccentColor,
-  applyFontSize,
-  readAppTheme,
-  readFabSide,
-  saveFabSide,
-  isFabSide,
-  FAB_SIDE_EVENT,
-  type FabSide} from '../lib/ui/appearance';
+
+
+
+import { CloudMediaSettings } from './settings/CloudMediaSettings';
+import { SettingsSheet } from './settings/settingsPrimitives';
+import { ACCENT_COLORS, APP_THEME_KEY, FontSize, applyAppTheme, applyAccentColor, applyFontSize, readFabSide, saveFabSide, isFabSide, FAB_SIDE_EVENT, type FabSide } from '../lib/ui/appearance';
 
 import type { BotSession } from '../lib/bots/session';
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
 import { novafatherManifest } from '../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../examples/bots/echo/manifest';
 
-const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
+const _AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
   novafatherManifest,
   echoBotManifest,
@@ -160,15 +55,6 @@ interface SettingsModalTabbedProps {
 }
 
 const SETTINGS_STORAGE_KEY = 'nova_messenger_settings';
-const CLOUD_URL_STORAGE_KEY = 'nova_backup_cloud_url';
-
-function loadSavedCloudUrl(): string {
-  try { return localStorage.getItem(CLOUD_URL_STORAGE_KEY) ?? ''; } catch { return ''; }
-}
-function saveCloudUrl(url: string): void {
-  try { if (url) localStorage.setItem(CLOUD_URL_STORAGE_KEY, url); else localStorage.removeItem(CLOUD_URL_STORAGE_KEY); } catch {}
-}
-
 interface Prefs {
   notificationSound: boolean;
   vibration: boolean;
@@ -231,7 +117,7 @@ function ChatColorOption({
       return;
     }
     setChatColorTheme(opt.value);
-    try { localStorage.setItem(CHAT_THEME_KEY, opt.value); } catch {}
+    try { localStorage.setItem(CHAT_THEME_KEY, opt.value); } catch { /* noop */ }
   };
 
   return (
@@ -265,7 +151,7 @@ function ChatColorOption({
 }
 
 const loadPrefs = (): Prefs => {
-  try { const saved = localStorage.getItem(SETTINGS_STORAGE_KEY); if (saved) return { ...DEFAULT_PREFS, ...JSON.parse(saved) }; } catch {}
+  try { const saved = localStorage.getItem(SETTINGS_STORAGE_KEY); if (saved) return { ...DEFAULT_PREFS, ...JSON.parse(saved) }; } catch { /* noop */ }
   return DEFAULT_PREFS;
 };
 
@@ -321,8 +207,8 @@ const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: 
   );
 };
 
-const PanelErrorBoundary = React.memo(({ name, children }: { name: string; children: React.ReactNode }) => {
-  const [error, setError] = useState<Error | null>(null);
+const _PanelErrorBoundary = React.memo(({ name, children }: { name: string; children: React.ReactNode }) => {
+  const [error, _setError] = useState<Error | null>(null);
   if (error) return <div role="alert" data-testid={`${name}-error`} className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-6 text-left"><pre className="max-h-full max-w-2xl overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--nova-surface)] p-4 text-xs text-red-400">{`${name}: ${error.message}\n${error.stack}`}</pre></div>;
   return <>{children}</>;
 });
@@ -332,19 +218,19 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
   onClose,
   onOpenAnalytics,
   onOpenSites,
-  getBotSession,
-  pendingBotInstall,
-  onBotInstallHandled,
-  onOpenBotChat,
+  getBotSession: _getBotSession,
+  pendingBotInstall: _pendingBotInstall,
+  onBotInstallHandled: _onBotInstallHandled,
+  onOpenBotChat: _onOpenBotChat,
   onOpenMeshMap,
 }) => {
   const [settingsSearchQuery, setSettingsSearchQuery] = useState('');
   const { t, language } = useLanguage();
-  const { isInitialized, identity, clearLocalEncryptedData, verifyPin, setPin, removePin, pinHash, pinEnabled } = useSecurity();
+  const { isInitialized, identity, clearLocalEncryptedData, verifyPin, setPin, removePin, pinHash: _pinHash, pinEnabled } = useSecurity();
   const { premium, checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
-  const { account } = (() => ({ account: { id: 'me', displayName: 'You', nickname: 'You', avatar: undefined } }))();
+  const { account: _account } = (() => ({ account: { id: 'me', displayName: 'You', nickname: 'You', avatar: undefined } }))();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const focusTrap = useFocusTrap<HTMLDivElement>(isOpen, onClose);
+  const _focusTrap = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
@@ -355,13 +241,13 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
   const [privacyPrefs, setPrivacyPrefs] = useState<PrivacyPrefs>(loadPrivacyPrefs);
   const [socialPrivacy, setSocialPrivacyState] = useState<SocialPrivacySettings>(() => getSocialPrivacy());
   const [phoneAccessSheetOpen, setPhoneAccessSheetOpen] = useState(false);
-  const [battery, setBattery] = useState<BatteryStatus>({ level: null, charging: true });
+  const [_battery, setBattery] = useState<BatteryStatus>({ level: null, charging: true });
   const [clearDataConfirm, setClearDataConfirm] = useState(false);
   const [clearDataPin, setClearDataPin] = useState('');
   const [aboutMsg, setAboutMsg] = useState<string | null>(null);
   const [cryptoModalOpen, setCryptoModalOpen] = useState(false);
   const [seedPhraseCopied, setSeedPhraseCopied] = useState(false);
-  const [adPrefs, setAdPrefs] = useState<LocalAdPreferences>(() => loadAdPreferences());
+  const [_adPrefs, _setAdPrefs] = useState<LocalAdPreferences>(() => loadAdPreferences());
   const [notificationPrefs, setNotificationPrefsState] = useState<NotificationPrefs>(() => getNotificationPrefs());
   const [joinOutbox, setJoinOutbox] = useState<any[]>(() => loadJoinOutbox());
   const [isRetryingJoin, setIsRetryingJoin] = useState(false);
@@ -374,12 +260,12 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
     { value: 'left', label: t('settings.fabHandLeft', { defaultValue: 'Left hand' }) },
   ];
   const updateFabSide = (side: FabSide) => { setFabSideState(side); saveFabSide(side); };
-  const updatePref = (key: keyof Prefs, value: any) => { const next = { ...prefs, [key]: value }; setPrefs(next); try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next)); } catch {} };
+  const updatePref = (key: keyof Prefs, value: any) => { const next = { ...prefs, [key]: value }; setPrefs(next); try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next)); } catch { /* noop */ } };
   const updatePrivacyPref = (metadataMinimization: boolean) => { const next = { ...privacyPrefs, metadataMinimization }; setPrivacyPrefs(next); savePrivacyPrefs(next); };
   const updatePresencePref = (patch: Partial<PrivacyPrefs>) => { const next = { ...privacyPrefs, ...patch }; setPrivacyPrefs(next); savePrivacyPrefs(next); };
 
-  useEffect(() => { if (appTheme) { setAppTheme(appTheme); applyAppTheme(appTheme); try { localStorage.setItem(APP_THEME_KEY, appTheme); } catch {} } }, [appTheme]);
-  useEffect(() => { if (chatColorTheme) { applyAccentColor(ACCENT_COLORS[chatColorTheme]); try { localStorage.setItem(CHAT_THEME_KEY, chatColorTheme); } catch {} } }, [chatColorTheme]);
+  useEffect(() => { if (appTheme) { setAppTheme(appTheme); applyAppTheme(appTheme); try { localStorage.setItem(APP_THEME_KEY, appTheme); } catch { /* noop */ } } }, [appTheme]);
+  useEffect(() => { if (chatColorTheme) { applyAccentColor(ACCENT_COLORS[chatColorTheme]); try { localStorage.setItem(CHAT_THEME_KEY, chatColorTheme); } catch { /* noop */ } } }, [chatColorTheme]);
   useEffect(() => { if (prefs.fontSize) { applyFontSize(prefs.fontSize); } }, [prefs.fontSize]);
   useEffect(() => { const sync = (e: Event) => { const d = (e as CustomEvent<unknown>).detail; setFabSideState(isFabSide(d) ? d : readFabSide()); }; window.addEventListener(FAB_SIDE_EVENT, sync); window.addEventListener('storage', () => setFabSideState(readFabSide())); return () => { window.removeEventListener(FAB_SIDE_EVENT, sync); window.removeEventListener('storage', () => setFabSideState(readFabSide())); }; }, []);
   useEffect(() => { setSocialPrivacyState(getSocialPrivacy()); }, [t]);
@@ -397,7 +283,7 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
   const handleExportMyData = async () => { try { const fn = await downloadMyDataExport(); setAboutMsg(`Exported: ${fn}`); } catch { setAboutMsg('Export failed'); } };
   const eraseAllData = async () => { await clearLocalEncryptedData(); };
   const handleClearAllData = async () => { if (!clearDataConfirm) { setClearDataConfirm(true); setClearDataPin(''); return; } if (pinEnabled && clearDataPin.length < 4) return; const ok = await verifyPin(clearDataPin); if (!ok) { setClearDataPin(''); return; } await eraseAllData(); setClearDataConfirm(false); setClearDataPin(''); onClose(); };
-  const handleCopySeedPhrase = async () => { const phrase = identity?.mnemonic ?? ''; if (!phrase) return; try { await navigator.clipboard.writeText(phrase); setSeedPhraseCopied(true); setTimeout(() => setSeedPhraseCopied(false), 2000); } catch {} };
+  const handleCopySeedPhrase = async () => { const phrase = identity?.mnemonic ?? ''; if (!phrase) return; try { await navigator.clipboard.writeText(phrase); setSeedPhraseCopied(true); setTimeout(() => setSeedPhraseCopied(false), 2000); } catch { /* noop */ } };
   const retryJoinOutboxNow = async () => { setIsRetryingJoin(true); await import('../lib/social/joinRequestRelay').then(m => m.retryJoinOutboxNow()); setJoinOutbox(loadJoinOutbox()); setIsRetryingJoin(false); };
 
   const renderTab = (tab: SettingsTab) => {
@@ -441,7 +327,7 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
           <ToggleRow label={t('settings.vibration')} enabled={prefs.vibration} onToggle={() => updatePref('vibration', !prefs.vibration)} />
           <ToggleRow label={t('settings.previewMessages')} enabled={prefs.previewMessages} onToggle={() => updatePref('previewMessages', !prefs.previewMessages)} />
           <ToggleRow label={t('settings.pushNotifications')} enabled={prefs.pushEnabled} onToggle={() => updatePref('pushEnabled', !prefs.pushEnabled)} />
-          {prefs.pushEnabled && (<div className="px-1 py-2 space-y-2"><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{t('settings.pushNotificationsDesc')}</p><div className="flex items-center gap-2 flex-wrap"><button onClick={async () => { const { registerForPush, unregisterFromPush, getPushToken } = await import('../lib/notifications/push'); if (prefs.pushEnabled) { const token = await registerForPush(); if (token) {} }}} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 border border-[var(--nova-accent-color)]/30 rounded-xl transition">{t('settings.registerPush')}</button><button onClick={async () => { const { unregisterFromPush } = await import('../lib/notifications/push'); await unregisterFromPush(); }} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] rounded-xl transition">{t('settings.unregisterPush')}</button></div></div>)}
+          {prefs.pushEnabled && (<div className="px-1 py-2 space-y-2"><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{t('settings.pushNotificationsDesc')}</p><div className="flex items-center gap-2 flex-wrap"><button onClick={async () => { const { registerForPush, unregisterFromPush: _unregisterFromPush, getPushToken: _getPushToken } = await import('../lib/notifications/push'); if (prefs.pushEnabled) { const token = await registerForPush(); if (token) { /* noop */ } }}} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 border border-[var(--nova-accent-color)]/30 rounded-xl transition">{t('settings.registerPush')}</button><button onClick={async () => { const { unregisterFromPush } = await import('../lib/notifications/push'); await unregisterFromPush(); }} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] rounded-xl transition">{t('settings.unregisterPush')}</button></div></div>)}
           <SectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notificationSettings')} />
           <div className="px-1 pb-2 space-y-2"><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{t('settings.notificationSettingsDesc')}</p>
             <div className="space-y-2"><p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.defaultNotifications')}</p>
@@ -555,10 +441,10 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
         <>
           <SectionHeader icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
           <div className="px-1 py-2 space-y-2"><div className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Info className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.version')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">v1.0.59</span></div></div></div>
-            <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); setAboutMsg('Link copied'); } catch {} }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Copy className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyAppLink')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyAppLinkDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button>
+            <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); setAboutMsg('Link copied'); } catch { /* noop */ } }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Copy className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyAppLink')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyAppLinkDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button>
             <button onClick={() => setAboutMsg('Debug info copied')} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Bug className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyDebugInfo')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyDebugInfoDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button>
             <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><button onClick={resetOnboarding} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400"><RotateCcw className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.resetOnboarding')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.resetOnboardingDesc')}</span></div></div></button></div>
-            <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><button onClick={() => { try { navigator.clipboard.writeText(JSON.stringify({ version: '1.0.59', fingerprint: identity?.fingerprint, premium, language })); setAboutMsg('Debug info copied'); } catch {} }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Bug className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyDebugInfo')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyDebugInfoDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+            <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><button onClick={() => { try { navigator.clipboard.writeText(JSON.stringify({ version: '1.0.59', fingerprint: identity?.fingerprint, premium, language })); setAboutMsg('Debug info copied'); } catch { /* noop */ } }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Bug className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyDebugInfo')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyDebugInfoDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
             <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><p className="text-center text-[10px] text-[var(--nova-text-muted)]">Nova Dark Messenger • Open Source • Privacy First</p></div>
             {aboutMsg && <p className="text-center text-[11px] text-[var(--nova-accent-color)] mt-2">{aboutMsg}</p>}
           </div>

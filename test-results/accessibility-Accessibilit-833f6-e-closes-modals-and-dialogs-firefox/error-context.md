@@ -1,0 +1,394 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: accessibility.spec.ts >> Accessibility & Keyboard Navigation >> Escape closes modals and dialogs
+- Location: e2e\accessibility.spec.ts:70:3
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e3]:
+    - link "Skip to main content" [ref=e4] [cursor=pointer]:
+      - /url: "#main-content"
+    - generic [ref=e5]:
+      - complementary [ref=e6]:
+        - navigation [ref=e7]:
+          - button "16" [ref=e9] [cursor=pointer]
+          - generic [ref=e13]:
+            - button "Channels" [active] [ref=e14] [cursor=pointer]
+            - tooltip "Channels"
+          - button "Folders" [ref=e22] [cursor=pointer]
+        - generic [ref=e25]:
+          - button "Settings" [ref=e26] [cursor=pointer]
+          - button "NO Premium active" [ref=e30] [cursor=pointer]:
+            - generic [ref=e31]: "NO"
+            - generic "Premium active" [ref=e32]
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - generic [ref=e38]:
+            - heading "@nova_user" [level=1] [ref=e39]
+            - generic [ref=e40]:
+              - button "New Chat" [ref=e41] [cursor=pointer]
+              - button "Menu" [ref=e47] [cursor=pointer]
+          - generic:
+            - generic:
+              - textbox "Search chats..."
+              - generic: ⌘K
+          - generic [ref=e54]:
+            - button "Add Story" [ref=e55] [cursor=pointer]
+            - button "Story from Melinda" [ref=e61] [cursor=pointer]:
+              - generic [ref=e64]: "4"
+              - generic [ref=e65]: Melinda
+            - button "Story from Sergey" [ref=e68] [cursor=pointer]:
+              - generic [ref=e71]: "3"
+              - generic [ref=e72]: Sergey
+            - button "Story from Veronika" [ref=e75] [cursor=pointer]:
+              - generic [ref=e78]: "5"
+              - generic [ref=e79]: Veronika
+            - button "Story from Miles" [ref=e82] [cursor=pointer]:
+              - generic [ref=e85]: "8"
+              - generic [ref=e86]: Miles
+          - generic [ref=e89]:
+            - button "Chat with Katie Rogers" [ref=e91] [cursor=pointer]:
+              - generic [ref=e92]: KA
+              - generic [ref=e95]:
+                - generic [ref=e96]:
+                  - heading "Katie Rogers" [level=2] [ref=e98]
+                  - generic [ref=e99]: 17 mins
+                - paragraph [ref=e101]: "Charlotte : Are they still open at sunday? We can give them a visit."
+            - button "Chat with Thailand Trip" [ref=e110] [cursor=pointer]:
+              - generic [ref=e116]:
+                - generic [ref=e117]:
+                  - heading "Thailand Trip" [level=2] [ref=e119]
+                  - generic [ref=e120]: 24 mins
+                - paragraph [ref=e122]: Any chance to fo that tomorrow? We going hard, haha
+            - button "Chat with Kurt Williamson" [ref=e124] [cursor=pointer]:
+              - generic [ref=e125]: KU
+              - generic [ref=e128]:
+                - generic [ref=e129]:
+                  - heading "Kurt Williamson" [level=2] [ref=e131]
+                  - generic [ref=e132]: 38 mins
+                - generic [ref=e133]:
+                  - paragraph [ref=e134]: "Charlotte : Are they still open at sunday? We can give them a visit."
+                  - generic [ref=e135]: "3"
+            - button "Chat with Stacy Roberts" [ref=e138] [cursor=pointer]:
+              - generic [ref=e139]: ST
+              - generic [ref=e142]:
+                - generic [ref=e143]:
+                  - heading "Stacy Roberts" [level=2] [ref=e145]
+                  - generic [ref=e146]: 40 mins
+                - paragraph [ref=e148]: "Charlotte : Are they still open at sunday? We can give them a visit."
+            - button "Chat with Daniel Bowey" [ref=e150] [cursor=pointer]:
+              - generic [ref=e152]:
+                - generic [ref=e153]: DA
+                - generic "chats.online" [ref=e154]
+              - generic [ref=e155]:
+                - generic [ref=e156]:
+                  - heading "Daniel Bowey" [level=2] [ref=e158]
+                  - generic [ref=e159]: 2 hours
+                - paragraph [ref=e161]: "Charlotte : Are they still open at sunday? We can give them a visit."
+            - button "Chat with Real Kyiv Life" [ref=e163] [cursor=pointer]:
+              - generic [ref=e168]:
+                - generic [ref=e169]:
+                  - heading "Real Kyiv Life" [level=2] [ref=e171]
+                  - generic [ref=e172]: 10:35
+                - generic [ref=e173]:
+                  - paragraph [ref=e174]: Ukraine keeps changing defense ministers. President Volodymyr Zelensky...
+                  - generic [ref=e175]: "12"
+        - generic [ref=e178]:
+          - generic [ref=e179]:
+            - generic [ref=e180]:
+              - heading "Channels" [level=3] [ref=e181]
+              - generic [ref=e182]: "1"
+            - generic [ref=e183]:
+              - button "Search channels..." [ref=e184] [cursor=pointer]
+              - button "Create channel" [ref=e189] [cursor=pointer]
+              - button "Menu" [ref=e194] [cursor=pointer]
+          - textbox "Search channels..." [ref=e202]
+          - generic [ref=e204]:
+            - heading "Recommended" [level=3] [ref=e205]
+            - button "RK Real Kyiv Life Popular channels Daily stories, photos and city news from Kyiv. Remove from popular" [ref=e207]:
+              - generic [ref=e208]: RK
+              - generic [ref=e211]:
+                - generic [ref=e212]:
+                  - heading "Real Kyiv Life" [level=3] [ref=e213]
+                  - img "Popular channels" [ref=e214]
+                - text: Daily stories, photos and city news from Kyiv.
+              - button "Remove from popular" [ref=e216]
+          - button "Create channel" [ref=e221]
+      - main [ref=e225]:
+        - generic [ref=e227]:
+          - generic [ref=e230]:
+            - button "Switch channel" [ref=e231] [cursor=pointer]:
+              - generic [ref=e232]: RK
+              - generic [ref=e235]:
+                - generic [ref=e236]: Real Kyiv Life
+                - generic [ref=e238]: 3.5M subscribers
+                - generic [ref=e239]: Daily stories, photos and city news from Kyiv.
+            - button "Search" [ref=e240] [cursor=pointer]
+            - button "Disable notifications" [ref=e245] [cursor=pointer]
+            - button "More" [ref=e250] [cursor=pointer]
+          - generic [ref=e256]:
+            - generic [ref=e257]:
+              - button "Previous month" [ref=e258] [cursor=pointer]
+              - generic [ref=e262]:
+                - button "Go to month (Premium)" [ref=e263]: November 2026
+                - button "Today" [ref=e266]
+              - button "Next month" [ref=e267] [cursor=pointer]
+            - grid "November 2026" [ref=e271]:
+              - button "Sun 1" [ref=e272]:
+                - generic [ref=e273]: Sun
+                - generic [ref=e274]: "1"
+              - button "Mon 2" [ref=e275]:
+                - generic [ref=e276]: Mon
+                - generic [ref=e277]: "2"
+              - button "Tue 3" [ref=e278]:
+                - generic [ref=e279]: Tue
+                - generic [ref=e280]: "3"
+              - button "Wed 4" [ref=e281]:
+                - generic [ref=e282]: Wed
+                - generic [ref=e283]: "4"
+              - button "Thu 5" [ref=e284]:
+                - generic [ref=e285]: Thu
+                - generic [ref=e286]: "5"
+              - button "Fri 6" [ref=e287]:
+                - generic [ref=e288]: Fri
+                - generic [ref=e289]: "6"
+              - button "Sat 7" [ref=e290]:
+                - generic [ref=e291]: Sat
+                - generic [ref=e292]: "7"
+              - button "Sun 8" [ref=e293]:
+                - generic [ref=e294]: Sun
+                - generic [ref=e295]: "8"
+              - button "Mon 9" [ref=e296]:
+                - generic [ref=e297]: Mon
+                - generic [ref=e298]: "9"
+              - button "Tue 10" [ref=e299]:
+                - generic [ref=e300]: Tue
+                - generic [ref=e301]: "10"
+              - button "Wed 11" [ref=e302]:
+                - generic [ref=e303]: Wed
+                - generic [ref=e304]: "11"
+              - button "Thu 12" [ref=e305]:
+                - generic [ref=e306]: Thu
+                - generic [ref=e307]: "12"
+              - button "Fri 13" [ref=e308]:
+                - generic [ref=e309]: Fri
+                - generic [ref=e310]: "13"
+              - button "Sat 14" [ref=e311]:
+                - generic [ref=e312]: Sat
+                - generic [ref=e313]: "14"
+              - button "Sun 15" [ref=e314]:
+                - generic [ref=e315]: Sun
+                - generic [ref=e316]: "15"
+              - button "Mon 16" [ref=e317]:
+                - generic [ref=e318]: Mon
+                - generic [ref=e319]: "16"
+              - button "Tue 17" [ref=e320]:
+                - generic [ref=e321]: Tue
+                - generic [ref=e322]: "17"
+              - button "Wed 18" [ref=e323]:
+                - generic [ref=e324]: Wed
+                - generic [ref=e325]: "18"
+              - button "Thu 19" [ref=e326]:
+                - generic [ref=e327]: Thu
+                - generic [ref=e328]: "19"
+              - button "Fri 20" [ref=e329]:
+                - generic [ref=e330]: Fri
+                - generic [ref=e331]: "20"
+              - button "Sat 21" [ref=e332]:
+                - generic [ref=e333]: Sat
+                - generic [ref=e334]: "21"
+              - button "Sun 22" [ref=e335]:
+                - generic [ref=e336]: Sun
+                - generic [ref=e337]: "22"
+              - button "Mon 23" [ref=e338]:
+                - generic [ref=e339]: Mon
+                - generic [ref=e340]: "23"
+              - button "Tue 24" [ref=e341]:
+                - generic [ref=e342]: Tue
+                - generic [ref=e343]: "24"
+              - button "Wed 25" [ref=e344]:
+                - generic [ref=e345]: Wed
+                - generic [ref=e346]: "25"
+              - button "Thu 26" [ref=e347]:
+                - generic [ref=e348]: Thu
+                - generic [ref=e349]: "26"
+              - button "Fri 27" [ref=e350]:
+                - generic [ref=e351]: Fri
+                - generic [ref=e352]: "27"
+              - button "Sat 28" [ref=e357]:
+                - generic [ref=e358]: Sat
+                - generic [ref=e359]: "28"
+              - button "Sun 29" [ref=e360]:
+                - generic [ref=e361]: Sun
+                - generic [ref=e362]: "29"
+              - button "Mon 30" [ref=e363]:
+                - generic [ref=e364]: Mon
+                - generic [ref=e365]: "30"
+          - generic [ref=e366]:
+            - generic [ref=e367]: Friday, November 27
+            - generic [ref=e370]: 6 posts
+            - generic [ref=e372]:
+              - generic [ref=e373]: Friday, November 27
+              - generic [ref=e374]:
+                - generic [ref=e375]: 19:30
+                - button "2:45" [ref=e377]
+                - generic [ref=e380]:
+                  - 'heading "Kyiv by Drone: Aerial Tour of the Capital" [level=3] [ref=e382]'
+                  - button "More" [ref=e384]
+                - paragraph [ref=e390]: Watch our exclusive 4K aerial footage of Kyiv landmarks — Maidan, St. Sophia, Lavra, and the Dnipro river bridges.
+                - generic [ref=e391]:
+                  - button "892" [ref=e392]:
+                    - generic [aria-hidden] [ref=e393]: 😍
+                  - button "456" [ref=e395]:
+                    - generic [aria-hidden] [ref=e396]: 🔥
+                  - button "234" [ref=e398]:
+                    - generic [aria-hidden] [ref=e399]: 👏
+                  - button "78" [ref=e401]:
+                    - generic [aria-hidden] [ref=e402]: 🥶
+                  - button "React" [ref=e404] [cursor=pointer]
+                  - generic [ref=e413]:
+                    - button "256 comments" [ref=e414]
+                    - button "Share post" [ref=e418] [cursor=pointer]
+              - generic [ref=e424]:
+                - generic [ref=e425]: 18:15
+                - generic [ref=e426]:
+                  - button [ref=e427]:
+                    - img "Evening Sunset Over St. Andrew’s Descent" [ref=e428]
+                  - generic: 1 of 12
+                - generic [ref=e429]:
+                  - heading "Evening Sunset Over St. Andrew’s Descent" [level=3] [ref=e431]
+                  - button "More" [ref=e433]
+                - paragraph [ref=e439]: A panoramic photo taken during the quiet golden hour after the light rainfall.
+                - generic [ref=e440]:
+                  - button "114" [ref=e441]:
+                    - generic [aria-hidden] [ref=e442]: 😍
+                  - button "78" [ref=e444]:
+                    - generic [aria-hidden] [ref=e445]: ❤️
+                  - button "React" [ref=e447] [cursor=pointer]
+                  - generic [ref=e456]:
+                    - button "19 comments" [ref=e457]
+                    - button "Share post" [ref=e461] [cursor=pointer]
+              - generic [ref=e467]:
+                - generic [ref=e468]: 15:40
+                - generic [ref=e469]:
+                  - 'heading "Community Poll: Preferred Weekend Spot?" [level=3] [ref=e471]'
+                  - button "More" [ref=e473]
+                - paragraph [ref=e479]: "Cast your vote for the best outdoor work and chill spot in central Kyiv:"
+                - generic [ref=e481]:
+                  - generic [ref=e482]: Anonymous Poll
+                  - heading "Which Kyiv park is your favorite for weekend walks?" [level=4] [ref=e490]
+                  - generic [ref=e491]:
+                    - button "Mariinsky Park & Viewpoint 245 28%" [ref=e492] [cursor=pointer]:
+                      - generic [ref=e493]:
+                        - generic [ref=e494]: Mariinsky Park & Viewpoint
+                        - generic [ref=e497]:
+                          - generic [ref=e498]: "245"
+                          - generic [ref=e499]: 28%
+                    - button "Botanical Garden (Pechersk) 312 35%" [ref=e500] [cursor=pointer]:
+                      - generic [ref=e501]:
+                        - generic [ref=e502]: Botanical Garden (Pechersk)
+                        - generic [ref=e507]:
+                          - generic [ref=e508]: "312"
+                          - generic [ref=e509]: 35%
+                    - button "Taras Shevchenko Park 128 15%" [ref=e510] [cursor=pointer]:
+                      - generic [ref=e511]:
+                        - generic [ref=e512]: Taras Shevchenko Park
+                        - generic [ref=e515]:
+                          - generic [ref=e516]: "128"
+                          - generic [ref=e517]: 15%
+                    - button "Podil Waterfront & River Station 194 22%" [ref=e518] [cursor=pointer]:
+                      - generic [ref=e519]:
+                        - generic [ref=e520]: Podil Waterfront & River Station
+                        - generic [ref=e523]:
+                          - generic [ref=e524]: "194"
+                          - generic [ref=e525]: 22%
+                  - generic [ref=e526]:
+                    - generic [ref=e527]: 879 votes
+                    - button "Retract vote" [ref=e528] [cursor=pointer]
+                - generic [ref=e532]:
+                  - button "180" [ref=e533]:
+                    - generic [aria-hidden] [ref=e534]: 🔥
+                  - button "95" [ref=e536]:
+                    - generic [aria-hidden] [ref=e537]: 😍
+                  - button "React" [ref=e539] [cursor=pointer]
+                  - generic [ref=e548]:
+                    - button "142 comments" [ref=e549]
+                    - button "Share post" [ref=e553] [cursor=pointer]
+              - generic [ref=e559]:
+                - generic [ref=e560]: 14:20
+                - generic [ref=e561]:
+                  - heading "New Metro Station Architecture Project Approved" [level=3] [ref=e563]
+                  - button "More" [ref=e565]
+                - paragraph [ref=e571]: Kyiv city administration unveiled the finalized blueprints for the underground extension connecting northern districts.
+                - generic [ref=e572]:
+                  - button "92" [ref=e573]:
+                    - generic [aria-hidden] [ref=e574]: 🔥
+                  - button "54" [ref=e576]:
+                    - generic [aria-hidden] [ref=e577]: ❤️
+                  - button "31" [ref=e579]:
+                    - generic [aria-hidden] [ref=e580]: 👏
+                  - button "React" [ref=e582] [cursor=pointer]
+                  - generic [ref=e591]:
+                    - button "86 comments" [ref=e592]
+                    - button "Share post" [ref=e596] [cursor=pointer]
+              - generic [ref=e602]:
+                - generic [ref=e603]: 10:35
+                - generic [ref=e604]:
+                  - button [ref=e605]:
+                    - 'img "Behind the Scenes: The Kyiv Independent''s June Digest" [ref=e606]'
+                  - generic: 1 of 230
+                - generic [ref=e607]:
+                  - 'heading "Behind the Scenes: The Kyiv Independent''s June Digest" [level=3] [ref=e609]'
+                  - button "More" [ref=e611]
+                - paragraph [ref=e617]: Explore our users photos made on this day. We've received over 200 photos.
+                - generic [ref=e618]:
+                  - button "28" [ref=e619]:
+                    - generic [aria-hidden] [ref=e620]: 😱
+                  - button "4" [ref=e622]:
+                    - generic [aria-hidden] [ref=e623]: 😡
+                  - button "36" [ref=e625]:
+                    - generic [aria-hidden] [ref=e626]: 😍
+                  - button "10" [ref=e628]:
+                    - generic [aria-hidden] [ref=e629]: 🥶
+                  - button "React" [ref=e631] [cursor=pointer]
+                  - generic [ref=e640]:
+                    - button "63 comments" [ref=e641]
+                    - button "Share post" [ref=e645] [cursor=pointer]
+              - generic [ref=e651]:
+                - generic [ref=e652]: 10:30
+                - generic [ref=e653]:
+                  - heading "Ukraine keeps changing defense ministers." [level=3] [ref=e655]
+                  - button "More" [ref=e657]
+                - paragraph [ref=e663]: President Volodymyr Zelensky's unexpected dismissal of Ukraine's defense minister triggered protests across the country.
+                - generic [ref=e664]:
+                  - button "28" [ref=e665]:
+                    - generic [aria-hidden] [ref=e666]: 😱
+                  - button "4" [ref=e668]:
+                    - generic [aria-hidden] [ref=e669]: 😡
+                  - button "36" [ref=e671]:
+                    - generic [aria-hidden] [ref=e672]: 😍
+                  - button "10" [ref=e674]:
+                    - generic [aria-hidden] [ref=e675]: 🥶
+                  - button "React" [ref=e677] [cursor=pointer]
+                  - generic [ref=e686]:
+                    - button "44 comments" [ref=e687]
+                    - button "Share post" [ref=e691] [cursor=pointer]
+    - status [ref=e697]
+    - alert [ref=e698]
+```

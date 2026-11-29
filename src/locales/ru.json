@@ -386,7 +386,10 @@
     "votesCount_one": "{{count}} голос",
     "votesCount_few": "{{count}} голоса",
     "votesCount_many": "{{count}} голосов",
-    "votesCount_other": "{{count}} голоса"
+    "votesCount_other": "{{count}} голоса",
+    "votesCount_two": "{{value}}",
+    "votesCount_zero": "{{value}}",
+    "dismissError": "Dismiss error"
   },
   "location": {
     "shareTitle": "Поделиться местоположением",
@@ -507,7 +510,26 @@
       "planDays": "{{count}} дней",
       "freePlan": "Бесплатно",
       "activeUntil": "Доступ до {{date}}",
-      "manualNote": "Доступ выдаёт автор; оплата пока не взимается."
+      "manualNote": "Доступ выдаёт автор; оплата пока не взимается.",
+      "grant": {
+        "title": "Выдача ключей",
+        "awaiting_one": "{{count}} ожидает ключ",
+        "awaiting_few": "{{count}} ожидают ключ",
+        "awaiting_many": "{{count}} ожидают ключ",
+        "awaiting_other": "{{count}} ожидают ключ",
+        "running": "Выдаём ключи...",
+        "active": "Демон активен",
+        "waiting": "Ожидает первого прохода",
+        "checked": "Проверено в {{time}}",
+        "granted_one": "Выдан {{count}} ключ",
+        "granted_few": "Выдано {{count}} ключа",
+        "granted_many": "Выдано {{count}} ключей",
+        "granted_other": "Выдано {{count}} ключей",
+        "error": "Ошибка выдачи ключей",
+        "unknown": "—"
+      },
+      "grantDaemonIdle": "Daemon idle",
+      "grantDaemonRunning": "Daemon active"
     },
     "subscribe": "Подписаться",
     "subscribed": "Вы подписаны",
@@ -582,7 +604,25 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "requestToJoin": "Request to join",
+    "joinRequests": "Join requests",
+    "joinRequestsDesc": "Approve or decline requests to join this private channel.",
+    "joinRequestsNone": "No pending requests",
+    "joinRequestPending": "Pending",
+    "joinRequestSent": "Join request sent",
+    "joinRequestApproved": "Join request approved",
+    "joinRequestDeclined": "Join request declined",
+    "approveJoinRequest": "Approve",
+    "rejectJoinRequest": "Decline",
+    "couldNotLoadPosts": "Could not load posts",
+    "loadingPosts": "Loading posts...",
+    "postsCount_zero": "{{count}} posts",
+    "postsCount_two": "{{count}} posts",
+    "subscribersCompact_zero": "{{value}} subscribers",
+    "subscribersCompact_two": "{{value}} subscribers",
+    "savedToDevice": "Saved to device",
+    "failedToSave": "Failed to save"
   },
   "gift": {
     "title": "Подарок Premium",
@@ -608,7 +648,14 @@
     "deviceMismatch": "Подарок привязан к другому устройству.",
     "activationFailed": "Не удалось активировать подарок.",
     "activatedToast": "Подарок активирован",
-    "deliveryFailed": "Подарок оплачен, но сообщение не отправлено."
+    "deliveryFailed": "Подарок оплачен, но сообщение не отправлено.",
+    "shelfTitle": "Gifts",
+    "shelfHint": "Premium gifts you sent and received — stored locally on this device only.",
+    "shelfSent": "Sent",
+    "shelfReceived": "Received",
+    "shelfEmptySent": "No gifts sent yet.",
+    "shelfEmptyReceived": "No gifts received yet.",
+    "unclaimed": "Unclaimed"
   },
   "schedule": {
     "title": "Время публикации",
@@ -970,7 +1017,10 @@
     "dataStorage": "Данные и память",
     "storageUsage": "Использование памяти",
     "storageLoading": "Загрузка…",
-    "autoDownload": "Автозагрузка медиа",
+    "autoDownload": {
+      "disabled": "Disabled",
+      "maxSizeMB": "Max size (MB)"
+    },
     "autoDownloadDesc": "Настройте автозагрузку медиа в зависимости от типа сети. Отключите, чтобы экономить трафик, или включите для мгновенного доступа к медиа.",
     "autoDownloadMobile": "Мобильные данные",
     "autoDownloadWifi": "Wi-Fi",
@@ -1309,7 +1359,42 @@
     "logWarn": "Предупреждение",
     "logError": "Ошибка",
     "copyLogs": "Копировать логи",
-    "clearLogs": "Очистить логи"
+    "clearLogs": "Очистить логи",
+    "showList": "Show list",
+    "hideList": "Hide list",
+    "searchContacts": "Search contacts...",
+    "noMutedContacts": "No muted contacts",
+    "noPriorityContacts": "No priority contacts",
+    "notifyAll": "All",
+    "notifyMentions": "Mentions",
+    "notifyNone": "None",
+    "playSound": "Play sound",
+    "themeLightDesc": "Always use light mode",
+    "themeDarkDesc": "Always use dark mode",
+    "themeSystemDesc": "Match system preference",
+    "chatColorDefaultDesc": "Classic Nova orange",
+    "chatColorSapphireDesc": "Cool blue tones",
+    "chatColorAmethystDesc": "Purple magic",
+    "chatColorEmeraldDesc": "Fresh green vibes",
+    "autoRefresh": "Auto Refresh",
+    "natTraversalDashboard": "NAT Traversal Dashboard",
+    "refreshInterval": {
+      "10s": "10s",
+      "2s": "2s",
+      "30s": "30s",
+      "5s": "5s"
+    },
+    "timeRange": {
+      "1h": "1h",
+      "24h": "24h",
+      "30d": "30d",
+      "7d": "7d"
+    },
+    "relayUrlInvalid": "Relay URL must start with http:// or https://",
+    "invalidBackupFile": "This is not a .nova-backup file",
+    "changeLanguage": "Change Language",
+    "deviceLinkErrorNoOffer": "No pending link offer",
+    "deviceLinkErrorCameraUnsupported": "Camera not supported on this device"
   },
   "profile": {
     "title": "Профиль",
@@ -1375,7 +1460,8 @@
     "downloading": "Скачивание {{name}}...",
     "downloaded": "Сохранено в галерею",
     "linkCopied": "Ссылка скопирована",
-    "sharedToClipboard": "Скопировано в буфер обмена"
+    "sharedToClipboard": "Скопировано в буфер обмена",
+    "bioPlaceholder": "Add a bio…"
   },
   "stories": {
     "title": "Истории",
@@ -1476,7 +1562,9 @@
       "unpin": "Открепить",
       "react": "Реакция",
       "select": "Выбрать",
-      "title": "Message actions"
+      "title": "Message actions",
+      "save": "Save to Saved",
+      "unsave": "Remove from Saved"
     },
     "replyingTo": "Ответ на",
     "replyingToName": "Ответ: {{name}}...",
@@ -1511,7 +1599,12 @@
       "disappearing": "Исчезающие сообщения",
       "off": "Выкл.",
       "seconds": "{{count}} с",
-      "minute": "1 мин"
+      "minute": "1 мин",
+      "effects": "Message effects",
+      "effectConfetti": "Confetti",
+      "effectHearts": "Hearts",
+      "effectExplode": "Explode",
+      "effectLove": "Love"
     },
     "chatActions": "Действия чата",
     "contactInfo": "Информация о контакте",
@@ -1585,7 +1678,39 @@
     "safetyNumberMatch": "Match",
     "safetyNumberMismatch": "Mismatch",
     "safetyNumberPlaceholder": "Paste contact safety number",
-    "safetyNumberTitle": "Safety number"
+    "safetyNumberTitle": "Safety number",
+    "slowMode": "Slow mode",
+    "slowModeOff": "Off",
+    "slowModeSec": "sec",
+    "slowModeSeconds": "Seconds between messages",
+    "slowModeHint": "Members must wait between messages before sending again.",
+    "slowModeWait": "Slow mode: wait {{seconds}}s before sending again",
+    "slowModeSet": "Slow mode set to {{seconds}}s",
+    "slowModeOffSet": "Slow mode turned off",
+    "groupPermissions": "Group permissions",
+    "permissionWriteMembers": "Members can write",
+    "permissionInviteMembers": "Members can invite",
+    "permissionPinMembers": "Members can pin",
+    "groupPermissionsHint": "Admins always keep all permissions.",
+    "writeOnlyAdmins": "Only admins can send messages in this group.",
+    "saved": {
+      "title": "Saved",
+      "emptyTitle": "No saved messages yet",
+      "emptyDesc": "Saved messages appear here. Long-press any message and choose “Save to Saved.”",
+      "openInChat": "Open in chat",
+      "noText": "(no text)"
+    },
+    "themePicker": "Chat theme",
+    "themePickerHint": "Outgoing messages use the theme gradient. Incoming messages stay neutral.",
+    "themePreview": {
+      "incoming": "Incoming message",
+      "outgoing": "Your message"
+    },
+    "replyCancelled": "Reply cancelled",
+    "replyToMessage": "Reply to this message",
+    "thread": "Thread",
+    "viewInChat": "View in Chat",
+    "mediaGrid": "Message media"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",
@@ -1658,14 +1783,7 @@
     "more": "Ещё",
     "select": "Выбрать",
     "settings": "Настройки",
-    "voiceMemo": {
-      "cancel": "Отменить",
-      "rerecord": "Перезаписать",
-      "stopAndPreview": "Остановить и прослушать",
-      "sendNow": "Отправить",
-      "slideUpToLock": "Сдвиньте вверх для блокировки",
-      "tapToRecord": "Нажмите для записи"
-    },
+    "voiceMemo": "Voice Memo",
     "profile": "Профиль",
     "chats": "Чаты",
     "channels": "Каналы",
@@ -1788,7 +1906,10 @@
     "pinResetFailed": "Сброс PIN не удался. Попробуйте снова.",
     "copyFailed": "Could not copy",
     "dismiss": "Dismiss",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "saved": "Saved",
+    "gifts": "Gifts",
+    "premium": "Premium"
   },
   "meshMap": {
     "title": "Карта Mesh",
@@ -1943,7 +2064,8 @@
     "copyMediaUrl": "Copy media URL",
     "closeLightbox": "Close lightbox",
     "previousMediaArrow": "Previous media (Left Arrow)",
-    "nextMediaArrow": "Next media (Right Arrow)"
+    "nextMediaArrow": "Next media (Right Arrow)",
+    "messageList": "Messages"
   },
   "about": {
     "appInfo": "App Info",
@@ -2070,7 +2192,14 @@
     "senderRateLimitedNotice": "Входящие от этого контакта приостановлены: превышен лимит спама.",
     "rateLimitUnblock": "Возобновить приём",
     "rateLimitCleared": "Ограничение снято, сообщения снова принимаются.",
-    "useDefaultRelay": "Reset to local mode"
+    "useDefaultRelay": "Reset to local mode",
+    "encryptedStorageUnavailable": "Encrypted local storage is unavailable",
+    "inviteInvalidOrExpired": "Invite is invalid or expired.",
+    "couldNotAcceptInvite": "Could not accept this invite.",
+    "couldNotCreateAbuseReport": "Could not create an anonymous abuse report.",
+    "reportCategorySpam": "Spam",
+    "reportCategoryHarassment": "Harassment",
+    "reportCategoryIllegal": "Illegal content"
   },
   "fileSelection": {
     "attach": "Attach",
@@ -2155,6 +2284,47 @@
     "auth": {
       "title": "Требуется авторизация",
       "message": "Пожалуйста, войдите в систему, чтобы продолжить."
+    },
+    "linkPreview": {
+      "fetchFailed": "Failed to fetch"
     }
+  },
+  "videoMemo": {
+    "tapToRecord": "Удерживайте для записи видео",
+    "oneHandHint": "Удерживайте для записи · сдвиньте вверх для блокировки · влево для отмены",
+    "recording": "Запись видео…",
+    "cancel": "Отмена",
+    "send": "Отправить видеозаметку",
+    "stopAndPreview": "Остановить и просмотреть",
+    "sendNow": "Отправить сейчас",
+    "releaseToCancel": "Отпустите для отмены",
+    "slideToCancelShort": "‹ отмена · блок ↑",
+    "locked": "Заблокировано",
+    "recordingFailed": "Не удалось записать видео",
+    "cameraUnavailable": "Камера недоступна"
+  },
+  "checklist": {
+    "completed": "Completed",
+    "title": "Checklist",
+    "toggleItem": "Toggle item"
+  },
+  "dashboard": {
+    "nat": {
+      "connectionHistory": "Connection History",
+      "connectionStateChanges": "Connection State Changes",
+      "connectionStatus": "Connection Status",
+      "currentState": "Current State",
+      "iceCandidatesGathered": "ICE Candidates Gathered",
+      "iceCandidatesSucceeded": "ICE Candidates Succeeded",
+      "iceServers": "ICE Servers",
+      "noHistory": "No connection history yet",
+      "noIceServers": "No ICE servers configured",
+      "stateChanges": "State Changes",
+      "successRate": "Success Rate",
+      "username": "User:"
+    }
+  },
+  "sharedMediaSection": {
+    "photoSaved": "Photo saved"
   }
 }

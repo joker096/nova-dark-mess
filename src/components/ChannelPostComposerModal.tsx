@@ -7,7 +7,7 @@ import {
   IconChartBar as BarChart2,
   IconTrash as TrashX,
 } from '@tabler/icons-react';
-import { NovaModal } from '../lib/ui/NovaModal';
+import { NovaModal, Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { ImagePicker } from './ImagePicker';
 import { SchedulePicker, type ScheduleSelection } from './SchedulePicker';
@@ -71,8 +71,8 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
         setPollOpen(true);
         setPollQuestion(initialDraft.poll.question);
         setPollOptions(initialDraft.poll.options.map((o) => o.text));
-        setPollAnonymous(initialDraft.poll.isAnonymous);
-        setPollMultiple(initialDraft.poll.allowsMultiple);
+        setPollAnonymous(initialDraft.poll.isAnonymous ?? true);
+        setPollMultiple(initialDraft.poll.allowsMultiple ?? false);
       } else {
         setPollOpen(false);
         setPollQuestion('');
@@ -182,19 +182,19 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
             <PenSquare className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-[11px] font-semibold text-[var(--nova-text-primary)]">
+            <Typography.Label className="truncate text-[var(--nova-text-primary)]">
               {channelName ?? t('channel.newPost')}
-            </p>
-            <p className="text-[10px] leading-relaxed text-[var(--nova-text-muted)]">
+            </Typography.Label>
+            <Typography.Caption className="leading-relaxed text-[var(--nova-text-muted)]">
               {t('channel.newPostSubtitle')}
-            </p>
+            </Typography.Caption>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="post-title" className="px-1 text-[11px] font-semibold text-[var(--nova-text-muted)]">
+          <Typography.Label htmlFor="post-title" className="px-1 text-[var(--nova-text-muted)]">
             {t('channel.postTitle')}
-          </label>
+          </Typography.Label>
           <input
             id="post-title"
             value={title}
@@ -210,12 +210,12 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-1">
-            <label htmlFor="post-text" className="text-[11px] font-semibold text-[var(--nova-text-muted)]">
+            <Typography.Label htmlFor="post-text" className="text-[var(--nova-text-muted)]">
               {t('channel.postText')}
-            </label>
-            <span className="text-[10px] tabular-nums text-[var(--nova-text-muted)]">
+            </Typography.Label>
+            <Typography.Caption className="tabular-nums text-[var(--nova-text-muted)]">
               {text.length}/2000
-            </span>
+            </Typography.Caption>
           </div>
           <textarea
             id="post-text"
@@ -231,7 +231,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
           />
         </div>
 
-        <div className="flex items-center gap-2">
+<div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -239,7 +239,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
               setError(null);
             }}
             aria-pressed={pollOpen}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold transition ${
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 transition ${
               pollOpen
                 ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
                 : 'border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -252,8 +252,8 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
             type="button"
             onClick={() => setStickerOpen((prev) => !prev)}
             aria-pressed={stickerOpen}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold transition ${
-              sticker
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 transition ${
+              stickerOpen
                 ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)]'
                 : 'border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             }`}
@@ -270,7 +270,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
               className="h-8 w-8 object-contain"
               emojiClassName="text-2xl"
             />
-            <span className="flex-1 truncate text-[11px] text-[var(--nova-text-secondary)]">{sticker.name}</span>
+            <Typography.Label className="flex-1 truncate text-[var(--nova-text-secondary)]">{sticker.name}</Typography.Label>
             <button
               type="button"
               onClick={() => setSticker(null)}
@@ -304,9 +304,9 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
         {pollOpen && (
           <div className="space-y-2.5 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] p-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[var(--nova-text-muted)]">
+              <Typography.Label className="text-[var(--nova-text-muted)]">
                 {t('poll.questionLabel', 'Question')}
-              </span>
+              </Typography.Label>
               <button
                 type="button"
                 onClick={() => {
@@ -315,7 +315,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
                   setPollOptions(['', '']);
                   setError(null);
                 }}
-                className="text-[10px] font-semibold text-[var(--nova-text-muted)] transition hover:text-red-400"
+                className="text-[var(--nova-text-muted)] transition hover:text-red-400"
               >
                 {t('common.remove', 'Remove')}
               </button>
@@ -363,13 +363,13 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
                 <button
                   type="button"
                   onClick={addPollOption}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-[var(--nova-accent-color)] transition hover:brightness-125"
+                  className="flex items-center gap-1 text-[var(--nova-accent-color)] transition hover:brightness-125"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {t('poll.addOption', 'Add option')}
                 </button>
               )}
-              <label className="flex items-center gap-1.5 text-[11px] text-[var(--nova-text-secondary)]">
+              <Typography.Label className="flex items-center gap-1.5 text-[var(--nova-text-secondary)]">
                 <input
                   type="checkbox"
                   checked={pollAnonymous}
@@ -377,8 +377,8 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
                   className="h-3.5 w-3.5 accent-[var(--nova-accent-color)]"
                 />
                 {t('poll.anonymousVoting', 'Anonymous voting')}
-              </label>
-              <label className="flex items-center gap-1.5 text-[11px] text-[var(--nova-text-secondary)]">
+              </Typography.Label>
+              <Typography.Label className="flex items-center gap-1.5 text-[var(--nova-text-secondary)]">
                 <input
                   type="checkbox"
                   checked={pollMultiple}
@@ -386,7 +386,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
                   className="h-3.5 w-3.5 accent-[var(--nova-accent-color)]"
                 />
                 {t('poll.multipleAnswers', 'Multiple answers')}
-              </label>
+              </Typography.Label>
             </div>
           </div>
         )}
@@ -401,9 +401,9 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
         <SchedulePicker value={schedule} onChange={setSchedule} />
 
         {error && (
-          <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-[11px] text-red-400">
+          <Typography.Label className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-red-400">
             {error}
-          </p>
+          </Typography.Label>
         )}
 
         <div className="flex items-center gap-2 pt-1">

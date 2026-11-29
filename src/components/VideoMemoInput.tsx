@@ -5,7 +5,7 @@ import React, {
   useCallback,
   useImperativeHandle,
   forwardRef} from 'react';
-import {IconVideo as Video, IconTrashX as Trash2, IconTrash as Trash, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock, IconX as X} from '@tabler/icons-react';
+import { IconVideo as Video, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconLock as Lock } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VideoNoteData } from '../types/messenger';
 
@@ -26,9 +26,9 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
   ({ onSendVideoMemo, onScheduleVideoMemo, disabled = false }, ref) => {
     const [isRecording, setIsRecording] = useState(false);
     const [isStarting, setIsStarting] = useState(false);
-    const [isPushToTalk, setIsPushToTalk] = useState(false);
+    const [_isPushToTalk, setIsPushToTalk] = useState(false);
     const [isLocked, setIsLocked] = useState(false);
-    const [isSlidingUp, setIsSlidingUp] = useState(false);
+    const [_isSlidingUp, setIsSlidingUp] = useState(false);
     const [recordingSeconds, setRecordingSeconds] = useState(0);
     const [, setSlideOffset] = useState(0);
     const [isCanceling, setIsCanceling] = useState(false);
@@ -69,7 +69,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
     const LOCK_DRAG_THRESHOLD = 50;
 
     useEffect(() => {
-      const active = isRecording || stagedVideoNote !== null;
+      const _active = isRecording || stagedVideoNote !== null;
       // no parent callback for video: kept for symmetry with voice
       return () => {};
     }, [isRecording, stagedVideoNote]);

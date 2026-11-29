@@ -1,19 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { 
-  loadAllAccounts, 
-  getActiveAccount, 
-  getActiveAccountId,
-  setActiveAccountId,
-  MULTI_ACCOUNT_STORAGE_KEY, 
-  ACTIVE_ACCOUNT_KEY,
-  addAccount,
-  switchAccount,
-  removeAccount,
-  updateAccountProfile,
-  setPrimaryAccount,
-  createAccountFromOnboarding} from './multiAccount';
+import { loadAllAccounts, getActiveAccount, getActiveAccountId, setActiveAccountId, MULTI_ACCOUNT_STORAGE_KEY, addAccount, switchAccount, removeAccount, updateAccountProfile, setPrimaryAccount, createAccountFromOnboarding } from './multiAccount';
 
 describe('multi-account core functionality', () => {
   beforeEach(() => {

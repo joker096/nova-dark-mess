@@ -25,16 +25,12 @@ export const MessageEffect: React.FC<MessageEffectProps> = ({
 
     const count = effect === 'confetti' ? 40 : effect === 'hearts' ? 20 : 24;
     const isHeart = effect === 'hearts' || effect === 'love';
-    const colors =
-
-
-      effect === 'love'
-        ? ['#ff4e18', '#ff8c42', '#ffb3a7', '#ff6b6b']
-        : effect === 'hearts'
-        ? ['#ff4e18', '#ff6b6b', '#ff8c42', '#ffb3a7']
-        : effect === 'confetti'
-        ? ['#ff4e18', '#00d2ff', '#7b2cbf', '#ffd700', '#2ecc71']
-        : ['#ff4e18', '#ff8c42', '#ffd700', '#fff'];
+    const colorMap: Record<string, string[]> = {
+      love: ['#ff4e18', '#ff8c42', '#ffb3a7', '#ff6b6b'],
+      hearts: ['#ff4e18', '#ff6b6b', '#ff8c42', '#ffb3a7'],
+      confetti: ['#ff4e18', '#00d2ff', '#7b2cbf', '#ffd700', '#2ecc71'],
+    };
+    const colors = (colorMap[effect] ?? ['#ff4e18', '#ff8c42', '#ffd700', '#fff']) as string[];
 
     const pieces: Array<HTMLElement> = [];
     for (let i = 0; i < count; i++) {
@@ -45,7 +41,7 @@ export const MessageEffect: React.FC<MessageEffectProps> = ({
       piece.style.top = '50%';
       piece.style.width = isHeart ? '1.5rem' : '0.5rem';
       piece.style.height = isHeart ? '1.5rem' : '0.5rem';
-      piece.style.color = colors[i % colors.length];
+      piece.style.color = colors![i % colors.length];
       piece.style.fontSize = isHeart ? '1.5rem' : '0.5rem';
       piece.style.lineHeight = '1';
       piece.style.pointerEvents = 'none';

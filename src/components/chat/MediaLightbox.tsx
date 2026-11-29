@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconZoomOut as ZoomOut, IconZoomIn as ZoomIn, IconDownload as Download, IconX as X } from '@tabler/icons-react';
-import { useLanguage } from '../../context/LanguageContext';
+
 import { isVideoMediaUrl } from '../../components/ChatScreen';
 import { TFunction } from 'i18next';
 
@@ -35,7 +35,9 @@ export function MediaLightbox({
   onDownload,
 }: MediaLightboxProps) {
   const content = useMemo(() => {
-    if (!mediaLightbox) return null;
+    if (!mediaLightbox || mediaLightbox.urls.length === 0) return null;
+
+    const currentImage = mediaLightbox.urls[mediaLightbox.index]!;
 
     return (
       <div
@@ -67,9 +69,9 @@ export function MediaLightbox({
               <ChevronLeft className="h-5 w-5" />
             </button>
           )}
-          {isVideoMediaUrl(mediaLightbox.urls[mediaLightbox.index]) ? (
+          {isVideoMediaUrl(currentImage) ? (
             <video
-              src={mediaLightbox.urls[mediaLightbox.index]}
+              src={currentImage}
               controls
               autoPlay
               playsInline
@@ -77,7 +79,7 @@ export function MediaLightbox({
             />
           ) : (
             <img
-              src={mediaLightbox.urls[mediaLightbox.index]}
+              src={currentImage}
               alt={`Media ${mediaLightbox.index + 1}`}
               className="max-h-[80vh] max-w-[90vw] rounded-lg"
               style={{ transform: `scale(${mediaScale}) translate(${mediaPosition.x}px, ${mediaPosition.y}px)` }}
@@ -98,7 +100,7 @@ export function MediaLightbox({
               {mediaLightbox.index + 1} / {mediaLightbox.urls.length}
             </span>
           )}
-          {!isVideoMediaUrl(mediaLightbox.urls[mediaLightbox.index]) && mediaScale > 1 && (
+          {!isVideoMediaUrl(currentImage) && mediaScale > 1 && (
             <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
               <button
                 type="button"

@@ -8,21 +8,7 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import {
-  IconBell as BellIcon,
-  IconVolumeOff as VolumeXIcon,
-  IconDeviceMobileVibration as VibrationIcon,
-  IconMessage2 as MessageSquareIcon,
-  IconUsers as UsersIcon,
-  IconSpeakerphone as MegaphoneIcon,
-  IconRobot as BotIcon,
-  IconChevronRight as ChevronRightIcon,
-  IconStar as StarIcon,
-  IconVolume2 as Volume2Icon,
-  IconX as XIcon,
-  IconSearch as SearchIcon,
-  IconUser as UserIcon,
-} from '@tabler/icons-react';
+import { IconBell as BellIcon, IconVolumeOff as VolumeXIcon, IconDeviceMobileVibration as VibrationIcon, IconMessage2 as MessageSquareIcon, IconUsers as UsersIcon, IconSpeakerphone as MegaphoneIcon, IconRobot as BotIcon, IconVolume2 as Volume2Icon, IconX as XIcon, IconUser as UserIcon } from '@tabler/icons-react';
 import { SOUND_IDS, SOUNDS, playSound, saveSoundId, loadSoundId, type SoundId } from '../../../lib/notifications/sounds';
 import { getMutedContacts, getPriorityContacts, setNotificationException, getNotificationExceptions, type NotificationLevel } from '../../../lib/notifications/notificationPrefs';
 import { CONTACT_PROFILES } from '../../../data/mockMessengerData';
@@ -97,11 +83,11 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
     const items = isMutedList
       ? (list as Array<{ contactId: string; remainingMs: number }>).map(c => ({ id: c.contactId, level: exceptions[c.contactId] || 'none' as NotificationLevel }))
       : (list as string[]).map(c => ({ id: c, level: exceptions[c] || 'none' as NotificationLevel }));
-    const filtered = useMemo(() => {
+    const filtered = (() => {
       if (!search) return items;
       const q = search.toLowerCase();
       return items.filter((c) => getContactName(c.id).toLowerCase().includes(q));
-    }, [items, search]);
+    })();
 
     return (
       <div className="space-y-2">
@@ -316,4 +302,4 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
   );
 });
 
-import { IconCheck as Check, IconX as X } from '@tabler/icons-react';
+import { IconCheck as Check } from '@tabler/icons-react';

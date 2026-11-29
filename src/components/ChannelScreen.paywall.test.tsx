@@ -9,8 +9,10 @@ vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
     t: (key: string, options?: unknown) => {
       if (typeof options === 'string') return options;
-      if (options && typeof options === 'object' && 'defaultValue' in options) {
-        return String((options as { defaultValue: unknown }).defaultValue);
+      if (options && typeof options === 'object') {
+        const values = options as Record<string, unknown>;
+        const template = 'defaultValue' in values ? String(values.defaultValue) : key;
+        return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values[name] ?? ''));
       }
       return key;
     },
@@ -52,6 +54,33 @@ vi.mock('../hooks/useChannelAccess', () => ({
     refresh: accessState.refresh,
     unlockEpoch: accessState.unlockEpoch,
   }),
+}));
+
+const grantHolder = vi.hoisted(() => ({
+  value: {
+    running: false,
+    lastRunAt: null as number | null,
+    lastGranted: 0 as number,
+    lastError: null as string | null,
+    entries: [] as Array<{
+      channelId: string;
+      result?: {
+        channelId: string;
+        epoch: number | null;
+        skipped: boolean;
+        pending: number;
+        targets: number;
+        granted: number;
+        failed: unknown[];
+        rejected: unknown[];
+      };
+      error?: string;
+    }>,
+  },
+}));
+
+vi.mock('../hooks/useChannelGrantDaemon', () => ({
+  useGrantDaemonStatus: () => grantHolder.value,
 }));
 
 const feedPostsHolder = vi.hoisted(() => ({ value: [] as ChannelPost[] }));
@@ -138,6 +167,13 @@ describe('ChannelScreen paid channel paywall', () => {
     accessState.requestAccess.mockClear();
     accessState.refresh.mockClear();
     feedPostsHolder.value = [];
+    grantHolder.value = {
+      running: false,
+      lastRunAt: null,
+      lastGranted: 0,
+      lastError: null,
+      entries: [],
+    };
   });
 
   it('locks everything but the newest post and shows the paywall', () => {
@@ -212,6 +248,42 @@ describe('ChannelScreen paid channel paywall', () => {
     expect(screen.queryByTestId('paid-channel-paywall')).not.toBeInTheDocument();
     expect(screen.queryAllByTestId('locked-channel-post')).toHaveLength(0);
     expect(screen.getByText('Locked title')).toBeInTheDocument();
+  });
+
+  it('shows the owner the awaiting-key count and grant daemon status', () => {
+    grantHolder.value = {
+      running: false,
+      lastRunAt: new Date(2026, 10, 28, 12, 5, 0).getTime(),
+      lastGranted: 1,
+      lastError: null,
+      entries: [
+        {
+          channelId: paidChannel.id,
+          result: {
+            channelId: paidChannel.id,
+            epoch: 1,
+            skipped: false,
+            pending: 2,
+            targets: 3,
+            granted: 1,
+            failed: [],
+            rejected: [],
+          },
+        },
+      ],
+    };
+    renderChannel({ ...paidChannel, isOwned: true });
+
+    expect(screen.getByTestId('channel-grant-pending')).toHaveTextContent('2 awaiting key');
+    expect(screen.getByTestId('channel-grant-daemon')).toHaveTextContent('Daemon active');
+    expect(screen.getByText('1 granted')).toBeInTheDocument();
+    expect(screen.getByText('Checked at 12:05 PM')).toBeInTheDocument();
+  });
+
+  it('does not show the grant panel to subscribers', () => {
+    renderChannel();
+
+    expect(screen.queryByTestId('channel-grant-status')).not.toBeInTheDocument();
   });
 
   it('leaves free channels untouched', () => {

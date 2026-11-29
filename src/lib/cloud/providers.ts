@@ -3,7 +3,7 @@
  * Unified interface for cloud storage providers
  */
 
-import { CloudProvider, CloudFileReference, CloudTokens, SyncState, PendingUpload } from './crypto';
+import { CloudProvider, CloudTokens } from './crypto';
 
 export interface UploadProgress {
   loaded: number;
@@ -70,10 +70,11 @@ export interface ProviderCapabilities {
 export abstract class CloudProviderBase {
   protected config: CloudProviderConfig;
   protected tokens: CloudTokens | null = null;
-  protected abstract providerName: CloudProvider;
+  protected readonly providerName: CloudProvider;
 
-  constructor(config: CloudProviderConfig) {
+  constructor(config: CloudProviderConfig, providerName: CloudProvider) {
     this.config = config;
+    this.providerName = providerName;
   }
 
   abstract getAuthUrl(state: string, codeChallenge?: string): string;
@@ -100,6 +101,7 @@ export abstract class CloudProviderBase {
   abstract listFiles(options?: ListFilesOptions): Promise<ListFilesResult>;
   abstract getQuota(): Promise<{ used: number; total: number }>;
   abstract searchFiles(query: string, pageSize?: number): Promise<FileMetadata[]>;
+  abstract getCapabilities(): ProviderCapabilities;
 
   setTokens(tokens: CloudTokens): void {
     this.tokens = tokens;
@@ -113,7 +115,7 @@ export abstract class CloudProviderBase {
     return this.tokens !== null && this.tokens.expiresAt > Date.now();
   }
 
-  protected async makeRequest<T>(
+  protected async makeRequest<T = unknown>(
     url: string,
     options: RequestInit = {}
   ): Promise<T> {
@@ -140,7 +142,7 @@ export abstract class CloudProviderBase {
     }
 
     if (response.status === 204) return {} as T;
-    return response.json();
+    return response.json() as Promise<T>;
   }
 
   protected async refreshTokens(): Promise<void> {
@@ -156,8 +158,6 @@ export abstract class CloudProviderBase {
  * Google Drive Provider
  */
 export class GoogleDriveProvider extends CloudProviderBase {
-  protected providerName: CloudProvider = 'google';
-
   static readonly CONFIG: CloudProviderConfig = {
     clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID || '',
     clientSecret: import.meta.env.VITE_GOOGLE_CLIENT_SECRET || '',
@@ -174,11 +174,7 @@ export class GoogleDriveProvider extends CloudProviderBase {
   private apiUrl = 'https://www.googleapis.com/drive/v3';
 
   constructor() {
-    super(GoogleDriveProvider.CONFIG);
-  }
-
-  protected get providerName(): CloudProvider {
-    return 'google';
+    super(GoogleDriveProvider.CONFIG, 'google');
   }
 
   getAuthUrl(state: string, codeChallenge?: string): string {
@@ -281,7 +277,7 @@ export class GoogleDriveProvider extends CloudProviderBase {
   async uploadFile(
     data: Uint8Array,
     metadata: { name: string; mimeType: string; parentId?: string },
-    onProgress?: (progress: { loaded: number; total: number; percentage: number }) => void
+    _onProgress?: (progress: { loaded: number; total: number; percentage: number }) => void
   ): Promise<{ fileId: string; etag: string; size: number; mimeType: string; webViewLink?: string; downloadLink?: string }> {
     if (!this.tokens) throw new Error('Not authenticated');
 
@@ -293,7 +289,8 @@ export class GoogleDriveProvider extends CloudProviderBase {
 
     const formData = new FormData();
     formData.append('metadata', new Blob([JSON.stringify(metadataBody)], { type: 'application/json' }));
-    formData.append('file', new Blob([data], { type: metadata.mimeType }), metadata.name);
+    const fileBytes = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
+    formData.append('file', new Blob([fileBytes], { type: metadata.mimeType }), metadata.name);
 
     const response = await fetch(`${this.baseUrl}/files?uploadType=multipart&fields=id,size,md5Checksum,mimeType,webViewLink,webContentLink`, {
       method: 'POST',
@@ -410,7 +407,14 @@ export class GoogleDriveProvider extends CloudProviderBase {
   }
 
   async downloadFile(fileId: string): Promise<Uint8Array> {
-    const response = await this.makeRequest(`${this.apiUrl}/files/${fileId}?alt=media`);
+    if (!this.tokens || !this.isAuthenticated()) throw new Error('Not authenticated');
+    const response = await fetch(`${this.apiUrl}/files/${fileId}?alt=media`, {
+      headers: { Authorization: `Bearer ${this.tokens.accessToken}` },
+    });
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`API error: ${response.status} ${errorText}`);
+    }
     return new Uint8Array(await response.arrayBuffer());
   }
 
@@ -447,7 +451,7 @@ export class GoogleDriveProvider extends CloudProviderBase {
   }
 
   async getQuota(): Promise<{ used: number; total: number }> {
-    const data = await this.makeRequest(`${this.apiUrl}/about?fields=storageQuota`);
+    const data = await this.makeRequest<{ storageQuota?: { usage?: string; limit?: string } }>(`${this.apiUrl}/about?fields=storageQuota`);
     return {
       used: parseInt(data.storageQuota?.usage || '0'),
       total: parseInt(data.storageQuota?.limit || '0') || 15 * 1024 * 1024 * 1024, // 15GB default
@@ -460,7 +464,7 @@ export class GoogleDriveProvider extends CloudProviderBase {
       pageSize: pageSize.toString(),
       fields: 'files(id,name,mimeType,size,md5Checksum,createdTime,modifiedTime,parents,webViewLink,webContentLink,thumbnailLink)',
     });
-    const data = await this.makeRequest(`${this.apiUrl}/files?${params.toString()}`);
+    const data = await this.makeRequest<{ files?: FileMetadata[] }>(`${this.apiUrl}/files?${params.toString()}`);
     return data.files || [];
   }
 
@@ -482,8 +486,6 @@ export class GoogleDriveProvider extends CloudProviderBase {
  * OneDrive (Microsoft Graph) Provider
  */
 export class OneDriveProvider extends CloudProviderBase {
-  protected providerName: CloudProvider = 'onedrive';
-
   static readonly CONFIG: CloudProviderConfig = {
     clientId: import.meta.env.VITE_MS_CLIENT_ID || '',
     clientSecret: import.meta.env.VITE_MS_CLIENT_SECRET || '',
@@ -495,8 +497,8 @@ export class OneDriveProvider extends CloudProviderBase {
 
   private baseUrl = 'https://graph.microsoft.com/v1.0/me/drive';
 
-  protected get providerName(): CloudProvider {
-    return 'onedrive';
+  constructor() {
+    super(OneDriveProvider.CONFIG, 'onedrive');
   }
 
   getAuthUrl(state: string, codeChallenge?: string): string {
@@ -612,7 +614,7 @@ export class OneDriveProvider extends CloudProviderBase {
           Authorization: `Bearer ${this.tokens!.accessToken}`,
           'Content-Type': metadata.mimeType,
         },
-        body: data,
+        body: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer,
       });
 
       if (!response.ok) {
@@ -667,7 +669,6 @@ export class OneDriveProvider extends CloudProviderBase {
 
     while (uploaded < totalSize) {
       const chunk = data.slice(uploaded, Math.min(uploaded + chunkSize, totalSize));
-      const isLast = uploaded + chunk.length >= totalSize;
       
       const rangeStart = uploaded;
       const rangeEnd = Math.min(uploaded + chunkSize, totalSize) - 1;
@@ -794,7 +795,7 @@ export class OneDriveProvider extends CloudProviderBase {
 /**
  * Provider Factory
  */
-export function createProvider(provider: CloudProvider, config?: Partial<CloudProviderConfig>): CloudProviderBase {
+export function createProvider(provider: CloudProvider, _config?: Partial<CloudProviderConfig>): CloudProviderBase {
   switch (provider) {
     case 'google':
       return new GoogleDriveProvider();

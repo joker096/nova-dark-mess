@@ -92,7 +92,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         className={`flex items-center gap-2 rounded-xl transition-all duration-200 border border-white/10 bg-[#1a1b26] hover:bg-[#22242f] text-white/90 hover:text-white shadow-md backdrop-blur-sm cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm'
         }`}
-        title="Change Language / Змінити мову / Сменить язык"
+        title={t('settings.changeLanguage')}
       >
         <span className="text-base leading-none">{currentLang.flag}</span>
         <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : (

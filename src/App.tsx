@@ -12,7 +12,8 @@ import {
 import {
   NovaIconButton,
   NovaTooltip,
-  NovaBadge} from './lib/ui';
+  NovaBadge,
+  Typography} from './lib/ui';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -92,7 +93,9 @@ const preloadScreenChunks = () => {
   };
   const step = () => {
     const loader = loaders[next++];
-    void loader().finally(schedule);
+    if (loader) {
+      void loader().finally(schedule);
+    }
   };
   schedule();
 };
@@ -529,14 +532,14 @@ export default function App() {
   // Central navigation: push the current view onto the history stack, then
   // switch to the requested screen (updating the relevant active ids).
   const navigate = useCallback(
-    (screen: ScreenId, opts?: { chatId?: string; profileId?: string; channelId?: string }) => {
+    (screen: ScreenId, params?: any) => {
       setNavHistory((h) => [
         ...h,
         { screen: currentScreen, chatId: activeChatId, profileId: activeProfileId, channelId: activeChannelId },
       ]);
-      if (opts?.chatId) setActiveChatId(opts.chatId);
-      if (opts?.profileId) setActiveProfileId(opts.profileId);
-      if (opts?.channelId) setActiveChannelId(opts.channelId);
+      if (params?.chatId) setActiveChatId(params.chatId);
+      if (params?.profileId) setActiveProfileId(params.profileId);
+      if (params?.channelId) setActiveChannelId(params.channelId);
       setCurrentScreen(screen);
 
       // Update bottom nav tab for mobile when navigating to main tabs
@@ -561,6 +564,7 @@ export default function App() {
         return h;
       }
       const prev = h[h.length - 1];
+      if (!prev) return h;
       setActiveChatId(prev.chatId);
       setActiveProfileId(prev.profileId);
       setActiveChannelId(prev.channelId);
@@ -573,12 +577,12 @@ export default function App() {
   // signaling client uses the configured WebSocket endpoint when available;
   // without one it falls back to the in-page BroadcastChannel bus (same
   // browser/tabs only), which is not a remote transport.
-  useEffect(() => {
+useEffect(() => {
     if (!identity || !setP2PManager) return;
     let manager: P2PManager | null = null;
     let signaling: P2PSignalingClient | null = null;
     let relay: MeshRelay | null = null;
-    let transportManager: TransportManager | null = null;
+    const transportManagerRef = { current: null as TransportManager | null };
     let unsubscribeCallInvite: (() => void) | null = null;
     const start = async () => {
       signaling = new P2PSignalingClient({
@@ -628,19 +632,20 @@ export default function App() {
         },
       };
 
-      const transportManager = new TransportManager({
+      const transportManagerInstance = new TransportManager({
         backends: [meshBackend],
         autoProbeInterval: 30_000,
         probeTimeout: 5_000,
         failoverThreshold: 3,
       });
-      await transportManager.connect();
+      await transportManagerInstance.connect();
+      transportManagerRef.current = transportManagerInstance;
 
       manager = new P2PManager({ 
         identity, 
         signaling, 
         relay,
-        transportManager,
+        transportManager: transportManagerRef.current,
         // B4: every bundle the transport accepts (including a bot's) goes
         // through the key-change journal, so a rotated bot key is recorded the
         // same way a contact's is.
@@ -716,10 +721,10 @@ export default function App() {
       setP2PManager(manager);
     };
     void start();
-    return () => {
+return () => {
       manager?.close();
-      transportManager?.disconnect();
-      unsubscribeCallInvite();
+      (transportManagerRef.current as any)?.disconnect?.();
+      unsubscribeCallInvite?.();
       signaling?.close();
       setCallSignaling(null);
       relay?.close();
@@ -1117,9 +1122,9 @@ export default function App() {
                 />
               </NovaTooltip>
               <MapPin className="w-5 h-5 shrink-0 text-[var(--nova-accent-color)]" />
-            <h1 className="min-w-0 truncate text-[15px] font-bold text-[var(--nova-text-primary)]">
+            <Typography.Title size="md" className="min-w-0 truncate text-[var(--nova-text-primary)]">
                 {t('meshMap.title')}
-              </h1>
+              </Typography.Title>
             </header>
             <div className="flex-1 min-h-0 p-3">
               <MeshMapScreen
@@ -1443,7 +1448,7 @@ export default function App() {
                 <h3 className="font-bold text-sm text-[var(--nova-text-primary)] truncate">
                   {pendingInvite.groupName}
                 </h3>
-                <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.joinTitle')}</p>
+                <Typography.Caption className="text-[var(--nova-text-muted)]">{t('chat.joinTitle')}</Typography.Caption>
               </div>
             </div>
             <p className="text-xs leading-relaxed text-[var(--nova-text-secondary)]">

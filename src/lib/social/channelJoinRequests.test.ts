@@ -1,13 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import {
-  getPendingChannelJoinRequests,
-  loadChannelJoinRequests,
-  saveChannelJoinRequests,
-  setChannelJoinRequestStatus,
-  upsertChannelJoinRequest,
-} from './channelJoinRequests';
+import { getPendingChannelJoinRequests, loadChannelJoinRequests, setChannelJoinRequestStatus, upsertChannelJoinRequest } from './channelJoinRequests';
 
 beforeEach(() => {
   localStorage.clear();

@@ -34,9 +34,10 @@ import {
   clearPinFailures,
   getPinLockoutUntil,
   recordPinFailure,
-  requestPinReset,
-  isPinResetAllowed,
-  clearPinResetRequest} from '../lib/security/pinAttemptLimiter';
+  clearPinResetRequest,
+  requestPinReset as requestPinResetBase,
+  isPinResetAllowed as isPinResetAllowedBase,
+} from '../lib/security/pinAttemptLimiter';
 import { createKeychain } from '../lib/storage/keychain';
 import { checkPin, hashPin } from '../lib/security/pinHash';
 import {
@@ -782,15 +783,15 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const requestPinReset = useCallback((): number => {
-    return requestPinReset();
+    return requestPinResetBase();
   }, []);
 
   const isPinResetAllowed = useCallback((): boolean => {
-    return isPinResetAllowed();
+    return isPinResetAllowedBase();
   }, []);
 
   const performPinReset = useCallback(async (): Promise<void> => {
-    if (!isPinResetAllowed()) {
+    if (!isPinResetAllowedBase()) {
       throw new Error('PIN reset not yet allowed. Wait 7 days after request.');
     }
     clearPinFailures();
