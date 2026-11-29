@@ -323,10 +323,10 @@ export const InfoHint: React.FC<{ label: string; onClick?: () => void; className
   </button>
 );
 
-import type { SettingsTabConfig } from './types';
+import type { TabConfig } from './types';
 
 export const SettingsTabs: React.FC<{
-  tabs: SettingsTabConfig[];
+  tabs: TabConfig[];
   active: string;
   onChange: (key: string) => void;
   className?: string;

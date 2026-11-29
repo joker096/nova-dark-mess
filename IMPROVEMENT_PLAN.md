@@ -151,7 +151,11 @@
   - ✅ `InstallConsentModal` - Bot install permissions
   - ✅ `DevRegistryModal` - Create local bots
   - ✅ `InstallFromFileModal` - Install bots from JSON manifest
-- ⏳ Consolidate duplicate types between `src/types/` and module types
+- ✅ Consolidate duplicate types between `src/types/` and module types:
+  - ✅ Created unified `TabConfig` type in `src/components/settings/types.ts`
+  - ✅ Merged `SettingsTabConfig` from `SettingsRegistry.tsx` and `settingsPrimitives.tsx`
+  - ✅ Updated `SettingsModalOptimized.tsx`, `SettingsModal.tsx`, `FolderModal.tsx` to use unified type
+  - ✅ Added `translationKey` field for proper i18n support
 
 ### 14. Testing Infrastructure
 - Fix Vitest config for parallel runs

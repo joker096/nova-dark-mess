@@ -7,11 +7,12 @@ import {
   IconShieldExclamation as ShieldExclamationIcon,
   IconInfoCircle as InfoIcon,
 } from '@tabler/icons-react';
-import type { SettingsTabConfig, SettingsTabId, createTabConfig } from './types';
+import { createTabConfig } from './types';
+import type { TabConfig, SettingsTabId } from './types';
 
-const tabRegistry: SettingsTabConfig[] = [];
+const tabRegistry: TabConfig[] = [];
 
-export function registerSettingsTab(config: SettingsTabConfig): void {
+export function registerSettingsTab(config: TabConfig): void {
   const existingIndex = tabRegistry.findIndex((t) => t.id === config.id);
   if (existingIndex >= 0) {
     tabRegistry[existingIndex] = config;
@@ -21,11 +22,11 @@ export function registerSettingsTab(config: SettingsTabConfig): void {
   tabRegistry.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
-export function getSettingsTabs(): SettingsTabConfig[] {
+export function getSettingsTabs(): TabConfig[] {
   return [...tabRegistry];
 }
 
-export function getSettingsTab(id: SettingsTabId): SettingsTabConfig | undefined {
+export function getSettingsTab(id: SettingsTabId): TabConfig | undefined {
   return tabRegistry.find((t) => t.id === id);
 }
 
@@ -107,74 +108,3 @@ registerSettingsTab(
   })
 );
 
-registerSettingsTab(
-  createTabConfig(
-    'general',
-    'General',
-    <SettingsIcon className="w-4 h-4" />,
-    lazy(() => import('./tabs/GeneralTab').then((m) => ({ default: m.GeneralTab }))),
-    10,
-    undefined,
-    '⌘1'
-  )
-);
-
-registerSettingsTab(
-  createTabConfig(
-    'notifications',
-    'Notifications',
-    <BellIcon className="w-4 h-4" />,
-    lazy(() => import('./tabs/NotificationsTab').then((m) => ({ default: m.NotificationsTab }))),
-    20,
-    undefined,
-    '⌘2'
-  )
-);
-
-registerSettingsTab(
-  createTabConfig(
-    'privacy',
-    'Privacy',
-    <LockIcon className="w-4 h-4" />,
-    lazy(() => import('./tabs/PrivacyTab').then((m) => ({ default: m.PrivacyTab }))),
-    30,
-    undefined,
-    '⌘3'
-  )
-);
-
-registerSettingsTab(
-  createTabConfig(
-    'data',
-    'Data',
-    <DatabaseIcon className="w-4 h-4" />,
-    lazy(() => import('./tabs/DataTab').then((m) => ({ default: m.DataTab }))),
-    40,
-    undefined,
-    '⌘4'
-  )
-);
-
-registerSettingsTab(
-  createTabConfig(
-    'advanced',
-    'Advanced',
-    <ShieldExclamationIcon className="w-4 h-4" />,
-    lazy(() => import('./tabs/AdvancedTab').then((m) => ({ default: m.AdvancedTab }))),
-    50,
-    undefined,
-    '⌘5'
-  )
-);
-
-registerSettingsTab(
-  createTabConfig(
-    'about',
-    'About',
-    <InfoIcon className="w-4 h-4" />,
-    lazy(() => import('./tabs/AboutTab').then((m) => ({ default: m.AboutTab }))),
-    60,
-    undefined,
-    '⌘6'
-  )
-);

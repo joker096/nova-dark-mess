@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MeshRadar } from './MeshRadar';
 import { MeshMap } from './MeshMap';
 import {IconVideo as Video, IconSearch as Search, IconPalette as Palette, IconPin as Pin, IconLock as Lock, IconFolder as Folder} from '@tabler/icons-react';
+import { useLanguage } from '../context/LanguageContext';
 import {
   NovaButton,
   NovaInput,
@@ -15,6 +16,7 @@ import {
   ScrollableRow} from '../lib/ui';
 
 export const UIShowcase = () => {
+  const { t } = useLanguage();
   const [modalOpen, setModalOpen] = useState(false);
   const [toggle1, setToggle1] = useState(true);
   const [toggle2, setToggle2] = useState(false);
@@ -22,8 +24,8 @@ export const UIShowcase = () => {
   return (
     <div className="p-8 md:p-12 space-y-8 max-w-4xl mx-auto">
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-[var(--nova-text-primary)]">UI Components Showcase</h1>
-        <p className="text-[var(--nova-text-secondary)]">Все переиспользуемые компоненты системы дизайна Nova</p>
+        <h1 className="text-2xl font-bold text-[var(--nova-text-primary)]">{t('uiShowcase.title')}</h1>
+        <p className="text-[var(--nova-text-secondary)]">{t('uiShowcase.subtitle')}</p>
       </div>
 
       {/* NovaButton */}
@@ -49,14 +51,14 @@ export const UIShowcase = () => {
             Danger
           </NovaButton>
           <NovaButton variant="ghost" badge="3" onClick={() => {}}>
-            With Badge
+            {t('uiShowcase.withBadge')}
           </NovaButton>
           <NovaButton variant="ghost" disabled onClick={() => {}}>
-            Disabled
+            {t('uiShowcase.disabled')}
           </NovaButton>
-          <NovaButton variant="ghost" onClick={() => setModalOpen(true)} title="Open Modal">
+          <NovaButton variant="ghost" onClick={() => setModalOpen(true)} title={t('uiShowcase.openModal')}>
             <Video className="w-3.5 h-3.5 mr-1.5" />
-            Open Modal
+            {t('uiShowcase.openModal')}
           </NovaButton>
         </div>
       </section>
@@ -65,14 +67,14 @@ export const UIShowcase = () => {
       <section className="rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] p-6">
         <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] mb-4">NovaInput</h2>
         <div className="space-y-4 max-w-md">
-          <NovaInput label="Username" placeholder="Enter your username" />
-          <NovaInput label="Email" placeholder="email@example.com" error="Invalid email address" />
+          <NovaInput label={t('uiShowcase.username')} placeholder={t('uiShowcase.enterUsername')} />
+          <NovaInput label={t('uiShowcase.email')} placeholder="email@example.com" error={t('uiShowcase.invalidEmail')} />
           <NovaInput
-            label="Bio"
-            placeholder="Tell us about yourself"
-            helperText="Max 200 characters"
+            label={t('uiShowcase.bio')}
+            placeholder={t('uiShowcase.tellAboutYourself')}
+            helperText={t('uiShowcase.max200Chars')}
           />
-          <NovaInput label="Disabled Input" placeholder="Cannot edit" disabled />
+          <NovaInput label={t('uiShowcase.disabledInput')} placeholder={t('uiShowcase.cannotEdit')} disabled />
         </div>
       </section>
 
@@ -80,9 +82,9 @@ export const UIShowcase = () => {
       <section className="rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] p-6">
         <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] mb-4">NovaToggle</h2>
         <div className="space-y-4 max-w-md">
-          <NovaToggle label="Notifications" checked={toggle1} onChange={setToggle1} />
-          <NovaToggle label="Vibration" checked={toggle2} onChange={setToggle2} />
-          <NovaToggle label="Disabled Toggle" disabled />
+          <NovaToggle label={t('uiShowcase.notifications')} checked={toggle1} onChange={setToggle1} />
+          <NovaToggle label={t('uiShowcase.vibration')} checked={toggle2} onChange={setToggle2} />
+          <NovaToggle label={t('uiShowcase.disabledToggle')} disabled />
         </div>
       </section>
 
@@ -91,16 +93,16 @@ export const UIShowcase = () => {
         <h2 className="text-lg font-semibold text-[var(--nova-text-primary)] mb-4">NovaCard</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <NovaCard variant="default" padding="md">
-            <div className="text-sm text-[#8c919d]">Default</div>
+            <div className="text-sm text-[#8c919d]">{t('uiShowcase.default')}</div>
           </NovaCard>
           <NovaCard variant="elevated" padding="md">
-            <div className="text-sm text-[#8c919d]">Elevated</div>
+            <div className="text-sm text-[#8c919d]">{t('uiShowcase.elevated')}</div>
           </NovaCard>
           <NovaCard variant="outline" padding="md">
-            <div className="text-sm text-[#8c919d]">Outline</div>
+            <div className="text-sm text-[#8c919d]">{t('uiShowcase.outline')}</div>
           </NovaCard>
           <NovaCard variant="accent" padding="md">
-            <div className="text-sm text-[var(--nova-accent-color,#ff4e18)]">Accent</div>
+            <div className="text-sm text-[var(--nova-accent-color,#ff4e18)]">{t('uiShowcase.accent')}</div>
           </NovaCard>
         </div>
       </section>
@@ -118,11 +120,11 @@ export const UIShowcase = () => {
         <div className="mt-4 text-xs text-[#6b7280]">
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-            <span>Online</span>
+            <span>{t('uiShowcase.online')}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]" />
-            <span>Away</span>
+            <span>{t('uiShowcase.away')}</span>
           </div>
         </div>
       </section>
@@ -192,25 +194,25 @@ export const UIShowcase = () => {
           <MeshMap />
         </div>
       </section>
-      <NovaButton variant="accent" onClick={() => setModalOpen(true)} title="Open demo modal">
-        Open Modal Demo
+      <NovaButton variant="accent" onClick={() => setModalOpen(true)} title={t('uiShowcase.openDemoModal')}>
+        {t('uiShowcase.openModalDemo')}
       </NovaButton>
 
       {/* NovaModal */}
       <NovaModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Demo Modal"
+        title={t('uiShowcase.demoModal')}
         maxWidth="md"
       >
         <div className="space-y-4">
-          <p className="text-[var(--nova-text-primary)]">Это демонстрационное модальное окноbuilt на основе <code className="bg-[var(--nova-overlay-weak)] px-1 py-0.5 rounded">NovaModal</code>.</p>
+          <p className="text-[var(--nova-text-primary)]">{t('uiShowcase.modalDescription')}</p>
           <div className="flex gap-3 pt-4">
             <NovaButton variant="ghost" onClick={() => setModalOpen(false)}>
-              Отмена
+              {t('uiShowcase.cancel')}
             </NovaButton>
             <NovaButton variant="accent" onClick={() => setModalOpen(false)}>
-              Сохранить
+              {t('uiShowcase.save')}
             </NovaButton>
           </div>
         </div>
@@ -227,7 +229,7 @@ export const UIShowcase = () => {
               variant="ghost"
               size="sm"
               onClick={() => {}}
-              title={`Item ${i + 1}`}
+              title={t('uiShowcase.item', { defaultValue: `Item ${i + 1}` })}
             >
               <span className="text-lg">{icon}</span>
             </NovaButton>
@@ -243,26 +245,26 @@ export const UIShowcase = () => {
         </p>
         <div className="space-y-2">
           <NovaButton variant="ghost" size="sm" onClick={() => {}} disabled>
-            WebRTC (priority: 1)
+            {t('uiShowcase.webRTC')}
           </NovaButton>
           <NovaButton variant="ghost" size="sm" onClick={() => {}} disabled>
-            WebSocket (priority: 2)
+            {t('uiShowcase.webSocket')}
           </NovaButton>
           <NovaButton variant="ghost" size="sm" onClick={() => {}} disabled>
-            Mesh relay (priority: 3)
+            {t('uiShowcase.meshRelay')}
           </NovaButton>
           <NovaButton variant="ghost" size="sm" onClick={() => {}} disabled>
-            Tor/SOCKS5 (priority: 4)
+            {t('uiShowcase.torSocks5')}
           </NovaButton>
         </div>
         <div className="mt-3 text-[10px] text-[var(--nova-text-secondary)] flex gap-4">
           <div className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[var(--nova-text-primary)]" />
-            <span>Auto-failover: enabled</span>
+            <span>{t('uiShowcase.autoFailoverEnabled')}</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[var(--nova-text-primary)]" />
-            <span>Probe interval: 30s</span>
+            <span>{t('uiShowcase.probeInterval30s')}</span>
           </div>
         </div>
       </section>

@@ -132,6 +132,7 @@ import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
 import { useSettings } from '../context/SettingsContext';
+import type { TabConfig } from './settings/types';
 import { GeneralTab } from './settings/tabs/GeneralTab';
 import { NotificationsTab } from './settings/tabs/NotificationsTab';
 import { PrivacyTab } from './settings/tabs/PrivacyTab';
@@ -1541,13 +1542,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     : t('settings.premiumUpgrade');
 
   // Tab config
-  const tabs = [
-    { key: 'general' as const, label: t('settings.tabGeneral'), icon: <SlidersHorizontal className="w-4 h-4" />, testId: 'settings-tab-general' },
-    { key: 'notifications' as const, label: t('settings.tabNotifications'), icon: <Bell className="w-4 h-4" />, testId: 'settings-tab-notifications' },
-    { key: 'privacy' as const, label: t('settings.tabPrivacy'), icon: <Shield className="w-4 h-4" />, testId: 'settings-tab-privacy' },
-    { key: 'advanced' as const, label: t('settings.tabAdvanced'), icon: <LayoutGrid className="w-4 h-4" />, testId: 'settings-tab-advanced' },
-    { key: 'data' as const, label: t('settings.tabData'), icon: <Database className="w-4 h-4" />, testId: 'settings-tab-data' },
-    { key: 'about' as const, label: t('settings.tabAbout'), icon: <Info className="w-4 h-4" />, testId: 'settings-tab-about' },
+  const tabs: TabConfig[] = [
+    { id: 'general', label: t('settings.tabGeneral'), translationKey: 'settings.tabGeneral', icon: <SlidersHorizontal className="w-4 h-4" />, testId: 'settings-tab-general' },
+    { id: 'notifications', label: t('settings.tabNotifications'), translationKey: 'settings.tabNotifications', icon: <Bell className="w-4 h-4" />, testId: 'settings-tab-notifications' },
+    { id: 'privacy', label: t('settings.tabPrivacy'), translationKey: 'settings.tabPrivacy', icon: <Shield className="w-4 h-4" />, testId: 'settings-tab-privacy' },
+    { id: 'advanced', label: t('settings.tabAdvanced'), translationKey: 'settings.tabAdvanced', icon: <LayoutGrid className="w-4 h-4" />, testId: 'settings-tab-advanced' },
+    { id: 'data', label: t('settings.tabData'), translationKey: 'settings.tabData', icon: <Database className="w-4 h-4" />, testId: 'settings-tab-data' },
+    { id: 'about', label: t('settings.tabAbout'), translationKey: 'settings.tabAbout', icon: <Info className="w-4 h-4" />, testId: 'settings-tab-about' },
   ];
 
   return (
@@ -2939,7 +2940,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devDesc}
                     onChange={(e) => setDevDesc(e.target.value)}
-                    placeholder="Optional description"
+                    placeholder={t('settings.optionalDescription')}
                     className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>

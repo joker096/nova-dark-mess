@@ -1293,6 +1293,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     left: number;
   } | null>(null);
   const pickerTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const reactionPickerRef = useRef<HTMLDivElement | null>(null);
   const [hoverActionsMsgId, setHoverActionsMsgId] = useState<string | null>(null);
   // One ref per message so the floating menu anchors to the bubble that opened it.
   const hoverActionsTriggerRefs = useRef(new Map<string, { current: HTMLButtonElement | null }>());
@@ -1334,7 +1335,13 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       return;
     }
     const viewportWidth = window.innerWidth;
-    const pickerWidth = 260;
+    // Measure the real picker: it carries eight emoji plus action buttons and
+    // is far wider than the old hard-coded 260px estimate, so guessing left the
+    // popover hanging off the right edge of a phone screen.
+    const pickerWidth = Math.min(
+      reactionPickerRef.current?.getBoundingClientRect().width ?? 260,
+      viewportWidth - 16,
+    );
     const viewportHeight = window.innerHeight;
 
     // Use long press position if available, otherwise fall back to trigger ref
@@ -4425,7 +4432,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 data-testid="system-message"
                 className={`flex justify-center my-1 ${isDeleting ? 'msg-deleting' : ''}`}
               >
-                <span className="px-2.5 py-1 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10.5px] text-[var(--nova-text-muted)] text-center max-w-[85%]">
+                <span className="px-2.5 py-1 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[0.75rem] text-[var(--nova-text-muted)] text-center max-w-[85%]">
                   {msg.text}
                 </span>
               </div>
@@ -4440,9 +4447,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   isMine ? 'items-end' : 'items-start'
                 } ${isDeleting ? 'msg-deleting' : ''}`}
               >
-                <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[13px] max-w-[80%]">
+                <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[0.9375rem] max-w-[80%]">
                   {t('chat.messageDeleted', 'This message was deleted')}
-                  <span className="ml-2 text-[10px] not-italic text-[var(--nova-text-muted)]">{msg.time}</span>
+                  <span className="ml-2 text-[0.6875rem] not-italic text-[var(--nova-text-muted)]">{msg.time}</span>
                 </div>
               </div>
             );
@@ -4522,6 +4529,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   />
 
                   <div
+                    ref={reactionPickerRef}
                     onClick={(e) => e.stopPropagation()}
                     className={`fixed z-40 flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-in zoom-in-90 fade-in duration-150`}
                     style={pickerPosition ? { ...pickerPosition, touchAction: 'pan-x' } : { touchAction: 'pan-x' }}
@@ -4641,7 +4649,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               {/* Active Search Match Indicator Badge */}
               {isCurrentSearchMatch && (
                 <div
-                  className={`flex items-center gap-1 text-[9.5px] font-bold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
+                  className={`flex items-center gap-1 text-[0.6875rem] font-bold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
                     isMine ? 'justify-end' : 'justify-start'
                   }`}
                 >
@@ -4653,12 +4661,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               )}
 
               {msg.expiresAt && (
-                <div className={`text-[9px] text-amber-400/80 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
+                <div className={`text-[0.6875rem] text-amber-400/80 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
                   ⏱ disappears in {Math.max(0, Math.ceil((msg.expiresAt - Date.now()) / 1000))}s
                 </div>
               )}
               {msg.viewOnce && (
-                <div className={`text-[9px] text-fuchsia-400/90 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
+                <div className={`text-[0.6875rem] text-fuchsia-400/90 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
                   👁 view once
                 </div>
               )}
@@ -4871,10 +4879,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             }}
                             className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
                           >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate">
+                            <div className="font-bold text-[0.75rem] text-[var(--nova-text-primary)] truncate">
                               {msg.replyTo.senderName}
                             </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
+                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] font-normal">
                               {msg.replyTo.text}
                             </p>
                           </div>
@@ -4938,7 +4946,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           isMe={true}
                           accentColor="var(--nova-accent-color,#ff4e18)"
                         />
-                        <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
+                        <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
                           <button
                             type="button"
                             onPointerDown={(e) => e.stopPropagation()}
@@ -5046,7 +5054,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           </div>
                         ) : (
                           <div
-                            className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 select-text"
+                            className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_h1]:text-[1.0625rem] [&_h1]:leading-snug [&_h2]:text-[1rem] [&_h2]:leading-snug [&_h3]:text-[0.9375rem] [&_h3]:leading-snug select-text"
                             onContextMenu={(e) => {
                               const selection = window.getSelection();
                               if (selection && selection.toString().trim()) {
@@ -5126,7 +5134,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             })()}
                           </div>
                         )}
-                        <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
+                        <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--nova-on-accent)]/85 mt-1.5 font-medium select-none">
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
@@ -5135,7 +5143,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 e.stopPropagation();
                                 handleReplyMessage(msg);
                               }}
-                              className="min-h-7 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-7 text-[var(--nova-on-accent)]/85 hover:text-[var(--nova-on-accent)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90"
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
@@ -5148,7 +5156,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 e.stopPropagation();
                                 handleStartEdit(msg);
                               }}
-                              className="min-h-7 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-7 text-[var(--nova-on-accent)]/85 hover:text-[var(--nova-on-accent)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90"
                               title={t('chat.messageActions.edit')}
                             >
                               <Pencil className="w-2.5 h-2.5" />
@@ -5156,7 +5164,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             </button>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[0.6875rem] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                            <span className="text-[0.6875rem] text-[var(--nova-on-accent)]/85 font-mono">{msg.time}</span>
                             {renderMessageStatus(msg)}
                           </div>
                         </div>
@@ -5216,10 +5224,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             }}
                             className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
                           >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-accent-color)] truncate">
+                            <div className="font-bold text-[0.75rem] text-[var(--nova-accent-color)] truncate">
                               {msg.replyTo.senderName}
                             </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
+                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] font-normal">
                               {msg.replyTo.text}
                             </p>
                           </div>
@@ -5301,7 +5309,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       )}
 
                       {msg.text && (
-                        <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                        <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_h1]:text-[1.0625rem] [&_h1]:leading-snug [&_h2]:text-[1rem] [&_h2]:leading-snug [&_h3]:text-[0.9375rem] [&_h3]:leading-snug">
                           {isSearchOpen && searchQuery.trim().length > 0
                             ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
                             : renderMarkdown({ text: msg.text })}

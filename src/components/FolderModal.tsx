@@ -137,9 +137,9 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
   const tabs = useMemo(
     () => [
-      { key: 'create' as const, label: t('foldersObj.newTab'), icon: <FolderPlus className="w-4 h-4" />, testId: 'folder-tab-create' },
-      { key: 'manage' as const, label: t('foldersObj.manageTab', { count: folders.length }), icon: <Folder className="w-4 h-4" />, testId: 'folder-tab-manage' },
-      { key: 'notifications' as const, label: t('foldersObj.notificationsTab'), icon: <Bell className="w-4 h-4" />, testId: 'folder-tab-notifications' },
+      { id: 'create' as const, label: t('foldersObj.newTab'), icon: <FolderPlus className="w-4 h-4" />, testId: 'folder-tab-create' },
+      { id: 'manage' as const, label: t('foldersObj.manageTab', { count: folders.length }), icon: <Folder className="w-4 h-4" />, testId: 'folder-tab-manage' },
+      { id: 'notifications' as const, label: t('foldersObj.notificationsTab'), icon: <Bell className="w-4 h-4" />, testId: 'folder-tab-notifications' },
     ],
     [t, folders.length]
   );
@@ -485,17 +485,17 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         {/* Tab Panels - Fixed height, scroll inside */}
         <div className="flex-1 min-h-0 overflow-hidden">
           {activeTab === 'create' && (
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {createTabContent}
             </div>
           )}
           {activeTab === 'manage' && (
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {manageTabContent}
             </div>
           )}
           {activeTab === 'notifications' && (
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {notificationsTabContent}
             </div>
           )}

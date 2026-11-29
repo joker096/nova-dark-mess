@@ -9,8 +9,10 @@ export type SettingsTabId =
   | 'about'
   | 'cloud';
 
-export interface SettingsTabConfig {
-  id: SettingsTabId;
+export type TabId = SettingsTabId | 'create' | 'manage' | string;
+
+export interface TabConfig {
+  id: TabId;
   label: string;
   translationKey?: string;
   icon: ReactNode;
@@ -21,12 +23,12 @@ export interface SettingsTabConfig {
   testId?: string;
 }
 
-export interface SettingsTabGroup {
+export interface TabGroup {
   id: string;
   label: string;
-  tabs: SettingsTabConfig[];
+  tabs: TabConfig[];
 }
 
-export function createTabConfig(config: SettingsTabConfig): SettingsTabConfig {
+export function createTabConfig(config: TabConfig): TabConfig {
   return config;
 }
