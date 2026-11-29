@@ -108,7 +108,16 @@
     "vite": "^8.3.0",
     "vite-plugin-compression": "^0.5.1",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "@chromatic-com/storybook": "latest",
+    "@storybook/addon-vitest": "^10.6.9",
+    "@storybook/addon-a11y": "^10.6.9",
+    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/addon-mcp": "^10.6.9",
+    "eslint-plugin-storybook": "^10.6.9",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "playwright": "latest"
   },
   "overrides": {
     "@modelcontextprotocol/server": "^2.4.0",

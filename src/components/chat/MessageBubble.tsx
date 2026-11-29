@@ -114,6 +114,7 @@ interface MessageBubbleProps {
   onBotCallback: (botId: string, messageId: string, callbackData: string) => boolean;
   onOpenWebApp: (bId: string, webAppUrl: string) => void;
   onJumpToMessage: (msgId: string) => void;
+  onOpenThread?: (msgId: string) => void;
   onRetrySend: (messageId: string) => void;
   onDownloadDocument: (docName: string) => void;
   onSendVoiceNote: (note?: VoiceNoteData) => void;
@@ -188,6 +189,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onBotCallback,
   onOpenWebApp,
   onJumpToMessage,
+  onOpenThread,
   onRetrySend,
   onDownloadDocument,
   onSendVoiceNote,
@@ -871,14 +873,30 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                       e.stopPropagation();
                       onJumpToMessage(msg.replyTo!.id);
                     }}
-                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]"
+                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px] flex items-center justify-between gap-2"
                   >
-                    <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
-                      {msg.replyTo.senderName}
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
+                        {msg.replyTo.senderName}
+                      </div>
+                      <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                        {msg.replyTo.text}
+                      </p>
                     </div>
-                    <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
-                      {msg.replyTo.text}
-                    </p>
+                    {onOpenThread && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenThread(msg.replyTo!.id);
+                        }}
+                        className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium text-[var(--nova-accent-color)] hover:text-white hover:bg-[var(--nova-accent-color)]/20 rounded-lg transition shrink-0"
+                        title={t('chat.viewThread', 'View thread')}
+                      >
+                        <Reply className="w-3 h-3" />
+                        <span className="hidden sm:inline">{t('chat.viewThread', 'View thread')}</span>
+                      </button>
+                    )}
                   </div>
                 )}
                 <div style={{ width: 120, height: 120 }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">

@@ -39,6 +39,7 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 - **Desktop Platform Polish**: нативное меню (App/File/Edit/View/Window/Help), Tauri auto-updater, deep links (nova://)
 - **Developer Experience**: Storybook, TypeDoc, CONTRIBUTING.md, Husky + lint-staged + Prettier
 - **Расширенные настройки приватности (7.12)**: статус в соцприватности (Everyone/Contacts/Nobody), экспорт/импорт JSON настроек приватности, дефолтный таймер автоудаления сообщений (defaultDisappearingTimer)
+- **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — выявлены отсутствующие разрешения для мобильного релиза (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED); capabilities/mobile.json требует расширения
 
 ## 2. Главный пробел: подарки
 
@@ -330,9 +331,9 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - Скриншот-тесты для критических UI
 
 ### 7.11 Мобильное тестирование P2P
-- Реальные устройства/эмуляторы для WebRTC
-- JNI/Keychain/биометрия runtime верификация
-- AndroidManifest permissions аудит
+- **AndroidManifest permissions аудит** ✅ — см. `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` (статический анализ: нехватка CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED; capabilities/mobile.json требует обновления)
+- JNI/Keychain/биометрия runtime верификация — требует устройства/эмулятора (код компилируется, JNI init через WebView.jni_handle() корректен, keychain_available() гейтит готовность)
+- Реальные устройства/эмуляторы для WebRTC — требует CI с Android emulator (NDK, cargo check --target aarch64-linux-android, интеграционные тесты keychain + WebRTC звонки)
 
 ### 7.12 Расширенные настройки приватности ✅ реализовано
 - Гранулярный контроль "кто видит мой статус" — добавлено поле `status` в `SocialPrivacySettings` с вариантами Everyone/Contacts/Nobody, UI в PrivacyTab

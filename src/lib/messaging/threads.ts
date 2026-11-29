@@ -47,3 +47,19 @@ export function getThreadMessages(messages: ChatMessage[], rootId: string): Chat
   collect(rootId);
   return result;
 }
+
+export function getReplyCount(messages: ChatMessage[], messageId: string): number {
+  let count = 0;
+  for (const m of messages) {
+    if (m.replyTo?.id === messageId) {
+      count++;
+      // Count nested replies too
+      count += getReplyCount(messages, m.id);
+    }
+  }
+  return count;
+}
+
+export function hasReplies(messages: ChatMessage[], messageId: string): boolean {
+  return messages.some(m => m.replyTo?.id === messageId);
+}

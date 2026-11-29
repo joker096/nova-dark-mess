@@ -128,7 +128,7 @@ import {
 import { FileTransferManager } from '../lib/p2p/fileTransfer';
 import { ReceiptManager, type ReceiptSignal } from '../lib/p2p/receipts';
 import { enqueueJoinPayload, JOIN_REQUESTS_CHANGED_EVENT } from '../lib/social/joinRequestRelay';
-import { getThreadMessages } from '../lib/messaging/threads';
+import { getThreadMessages, getReplyCount, hasReplies } from '../lib/messaging/threads';
 import { editMessage } from '../lib/messaging/messageLifecycle';
 import { markChatRead } from '../lib/messaging/unread';
 import { playSound, vibrate } from '../lib/notifications/sounds';
@@ -4912,6 +4912,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       triggerPinnedToast('Message saved');
                     }}
                     hasThread={mergedMessages.some((m) => m.replyTo?.id === msg.id)}
+                    onOpenThread={() => setActiveThreadRootId(msg.id)}
                     triggerRef={getHoverActionsTriggerRef(msg.id)}
                     isOpen={hoverActionsMsgId === msg.id}
                     onClose={() => setHoverActionsMsgId(null)}
