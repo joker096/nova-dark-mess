@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { IconClock as Clock, IconCrown as Crown, IconLayoutGrid as LayoutGrid, IconLoader2 as Loader2, IconLock as Lock, IconMoodSmile as MoodSmile, IconMovie as Movie, IconGrid3x3 as Rows3, IconSearch as Search, IconSparkles as Sparkles, IconStar as Star, IconTypography as Type, IconUpload as Upload, IconX as X, IconTrash as TrashX } from '@tabler/icons-react';
+import { IconClock as Clock, IconCrown as Crown, IconLayoutGrid as LayoutGrid, IconLoader2 as Loader2, IconLock as Lock, IconMoodSmile as MoodSmile, IconMovie as Movie, IconGrid3x3 as Rows3, IconSearch as Search, IconSparkles as Sparkles, IconStar as Star, IconTypography as Type, IconUpload as Upload, IconX as X, IconTrash as TrashX, IconPackage as Package } from '@tabler/icons-react';
 import { STICKER_PACKS } from '../../data/stickers';
 import { StickerData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
@@ -30,6 +30,7 @@ import {
 import type { StickerEntry } from '../../lib/stickers';
 import { StickerMedia } from './StickerMedia';
 import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult } from '../../lib/gif/gifSearch';
+import { StickerCatalog } from './StickerCatalog';
 
 interface StickerPickerDrawerProps {
   isOpen: boolean;
@@ -72,7 +73,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   const { t } = useLanguage();
   const { premium, checkout } = usePremium();
   const [localPrefs, setLocalPrefs] = useState(loadMediaPreferences);
-  const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs'>('stickers');
+  const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs' | 'catalog'>('stickers');
   const [activePackId, setActivePackId] = useState<string>(STICKER_PACKS[0]?.id || 'cyber');
   const [filter, setFilter] = useState<string>('all');
   const [stickerSearch, setStickerSearch] = useState('');
@@ -432,6 +433,19 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           >
             <Movie className="w-3.5 h-3.5" />
             <span>{t('stickers.gifs', 'GIFs')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('catalog')}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              activeTab === 'catalog'
+                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            <Package className="w-3.5 h-3.5" />
+            <span>{t('stickers.catalog', 'Catalog')}</span>
           </button>
         </div>
 
@@ -871,6 +885,18 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             )}
           </div>
         </div>
+      )}
+
+      {/* CATALOG TAB */}
+      {activeTab === 'catalog' && (
+        <StickerCatalog
+          isOpen={isOpen}
+          onClose={onClose}
+          onPackInstalled={(pack) => {
+            // Pack was installed, could refresh the sticker list here
+            console.log('Pack installed:', pack.id);
+          }}
+        />
       )}
     </div>
   );

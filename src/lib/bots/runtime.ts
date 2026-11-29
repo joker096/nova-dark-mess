@@ -460,14 +460,14 @@ export class BotRuntime {
   /** Record analytics event and persist to registry. */
   private async recordAnalytics(updater: (analytics: BotAnalytics) => void): Promise<void> {
     if (!this.bot.analytics) return;
-    updater(this.bot.analytics);
-    this.bot.analytics.lastActivityAt = new Date().toISOString();
-    // Update daily activity
+    // Ensure dailyActivity is initialized before updater runs
     const today = new Date().toISOString().split('T')[0];
     if (!this.bot.analytics.dailyActivity) this.bot.analytics.dailyActivity = {};
     if (!this.bot.analytics.dailyActivity[today]) {
       this.bot.analytics.dailyActivity[today] = { sent: 0, received: 0, commands: 0 };
     }
+    this.bot.analytics.lastActivityAt = new Date().toISOString();
+    updater(this.bot.analytics);
     // Persist to storage
     const registry = await this.storage.load();
     const installed = registry.bots.find((b) => b.manifest.id === this.bot.manifest.id);

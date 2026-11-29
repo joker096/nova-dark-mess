@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { IconAlertCircle as AlertCircle, IconShieldCheck as ShieldCheck } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -29,9 +29,17 @@ export const FirstContactWarning: React.FC<FirstContactWarningProps> = ({
 }) => {
   const { t } = useLanguage();
   const contactName = getContactDisplayName(contactId);
-  const showFirstContact = shouldShowFirstContactWarning(contactId);
-  const showVerification = shouldShowVerificationReminder(contactId, isVerified);
+  const [showFirstContact, setShowFirstContact] = useState(() => shouldShowFirstContactWarning(contactId));
+  const [showVerification, setShowVerification] = useState(() => shouldShowVerificationReminder(contactId, isVerified));
   const impersonation = checkImpersonationRisk(contactId);
+
+  useEffect(() => {
+    setShowFirstContact(shouldShowFirstContactWarning(contactId));
+  }, [contactId]);
+
+  useEffect(() => {
+    setShowVerification(shouldShowVerificationReminder(contactId, isVerified));
+  }, [contactId, isVerified]);
 
   if (!showFirstContact && !showVerification && !impersonation.isRisk) {
     return null;
@@ -39,11 +47,13 @@ export const FirstContactWarning: React.FC<FirstContactWarningProps> = ({
 
   const handleDismissFirstContact = () => {
     dismissFirstContactWarning(contactId);
+    setShowFirstContact(false);
     onDismiss?.();
   };
 
   const handleDismissVerification = () => {
     dismissVerificationReminder(contactId);
+    setShowVerification(false);
     onDismiss?.();
   };
 
@@ -149,9 +159,17 @@ export const FirstContactWarningWithCallbacks: React.FC<FirstContactWarningWithC
 }) => {
   const { t } = useLanguage();
   const contactName = getContactDisplayName(contactId);
-  const showFirstContact = shouldShowFirstContactWarning(contactId);
-  const showVerification = shouldShowVerificationReminder(contactId, isVerified);
+  const [showFirstContact, setShowFirstContact] = useState(() => shouldShowFirstContactWarning(contactId));
+  const [showVerification, setShowVerification] = useState(() => shouldShowVerificationReminder(contactId, isVerified));
   const impersonation = checkImpersonationRisk(contactId);
+
+  useEffect(() => {
+    setShowFirstContact(shouldShowFirstContactWarning(contactId));
+  }, [contactId]);
+
+  useEffect(() => {
+    setShowVerification(shouldShowVerificationReminder(contactId, isVerified));
+  }, [contactId, isVerified]);
 
   if (!showFirstContact && !showVerification && !impersonation.isRisk) {
     return null;
@@ -159,11 +177,13 @@ export const FirstContactWarningWithCallbacks: React.FC<FirstContactWarningWithC
 
   const handleDismissFirstContact = () => {
     dismissFirstContactWarning(contactId);
+    setShowFirstContact(false);
     onDismiss?.();
   };
 
   const handleDismissVerification = () => {
     dismissVerificationReminder(contactId);
+    setShowVerification(false);
     onDismiss?.();
   };
 
