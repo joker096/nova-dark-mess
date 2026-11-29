@@ -19,6 +19,7 @@ export { MediaLightbox } from './MediaLightbox';
 export { ChatChecklist } from './ChatChecklist';
 export { CallOverlay } from './CallOverlay';
 export { VoiceWaveform } from './VoiceWaveform';
+export { VoiceBubble } from './VoiceBubble';
 export { ChatComposer } from './ChatComposer';
 export { ChatMessageList } from './ChatMessageList';
 export { MessageBubble } from './MessageBubble';

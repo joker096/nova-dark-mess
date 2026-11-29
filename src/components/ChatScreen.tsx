@@ -3789,12 +3789,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             aria-label={`${t('common.retry')}: ${msg.text ?? ''}`}
           >
             <Refresh className="w-3 h-3" />
-            <span className="text-[9px]">{t('common.retry')}</span>
+            <span className="text-[0.6875rem]">{t('common.retry')}</span>
           </button>
         ) : isSending ? (
           <span className="inline-flex items-center text-[var(--nova-text-muted)] animate-in fade-in duration-150">
             <Clock className="w-3 h-3 animate-pulse" />
-            <span className="text-[9px] pl-0.5">{t('common.sending')}</span>
+            <span className="text-[0.6875rem] pl-0.5">{t('common.sending')}</span>
           </span>
         ) : (
           <>
@@ -4504,7 +4504,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 >
                   <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#ff4e18)] font-bold mb-1">
                     <Reply className="w-3 h-3" />
-                    <span>Replying to {msg.senderId === 'me' ? 'Yourself' : profile.name}</span>
+                    <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
                   </div>
                   <p className="text-[var(--nova-text-secondary)] truncate text-[11px]">
                     {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
@@ -4570,7 +4570,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         title={t('common.reply')}
                       >
                         <Reply className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Reply</span>
+                        <span className="hidden sm:inline">{t('common.reply')}</span>
                       </button>
                       <button
                         type="button"
@@ -4958,7 +4958,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             title={t('common.reply')}
                           >
                             <Reply className="w-2.5 h-2.5" />
-                            <span className="text-[0.6875rem]">Reply</span>
+                            <span className="text-[0.6875rem]">{t('common.reply')}</span>
                           </button>
                             <div className="flex items-center gap-1.5">
                               <span className="text-[0.6875rem] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
@@ -4967,9 +4967,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : (
-                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
+                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
                         {msg.forwardedFrom && (
-                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[10px] text-[var(--nova-text-secondary)]">
+                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[0.6875rem] text-[var(--nova-text-secondary)]">
                             <Forward className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
                             <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                           </div>
@@ -5147,7 +5147,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
-                              <span className="text-[0.6875rem]">Reply</span>
+                              <span className="text-[0.6875rem]">{t('common.reply')}</span>
                             </button>
                             <button
                               type="button"
@@ -5250,9 +5250,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-[88%] sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed">
                       {msg.forwardedFrom && (
-                        <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[var(--nova-text-muted)]">
+                        <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[0.6875rem] text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
                           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                         </div>
@@ -5332,7 +5332,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             title={t('chat.replyToMessage')}
                           >
                             <Reply className="w-3 h-3" />
-                            <span className="text-[0.6875rem] font-semibold">Reply</span>
+                            <span className="text-[0.6875rem] font-semibold">{t('common.reply')}</span>
                           </button>
                           <button
                             type="button"
@@ -5404,7 +5404,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               {typingActivity === 'recording' ? (
                 <>
                   <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
-                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">Katie is recording audio</span>
+                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">{t('common.recording')}</span>
                   <div className="flex items-center gap-0.5 h-2.5">
                     <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-1" />
                     <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_0.2s_infinite] h-2.5" />
@@ -5414,7 +5414,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 </>
               ) : (
                 <>
-                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">Katie is typing</span>
+                  <span className="text-xs text-[var(--nova-accent-color,#ff4e18)] font-semibold">{t('common.typing')}</span>
                   <div className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.32s]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] animate-bounce [animation-delay:-0.16s]" />
@@ -5538,7 +5538,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             <div className="truncate flex-1">
               <div className="flex items-center gap-1.5">
                 <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
-                  Replying to {replyingTo.senderId === 'me' ? 'Yourself' : profile.name}
+                  {t('chat.replyingTo')} {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
                 </span>
                 <span className="text-[10px] text-[var(--nova-text-muted)]">· Click to jump</span>
               </div>
@@ -5563,7 +5563,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
       {/* SCHEDULED MESSAGES QUEUE BANNER */}
       {scheduledMessages.length > 0 && (
-        <div className="px-4 py-1.5 bg-[#181926]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
+        <div className="px-4 py-1.5 bg-[var(--nova-surface-raised)]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
           <div className="flex items-center gap-2 truncate">
             <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0 animate-pulse" />
             <span className="text-[var(--nova-text-secondary)] truncate text-[11px]">

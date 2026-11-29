@@ -263,7 +263,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 }
               }}
               placeholder={t('chat.searchInChat')}
-              className="w-full bg-transparent text-[13px] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none py-0.5 min-w-0"
+              className="w-full bg-transparent text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none py-0.5 min-w-0"
             />
 
             {searchQuery && (
@@ -401,13 +401,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     {typingActivity === 'recording' ? (
                       <>
                         <Mic className="w-3 h-3 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
-                        <span className="text-[12px] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
-                          recording audio...
+                        <span className="text-[0.75rem] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
+                          {t('common.recording')}
                         </span>
                       </>
                     ) : (
-                      <span className="text-[12px] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
-                        typing...
+                      <span className="text-[0.75rem] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
+                        {t('common.typing')}
                       </span>
                     )}
                   </div>

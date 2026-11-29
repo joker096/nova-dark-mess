@@ -1946,7 +1946,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     {post.text && (
                       <div>
                         <p
-                          className={`text-[13px] font-normal leading-relaxed text-[var(--nova-text-secondary)] ${
+                          className={`break-words text-[0.8125rem] font-normal leading-relaxed text-[var(--nova-text-secondary)] ${
                             expandedPostIds.has(post.id) ? '' : 'line-clamp-4'
                           }`}
                         >

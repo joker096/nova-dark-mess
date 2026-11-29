@@ -14,28 +14,28 @@ import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
 import { probeTor } from '../../../lib/network/privacyMode';
 
-const PRIVACY_SCOPES: IconSegmentOption<PrivacyScope>[] = [
-  { value: 'everyone', label: 'Everyone', icon: <Typography.Caption className="font-medium">Everyone</Typography.Caption> },
-  { value: 'contacts', label: 'Contacts', icon: <Typography.Caption className="font-medium">Contacts</Typography.Caption> },
-  { value: 'nobody', label: 'Nobody', icon: <Typography.Caption className="font-medium">Nobody</Typography.Caption> },
-];
-
 type SocialPrivacyScopeKey = 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber';
 
 const SOCIAL_PRIVACY_ITEMS: Array<{
   key: SocialPrivacyScopeKey;
-  label: string;
+  translationKey: string;
   icon: React.ReactNode;
 }> = [
-  { key: 'phoneNumber', label: 'Phone Number', icon: <PhoneIcon className="w-3.5 h-3.5" /> },
-  { key: 'lastSeen', label: 'Last Seen', icon: <ClockIcon className="w-3.5 h-3.5" /> },
-  { key: 'profilePhoto', label: 'Profile Photo', icon: <UserCircleIcon className="w-3.5 h-3.5" /> },
-  { key: 'groupsAndChannels', label: 'Groups & Channels', icon: <UsersIcon className="w-3.5 h-3.5" /> },
-  { key: 'calls', label: 'Calls', icon: <PhoneIcon className="w-3.5 h-3.5" /> },
+  { key: 'phoneNumber', translationKey: 'settings.socialPrivacyPhoneNumber', icon: <PhoneIcon className="w-3.5 h-3.5" /> },
+  { key: 'lastSeen', translationKey: 'settings.socialPrivacyLastSeen', icon: <ClockIcon className="w-3.5 h-3.5" /> },
+  { key: 'profilePhoto', translationKey: 'settings.socialPrivacyProfilePhoto', icon: <UserCircleIcon className="w-3.5 h-3.5" /> },
+  { key: 'groupsAndChannels', translationKey: 'settings.socialPrivacyGroupsAndChannels', icon: <UsersIcon className="w-3.5 h-3.5" /> },
+  { key: 'calls', translationKey: 'settings.socialPrivacyCalls', icon: <PhoneIcon className="w-3.5 h-3.5" /> },
 ];
 
 export const PrivacyTab = React.memo(function PrivacyTab() {
   const { t } = useLanguage();
+
+  const PRIVACY_SCOPES: IconSegmentOption<PrivacyScope>[] = [
+    { value: 'everyone', label: t('settings.socialPrivacyEveryone'), icon: <Typography.Caption className="font-medium">{t('settings.socialPrivacyEveryone')}</Typography.Caption> },
+    { value: 'contacts', label: t('settings.socialPrivacyContacts'), icon: <Typography.Caption className="font-medium">{t('settings.socialPrivacyContacts')}</Typography.Caption> },
+    { value: 'nobody', label: t('settings.socialPrivacyNobody'), icon: <Typography.Caption className="font-medium">{t('settings.socialPrivacyNobody')}</Typography.Caption> },
+  ];
   const { state, updatePrivacySetting, updateSocialPrivacySetting } = useSettings();
   const { pinEnabled, verifyPin, clearLocalEncryptedData } = useSecurity();
   const [_phoneAccessSheetOpen, setPhoneAccessSheetOpen] = useState(false);
@@ -147,7 +147,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                       {item.icon}
                     </div>
                     <Typography.Title size="sm" className="group-hover:text-[var(--nova-text-primary)] transition">
-                      {item.label}
+                      {t(item.translationKey)}
                     </Typography.Title>
                   </div>
                   <div className="flex items-center gap-2">
@@ -166,14 +166,14 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
                     {item.icon}
                   </div>
                   <Typography.Title size="sm" className="group-hover:text-[var(--nova-text-primary)] transition">
-                    {item.label}
+                    {t(item.translationKey)}
                   </Typography.Title>
                 </div>
                 <IconSegmented
                   options={PRIVACY_SCOPES}
                   value={state.socialPrivacy[item.key]}
                   onChange={(v) => updateSocialPrivacySetting(item.key, v)}
-                  ariaLabel={item.label}
+                  ariaLabel={t(item.translationKey)}
                   className="min-w-0 flex-1 justify-end"
                   testId={`settings-privacy-${item.key}`}
                 />

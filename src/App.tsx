@@ -1175,9 +1175,9 @@ return () => {
       {/* ======================================================== */}
 
       {/* Left Navigation Rail (Desktop Only) */}
-      <aside className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl">
+      <aside role="navigation" aria-label={t('common.mainNavigation')} className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl">
         {/* Primary Navigation Icons */}
-        <nav className="flex flex-col items-center gap-2.5 w-full px-2">
+        <div className="flex flex-col items-center gap-2.5 w-full px-2">
           {/* Chats tab */}
           <NovaTooltip label={t('common.chats')}>
           <button
@@ -1191,6 +1191,7 @@ return () => {
                   : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
               }`}
             title={t('common.chats')}
+            aria-label={t('common.chats')}
           >
             <MessageSquare className="w-5 h-5" />
             {isDesktopChatActive && <span className="absolute inset-0 rounded-2xl bg-[var(--nova-accent-color)]/10" aria-hidden="true" />}
@@ -1214,6 +1215,7 @@ return () => {
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
             }`}
             title={t('common.channels')}
+            aria-label={t('common.channels')}
           >
             <Radio className={`w-5 h-5 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
             {totalUnreadChannels > 0 && (
@@ -1230,16 +1232,18 @@ return () => {
             onClick={() => foldersRef.current?.openFolderModal()}
             className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
             title={t('folders')}
+            aria-label={t('folders')}
           >
             <Folder className="w-5 h-5" />
           </button>
-      </nav>
+      </div>
         <div className="flex flex-col items-center gap-2">
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
             onClick={() => setIsSettingsOpen(true)}
             className="w-11 h-11 rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
             title={t('settings.title')}
+            aria-label={t('settings.title')}
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -1249,6 +1253,7 @@ return () => {
             onClick={() => openProfile(account.id)}
             className="w-10 h-10 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
+            aria-label={`${account.displayName} (Online)`}
           >
             {account.avatar && !avatarLoadFailed && (
               <LazyMedia
@@ -1327,7 +1332,7 @@ return () => {
       </section>
 
       {/* Right Main Content Stage (Desktop Only) */}
-      <main id="main-content" className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
+      <main id="main-content" tabIndex={-1} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
         <Suspense fallback={<ScreenFallback />}>
           {desktopScreenSlots.map((screen) => (
             <KeepAlive
