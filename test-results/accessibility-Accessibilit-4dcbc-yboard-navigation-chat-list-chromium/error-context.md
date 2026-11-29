@@ -14,21 +14,171 @@
 ```
 Error: expect(locator).toBeFocused() failed
 
-Locator:  getByRole('textbox', { name: 'Type a message...' })
+Locator: getByRole('textbox', { name: 'Type a message...' })
 Expected: focused
-Received: inactive
-Timeout:  3000ms
+Timeout: 3000ms
+Error: element(s) not found
 
 Call log:
   - Expect "toBeFocused" getByRole('textbox', { name: 'Type a message...' }) with timeout 3000ms
   - waiting for getByRole('textbox', { name: 'Type a message...' })
-    10 × locator resolved to <input value="" type="text" data-inline-focus="true" placeholder="Type a message..." class="w-full bg-transparent text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] px-1 py-1.5 focus-visible:outline-none min-w-0 transition-all duration-200"/>
-       - unexpected value "inactive"
 
 ```
 
 ```yaml
-- textbox "Type a message..."
+- link "Skip to main content":
+  - /url: "#main-content"
+- link "Skip to main content":
+  - /url: "#main-content"
+- complementary:
+  - navigation:
+    - button "16":
+      - img
+      - text: "16"
+    - button "Channels":
+      - img
+    - button "Folders":
+      - img
+  - button "Settings":
+    - img
+  - button "NO Premium active":
+    - text: "NO"
+    - img
+- heading "@nova_user" [level=1]
+- button "New Chat":
+  - img
+- button "Menu":
+  - img
+- img
+- textbox "Search chats..."
+- text: ⌘K
+- button "Add Story":
+  - img
+  - text: Add Story
+- button "Story from Melinda": 4 Melinda
+- button "Story from Sergey": 3 Sergey
+- button "Story from Veronika": 5 Veronika
+- button "Story from Miles": 8 Miles
+- button "Chat with Katie Rogers":
+  - text: KA
+  - heading "Katie Rogers" [level=2]
+  - text: 17 mins
+  - paragraph: "Charlotte : Are they still open at sunday? We can give them a visit."
+- button "Chat with Thailand Trip":
+  - heading "Thailand Trip" [level=2]
+  - text: 24 mins
+  - paragraph: Any chance to fo that tomorrow? We going hard, haha
+- button "Chat with Kurt Williamson":
+  - text: KU
+  - heading "Kurt Williamson" [level=2]
+  - text: 38 mins
+  - paragraph: "Charlotte : Are they still open at sunday? We can give them a visit."
+  - text: "3"
+- button "Chat with Stacy Roberts":
+  - text: ST
+  - heading "Stacy Roberts" [level=2]
+  - text: 40 mins
+  - paragraph: "Charlotte : Are they still open at sunday? We can give them a visit."
+- button "Chat with Daniel Bowey":
+  - text: DA
+  - heading "Daniel Bowey" [level=2]
+  - text: 2 hours
+  - paragraph: "Charlotte : Are they still open at sunday? We can give them a visit."
+- button "Chat with Real Kyiv Life":
+  - img
+  - heading "Real Kyiv Life" [level=2]
+  - text: 10:35
+  - paragraph: Ukraine keeps changing defense ministers. President Volodymyr Zelensky...
+  - text: "12"
+- main:
+  - button "Back":
+    - img
+  - button "Edit contact":
+    - img
+  - button "Share":
+    - img
+  - button "View profile photo":
+    - img "Katie Rogers"
+  - heading "Katie Rogers" [level=1]
+  - paragraph: Last seen 2 minutes ago
+  - button "Message":
+    - img
+    - text: Message
+  - button "Audio":
+    - img
+    - text: Audio
+  - button "Video":
+    - img
+    - text: Video
+  - button "More":
+    - img
+    - text: More
+  - text: "@"
+  - paragraph: Nickname
+  - paragraph: "@Katie_Rogers"
+  - button "Edit":
+    - img
+  - button "Contact":
+    - img
+  - text: "@"
+  - paragraph: Handle
+  - paragraph: nova://katie_rogers
+  - button "Copy":
+    - img
+  - img
+  - paragraph: Additional phone
+  - paragraph: ●●●●●●●●●●●●●●●●●
+  - button "Edit":
+    - img
+  - button "Media 256" [pressed]
+  - button "Files 5"
+  - button "Links 18"
+  - button "Voice 42"
+  - button "All (14)"
+  - button "Photos (9)"
+  - button "Videos (5)":
+    - img
+    - text: Videos (5)
+  - text: From chat history
+  - heading "June 2024" [level=3]
+  - text: 6 items
+  - button "Friends reunion in the park": June 24
+  - button "Summer fashion portrait": June 24
+  - button "Live jazz session at Harry's bar":
+    - img
+    - img
+    - text: 1:18
+  - button "Hangout at the lake pier with John & Rebecca": June 20
+  - button "Kyiv electronic music stage":
+    - img
+    - img
+    - text: 0:42
+  - button "Neon art exhibition opening": June 12
+  - heading "May 2024" [level=3]
+  - text: 4 items
+  - button "Sunset over Dnipro hills": May 30
+  - button "Dnipro speedboat waves":
+    - img
+    - img
+    - text: 0:24
+  - button "Podil street architecture and cafe terrace": May 18
+  - button "Carpathian mountain road trip timelapse":
+    - img
+    - img
+    - text: 2:04
+  - heading "April 2024" [level=3]
+  - text: 2 items
+  - button "Katie coffee break portrait": April 28
+  - button "Rebecca surprise birthday toast":
+    - img
+    - img
+    - text: 0:36
+  - heading "19:34" [level=3]
+  - text: 2 items
+  - button "Remember those days when we all did hang out together?": 19:34
+  - button "Remember those days when we all did hang out together?": 19:34
+- status
+- alert
 ```
 
 # Test source

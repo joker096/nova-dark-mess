@@ -1233,7 +1233,9 @@
     "viewInChat": "View in Chat",
     "mediaGrid": "Message media"
   },
-  "analytics": "Analytics",
+  "analytics": {
+    "title": "Analytics"
+  },
   "contact": {
     "shareTitle": "Deel contact",
     "idOnly": "Alleen identiteitsbewijs",

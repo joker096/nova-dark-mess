@@ -71,20 +71,6 @@ Call log:
   - retrying click action
     - waiting 500ms
     - waiting for element to be visible, enabled and stable
-    - element is visible, enabled and stable
-    - scrolling into view if needed
-    - done scrolling
-    - <button type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/5 py-2 text-xs font-semibold text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/10 active:scale-[0.99]">…</button> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
-  - retrying click action
-    - waiting 500ms
-    - waiting for element to be visible, enabled and stable
-    - element is visible, enabled and stable
-    - scrolling into view if needed
-    - done scrolling
-    - <div class="shrink-0 border-t border-[var(--nova-border-color)] p-2.5">…</div> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
-  - retrying click action
-    - waiting 500ms
-    - waiting for element to be visible, enabled and stable
 
 ```
 
@@ -159,16 +145,16 @@ Call log:
                   - paragraph [ref=e128]: "Charlotte : Are they still open at sunday? We can give them a visit."
                   - generic [ref=e129]: "3"
             - button "Chat with Stacy Roberts" [ref=e132] [cursor=pointer]:
-              - generic [ref=e134]:
-                - generic [ref=e135]: ST
-                - generic "chats.online" [ref=e136]
-              - generic [ref=e137]:
-                - generic [ref=e138]:
-                  - heading "Stacy Roberts" [level=2] [ref=e140]
-                  - generic [ref=e141]: 40 mins
-                - paragraph [ref=e143]: "Charlotte : Are they still open at sunday? We can give them a visit."
-            - button "Chat with Daniel Bowey" [ref=e145] [cursor=pointer]:
-              - generic [ref=e146]: DA
+              - generic [ref=e133]: ST
+              - generic [ref=e136]:
+                - generic [ref=e137]:
+                  - heading "Stacy Roberts" [level=2] [ref=e139]
+                  - generic [ref=e140]: 40 mins
+                - paragraph [ref=e142]: "Charlotte : Are they still open at sunday? We can give them a visit."
+            - button "Chat with Daniel Bowey" [ref=e144] [cursor=pointer]:
+              - generic [ref=e146]:
+                - generic [ref=e147]: DA
+                - generic "chats.online" [ref=e148]
               - generic [ref=e149]:
                 - generic [ref=e150]:
                   - heading "Daniel Bowey" [level=2] [ref=e152]
@@ -304,9 +290,9 @@ Call log:
               - button "Fri 27" [ref=e340]:
                 - generic [ref=e341]: Fri
                 - generic [ref=e342]: "27"
-              - button "Sat 28" [ref=e347]:
-                - generic [ref=e348]: Sat
-                - generic [ref=e349]: "28"
+              - button "Sat 28" [ref=e343]:
+                - generic [ref=e344]: Sat
+                - generic [ref=e345]: "28"
               - button "Sun 29" [ref=e350]:
                 - generic [ref=e351]: Sun
                 - generic [ref=e352]: "29"
@@ -314,10 +300,10 @@ Call log:
                 - generic [ref=e354]: Mon
                 - generic [ref=e355]: "30"
           - generic [ref=e356]:
-            - generic [ref=e357]: Friday, November 27
+            - generic [ref=e357]: Saturday, November 28
             - generic [ref=e360]: 6 posts
             - generic [ref=e362]:
-              - generic [ref=e363]: Friday, November 27
+              - generic [ref=e363]: Saturday, November 28
               - generic [ref=e364]:
                 - generic [ref=e365]: 19:30
                 - button "2:45" [ref=e367]

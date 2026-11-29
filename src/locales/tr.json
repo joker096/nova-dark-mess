@@ -1367,7 +1367,9 @@
     "viewInChat": "View in Chat",
     "mediaGrid": "Message media"
   },
-  "analytics": "Analytics",
+  "analytics": {
+    "title": "Analytics"
+  },
   "contact": {
     "shareTitle": "Kişiyi paylaş",
     "idOnly": "Yalnızca Kimlik",

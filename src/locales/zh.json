@@ -1233,7 +1233,9 @@
     "viewInChat": "View in Chat",
     "mediaGrid": "Message media"
   },
-  "analytics": "Analytics",
+  "analytics": {
+    "title": "Analytics"
+  },
   "contact": {
     "shareTitle": "分享联系方式",
     "idOnly": "仅身份证件",

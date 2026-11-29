@@ -12,25 +12,21 @@
 # Error details
 
 ```
-Error: expect(locator).toBeFocused() failed
-
-Locator:  getByRole('navigation').getByRole('button').first()
-Expected: focused
-Received: inactive
-Timeout:  3000ms
-
-Call log:
-  - Expect "toBeFocused" getByRole('navigation').getByRole('button').first() with timeout 3000ms
-  - waiting for getByRole('navigation').getByRole('button').first()
-    9 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
-      - unexpected value "inactive"
-
+Test timeout of 30000ms exceeded.
 ```
 
-```yaml
-- button "16":
-  - img
-  - text: "16"
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('navigation')
+Expected: visible
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('navigation') with timeout 30000ms
+  - waiting for getByRole('navigation')
+  - Test timeout of 30000ms exceeded.
+
 ```
 
 # Test source
@@ -71,7 +67,8 @@ Call log:
   33  |   });
   34  | 
   35  |   test('Keyboard navigation: sidebar tabs', async ({ page }) => {
-  36  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+> 36  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+      |                                                ^ Error: expect(locator).toBeVisible() failed
   37  |     
   38  |     await page.keyboard.press('Tab');
   39  |     await page.keyboard.press('Tab');
@@ -79,8 +76,7 @@ Call log:
   41  |     // Use first sidebar button instead of specific name
   42  |     const sidebarButtons = page.getByRole('navigation').getByRole('button');
   43  |     const firstSidebarBtn = sidebarButtons.first();
-> 44  |     await expect(firstSidebarBtn).toBeFocused({ timeout: 3000 });
-      |                                   ^ Error: expect(locator).toBeFocused() failed
+  44  |     await expect(firstSidebarBtn).toBeFocused({ timeout: 3000 });
   45  |     
   46  |     await page.keyboard.press('ArrowRight');
   47  |     const contactsBtn = sidebarButtons.nth(1);
@@ -173,12 +169,4 @@ Call log:
   134 | 
   135 |   test('High contrast: focus indicators enhanced', async ({ page }) => {
   136 |     await page.addInitScript(() => {
-  137 |       const mediaQuery = window.matchMedia('(prefers-contrast: more)');
-  138 |       Object.defineProperty(mediaQuery, 'matches', { value: true, writable: true });
-  139 |       mediaQuery.addEventListener = () => {};
-  140 |       mediaQuery.removeEventListener = () => {};
-  141 |     });
-  142 |     
-  143 |     await setupOnboardedApp(page);
-  144 |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
 ```

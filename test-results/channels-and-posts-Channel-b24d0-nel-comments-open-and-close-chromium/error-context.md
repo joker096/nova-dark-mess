@@ -15,6 +15,65 @@
 Test timeout of 30000ms exceeded.
 ```
 
+```
+Error: locator.click: Test timeout of 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Real Kyiv Life/i }).first()
+    - locator resolved to <div tabindex="0" role="button" data-testid="chat-item-kyiv-channel" aria-label="Chat with Real Kyiv Life" class="group relative border rounded-xl p-2 transition-all duration-150 cursor-pointer flex items-center gap-2 shadow-sm nova-chat-item-density-comfortable   bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-high)] active:bg-[var(--nova-surface-high)] border-[var(--nova-border-color)]">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/5 py-2 text-xs font-semibold text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/10 active:scale-[0.99]">…</button> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="shrink-0 border-t border-[var(--nova-border-color)] p-2.5">…</div> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    10 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="shrink-0 border-t border-[var(--nova-border-color)] p-2.5">…</div> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/5 py-2 text-xs font-semibold text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/10 active:scale-[0.99]">…</button> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="shrink-0 border-t border-[var(--nova-border-color)] p-2.5">…</div> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="shrink-0 border-t border-[var(--nova-border-color)] p-2.5">…</div> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div class="shrink-0 border-t border-[var(--nova-border-color)] p-2.5">…</div> from <div class="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+
+```
+
 # Page snapshot
 
 ```yaml
@@ -77,18 +136,18 @@ Test timeout of 30000ms exceeded.
                   - generic [ref=e114]: 24 mins
                 - paragraph [ref=e116]: Any chance to fo that tomorrow? We going hard, haha
             - button "Chat with Kurt Williamson" [ref=e118] [cursor=pointer]:
-              - generic [ref=e119]: KU
-              - generic [ref=e122]:
-                - generic [ref=e123]:
-                  - heading "Kurt Williamson" [level=2] [ref=e125]
-                  - generic [ref=e126]: 38 mins
-                - generic [ref=e127]:
-                  - paragraph [ref=e128]: "Charlotte : Are they still open at sunday? We can give them a visit."
-                  - generic [ref=e129]: "3"
-            - button "Chat with Stacy Roberts" [ref=e132] [cursor=pointer]:
-              - generic [ref=e134]:
-                - generic [ref=e135]: ST
-                - generic "chats.online" [ref=e136]
+              - generic [ref=e120]:
+                - generic [ref=e121]: KU
+                - generic "chats.online" [ref=e122]
+              - generic [ref=e123]:
+                - generic [ref=e124]:
+                  - heading "Kurt Williamson" [level=2] [ref=e126]
+                  - generic [ref=e127]: 38 mins
+                - generic [ref=e128]:
+                  - paragraph [ref=e129]: "Charlotte : Are they still open at sunday? We can give them a visit."
+                  - generic [ref=e130]: "3"
+            - button "Chat with Stacy Roberts" [ref=e133] [cursor=pointer]:
+              - generic [ref=e134]: ST
               - generic [ref=e137]:
                 - generic [ref=e138]:
                   - heading "Stacy Roberts" [level=2] [ref=e140]
@@ -231,9 +290,9 @@ Test timeout of 30000ms exceeded.
               - button "Fri 27" [ref=e340]:
                 - generic [ref=e341]: Fri
                 - generic [ref=e342]: "27"
-              - button "Sat 28" [ref=e347]:
-                - generic [ref=e348]: Sat
-                - generic [ref=e349]: "28"
+              - button "Sat 28" [ref=e343]:
+                - generic [ref=e344]: Sat
+                - generic [ref=e345]: "28"
               - button "Sun 29" [ref=e350]:
                 - generic [ref=e351]: Sun
                 - generic [ref=e352]: "29"
@@ -241,10 +300,10 @@ Test timeout of 30000ms exceeded.
                 - generic [ref=e354]: Mon
                 - generic [ref=e355]: "30"
           - generic [ref=e356]:
-            - generic [ref=e357]: Friday, November 27
+            - generic [ref=e357]: Saturday, November 28
             - generic [ref=e360]: 6 posts
             - generic [ref=e362]:
-              - generic [ref=e363]: Friday, November 27
+              - generic [ref=e363]: Saturday, November 28
               - generic [ref=e364]:
                 - generic [ref=e365]: 19:30
                 - button "2:45" [ref=e367]
@@ -391,4 +450,112 @@ Test timeout of 30000ms exceeded.
                     - button "Share post" [ref=e651] [cursor=pointer]
     - status [ref=e656]
     - alert [ref=e657]
+```
+
+# Test source
+
+```ts
+  1   | import { test, expect } from '@playwright/test';
+  2   | 
+  3   | async function setupOnboardedApp(page) {
+  4   |   await page.addInitScript(() => {
+  5   |     localStorage.setItem(
+  6   |       'nova_onboarding_v1',
+  7   |       JSON.stringify({ version: 1, completedAt: new Date().toISOString(), path: 'create' })
+  8   |     );
+  9   |     localStorage.setItem('nova_app_theme', 'dark');
+  10  |     localStorage.setItem('nova_font_size', 'medium');
+  11  |   });
+  12  |   await page.goto('/');
+  13  |   await page.waitForTimeout(3000);
+  14  | }
+  15  | 
+  16  | test.describe('Channel Workflows', () => {
+  17  |   test.beforeEach(async ({ page }) => {
+  18  |     await setupOnboardedApp(page);
+  19  |   });
+  20  | 
+  21  |   test('Channel list loads and displays channels', async ({ page }) => {
+  22  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+  23  |     
+  24  |     await page.getByRole('button', { name: 'Channels' }).click();
+  25  |     
+  26  |     await expect(page.getByText('Real Kyiv Life').first()).toBeVisible({ timeout: 10000 });
+  27  |     await expect(page.getByText('Kiev Tech News').first()).toBeVisible({ timeout: 5000 });
+  28  |   });
+  29  | 
+  30  |   test('Open channel and view posts', async ({ page }) => {
+  31  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+  32  |     
+  33  |     await page.getByRole('button', { name: 'Channels' }).click();
+  34  |     await expect(page.getByText('Real Kyiv Life').first()).toBeVisible({ timeout: 10000 });
+  35  |     
+  36  |     await page.getByRole('button', { name: /Real Kyiv Life/i }).first().click();
+  37  |     
+  38  |     await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
+  39  |     
+  40  |     await expect(page.getByText('Real Kyiv Life').first()).toBeVisible({ timeout: 5000 });
+  41  |     
+  42  |     await expect(page.getByText('Welcome to Real Kyiv Life!')).toBeVisible({ timeout: 5000 });
+  43  |   });
+  44  | 
+  45  |   test('Channel post reactions work', async ({ page }) => {
+  46  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+  47  |     await page.getByRole('button', { name: 'Channels' }).click();
+  48  |     await expect(page.getByText('Real Kyiv Life').first()).toBeVisible({ timeout: 10000 });
+  49  |     await page.getByRole('button', { name: /Real Kyiv Life/i }).first().click();
+  50  |     await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
+  51  |     
+  52  |     const firstPost = page.getByText('Welcome to Real Kyiv Life!').first();
+  53  |     const postContainer = firstPost.locator('..').locator('..');
+  54  |     
+  55  |     const reactionButton = postContainer.getByRole('button', { name: /👍|like|heart/i }).first();
+  56  |     if (await reactionButton.isVisible({ timeout: 2000 })) {
+  57  |       await reactionButton.click();
+  58  |       await expect(page.getByText('1').first()).toBeVisible({ timeout: 3000 });
+  59  |     }
+  60  |   });
+  61  | 
+  62  |   test('Channel comments open and close', async ({ page }) => {
+  63  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+  64  |     await page.getByRole('button', { name: 'Channels' }).click();
+  65  |     await expect(page.getByText('Real Kyiv Life').first()).toBeVisible({ timeout: 10000 });
+> 66  |     await page.getByRole('button', { name: /Real Kyiv Life/i }).first().click();
+      |                                                                         ^ Error: locator.click: Test timeout of 30000ms exceeded.
+  67  |     await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
+  68  |     
+  69  |     const firstPost = page.getByText('Welcome to Real Kyiv Life!').first();
+  70  |     const postContainer = firstPost.locator('..').locator('..');
+  71  |     const commentsButton = postContainer.getByRole('button', { name: /comment|💬/i }).first();
+  72  |     
+  73  |     if (await commentsButton.isVisible({ timeout: 2000 })) {
+  74  |       await commentsButton.click();
+  75  |       
+  76  |       await expect(page.getByRole('dialog')).toBeVisible({ timeout: 3000 });
+  77  |       
+  78  |       await page.keyboard.press('Escape');
+  79  |       await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 2000 });
+  80  |     }
+  81  |   });
+  82  | 
+  83  |   test('Channel post menu actions accessible', async ({ page }) => {
+  84  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+  85  |     await page.getByRole('button', { name: 'Channels' }).click();
+  86  |     await expect(page.getByText('Real Kyiv Life').first()).toBeVisible({ timeout: 10000 });
+  87  |     await page.getByRole('button', { name: /Real Kyiv Life/i }).first().click();
+  88  |     await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
+  89  |     
+  90  |     const firstPost = page.getByText('Welcome to Real Kyiv Life!').first();
+  91  |     const postContainer = firstPost.locator('..').locator('..');
+  92  |     const menuButton = postContainer.getByRole('button', { name: /more|menu|⋮/i }).first();
+  93  |     
+  94  |     if (await menuButton.isVisible({ timeout: 2000 })) {
+  95  |       await menuButton.click();
+  96  |       
+  97  |       await expect(page.getByRole('menuitem', { name: /copy|share|save|report/i })).toBeVisible({ timeout: 3000 });
+  98  |       
+  99  |       await page.keyboard.press('Escape');
+  100 |     }
+  101 |   });
+  102 | });
 ```

@@ -22,7 +22,7 @@ Timeout:  3000ms
 Call log:
   - Expect "toBeFocused" getByRole('navigation').getByRole('button').first() with timeout 3000ms
   - waiting for getByRole('navigation').getByRole('button').first()
-    9 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
+    8 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
       - unexpected value "inactive"
 
 ```

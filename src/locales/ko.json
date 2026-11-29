@@ -1233,7 +1233,9 @@
     "viewInChat": "View in Chat",
     "mediaGrid": "Message media"
   },
-  "analytics": "Analytics",
+  "analytics": {
+    "title": "Analytics"
+  },
   "contact": {
     "shareTitle": "연락처 공유",
     "idOnly": "신분증만",

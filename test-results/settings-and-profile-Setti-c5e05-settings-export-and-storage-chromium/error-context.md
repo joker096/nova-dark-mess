@@ -98,7 +98,7 @@ Call log:
     - tab "Chat" [selected]
     - tab "Gallery":
       - img
-      - text: Gallery (11)
+      - text: chat.tabGallery (11)
   - button "Voice Call":
     - img
   - button "Video Call":
@@ -240,22 +240,22 @@ Call log:
       - text: Export My DataDownload a copy of your profile, settings and stored messages as JSON.
       - img
     - heading "Storage Breakdown" [level=3]
-    - paragraph: "Storage Usage: 28.8 KB"
+    - paragraph: "Storage Usage: 16.4 KB"
     - img
     - heading "Messages" [level=3]
-    - text: 2.0 KB (7%)
+    - text: 4.9 KB (30%)
     - img
     - heading "Media" [level=3]
-    - text: 23.7 KB (82%)
+    - text: 6.0 KB (37%)
     - img
     - heading "Database" [level=3]
-    - text: 2.4 KB (8%)
+    - text: 3.3 KB (20%)
     - img
     - heading "Cache" [level=3]
-    - text: 432 B (1%)
+    - text: 1.6 KB (10%)
     - img
     - heading "Other" [level=3]
-    - text: 288 B (1%)
+    - text: 616 B (4%)
     - heading "settings.autoDownload" [level=3]
     - text: Configure when media is automatically downloaded based on network type. Disable to save data or enable for instant media access.
     - img
@@ -339,7 +339,7 @@ Call log:
     - button "settings.restoreBackupsettings.restoreBackupDesc":
       - text: settings.restoreBackupsettings.restoreBackupDesc
       - img
-    - heading "Google Drive" [level=3]
+    - heading "settings.googleDrive" [level=3]
     - button "Google Drive SyncSync settings & backups to Google Drive":
       - text: Google Drive SyncSync settings & backups to Google Drive
       - img

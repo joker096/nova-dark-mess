@@ -116,217 +116,218 @@ Call log:
               - heading "Chat Folders" [level=3] [ref=e179]
               - paragraph [ref=e180]: Organize chats into custom categories
             - button "Close" [active] [ref=e181] [cursor=pointer]
-          - tablist [ref=e185]:
-            - tab "New Folder Ctrl+1" [selected] [ref=e186] [cursor=pointer]:
-              - generic [ref=e190]: New Folder
-              - generic [ref=e192]: Ctrl+1
-            - tab "Manage (5) Ctrl+2" [ref=e193] [cursor=pointer]:
-              - generic [ref=e197]: Manage (5)
-              - generic [ref=e198]: Ctrl+2
-            - tab "Notifications Ctrl+3" [ref=e199] [cursor=pointer]:
-              - generic [ref=e204]: Notifications
-              - generic [ref=e205]: Ctrl+3
-          - generic [ref=e208]:
-            - generic [ref=e209]:
-              - generic [ref=e212]:
-                - heading "Folder Name" [level=3] [ref=e213]
+          - tablist [ref=e186]:
+            - tab "New Folder Ctrl+1" [selected] [ref=e187] [cursor=pointer]:
+              - generic [ref=e191]: New Folder
+              - generic [ref=e193]: Ctrl+1
+            - tab "Manage (5) Ctrl+2" [ref=e194] [cursor=pointer]:
+              - generic [ref=e198]: Manage (5)
+              - generic [ref=e199]: Ctrl+2
+            - tab "Notifications Ctrl+3" [ref=e200] [cursor=pointer]:
+              - generic [ref=e205]: Notifications
+              - generic [ref=e206]: Ctrl+3
+          - generic [ref=e209]:
+            - generic [ref=e210]:
+              - generic [ref=e213]:
+                - heading "Folder Name" [level=3] [ref=e214]
                 - text: This name will be shown in the folder list and on the tab
-              - textbox "e.g. Work, Personal, Channels, Crypto" [ref=e214]
-            - generic [ref=e215]:
-              - generic [ref=e218]:
-                - heading "Folder Icon" [level=3] [ref=e219]
+              - textbox "e.g. Work, Personal, Channels, Crypto" [ref=e215]
+            - generic [ref=e216]:
+              - generic [ref=e219]:
+                - heading "Folder Icon" [level=3] [ref=e220]
                 - text: Choose an icon to help quickly identify the folder
-              - generic [ref=e220]:
-                - button "Folder" [pressed] [ref=e221] [cursor=pointer]
-                - button "Personal" [ref=e224] [cursor=pointer]
-                - button "Work" [ref=e228] [cursor=pointer]
-                - button "Channel" [ref=e233] [cursor=pointer]
-                - button "Favorite" [ref=e236] [cursor=pointer]
-                - button "Group" [ref=e239] [cursor=pointer]
-                - button "Shield" [ref=e245] [cursor=pointer]
-                - button "Crown" [ref=e248] [cursor=pointer]
-                - button "Gift" [ref=e251] [cursor=pointer]
-                - button "Rocket" [ref=e256] [cursor=pointer]
-                - button "Sparkles" [ref=e261] [cursor=pointer]
-                - button "Heart" [ref=e264] [cursor=pointer]
-            - generic [ref=e267]:
-              - generic [ref=e270]:
-                - heading "Chats" [level=3] [ref=e271]
+              - generic [ref=e221]:
+                - button "Folder" [pressed] [ref=e222] [cursor=pointer]
+                - button "Personal" [ref=e225] [cursor=pointer]
+                - button "Work" [ref=e229] [cursor=pointer]
+                - button "Channel" [ref=e234] [cursor=pointer]
+                - button "Favorite" [ref=e237] [cursor=pointer]
+                - button "Group" [ref=e240] [cursor=pointer]
+                - button "Shield" [ref=e246] [cursor=pointer]
+                - button "Crown" [ref=e249] [cursor=pointer]
+                - button "Gift" [ref=e252] [cursor=pointer]
+                - button "Rocket" [ref=e257] [cursor=pointer]
+                - button "Sparkles" [ref=e262] [cursor=pointer]
+                - button "Heart" [ref=e265] [cursor=pointer]
+            - generic [ref=e268]:
+              - generic [ref=e271]:
+                - heading "Chats" [level=3] [ref=e272]
                 - text: Select which chats will be included in this folder
-              - generic [ref=e272]:
-                - generic [ref=e273]: Included Chats (0 of 6)
-                - group "Filter chat types" [ref=e274]:
-                  - button "Direct chats" [ref=e275] [cursor=pointer]
-                  - button "Groups" [ref=e280] [cursor=pointer]
-                  - button "Channels" [ref=e287] [cursor=pointer]
-              - generic [ref=e291]:
-                - generic [ref=e297] [cursor=pointer]:
-                  - paragraph [ref=e298]: Katie Rogers
-                  - paragraph [ref=e299]: Direct
-                - generic [ref=e308] [cursor=pointer]:
-                  - paragraph [ref=e309]: Thailand Trip
-                  - paragraph [ref=e310]: Group
-                - generic [ref=e317] [cursor=pointer]:
-                  - paragraph [ref=e318]: Kurt Williamson
-                  - paragraph [ref=e319]: Direct
-                - generic [ref=e326] [cursor=pointer]:
-                  - paragraph [ref=e327]: Stacy Roberts
-                  - paragraph [ref=e328]: Direct
-                - generic [ref=e335] [cursor=pointer]:
-                  - paragraph [ref=e336]: Daniel Bowey
-                  - paragraph [ref=e337]: Direct
-                - generic [ref=e343] [cursor=pointer]:
-                  - paragraph [ref=e344]: Real Kyiv Life
-                  - paragraph [ref=e345]: Channel
-            - generic [ref=e347]:
-              - button "Create Folder" [ref=e348] [cursor=pointer]
-              - button "Cancel" [ref=e349] [cursor=pointer]
-      - main [ref=e350]:
-        - generic [ref=e352]:
-          - generic [ref=e353]:
-            - generic [ref=e354]:
-              - button "Profile" [ref=e355] [cursor=pointer]:
-                - img "Katie Rogers" [ref=e356]
-              - generic [ref=e358]:
-                - button "Katie Rogers Last seen 2 minutes ago" [ref=e359] [cursor=pointer]:
-                  - generic [ref=e360]: Katie Rogers
-                  - generic [ref=e362]: Last seen 2 minutes ago
-                - tablist "Chat view" [ref=e363]:
-                  - tab "Chat" [selected] [ref=e364] [cursor=pointer]
-                  - tab "Gallery" [ref=e365] [cursor=pointer]:
-                    - generic [ref=e371]: (11)
-            - generic [ref=e372]:
-              - button "Voice Call" [ref=e373] [cursor=pointer]
-              - button "Video Call" [ref=e377] [cursor=pointer]
-              - button "Search" [ref=e382] [cursor=pointer]
-              - button "Pinned Messages" [ref=e387] [cursor=pointer]:
-                - generic [aria-hidden] [ref=e393]: "3"
-              - button "chat.moreActions" [ref=e395] [cursor=pointer]
-          - generic [ref=e401]: Today, 24 June
-          - generic [ref=e404]:
-            - generic [ref=e410]:
-              - paragraph [ref=e411]: security.firstContactTitle
-              - paragraph [ref=e412]: security.firstContactDesc
-              - generic [ref=e413]:
-                - button "security.gotIt" [ref=e414] [cursor=pointer]
-                - button "security.verifyContact" [ref=e415] [cursor=pointer]
-            - log "Messages" [ref=e416]:
-              - generic [ref=e418]:
-                - generic [ref=e420]:
-                  - generic [ref=e421]: NU
-                  - generic [ref=e426] [cursor=pointer]:
-                    - generic [ref=e427]:
-                      - button "Reply to message" [ref=e428]
-                      - button "Forward message" [ref=e432]
-                      - button "Message actions" [ref=e435]
-                    - generic [ref=e440]:
-                      - generic [ref=e441]:
-                        - paragraph [ref=e442]:
-                          - generic [ref=e443]: Kyiv Independent Digest - summer series https://kyivindependent.com
-                        - list "Link previews" [ref=e444]:
-                          - generic [ref=e446]:
-                            - generic [ref=e447]: kyivindependent.com
-                            - heading "https://kyivindependent.com" [level=4] [ref=e453]
-                            - generic [ref=e454]: https://kyivindependent.com
-                      - generic [ref=e455]:
-                        - generic [ref=e456]:
-                          - button "Reply" [ref=e457]
-                          - button "Edit" [ref=e462]
-                        - generic [ref=e467]:
-                          - generic [ref=e468]: 3 days ago
-                          - generic "Sent" [ref=e469]
-                - generic [ref=e474]:
-                  - generic [ref=e475]: KR
-                  - generic [ref=e480] [cursor=pointer]:
-                    - generic [ref=e481]:
-                      - button "Reply to message" [ref=e482]
-                      - button "Forward message" [ref=e486]
-                      - button "Message actions" [ref=e489]
-                    - generic [ref=e494]:
-                      - generic [ref=e496]:
-                        - button "Play voice message" [ref=e497]
-                        - generic [ref=e501]:
-                          - generic "Click to seek" [ref=e502]:
-                            - button [ref=e503]
-                            - button [ref=e505]
-                            - button [ref=e507]
-                            - button [ref=e509]
-                            - button [ref=e511]
-                            - button [ref=e513]
-                            - button [ref=e515]
-                            - button [ref=e517]
-                            - button [ref=e519]
-                            - button [ref=e521]
-                            - button [ref=e523]
-                            - button [ref=e525]
-                            - button [ref=e527]
-                            - button [ref=e529]
-                            - button [ref=e531]
-                            - button [ref=e533]
-                            - button [ref=e535]
-                            - button [ref=e537]
-                            - button [ref=e539]
-                            - button [ref=e541]
-                          - generic [ref=e543]:
-                            - generic [ref=e544]: 0:42
+              - generic [ref=e273]:
+                - generic [ref=e274]: Included Chats (0 of 6)
+                - group "Filter chat types" [ref=e275]:
+                  - button "Direct chats" [ref=e276] [cursor=pointer]
+                  - button "Groups" [ref=e281] [cursor=pointer]
+                  - button "Channels" [ref=e288] [cursor=pointer]
+              - generic [ref=e292]:
+                - generic [ref=e298] [cursor=pointer]:
+                  - paragraph [ref=e299]: Katie Rogers
+                  - paragraph [ref=e300]: Direct
+                - generic [ref=e309] [cursor=pointer]:
+                  - paragraph [ref=e310]: Thailand Trip
+                  - paragraph [ref=e311]: Group
+                - generic [ref=e318] [cursor=pointer]:
+                  - paragraph [ref=e319]: Kurt Williamson
+                  - paragraph [ref=e320]: Direct
+                - generic [ref=e327] [cursor=pointer]:
+                  - paragraph [ref=e328]: Stacy Roberts
+                  - paragraph [ref=e329]: Direct
+                - generic [ref=e336] [cursor=pointer]:
+                  - paragraph [ref=e337]: Daniel Bowey
+                  - paragraph [ref=e338]: Direct
+                - generic [ref=e344] [cursor=pointer]:
+                  - paragraph [ref=e345]: Real Kyiv Life
+                  - paragraph [ref=e346]: Channel
+            - generic [ref=e348]:
+              - button "Create Folder" [ref=e349] [cursor=pointer]
+              - button "Cancel" [ref=e350] [cursor=pointer]
+      - main [ref=e351]:
+        - generic [ref=e353]:
+          - generic [ref=e354]:
+            - generic [ref=e355]:
+              - button "Profile" [ref=e356] [cursor=pointer]:
+                - img "Katie Rogers" [ref=e357]
+              - generic [ref=e359]:
+                - button "Katie Rogers Last seen 2 minutes ago" [ref=e360] [cursor=pointer]:
+                  - generic [ref=e361]: Katie Rogers
+                  - generic [ref=e363]: Last seen 2 minutes ago
+                - tablist "Chat view" [ref=e364]:
+                  - tab "Chat" [selected] [ref=e365] [cursor=pointer]
+                  - tab "Gallery" [ref=e366] [cursor=pointer]:
+                    - generic [ref=e371]: chat.tabGallery
+                    - generic [ref=e372]: (11)
+            - generic [ref=e373]:
+              - button "Voice Call" [ref=e374] [cursor=pointer]
+              - button "Video Call" [ref=e378] [cursor=pointer]
+              - button "Search" [ref=e383] [cursor=pointer]
+              - button "Pinned Messages" [ref=e388] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e394]: "3"
+              - button "chat.moreActions" [ref=e396] [cursor=pointer]
+          - generic [ref=e402]: Today, 24 June
+          - generic [ref=e405]:
+            - generic [ref=e411]:
+              - paragraph [ref=e412]: security.firstContactTitle
+              - paragraph [ref=e413]: security.firstContactDesc
+              - generic [ref=e414]:
+                - button "security.gotIt" [ref=e415] [cursor=pointer]
+                - button "security.verifyContact" [ref=e416] [cursor=pointer]
+            - log "Messages" [ref=e417]:
+              - generic [ref=e419]:
+                - generic [ref=e421]:
+                  - generic [ref=e422]: NU
+                  - generic [ref=e427] [cursor=pointer]:
+                    - generic [ref=e428]:
+                      - button "Reply to message" [ref=e429]
+                      - button "Forward message" [ref=e433]
+                      - button "Message actions" [ref=e436]
+                    - generic [ref=e441]:
+                      - generic [ref=e442]:
+                        - paragraph [ref=e443]:
+                          - generic [ref=e444]: Kyiv Independent Digest - summer series https://kyivindependent.com
+                        - list "Link previews" [ref=e445]:
+                          - generic [ref=e447]:
+                            - generic [ref=e448]: kyivindependent.com
+                            - heading "https://kyivindependent.com" [level=4] [ref=e454]
+                            - generic [ref=e455]: https://kyivindependent.com
+                      - generic [ref=e456]:
+                        - generic [ref=e457]:
+                          - button "Reply" [ref=e458]
+                          - button "Edit" [ref=e463]
+                        - generic [ref=e468]:
+                          - generic [ref=e469]: 3 days ago
+                          - generic "Sent" [ref=e470]
+                - generic [ref=e475]:
+                  - generic [ref=e476]: KR
+                  - generic [ref=e481] [cursor=pointer]:
+                    - generic [ref=e482]:
+                      - button "Reply to message" [ref=e483]
+                      - button "Forward message" [ref=e487]
+                      - button "Message actions" [ref=e490]
+                    - generic [ref=e495]:
+                      - generic [ref=e497]:
+                        - button "Play voice message" [ref=e498]
+                        - generic [ref=e502]:
+                          - generic "Click to seek" [ref=e503]:
+                            - button [ref=e504]
+                            - button [ref=e506]
+                            - button [ref=e508]
+                            - button [ref=e510]
+                            - button [ref=e512]
+                            - button [ref=e514]
+                            - button [ref=e516]
+                            - button [ref=e518]
+                            - button [ref=e520]
+                            - button [ref=e522]
+                            - button [ref=e524]
+                            - button [ref=e526]
+                            - button [ref=e528]
+                            - button [ref=e530]
+                            - button [ref=e532]
+                            - button [ref=e534]
+                            - button [ref=e536]
+                            - button [ref=e538]
+                            - button [ref=e540]
+                            - button [ref=e542]
+                          - generic [ref=e544]:
                             - generic [ref=e545]: 0:42
-                        - button "1x" [ref=e546]
-                      - generic [ref=e547]:
-                        - generic [ref=e548]:
-                          - button "Reply" [ref=e549]
-                          - button "Add reaction" [ref=e554]
-                        - generic [ref=e557]: Today at 18:20
-                - generic [ref=e559]:
-                  - generic [ref=e560]: NU
-                  - generic [ref=e565] [cursor=pointer]:
-                    - generic [ref=e566]:
-                      - button "Reply to message" [ref=e567]
-                      - button "Forward message" [ref=e571]
-                      - button "Message actions" [ref=e574]
-                    - generic [ref=e579]:
-                      - generic [ref=e580]:
-                        - button "Play voice message" [ref=e581]
-                        - generic [ref=e585]:
-                          - generic "Click to seek" [ref=e586]:
-                            - button [ref=e587]
-                            - button [ref=e589]
-                            - button [ref=e591]
-                            - button [ref=e593]
-                            - button [ref=e595]
-                            - button [ref=e597]
-                            - button [ref=e599]
-                            - button [ref=e601]
-                            - button [ref=e603]
-                            - button [ref=e605]
-                            - button [ref=e607]
-                            - button [ref=e609]
-                            - button [ref=e611]
-                            - button [ref=e613]
-                            - button [ref=e615]
-                            - button [ref=e617]
-                            - button [ref=e619]
-                            - button [ref=e621]
-                            - button [ref=e623]
-                            - button [ref=e625]
-                          - generic [ref=e627]:
-                            - generic [ref=e628]: 1:15
+                            - generic [ref=e546]: 0:42
+                        - button "1x" [ref=e547]
+                      - generic [ref=e548]:
+                        - generic [ref=e549]:
+                          - button "Reply" [ref=e550]
+                          - button "Add reaction" [ref=e555]
+                        - generic [ref=e558]: Today at 18:20
+                - generic [ref=e560]:
+                  - generic [ref=e561]: NU
+                  - generic [ref=e566] [cursor=pointer]:
+                    - generic [ref=e567]:
+                      - button "Reply to message" [ref=e568]
+                      - button "Forward message" [ref=e572]
+                      - button "Message actions" [ref=e575]
+                    - generic [ref=e580]:
+                      - generic [ref=e581]:
+                        - button "Play voice message" [ref=e582]
+                        - generic [ref=e586]:
+                          - generic "Click to seek" [ref=e587]:
+                            - button [ref=e588]
+                            - button [ref=e590]
+                            - button [ref=e592]
+                            - button [ref=e594]
+                            - button [ref=e596]
+                            - button [ref=e598]
+                            - button [ref=e600]
+                            - button [ref=e602]
+                            - button [ref=e604]
+                            - button [ref=e606]
+                            - button [ref=e608]
+                            - button [ref=e610]
+                            - button [ref=e612]
+                            - button [ref=e614]
+                            - button [ref=e616]
+                            - button [ref=e618]
+                            - button [ref=e620]
+                            - button [ref=e622]
+                            - button [ref=e624]
+                            - button [ref=e626]
+                          - generic [ref=e628]:
                             - generic [ref=e629]: 1:15
-                        - button "1x" [ref=e630]
-                      - generic [ref=e631]:
-                        - button "Reply" [ref=e632]
-                        - generic [ref=e637]:
-                          - generic [ref=e638]: Yesterday at 14:10
-                          - generic "Sent" [ref=e639]
-          - button "Scroll to 0 new messages" [ref=e643]
-          - generic [ref=e647]:
-            - button "Send options" [ref=e648] [cursor=pointer]
-            - button "Attach" [ref=e652] [cursor=pointer]
-            - generic [ref=e655]:
-              - textbox "Type a message..." [ref=e656]
-              - button "React" [ref=e657] [cursor=pointer]
-            - button "Tap to record" [ref=e662] [cursor=pointer]
-    - status [ref=e666]
-    - alert [ref=e667]
+                            - generic [ref=e630]: 1:15
+                        - button "1x" [ref=e631]
+                      - generic [ref=e632]:
+                        - button "Reply" [ref=e633]
+                        - generic [ref=e638]:
+                          - generic [ref=e639]: Yesterday at 14:10
+                          - generic "Sent" [ref=e640]
+          - button "Scroll to 0 new messages" [ref=e644]
+          - generic [ref=e648]:
+            - button "Send options" [ref=e649] [cursor=pointer]
+            - button "Attach" [ref=e653] [cursor=pointer]
+            - generic [ref=e656]:
+              - textbox "Type a message..." [ref=e657]
+              - button "React" [ref=e658] [cursor=pointer]
+            - button "Tap to record" [ref=e663] [cursor=pointer]
+    - status [ref=e667]
+    - alert [ref=e668]
 ```
 
 # Test source

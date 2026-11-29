@@ -231,9 +231,9 @@ Test timeout of 30000ms exceeded.
               - button "Fri 27" [ref=e340]:
                 - generic [ref=e341]: Fri
                 - generic [ref=e342]: "27"
-              - button "Sat 28" [ref=e347]:
-                - generic [ref=e348]: Sat
-                - generic [ref=e349]: "28"
+              - button "Sat 28" [ref=e343]:
+                - generic [ref=e344]: Sat
+                - generic [ref=e345]: "28"
               - button "Sun 29" [ref=e350]:
                 - generic [ref=e351]: Sun
                 - generic [ref=e352]: "29"
@@ -241,10 +241,10 @@ Test timeout of 30000ms exceeded.
                 - generic [ref=e354]: Mon
                 - generic [ref=e355]: "30"
           - generic [ref=e356]:
-            - generic [ref=e357]: Friday, November 27
+            - generic [ref=e357]: Saturday, November 28
             - generic [ref=e360]: 6 posts
             - generic [ref=e362]:
-              - generic [ref=e363]: Friday, November 27
+              - generic [ref=e363]: Saturday, November 28
               - generic [ref=e364]:
                 - generic [ref=e365]: 19:30
                 - button "2:45" [ref=e367]

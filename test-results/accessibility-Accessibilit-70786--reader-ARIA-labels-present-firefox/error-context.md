@@ -12,30 +12,30 @@
 # Error details
 
 ```
-Error: expect(locator).toHaveAttribute(expected) failed
-
-Locator:  getByRole('navigation').getByRole('button').first()
-Expected: "Chats"
-Received: ""
-Timeout:  5000ms
-
-Call log:
-  - Expect "toHaveAttribute" getByRole('navigation').getByRole('button').first() with timeout 5000ms
-  - waiting for getByRole('navigation').getByRole('button').first()
-    11 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
-       - unexpected value "null"
-
+Test timeout of 30000ms exceeded.
 ```
 
-```yaml
-- button "16":
-  - img
-  - text: "16"
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('navigation')
+Expected: visible
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('navigation') with timeout 30000ms
+  - waiting for getByRole('navigation')
+  - Test timeout of 30000ms exceeded.
+
 ```
 
 # Test source
 
 ```ts
+  59  |     
+  60  |     await page.keyboard.press('Tab');
+  61  |     const input = page.getByRole('textbox', { name: 'Type a message...' });
+  62  |     await expect(input).toBeFocused({ timeout: 3000 });
   63  |     
   64  |     await input.fill('Test message');
   65  |     await page.keyboard.press('Enter');
@@ -132,12 +132,12 @@ Call log:
   156 |   });
   157 | 
   158 |   test('Screen reader: ARIA labels present', async ({ page }) => {
-  159 |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+> 159 |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+      |                                                ^ Error: expect(locator).toBeVisible() failed
   160 |     
   161 |     const sidebarButtons = page.getByRole('navigation').getByRole('button');
   162 |     const chatsBtn = sidebarButtons.first();
-> 163 |     await expect(chatsBtn).toHaveAttribute('aria-label', 'Chats');
-      |                            ^ Error: expect(locator).toHaveAttribute(expected) failed
+  163 |     await expect(chatsBtn).toHaveAttribute('aria-label', 'Chats');
   164 |     
   165 |     const settingsBtn = sidebarButtons.last();
   166 |     await expect(settingsBtn).toHaveAttribute('aria-label', 'Settings');

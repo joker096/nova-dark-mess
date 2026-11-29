@@ -22,8 +22,8 @@ Timeout:  5000ms
 Call log:
   - Expect "toHaveAttribute" getByRole('navigation').getByRole('button').first() with timeout 5000ms
   - waiting for getByRole('navigation').getByRole('button').first()
-    12 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
-       - unexpected value "null"
+    6 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
+      - unexpected value "null"
 
 ```
 

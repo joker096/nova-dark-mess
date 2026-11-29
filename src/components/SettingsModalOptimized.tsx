@@ -161,7 +161,7 @@ function SettingsModalInner({
           </button>
         </div>
 
-        <div className="shrink-0">
+        <div className="shrink-0 w-full min-w-0">
           <SettingsTabs
             tabs={tabButtons}
             active={activeTab}

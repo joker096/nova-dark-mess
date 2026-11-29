@@ -12,30 +12,32 @@
 # Error details
 
 ```
-Error: expect(locator).toBeFocused() failed
-
-Locator:  getByRole('navigation').getByRole('button').first()
-Expected: focused
-Received: inactive
-Timeout:  3000ms
-
-Call log:
-  - Expect "toBeFocused" getByRole('navigation').getByRole('button').first() with timeout 3000ms
-  - waiting for getByRole('navigation').getByRole('button').first()
-    9 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
-      - unexpected value "inactive"
-
+Test timeout of 30000ms exceeded.
 ```
 
-```yaml
-- button "16":
-  - img
-  - text: "16"
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('navigation')
+Expected: visible
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('navigation') with timeout 30000ms
+  - waiting for getByRole('navigation')
+  - Test timeout of 30000ms exceeded.
+
 ```
 
 # Test source
 
 ```ts
+  44  |     await expect(firstSidebarBtn).toBeFocused({ timeout: 3000 });
+  45  |     
+  46  |     await page.keyboard.press('ArrowRight');
+  47  |     const contactsBtn = sidebarButtons.nth(1);
+  48  |     await expect(contactsBtn).toBeFocused({ timeout: 2000 });
+  49  |     
   50  |     await page.keyboard.press('ArrowLeft');
   51  |     await expect(firstSidebarBtn).toBeFocused({ timeout: 2000 });
   52  |   });
@@ -130,14 +132,14 @@ Call log:
   141 |     });
   142 |     
   143 |     await setupOnboardedApp(page);
-  144 |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+> 144 |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+      |                                                ^ Error: expect(locator).toBeVisible() failed
   145 |     
   146 |     await page.keyboard.press('Tab');
   147 |     await page.keyboard.press('Tab');
   148 |     const sidebarButtons = page.getByRole('navigation').getByRole('button');
   149 |     const btn = sidebarButtons.first();
-> 150 |     await expect(btn).toBeFocused({ timeout: 3000 });
-      |                       ^ Error: expect(locator).toBeFocused() failed
+  150 |     await expect(btn).toBeFocused({ timeout: 3000 });
   151 |     
   152 |     const boxShadow = await btn.evaluate(el => 
   153 |       window.getComputedStyle(el).boxShadow

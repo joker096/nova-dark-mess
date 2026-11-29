@@ -22,34 +22,13 @@ Timeout:  2000ms
 Call log:
   - Expect "toBeFocused" getByRole('main') with timeout 2000ms
   - waiting for getByRole('main')
-    15 × locator resolved to <main id="main-content" class="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">…</main>
+    13 × locator resolved to <main id="main-content" class="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">…</main>
        - unexpected value "inactive"
 
 ```
 
 ```yaml
-- main:
-  - button "Profile"
-  - button "Katie Rogers Last seen 2 minutes ago"
-  - tablist "Chat view"
-  - button "Voice Call"
-  - button "Video Call"
-  - button "Search"
-  - button "Pinned Messages"
-  - button "chat.moreActions"
-  - text: Today, 24 June
-  - img
-  - paragraph: security.firstContactTitle
-  - paragraph: security.firstContactDesc
-  - button "security.gotIt"
-  - button "security.verifyContact"
-  - log "Messages"
-  - button "Scroll to 0 new messages"
-  - button "Send options"
-  - button "Attach"
-  - textbox "Type a message..."
-  - button "React"
-  - button "Tap to record"
+- main
 ```
 
 # Test source

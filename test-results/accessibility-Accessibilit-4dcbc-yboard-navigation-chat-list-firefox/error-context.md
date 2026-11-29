@@ -12,23 +12,21 @@
 # Error details
 
 ```
-Error: expect(locator).toBeFocused() failed
-
-Locator:  getByRole('textbox', { name: 'Type a message...' })
-Expected: focused
-Received: inactive
-Timeout:  3000ms
-
-Call log:
-  - Expect "toBeFocused" getByRole('textbox', { name: 'Type a message...' }) with timeout 3000ms
-  - waiting for getByRole('textbox', { name: 'Type a message...' })
-    9 × locator resolved to <input value="" type="text" data-inline-focus="true" placeholder="Type a message..." class="w-full bg-transparent text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] px-1 py-1.5 focus-visible:outline-none min-w-0 transition-all duration-200"/>
-      - unexpected value "inactive"
-
+Test timeout of 30000ms exceeded.
 ```
 
-```yaml
-- textbox "Type a message..."
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('navigation')
+Expected: visible
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('navigation') with timeout 30000ms
+  - waiting for getByRole('navigation')
+  - Test timeout of 30000ms exceeded.
+
 ```
 
 # Test source
@@ -88,15 +86,15 @@ Call log:
   52  |   });
   53  | 
   54  |   test('Keyboard navigation: chat list', async ({ page }) => {
-  55  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+> 55  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+      |                                                ^ Error: expect(locator).toBeVisible() failed
   56  |     
   57  |     await page.getByRole('button', { name: 'Katie Rogers' }).first().click();
   58  |     await expect(page.getByRole('main')).toBeVisible({ timeout: 5000 });
   59  |     
   60  |     await page.keyboard.press('Tab');
   61  |     const input = page.getByRole('textbox', { name: 'Type a message...' });
-> 62  |     await expect(input).toBeFocused({ timeout: 3000 });
-      |                         ^ Error: expect(locator).toBeFocused() failed
+  62  |     await expect(input).toBeFocused({ timeout: 3000 });
   63  |     
   64  |     await input.fill('Test message');
   65  |     await page.keyboard.press('Enter');
@@ -190,11 +188,4 @@ Call log:
   153 |       window.getComputedStyle(el).boxShadow
   154 |     );
   155 |     expect(boxShadow).toContain('rgb(255, 78, 24)');
-  156 |   });
-  157 | 
-  158 |   test('Screen reader: ARIA labels present', async ({ page }) => {
-  159 |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
-  160 |     
-  161 |     const sidebarButtons = page.getByRole('navigation').getByRole('button');
-  162 |     const chatsBtn = sidebarButtons.first();
 ```

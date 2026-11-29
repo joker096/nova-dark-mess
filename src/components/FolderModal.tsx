@@ -472,12 +472,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         </div>
 
         {!editingFolder && (
-          <SettingsTabs
-            tabs={tabs}
-            active={activeTab}
-            onChange={(key) => setActiveTab(key as 'create' | 'manage' | 'notifications')}
-            className="border-b border-[var(--nova-border-subtle)] shrink-0"
-          />
+          <div className="shrink-0 w-full min-w-0">
+            <SettingsTabs
+              tabs={tabs}
+              active={activeTab}
+              onChange={(key) => setActiveTab(key as 'create' | 'manage' | 'notifications')}
+              className="border-b border-[var(--nova-border-subtle)] shrink-0"
+            />
+          </div>
         )}
 
         {/* Tab Panels - Fixed height, scroll inside */}

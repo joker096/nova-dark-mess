@@ -1367,7 +1367,9 @@
     "viewInChat": "View in Chat",
     "mediaGrid": "Message media"
   },
-  "analytics": "Analytics",
+  "analytics": {
+    "title": "Analytics"
+  },
   "contact": {
     "shareTitle": "Chia sẻ liên hệ",
     "idOnly": "Chỉ ID",

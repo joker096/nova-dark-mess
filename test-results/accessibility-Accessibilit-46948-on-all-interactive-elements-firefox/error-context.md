@@ -12,30 +12,30 @@
 # Error details
 
 ```
-Error: expect(locator).toBeFocused() failed
-
-Locator:  getByRole('navigation').getByRole('button').first()
-Expected: focused
-Received: inactive
-Timeout:  3000ms
-
-Call log:
-  - Expect "toBeFocused" getByRole('navigation').getByRole('button').first() with timeout 3000ms
-  - waiting for getByRole('navigation').getByRole('button').first()
-    9 × locator resolved to <button title="Chats" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30">…</button>
-      - unexpected value "inactive"
-
+Test timeout of 30000ms exceeded.
 ```
 
-```yaml
-- button "16":
-  - img
-  - text: "16"
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('navigation')
+Expected: visible
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('navigation') with timeout 30000ms
+  - waiting for getByRole('navigation')
+  - Test timeout of 30000ms exceeded.
+
 ```
 
 # Test source
 
 ```ts
+  1   | import { test, expect } from '@playwright/test';
+  2   | 
+  3   | async function setupOnboardedApp(page) {
+  4   |   await page.addInitScript(() => {
   5   |     localStorage.setItem(
   6   |       'nova_onboarding_v1',
   7   |       JSON.stringify({ version: 1, completedAt: new Date().toISOString(), path: 'create' })
@@ -128,7 +128,8 @@ Call log:
   94  |   });
   95  | 
   96  |   test('Focus visible on all interactive elements', async ({ page }) => {
-  97  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+> 97  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+      |                                                ^ Error: expect(locator).toBeVisible() failed
   98  |     
   99  |     const sidebarButtons = page.getByRole('navigation').getByRole('button');
   100 |     const count = await sidebarButtons.count();
@@ -136,8 +137,7 @@ Call log:
   102 |     for (let i = 0; i < count; i++) {
   103 |       await page.keyboard.press('Tab');
   104 |       const btn = sidebarButtons.nth(i);
-> 105 |       await expect(btn).toBeFocused({ timeout: 3000 });
-      |                         ^ Error: expect(locator).toBeFocused() failed
+  105 |       await expect(btn).toBeFocused({ timeout: 3000 });
   106 |       
   107 |       const focusRing = await btn.evaluate(el => 
   108 |         window.getComputedStyle(el).boxShadow

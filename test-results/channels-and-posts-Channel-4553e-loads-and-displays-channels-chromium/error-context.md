@@ -159,7 +159,7 @@ Call log:
     - button "Sat 28"
     - button "Sun 29"
     - button "Mon 30"
-  - text: Friday, November 27 6 posts Friday, November 27 19:30
+  - text: Saturday, November 28 6 posts Saturday, November 28 19:30
   - button "2:45"
   - 'heading "Kyiv by Drone: Aerial Tour of the Capital" [level=3]'
   - button "More":

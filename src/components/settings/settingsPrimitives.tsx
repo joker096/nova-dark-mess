@@ -380,7 +380,7 @@ export const SettingsTabs: React.FC<{
             title={shortcut}
             data-testid={tab.testId}
           >
-            <span className="[&>svg]:h-[20px] [&>svg]:w-[20px]" aria-hidden="true">{tab.icon}</span>
+            <span aria-hidden="true">{tab.icon}</span>
             <span className={`max-w-full truncate px-1 ${selected ? 'font-semibold' : 'font-medium'}`}>{tab.label}</span>
             {selected && (
               <span className="absolute bottom-0 inset-x-3 h-1 rounded-full bg-[var(--nova-accent-color)]" />

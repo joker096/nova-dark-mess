@@ -98,7 +98,7 @@ Call log:
     - tab "Chat" [selected]
     - tab "Gallery":
       - img
-      - text: Gallery (11)
+      - text: chat.tabGallery (11)
   - button "Voice Call":
     - img
   - button "Video Call":
@@ -244,12 +244,12 @@ Call log:
     - button "Share presence on mesh map":
       - text: Share presence on mesh map
       - img
-    - heading "Social privacy" [level=3]
-    - text: Choose who can see each part of your profile.
-    - button "Phone Number 0 contact(s) have access 0":
+    - heading "settings.socialPrivacy" [level=3]
+    - text: settings.socialPrivacyDesc
+    - button "Phone Number settings.phoneAccessCount 0":
       - img
       - heading "Phone Number" [level=3]
-      - text: 0 contact(s) have access 0
+      - text: settings.phoneAccessCount 0
     - img
     - heading "Last Seen" [level=3]
     - radiogroup "Last Seen":

@@ -2733,3 +2733,64 @@ select:disabled {
   gap: 1rem;
   padding: 0.75rem 1rem;
 }
+
+/* ── Adaptive settings sizes ─────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .nova-settings-tab {
+    min-width: 64px;
+    padding: 0 8px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .nova-settings-tab [aria-hidden="true"] {
+    width: 16px;
+    height: 16px;
+  }
+  .nova-settings-tab-shortcut {
+    font-size: 8px;
+    min-width: 24px;
+    height: 14px;
+    padding: 0 3px;
+  }
+  .nova-settings-tab-selected::after {
+    width: 18px;
+  }
+  .nova-settings-tile-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .nova-settings-tile-label {
+    font-size: 14px;
+  }
+  .nova-settings-tile-description {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nova-settings-tab {
+    min-width: 56px;
+    padding: 0 6px;
+    font-size: 10px;
+    gap: 2px;
+  }
+  .nova-settings-tab [aria-hidden="true"] {
+    width: 14px;
+    height: 14px;
+  }
+  .nova-settings-tab-shortcut {
+    display: none;
+  }
+  .nova-settings-tile-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .nova-settings-tile-label {
+    font-size: 13px;
+  }
+  .nova-settings-tile-description {
+    font-size: 10.5px;
+  }
+}

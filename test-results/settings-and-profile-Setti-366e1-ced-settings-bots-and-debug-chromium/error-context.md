@@ -94,319 +94,318 @@ Call log:
                 - paragraph [ref=e129]: "Charlotte : Are they still open at sunday? We can give them a visit."
                 - generic [ref=e130]: "3"
           - button "Chat with Stacy Roberts" [ref=e133] [cursor=pointer]:
-            - generic [ref=e135]:
-              - generic [ref=e136]: ST
-              - generic "chats.online" [ref=e137]
-            - generic [ref=e138]:
-              - generic [ref=e139]:
-                - heading "Stacy Roberts" [level=2] [ref=e141]
-                - generic [ref=e142]: 40 mins
-              - paragraph [ref=e144]: "Charlotte : Are they still open at sunday? We can give them a visit."
-          - button "Chat with Daniel Bowey" [ref=e146] [cursor=pointer]:
-            - generic [ref=e148]:
-              - generic [ref=e149]: DA
-              - generic "chats.online" [ref=e150]
-            - generic [ref=e151]:
-              - generic [ref=e152]:
-                - heading "Daniel Bowey" [level=2] [ref=e154]
-                - generic [ref=e155]: 2 hours
-              - paragraph [ref=e157]: "Charlotte : Are they still open at sunday? We can give them a visit."
-          - button "Chat with Real Kyiv Life" [ref=e159] [cursor=pointer]:
-            - generic [ref=e164]:
-              - generic [ref=e165]:
-                - heading "Real Kyiv Life" [level=2] [ref=e167]
-                - generic [ref=e168]: 10:35
-              - generic [ref=e169]:
-                - paragraph [ref=e170]: Ukraine keeps changing defense ministers. President Volodymyr Zelensky...
-                - generic [ref=e171]: "12"
-      - main [ref=e173]:
-        - generic [ref=e175]:
-          - generic [ref=e176]:
-            - generic [ref=e177]:
-              - button "Profile" [ref=e178] [cursor=pointer]:
-                - img "Katie Rogers" [ref=e179]
-              - generic [ref=e181]:
-                - button "Katie Rogers Last seen 2 minutes ago" [ref=e182] [cursor=pointer]:
-                  - generic [ref=e183]: Katie Rogers
-                  - generic [ref=e185]: Last seen 2 minutes ago
-                - tablist "Chat view" [ref=e186]:
-                  - tab "Chat" [selected] [ref=e187] [cursor=pointer]
-                  - tab "Gallery" [ref=e188] [cursor=pointer]:
-                    - generic [ref=e194]: (11)
-            - generic [ref=e195]:
-              - button "Voice Call" [ref=e196] [cursor=pointer]
-              - button "Video Call" [ref=e200] [cursor=pointer]
-              - button "Search" [ref=e205] [cursor=pointer]
-              - button "Pinned Messages" [ref=e210] [cursor=pointer]:
-                - generic [aria-hidden] [ref=e216]: "3"
-              - button "chat.moreActions" [ref=e218] [cursor=pointer]
-          - generic [ref=e224]: Today, 24 June
-          - generic [ref=e227]:
-            - generic [ref=e233]:
-              - paragraph [ref=e234]: security.firstContactTitle
-              - paragraph [ref=e235]: security.firstContactDesc
-              - generic [ref=e236]:
-                - button "security.gotIt" [ref=e237] [cursor=pointer]
-                - button "security.verifyContact" [ref=e238] [cursor=pointer]
-            - log "Messages" [ref=e239]:
-              - generic [ref=e241]:
-                - generic [ref=e243]:
-                  - generic [ref=e244]: NU
-                  - generic [ref=e249] [cursor=pointer]:
-                    - generic [ref=e250]:
-                      - button "Reply to message" [ref=e251]
-                      - button "Forward message" [ref=e255]
-                      - button "Message actions" [ref=e258]
-                    - generic [ref=e263]:
-                      - generic [ref=e264]:
-                        - paragraph [ref=e265]:
-                          - generic [ref=e266]: Kyiv Independent Digest - summer series https://kyivindependent.com
-                        - list "Link previews" [ref=e267]:
-                          - generic [ref=e269]:
-                            - generic [ref=e270]: kyivindependent.com
-                            - heading "https://kyivindependent.com" [level=4] [ref=e276]
-                            - generic [ref=e277]: https://kyivindependent.com
-                      - generic [ref=e278]:
-                        - generic [ref=e279]:
-                          - button "Reply" [ref=e280]
-                          - button "Edit" [ref=e285]
-                        - generic [ref=e290]:
-                          - generic [ref=e291]: 3 days ago
-                          - generic "Sent" [ref=e292]
-                - generic [ref=e297]:
-                  - generic [ref=e298]: KR
-                  - generic [ref=e303] [cursor=pointer]:
-                    - generic [ref=e304]:
-                      - button "Reply to message" [ref=e305]
-                      - button "Forward message" [ref=e309]
-                      - button "Message actions" [ref=e312]
-                    - generic [ref=e317]:
-                      - generic [ref=e319]:
-                        - button "Play voice message" [ref=e320]
-                        - generic [ref=e324]:
-                          - generic "Click to seek" [ref=e325]:
-                            - button [ref=e326]
-                            - button [ref=e328]
-                            - button [ref=e330]
-                            - button [ref=e332]
-                            - button [ref=e334]
-                            - button [ref=e336]
-                            - button [ref=e338]
-                            - button [ref=e340]
-                            - button [ref=e342]
-                            - button [ref=e344]
-                            - button [ref=e346]
-                            - button [ref=e348]
-                            - button [ref=e350]
-                            - button [ref=e352]
-                            - button [ref=e354]
-                            - button [ref=e356]
-                            - button [ref=e358]
-                            - button [ref=e360]
-                            - button [ref=e362]
-                            - button [ref=e364]
-                          - generic [ref=e366]:
+            - generic [ref=e134]: ST
+            - generic [ref=e137]:
+              - generic [ref=e138]:
+                - heading "Stacy Roberts" [level=2] [ref=e140]
+                - generic [ref=e141]: 40 mins
+              - paragraph [ref=e143]: "Charlotte : Are they still open at sunday? We can give them a visit."
+          - button "Chat with Daniel Bowey" [ref=e145] [cursor=pointer]:
+            - generic [ref=e147]:
+              - generic [ref=e148]: DA
+              - generic "chats.online" [ref=e149]
+            - generic [ref=e150]:
+              - generic [ref=e151]:
+                - heading "Daniel Bowey" [level=2] [ref=e153]
+                - generic [ref=e154]: 2 hours
+              - paragraph [ref=e156]: "Charlotte : Are they still open at sunday? We can give them a visit."
+          - button "Chat with Real Kyiv Life" [ref=e158] [cursor=pointer]:
+            - generic [ref=e163]:
+              - generic [ref=e164]:
+                - heading "Real Kyiv Life" [level=2] [ref=e166]
+                - generic [ref=e167]: 10:35
+              - generic [ref=e168]:
+                - paragraph [ref=e169]: Ukraine keeps changing defense ministers. President Volodymyr Zelensky...
+                - generic [ref=e170]: "12"
+      - main [ref=e172]:
+        - generic [ref=e174]:
+          - generic [ref=e175]:
+            - generic [ref=e176]:
+              - button "Profile" [ref=e177] [cursor=pointer]:
+                - img "Katie Rogers" [ref=e178]
+              - generic [ref=e180]:
+                - button "Katie Rogers Last seen 2 minutes ago" [ref=e181] [cursor=pointer]:
+                  - generic [ref=e182]: Katie Rogers
+                  - generic [ref=e184]: Last seen 2 minutes ago
+                - tablist "Chat view" [ref=e185]:
+                  - tab "Chat" [selected] [ref=e186] [cursor=pointer]
+                  - tab "Gallery" [ref=e187] [cursor=pointer]:
+                    - generic [ref=e192]: chat.tabGallery
+                    - generic [ref=e193]: (11)
+            - generic [ref=e194]:
+              - button "Voice Call" [ref=e195] [cursor=pointer]
+              - button "Video Call" [ref=e199] [cursor=pointer]
+              - button "Search" [ref=e204] [cursor=pointer]
+              - button "Pinned Messages" [ref=e209] [cursor=pointer]:
+                - generic [aria-hidden] [ref=e215]: "3"
+              - button "chat.moreActions" [ref=e217] [cursor=pointer]
+          - generic [ref=e223]: Today, 24 June
+          - generic [ref=e226]:
+            - generic [ref=e232]:
+              - paragraph [ref=e233]: security.firstContactTitle
+              - paragraph [ref=e234]: security.firstContactDesc
+              - generic [ref=e235]:
+                - button "security.gotIt" [ref=e236] [cursor=pointer]
+                - button "security.verifyContact" [ref=e237] [cursor=pointer]
+            - log "Messages" [ref=e238]:
+              - generic [ref=e240]:
+                - generic [ref=e242]:
+                  - generic [ref=e243]: NU
+                  - generic [ref=e248] [cursor=pointer]:
+                    - generic [ref=e249]:
+                      - button "Reply to message" [ref=e250]
+                      - button "Forward message" [ref=e254]
+                      - button "Message actions" [ref=e257]
+                    - generic [ref=e262]:
+                      - generic [ref=e263]:
+                        - paragraph [ref=e264]:
+                          - generic [ref=e265]: Kyiv Independent Digest - summer series https://kyivindependent.com
+                        - list "Link previews" [ref=e266]:
+                          - generic [ref=e268]:
+                            - generic [ref=e269]: kyivindependent.com
+                            - heading "https://kyivindependent.com" [level=4] [ref=e275]
+                            - generic [ref=e276]: https://kyivindependent.com
+                      - generic [ref=e277]:
+                        - generic [ref=e278]:
+                          - button "Reply" [ref=e279]
+                          - button "Edit" [ref=e284]
+                        - generic [ref=e289]:
+                          - generic [ref=e290]: 3 days ago
+                          - generic "Sent" [ref=e291]
+                - generic [ref=e296]:
+                  - generic [ref=e297]: KR
+                  - generic [ref=e302] [cursor=pointer]:
+                    - generic [ref=e303]:
+                      - button "Reply to message" [ref=e304]
+                      - button "Forward message" [ref=e308]
+                      - button "Message actions" [ref=e311]
+                    - generic [ref=e316]:
+                      - generic [ref=e318]:
+                        - button "Play voice message" [ref=e319]
+                        - generic [ref=e323]:
+                          - generic "Click to seek" [ref=e324]:
+                            - button [ref=e325]
+                            - button [ref=e327]
+                            - button [ref=e329]
+                            - button [ref=e331]
+                            - button [ref=e333]
+                            - button [ref=e335]
+                            - button [ref=e337]
+                            - button [ref=e339]
+                            - button [ref=e341]
+                            - button [ref=e343]
+                            - button [ref=e345]
+                            - button [ref=e347]
+                            - button [ref=e349]
+                            - button [ref=e351]
+                            - button [ref=e353]
+                            - button [ref=e355]
+                            - button [ref=e357]
+                            - button [ref=e359]
+                            - button [ref=e361]
+                            - button [ref=e363]
+                          - generic [ref=e365]:
+                            - generic [ref=e366]: 0:42
                             - generic [ref=e367]: 0:42
-                            - generic [ref=e368]: 0:42
-                        - button "1x" [ref=e369]
-                      - generic [ref=e370]:
-                        - generic [ref=e371]:
-                          - button "Reply" [ref=e372]
-                          - button "Add reaction" [ref=e377]
-                        - generic [ref=e380]: Today at 18:20
-                - generic [ref=e382]:
-                  - generic [ref=e383]: NU
-                  - generic [ref=e388] [cursor=pointer]:
-                    - generic [ref=e389]:
-                      - button "Reply to message" [ref=e390]
-                      - button "Forward message" [ref=e394]
-                      - button "Message actions" [ref=e397]
-                    - generic [ref=e402]:
-                      - generic [ref=e403]:
-                        - button "Play voice message" [ref=e404]
-                        - generic [ref=e408]:
-                          - generic "Click to seek" [ref=e409]:
-                            - button [ref=e410]
-                            - button [ref=e412]
-                            - button [ref=e414]
-                            - button [ref=e416]
-                            - button [ref=e418]
-                            - button [ref=e420]
-                            - button [ref=e422]
-                            - button [ref=e424]
-                            - button [ref=e426]
-                            - button [ref=e428]
-                            - button [ref=e430]
-                            - button [ref=e432]
-                            - button [ref=e434]
-                            - button [ref=e436]
-                            - button [ref=e438]
-                            - button [ref=e440]
-                            - button [ref=e442]
-                            - button [ref=e444]
-                            - button [ref=e446]
-                            - button [ref=e448]
-                          - generic [ref=e450]:
+                        - button "1x" [ref=e368]
+                      - generic [ref=e369]:
+                        - generic [ref=e370]:
+                          - button "Reply" [ref=e371]
+                          - button "Add reaction" [ref=e376]
+                        - generic [ref=e379]: Today at 18:20
+                - generic [ref=e381]:
+                  - generic [ref=e382]: NU
+                  - generic [ref=e387] [cursor=pointer]:
+                    - generic [ref=e388]:
+                      - button "Reply to message" [ref=e389]
+                      - button "Forward message" [ref=e393]
+                      - button "Message actions" [ref=e396]
+                    - generic [ref=e401]:
+                      - generic [ref=e402]:
+                        - button "Play voice message" [ref=e403]
+                        - generic [ref=e407]:
+                          - generic "Click to seek" [ref=e408]:
+                            - button [ref=e409]
+                            - button [ref=e411]
+                            - button [ref=e413]
+                            - button [ref=e415]
+                            - button [ref=e417]
+                            - button [ref=e419]
+                            - button [ref=e421]
+                            - button [ref=e423]
+                            - button [ref=e425]
+                            - button [ref=e427]
+                            - button [ref=e429]
+                            - button [ref=e431]
+                            - button [ref=e433]
+                            - button [ref=e435]
+                            - button [ref=e437]
+                            - button [ref=e439]
+                            - button [ref=e441]
+                            - button [ref=e443]
+                            - button [ref=e445]
+                            - button [ref=e447]
+                          - generic [ref=e449]:
+                            - generic [ref=e450]: 1:15
                             - generic [ref=e451]: 1:15
-                            - generic [ref=e452]: 1:15
-                        - button "1x" [ref=e453]
-                      - generic [ref=e454]:
-                        - button "Reply" [ref=e455]
-                        - generic [ref=e460]:
-                          - generic [ref=e461]: Yesterday at 14:10
-                          - generic "Sent" [ref=e462]
-          - button "Scroll to 0 new messages" [ref=e466]
-          - generic [ref=e470]:
-            - button "Send options" [ref=e471] [cursor=pointer]
-            - button "Attach" [ref=e475] [cursor=pointer]
-            - generic [ref=e478]:
-              - textbox "Type a message..." [ref=e479]
-              - button "React" [ref=e480] [cursor=pointer]
-            - button "Tap to record" [ref=e485] [cursor=pointer]
-    - status [ref=e489]
-    - alert [ref=e490]
-  - dialog "Settings" [ref=e491]:
-    - generic [ref=e492]:
-      - generic [ref=e499]:
-        - heading "Settings" [level=2] [ref=e500]
-        - paragraph [ref=e501]: settings.subtitle
-      - button "Close" [ref=e502]
-    - tablist [ref=e507]:
-      - tab "General Ctrl+1" [ref=e508] [cursor=pointer]:
-        - generic [ref=e513]: General
-        - generic [ref=e514]: Ctrl+1
-      - tab "Notifications Ctrl+2" [ref=e515] [cursor=pointer]:
-        - generic [ref=e520]: Notifications
-        - generic [ref=e521]: Ctrl+2
-      - tab "Privacy Ctrl+3" [ref=e522] [cursor=pointer]:
-        - generic [ref=e528]: Privacy
-        - generic [ref=e529]: Ctrl+3
-      - tab "Data Ctrl+4" [ref=e530] [cursor=pointer]:
-        - generic [ref=e536]: Data
-        - generic [ref=e537]: Ctrl+4
-      - tab "Advanced Ctrl+5" [active] [selected] [ref=e538] [cursor=pointer]:
-        - generic [ref=e542]: Advanced
-        - generic [ref=e544]: Ctrl+5
-      - tab "About Ctrl+6" [ref=e545] [cursor=pointer]:
-        - generic [ref=e550]: About
-        - generic [ref=e551]: Ctrl+6
-    - tabpanel "Advanced Ctrl+5" [ref=e553]:
-      - generic [ref=e554]:
-        - heading "Advertising" [level=3] [ref=e563]
-        - button "settings.adPreferencessettings.adPreferencesDesc" [ref=e565]
-      - generic [ref=e575]:
-        - heading "Join request delivery" [level=3] [ref=e583]
-        - generic [ref=e584]:
+                        - button "1x" [ref=e452]
+                      - generic [ref=e453]:
+                        - button "Reply" [ref=e454]
+                        - generic [ref=e459]:
+                          - generic [ref=e460]: Yesterday at 14:10
+                          - generic "Sent" [ref=e461]
+          - button "Scroll to 0 new messages" [ref=e465]
+          - generic [ref=e469]:
+            - button "Send options" [ref=e470] [cursor=pointer]
+            - button "Attach" [ref=e474] [cursor=pointer]
+            - generic [ref=e477]:
+              - textbox "Type a message..." [ref=e478]
+              - button "React" [ref=e479] [cursor=pointer]
+            - button "Tap to record" [ref=e484] [cursor=pointer]
+    - status [ref=e488]
+    - alert [ref=e489]
+  - dialog "Settings" [ref=e490]:
+    - generic [ref=e491]:
+      - generic [ref=e498]:
+        - heading "Settings" [level=2] [ref=e499]
+        - paragraph [ref=e500]: settings.subtitle
+      - button "Close" [ref=e501]
+    - tablist [ref=e506]:
+      - tab "General Ctrl+1" [ref=e507] [cursor=pointer]:
+        - generic [ref=e512]: General
+        - generic [ref=e513]: Ctrl+1
+      - tab "Notifications Ctrl+2" [ref=e514] [cursor=pointer]:
+        - generic [ref=e519]: Notifications
+        - generic [ref=e520]: Ctrl+2
+      - tab "Privacy Ctrl+3" [ref=e521] [cursor=pointer]:
+        - generic [ref=e527]: Privacy
+        - generic [ref=e528]: Ctrl+3
+      - tab "Data Ctrl+4" [ref=e529] [cursor=pointer]:
+        - generic [ref=e535]: Data
+        - generic [ref=e536]: Ctrl+4
+      - tab "Advanced Ctrl+5" [active] [selected] [ref=e537] [cursor=pointer]:
+        - generic [ref=e541]: Advanced
+        - generic [ref=e543]: Ctrl+5
+      - tab "About Ctrl+6" [ref=e544] [cursor=pointer]:
+        - generic [ref=e549]: About
+        - generic [ref=e550]: Ctrl+6
+    - tabpanel "Advanced Ctrl+5" [ref=e552]:
+      - generic [ref=e553]:
+        - heading "Advertising" [level=3] [ref=e562]
+        - button "settings.adPreferencessettings.adPreferencesDesc" [ref=e564]
+      - generic [ref=e574]:
+        - heading "Join request delivery" [level=3] [ref=e582]
+        - generic [ref=e583]:
           - text: Nothing queued
-          - button "settings.retryAll" [ref=e585] [cursor=pointer]
-      - generic [ref=e586]:
-        - heading "Bots" [level=3] [ref=e598]
-        - generic [ref=e600]:
-          - button "@novafather_bot NovaFather 🤖 4 permissions · 11 commands Disable bot.block bot.uninstall" [ref=e601] [cursor=pointer]:
-            - generic [ref=e602]:
-              - generic [ref=e612]:
-                - generic [ref=e613]:
-                  - paragraph [ref=e614]: "@novafather_bot"
-                  - generic [ref=e615]: NovaFather 🤖
-                - generic [ref=e616]:
-                  - generic [ref=e617]: 4 permissions
-                  - generic [ref=e618]: ·
-                  - generic [ref=e619]: 11 commands
-              - generic [ref=e620]:
-                - button "Disable" [ref=e621]
-                - button "bot.block" [ref=e626]
-                - button "bot.uninstall" [ref=e630]
-          - button "@echo_bot Echo Bot 3 permissions · 2 commands Disable bot.block bot.uninstall" [ref=e635] [cursor=pointer]:
-            - generic [ref=e636]:
-              - generic [ref=e646]:
-                - generic [ref=e647]:
-                  - paragraph [ref=e648]: "@echo_bot"
-                  - generic [ref=e649]: Echo Bot
-                - generic [ref=e650]:
-                  - generic [ref=e651]: 3 permissions
-                  - generic [ref=e652]: ·
-                  - generic [ref=e653]: 2 commands
-              - generic [ref=e654]:
-                - button "Disable" [ref=e655]
-                - button "bot.block" [ref=e660]
-                - button "bot.uninstall" [ref=e664]
-      - generic [ref=e669]:
-        - heading "Security" [level=3] [ref=e678]
-        - generic [ref=e679]:
-          - button "settings.pinEnabledsettings.pinDesc" [ref=e680]
-          - button "Show Recovery Phrasesettings.showSeedPhraseDesc" [ref=e691]
-      - generic [ref=e700]:
-        - heading "Analytics Dashboard" [level=3] [ref=e709]
-        - button "Analytics Dashboardanalytics.openDesc" [ref=e711]
-      - generic [ref=e721]:
-        - heading "Sites" [level=3] [ref=e729]
-        - button "Sitessites.openDesc" [ref=e731]
-      - generic [ref=e740]:
-        - heading "Mesh Map" [level=3] [ref=e748]
-        - button "Mesh MapmeshMap.openDesc" [ref=e750]
-      - generic [ref=e759]:
-        - heading "Debug" [level=3] [ref=e771]
-        - generic [ref=e772]:
-          - generic [ref=e773]:
-            - button "Performance" [ref=e775] [cursor=pointer]
-            - button "Network" [ref=e786] [cursor=pointer]
-            - button "Storage" [ref=e796] [cursor=pointer]
-            - button "Bots" [ref=e806] [cursor=pointer]
-            - button "Cryptography" [ref=e820] [cursor=pointer]
-          - generic [ref=e830]:
-            - generic [ref=e831]:
-              - generic [ref=e832]: Logs
-              - generic [ref=e838]:
-                - combobox [ref=e839]:
+          - button "settings.retryAll" [ref=e584] [cursor=pointer]
+      - generic [ref=e585]:
+        - heading "Bots" [level=3] [ref=e597]
+        - generic [ref=e599]:
+          - button "@novafather_bot NovaFather 🤖 4 permissions · 11 commands Disable bot.block bot.uninstall" [ref=e600] [cursor=pointer]:
+            - generic [ref=e601]:
+              - generic [ref=e611]:
+                - generic [ref=e612]:
+                  - paragraph [ref=e613]: "@novafather_bot"
+                  - generic [ref=e614]: NovaFather 🤖
+                - generic [ref=e615]:
+                  - generic [ref=e616]: 4 permissions
+                  - generic [ref=e617]: ·
+                  - generic [ref=e618]: 11 commands
+              - generic [ref=e619]:
+                - button "Disable" [ref=e620]
+                - button "bot.block" [ref=e625]
+                - button "bot.uninstall" [ref=e629]
+          - button "@echo_bot Echo Bot 3 permissions · 2 commands Disable bot.block bot.uninstall" [ref=e634] [cursor=pointer]:
+            - generic [ref=e635]:
+              - generic [ref=e645]:
+                - generic [ref=e646]:
+                  - paragraph [ref=e647]: "@echo_bot"
+                  - generic [ref=e648]: Echo Bot
+                - generic [ref=e649]:
+                  - generic [ref=e650]: 3 permissions
+                  - generic [ref=e651]: ·
+                  - generic [ref=e652]: 2 commands
+              - generic [ref=e653]:
+                - button "Disable" [ref=e654]
+                - button "bot.block" [ref=e659]
+                - button "bot.uninstall" [ref=e663]
+      - generic [ref=e668]:
+        - heading "Security" [level=3] [ref=e677]
+        - generic [ref=e678]:
+          - button "settings.pinEnabledsettings.pinDesc" [ref=e679]
+          - button "Show Recovery Phrasesettings.showSeedPhraseDesc" [ref=e690]
+      - generic [ref=e699]:
+        - heading "Analytics" [level=3] [ref=e708]
+        - button "Analyticsanalytics.openDesc" [ref=e710]
+      - generic [ref=e720]:
+        - heading "Sites" [level=3] [ref=e728]
+        - button "Sitessites.openDesc" [ref=e730]
+      - generic [ref=e739]:
+        - heading "Mesh Map" [level=3] [ref=e747]
+        - button "Mesh MapmeshMap.openDesc" [ref=e749]
+      - generic [ref=e758]:
+        - heading "Debug" [level=3] [ref=e770]
+        - generic [ref=e771]:
+          - generic [ref=e772]:
+            - button "Performance" [ref=e774] [cursor=pointer]
+            - button "Network" [ref=e785] [cursor=pointer]
+            - button "Storage" [ref=e795] [cursor=pointer]
+            - button "Bots" [ref=e805] [cursor=pointer]
+            - button "Cryptography" [ref=e819] [cursor=pointer]
+          - generic [ref=e829]:
+            - generic [ref=e830]:
+              - generic [ref=e831]: Logs
+              - generic [ref=e837]:
+                - combobox [ref=e838]:
                   - option "All" [selected]
                   - option "Debug"
                   - option "Info"
                   - option "Warning"
                   - option "Error"
-                - button "Copy logs" [ref=e840]
-                - button "Clear logs" [ref=e844]
-            - generic [ref=e848]:
-              - generic [ref=e849]:
-                - generic [ref=e850]: "[14:32:15]"
+                - button "Copy logs" [ref=e839]
+                - button "Clear logs" [ref=e843]
+            - generic [ref=e847]:
+              - generic [ref=e848]:
+                - generic [ref=e849]: "[14:32:15]"
                 - text: INFOApp initialized
-              - generic [ref=e851]:
-                - generic [ref=e852]: "[14:32:16]"
+              - generic [ref=e850]:
+                - generic [ref=e851]: "[14:32:16]"
                 - text: DEBUGLoading settings from IndexedDB
-              - generic [ref=e853]:
-                - generic [ref=e854]: "[14:32:16]"
+              - generic [ref=e852]:
+                - generic [ref=e853]: "[14:32:16]"
                 - text: INFOSettings loaded
-              - generic [ref=e855]:
-                - generic [ref=e856]: "[14:32:17]"
+              - generic [ref=e854]:
+                - generic [ref=e855]: "[14:32:17]"
                 - text: DEBUGConnecting to relay wss://relay.nova.example
-              - generic [ref=e857]:
-                - generic [ref=e858]: "[14:32:18]"
+              - generic [ref=e856]:
+                - generic [ref=e857]: "[14:32:18]"
                 - text: INFORelay connection established
-              - generic [ref=e859]:
-                - generic [ref=e860]: "[14:32:19]"
+              - generic [ref=e858]:
+                - generic [ref=e859]: "[14:32:19]"
                 - text: DEBUGStarting ICE gathering
-              - generic [ref=e861]:
-                - generic [ref=e862]: "[14:32:20]"
+              - generic [ref=e860]:
+                - generic [ref=e861]: "[14:32:20]"
                 - text: "INFOICE candidates gathered: 6"
-              - generic [ref=e863]:
-                - generic [ref=e864]: "[14:32:21]"
+              - generic [ref=e862]:
+                - generic [ref=e863]: "[14:32:21]"
                 - text: WARNPeer connection timeout, retrying...
-              - generic [ref=e865]:
-                - generic [ref=e866]: "[14:32:23]"
+              - generic [ref=e864]:
+                - generic [ref=e865]: "[14:32:23]"
                 - text: INFOPeer connection established
-              - generic [ref=e867]:
-                - generic [ref=e868]: "[14:32:24]"
+              - generic [ref=e866]:
+                - generic [ref=e867]: "[14:32:24]"
                 - text: DEBUGSyncing message queue
-              - generic [ref=e869]:
-                - generic [ref=e870]: "[14:32:25]"
+              - generic [ref=e868]:
+                - generic [ref=e869]: "[14:32:25]"
                 - text: "INFOQueue synced: 42 messages"
-              - generic [ref=e871]:
-                - generic [ref=e872]: "[14:32:26]"
+              - generic [ref=e870]:
+                - generic [ref=e871]: "[14:32:26]"
                 - text: "ERRORFailed to decrypt message: invalid key"
-              - generic [ref=e873]:
-                - generic [ref=e874]: "[14:32:27]"
+              - generic [ref=e872]:
+                - generic [ref=e873]: "[14:32:27]"
                 - text: DEBUGRe-keying session
-              - generic [ref=e875]:
-                - generic [ref=e876]: "[14:32:28]"
+              - generic [ref=e874]:
+                - generic [ref=e875]: "[14:32:28]"
                 - text: INFOSession re-keyed successfully
 ```
 

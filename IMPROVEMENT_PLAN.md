@@ -138,7 +138,7 @@
 - ✅ Enable `strictNullChecks` fully - Enabled in tsconfig.json
 - ✅ Remove `any` types - Build passes with strictNullChecks enabled
 
-### 13. Code Organization ✅ (ChatScreen Refactoring Complete)
+### 13. Code Organization ✅ (Complete)
 - ✅ Extract `ChatScreen` sub-components:
   - ✅ `MessageBubble` - Individual message rendering (~1600 lines extracted)
   - ✅ `ChatMessageList` - Virtualized message list with grouping
@@ -146,7 +146,11 @@
   - ✅ `constants.ts` - Shared constants (EMOJI_OPTIONS, PREMIUM_THEMES, formatDateSeparator)
   - ✅ `index.ts` - Barrel exports for all chat components
 - ✅ ChatScreen.tsx reduced from 7000+ lines to ~2000 lines (orchestration only)
-- ⏳ Split `SettingsModal` further (bot management, relay config)
+- ✅ Split `SettingsModal` further:
+  - ✅ `BotsModal` - Bot management (list, enable/disable, uninstall, open chat)
+  - ✅ `InstallConsentModal` - Bot install permissions
+  - ✅ `DevRegistryModal` - Create local bots
+  - ✅ `InstallFromFileModal` - Install bots from JSON manifest
 - ⏳ Consolidate duplicate types between `src/types/` and module types
 
 ### 14. Testing Infrastructure

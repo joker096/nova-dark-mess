@@ -684,7 +684,9 @@
     "share": "Share",
     "name": "Contact"
   },
-  "analytics": "Analytics",
+  "analytics": {
+    "title": "Analytics"
+  },
   "chat": {
     "systemMemberAdded": "{{member}} joined the group",
     "systemMemberRemoved": "{{member}} was removed from the group",
@@ -1604,6 +1606,45 @@
   "natIceCandidatesGathering": "WebRTC ICE candidates: gathering",
   "natRelayConnectionEstablished": "Relay connection: established",
   "natQueueSyncPending": "Queue sync: pending ({{count}})",
+    "closeModal": "Close",
+    "bearerTokenOptional": "Bearer token (optional, kept in memory)",
+    "myBot": "My Bot",
+    "myBotId": "mybot",
+    "optionalDescription": "Optional description",
+    "filterByCaption": "Filter by caption or message...",
+    "videoCall": {
+      "expandFullscreen": "Expand to full screen",
+      "minimizePiP": "Minimize to Picture-in-Picture",
+      "cameraPreview": "Your camera preview",
+      "switchCamera": "Switch front / rear camera"
+    },
+    "videoMemo": {
+      "recordingNotSupported": "Video recording is not supported",
+      "webAudioNotSupported": "Web Audio API is not supported",
+      "recordingEmpty": "The video recording is empty",
+      "noActiveRecorder": "No active video recorder",
+      "discardRecording": "Discard video recording",
+      "videoPreview": "Video preview",
+      "rerecordVideoNote": "Re-record video note",
+      "sendVideoNote": "Send video note (hold to schedule)"
+    },
+    "videoPlayer": {
+      "rewind10s": "Rewind 10 seconds",
+      "forward10s": "Forward 10 seconds",
+      "videoProgress": "Video progress",
+      "volume": "Volume",
+      "settings": "Settings"
+    },
+    "voiceMemo": {
+      "recordingNotSupported": "Voice recording is not supported",
+      "webAudioNotSupported": "Web Audio API is not supported",
+      "recordingEmpty": "The voice recording is empty",
+      "noActiveRecorder": "No active voice recorder",
+      "discardRecording": "Discard voice recording",
+      "rerecordVoiceNote": "Re-record voice note",
+      "sendVoiceNote": "Send voice note (hold to schedule)"
+    }
+  },
   "wallpaper": {
     "title": "Chat Wallpaper",
     "subtitle": "Dark abstract gradients & geometric patterns",

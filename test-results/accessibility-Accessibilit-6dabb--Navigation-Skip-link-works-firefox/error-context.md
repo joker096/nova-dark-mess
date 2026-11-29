@@ -12,44 +12,21 @@
 # Error details
 
 ```
-Error: expect(locator).toBeFocused() failed
-
-Locator:  getByRole('main')
-Expected: focused
-Received: inactive
-Timeout:  2000ms
-
-Call log:
-  - Expect "toBeFocused" getByRole('main') with timeout 2000ms
-  - waiting for getByRole('main')
-    2 × locator resolved to <main id="main-content" class="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">…</main>
-      - unexpected value "inactive"
-
+Test timeout of 30000ms exceeded.
 ```
 
-```yaml
-- main:
-  - button "Profile"
-  - button "Katie Rogers Last seen 2 minutes ago"
-  - tablist "Chat view"
-  - button "Voice Call"
-  - button "Video Call"
-  - button "Search"
-  - button "Pinned Messages"
-  - button "chat.moreActions"
-  - text: Today, 24 June
-  - img
-  - paragraph: security.firstContactTitle
-  - paragraph: security.firstContactDesc
-  - button "security.gotIt"
-  - button "security.verifyContact"
-  - log "Messages"
-  - button "Scroll to 0 new messages"
-  - button "Send options"
-  - button "Attach"
-  - textbox "Type a message..."
-  - button "React"
-  - button "Tap to record"
+```
+Error: expect(locator).toBeVisible() failed
+
+Locator: getByRole('navigation')
+Expected: visible
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('navigation') with timeout 30000ms
+  - waiting for getByRole('navigation')
+  - Test timeout of 30000ms exceeded.
+
 ```
 
 # Test source
@@ -76,7 +53,8 @@ Call log:
   19  |   });
   20  | 
   21  |   test('Skip link works', async ({ page }) => {
-  22  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+> 22  |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
+      |                                                ^ Error: expect(locator).toBeVisible() failed
   23  |     
   24  |     await page.keyboard.press('Tab');
   25  |     
@@ -86,8 +64,7 @@ Call log:
   29  |     await page.keyboard.press('Enter');
   30  |     
   31  |     const main = page.getByRole('main');
-> 32  |     await expect(main).toBeFocused({ timeout: 2000 });
-      |                        ^ Error: expect(locator).toBeFocused() failed
+  32  |     await expect(main).toBeFocused({ timeout: 2000 });
   33  |   });
   34  | 
   35  |   test('Keyboard navigation: sidebar tabs', async ({ page }) => {
@@ -178,14 +155,4 @@ Call log:
   120 |     });
   121 |     
   122 |     await setupOnboardedApp(page);
-  123 |     await expect(page.getByRole('navigation')).toBeVisible({ timeout: 30000 });
-  124 |     
-  125 |     await page.getByRole('button', { name: 'Settings' }).first().click();
-  126 |     await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1000 });
-  127 |     
-  128 |     const modal = page.getByRole('dialog');
-  129 |     const transition = await modal.evaluate(el => 
-  130 |       window.getComputedStyle(el).transitionDuration
-  131 |     );
-  132 |     expect(transition).toBe('0s');
 ```
