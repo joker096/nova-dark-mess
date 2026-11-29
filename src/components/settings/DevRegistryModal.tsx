@@ -61,7 +61,7 @@ export const DevRegistryModal: FC<DevRegistryModalProps> = ({
               <input
                 value={devName}
                 onChange={(e) => setDevName(e.target.value)}
-                placeholder="My Bot"
+                placeholder={t('settings.myBot')}
                 className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
               />
             </div>
@@ -70,7 +70,7 @@ export const DevRegistryModal: FC<DevRegistryModalProps> = ({
               <input
                 value={devUsername}
                 onChange={(e) => setDevUsername(e.target.value)}
-                placeholder="mybot"
+                placeholder={t('settings.myBotId')}
                 className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
               />
             </div>
@@ -79,7 +79,7 @@ export const DevRegistryModal: FC<DevRegistryModalProps> = ({
               <input
                 value={devDesc}
                 onChange={(e) => setDevDesc(e.target.value)}
-                placeholder="Optional description"
+                placeholder={t('settings.optionalDescription')}
                 className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
               />
             </div>

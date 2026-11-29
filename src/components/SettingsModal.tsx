@@ -2409,7 +2409,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={cloudToken}
                   onChange={(e) => setCloudToken(e.target.value)}
                   className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
-                  placeholder="Bearer token (optional, kept in memory)"
+                  placeholder={t('settings.bearerTokenOptional')}
                 />
                 <p className="text-[10px] text-[var(--nova-text-muted)]">
                   Only the encrypted .nova-backup blob is uploaded. Keys stay on this device.

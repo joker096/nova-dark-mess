@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { IconInfoCircle as Info, IconX as X } from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { Typography } from '../../lib/ui/Typography';
+import { useLanguage } from '../../context/LanguageContext';
 
 /* --------------------------------------------------------------------------
  * Shared settings primitives.
@@ -402,6 +403,7 @@ export const SettingsSheet: React.FC<{
   footer?: ReactNode;
   testId?: string;
 }> = ({ open, title, description, onClose, children, footer, testId }) => {
+  const { t } = useLanguage();
   const trapRef = useFocusTrap<HTMLDivElement>(open, onClose);
   const titleId = useMemo(() => `settings-sheet-${Math.random().toString(36).slice(2, 9)}`, []);
   if (!open) return null;
@@ -428,7 +430,7 @@ export const SettingsSheet: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('settings.closeModal')}
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] ${FOCUS_RING}`}
           >
             <X className="h-4 w-4" aria-hidden="true" />

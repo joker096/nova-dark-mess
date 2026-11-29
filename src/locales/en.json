@@ -178,7 +178,8 @@
     "pinResetFailed": "PIN reset failed. Try again.",
     "copyFailed": "Could not copy",
     "dismiss": "Dismiss",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "premium": "Premium"
   },
   "channels": "Channels",
   "chats": {
@@ -411,7 +412,30 @@
     "adminRole": "Administrator",
     "demote": "Demote",
     "addAdmin": "Add",
-    "addAdminPlaceholder": "User ID or @username"
+    "addAdminPlaceholder": "User ID or @username",
+    "couldNotLoadPosts": "Could not load posts",
+    "loadingPosts": "Loading posts...",
+    "paid": {
+      "check": "Check again",
+      "checking": "Checking...",
+      "expiredBody": "Renew access to read new posts.",
+      "expiredTitle": "Subscription expired",
+      "freePlan": "Free",
+      "grantDaemonIdle": "Daemon idle",
+      "grantDaemonRunning": "Daemon active",
+      "lockedPost": "This post is for subscribers",
+      "manualNote": "Access is granted by the author; no payment is taken yet.",
+      "pendingBody": "Your request was sent. The author needs to grant the access key.",
+      "pendingHint": "Access is usually granted within 24 hours. You can close this screen.",
+      "pendingTitle": "Waiting for the author",
+      "renew": "Renew access",
+      "request": "Request access",
+      "requesting": "Sending request...",
+      "revokedBody": "The author revoked access to this channel.",
+      "revokedTitle": "Access revoked",
+      "subtitle": "Subscribe to unlock the full feed and future posts.",
+      "title": "Paid channel"
+    }
   },
   "location": {
     "shareTitle": "Share Location",
@@ -653,7 +677,8 @@
       "pin": "Pin",
       "unpin": "Unpin",
       "react": "React",
-      "select": "Select"
+      "select": "Select",
+      "title": "Message actions"
     },
     "replyingTo": "Replying to",
     "replyingToName": "Replying to {{name}}...",
@@ -761,7 +786,14 @@
     "botBlocked": "Bot blocked",
     "demoPeer": "Demo",
     "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
-    "you": "You"
+    "you": "You",
+    "mediaGrid": "Message media",
+    "themePicker": "Chat theme",
+    "themePickerHint": "Outgoing messages use the theme gradient. Incoming messages stay neutral.",
+    "themePreview": {
+      "incoming": "Incoming message",
+      "outgoing": "Your message"
+    }
   },
   "stories": {
     "title": "Stories",
@@ -927,7 +959,7 @@
     "webrtcRelayOnly": "Hide my IP in calls (TURN relay)",
     "webrtcRelayOnlyHint": "Routes call media through a relay so the other person never sees your IP address. Needs a self-hosted TURN server; without one calls may not connect.",
     "turnServers": "TURN Servers",
-    "turnServersDesc": "Configure self-hosted TURN servers for IP-privacy calls. Media will flow through these relays so peers cannot see your IP address.",
+    "turnServersDesc": "Configure TURN servers for WebRTC IP masking during calls.",
     "turnServerUrl": "TURN Server URL",
     "turnServerUrlPlaceholder": "turn:your-turn-server.com:3478?transport=udp",
     "turnUsername": "Username",
@@ -961,14 +993,16 @@
     "torRouting": "Tor / onion routing",
     "torRoutingDesc": "Route relay traffic through a local Tor SOCKS proxy (.onion endpoints). Needs Tor running on this device.",
     "turnServersTitle": "TURN Servers for IP-Privacy Calls",
-    "turnServersDesc": "Configure TURN servers for WebRTC IP masking during calls.",
     "turnServersComingSoon": "TURN server configuration coming soon",
     "blockedContactsComingSoon": "Blocked contacts management coming soon",
     "activeSessions": "Active Sessions",
     "dataStorage": "Data & Storage",
     "storageUsage": "Storage Usage",
     "storageLoading": "Loading…",
-    "autoDownload": "Auto-Download Media",
+    "autoDownload": {
+      "disabled": "Disabled",
+      "maxSizeMB": "Max size (MB)"
+    },
     "clearCache": "Clear Cache",
     "exportMyData": "Export My Data",
     "exportMyDataDesc": "Download a copy of your profile, settings and stored messages as JSON.",
@@ -1235,7 +1269,59 @@
     "deviceLinkSyncHistory": "Sync history stream",
     "deviceLinkClose": "Close",
     "deviceLinkStopCamera": "Stop camera scan",
-    "deviceLinkScanQrCamera": "Scan QR with camera"
+    "deviceLinkScanQrCamera": "Scan QR with camera",
+    "closeModal": "Close",
+    "bearerTokenOptional": "Bearer token (optional, kept in memory)",
+    "myBot": "My Bot",
+    "myBotId": "mybot",
+    "optionalDescription": "Optional description",
+    "filterByCaption": "Filter by caption or message...",
+    "videoCall": {
+      "expandFullscreen": "Expand to full screen",
+      "minimizePiP": "Minimize to Picture-in-Picture",
+      "cameraPreview": "Your camera preview",
+      "switchCamera": "Switch front / rear camera"
+    },
+    "videoMemo": {
+      "recordingNotSupported": "Video recording is not supported",
+      "webAudioNotSupported": "Web Audio API is not supported",
+      "recordingEmpty": "The video recording is empty",
+      "noActiveRecorder": "No active video recorder",
+      "discardRecording": "Discard video recording",
+      "videoPreview": "Video preview",
+      "rerecordVideoNote": "Re-record video note",
+      "sendVideoNote": "Send video note (hold to schedule)"
+    },
+    "videoPlayer": {
+      "rewind10s": "Rewind 10 seconds",
+      "forward10s": "Forward 10 seconds",
+      "videoProgress": "Video progress",
+      "volume": "Volume",
+      "settings": "Settings"
+    },
+    "voiceMemo": {
+      "recordingNotSupported": "Voice recording is not supported",
+      "webAudioNotSupported": "Web Audio API is not supported",
+      "recordingEmpty": "The voice recording is empty",
+      "noActiveRecorder": "No active voice recorder",
+      "discardRecording": "Discard voice recording",
+      "rerecordVoiceNote": "Re-record voice note",
+      "sendVoiceNote": "Send voice note (hold to schedule)"
+    },
+    "autoRefresh": "Auto Refresh",
+    "natTraversalDashboard": "NAT Traversal Dashboard",
+    "refreshInterval": {
+      "10s": "10s",
+      "2s": "2s",
+      "30s": "30s",
+      "5s": "5s"
+    },
+    "timeRange": {
+      "1h": "1h",
+      "24h": "24h",
+      "30d": "30d",
+      "7d": "7d"
+    }
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
@@ -1865,7 +1951,8 @@
     "copyMediaUrl": "Copy media URL",
     "closeLightbox": "Close lightbox",
     "previousMediaArrow": "Previous media (Left Arrow)",
-    "nextMediaArrow": "Next media (Right Arrow)"
+    "nextMediaArrow": "Next media (Right Arrow)",
+    "messageList": "Messages"
   },
   "anonymous": {
     "title": "Contacts",
@@ -1915,8 +2002,8 @@
     "contacts": "Contacts",
     "emptyContacts": "No contacts yet. Create a link or accept an invite.",
     "messagePlaceholder": "Message…",
-    "copyInvite": "Copy link",
-    "copyInviteWeb": "Copy web link",
+    "copyInvite": "Link copied",
+    "copyInviteWeb": "Web link copied",
     "shareInvite": "Share link",
     "loading": "Loading encrypted storage…",
     "saved": "Contact added.",
@@ -1950,8 +2037,40 @@
     "giftPaymentWindow": "Payment window blocked. Allow popups.",
     "finishGiftFirst": "Finish current gift first.",
     "giftPaymentFailed": "Payment failed. Try again.",
-    "copyInvite": "Link copied",
-    "copyInviteWeb": "Web link copied",
-    "giftMessage": "Gift: {{code}}"
+    "giftMessage": "Gift: {{code}}",
+    "rateLimitCleared": "Rate limit cleared; messages resume.",
+    "rateLimitUnblock": "Resume messages",
+    "senderRateLimited": "This contact is sending too fast; incoming messages are paused.",
+    "senderRateLimitedNotice": "Incoming messages from this contact are paused: they exceeded the spam limit."
+  },
+  "checklist": {
+    "completed": "Completed",
+    "title": "Checklist",
+    "toggleItem": "Toggle item"
+  },
+  "dashboard": {
+    "nat": {
+      "connectionHistory": "Connection History",
+      "connectionStateChanges": "Connection State Changes",
+      "connectionStatus": "Connection Status",
+      "currentState": "Current State",
+      "iceCandidatesGathered": "ICE Candidates Gathered",
+      "iceCandidatesSucceeded": "ICE Candidates Succeeded",
+      "iceServers": "ICE Servers",
+      "noHistory": "No connection history yet",
+      "noIceServers": "No ICE servers configured",
+      "stateChanges": "State Changes",
+      "successRate": "Success Rate",
+      "username": "User:"
+    }
+  },
+  "videoMemo": {
+    "cancel": "Cancel",
+    "locked": "Locked",
+    "oneHandHint": "Hold to record video · slide up to lock · slide left to cancel",
+    "releaseToCancel": "Release to cancel",
+    "sendNow": "Send now",
+    "slideToCancelShort": "‹ cancel · lock ↑",
+    "stopAndPreview": "Stop and preview"
   }
 }
