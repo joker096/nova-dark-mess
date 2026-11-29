@@ -18,9 +18,6 @@ interface BottomNavProps {
 
   onNewChat?: () => void;
   onNewChannel?: () => void;
-  onOpenContacts?: () => void;
-  onOpenProfile?: () => void;
-  onOpenSettings?: () => void;
   unreadChats?: number;
   unreadChannels?: number;
   unreadContacts?: number;
@@ -32,7 +29,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   onNewChat,
   onNewChannel,
-  onOpenContacts,
   unreadChats = 0,
   unreadChannels = 0,
   unreadContacts = 0,
@@ -170,20 +166,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <Megaphone className="w-4 h-4" />
           </div>
           <span>{t('chats.newChannel', { defaultValue: 'New Channel' })}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setIsFabMenuOpen(false);
-            onOpenContacts?.();
-          }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
-        >
-          <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
-            <UserCircle className="w-4 h-4" />
-          </div>
-          <span>{t('chats.openContacts', { defaultValue: 'Open Contacts' })}</span>
         </button>
 
         <button

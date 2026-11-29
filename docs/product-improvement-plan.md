@@ -41,6 +41,7 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 - **Расширенные настройки приватности (7.12)**: статус в соцприватности (Everyone/Contacts/Nobody), экспорт/импорт JSON настроек приватности, дефолтный таймер автоудаления сообщений (defaultDisappearingTimer)
 - **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — выявлены отсутствующие разрешения для мобильного релиза (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED); capabilities/mobile.json требует расширения
 - **Визуальная регрессионная тест-система (7.10)**: Storybook 10 + Vite, stories для NovaButton/NovaIconButton/NovaToggle/NovaPillButton, Chromatic GitHub Action, npm scripts
+- **Онбординг улучшения (7.9)**: skip-переводы для phraseCheck/backup, инфобокс shortNicknameInfo перед вводом ника, тесты проходят
 
 ## 2. Главный пробел: подарки
 
@@ -321,8 +322,8 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - Уведомления о подарках (in-app + push)
 
 ### 7.9 UX-долг из пользовательского фидбэка
-- Онбординг: пропуск проверки фразы/бэкапа, объяснение платных коротких ников
-- Дедупликация "Контакты" в FAB и нижней вкладке
+- **Онбординг: пропуск проверки фразы/бэкапа, объяснение платных коротких ников** ✅ — добавлены переводы `skipPhraseCheck`, `skipBackup`, `shortNicknameInfo`; в OnboardingWizard: кнопки "Пропустить проверку"/"Напомнить позже" используют переводы, инфобокс с объяснением коротких ников перед полем ввода
+- **Дедупликация "Контакты" в FAB и нижней вкладке** ✅ — убрана кнопка "Open Contacts" из FAB-меню (дублировала вкладку Contacts), удалён неиспользуемый проп `onOpenContacts` из BottomNav, ChatsScreen, App.tsx
 - Проверка поиска по чатам на мобильном
 - Читаемость относительного времени
 - Быстрое "прочитано" свайпом

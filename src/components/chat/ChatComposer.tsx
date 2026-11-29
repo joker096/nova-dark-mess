@@ -1,10 +1,11 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
-import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconX as X, IconCheck as Check } from '@tabler/icons-react';
+import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconX as X, IconCheck as Check, IconVideo as VideoIcon } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ChatTextInput, type ChatTextInputHandle } from './ChatTextInput';
 import { VoiceMemoInput, VoiceMemoInputHandle } from '../VoiceMemoInput';
+import { VideoMemoInput, VideoMemoInputHandle } from '../VideoMemoInput';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { FileSelectionModal } from '../FileSelectionModal';
 import { PollCreateModal } from '../PollCreateModal';
@@ -55,9 +56,12 @@ interface ChatComposerProps {
   setIsGiftPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   recordedVoiceNote: VoiceNoteData | null;
   setRecordedVoiceNote: React.Dispatch<React.SetStateAction<VoiceNoteData | null>>;
+  recordedVideoNote: VideoNoteData | null;
+  setRecordedVideoNote: React.Dispatch<React.SetStateAction<VideoNoteData | null>>;
   smartReplySuggestions: string[];
   handleSendSmartReply: (reply: string) => void;
   voiceMemoRef: React.RefObject<VoiceMemoInputHandle>;
+  videoMemoRef: React.RefObject<VideoMemoInputHandle>;
   mainInputRef: React.RefObject<ChatTextInputHandle>;
   sendSilently: boolean;
   setSendSilently: React.Dispatch<React.SetStateAction<boolean>>;
@@ -123,9 +127,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   setIsGiftPickerOpen,
   recordedVoiceNote,
   setRecordedVoiceNote,
+  recordedVideoNote,
+  setRecordedVideoNote,
   smartReplySuggestions,
   handleSendSmartReply,
   voiceMemoRef,
+  videoMemoRef,
   mainInputRef,
   sendSilently,
   setSendSilently,
@@ -158,6 +165,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const sendButtonRef = useRef<HTMLButtonElement>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showSendOptions, setShowSendOptions] = useState(false);
+  const [showVideoMemo, setShowVideoMemo] = useState(false);
   const [mediaPreferences, setMediaPreferences] = useState<MediaPreferences>(loadMediaPreferences);
   const stickerPx = resolveStickerSize(mediaPreferences.stickerSize);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
@@ -360,6 +368,17 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
           >
             <MicIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
             <span>{t('common.voiceMemo')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowVideoMemo(true);
+              setIsAttachmentMenuOpen(false);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
+          >
+            <VideoIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
+            <span>{t('common.videoMemo')}</span>
           </button>
           <button
             type="button"
@@ -613,17 +632,35 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             </button>
           </div>
         ) : (
-          <VoiceMemoInput
-            ref={voiceMemoRef}
-            onSendVoiceMemo={(note) => {
-              // This would be handled by parent
-            }}
-            onScheduleVoiceMemo={(note) => {
-              setRecordedVoiceNote(note);
-              setIsScheduleModalOpen(true);
-            }}
-            disabled={false}
-          />
+          <>
+            <VoiceMemoInput
+              ref={voiceMemoRef}
+              onSendVoiceMemo={(note) => {
+                // This would be handled by parent
+              }}
+              onScheduleVoiceMemo={(note) => {
+                setRecordedVoiceNote(note);
+                setIsScheduleModalOpen(true);
+              }}
+              disabled={false}
+            />
+            {showVideoMemo && (
+              <VideoMemoInput
+                ref={videoMemoRef}
+                onSendVideoMemo={(note) => {
+                  setRecordedVideoNote(note);
+                  setIsScheduleModalOpen(true);
+                  setShowVideoMemo(false);
+                }}
+                onScheduleVideoMemo={(note) => {
+                  setRecordedVideoNote(note);
+                  setIsScheduleModalOpen(true);
+                  setShowVideoMemo(false);
+                }}
+                disabled={false}
+              />
+            )}
+          </>
         )}
 
         {isSendOptionsOpen &&

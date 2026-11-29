@@ -1998,6 +1998,7 @@
       "recording": "{{name}} is recording audio"
     },
     "voiceMemo": "Voice memo",
+    "videoMemo": "Video memo",
     "insert": "Insert:",
     "closeEmojiPicker": "Close emoji picker",
     "readyToSend": "Ready to send with your message",

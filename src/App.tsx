@@ -1426,7 +1426,6 @@ return () => {
               }}
               onNewChat={() => navigate('chat', { chatId: 'new' })}
               onNewChannel={() => openChannel()}
-              onOpenContacts={() => navigate('anonymous')}
               onOpenProfile={() => navigate('profile')}
               onOpenSettings={() => navigate('profile')}
               unreadChats={totalUnreadChats}
