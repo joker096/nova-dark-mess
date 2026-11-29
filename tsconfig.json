@@ -26,5 +26,5 @@
     "noEmit": true
   },
   "include": ["src", "src/test/vitest-env.d.ts"],
-  "exclude": ["dist", "node_modules", "tests", "e2e*.ts", "examples", "examples/**"]
+  "exclude": ["dist", "node_modules", "tests", "e2e*.ts", "examples", "examples/**", "src/locales"]
 }

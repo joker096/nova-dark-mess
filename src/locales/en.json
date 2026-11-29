@@ -1521,9 +1521,8 @@
     "uninstallBotConfirm": "Are you sure you want to uninstall this bot? This action cannot be undone.",
     "natIceCandidatesGathering": "WebRTC ICE candidates: gathering",
     "natRelayConnectionEstablished": "Relay connection: established",
-    "natQueueSyncPending": "Queue sync: pending ({{count}})"
-  },
-  "wallpaper": {
+    "natQueueSyncPending": "Queue sync: pending ({{count}})",
+    "wallpaper": {
     "title": "Chat Wallpaper",
     "subtitle": "Dark abstract gradients & geometric patterns",
     "solidColors": "Solid Colors",
