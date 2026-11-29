@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Primeira mensagem de {{name}}",
+    "firstContactDesc": "Você nunca conversou com {{name}} e a chave de criptografia não está verificada. Certifique-se de que é a pessoa certa.",
+    "gotIt": "Entendi",
+    "verifyContact": "Verificar contato",
+    "verifyTitle": "Verificar {{name}}",
+    "verifyDesc": "Compare o número de segurança com {{name}} pessoalmente ou por um canal confiável.",
+    "later": "Mais tarde",
+    "verifyNow": "Verificar agora",
+    "impersonationTitle": "Possível falsificação",
+    "impersonationDesc": "{{name}} é parecido com {{similarTo}}. Nomes não são únicos — verifique o número de segurança.",
+    "dismiss": "Dispensar",
+    "phishingWarningTitle": "Possível phishing",
+    "phishingAdvice": "Esta mensagem pede informações sensíveis. Nunca compartilhe senhas, frases de recuperação ou códigos."
   }
 }

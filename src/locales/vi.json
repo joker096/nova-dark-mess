@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Tin nhắn đầu tiên từ {{name}}",
+    "firstContactDesc": "Bạn chưa từng trò chuyện với {{name}} và khóa mã hóa chưa được xác minh. Hãy chắc chắn đây là đúng người.",
+    "gotIt": "Đã hiểu",
+    "verifyContact": "Xác minh liên hệ",
+    "verifyTitle": "Xác minh {{name}}",
+    "verifyDesc": "So sánh mã an toàn với {{name}} trực tiếp hoặc qua kênh tin cậy.",
+    "later": "Để sau",
+    "verifyNow": "Xác minh ngay",
+    "impersonationTitle": "Có thể giả mạo",
+    "impersonationDesc": "{{name}} trông giống {{similarTo}}. Tên không phải duy nhất — hãy xác minh mã an toàn.",
+    "dismiss": "Đóng",
+    "phishingWarningTitle": "Có thể là lừa đảo",
+    "phishingAdvice": "Tin nhắn này yêu cầu thông tin nhạy cảm. Không bao giờ chia sẻ mật khẩu, cụm khôi phục hoặc mã."
   }
 }

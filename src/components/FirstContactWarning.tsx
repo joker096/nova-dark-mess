@@ -56,7 +56,7 @@ export const FirstContactWarning: React.FC<FirstContactWarningProps> = ({
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-[var(--nova-text-primary)]">
-              {t('security.firstContactTitle')}
+              {t('security.firstContactTitle', { name: contactName })}
             </p>
             <p className="text-[12px] text-[var(--nova-text-secondary)] mt-0.5">
               {t('security.firstContactDesc', { name: contactName })}
@@ -176,7 +176,7 @@ export const FirstContactWarningWithCallbacks: React.FC<FirstContactWarningWithC
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-[var(--nova-text-primary)]">
-              {t('security.firstContactTitle')}
+              {t('security.firstContactTitle', { name: contactName })}
             </p>
             <p className="text-[12px] text-[var(--nova-text-secondary)] mt-0.5">
               {t('security.firstContactDesc', { name: contactName })}

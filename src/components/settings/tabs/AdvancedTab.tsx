@@ -5,12 +5,13 @@ import { useSecurity } from '../../../hooks/useSecurity';
 import type { ScreenId } from '../../../types/navigation';
 import { SettingsSection, SettingsTile } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon } from '@tabler/icons-react';
+import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
 import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
+import { BotAnalyticsScreen } from '../BotAnalyticsScreen';
 import {
   IconChevronRight as ChevronRightIcon,
   IconCheck as Check,
@@ -79,6 +80,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [selectedBot, setSelectedBot] = useState<string | null>(null);
   const [peerFingerprintInput, setPeerFingerprintInput] = useState('');
   const [gatewayUrlInput, setGatewayUrlInput] = useState('');
+  const [showBotAnalytics, setShowBotAnalytics] = useState<string | null>(null);
 
   // Debug section state
   const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
@@ -423,6 +425,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                 {/* Actions */}
                 <div className="pt-2 border-t border-[var(--nova-border-subtle)] flex gap-2">
                   <button
+                    onClick={() => setShowBotAnalytics(selectedBotData.manifest.id)}
+                    className="flex-1 py-1.5 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] font-medium hover:bg-[var(--nova-accent-color)]/25 transition flex items-center justify-center gap-1"
+                  >
+                    <ChartBarIcon className="w-3 h-3" />
+                    {t('bot.analytics', { defaultValue: 'Analytics' })}
+                  </button>
+                  <button
                     onClick={() => handleEnableBot(selectedBotData.manifest.id, !selectedBotData.enabled)}
                     className={`flex-1 py-1.5 rounded-lg font-medium transition ${
                       selectedBotData.enabled
@@ -651,6 +660,12 @@ export const AdvancedTab = React.memo(function AdvancedTab({
           <Sparkles className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
           <span>{aboutMsg}</span>
         </div>
+      )}
+
+      {showBotAnalytics && (
+        <BotAnalyticsScreen
+          onBack={() => setShowBotAnalytics(null)}
+        />
       )}
     </>
   );

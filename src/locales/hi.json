@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "{{name}} से पहला संदेश",
+    "firstContactDesc": "आपने पहले {{name}} से चैट नहीं की है और उनकी एन्क्रिप्शन कुंजी सत्यापित नहीं है। सुनिश्चित करें कि यह सही व्यक्ति है।",
+    "gotIt": "समझ गया",
+    "verifyContact": "संपर्क सत्यापित करें",
+    "verifyTitle": "{{name}} को सत्यापित करें",
+    "verifyDesc": "सुरक्षा संख्या की तुलना {{name}} से व्यक्तिगत रूप से या किसी भरोसेमंद चैनल पर करें।",
+    "later": "बाद में",
+    "verifyNow": "अभी सत्यापित करें",
+    "impersonationTitle": "संभावित प्रतिरूपण",
+    "impersonationDesc": "{{name}} {{similarTo}} जैसा दिखता है। नाम अनोखे नहीं होते — उनकी सुरक्षा संख्या सत्यापित करें।",
+    "dismiss": "खारिज करें",
+    "phishingWarningTitle": "संभावित फ़िशिंग",
+    "phishingAdvice": "यह संदेश संवेदनशील जानकारी माँगता है। पासवर्ड, रिकवरी वाक्यांश या कोड कभी साझा न करें।"
   }
 }

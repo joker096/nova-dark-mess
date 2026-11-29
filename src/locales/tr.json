@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "{{name}} kişisinden ilk mesaj",
+    "firstContactDesc": "Daha önce {{name}} ile sohbet etmediniz ve şifreleme anahtarı doğrulanmadı. Doğru kişi olduğundan emin olun.",
+    "gotIt": "Anladım",
+    "verifyContact": "Kişiyi doğrula",
+    "verifyTitle": "{{name}} kişisini doğrula",
+    "verifyDesc": "Güvenlik numarasını {{name}} ile yüz yüze veya güvenilir bir kanaldan karşılaştırın.",
+    "later": "Sonra",
+    "verifyNow": "Şimdi doğrula",
+    "impersonationTitle": "Olası kimlik taklidi",
+    "impersonationDesc": "{{name}}, {{similarTo}} kişisine benziyor. Adlar benzersiz değildir — güvenlik numarasını doğrulayın.",
+    "dismiss": "Kapat",
+    "phishingWarningTitle": "Olası kimlik avı",
+    "phishingAdvice": "Bu mesaj hassas bilgi istiyor. Parolaları, kurtarma ifadelerini veya kodları asla paylaşmayın."
   }
 }

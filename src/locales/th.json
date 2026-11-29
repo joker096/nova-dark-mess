@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "ข้อความแรกจาก {{name}}",
+    "firstContactDesc": "คุณยังไม่เคยแชทกับ {{name}} และคีย์เข้ารหัสยังไม่ได้รับการยืนยัน ตรวจสอบว่าเป็นคนที่ถูกต้อง",
+    "gotIt": "เข้าใจแล้ว",
+    "verifyContact": "ยืนยันผู้ติดต่อ",
+    "verifyTitle": "ยืนยัน {{name}}",
+    "verifyDesc": "เปรียบเทียบหมายเลขความปลอดภัยกับ {{name}} ด้วยตนเองหรือผ่านช่องทางที่เชื่อถือได้",
+    "later": "ไว้ภายหลัง",
+    "verifyNow": "ยืนยันตอนนี้",
+    "impersonationTitle": "อาจมีการปลอมตัว",
+    "impersonationDesc": "{{name}} คล้ายกับ {{similarTo}} ชื่อไม่ได้ไม่ซ้ำกัน — โปรดยืนยันหมายเลขความปลอดภัย",
+    "dismiss": "ปิด",
+    "phishingWarningTitle": "อาจเป็นฟิชชิง",
+    "phishingAdvice": "ข้อความนี้ขอข้อมูลสำคัญ ห้ามแชร์รหัสผ่าน วลีกู้คืน หรือรหัสใด ๆ"
   }
 }

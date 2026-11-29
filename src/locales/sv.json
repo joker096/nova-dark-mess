@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Första meddelandet från {{name}}",
+    "firstContactDesc": "Du har inte chattat med {{name}} tidigare och deras krypteringsnyckel är inte verifierad. Kontrollera att det är rätt person.",
+    "gotIt": "Uppfattat",
+    "verifyContact": "Verifiera kontakt",
+    "verifyTitle": "Verifiera {{name}}",
+    "verifyDesc": "Jämför säkerhetsnumret med {{name}} personligen eller via en betrodd kanal.",
+    "later": "Senare",
+    "verifyNow": "Verifiera nu",
+    "impersonationTitle": "Möjlig identitetsstöld",
+    "impersonationDesc": "{{name}} liknar {{similarTo}}. Namn är inte unika – verifiera säkerhetsnumret.",
+    "dismiss": "Stäng",
+    "phishingWarningTitle": "Möjlig nätfiske",
+    "phishingAdvice": "Det här meddelandet begär känslig information. Dela aldrig lösenord, återställningsfraser eller koder."
   }
 }

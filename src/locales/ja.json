@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "{{name}} からの初めてのメッセージ",
+    "firstContactDesc": "{{name}} とはまだチャットしたことがなく、暗号化キーも確認されていません。正しい相手か確認してください。",
+    "gotIt": "わかりました",
+    "verifyContact": "連絡先を確認",
+    "verifyTitle": "{{name}} を確認",
+    "verifyDesc": "安全番号を {{name}} と直接または信頼できる経路で照合してください。",
+    "later": "後で",
+    "verifyNow": "今すぐ確認",
+    "impersonationTitle": "なりすましの可能性",
+    "impersonationDesc": "{{name}} は {{similarTo}} に似ています。名前は一意ではないため、安全番号を確認してください。",
+    "dismiss": "閉じる",
+    "phishingWarningTitle": "フィッシングの可能性",
+    "phishingAdvice": "このメッセージは機密情報を求めています。パスワード、復元フレーズ、コードは絶対に共有しないでください。"
   }
 }

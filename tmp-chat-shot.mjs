@@ -6,8 +6,8 @@ const context = await browser.newContext({ ...devices['iPhone 13'], viewport: { 
 const page = await context.newPage();
 await page.goto('http://localhost:3002/', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(2000);
-if (theme === 'light') {
-  await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'light'); });
+if (theme === 'light' || theme === 'dark') {
+  await page.evaluate((t) => { document.documentElement.setAttribute('data-theme', t); }, theme);
   await page.waitForTimeout(400);
 }
 await page.getByRole('button', { name: 'Chat with Katie Rogers' }).click();

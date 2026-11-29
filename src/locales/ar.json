@@ -2683,5 +2683,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "أول رسالة من {{name}}",
+    "firstContactDesc": "لم تتحدث مع {{name}} من قبل ومفتاح التشفير الخاص به غير موثّق. تأكد من أن هذا هو الشخص الصحيح.",
+    "gotIt": "حسنًا",
+    "verifyContact": "التحقق من جهة الاتصال",
+    "verifyTitle": "التحقق من {{name}}",
+    "verifyDesc": "قارن رقم الأمان مع {{name}} شخصيًا أو عبر قناة موثوقة.",
+    "later": "لاحقًا",
+    "verifyNow": "التحقق الآن",
+    "impersonationTitle": "احتمال انتحال الهوية",
+    "impersonationDesc": "{{name}} يشبه {{similarTo}}. الأسماء ليست فريدة — تحقق من رقم الأمان.",
+    "dismiss": "تجاهل",
+    "phishingWarningTitle": "احتمال تصيّد",
+    "phishingAdvice": "تطلب هذه الرسالة معلومات حساسة. لا تشارك كلمات المرور أو عبارات الاسترداد أو الرموز أبدًا."
   }
 }

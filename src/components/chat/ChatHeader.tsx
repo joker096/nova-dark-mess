@@ -263,7 +263,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 }
               }}
               placeholder={t('chat.searchInChat')}
-              className="w-full bg-transparent text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none py-0.5 min-w-0"
+              className="min-w-0 flex-1 bg-transparent text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none py-0.5"
             />
 
             {searchQuery && (
@@ -292,8 +292,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           </div>
 
           {/* Stepper buttons: Jump Up / Down through matches */}
+          {/* Stepper and view-mode toggle live in the floating navigator on phones. */}
           {searchQuery.trim() && matchingMessages.length > 0 && (
-            <div className="flex items-center gap-0.5 shrink-0">
+            <div className="hidden sm:flex items-center gap-0.5 shrink-0">
               <NovaIconButton
                 label={t('common.previous')}
                 icon={<ChevronUp />}
@@ -314,15 +315,15 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           {/* Toggle View Mode: Filter Only vs Context Stream */}
           {searchQuery.trim() && (
             <NovaIconButton
-              label={searchFilterMode === 'filtered' ? 'Show context' : 'Filter only'}
-              icon={<ListFilter />}
-              size={36}
-              variant={searchFilterMode === 'filtered' ? 'primary' : 'ghost'}
-              onClick={() =>
-                setSearchFilterMode((mode) =>
-                  mode === 'context' ? 'filtered' : 'context'
-                )
-              }
+                label={searchFilterMode === 'filtered' ? 'Show context' : 'Filter only'}
+                icon={<ListFilter />}
+                size={36}
+                variant={searchFilterMode === 'filtered' ? 'primary' : 'ghost'}
+                onClick={() =>
+                  setSearchFilterMode((mode) =>
+                    mode === 'context' ? 'filtered' : 'context'
+                  )
+                }
               title={
                 searchFilterMode === 'filtered'
                   ? 'Showing filtered matches only. Click for conversation context.'
@@ -367,10 +368,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               </button>
             )}
 
-            <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
               <div
                 onClick={onOpenProfile}
-                className="flex flex-col items-start min-w-0 cursor-pointer focus:outline-none group"
+                className="flex min-w-0 flex-1 flex-col items-start overflow-hidden cursor-pointer focus:outline-none group"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -412,7 +413,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     )}
                   </div>
                 ) : (
-                  <span className="max-w-[180px] sm:max-w-[260px] truncate text-[11px] leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
+                  <span className="w-full max-w-[180px] sm:max-w-[260px] truncate text-[11px] leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
                     {profile.status}
                   </span>
                 )}
@@ -476,23 +477,32 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               const isCallActive =
                 (action.key === 'voice-call' && isVideoCallOpen && callMode === 'voice') ||
                 (action.key === 'video-call' && isVideoCallOpen && callMode === 'video');
-              const hideOnSmallMobile = action.key === 'video-call';
-              return (
+              // Call buttons move into the ⋮ menu on narrow phones: at 320px
+              // they would squeeze the contact name down to a few pixels.
+              const hideOnSmallMobile = action.key === 'video-call' || action.key === 'voice-call';
+              const button = (
                 <NovaIconButton
                   key={action.key}
                   label={action.label}
                   icon={action.icon}
                   size={36}
                   variant={isCallActive ? 'primary' : 'ghost'}
-                  className={`transition cursor-pointer active:scale-95 ${
-                    hideOnSmallMobile ? 'hidden sm:flex' : 'flex'
-                  } ${isCallActive ? 'animate-pulse' : ''}`}
+                  className={`transition cursor-pointer active:scale-95 ${isCallActive ? 'animate-pulse' : ''}`}
                   onClick={() => {
                     action.onClick();
                     setIsActionsMenuOpen(false);
                   }}
                   badge={action.badge}
                 />
+              );
+              // `hidden sm:flex` on the button itself loses to its `inline-flex`
+              // base class, so hide a wrapper with `display: contents` instead.
+              return hideOnSmallMobile ? (
+                <span key={action.key} className="hidden sm:contents">
+                  {button}
+                </span>
+              ) : (
+                button
               );
             })}
 
@@ -518,7 +528,21 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     className="absolute right-0 top-full mt-1.5 w-56 bg-[var(--nova-surface)]/[0.97] backdrop-blur-xl border border-[var(--nova-border-strong)] rounded-xl p-1.5 shadow-[var(--shadow-2)] overflow-hidden z-40 animate-in fade-in zoom-in-95 duration-100"
                     role="menu"
                   >
-                    {/* Mobile-only Video Call shortcut */}
+                    {/* Mobile-only call shortcuts (the header hides both below sm) */}
+                    {handleStartVoiceCall && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleStartVoiceCall();
+                          setIsActionsMenuOpen(false);
+                        }}
+                        className="sm:hidden w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                        role="menuitem"
+                      >
+                        <Phone className="w-[18px] h-[18px] text-[var(--nova-text-secondary)]" />
+                        <span>{t('chat.voiceCall')}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {

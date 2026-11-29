@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Pesan pertama dari {{name}}",
+    "firstContactDesc": "Kamu belum pernah mengobrol dengan {{name}} dan kunci enkripsinya belum diverifikasi. Pastikan ini orang yang tepat.",
+    "gotIt": "Mengerti",
+    "verifyContact": "Verifikasi kontak",
+    "verifyTitle": "Verifikasi {{name}}",
+    "verifyDesc": "Bandingkan nomor keamanan dengan {{name}} secara langsung atau melalui saluran tepercaya.",
+    "later": "Nanti",
+    "verifyNow": "Verifikasi sekarang",
+    "impersonationTitle": "Kemungkinan peniruan identitas",
+    "impersonationDesc": "{{name}} mirip dengan {{similarTo}}. Nama tidak unik — verifikasi nomor keamanannya.",
+    "dismiss": "Tutup",
+    "phishingWarningTitle": "Kemungkinan phishing",
+    "phishingAdvice": "Pesan ini meminta informasi sensitif. Jangan pernah membagikan kata sandi, frasa pemulihan, atau kode."
   }
 }

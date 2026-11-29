@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Eerste bericht van {{name}}",
+    "firstContactDesc": "Je hebt nog nooit met {{name}} gechat en de versleutelingssleutel is niet geverifieerd. Controleer of dit de juiste persoon is.",
+    "gotIt": "Begrepen",
+    "verifyContact": "Contact verifiëren",
+    "verifyTitle": "{{name}} verifiëren",
+    "verifyDesc": "Vergelijk het veiligheidsnummer met {{name}} persoonlijk of via een vertrouwd kanaal.",
+    "later": "Later",
+    "verifyNow": "Nu verifiëren",
+    "impersonationTitle": "Mogelijke nabootsing",
+    "impersonationDesc": "{{name}} lijkt op {{similarTo}}. Namen zijn niet uniek — verifieer het veiligheidsnummer.",
+    "dismiss": "Sluiten",
+    "phishingWarningTitle": "Mogelijke phishing",
+    "phishingAdvice": "Dit bericht vraagt om gevoelige informatie. Deel nooit wachtwoorden, herstelzinnen of codes."
   }
 }

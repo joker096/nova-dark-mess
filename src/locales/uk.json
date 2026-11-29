@@ -2679,5 +2679,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Перше повідомлення від {{name}}",
+    "firstContactDesc": "Ви ще не спілкувалися з {{name}}, і його ключ шифрування не перевірено. Переконайтеся, що це та сама людина.",
+    "gotIt": "Зрозуміло",
+    "verifyContact": "Перевірити контакт",
+    "verifyTitle": "Перевірити {{name}}",
+    "verifyDesc": "Порівняйте номер безпеки з {{name}} особисто або через довірений канал.",
+    "later": "Пізніше",
+    "verifyNow": "Перевірити зараз",
+    "impersonationTitle": "Можлива підміна",
+    "impersonationDesc": "{{name}} схожий на {{similarTo}}. Імена не унікальні — перевірте номер безпеки.",
+    "dismiss": "Закрити",
+    "phishingWarningTitle": "Можливий фішинг",
+    "phishingAdvice": "Це повідомлення просить конфіденційні дані. Ніколи не діліться паролями, фразами відновлення чи кодами."
   }
 }

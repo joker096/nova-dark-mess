@@ -62,9 +62,18 @@ vi.mock('../context/LanguageContext', () => ({
         'anonymous.rateLimitCleared',
         'anonymous.messagePlaceholder',
         'anonymous.attachFile',
+        'anonymous.deleteContact',
+        'anonymous.deleteContactConfirm',
+        'anonymous.deleteContactBody',
+        'anonymous.deleteContactHistory',
+        'anonymous.contactDeleted',
         'common.send',
         'common.close',
         'common.back',
+        'common.pin',
+        'common.delete',
+        'actions.delete',
+        'actions.archive',
       ]);
       let text = translations[key] || (keepAsKey.has(key) ? key : key);
       if (params) {
@@ -391,7 +400,14 @@ describe('AnonymousMessengerScreen', () => {
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
     await screen.findByRole('heading', { name: 'anonymous.title' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'anonymous.deleteContact: History Harry' }));
+    // Simulate swipe to reveal delete action on the SwipeableListItem (use touch events)
+    const listItem = screen.getByTestId('swipeable-item-history-a');
+    fireEvent.touchStart(listItem, { touches: [{ clientX: 300, clientY: 100 }] });
+    fireEvent.touchMove(listItem, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchEnd(listItem, { touches: [] });
+
+    // Click the delete button (aria-label="actions.delete" from actions.delete)
+    fireEvent.click(screen.getByRole('button', { name: 'actions.delete' }));
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(
       screen.getByText(
@@ -405,11 +421,19 @@ describe('AnonymousMessengerScreen', () => {
     fireEvent.click(screen.getByRole('dialog'));
     expect(screen.queryByRole('dialog')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'anonymous.deleteContact: History Harry' }));
+    // Swipe again and cancel with Escape
+    fireEvent.touchStart(listItem, { touches: [{ clientX: 300, clientY: 100 }] });
+    fireEvent.touchMove(listItem, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchEnd(listItem, { touches: [] });
+    fireEvent.click(screen.getByRole('button', { name: 'actions.delete' }));
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'anonymous.deleteContact: History Harry' }));
+    // Swipe again and confirm delete
+    fireEvent.touchStart(listItem, { touches: [{ clientX: 300, clientY: 100 }] });
+    fireEvent.touchMove(listItem, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchEnd(listItem, { touches: [] });
+    fireEvent.click(screen.getByRole('button', { name: 'actions.delete' }));
     fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
     await waitFor(() =>
       expect(mocks.db.saveSetting).toHaveBeenCalledWith(
@@ -432,7 +456,14 @@ describe('AnonymousMessengerScreen', () => {
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
     await screen.findByRole('heading', { name: 'anonymous.title' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'anonymous.deleteContact: Relay Rita' }));
+    // Simulate swipe to reveal delete action on the SwipeableListItem (use touch events)
+    const listItem = screen.getByTestId('swipeable-item-relay-a');
+    fireEvent.touchStart(listItem, { touches: [{ clientX: 300, clientY: 100 }] });
+    fireEvent.touchMove(listItem, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchEnd(listItem, { touches: [] });
+
+    // Click the delete button (aria-label="actions.delete" from actions.delete)
+    fireEvent.click(screen.getByRole('button', { name: 'actions.delete' }));
     fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
 
     await waitFor(() =>

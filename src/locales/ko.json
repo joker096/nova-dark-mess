@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "{{name}}님의 첫 메시지",
+    "firstContactDesc": "{{name}}님과 전에 대화한 적이 없고 암호화 키도 확인되지 않았습니다. 올바른 사람인지 확인하세요.",
+    "gotIt": "확인",
+    "verifyContact": "연락처 확인",
+    "verifyTitle": "{{name}} 확인",
+    "verifyDesc": "안전 번호를 {{name}}님과 직접 또는 신뢰할 수 있는 경로로 비교하세요.",
+    "later": "나중에",
+    "verifyNow": "지금 확인",
+    "impersonationTitle": "사칭 가능성",
+    "impersonationDesc": "{{name}}님이 {{similarTo}}님과 비슷합니다. 이름은 고유하지 않으니 안전 번호를 확인하세요.",
+    "dismiss": "닫기",
+    "phishingWarningTitle": "피싱 가능성",
+    "phishingAdvice": "이 메시지는 민감한 정보를 요구합니다. 비밀번호, 복구 문구, 코드를 절대 공유하지 마세요."
   }
 }

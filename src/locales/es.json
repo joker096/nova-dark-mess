@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Primer mensaje de {{name}}",
+    "firstContactDesc": "Aún no has chateado con {{name}} y su clave de cifrado no está verificada. Asegúrate de que sea la persona correcta.",
+    "gotIt": "Entendido",
+    "verifyContact": "Verificar contacto",
+    "verifyTitle": "Verificar a {{name}}",
+    "verifyDesc": "Compara el número de seguridad con {{name}} en persona o por un canal de confianza.",
+    "later": "Más tarde",
+    "verifyNow": "Verificar ahora",
+    "impersonationTitle": "Posible suplantación",
+    "impersonationDesc": "{{name}} se parece a {{similarTo}}. Los nombres no son únicos: verifica su número de seguridad.",
+    "dismiss": "Descartar",
+    "phishingWarningTitle": "Posible phishing",
+    "phishingAdvice": "Este mensaje pide información sensible. Nunca compartas contraseñas, frases de recuperación ni códigos."
   }
 }

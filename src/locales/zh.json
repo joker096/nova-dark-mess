@@ -2675,5 +2675,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "来自 {{name}} 的第一条消息",
+    "firstContactDesc": "你之前没有和 {{name}} 聊过，其加密密钥也未验证。请确认对方身份。",
+    "gotIt": "知道了",
+    "verifyContact": "验证联系人",
+    "verifyTitle": "验证 {{name}}",
+    "verifyDesc": "当面或通过可信渠道与 {{name}} 核对安全码。",
+    "later": "稍后",
+    "verifyNow": "立即验证",
+    "impersonationTitle": "可能存在冒充",
+    "impersonationDesc": "{{name}} 与 {{similarTo}} 很相似。名称并不唯一——请验证其安全码。",
+    "dismiss": "忽略",
+    "phishingWarningTitle": "可能存在钓鱼风险",
+    "phishingAdvice": "此消息索要敏感信息。切勿分享密码、恢复短语或验证码。"
   }
 }

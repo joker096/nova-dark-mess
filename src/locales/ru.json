@@ -2715,5 +2715,20 @@
     "torSocks5": "Tor/SOCKS5 (priority: 4)",
     "autoFailoverEnabled": "Auto-failover: enabled",
     "probeInterval30s": "Probe interval: 30s"
+  },
+  "security": {
+    "firstContactTitle": "Первое сообщение от {{name}}",
+    "firstContactDesc": "Вы ещё не переписывались с {{name}}, и его ключ шифрования не проверен. Убедитесь, что это тот человек.",
+    "gotIt": "Понятно",
+    "verifyContact": "Проверить контакт",
+    "verifyTitle": "Проверить {{name}}",
+    "verifyDesc": "Сравните номер безопасности с {{name}} лично или по доверенному каналу.",
+    "later": "Позже",
+    "verifyNow": "Проверить сейчас",
+    "impersonationTitle": "Возможная подмена",
+    "impersonationDesc": "{{name}} похож на {{similarTo}}. Имена не уникальны — проверьте номер безопасности.",
+    "dismiss": "Закрыть",
+    "phishingWarningTitle": "Возможный фишинг",
+    "phishingAdvice": "Это сообщение запрашивает конфиденциальные данные. Никогда не делитесь паролями, фразами восстановления или кодами."
   }
 }

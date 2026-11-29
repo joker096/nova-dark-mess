@@ -2954,7 +2954,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     voiceMemoRef.current?.cancelRecording();
     setIsAttachmentMenuOpen(false);
     setIsEmojiPickerOpen(false);
-    const preview = msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'));
+    const preview = msg.text || (msg.voiceNote ? t('profile.voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'));
     const sender = msg.senderId === 'me' ? t('chat.replyingToMyself') : t('chat.replyingToUser', { name: profile.name });
     triggerPinnedToast(`${sender}: "${preview.slice(0, 26)}${preview.length > 26 ? '...' : ''}"`);
     setHighlightedMsgId(msg.id);
@@ -3989,21 +3989,23 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         <>
           {/* QUICK SEARCH KEYWORD CHIPS (when search is open) */}
       {isSearchOpen && (
-        <div ref={quickSearchChipsRef} className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar animate-in slide-in-from-top-1 fade-in" data-testid="quick-search-chips">
+        <div className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 animate-in slide-in-from-top-1 fade-in" data-testid="quick-search-chips">
           <span className="text-[10px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">Suggested:</span>
-          {QUICK_SEARCH_CHIPS.map((chip) => (
-            <button
-              key={chip}
-              onClick={() => setSearchQuery(chip)}
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition cursor-pointer shrink-0 ${
-                searchQuery.toLowerCase() === chip.toLowerCase()
-                  ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)]'
-                  : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
-              }`}
-            >
-              {chip}
-            </button>
-          ))}
+          <div ref={quickSearchChipsRef} className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {QUICK_SEARCH_CHIPS.map((chip) => (
+              <button
+                key={chip}
+                onClick={() => setSearchQuery(chip)}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition cursor-pointer shrink-0 ${
+                  searchQuery.toLowerCase() === chip.toLowerCase()
+                    ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)]'
+                    : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
+                }`}
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -4249,7 +4251,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
                     <p className="text-xs text-[var(--nova-text-primary)] truncate mt-0.5 font-normal">
                       {currentPinnedMsg.voiceNote
-                        ? t('voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
+                        ? t('profile.voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
                         : currentPinnedMsg.text || t('chat.photoAttachment')}
                     </p>
                   </div>
@@ -4515,7 +4517,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
                   </div>
                   <p className="text-[var(--nova-text-secondary)] truncate text-[11px]">
-                    {msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
+                    {msg.text || (msg.voiceNote ? t('profile.voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
                   </p>
                   <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--nova-text-muted)]">
                     <X className="w-3 h-3" />
@@ -5250,6 +5252,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <VoiceBubble
                           msg={msg}
                           isMe={false}
+                          embedded
                           onReplyMessage={handleReplyMessage}
                           onJumpToMessage={handleJumpToMessage}
                           activeReactionMsgId={activeReactionMsgId}
@@ -5398,7 +5401,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         )}
       </div>
 
-      {showScrollToBottom && (
+      {showScrollToBottom && !(isSearchOpen && searchQuery.trim() && matchingMessages.length > 0) && (
         <button
           type="button"
           onClick={() => {
@@ -5433,7 +5436,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                 {t('chat.searchWord')} <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
               </span>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">
+              <span className="block max-w-full truncate whitespace-nowrap text-[10px] text-[var(--nova-text-muted)]">
                 {t('chat.searchMatch', { current: activeMatchIndex + 1, total: matchingMessages.length })} •{' '}
                 {searchFilterMode === 'filtered' ? t('chat.searchFilteredView') : t('chat.searchInStream')}
               </span>
@@ -5447,14 +5450,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               title={t('common.previous')}
             >
               <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span className="text-[11px] font-semibold">{t('common.previous')}</span>
+              <span className="hidden sm:inline text-[11px] font-semibold">{t('common.previous')}</span>
             </button>
             <button
               onClick={handleNextMatch}
               className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.next')}
             >
-              <span className="text-[11px] font-semibold">{t('common.next')}</span>
+              <span className="hidden sm:inline text-[11px] font-semibold">{t('common.next')}</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -5514,7 +5517,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <span className="text-[10px] text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
               </div>
               <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
-                {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
+                {replyingTo.text || (replyingTo.voiceNote ? t('profile.voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
               </p>
             </div>
           </div>
@@ -6303,7 +6306,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       <React.Suspense fallback={<div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50" data-testid="schedule-modal-loading" />}>
         <ScheduleMessageModal
           isOpen={isScheduleModalOpen}
-          messageText={inputTextRef.current || (recordedVoiceNote ? t('voiceMessage', { duration: recordedVoiceNote.duration }) : '')}
+          messageText={inputTextRef.current || (recordedVoiceNote ? t('profile.voiceMessage', { duration: recordedVoiceNote.duration }) : '')}
           onSchedule={handleScheduleMessage}
           onClose={() => setIsScheduleModalOpen(false)}
         />

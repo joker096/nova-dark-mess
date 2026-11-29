@@ -21,6 +21,11 @@ interface VoiceBubbleProps {
   setActiveReactionMsgId?: (id: string | null) => void;
   t: (key: string, options?: any) => string;
   theme: typeof PREMIUM_THEMES.default;
+  /**
+   * Rendered inside ChatScreen's own bubble, which already draws the reply
+   * preview and the Reply / time footer. Keeps those from being duplicated.
+   */
+  embedded?: boolean;
 }
 
 export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
@@ -33,6 +38,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   setActiveReactionMsgId,
   t,
   theme,
+  embedded = false,
 }) => {
   const { voiceNote } = msg;
   if (!voiceNote) return null;
@@ -101,13 +107,13 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 
   return (
     <div className={bubbleClassName}>
-      {msg.forwardedFrom && (
+      {!embedded && msg.forwardedFrom && (
         <div className="mb-2 flex items-center gap-1.5 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/60 text-[9.5px] text-[var(--nova-text-secondary)]">
           <Reply className="w-2 h-2 text-[var(--nova-accent-color,#ff4e18)]/60" />
           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
         </div>
       )}
-      {msg.replyTo && (
+      {!embedded && msg.replyTo && (
         <div
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
@@ -133,7 +139,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
         accentColor="var(--nova-accent-color,#ff4e18)"
         showSpeedButton={false}
       />
-      {isMe ? (
+      {embedded ? null : isMe ? (
         <div className="flex items-center justify-between gap-2 text-[9.5px] text-[var(--nova-text-secondary)] mt-1 font-medium select-none">
           <button
             type="button"
@@ -146,7 +152,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             title={t('common.reply')}
           >
             <Reply className="w-2 h-2" />
-            <span className="text-[9px]">Reply</span>
+            <span className="text-[9px]">{t('common.reply')}</span>
           </button>
           <div className="flex items-center gap-1.5">
             <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
@@ -167,7 +173,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               title={t('chat.replyToMessage')}
             >
               <Reply className="w-3 h-3" />
-              <span className="text-[10px] font-semibold">Reply</span>
+              <span className="text-[10px] font-semibold">{t('common.reply')}</span>
             </button>
             {setActiveReactionMsgId && (
               <button
