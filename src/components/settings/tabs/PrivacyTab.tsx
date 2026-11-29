@@ -9,12 +9,14 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon } from '@tabler/icons-react';
+import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon } from '@tabler/icons-react';
 import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
 import { probeTor } from '../../../lib/network/privacyMode';
+import { exportPrivacyPrefs, importPrivacyPrefs } from '../../../lib/network/privacyMode';
+import { exportSocialPrivacy, importSocialPrivacy } from '../../../lib/social/socialPrivacy';
 
-type SocialPrivacyScopeKey = 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber';
+type SocialPrivacyScopeKey = 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber' | 'status';
 
 const SOCIAL_PRIVACY_ITEMS: Array<{
   key: SocialPrivacyScopeKey;
@@ -26,6 +28,7 @@ const SOCIAL_PRIVACY_ITEMS: Array<{
   { key: 'profilePhoto', translationKey: 'settings.socialPrivacyProfilePhoto', icon: <UserCircleIcon className="w-3.5 h-3.5" /> },
   { key: 'groupsAndChannels', translationKey: 'settings.socialPrivacyGroupsAndChannels', icon: <UsersIcon className="w-3.5 h-3.5" /> },
   { key: 'calls', translationKey: 'settings.socialPrivacyCalls', icon: <PhoneIcon className="w-3.5 h-3.5" /> },
+  { key: 'status', translationKey: 'settings.socialPrivacyStatus', icon: <MapPinIcon className="w-3.5 h-3.5" /> },
 ];
 
 export const PrivacyTab = React.memo(function PrivacyTab() {
@@ -123,6 +126,39 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
               </div>
             )}
           </div>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('settings.disappearingMessages')}
+        icon={<ClockIcon className="w-3.5 h-3.5" />}
+        description={t('settings.disappearingMessagesDesc')}
+      >
+        <div className="space-y-2 px-1">
+          <SettingsTile
+            icon={<ClockIcon className="w-4 h-4" />}
+            label={t('settings.defaultDisappearingTimer')}
+            description={t('settings.defaultDisappearingTimerDesc')}
+            onClick={() => {
+              const current = state.privacy.defaultDisappearingTimer;
+              const options = [0, 5, 10, 30, 60, 300, 3600, 86400];
+              const idx = options.indexOf(current);
+              const next = options[(idx + 1) % options.length];
+              updatePrivacySetting('defaultDisappearingTimer', next);
+            }}
+            badge={
+              state.privacy.defaultDisappearingTimer === 0
+                ? t('settings.off')
+                : state.privacy.defaultDisappearingTimer < 60
+                  ? `${state.privacy.defaultDisappearingTimer}s`
+                  : state.privacy.defaultDisappearingTimer < 3600
+                    ? `${state.privacy.defaultDisappearingTimer / 60}min`
+                    : state.privacy.defaultDisappearingTimer < 86400
+                      ? `${state.privacy.defaultDisappearingTimer / 3600}h`
+                      : `${state.privacy.defaultDisappearingTimer / 86400}d`
+            }
+            testId="settings-default-disappearing-timer"
+          />
         </div>
       </SettingsSection>
 
@@ -241,6 +277,105 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
       >
         <div className="px-1 py-2 space-y-2">
           <Typography.Caption>{t('settings.turnServersComingSoon')}</Typography.Caption>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('settings.privacyImportExport')}
+        icon={<ExportIcon className="w-3.5 h-3.5" />}
+        description={t('settings.privacyImportExportDesc')}
+      >
+        <div className="space-y-2 px-1">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const blob = new Blob([exportPrivacyPrefs()], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nova-privacy-prefs-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px]"
+            >
+              <ExportIcon className="w-4 h-4" />
+              <span>{t('settings.exportPrivacyPrefs')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const blob = new Blob([exportSocialPrivacy()], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `nova-social-privacy-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px]"
+            >
+              <ExportIcon className="w-4 h-4" />
+              <span>{t('settings.exportSocialPrivacy')}</span>
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="file"
+              accept=".json"
+              id="import-privacy-prefs"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (importPrivacyPrefs(reader.result as string)) {
+                    alert(t('settings.importSuccess'));
+                  } else {
+                    alert(t('settings.importFailed'));
+                  }
+                  e.target.value = '';
+                };
+                reader.readAsText(file);
+              }}
+            />
+            <label
+              htmlFor="import-privacy-prefs"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px]"
+            >
+              <ImportIcon className="w-4 h-4" />
+              <span>{t('settings.importPrivacyPrefs')}</span>
+            </label>
+            <input
+              type="file"
+              accept=".json"
+              id="import-social-privacy"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (importSocialPrivacy(reader.result as string)) {
+                    alert(t('settings.importSuccess'));
+                  } else {
+                    alert(t('settings.importFailed'));
+                  }
+                  e.target.value = '';
+                };
+                reader.readAsText(file);
+              }}
+            />
+            <label
+              htmlFor="import-social-privacy"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px]"
+            >
+              <ImportIcon className="w-4 h-4" />
+              <span>{t('settings.importSocialPrivacy')}</span>
+            </label>
+          </div>
         </div>
       </SettingsSection>
     </>

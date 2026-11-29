@@ -38,6 +38,7 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 - **Testing Infrastructure**: Vitest параллельные прогоны (pool: threads, maxConcurrency), правильный IndexedDB mock (fake-indexeddb + IDBKeyRange shim)
 - **Desktop Platform Polish**: нативное меню (App/File/Edit/View/Window/Help), Tauri auto-updater, deep links (nova://)
 - **Developer Experience**: Storybook, TypeDoc, CONTRIBUTING.md, Husky + lint-staged + Prettier
+- **Расширенные настройки приватности (7.12)**: статус в соцприватности (Everyone/Contacts/Nobody), экспорт/импорт JSON настроек приватности, дефолтный таймер автоудаления сообщений (defaultDisappearingTimer)
 
 ## 2. Главный пробел: подарки
 
@@ -333,7 +334,7 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - JNI/Keychain/биометрия runtime верификация
 - AndroidManifest permissions аудит
 
-### 7.12 Расширенные настройки приватности
-- Гранулярный контроль "кто видит мой статус"
-- Экспорт/импорт настроек приватности
-- Авто-удаление сообщений по таймеру
+### 7.12 Расширенные настройки приватности ✅ реализовано
+- Гранулярный контроль "кто видит мой статус" — добавлено поле `status` в `SocialPrivacySettings` с вариантами Everyone/Contacts/Nobody, UI в PrivacyTab
+- Экспорт/импорт настроек приватности — кнопки в PrivacyTab для экспорта/импорта JSON (общие настройки + социальная приватность)
+- Авто-удаление сообщений по таймеру — настройка `defaultDisappearingTimer` в PrivacyPrefs, UI в PrivacyTab, используется в ChatComposer по умолчанию

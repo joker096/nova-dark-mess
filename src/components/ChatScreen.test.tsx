@@ -73,6 +73,51 @@ vi.mock('../hooks/usePremium', () => ({
   }),
 }));
 
+vi.mock('../context/SettingsContext', () => ({
+  useSettings: () => ({
+    state: {
+      privacy: {
+        metadataMinimization: false,
+        presenceSharing: false,
+        presenceHashing: true,
+        presenceTtl: 'normal',
+        webrtcRelayOnly: false,
+        relayEndpoints: [],
+        turnServers: [],
+        torEnabled: false,
+        torSocksPort: 9050,
+        analyticsConsent: false,
+        crashReports: false,
+        defaultDisappearingTimer: 0,
+      },
+      socialPrivacy: {
+        lastSeen: 'contacts',
+        profilePhoto: 'contacts',
+        calls: 'contacts',
+        groupsAndChannels: 'contacts',
+        phoneNumber: 'nobody',
+        status: 'contacts',
+        phoneAccess: [],
+        blockedUsers: [],
+        exceptions: {},
+      },
+      notifications: {},
+      adPrefs: {},
+      app: {},
+      isLoading: false,
+      lastSaved: null,
+    },
+    updateAppSetting: vi.fn(),
+    updatePrivacySetting: vi.fn(),
+    updateSocialPrivacySetting: vi.fn(),
+    updateNotificationSetting: vi.fn(),
+    updateAdPrefSetting: vi.fn(),
+    saveAll: vi.fn(),
+    resetToDefaults: vi.fn(),
+    subscribe: vi.fn(),
+  }),
+}));
+
 const giftMocks = vi.hoisted(() => ({
   activate: vi.fn(async () => ({ ok: true, expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 })),
   purchase: vi.fn(async () => ({ ok: true, giftCode: `NOVA-GIFT-${'A'.repeat(32)}` })),

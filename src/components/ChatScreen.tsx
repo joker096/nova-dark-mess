@@ -64,6 +64,7 @@ import { PollBubble } from './chat/PollBubble';
 import { LocationBubble } from './chat/LocationBubble';
 import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
+import ReactionPicker from './chat/ReactionPicker';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
 
@@ -78,6 +79,7 @@ import {
 import { renderMarkdown } from '../lib/markdown';
 import { suggestSmartReplies } from '../lib/chat/smartReplies';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
+import { useSettings } from '../context/SettingsContext';
 import { Avatar } from '../lib/ui';
 import { useAccount } from '../hooks/useAccount';
 import {
@@ -238,6 +240,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
   const { checkout, canUse, refresh: refreshPremium } = usePremium();
   const { account } = useAccount();
+  const { state: settingsState } = useSettings();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
   const groupMembersKey = (isGroupChat ? chatItem?.members ?? [] : []).join('|');
@@ -1381,6 +1384,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const [typingActivity, setTypingActivity] = useState<'typing' | 'recording'>('typing');
   const [activeReactionMsgId, setActiveReactionMsgId] = useState<string | null>(null);
+  const [reactionPickerMsgId, setReactionPickerMsgId] = useState<string | null>(null);
   const [pickerPosition, setPickerPosition] = useState<{
     top?: number;
     bottom?: number;
@@ -1621,7 +1625,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     setHighlightedMsgIdRef.current = setHighlightedMsgId;
   }, []);
   const [isAttachmentMenuOpen, setIsAttachmentMenuOpen] = useState(false);
-  const [disappearAfter, setDisappearAfter] = useState(0);
+  const [disappearAfter, setDisappearAfter] = useState(settingsState.privacy.defaultDisappearingTimer);
 
   const [viewOnceMode, setViewOnceMode] = useState(false);
   // The parent owns the open thread through `threadRootId`; local state keeps
@@ -2996,6 +3000,26 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     );
 
     setActiveReactionMsgId(null);
+  };
+
+  const handleOpenReactionPicker = (msgId: string, event?: React.PointerEvent) => {
+    setReactionPickerMsgId(msgId);
+    setActiveReactionMsgId(null);
+    if (event) {
+      event.stopPropagation();
+    }
+  };
+
+  const handleCloseReactionPicker = () => {
+    setReactionPickerMsgId(null);
+  };
+
+  const handleAddReaction = (msgId: string, emoji: string) => {
+    handleSelectReaction(msgId, emoji);
+  };
+
+  const handleRemoveReaction = (msgId: string, emoji: string) => {
+    handleSelectReaction(msgId, emoji);
   };
 
   /**
@@ -4649,6 +4673,16 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </button>
                       );
                     })}
+
+                    {/* More button to open full reaction picker */}
+                    <button
+                      type="button"
+                      onClick={() => handleOpenReactionPicker(msg.id)}
+                      className="shrink-0 text-xl p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition-transform cursor-pointer relative group"
+                      title={t('chat.moreReactions', 'More reactions')}
+                    >
+                      <span className="select-none text-white/60">…</span>
+                    </button>
 
                     <div className="mx-0.5 h-4 w-[1px] shrink-0 bg-[var(--nova-overlay-strong)]" />
 
@@ -7023,6 +7057,18 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           anchorRef={themePickerAnchorRef}
           position="bottom"
         />
+
+        {/* REACTION PICKER (Full Modal) */}
+        {reactionPickerMsgId && (
+          <ReactionPicker
+            messageId={reactionPickerMsgId}
+            message={mergedMessages.find(m => m.id === reactionPickerMsgId) || { reactions: [], senderId: 'other' }}
+            onAddReaction={handleAddReaction}
+            onRemoveReaction={handleRemoveReaction}
+            onClose={handleCloseReactionPicker}
+            anchorRef={reactionPickerRef}
+          />
+        )}
     </div>
   );
 };
