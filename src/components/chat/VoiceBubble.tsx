@@ -19,7 +19,7 @@ interface VoiceBubbleProps {
   onRetrySend?: (messageId: string) => void;
   activeReactionMsgId?: string | null;
   setActiveReactionMsgId?: (id: string | null) => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: (key: string, options?: any) => string;
   theme: typeof PREMIUM_THEMES.default;
 }
 

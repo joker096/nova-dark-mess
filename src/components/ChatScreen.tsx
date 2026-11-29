@@ -17,6 +17,7 @@ import {
 import { LinkPreview, extractUrls } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId } from '../types/messenger';
 import { GiftBubble } from './chat/GiftBubble';
+import { VoiceBubble } from './chat/VoiceBubble';
 import { GiftPickerModal } from './chat/GiftPickerModal';
 import {
   encodeGiftMessage,
@@ -45,7 +46,7 @@ import type { MessageSink } from '../lib/bots/runtime';
 import { HttpMessageSink } from '../lib/bots/httpSink';
 import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../lib/bots/reports';
 import { DoodleBackground } from './DoodleBackground';
-import { AudioWaveformPlayer } from './AudioWaveformPlayer';
+
 import { VirtualizedList } from './VirtualizedList';
 import { LazyMedia } from './LazyMedia';
 import { VoiceMemoInput, VoiceMemoInputHandle } from './VoiceMemoInput';
@@ -4915,57 +4916,17 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.voiceNote ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[85%] shadow-lg ${theme.shadow}`}>
-                        {msg.forwardedFrom && (
-                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[var(--nova-text-secondary)]">
-                            <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
-                            <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
-                          </div>
-                        )}
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
-                            title={t('chat.replyingTo')}
-                          >
-                            <div className="font-bold text-[0.75rem] text-[var(--nova-text-primary)] flex items-center gap-1">
-                              <Reply className="w-2.5 h-2.5" />
-                              <span>{msg.replyTo.senderName}</span>
-                            </div>
-                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
-                        <AudioWaveformPlayer
-                          voiceNote={msg.voiceNote}
-                          isMe={true}
-                          accentColor="var(--nova-accent-color,#ff4e18)"
-                        />
-                        <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
-                          <button
-                            type="button"
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleReplyMessage(msg);
-                            }}
-                            className="min-h-7 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
-                            title={t('common.reply')}
-                          >
-                            <Reply className="w-2.5 h-2.5" />
-                            <span className="text-[0.6875rem]">{t('common.reply')}</span>
-                          </button>
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[0.6875rem] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
-                              {renderMessageStatus(msg)}
-                            </div>
-                        </div>
-                      </div>
+                      <VoiceBubble
+                        msg={msg}
+                        isMe={true}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={((key: string, options?: { defaultValue?: string }) => t(key, options)) as (key: string, options?: { defaultValue?: string }) => string}
+                        theme={theme}
+                      />
                     ) : (
                       <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
                         {msg.forwardedFrom && (
@@ -5279,13 +5240,16 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       {renderMessageMedia(msg)}
 
                       {msg.voiceNote && (
-                        <div className="mb-1">
-                          <AudioWaveformPlayer
-                            voiceNote={msg.voiceNote}
-                            isMe={false}
-                            accentColor="var(--nova-accent-color,#ff4e18)"
-                          />
-                        </div>
+                        <VoiceBubble
+                          msg={msg}
+                          isMe={false}
+                          onReplyMessage={handleReplyMessage}
+                          onJumpToMessage={handleJumpToMessage}
+                          activeReactionMsgId={activeReactionMsgId}
+                          setActiveReactionMsgId={setActiveReactionMsgId}
+                          t={((key: string, options?: { defaultValue?: string }) => t(key, options)) as (key: string, options?: { defaultValue?: string }) => string}
+                          theme={theme}
+                        />
                       )}
 
                       {msg.document && (

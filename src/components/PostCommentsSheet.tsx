@@ -112,14 +112,14 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
               </span>
               <div className="min-w-0 flex-1 rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] px-3 py-2">
                 <div className="flex items-baseline gap-2">
-                  <span className="truncate text-[11px] font-semibold text-[var(--nova-text-primary)]">
+                  <span className="truncate text-[0.8125rem] font-semibold text-[var(--nova-text-primary)]">
                     {comment.authorName}
                   </span>
-                  <span className="shrink-0 text-[10px] tabular-nums text-[var(--nova-text-muted)]">
+                  <span className="shrink-0 text-[0.75rem] tabular-nums text-[var(--nova-text-muted)]">
                     {timeLabel(comment.createdAt)}
                   </span>
                 </div>
-                <p className="whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[var(--nova-text-secondary)]">
+                <p className="whitespace-pre-wrap break-words text-[0.875rem] leading-relaxed text-[var(--nova-text-secondary)]">
                   {comment.text}
                 </p>
               </div>
@@ -140,7 +140,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             }}
             placeholder={t('channel.commentPlaceholder')}
             aria-label={t('channel.commentPlaceholder')}
-            className="min-w-0 flex-1 bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
+            className="min-w-0 flex-1 bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
           />
           <button
             type="button"

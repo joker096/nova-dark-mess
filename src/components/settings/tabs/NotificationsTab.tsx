@@ -13,21 +13,27 @@ import { SOUND_IDS, SOUNDS, playSound, saveSoundId, loadSoundId, type SoundId } 
 import { getMutedContacts, getPriorityContacts, setNotificationException, getNotificationExceptions, type NotificationLevel } from '../../../lib/notifications/notificationPrefs';
 import { CONTACT_PROFILES } from '../../../data/mockMessengerData';
 
-const NOTIFICATION_LEVELS: IconSegmentOption<NotificationLevel>[] = [
-  { value: 'all', label: 'All', icon: <BellIcon className="w-3.5 h-3.5" /> },
-  { value: 'mentions', label: 'Mentions', icon: <MessageSquareIcon className="w-3.5 h-3.5" /> },
-  { value: 'none', label: 'None', icon: <VolumeXIcon className="w-3.5 h-3.5" /> },
-];
+type NotificationCategoryKey = 'privateChats' | 'groups' | 'channels' | 'bots';
 
-const NOTIFICATION_CATEGORIES = [
-  { key: 'privateChats' as const, label: 'Private Chats', icon: <MessageSquareIcon className="w-3.5 h-3.5" /> },
-  { key: 'groups' as const, label: 'Groups', icon: <UsersIcon className="w-3.5 h-3.5" /> },
-  { key: 'channels' as const, label: 'Channels', icon: <MegaphoneIcon className="w-3.5 h-3.5" /> },
-  { key: 'bots' as const, label: 'Bots', icon: <BotIcon className="w-3.5 h-3.5" /> },
+const NOTIFICATION_CATEGORIES: Array<{
+  key: NotificationCategoryKey;
+  translationKey: string;
+  icon: React.ReactNode;
+}> = [
+  { key: 'privateChats', translationKey: 'settings.notificationCategoryPrivateChats', icon: <MessageSquareIcon className="w-3.5 h-3.5" /> },
+  { key: 'groups', translationKey: 'settings.notificationCategoryGroups', icon: <UsersIcon className="w-3.5 h-3.5" /> },
+  { key: 'channels', translationKey: 'settings.notificationCategoryChannels', icon: <MegaphoneIcon className="w-3.5 h-3.5" /> },
+  { key: 'bots', translationKey: 'settings.notificationCategoryBots', icon: <BotIcon className="w-3.5 h-3.5" /> },
 ];
 
 export const NotificationsTab = React.memo(function NotificationsTab() {
   const { t } = useLanguage();
+
+  const NOTIFICATION_LEVELS: IconSegmentOption<NotificationLevel>[] = [
+    { value: 'all', label: t('settings.notificationLevelAll'), icon: <BellIcon className="w-3.5 h-3.5" /> },
+    { value: 'mentions', label: t('settings.notificationLevelMentions'), icon: <MessageSquareIcon className="w-3.5 h-3.5" /> },
+    { value: 'none', label: t('settings.notificationLevelNone'), icon: <VolumeXIcon className="w-3.5 h-3.5" /> },
+  ];
   const { state, updateAppSetting, updateNotificationSetting } = useSettings();
   const [soundId, setSoundId] = useState<SoundId>(loadSoundId());
   const [mutedSearch, setMutedSearch] = useState('');
@@ -259,14 +265,14 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                     {item.icon}
                   </div>
                   <Typography.Title size="sm" className="group-hover:text-[var(--nova-text-primary)] transition">
-                    {item.label}
+                    {t(item.translationKey)}
                   </Typography.Title>
                 </div>
                 <IconSegmented
                   options={NOTIFICATION_LEVELS}
                   value={state.notifications[item.key] as NotificationLevel}
                   onChange={(v) => updateNotificationSetting(item.key, v)}
-                  ariaLabel={item.label}
+                  ariaLabel={t(item.translationKey)}
                   className="min-w-0 flex-1 justify-end"
                   data-testid={`settings-notify-${item.key}`}
                 />
