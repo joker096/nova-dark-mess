@@ -1285,28 +1285,33 @@ return () => {
       {/* Left Column (Desktop Only) */}
       <section className="hidden lg:flex w-[380px] xl:w-[410px] shrink-0 border-r border-[var(--nova-border-color)] bg-[var(--nova-canvas)] h-full flex-col overflow-hidden relative">
         {/* ChatsScreen stays mounted so the Folders button in the rail always
-            has a live ref (it used to go dead on the Channels screen). */}
-        <ChatsScreen
-          ref={foldersRef}
-          onSelectChat={(id) => {
-            navigate('chat', { chatId: id });
-          }}
-          onOpenChannel={openChannel}
-          onOpenAnonymous={() => navigate('anonymous')}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenPremium={() => setIsPremiumOpen(true)}
-          activeChatId={activeChatId}
+            has a live ref (it used to go dead on the Channels screen). Wrapped
+            in Suspense because ChatsScreen is lazy; without a boundary an
+            async-chunk suspend unmounts the whole app tree and leaves a blank
+            screen. */}
+        <Suspense fallback={<ScreenFallback />}>
+          <ChatsScreen
+            ref={foldersRef}
+            onSelectChat={(id) => {
+              navigate('chat', { chatId: id });
+            }}
+            onOpenChannel={openChannel}
+            onOpenAnonymous={() => navigate('anonymous')}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenPremium={() => setIsPremiumOpen(true)}
+            activeChatId={activeChatId}
 
-          stories={stories}
-          channels={channels}
-          localFingerprint={identity?.fingerprint}
-          getBotSession={botsEnabled ? getBotSession : undefined}
-          now={now}
-          onCreateStory={createStory}
-          onDeleteStory={deleteStory}
-          onViewStory={viewStory}
-          onToggleStoryReaction={toggleStoryReaction}
-        />
+            stories={stories}
+            channels={channels}
+            localFingerprint={identity?.fingerprint}
+            getBotSession={botsEnabled ? getBotSession : undefined}
+            now={now}
+            onCreateStory={createStory}
+            onDeleteStory={deleteStory}
+            onViewStory={viewStory}
+            onToggleStoryReaction={toggleStoryReaction}
+          />
+        </Suspense>
         {isDesktopChannelActive && (
           <div className="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">
             <ChannelListPanel

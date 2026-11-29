@@ -1278,6 +1278,8 @@
     "clearAllDataDesc": "Delete identity, chats, and backups. Irreversible.",
     "confirmClear": "Confirm with passcode to erase everything",
     "enterPinToConfirm": "Enter passcode to confirm",
+    "enterPinToConfirmPlaceholder": "Enter PIN to confirm"
+  },
     "confirmClearNoPin": "This permanently deletes local data. This cannot be undone.",
     "cacheCleared": "Cache cleared",
     "identityNotReady": "Identity not ready",
@@ -1514,7 +1516,12 @@
       "7d": "7d"
     },
     "relayUrlInvalid": "Relay URL must start with http:// or https://",
-    "invalidBackupFile": "This is not a .nova-backup file"
+    "invalidBackupFile": "This is not a .nova-backup file",
+    "setPinPrompt": "Set a 4-digit PIN",
+    "uninstallBotConfirm": "Are you sure you want to uninstall this bot? This action cannot be undone.",
+    "natIceCandidatesGathering": "WebRTC ICE candidates: gathering",
+    "natRelayConnectionEstablished": "Relay connection: established",
+    "natQueueSyncPending": "Queue sync: pending ({{count}})"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",

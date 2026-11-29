@@ -907,7 +907,12 @@
     "invalidBackupFile": "This is not a .nova-backup file",
     "changeLanguage": "Change Language",
     "deviceLinkErrorNoOffer": "No pending link offer",
-    "deviceLinkErrorCameraUnsupported": "Camera not supported on this device"
+    "deviceLinkErrorCameraUnsupported": "Camera not supported on this device",
+    "setPinPrompt": "Set a 4-digit PIN",
+    "uninstallBotConfirm": "Are you sure you want to uninstall this bot? This action cannot be undone.",
+    "natIceCandidatesGathering": "WebRTC ICE candidates: gathering",
+    "natRelayConnectionEstablished": "Relay connection: established",
+    "natQueueSyncPending": "Queue sync: pending ({{count}})"
   },
   "profile": {
     "title": "Profiel",
@@ -974,7 +979,9 @@
     "newDevice": "New device",
     "scanQrWithCamera": "Scan QR with camera",
     "stopCameraScan": "Stop camera scan",
-    "bioPlaceholder": "Add a bio…"
+    "bioPlaceholder": "Add a bio…",
+    "deviceLinkReply": "Device link reply",
+    "deviceLinkOffer": "Device link offer"
   },
   "stories": {
     "title": "Verhalen",

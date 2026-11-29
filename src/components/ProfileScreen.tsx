@@ -2148,7 +2148,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   value={deviceLinkOfferInput}
                   onChange={(e) => setDeviceLinkOfferInput(e.target.value)}
                   placeholder={t('profile.deviceLinkPlaceholderOffer')}
-                  aria-label="Device link offer"
+                  aria-label={t('profile.deviceLinkOffer')}
                   rows={3}
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[11px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60 resize-none"
                 />

@@ -1394,7 +1394,12 @@
     "invalidBackupFile": "This is not a .nova-backup file",
     "changeLanguage": "Change Language",
     "deviceLinkErrorNoOffer": "No pending link offer",
-    "deviceLinkErrorCameraUnsupported": "Camera not supported on this device"
+    "deviceLinkErrorCameraUnsupported": "Camera not supported on this device",
+    "setPinPrompt": "Set a 4-digit PIN",
+    "uninstallBotConfirm": "Are you sure you want to uninstall this bot? This action cannot be undone.",
+    "natIceCandidatesGathering": "WebRTC ICE candidates: gathering",
+    "natRelayConnectionEstablished": "Relay connection: established",
+    "natQueueSyncPending": "Queue sync: pending ({{count}})"
   },
   "profile": {
     "title": "Профиль",
@@ -1461,7 +1466,9 @@
     "downloaded": "Сохранено в галерею",
     "linkCopied": "Ссылка скопирована",
     "sharedToClipboard": "Скопировано в буфер обмена",
-    "bioPlaceholder": "Add a bio…"
+    "bioPlaceholder": "Add a bio…",
+    "deviceLinkReply": "Device link reply",
+    "deviceLinkOffer": "Device link offer"
   },
   "stories": {
     "title": "Истории",

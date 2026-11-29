@@ -102,7 +102,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
       await removePin();
       return;
     }
-    const pin = window.prompt('Set a 4-digit PIN');
+    const pin = window.prompt(t('settings.setPinPrompt'));
     if (!pin) return;
     if (!/^\d{4}$/.test(pin)) {
       setAboutMsg('PIN must be 4 digits');
@@ -157,7 +157,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   }, [setBotBlocked, loadBots]);
 
   const handleUninstallBot = useCallback(async (botId: string) => {
-    if (!window.confirm('Are you sure you want to uninstall this bot? This action cannot be undone.')) return;
+    if (!window.confirm(t('settings.uninstallBotConfirm'))) return;
     try {
       await uninstallBot(botId);
       setSelectedBot(null);
@@ -570,15 +570,15 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                       <div className="space-y-1 font-mono text-[var(--nova-text-secondary)]">
                         <div className="flex items-center gap-2">
                           <span className="text-[var(--nova-text-muted)]">●</span>
-                          <Typography.Caption>WebRTC ICE candidates: gathering</Typography.Caption>
+                          <Typography.Caption>{t('settings.natIceCandidatesGathering')}</Typography.Caption>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-emerald-400">●</span>
-                          <Typography.Caption>Relay connection: established</Typography.Caption>
+                          <Typography.Caption>{t('settings.natRelayConnectionEstablished')}</Typography.Caption>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-amber-400">●</span>
-                          <Typography.Caption>Queue sync: pending (3)</Typography.Caption>
+                          <Typography.Caption>{t('settings.natQueueSyncPending', { count: 3 })}</Typography.Caption>
                         </div>
                       </div>
                     </div>

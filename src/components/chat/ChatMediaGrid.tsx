@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { LazyMedia } from '../../components/LazyMedia';
 import { isVideoMediaUrl } from '../../components/ChatScreen';
 
@@ -16,6 +17,7 @@ export const ChatMediaGrid: React.FC<ChatMediaGridProps> = ({
   className = '',
   msgId,
 }) => {
+  const { t } = useLanguage();
   if (!urls?.length) return null;
 
   const _columns = urls.length === 1 ? 1 : urls.length === 2 ? 2 : urls.length === 4 ? 2 : 3;

@@ -307,7 +307,7 @@ export const DataTab = React.memo(function DataTab() {
       </SettingsSection>
 
       <SettingsSection
-        title="Google Drive"
+        title={t('settings.googleDrive')}
         icon={<CloudIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
@@ -341,7 +341,7 @@ export const DataTab = React.memo(function DataTab() {
             <div className="space-y-2 p-3 rounded-xl border border-red-500/30 bg-red-500/5" role="alert">
               <input
                 type="password"
-                placeholder="Enter PIN to confirm"
+                placeholder={t('settings.enterPinToConfirmPlaceholder')}
                 value={clearDataPin}
                 onChange={(e) => setClearDataPin(e.target.value.replace(/\D/g, ''))}
                 className="w-full px-3 py-2 rounded-xl border border-red-500/30 bg-[var(--nova-surface)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:border-red-500/60 focus:outline-none"

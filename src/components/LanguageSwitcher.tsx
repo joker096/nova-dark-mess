@@ -9,7 +9,7 @@ const MENU_MARGIN = 8;
 const MENU_MAX_HEIGHT = 340;
 
 export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const { language, changeLanguage, languages } = useLanguage();
+  const { language, changeLanguage, languages, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
