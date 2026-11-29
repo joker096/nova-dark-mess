@@ -78,6 +78,12 @@ import {
   setNotificationsEnabledForChannel} from '../lib/social/channelSubscriptions';
 import { renderMarkdown } from '../lib/markdown';
 import { suggestSmartReplies } from '../lib/chat/smartReplies';
+import {
+  getSavedMessages,
+  saveMessage,
+  unsaveMessage,
+  isSaved,
+} from '../lib/messaging/savedMessages';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
 import { useSettings } from '../context/SettingsContext';
 import { Avatar } from '../lib/ui';
@@ -4890,7 +4896,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       text: msg.text,
                       isPinned: msg.isPinned,
                       replyTo: msg.replyTo,
-                      isSaved: false,
+                      isSaved: isSaved(chatId, msg.id),
                     }}
                     isMine={isMine}
                     onReply={() => handleReplyMessage(msg)}
@@ -4908,8 +4914,21 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       }
                     }}
                     onSave={() => {
-                      // TODO: Implement save message functionality
-                      triggerPinnedToast('Message saved');
+                      const currentlySaved = isSaved(chatId, msg.id);
+                      if (currentlySaved) {
+                        unsaveMessage(chatId, msg.id);
+                        triggerPinnedToast(t('chat.messageActions.unsave'));
+                      } else {
+                        saveMessage({
+                          chatId,
+                          messageId: msg.id,
+                          chatName: profile.name,
+                          text: msg.text,
+                          senderId: msg.senderId,
+                          createdAt: msg.createdAt || Date.now(),
+                        });
+                        triggerPinnedToast(t('chat.messageActions.save'));
+                      }
                     }}
                     hasThread={mergedMessages.some((m) => m.replyTo?.id === msg.id)}
                     onOpenThread={() => setActiveThreadRootId(msg.id)}

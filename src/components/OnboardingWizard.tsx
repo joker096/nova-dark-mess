@@ -632,6 +632,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'nickname' && (
             <div className="space-y-4" data-testid="onboarding-nickname">
               <Typography.Title size="md" as="h2">{t('onboarding.nameLabel')}</Typography.Title>
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <p className="text-[11px] text-white/70 leading-relaxed">
+                  {t('onboarding.shortNicknameInfo')}
+                </p>
+              </div>
               <input
                 autoFocus
                 value={nickname}
@@ -857,7 +862,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </p>
               )}
               <button type="button" className={ghostBtn} onClick={skipPhraseCheck}>
-                {t('onboarding.skipPhraseCheck', { defaultValue: 'Skip verification' })}
+                {t('onboarding.skipPhraseCheck')}
               </button>
             </div>
           )}
@@ -1016,7 +1021,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={ghostBtn}
                 onClick={skipBackup}
               >
-                {t('onboarding.skipBackup', { defaultValue: 'Remind me later' })}
+                {t('onboarding.skipBackup')}
               </button>
             </div>
           )}
