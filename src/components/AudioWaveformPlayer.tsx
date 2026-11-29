@@ -228,40 +228,40 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
   const progressFraction = duration > 0 ? currentTime / duration : 0;
   const activeBarIndex = Math.floor(progressFraction * waveform.length);
 
-  return (
+    return (
     <div
-      className={`flex min-w-0 max-w-full items-center gap-2.5 select-none ${
+      className={`flex min-w-0 max-w-full items-center gap-2 select-none ${
         compact ? 'py-0.5' : 'py-1'
       }`}
     >
       {/* Circular Play/Pause Button */}
       <button
         onClick={togglePlay}
-        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-md ${
+        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-sm ${
           isMe
-            ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-white shadow-[var(--nova-accent-color)]/25'
-            : 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color, ff5f2b)] text-white shadow-black/40'
+            ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white shadow-[var(--nova-accent-color)]/20'
+            : 'bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] shadow-sm'
         }`}
-        aria-label={isPlaying ? 'Pause voice message' : 'Play voice message'}
+        aria-label={isPlaying ? t('a11y.pauseVoice') : t('a11y.playVoice')}
       >
         {isPlaying ? (
-          <Pause className="w-4 h-4 fill-white" />
+          <Pause className="w-3.5 h-3.5 fill-current ml-0.5" />
         ) : (
-          <Play className="w-4 h-4 fill-white ml-0.5" />
+          <Play className="w-3.5 h-3.5 fill-current ml-1" />
         )}
       </button>
 
       {/* Waveform Bars & Time Info */}
-      <div className="flex min-w-0 max-w-[260px] flex-1 flex-col justify-center">
+      <div className="flex min-w-0 max-w-[240px] flex-1 flex-col justify-center">
         {/* Interactive Waveform Bar Visualizer */}
         <div
-          className="flex items-center gap-[2px] h-7 cursor-pointer group py-1"
+          className="flex items-end gap-[1.5px] h-5 cursor-pointer group"
           title={t('a11y.clickToSeek')}
         >
           {waveform.map((height, i) => {
             const isPlayed = i <= activeBarIndex;
-            // Normalize height between 18% and 100%
-            const normalizedHeight = Math.max(18, Math.min(100, height));
+            // Normalize height between 20% and 100%
+            const normalizedHeight = Math.max(20, Math.min(100, height));
 
             return (
               <div
@@ -275,23 +275,17 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
                     handleSeek(e as unknown as React.MouseEvent, i);
                   }
                 }}
-                className="flex-1 flex items-center justify-center h-full group-hover:opacity-90"
+                className="flex-1 flex items-end justify-center h-full group-hover:opacity-90"
               >
                 <div
-                  style={{
-                    height: `${normalizedHeight}%`,
-                    // Keep the bar transparent so the class below decides the
-                    // colour: an inline backgroundColor would override the
-                    // token-based palette (light/dark/custom themes).
-                    backgroundColor: isPlayed ? accentColor : undefined,
-                  }}
                   className={`w-full rounded-full transition-colors duration-100 ${
                     isPlayed
-                      ? 'shadow-[0_0_6px_rgba(255,78,24,0.4)]'
+                      ? `bg-[${accentColor}] shadow-[0_0_6px_rgba(255,78,24,0.35)]`
                       : isMe
-                        ? 'bg-[var(--nova-wave-idle-on-accent,rgba(255,255,255,0.22))]'
+                        ? 'bg-[var(--nova-wave-idle-on-accent,rgba(255,255,255,0.18))]'
                         : 'bg-[var(--nova-wave-idle,#2b2d38)]'
                   }`}
+                  style={{ height: `${normalizedHeight}%` }}
                 />
               </div>
             );
@@ -299,8 +293,8 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         </div>
 
         {/* Time Progress and Total Duration */}
-        <Typography.Caption className="mt-0.5 flex items-center justify-between gap-2 px-0.5 font-mono text-[var(--nova-text-muted)]">
-          <span className="whitespace-nowrap">
+        <div className="mt-1 flex items-center justify-between gap-2 px-0.5 font-mono text-[var(--nova-text-muted)] text-[10px]">
+          <span className="whitespace-nowrap text-[var(--nova-text-secondary)]">
             {isPlaying || currentTime > 0
               ? formatTime(currentTime)
               : voiceNote.duration || formatTime(duration)}
@@ -308,19 +302,20 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
           <span className="whitespace-nowrap text-[var(--nova-text-muted)]/70">
             {voiceNote.duration || formatTime(duration)}
           </span>
-        </Typography.Caption>
+        </div>
       </div>
 
       {/* Speed Multiplier Pill (1x, 1.5x, 2x) */}
       {showSpeedButton && (
-        <Typography.Label
-          as="button"
+        <button
+          type="button"
           onClick={cycleSpeed}
-          className="min-w-6 min-h-6 px-1.5 py-0.5 rounded-full bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+          className="min-w-5 min-h-5 px-1 py-0.5 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 border border-[var(--nova-border-subtle)] text-[9px]"
           title={t('a11y.playbackSpeed')}
+          aria-label={t('a11y.playbackSpeed')}
         >
           {playbackSpeed}x
-        </Typography.Label>
+        </button>
       )}
     </div>
   );

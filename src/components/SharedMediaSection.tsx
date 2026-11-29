@@ -599,7 +599,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter by caption or message..."
+                placeholder={t('settings.filterByCaption')}
                 className="w-full bg-transparent text-xs text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)]/40 focus:outline-none min-w-0"
               />
               {searchQuery && (
