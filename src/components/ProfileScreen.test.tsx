@@ -34,7 +34,7 @@ vi.mock('../context/LanguageContext', () => ({
       if (key === 'profile.deviceLinkReply') return 'Device link reply';
       if (key === 'profile.download') return 'Download';
       if (key === 'profile.downloaded') return 'Downloaded';
-      if (key === 'profile.playVoice') return 'Play voice note';
+      if (key === 'a11y.playVoice') return 'Play voice message';
       return key;
     },
     language: 'en',
@@ -611,9 +611,10 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /common\.voice/ }));
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Play voice note' }).length).toBeGreaterThan(0));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Play voice note' })[0]);
-    expect(screen.getByText(/^Playing voice note \(\d+:\d+\)\.\.\.$/)).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Play voice message' }).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play voice message' })[0]);
+    // Voice playback starts without a toast in this component
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pause voice message' })).toBeTruthy());
   });
 });
 
