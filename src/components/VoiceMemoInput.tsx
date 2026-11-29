@@ -154,7 +154,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
 
         try {
           if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            throw new Error('Voice recording is not supported');
+            throw new Error(t('settings.voiceMemo.recordingNotSupported'));
           }
 
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -194,7 +194,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             const AudioCtx =
               window.AudioContext ||
               (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-            if (!AudioCtx) throw new Error('Web Audio API is not supported');
+            if (!AudioCtx) throw new Error(t('settings.voiceMemo.webAudioNotSupported'));
             const audioCtx = new AudioCtx();
             audioCtxRef.current = audioCtx;
 
@@ -265,7 +265,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         if (audioChunksRef.current.length > 0) {
           const mime = mediaRecorderRef.current?.mimeType || 'audio/webm';
           const blob = new Blob(audioChunksRef.current, { type: mime });
-          if (blob.size === 0) throw new Error('The voice recording is empty');
+          if (blob.size === 0) throw new Error(t('settings.voiceMemo.recordingEmpty'));
           try {
             if (blob.size > 0) recordedAudioUrlRef.current = URL.createObjectURL(blob);
           } catch {
@@ -303,7 +303,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     // Stop recording and stage voice note for preview
     const stopMediaRecorder = useCallback(async () => {
       const recorder = mediaRecorderRef.current;
-      if (!recorder) throw new Error('No active voice recorder');
+      if (!recorder) throw new Error(t('settings.voiceMemo.noActiveRecorder'));
       if (recorder.state !== 'inactive') {
         await new Promise<void>((resolve, reject) => {
           const onStop = () => {
@@ -326,7 +326,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         });
       }
       if (!audioChunksRef.current.some((chunk) => chunk.size > 0)) {
-        throw new Error('The voice recording is empty');
+        throw new Error(t('settings.voiceMemo.recordingEmpty'));
       }
       cleanupAudio();
     }, [cleanupAudio]);
@@ -558,7 +558,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           type="button"
           onClick={() => setStagedVoiceNote(null)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-          title="Discard voice recording"
+          title={t('settings.voiceMemo.discardRecording')}
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -578,7 +578,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           type="button"
           onClick={() => startRecording(false)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-          title="Re-record voice note"
+          title={t('settings.voiceMemo.rerecordVoiceNote')}
         >
           <Refresh className="w-4 h-4" />
         </button>

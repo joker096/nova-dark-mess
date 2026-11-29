@@ -7,24 +7,7 @@ import {
   IconShieldExclamation as ShieldExclamationIcon,
   IconInfoCircle as InfoIcon,
 } from '@tabler/icons-react';
-
-export type SettingsTabId =
-  | 'general'
-  | 'notifications'
-  | 'privacy'
-  | 'data'
-  | 'advanced'
-  | 'about';
-
-export interface SettingsTabConfig {
-  id: SettingsTabId;
-  label: string;
-  icon: React.ReactNode;
-  component: ComponentType<any> | LazyExoticComponent<any>;
-  order: number;
-  enabled?: () => boolean;
-  shortcut?: string;
-}
+import type { SettingsTabConfig, SettingsTabId, createTabConfig } from './types';
 
 const tabRegistry: SettingsTabConfig[] = [];
 
@@ -35,7 +18,7 @@ export function registerSettingsTab(config: SettingsTabConfig): void {
   } else {
     tabRegistry.push(config);
   }
-  tabRegistry.sort((a, b) => a.order - b.order);
+  tabRegistry.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
 export function getSettingsTabs(): SettingsTabConfig[] {
@@ -46,17 +29,77 @@ export function getSettingsTab(id: SettingsTabId): SettingsTabConfig | undefined
   return tabRegistry.find((t) => t.id === id);
 }
 
-export function createTabConfig<T extends SettingsTabId>(
-  id: T,
-  label: string,
-  icon: React.ReactNode,
-  component: ComponentType<any> | LazyExoticComponent<any>,
-  order: number,
-  enabled?: () => boolean,
-  shortcut?: string
-): SettingsTabConfig {
-  return { id, label, icon, component, order, enabled, shortcut };
-}
+registerSettingsTab(
+  createTabConfig({
+    id: 'general',
+    label: 'General',
+    icon: <SettingsIcon className="w-4 h-4" />,
+    component: lazy(() => import('./tabs/GeneralTab').then((m) => ({ default: m.GeneralTab }))),
+    order: 10,
+    shortcut: '⌘1',
+    testId: 'settings-tab-general',
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'notifications',
+    label: 'Notifications',
+    icon: <BellIcon className="w-4 h-4" />,
+    component: lazy(() => import('./tabs/NotificationsTab').then((m) => ({ default: m.NotificationsTab }))),
+    order: 20,
+    shortcut: '⌘2',
+    testId: 'settings-tab-notifications',
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'privacy',
+    label: 'Privacy',
+    icon: <LockIcon className="w-4 h-4" />,
+    component: lazy(() => import('./tabs/PrivacyTab').then((m) => ({ default: m.PrivacyTab }))),
+    order: 30,
+    shortcut: '⌘3',
+    testId: 'settings-tab-privacy',
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'data',
+    label: 'Data',
+    icon: <DatabaseIcon className="w-4 h-4" />,
+    component: lazy(() => import('./tabs/DataTab').then((m) => ({ default: m.DataTab }))),
+    order: 40,
+    shortcut: '⌘4',
+    testId: 'settings-tab-data',
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'advanced',
+    label: 'Advanced',
+    icon: <ShieldExclamationIcon className="w-4 h-4" />,
+    component: lazy(() => import('./tabs/AdvancedTab').then((m) => ({ default: m.AdvancedTab }))),
+    order: 50,
+    shortcut: '⌘5',
+    testId: 'settings-tab-advanced',
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'about',
+    label: 'About',
+    icon: <InfoIcon className="w-4 h-4" />,
+    component: lazy(() => import('./tabs/AboutTab').then((m) => ({ default: m.AboutTab }))),
+    order: 60,
+    shortcut: '⌘6',
+    testId: 'settings-tab-about',
+  })
+);
 
 registerSettingsTab(
   createTabConfig(

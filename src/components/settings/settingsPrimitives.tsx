@@ -323,13 +323,7 @@ export const InfoHint: React.FC<{ label: string; onClick?: () => void; className
   </button>
 );
 
-export interface SettingsTabConfig {
-  key: string;
-  label: string;
-  icon: ReactNode;
-  shortcut?: string;
-  testId?: string;
-}
+import type { SettingsTabConfig } from './types';
 
 export const SettingsTabs: React.FC<{
   tabs: SettingsTabConfig[];
@@ -342,14 +336,14 @@ export const SettingsTabs: React.FC<{
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const index = tabs.findIndex((tab) => tab.key === active);
+    const index = tabs.findIndex((tab) => tab.id === active);
     const next =
       event.key === 'Home'
         ? 0
         : event.key === 'End'
-          ? tabs.length - 1
-          : (index + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
-    onChange(tabs[next].key);
+        ? tabs.length - 1
+        : (index + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+    onChange(tabs[next].id);
     listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
 
@@ -365,18 +359,18 @@ export const SettingsTabs: React.FC<{
       style={{ scrollbarGutter: 'stable' }}
     >
       {tabs.map((tab, idx) => {
-        const selected = tab.key === active;
+        const selected = tab.id === active;
         const shortcut = tab.shortcut ?? (isMac ? `⌘${idx + 1}` : `Ctrl+${idx + 1}`);
         return (
           <button
-            key={tab.key}
+            key={tab.id}
             type="button"
             role="tab"
-            id={`settings-tab-${tab.key}`}
+            id={`settings-tab-${tab.id}`}
             aria-selected={selected}
-            aria-controls={`settings-panel-${tab.key}`}
+            aria-controls={`settings-panel-${tab.id}`}
             tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(tab.key)}
+            onClick={() => onChange(tab.id)}
             className={`nova-settings-tab ${selected ? 'nova-settings-tab-selected' : ''}`}
             title={shortcut}
             data-testid={tab.testId}

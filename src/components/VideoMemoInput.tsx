@@ -526,7 +526,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
             type="button"
             onClick={() => startRecording()}
             className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-            title="Re-record video note"
+            title={t('settings.videoMemo.rerecordVideoNote')}
           >
             <Refresh className="w-4 h-4" />
           </button>
@@ -567,7 +567,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
               }
             }}
             className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
-            title="Send video note (hold to schedule)"
+            title={t('settings.videoMemo.sendVideoNote')}
           >
             <Send className="w-4 h-4 ml-0.5" />
           </button>

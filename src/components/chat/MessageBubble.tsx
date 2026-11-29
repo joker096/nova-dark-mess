@@ -1045,7 +1045,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 {editingMsgId === msg.id ? (
                   <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
                     <textarea
-                      rows={Math.min(4, Math.max(1, editingText.split('\n').length))}
+rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       value={editingText}
                       onChange={(e) => setEditingText(e.target.value)}
                       onKeyDown={(e) => {
@@ -1055,17 +1055,17 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                         }
                         if (e.key === 'Escape') onCancelEdit();
                       }}
-                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[13px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0"
+                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[11px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0 max-h-48 overflow-y-auto"
                       autoFocus
                     />
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           onSaveEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/30"
                       >
                         {t('common.save')}
                       </button>
@@ -1075,7 +1075,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                           e.stopPropagation();
                           onCancelEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] text-[11px] font-semibold transition active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95"
                       >
                         {t('common.cancel')}
                       </button>
@@ -1238,7 +1238,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 {editingMsgId === msg.id ? (
                   <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
                     <textarea
-                      rows={Math.min(4, Math.max(1, editingText.split('\n').length))}
+rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       value={editingText}
                       onChange={(e) => setEditingText(e.target.value)}
                       onKeyDown={(e) => {
@@ -1248,17 +1248,17 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                         }
                         if (e.key === 'Escape') onCancelEdit();
                       }}
-                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[13px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0"
+                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[11px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0 max-h-48 overflow-y-auto"
                       autoFocus
                     />
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           onSaveEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/30"
                       >
                         {t('common.save')}
                       </button>
@@ -1268,7 +1268,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                           e.stopPropagation();
                           onCancelEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] text-[11px] font-semibold transition active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95"
                       >
                         {t('common.cancel')}
                       </button>
