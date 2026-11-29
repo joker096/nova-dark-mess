@@ -942,10 +942,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : msg.voiceNote ? (
-              <div className={`bg-[var(--nova-surface-raised)]/95 ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[85%] shadow-lg ${theme.shadow}`}>
+              <div className={`bg-[var(--nova-surface-raised)]/90 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-2.5 max-w-[85%] shadow-xl ${theme.shadow}`}>
                 {msg.forwardedFrom && (
-                  <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[var(--nova-text-secondary)]">
-                    <ForwardIcon className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
+                  <div className="mb-2 flex items-center gap-1.5 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/60 text-[9.5px] text-[var(--nova-text-secondary)]">
+                    <ForwardIcon className="w-2 h-2 text-[var(--nova-accent-color,#ff4e18)]/60" />
                     <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                   </div>
                 )}
@@ -956,14 +956,14 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                       e.stopPropagation();
                       onJumpToMessage(msg.replyTo!.id);
                     }}
-                    className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
+                    className="mb-2 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-border-strong)] text-[9px] cursor-pointer select-none transition hover:bg-black/30"
                     title={t('chat.replyingTo')}
                   >
-                    <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
-                      <Reply className="w-2.5 h-2.5" />
+                    <div className="font-bold text-[10px] text-[var(--nova-text-primary)] flex items-center gap-1">
+                      <Reply className="w-2 h-2" />
                       <span>{msg.replyTo.senderName}</span>
                     </div>
-                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                    <p className="text-[10.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -971,9 +971,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 <AudioWaveformPlayer
                   voiceNote={msg.voiceNote}
                   isMe={true}
+                  compact={true}
                   accentColor="var(--nova-accent-color,#ff4e18)"
+                  showSpeedButton={false}
                 />
-                <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
+                <div className="flex items-center justify-between gap-2 text-[9.5px] text-[var(--nova-text-secondary)] mt-1 font-medium select-none">
                   <button
                     type="button"
                     onPointerDown={(e) => e.stopPropagation()}
@@ -981,20 +983,20 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                       e.stopPropagation();
                       onReplyMessage(msg);
                     }}
-                    className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                    className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                     title={t('common.reply')}
                   >
-                    <Reply className="w-2.5 h-2.5" />
-                    <span className="text-[9.5px]">Reply</span>
+                    <Reply className="w-2 h-2" />
+                    <span className="text-[9px]">Reply</span>
                   </button>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                    <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
               </div>
             ) : msg.document ? (
-              <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
+              <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-3.5 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
                 {msg.forwardedFrom && (
                   <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[10px] text-[var(--nova-text-secondary)]">
                     <ForwardIcon className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
@@ -1478,7 +1480,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     <AudioWaveformPlayer
                       voiceNote={msg.voiceNote}
                       isMe={false}
+                      compact={true}
                       accentColor="var(--nova-accent-color,#ff4e18)"
+                      showSpeedButton={false}
                     />
                   </div>
                 )}
