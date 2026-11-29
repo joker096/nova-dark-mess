@@ -103,10 +103,10 @@ function SettingsModalInner({
     return tabs
       .filter((t) => !t.enabled || t.enabled())
       .map((tab) => ({
-        key: tab.id,
-        label: t(tab.label),
+        id: tab.id,
+        label: tab.translationKey ? t(tab.translationKey) : tab.label,
         icon: tab.icon,
-        testId: `settings-tab-${tab.id}`,
+        testId: tab.testId ?? `settings-tab-${tab.id}`,
       }));
   }, [t]);
 

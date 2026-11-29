@@ -542,18 +542,18 @@ html[data-theme='dark'] {
   --nova-name-8: #d48aff;
   --nova-icon-1: #339ffd;
   --nova-icon-2: #34c759;
-  --nova-icon-3: #ff9500.
-  --nova-icon-4: #00c7be.
+  --nova-icon-3: #ff9500;
+  --nova-icon-4: #00c7be;
   --nova-shadow-1: 0 1px 2px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.5);
   --nova-shadow-2: 0 8px 24px rgba(0,0,0,0.6);
   --nova-chat-theme-default-from: #ff521a;
-  --nova-chat-theme-default-to: #ff3b00.
-  --nova-chat-theme-sapphire-from: #0f2550.
-  --nova-chat-theme-sapphire-to: #1e4db4.
-  --nova-chat-theme-amethyst-from: #2d0f4e.
-  --nova-chat-theme-amethyst-to: #5b2dc7.
-  --nova-chat-theme-emerald-from: #032d1e.
-  --nova-chat-theme-emerald-to: #086b3a.
+  --nova-chat-theme-default-to: #ff3b00;
+  --nova-chat-theme-sapphire-from: #0f2550;
+  --nova-chat-theme-sapphire-to: #1e4db4;
+  --nova-chat-theme-amethyst-from: #2d0f4e;
+  --nova-chat-theme-amethyst-to: #5b2dc7;
+  --nova-chat-theme-emerald-from: #032d1e;
+  --nova-chat-theme-emerald-to: #086b3a;
 
   /* Chat theme mesh/noise textures (dark) */
   --nova-chat-theme-default-mesh: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");

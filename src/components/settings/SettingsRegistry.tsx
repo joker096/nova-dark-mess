@@ -33,6 +33,7 @@ registerSettingsTab(
   createTabConfig({
     id: 'general',
     label: 'General',
+    translationKey: 'settings.tabGeneral',
     icon: <SettingsIcon className="w-4 h-4" />,
     component: lazy(() => import('./tabs/GeneralTab').then((m) => ({ default: m.GeneralTab }))),
     order: 10,
@@ -45,6 +46,7 @@ registerSettingsTab(
   createTabConfig({
     id: 'notifications',
     label: 'Notifications',
+    translationKey: 'settings.tabNotifications',
     icon: <BellIcon className="w-4 h-4" />,
     component: lazy(() => import('./tabs/NotificationsTab').then((m) => ({ default: m.NotificationsTab }))),
     order: 20,
@@ -57,6 +59,7 @@ registerSettingsTab(
   createTabConfig({
     id: 'privacy',
     label: 'Privacy',
+    translationKey: 'settings.tabPrivacy',
     icon: <LockIcon className="w-4 h-4" />,
     component: lazy(() => import('./tabs/PrivacyTab').then((m) => ({ default: m.PrivacyTab }))),
     order: 30,
@@ -69,6 +72,7 @@ registerSettingsTab(
   createTabConfig({
     id: 'data',
     label: 'Data',
+    translationKey: 'settings.tabData',
     icon: <DatabaseIcon className="w-4 h-4" />,
     component: lazy(() => import('./tabs/DataTab').then((m) => ({ default: m.DataTab }))),
     order: 40,
@@ -81,6 +85,7 @@ registerSettingsTab(
   createTabConfig({
     id: 'advanced',
     label: 'Advanced',
+    translationKey: 'settings.tabAdvanced',
     icon: <ShieldExclamationIcon className="w-4 h-4" />,
     component: lazy(() => import('./tabs/AdvancedTab').then((m) => ({ default: m.AdvancedTab }))),
     order: 50,
@@ -93,6 +98,7 @@ registerSettingsTab(
   createTabConfig({
     id: 'about',
     label: 'About',
+    translationKey: 'settings.tabAbout',
     icon: <InfoIcon className="w-4 h-4" />,
     component: lazy(() => import('./tabs/AboutTab').then((m) => ({ default: m.AboutTab }))),
     order: 60,

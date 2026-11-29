@@ -619,7 +619,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             }
           }}
           className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
-          title="Send voice note (hold to schedule)"
+          title={t('settings.voiceMemo.sendVoiceNote')}
         >
           <Send className="w-4 h-4 ml-0.5" />
         </button>

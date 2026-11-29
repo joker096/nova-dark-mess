@@ -4924,11 +4924,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
                             title={t('chat.replyingTo')}
                           >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
+                            <div className="font-bold text-[0.75rem] text-[var(--nova-text-primary)] flex items-center gap-1">
                               <Reply className="w-2.5 h-2.5" />
                               <span>{msg.replyTo.senderName}</span>
                             </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
                               {msg.replyTo.text}
                             </p>
                           </div>
@@ -4946,20 +4946,20 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               e.stopPropagation();
                               handleReplyMessage(msg);
                             }}
-                            className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                            className="min-h-7 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                             title={t('common.reply')}
                           >
                             <Reply className="w-2.5 h-2.5" />
-                            <span className="text-[9.5px]">Reply</span>
+                            <span className="text-[0.6875rem]">Reply</span>
                           </button>
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                              <span className="text-[0.6875rem] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
                               {renderMessageStatus(msg)}
                             </div>
                         </div>
                       </div>
                     ) : (
-                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
+                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
                         {msg.forwardedFrom && (
                           <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[10px] text-[var(--nova-text-secondary)]">
                             <Forward className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
@@ -4976,11 +4976,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
                             title={t('chat.replyingTo')}
                           >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
+                            <div className="font-bold text-[0.75rem] text-[var(--nova-text-primary)] flex items-center gap-1">
                               <Reply className="w-2.5 h-2.5" />
                               <span>{msg.replyTo.senderName}</span>
                             </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
                               {msg.replyTo.text}
                             </p>
                           </div>
@@ -5006,7 +5006,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           </div>
                         )}
                         {editingMsgId === msg.id ? (
-                          <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
+                          <div className="flex w-[min(68vw,26rem)] min-w-0 max-w-full flex-col gap-2">
                             <textarea
                               rows={Math.min(4, Math.max(1, editingText.split('\n').length))}
                               value={editingText}
@@ -5018,7 +5018,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 }
                                 if (e.key === 'Escape') handleCancelEdit();
                               }}
-                              className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[13px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0"
+                              className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2.5 py-1.5 text-[1rem] leading-relaxed text-[var(--nova-on-accent)] caret-[var(--nova-on-accent)] outline-none focus:outline-none focus:ring-0"
                               autoFocus
                             />
                             <div className="flex items-center gap-2">
@@ -5028,7 +5028,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                   e.stopPropagation();
                                   handleSaveEdit();
                                 }}
-                                className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition active:scale-95"
+                                className="min-h-9 px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-xs font-semibold transition active:scale-95"
                               >
                                 {t('common.save')}
                               </button>
@@ -5038,7 +5038,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                   e.stopPropagation();
                                   handleCancelEdit();
                                 }}
-                                className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] text-[11px] font-semibold transition active:scale-95"
+                                className="min-h-9 px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] text-xs font-semibold transition active:scale-95"
                               >
                                 {t('common.cancel')}
                               </button>
@@ -5065,7 +5065,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
                               : renderMarkdown({ text: msg.text })}
                             {msg.editedAt && (
-                              <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-secondary)]">
+                              <span className="ml-1.5 text-[0.6875rem] italic text-[var(--nova-text-secondary)]">
                                 {t('chat.edited')}
                               </span>
                             )}
@@ -5135,11 +5135,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 e.stopPropagation();
                                 handleReplyMessage(msg);
                               }}
-                              className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-7 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
-                              <span className="text-[9.5px]">Reply</span>
+                              <span className="text-[0.6875rem]">Reply</span>
                             </button>
                             <button
                               type="button"
@@ -5148,15 +5148,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 e.stopPropagation();
                                 handleStartEdit(msg);
                               }}
-                              className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-7 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('chat.messageActions.edit')}
                             >
                               <Pencil className="w-2.5 h-2.5" />
-                              <span className="text-[9.5px]">{t('chat.messageActions.edit')}</span>
+                              <span className="text-[0.6875rem]">{t('chat.messageActions.edit')}</span>
                             </button>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                            <span className="text-[0.6875rem] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
                             {renderMessageStatus(msg)}
                           </div>
                         </div>
@@ -5242,7 +5242,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[13px] leading-relaxed">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed">
                       {msg.forwardedFrom && (
                         <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
@@ -5259,11 +5259,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
                           title={t('chat.replyingTo')}
                         >
-                          <div className="font-bold text-[10.5px] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1">
+                          <div className="font-bold text-[0.75rem] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1">
                             <Reply className="w-2.5 h-2.5" />
                             <span>{msg.replyTo.senderName}</span>
                           </div>
-                          <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                          <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
                             {msg.replyTo.text}
                           </p>
                         </div>
@@ -5306,12 +5306,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
                             : renderMarkdown({ text: msg.text })}
                           {msg.editedAt && (
-                            <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
+                            <span className="ml-1.5 text-[0.6875rem] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
                           )}
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between gap-1 text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
+                      <div className="flex items-center justify-between gap-1 text-[0.6875rem] text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
@@ -5324,7 +5324,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             title={t('chat.replyToMessage')}
                           >
                             <Reply className="w-3 h-3" />
-                            <span className="text-[10px] font-semibold">Reply</span>
+                            <span className="text-[0.6875rem] font-semibold">Reply</span>
                           </button>
                           <button
                             type="button"
