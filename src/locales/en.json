@@ -1982,7 +1982,21 @@
       "importKey": "Import Key",
       "importKeyDesc": "Paste group data from a previous export",
       "importPrompt": "Paste group data JSON:",
-      "p2pNote": "Groups use peer-to-peer encryption. Keys are never stored on servers."
+      "p2pNote": "Groups use peer-to-peer encryption. Keys are never stored on servers.",
+      "promoteToAdmin": "Promote to Admin",
+      "demoteFromAdmin": "Demote from Admin",
+      "banMember": "Ban Member",
+      "unbanMember": "Unban Member",
+      "muteMember": "Mute Member",
+      "unmuteMember": "Unmute Member",
+      "confirmPromote": "Promote this member to admin?",
+      "confirmDemote": "Demote this admin to member?",
+      "confirmBan": "Ban this member? They will be removed and cannot rejoin.",
+      "confirmUnban": "Unban this member?",
+      "confirmMute": "Mute this member? They won't be able to send messages.",
+      "confirmUnmute": "Unmute this member?",
+      "banned": "Banned",
+      "muted": "Muted"
     },
     "call": {
       "noVideo": "No Video",
