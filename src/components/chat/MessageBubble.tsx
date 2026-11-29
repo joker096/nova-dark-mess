@@ -46,6 +46,7 @@ import { LinkPreview, extractUrls } from '../LinkPreview';
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData } from '../../types/messenger';
 import { GiftBubble } from './GiftBubble';
 import { VoiceBubble } from './VoiceBubble';
+import { VideoBubble } from './VideoBubble';
 import { ChatMediaGrid } from './ChatMediaGrid';
 import { PollBubble } from './PollBubble';
 import { LocationBubble } from './LocationBubble';
