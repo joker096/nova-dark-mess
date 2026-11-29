@@ -189,11 +189,14 @@ export const isVideoMediaUrl = (url: string) =>
   /^data:video\//i.test(url) || /\.(mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(url);
 
 // Premium outgoing bubble themes (additive — default theme keeps the current design untouched)
-const PREMIUM_THEMES: Record<string, { label: string; grad: string; shadow: string; border: string }> = {
-  default: { label: 'Default', grad: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]', shadow: 'shadow-[var(--nova-chat-theme-default-to)]/25', border: 'border-[var(--nova-chat-theme-default-to)]/45' },
-  sapphire: { label: 'Sapphire', grad: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]', shadow: 'shadow-[var(--nova-chat-theme-sapphire-to)]/25', border: 'border-[var(--nova-chat-theme-sapphire-to)]/60' },
-  amethyst: { label: 'Amethyst', grad: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]', shadow: 'shadow-[var(--nova-chat-theme-amethyst-to)]/25', border: 'border-[var(--nova-chat-theme-amethyst-to)]/60' },
-  emerald: { label: 'Emerald', grad: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]', shadow: 'shadow-[var(--nova-chat-theme-emerald-to)]/25', border: 'border-[var(--nova-chat-theme-emerald-to)]/60' },
+const PREMIUM_THEMES: Record<
+  string,
+  { label: string; grad: string; shadow: string; border: string; text: string; textMuted: string; textHover: string }
+> = {
+  default: { label: 'Default', grad: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]', shadow: 'shadow-[var(--nova-chat-theme-default-to)]/25', border: 'border-[var(--nova-chat-theme-default-to)]/45', text: 'text-[var(--nova-chat-theme-default-text)]', textMuted: 'text-[var(--nova-chat-theme-default-text)]/80', textHover: 'hover:text-[var(--nova-chat-theme-default-text)]' },
+  sapphire: { label: 'Sapphire', grad: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]', shadow: 'shadow-[var(--nova-chat-theme-sapphire-to)]/25', border: 'border-[var(--nova-chat-theme-sapphire-to)]/60', text: 'text-[var(--nova-chat-theme-sapphire-text)]', textMuted: 'text-[var(--nova-chat-theme-sapphire-text)]/80', textHover: 'hover:text-[var(--nova-chat-theme-sapphire-text)]' },
+  amethyst: { label: 'Amethyst', grad: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]', shadow: 'shadow-[var(--nova-chat-theme-amethyst-to)]/25', border: 'border-[var(--nova-chat-theme-amethyst-to)]/60', text: 'text-[var(--nova-chat-theme-amethyst-text)]', textMuted: 'text-[var(--nova-chat-theme-amethyst-text)]/80', textHover: 'hover:text-[var(--nova-chat-theme-amethyst-text)]' },
+  emerald: { label: 'Emerald', grad: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]', shadow: 'shadow-[var(--nova-chat-theme-emerald-to)]/25', border: 'border-[var(--nova-chat-theme-emerald-to)]/60', text: 'text-[var(--nova-chat-theme-emerald-text)]', textMuted: 'text-[var(--nova-chat-theme-emerald-text)]/80', textHover: 'hover:text-[var(--nova-chat-theme-emerald-text)]' },
 };
 const CHAT_THEME_KEY = 'nova_chat_theme';
 
@@ -4932,10 +4935,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         theme={theme}
                       />
                     ) : (
-                      <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
+                      <div className={`bg-gradient-to-r ${theme.grad} ${theme.text} rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
                         {msg.forwardedFrom && (
-                          <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[0.6875rem] text-[var(--nova-text-secondary)]">
-                            <Forward className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
+                          <div className={`mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[0.6875rem] ${theme.textMuted}`}>
+                            <Forward className="w-2.5 h-2.5" />
                             <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                           </div>
                         )}
@@ -4949,11 +4952,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
                             title={t('chat.replyingTo')}
                           >
-                            <div className="font-bold text-[0.75rem] text-[var(--nova-text-primary)] flex items-center gap-1">
+                            <div className={`font-bold text-[0.75rem] ${theme.text} flex items-center gap-1`}>
                               <Reply className="w-2.5 h-2.5" />
                               <span>{msg.replyTo.senderName}</span>
                             </div>
-                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                            <p className={`text-[0.8125rem] truncate ${theme.textMuted} mt-0.5 font-normal`}>
                               {msg.replyTo.text}
                             </p>
                           </div>
@@ -4991,7 +4994,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 }
                                 if (e.key === 'Escape') handleCancelEdit();
                               }}
-                              className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2.5 py-1.5 text-[1rem] leading-relaxed text-[var(--nova-on-accent)] caret-[var(--nova-on-accent)] outline-none focus:outline-none focus:ring-0"
+                              className={`w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2.5 py-1.5 text-[1rem] leading-relaxed ${theme.text} outline-none focus:outline-none focus:ring-0`}
                               autoFocus
                             />
                             <div className="flex items-center gap-2">
@@ -5099,7 +5102,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             })()}
                           </div>
                         )}
-                        <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--nova-on-accent)]/85 mt-1.5 font-medium select-none">
+                        <div className={`flex items-center justify-between gap-2 text-[0.6875rem] ${theme.textMuted} mt-1.5 font-medium select-none`}>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
@@ -5108,7 +5111,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 e.stopPropagation();
                                 handleReplyMessage(msg);
                               }}
-                              className="min-h-7 text-[var(--nova-on-accent)]/85 hover:text-[var(--nova-on-accent)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90"
+                              className={`min-h-7 ${theme.textMuted} ${theme.textHover} flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90`}
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
@@ -5121,7 +5124,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                 e.stopPropagation();
                                 handleStartEdit(msg);
                               }}
-                              className="min-h-7 text-[var(--nova-on-accent)]/85 hover:text-[var(--nova-on-accent)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90"
+                              className={`min-h-7 ${theme.textMuted} ${theme.textHover} flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90`}
                               title={t('chat.messageActions.edit')}
                             >
                               <Pencil className="w-2.5 h-2.5" />
@@ -5129,7 +5132,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             </button>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[0.6875rem] text-[var(--nova-on-accent)]/85 font-mono">{msg.time}</span>
+                            <span className={`text-[0.6875rem] ${theme.textMuted} font-mono`}>{msg.time}</span>
                             {renderMessageStatus(msg)}
                           </div>
                         </div>
