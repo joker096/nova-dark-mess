@@ -12,7 +12,8 @@ import {
 import {
   NovaIconButton,
   NovaTooltip,
-  NovaBadge} from './lib/ui';
+  NovaBadge,
+  Typography} from './lib/ui';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -60,6 +61,9 @@ const AnonymousMessengerScreen = lazy(() =>
 const SitesScreen = lazy(() =>
   import('./features/sites/SitesScreen').then((m) => ({ default: m.default })),
 );
+const SavedMessagesScreen = lazy(() =>
+  import('./components/SavedMessagesScreen').then((m) => ({ default: m.SavedMessagesScreen })),
+);
 const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
@@ -89,7 +93,9 @@ const preloadScreenChunks = () => {
   };
   const step = () => {
     const loader = loaders[next++];
-    void loader().finally(schedule);
+    if (loader) {
+      void loader().finally(schedule);
+    }
   };
   schedule();
 };
@@ -146,6 +152,7 @@ import { TransportManager } from './lib/network/TransportManager';
 import type { TransportBackend } from './lib/network/TransportManager';
 import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
+import { useChannelGrantDaemon } from './hooks/useChannelGrantDaemon';
 import { KYIV_CHANNEL_ID } from './lib/social/store';
 import {
   ACCENT_COLORS,
@@ -256,6 +263,13 @@ export default function App() {
     toggleChannelPopular,
     toggleChannelSubscriberPrivacy,
   } = useSocialData();
+  // Paid channels owned by this device: their pending entitlements can only be
+  // granted while the author is online, so the daemon runs with the app open.
+  const ownedPaidChannelIds = useMemo(
+    () => channels.filter((channel) => channel.isOwned && channel.access === 'paid').map((channel) => channel.id),
+    [channels],
+  );
+  useChannelGrantDaemon(ownedPaidChannelIds);
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('chats');
   // Navigation history: each entry is the screen state we came from, so the
   // back button restores the previous view instead of jumping to a fixed menu.
@@ -518,14 +532,14 @@ export default function App() {
   // Central navigation: push the current view onto the history stack, then
   // switch to the requested screen (updating the relevant active ids).
   const navigate = useCallback(
-    (screen: ScreenId, opts?: { chatId?: string; profileId?: string; channelId?: string }) => {
+    (screen: ScreenId, params?: any) => {
       setNavHistory((h) => [
         ...h,
         { screen: currentScreen, chatId: activeChatId, profileId: activeProfileId, channelId: activeChannelId },
       ]);
-      if (opts?.chatId) setActiveChatId(opts.chatId);
-      if (opts?.profileId) setActiveProfileId(opts.profileId);
-      if (opts?.channelId) setActiveChannelId(opts.channelId);
+      if (params?.chatId) setActiveChatId(params.chatId);
+      if (params?.profileId) setActiveProfileId(params.profileId);
+      if (params?.channelId) setActiveChannelId(params.channelId);
       setCurrentScreen(screen);
 
       // Update bottom nav tab for mobile when navigating to main tabs
@@ -533,6 +547,7 @@ export default function App() {
       else if (screen === 'channel') setActiveBottomTab('channels');
       else if (screen === 'anonymous' || screen === 'contacts') setActiveBottomTab('contacts');
       else if (screen === 'profile') setActiveBottomTab('profile');
+      else if (screen === 'saved') setActiveBottomTab('saved');
       else if (screen === 'sites' || screen === 'analytics' || screen === 'mesh-map') {
         // These open as modals/full screens, keep current tab
       }
@@ -549,6 +564,7 @@ export default function App() {
         return h;
       }
       const prev = h[h.length - 1];
+      if (!prev) return h;
       setActiveChatId(prev.chatId);
       setActiveProfileId(prev.profileId);
       setActiveChannelId(prev.channelId);
@@ -561,12 +577,12 @@ export default function App() {
   // signaling client uses the configured WebSocket endpoint when available;
   // without one it falls back to the in-page BroadcastChannel bus (same
   // browser/tabs only), which is not a remote transport.
-  useEffect(() => {
+useEffect(() => {
     if (!identity || !setP2PManager) return;
     let manager: P2PManager | null = null;
     let signaling: P2PSignalingClient | null = null;
     let relay: MeshRelay | null = null;
-    let transportManager: TransportManager | null = null;
+    const transportManagerRef = { current: null as TransportManager | null };
     let unsubscribeCallInvite: (() => void) | null = null;
     const start = async () => {
       signaling = new P2PSignalingClient({
@@ -616,19 +632,20 @@ export default function App() {
         },
       };
 
-      const transportManager = new TransportManager({
+      const transportManagerInstance = new TransportManager({
         backends: [meshBackend],
         autoProbeInterval: 30_000,
         probeTimeout: 5_000,
         failoverThreshold: 3,
       });
-      await transportManager.connect();
+      await transportManagerInstance.connect();
+      transportManagerRef.current = transportManagerInstance;
 
       manager = new P2PManager({ 
         identity, 
         signaling, 
         relay,
-        transportManager,
+        transportManager: transportManagerRef.current,
         // B4: every bundle the transport accepts (including a bot's) goes
         // through the key-change journal, so a rotated bot key is recorded the
         // same way a contact's is.
@@ -704,10 +721,10 @@ export default function App() {
       setP2PManager(manager);
     };
     void start();
-    return () => {
+return () => {
       manager?.close();
-      transportManager?.disconnect();
-      unsubscribeCallInvite();
+      (transportManagerRef.current as any)?.disconnect?.();
+      unsubscribeCallInvite?.();
       signaling?.close();
       setCallSignaling(null);
       relay?.close();
@@ -875,6 +892,11 @@ export default function App() {
     onToggleSubscriberPrivacy: toggleChannelSubscriberPrivacy,
     initialCommentsPostId: pendingCommentsPostId,
     onInitialCommentsHandled: () => setPendingCommentsPostId(null),
+    localFingerprint: identity?.fingerprint ?? null,
+    onChannelJoinRequest: (channelId) => {
+      // Owner-side request handling lives in localStorage; nothing to relay.
+      void channelId;
+    },
   };
 
   // Desktop main stage.
@@ -934,6 +956,16 @@ export default function App() {
             onBack={goBack}
             initialInvite={pendingContactInvite}
             onInviteConsumed={() => setPendingContactInvite(null)}
+          />
+        );
+      case 'saved':
+        return (
+          <SavedMessagesScreen
+            onBack={goBack}
+            onOpenChat={(chatId) => {
+              goBack();
+              navigate('chat', { chatId });
+            }}
           />
         );
       case 'chat':
@@ -1090,9 +1122,9 @@ export default function App() {
                 />
               </NovaTooltip>
               <MapPin className="w-5 h-5 shrink-0 text-[var(--nova-accent-color)]" />
-            <h1 className="min-w-0 truncate text-[15px] font-bold text-[var(--nova-text-primary)]">
+            <Typography.Title size="md" className="min-w-0 truncate text-[var(--nova-text-primary)]">
                 {t('meshMap.title')}
-              </h1>
+              </Typography.Title>
             </header>
             <div className="flex-1 min-h-0 p-3">
               <MeshMapScreen
@@ -1143,9 +1175,9 @@ export default function App() {
       {/* ======================================================== */}
 
       {/* Left Navigation Rail (Desktop Only) */}
-      <aside className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl">
+      <aside role="navigation" aria-label={t('common.mainNavigation')} className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl">
         {/* Primary Navigation Icons */}
-        <nav className="flex flex-col items-center gap-2.5 w-full px-2">
+        <div className="flex flex-col items-center gap-2.5 w-full px-2">
           {/* Chats tab */}
           <NovaTooltip label={t('common.chats')}>
           <button
@@ -1159,6 +1191,7 @@ export default function App() {
                   : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
               }`}
             title={t('common.chats')}
+            aria-label={t('common.chats')}
           >
             <MessageSquare className="w-5 h-5" />
             {isDesktopChatActive && <span className="absolute inset-0 rounded-2xl bg-[var(--nova-accent-color)]/10" aria-hidden="true" />}
@@ -1182,6 +1215,7 @@ export default function App() {
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
             }`}
             title={t('common.channels')}
+            aria-label={t('common.channels')}
           >
             <Radio className={`w-5 h-5 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
             {totalUnreadChannels > 0 && (
@@ -1198,16 +1232,18 @@ export default function App() {
             onClick={() => foldersRef.current?.openFolderModal()}
             className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
             title={t('folders')}
+            aria-label={t('folders')}
           >
             <Folder className="w-5 h-5" />
           </button>
-      </nav>
+      </div>
         <div className="flex flex-col items-center gap-2">
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
             onClick={() => setIsSettingsOpen(true)}
             className="w-11 h-11 rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
             title={t('settings.title')}
+            aria-label={t('settings.title')}
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -1217,6 +1253,7 @@ export default function App() {
             onClick={() => openProfile(account.id)}
             className="w-10 h-10 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
+            aria-label={`${account.displayName} (Online)`}
           >
             {account.avatar && !avatarLoadFailed && (
               <LazyMedia
@@ -1253,28 +1290,33 @@ export default function App() {
       {/* Left Column (Desktop Only) */}
       <section className="hidden lg:flex w-[380px] xl:w-[410px] shrink-0 border-r border-[var(--nova-border-color)] bg-[var(--nova-canvas)] h-full flex-col overflow-hidden relative">
         {/* ChatsScreen stays mounted so the Folders button in the rail always
-            has a live ref (it used to go dead on the Channels screen). */}
-        <ChatsScreen
-          ref={foldersRef}
-          onSelectChat={(id) => {
-            navigate('chat', { chatId: id });
-          }}
-          onOpenChannel={openChannel}
-          onOpenAnonymous={() => navigate('anonymous')}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenPremium={() => setIsPremiumOpen(true)}
-          activeChatId={activeChatId}
+            has a live ref (it used to go dead on the Channels screen). Wrapped
+            in Suspense because ChatsScreen is lazy; without a boundary an
+            async-chunk suspend unmounts the whole app tree and leaves a blank
+            screen. */}
+        <Suspense fallback={<ScreenFallback />}>
+          <ChatsScreen
+            ref={foldersRef}
+            onSelectChat={(id) => {
+              navigate('chat', { chatId: id });
+            }}
+            onOpenChannel={openChannel}
+            onOpenAnonymous={() => navigate('anonymous')}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+            onOpenPremium={() => setIsPremiumOpen(true)}
+            activeChatId={activeChatId}
 
-          stories={stories}
-          channels={channels}
-          localFingerprint={identity?.fingerprint}
-          getBotSession={botsEnabled ? getBotSession : undefined}
-          now={now}
-          onCreateStory={createStory}
-          onDeleteStory={deleteStory}
-          onViewStory={viewStory}
-          onToggleStoryReaction={toggleStoryReaction}
-        />
+            stories={stories}
+            channels={channels}
+            localFingerprint={identity?.fingerprint}
+            getBotSession={botsEnabled ? getBotSession : undefined}
+            now={now}
+            onCreateStory={createStory}
+            onDeleteStory={deleteStory}
+            onViewStory={viewStory}
+            onToggleStoryReaction={toggleStoryReaction}
+          />
+        </Suspense>
         {isDesktopChannelActive && (
           <div className="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">
             <ChannelListPanel
@@ -1290,7 +1332,7 @@ export default function App() {
       </section>
 
       {/* Right Main Content Stage (Desktop Only) */}
-      <main id="main-content" className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
+      <main id="main-content" tabIndex={-1} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
         <Suspense fallback={<ScreenFallback />}>
           {desktopScreenSlots.map((screen) => (
             <KeepAlive
@@ -1416,7 +1458,7 @@ export default function App() {
                 <h3 className="font-bold text-sm text-[var(--nova-text-primary)] truncate">
                   {pendingInvite.groupName}
                 </h3>
-                <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.joinTitle')}</p>
+                <Typography.Caption className="text-[var(--nova-text-muted)]">{t('chat.joinTitle')}</Typography.Caption>
               </div>
             </div>
             <p className="text-xs leading-relaxed text-[var(--nova-text-secondary)]">

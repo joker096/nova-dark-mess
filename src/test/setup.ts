@@ -1,11 +1,24 @@
 import { vi } from 'vitest';
 import '@testing-library/jest-dom';
 import i18n from '../i18n';
+import { indexedDB as fakeIndexedDB } from 'fake-indexeddb';
 
 // Components now resolve control labels through i18next, so tests must get the
 // English strings (identifiers like 'Forward message'), not raw keys. English is
 // bundled synchronously; any language sticky from a previous spec is reset.
 void i18n.changeLanguage('en');
+
+// Proper IndexedDB mock for all tests using fake-indexeddb
+(globalThis as unknown as { indexedDB?: IDBFactory }).indexedDB =
+  fakeIndexedDB as unknown as IDBFactory;
+
+// fake-indexeddb does not ship IDBKeyRange; install a minimal shim
+(globalThis as unknown as { IDBKeyRange?: unknown }).IDBKeyRange = {
+  only: (value: unknown) => ({ type: 'exact', value }),
+  lowerBound: (_lower: unknown, _open?: boolean) => ({ type: 'bound' }),
+  upperBound: (_upper: unknown, _open?: boolean) => ({ type: 'bound' }),
+  bound: (_lower: unknown, _upper: unknown, _lo?: boolean, _uo?: boolean) => ({ type: 'bound' }),
+};
 
 // Mock useSecurity for components that require SecurityProvider (e.g., AccountSwitcher)
 vi.mock('../hooks/useSecurity', () => ({
