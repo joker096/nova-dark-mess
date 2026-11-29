@@ -16,6 +16,7 @@ const VOICE_LABELS: Record<string, string> = {
   'voiceMemo.send': 'Send voice note',
   'voiceMemo.sendNow': 'Send voice note (hold to schedule)',
   'voiceMemo.recording': 'Recording...',
+  'settings.voiceMemo.sendVoiceNote': 'Send voice note (hold to schedule)',
 };
 vi.mock('./AudioWaveformPlayer', () => ({
   AudioWaveformPlayer: () => null,

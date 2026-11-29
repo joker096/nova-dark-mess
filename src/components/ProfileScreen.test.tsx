@@ -30,6 +30,11 @@ vi.mock('../context/LanguageContext', () => ({
       if (key === 'profile.linkNewDevice') return 'Link a new device';
       if (key === 'profile.deviceLinkCreateReply') return 'Create reply code';
       if (key === 'profile.deviceLinkReplyCopied') return 'Reply code copied';
+      if (key === 'profile.deviceLinkOffer') return 'Device link offer';
+      if (key === 'profile.deviceLinkReply') return 'Device link reply';
+      if (key === 'profile.download') return 'Download';
+      if (key === 'profile.downloaded') return 'Downloaded';
+      if (key === 'profile.playVoice') return 'Play voice note';
       return key;
     },
     language: 'en',
@@ -577,8 +582,8 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     });
 
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-    fireEvent.click(within(lightbox).getByRole('button', { name: 'profile.download' }));
-    expect(screen.getByText('profile.downloaded')).toBeTruthy();
+    fireEvent.click(within(lightbox).getByRole('button', { name: 'Download' }));
+    expect(screen.getByText('Downloaded')).toBeTruthy();
   });
 
   it('opens the chat from the lightbox', () => {
@@ -594,7 +599,8 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     renderProfile('katie');
 
     fireEvent.click(screen.getByRole('button', { name: /common\.files/ }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'profile.download' })[0]);
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Download' }).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Download' })[0]);
     expect(screen.getByText('Downloading Trip_Schedule_Kyiv.pdf...')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /common\.links/ }));
@@ -605,7 +611,8 @@ describe('ProfileScreen - media tabs and lightbox', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /common\.voice/ }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'profile.playVoice' })[0]);
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Play voice note' }).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Play voice note' })[0]);
     expect(screen.getByText(/^Playing voice note \(\d+:\d+\)\.\.\.$/)).toBeTruthy();
   });
 });

@@ -322,6 +322,12 @@ if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
       include: ['src/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
       setupFiles: ['./src/test/setup.ts'],
       globals: true,
+      pool: 'threads',
+      maxConcurrency: Math.max(1, require('os').cpus().length - 1),
+      isolate: true,
+      sequence: {
+        shuffle: true,
+      },
     },
   };
 });

@@ -794,7 +794,26 @@
       "incoming": "Incoming message",
       "outgoing": "Your message"
     },
-    "tabGallery": "Gallery"
+    "tabGallery": "Gallery",
+    "searchWord": "Word:",
+    "searchMatch": "Match {{current}} of {{total}}",
+    "searchFilteredView": "Filtered view",
+    "searchInStream": "In conversation stream",
+    "searchNoResults": "No words found in this chat",
+    "searchNoResultsHint": "No messages match \"{{query}}\". Try a different search term.",
+    "clearSearch": "Clear Search",
+    "trySearch": "Try \"{{word}}\"",
+    "clickToJump": "Click to jump",
+    "forwardSelected_one": "{{count}} message selected",
+    "forwardSelected_other": "{{count}} messages selected",
+    "forwardSelectHint": "Tap messages to select or deselect",
+    "scheduled_one": "{{count}} message scheduled",
+    "scheduled_other": "{{count}} messages scheduled",
+    "sendNow": "Send Now",
+    "scheduledSentNow": "Sent scheduled message now",
+    "scheduledCancelled": "Scheduled messages cancelled",
+    "replyingToUser": "Replying to {{name}}",
+    "replyingToMyself": "Replying to myself"
   },
   "stories": {
     "title": "Stories",

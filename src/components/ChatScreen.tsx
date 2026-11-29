@@ -2807,7 +2807,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       const shouldReply = finalOffset >= 42 && !isForwardSelecting && !fromInteractiveChild;
       if (shouldReply) {
         handleReplyMessage(msg);
-        triggerPinnedToast(`Replying to ${msg.senderId === 'me' ? 'myself' : profile.name}`);
+        triggerPinnedToast(
+          msg.senderId === 'me'
+            ? t('chat.replyingToMyself')
+            : t('chat.replyingToUser', { name: profile.name })
+        );
         setTimeout(() => {
           mainInputRef.current?.focus();
         }, 80);
@@ -2948,8 +2952,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setIsAttachmentMenuOpen(false);
     setIsEmojiPickerOpen(false);
     const preview = msg.text || (msg.voiceNote ? t('voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'));
-    const sender = msg.senderId === 'me' ? 'myself' : profile.name;
-    triggerPinnedToast(`Replying to ${sender}: "${preview.slice(0, 26)}${preview.length > 26 ? '...' : ''}"`);
+    const sender = msg.senderId === 'me' ? t('chat.replyingToMyself') : t('chat.replyingToUser', { name: profile.name });
+    triggerPinnedToast(`${sender}: "${preview.slice(0, 26)}${preview.length > 26 ? '...' : ''}"`);
     setHighlightedMsgId(msg.id);
     setTimeout(() => {
       mainInputRef.current?.focus();
@@ -4304,22 +4308,22 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             <div className="w-12 h-12 rounded-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-3 shadow-inner">
               <Search className="w-5 h-5 text-[var(--nova-text-muted)]" />
             </div>
-            <p className="text-sm font-semibold text-[var(--nova-text-primary)]">No words found in this chat</p>
+            <p className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.searchNoResults')}</p>
             <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-[240px]">
-              No messages match &quot;{searchQuery}&quot;. Try searching for words like &quot;Harry&apos;s&quot;, &quot;hang out&quot;, or &quot;Sunday&quot;.
+              {t('chat.searchNoResultsHint', { query: searchQuery })}
             </p>
             <div className="flex items-center gap-2 mt-4">
               <button
                 onClick={() => setSearchQuery('')}
                 className="px-3.5 py-1.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer"
               >
-                Clear Search
+                {t('chat.clearSearch')}
               </button>
               <button
                 onClick={() => handleSelectSearchQuery("Harry's")}
                 className="px-3.5 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] text-xs font-semibold hover:bg-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer"
               >
-                Try &quot;Harry&apos;s&quot;
+                {t('chat.trySearch', { word: "Harry's" })}
               </button>
             </div>
           </div>
@@ -4656,7 +4660,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 >
                   <span className="bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] px-2 py-0.5 rounded-full shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 flex items-center gap-1 tracking-tight font-sans">
                     <Search className="w-2.5 h-2.5" />
-                    Match {activeMatchIndex + 1} of {matchingMessages.length}
+                    {t('chat.searchMatch', { current: activeMatchIndex + 1, total: matchingMessages.length })}
                   </span>
                 </div>
               )}
@@ -5424,11 +5428,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
-                Word: <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
+                {t('chat.searchWord')} <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
               </span>
               <span className="text-[10px] text-[var(--nova-text-muted)]">
-                Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
-                {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
+                {t('chat.searchMatch', { current: activeMatchIndex + 1, total: matchingMessages.length })} •{' '}
+                {searchFilterMode === 'filtered' ? t('chat.searchFilteredView') : t('chat.searchInStream')}
               </span>
             </div>
           </div>
@@ -5440,14 +5444,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               title={t('common.previous')}
             >
               <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span className="text-[11px] font-semibold">Prev</span>
+              <span className="text-[11px] font-semibold">{t('common.previous')}</span>
             </button>
             <button
               onClick={handleNextMatch}
               className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.next')}
             >
-              <span className="text-[11px] font-semibold">Next</span>
+              <span className="text-[11px] font-semibold">{t('common.next')}</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -5463,9 +5467,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </div>
             <div className="min-w-0">
               <span className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                {forwardSelectedIds.size} message{forwardSelectedIds.size > 1 ? 's' : ''} selected
+                {t('chat.forwardSelected', { count: forwardSelectedIds.size })}
               </span>
-              <p className="text-[10px] text-[var(--nova-text-muted)]">Tap messages to select or deselect</p>
+              <p className="text-[10px] text-[var(--nova-text-muted)]">{t('chat.forwardSelectHint')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -5504,7 +5508,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
                   {t('chat.replyingTo')} {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">· Click to jump</span>
+                <span className="text-[10px] text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
               </div>
               <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
                 {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
@@ -5534,7 +5538,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <strong className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">
                 {scheduledMessages.length}
               </strong>{' '}
-              {scheduledMessages.length === 1 ? 'message scheduled' : 'messages scheduled'} (
+              {t('chat.scheduled', { count: scheduledMessages.length })} (
               {scheduledMessages[0].formattedTime})
             </span>
           </div>
@@ -5553,16 +5557,16 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   isRead: true,
                 };
                 setMessages((msgs) => [...msgs, newMsg]);
-                triggerPinnedToast('Sent scheduled message now');
+                triggerPinnedToast(t('chat.scheduledSentNow'));
               }}
               className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] font-semibold hover:underline cursor-pointer"
             >
-              Send Now
+              {t('chat.sendNow')}
             </button>
             <button
               onClick={() => {
                 setScheduledMessages([]);
-                triggerPinnedToast('Scheduled messages cancelled');
+                triggerPinnedToast(t('chat.scheduledCancelled'));
               }}
               className="text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] p-0.5 cursor-pointer text-xs"
               title={t('common.cancel')}

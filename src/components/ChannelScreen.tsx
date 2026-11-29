@@ -1460,7 +1460,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
                   {t('channel.replyingTo', { defaultValue: 'Replying to' })} {commentingPost.title || t('channel.post')}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">· Click to jump</span>
+                <span className="text-[10px] text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
               </div>
               <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
                 {commentDraft}

@@ -28,6 +28,7 @@ import {
 import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
+import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import {
   getSentGifts,
@@ -95,7 +96,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const media: SharedMediaItem[] = [];
     const files: { id: string; name: string; size: string; date: string; mimeType?: string }[] = [];
     const links: { id: string; title: string; url: string; desc: string; date: string }[] = [];
-    const voice: { id: string; duration: string; date: string; url?: string }[] = [];
+    const voice: { id: string; duration: string; durationSeconds?: number; waveform?: number[]; date: string; url?: string }[] = [];
 
     history.forEach((msg, idx) => {
       const msgDate = msg.time;
@@ -163,6 +164,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         voice.push({
           id: `${baseId}-voice`,
           duration: msg.voiceNote.duration,
+          durationSeconds: msg.voiceNote.durationSeconds,
+          waveform: msg.voiceNote.waveform,
           date: msgDate,
           url: msg.voiceNote.audioUrl,
         });
@@ -1530,28 +1533,32 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <div className="space-y-2">
             {extractedVoice.length > 0 ? (
               extractedVoice.map((voice, i) => (
-                <div
-                  key={i}
-                  className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center">
-                      <Mic className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                        {t('profile.voiceMessage', { duration: voice.duration })}
-                      </p>
-                      <p className="text-[10px] text-[var(--nova-text-muted)]">{voice.date}</p>
+                <div key={i} className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)]">
+                  <div className="mb-2 flex items-center gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center">
+                        <Mic className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
+                          {t('profile.voiceMessage', { duration: voice.duration })}
+                        </p>
+                        <p className="text-[10px] text-[var(--nova-text-muted)]">{voice.date}</p>
+                      </div>
                     </div>
                   </div>
-                  <button
-                    onClick={() => triggerToast(t('profile.playingVoice', { duration: voice.duration }))}
-                    className="min-h-[40px] text-xs text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] px-3 py-2 bg-[var(--nova-overlay-weak)] rounded-lg active:scale-95 transition cursor-pointer"
-                    aria-label={t('profile.playVoice')}
-                  >
-                    {t('profile.play')}
-                  </button>
+                  <AudioWaveformPlayer
+                    voiceNote={{
+                      duration: voice.duration,
+                      durationSeconds: voice.durationSeconds ?? 10,
+                      waveform: voice.waveform ?? [20, 35, 50, 70, 90, 60, 40, 65, 80, 95, 60, 45, 30, 50, 75, 85, 60, 40, 25, 35],
+                      audioUrl: voice.url,
+                    }}
+                    isMe={false}
+                    compact={true}
+                    accentColor="var(--nova-accent-color,#ff4e18)"
+                    showSpeedButton={false}
+                  />
                 </div>
               ))
             ) : (

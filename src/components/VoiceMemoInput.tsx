@@ -569,7 +569,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             voiceNote={stagedVoiceNote}
             isMe={true}
             compact={true}
-            accentColor="#ff4e18"
+            accentColor="var(--nova-accent-color,#ff4e18)"
           />
         </div>
 
