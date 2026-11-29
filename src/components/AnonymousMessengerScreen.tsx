@@ -48,6 +48,7 @@ import { getRateLimitStatus, recordMessage, unblockSenderRateLimit } from '../li
 import { checkTorRunning, isOnionUrl } from '../lib/anon/tor';
 import { uint8ToBase64 } from '../lib/anon/packet';
 import { Typography } from '../lib/ui';
+import { SwipeableListItem } from './chat/SwipeableListItem';
 import {
   assembleFile,
   createFileEnvelopes,
@@ -2370,32 +2371,22 @@ export const AnonymousMessengerScreen: React.FC<{
                   entry.contact.peerInvite.displayName?.trim() ||
                   `Contact ${entry.id.slice(-6)}`;
                 return (
-                  <div
+                  <SwipeableListItem
                     key={entry.id}
-                    className={`flex items-center gap-1 ${
-                      selectedContactId === entry.id ? 'bg-white/10' : ''
-                    }`}
+                    itemId={entry.id}
+                    isSelected={selectedContactId === entry.id}
+                    onPress={() => setSelectedContactId(entry.id)}
+                    onDelete={() => setContactPendingDeleteId(entry.id)}
+                    className="mb-1"
+                    rowClassName="min-w-0 flex-1 truncate px-3 py-3 text-left text-sm"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedContactId(entry.id)}
-                      className={`min-w-0 flex-1 truncate px-3 py-3 text-left text-sm ${
-                        selectedContactId === entry.id
-                          ? 'text-white'
-                          : 'text-white/60 hover:bg-white/5'
-                      }`}
-                    >
+                    <span className={selectedContactId === entry.id ? 'text-white' : 'text-white/60 hover:text-white'}>
                       {name}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setContactPendingDeleteId(entry.id)}
-                      aria-label={`${t('anonymous.deleteContact')}: ${name}`}
-                      className="mr-1 shrink-0 rounded-lg p-1.5 text-white/30 hover:bg-red-500/10 hover:text-red-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                    </span>
+                    <span className="text-[10px] text-white/40 shrink-0">
+                      {entry.id.slice(-6)}
+                    </span>
+                  </SwipeableListItem>
                 );
               })}
               {state.pendingInbox && (

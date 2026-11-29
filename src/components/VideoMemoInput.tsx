@@ -134,7 +134,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
 
       try {
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-          throw new Error('Video recording is not supported');
+          throw new Error(t('settings.videoMemo.recordingNotSupported'));
         }
 
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -172,7 +172,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
           const AudioCtx =
             window.AudioContext ||
             (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-          if (!AudioCtx) throw new Error('Web Audio API is not supported');
+          if (!AudioCtx) throw new Error(t('settings.videoMemo.webAudioNotSupported'));
           const audioCtx = new AudioCtx();
           const source = audioCtx.createMediaStreamSource(stream);
           analyser = audioCtx.createAnalyser();
@@ -236,7 +236,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
         if (audioChunksRef.current.length > 0) {
           const mime = mediaRecorderRef.current?.mimeType || 'video/webm';
           const blob = new Blob(audioChunksRef.current, { type: mime });
-          if (blob.size === 0) throw new Error('The video recording is empty');
+          if (blob.size === 0) throw new Error(t('settings.videoMemo.recordingEmpty'));
           try {
             if (blob.size > 0) videoUrlRef.current = URL.createObjectURL(blob);
           } catch {
@@ -271,7 +271,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
     // Stop recording and stage video note for preview
     const stopMediaRecorder = useCallback(async () => {
       const recorder = mediaRecorderRef.current;
-      if (!recorder) throw new Error('No active video recorder');
+      if (!recorder) throw new Error(t('settings.videoMemo.noActiveRecorder'));
       if (recorder.state !== 'inactive') {
         await new Promise<void>((resolve, reject) => {
           const onStop = () => {
@@ -294,7 +294,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
         });
       }
       if (!audioChunksRef.current.some((chunk) => chunk.size > 0)) {
-        throw new Error('The video recording is empty');
+        throw new Error(t('settings.videoMemo.recordingEmpty'));
       }
       cleanupMedia();
     }, [cleanupMedia]);
@@ -497,7 +497,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
             type="button"
             onClick={() => setStagedVideoNote(null)}
             className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-            title="Discard video recording"
+            title={t('settings.videoMemo.discardRecording')}
           >
             <Trash2 className="w-4 h-4" />
           </button>

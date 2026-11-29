@@ -262,7 +262,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               if (onMaximize) onMaximize();
             }}
             className="w-5 h-5 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition"
-            title="Expand to full screen"
+            title={t('settings.videoCall.expandFullscreen')}
           >
             <Maximize className="w-2.5 h-2.5" />
           </button>
@@ -369,7 +369,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 onMinimize();
               }}
               className="w-9 h-9 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-95 cursor-pointer"
-              title="Minimize to Picture-in-Picture"
+              title={t('settings.videoCall.minimizePiP')}
             >
               <Minimize className="w-4 h-4" />
             </button>
@@ -432,7 +432,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       {!isVoiceCall && (
         <div
           data-testid="self-view"
-          aria-label="Your camera preview"
+          aria-label={t('settings.videoCall.cameraPreview')}
           className="absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-2xl border-2 border-[var(--nova-border-color)] shadow-2xl overflow-hidden backdrop-blur-md transition-all duration-300"
         >
           {isCameraOn ? (
@@ -590,7 +590,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
                   : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]/40 cursor-not-allowed'
               }`}
-              title="Switch front / rear camera"
+              title={t('settings.videoCall.switchCamera')}
             >
               <Refresh className="w-5 h-5" />
             </button>

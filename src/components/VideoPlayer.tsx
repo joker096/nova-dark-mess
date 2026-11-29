@@ -8,6 +8,7 @@ import React, {
   RefAttributes,
 } from 'react';
 import { IconCirclePlay as Play, IconCirclePause as Pause, IconVolume2 as Volume2, IconVolumeOff as VolumeOff, IconMaximize as Maximize, IconMinimize as Minimize, IconSettings as Settings, IconPictureInPicture as PictureInPicture, IconPlayerSkipBack as SkipBack, IconPlayerSkipForward as SkipForward, IconLoader as Loader, IconX as X } from '@tabler/icons-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export interface VideoPlayerProps {
   src: string;
@@ -88,6 +89,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
     },
     forwardedRef
   ) => {
+    const { t } = useLanguage();
     const videoRef = useRef<HTMLVideoElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const controlsTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -625,14 +627,14 @@ export const VideoPlayer: ForwardRefExoticComponent<
                 </button>
                 <button
                   onClick={() => seekBy(-SEEK_STEP)}
-                  aria-label="Rewind 10 seconds"
+                  aria-label={t('settings.videoPlayer.rewind10s')}
                   className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                 >
                   <SkipBack className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => seekBy(SEEK_STEP)}
-                  aria-label="Forward 10 seconds"
+                  aria-label={t('settings.videoPlayer.forward10s')}
                   className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                 >
                   <SkipForward className="w-5 h-5" />
@@ -672,7 +674,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
                 }}
                 className="flex-1 h-10 relative cursor-pointer flex items-center"
                 role="slider"
-                aria-label="Video progress"
+                aria-label={t('settings.videoPlayer.videoProgress')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progressPercent)}
@@ -734,7 +736,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
                     }}
                     className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-4 h-24 bg-black/80 rounded-lg flex items-center justify-center px-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 pointer-events-none group"
                     role="slider"
-                    aria-label="Volume"
+                    aria-label={t('settings.videoPlayer.volume')}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(state.volume * 100)}
@@ -754,7 +756,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
                 <div className="relative group" data-settings-menu>
                   <button
                     onClick={handleSettingsClick}
-                    aria-label="Settings"
+                    aria-label={t('settings.videoPlayer.settings')}
                     aria-expanded={state.showSettings}
                     className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                   >
