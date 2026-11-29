@@ -5448,6 +5448,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               onClick={handlePrevMatch}
               className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.previous')}
+              aria-label={t('common.previous')}
             >
               <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
               <span className="hidden sm:inline text-[11px] font-semibold">{t('common.previous')}</span>
@@ -5456,6 +5457,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               onClick={handleNextMatch}
               className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.next')}
+              aria-label={t('common.next')}
             >
               <span className="hidden sm:inline text-[11px] font-semibold">{t('common.next')}</span>
               <ChevronDown className="w-3.5 h-3.5" />
