@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   IconArrowBackUp as Reply,
   IconCheck as Check,
@@ -11,6 +12,7 @@ import {
 } from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { PREMIUM_THEMES } from './constants';
+import { formatRelativeTime } from '../../lib/ui/relativeTime';
 
 interface VideoBubbleProps {
   msg: ChatMessage;
@@ -35,7 +37,17 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
   t,
   theme,
 }) => {
+  const { t: tLocal } = useLanguage();
+
+  const formatMsgTime = (msg: ChatMessage): string => {
+    if (msg.createdAt) {
+      return formatRelativeTime(msg.createdAt, tLocal);
+    }
+    return msg.time;
+  };
+
   const { videoNote } = msg;
+  const displayTime = formatMsgTime(msg);
   if (!videoNote) return null;
 
   const renderMessageStatus = () => {

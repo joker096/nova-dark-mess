@@ -1848,6 +1848,7 @@
     "newGroup": "Новая группа",
     "newChannel": "Новый канал",
     "searchPlaceholder": "Поиск чатов...",
+    "searchPlaceholderMobile": "Поиск чатов...",
     "folders": {
       "all": "Все",
       "unread": "Непрочитанные",
@@ -2073,7 +2074,21 @@
     "blocked": "Заблокировано",
     "e2eeMeshRouting": "E2EE mesh-маршрутизация",
     "dhtDiscovery": "DHT-обнаружение активно",
-    "meshOnline": "MESH ONLINE"
+    "meshOnline": "MESH ONLINE",
+    "relativeTime": {
+      "justNow": "Только что",
+      "minutesAgo": "{{count}} мин назад",
+      "hoursAgo": "{{count}} час назад",
+      "hoursAgo_plural": "{{count}} часа назад",
+      "yesterday": "Вчера",
+      "sunday": "Вс",
+      "monday": "Пн",
+      "tuesday": "Вт",
+      "wednesday": "Ср",
+      "thursday": "Чт",
+      "friday": "Пт",
+      "saturday": "Сб"
+    }
   },
   "app": {
     "name": "Nova Messenger",

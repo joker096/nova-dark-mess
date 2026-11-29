@@ -5,13 +5,14 @@ import { useSecurity } from '../../../hooks/useSecurity';
 import type { ScreenId } from '../../../types/navigation';
 import { SettingsSection, SettingsTile } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon } from '@tabler/icons-react';
+import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
 import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
 import { BotAnalyticsScreen } from '../BotAnalyticsScreen';
+import { CustomEmojiManager } from '../../chat/CustomEmojiManager';
 import {
   IconChevronRight as ChevronRightIcon,
   IconCheck as Check,
@@ -81,6 +82,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [peerFingerprintInput, setPeerFingerprintInput] = useState('');
   const [gatewayUrlInput, setGatewayUrlInput] = useState('');
   const [showBotAnalytics, setShowBotAnalytics] = useState<string | null>(null);
+  const [showCustomEmojiManager, setShowCustomEmojiManager] = useState(false);
 
   // Debug section state
   const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
@@ -467,6 +469,23 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         </div>
       </SettingsSection>
 
+      {/* Custom Emoji Packs Section */}
+      <SettingsSection
+        title={t('customEmoji.title', { defaultValue: 'Custom Emoji Packs' })}
+        icon={<EmojiIcon className="w-3.5 h-3.5" />}
+      >
+        <div className="px-1 py-2 space-y-2">
+          <SettingsTile
+            icon={<EmojiIcon className="w-4 h-4" />}
+            label={t('customEmoji.title', { defaultValue: 'Custom Emoji Packs' })}
+            description={t('customEmoji.selectPackHint', { defaultValue: 'Create and manage your own emoji packs' })}
+            onClick={() => setShowCustomEmojiManager(true)}
+            badge={<Plus className="w-4 h-4" />}
+            testId="settings-custom-emoji"
+          />
+        </div>
+      </SettingsSection>
+
       <SettingsSection
         title={t('settings.security')}
         icon={<LockIcon className="w-3.5 h-3.5" />}
@@ -665,6 +684,14 @@ export const AdvancedTab = React.memo(function AdvancedTab({
       {showBotAnalytics && (
         <BotAnalyticsScreen
           onBack={() => setShowBotAnalytics(null)}
+        />
+      )}
+
+      {showCustomEmojiManager && (
+        <CustomEmojiManager
+          isOpen={showCustomEmojiManager}
+          onClose={() => setShowCustomEmojiManager(false)}
+          currentFingerprint={identity?.fingerprint ?? ''}
         />
       )}
     </>

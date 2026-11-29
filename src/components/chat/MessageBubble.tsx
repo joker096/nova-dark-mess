@@ -39,6 +39,7 @@ import {
 } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { hapticLight } from '../../lib/ui/haptics';
+import { formatRelativeTime } from '../../lib/ui/relativeTime';
 import { renderMarkdown } from '../../lib/markdown';
 import { analyzeMessageForPhishing } from '../../lib/security/socialEngineering';
 import { PhishingWarning } from '../FirstContactWarning';
@@ -214,6 +215,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   t,
 }) => {
   const { t: tLocal } = useLanguage();
+
+  const formatMsgTime = (msg: ChatMessage): string => {
+    if (msg.createdAt) {
+      return formatRelativeTime(msg.createdAt, tLocal);
+    }
+    // Fallback to existing time string for messages without createdAt
+    return msg.time;
+  };
+
   const pointerStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isLongPressFiredRef = useRef(false);
@@ -505,7 +515,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       >
         <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[13px] max-w-[80%]">
           {t('chat.messageDeleted', { defaultValue: 'This message was deleted' })}
-          <span className="ml-2 text-[10px] not-italic text-[var(--nova-text-muted)]">{msg.time}</span>
+          <span className="ml-2 text-[10px] not-italic text-[var(--nova-text-muted)]">{formatMsgTime(msg)}</span>
         </div>
       </div>
     );
@@ -860,7 +870,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   busy={false}
                 />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
               </div>
@@ -907,7 +917,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   />
                 </div>
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                  <span className="font-mono">{msg.time}</span>
+                  <span className="font-mono">{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" />
                   ) : (
@@ -940,7 +950,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   onRetractVote={onRetractVote}
                 />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
                   ) : (
@@ -952,7 +962,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
                 <LocationBubble location={msg.location} />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
                   ) : (
@@ -1158,7 +1168,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
@@ -1338,7 +1348,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
@@ -1354,7 +1364,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   onOpen={() => void onOpenGift(msg)}
                 />
                 <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.sticker ? (
@@ -1384,7 +1394,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   />
                 </div>
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                  <span className="font-mono">{msg.time}</span>
+                  <span className="font-mono">{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.poll ? (
@@ -1412,14 +1422,14 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   onRetractVote={onRetractVote}
                 />
                 <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.location ? (
               <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
                 <LocationBubble location={msg.location} />
                 <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : (
@@ -1520,7 +1530,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       <Heart className="w-3 h-3" />
                     </button>
                   </div>
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             )

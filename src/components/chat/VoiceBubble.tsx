@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   IconArrowBackUp as Reply,
   IconCheck as Check,
@@ -10,6 +11,7 @@ import {
 import { AudioWaveformPlayer } from '../AudioWaveformPlayer';
 import { ChatMessage } from '../../types/messenger';
 import { PREMIUM_THEMES } from './constants';
+import { formatRelativeTime } from '../../lib/ui/relativeTime';
 
 interface VoiceBubbleProps {
   msg: ChatMessage;
@@ -40,7 +42,17 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   theme,
   embedded = false,
 }) => {
+  const { t: tLocal } = useLanguage();
+
+  const formatMsgTime = (msg: ChatMessage): string => {
+    if (msg.createdAt) {
+      return formatRelativeTime(msg.createdAt, tLocal);
+    }
+    return msg.time;
+  };
+
   const { voiceNote } = msg;
+  const displayTime = formatMsgTime(msg);
   if (!voiceNote) return null;
 
   const renderMessageStatus = useCallback(() => {
@@ -155,7 +167,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             <span className="text-[9px]">{t('common.reply')}</span>
           </button>
           <div className="flex items-center gap-1.5">
-            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
             {renderMessageStatus()}
           </div>
         </div>
@@ -190,7 +202,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               </button>
             )}
           </div>
-          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{msg.time}</span>
+          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
         </div>
       )}
     </div>
