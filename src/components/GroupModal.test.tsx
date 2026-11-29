@@ -6,7 +6,14 @@ import { GroupModal } from './GroupModal';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string) => key,
+    t: (key: string) => {
+      if (key === 'group.create') return 'Create group';
+      if (key === 'group.addMember') return 'Add member';
+      if (key === 'group.settings') return 'Settings';
+      if (key === 'group.members') return 'Members';
+      if (key === 'common.close') return 'Close';
+      return key;
+    },
     language: 'en',
     changeLanguage: vi.fn(),
     languages: [],
