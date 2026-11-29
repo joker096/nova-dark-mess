@@ -3,41 +3,11 @@ import {
   ScrollableRow,
   NovaSelectableButton,
   NovaModal,
-  NovaMenu } from '../lib/ui';
-import {IconArrowLeft as ArrowLeft,
-  IconShare2 as Share2,
-  IconEdit as Edit,
-  IconMessageCircle as MessageCircle,
-  IconMessage2 as MessageSquare,
-  IconDots as MoreHorizontal,
-  IconPhone as Phone,
-  IconVideo as Video,
-  IconBorderHorizontal as BorderHorizontal,
-  IconQrcode as Qrcode,
-  IconFileText as FileText,
-  IconKey as Key,
-  IconLink as Link,
-  IconMicrophone as Mic,
-  IconCheck as Check,
-  IconCopy as Copy,
-  IconPlayerPlay as PlayCircle,
-  IconPlayerPause as Pause,
-  IconChevronLeft as ChevronLeft,
-  IconChevronRight as ChevronRight,
-  IconX as X,
-  IconDownload as Download,
-  IconVolume2 as Volume2,
-  IconVolumeOff as VolumeX,
-  IconSparkles as Sparkles,
-  IconShieldCheck as ShieldCheck,
-  IconCamera as Camera,
-  IconCrown as Crown,
-  IconLink as Link2,
-  IconPlayerPlay as Play,
-  IconQrcode as QrCode,
-} from '@tabler/icons-react';
+  NovaMenu,
+  Typography } from '../lib/ui';
+import { IconArrowLeft as ArrowLeft, IconShare2 as Share2, IconEdit as Edit, IconMessage2 as MessageSquare, IconDots as MoreHorizontal, IconPhone as Phone, IconVideo as Video, IconFileText as FileText, IconKey as Key, IconMicrophone as Mic, IconCheck as Check, IconCopy as Copy, IconPlayerPause as Pause, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconDownload as Download, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconShieldCheck as ShieldCheck, IconCamera as Camera, IconCrown as Crown, IconLink as Link2, IconPlayerPlay as Play, IconQrcode as QrCode, IconGift as Gift } from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
-import type { ChatMessage, SharedMediaItem } from '../types/messenger';
+import type { SharedMediaItem } from '../types/messenger';
 import {
   loadContactOverrides,
   saveContactOverride,
@@ -58,7 +28,13 @@ import {
 import { createHandle } from '../lib/crypto/handles';
 import { isPremium } from '../lib/premium';
 import { LazyMedia } from './LazyMedia';
+import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { createThumbnail } from '../lib/media/imageThumbnail';
+import {
+  getSentGifts,
+  getReceivedGifts,
+  type GiftLogEntry,
+} from '../lib/social/giftLog';
 
 interface ProfileScreenProps {
   profileId: string;
@@ -87,6 +63,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         phone: account.phone,
         avatar: account.avatar,
         status: account.status,
+        bio: account.bio,
       }
     : { ...baseProfile, ...(contactOverride ?? {}) };
   const initials = profile.name
@@ -108,7 +85,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     .map((c) => SAFETY_EMOJIS[c.charCodeAt(0) % SAFETY_EMOJIS.length])
     .slice(0, 8)
     .join(' ');
-  const [activeTab, setActiveTab] = useState<'media' | 'files' | 'links' | 'voice'>('media');
+  const [activeTab, setActiveTab] = useState<'media' | 'files' | 'links' | 'voice' | 'gifts'>('media');
   const [mediaFilter, setMediaFilter] = useState<'all' | 'photos' | 'videos'>('all');
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const profileTabsRef = useRef<HTMLDivElement>(null);
@@ -119,7 +96,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const media: SharedMediaItem[] = [];
     const files: { id: string; name: string; size: string; date: string; mimeType?: string }[] = [];
     const links: { id: string; title: string; url: string; desc: string; date: string }[] = [];
-    const voice: { id: string; duration: string; date: string; url?: string }[] = [];
+    const voice: { id: string; duration: string; durationSeconds?: number; waveform?: number[]; date: string; url?: string }[] = [];
 
     history.forEach((msg, idx) => {
       const msgDate = msg.time;
@@ -187,6 +164,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         voice.push({
           id: `${baseId}-voice`,
           duration: msg.voiceNote.duration,
+          durationSeconds: msg.voiceNote.durationSeconds,
+          waveform: msg.voiceNote.waveform,
           date: msgDate,
           url: msg.voiceNote.audioUrl,
         });
@@ -208,6 +187,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     ...uniqueExtractedMedia,
   ];
   const [showQrModal, setShowQrModal] = useState(false);
+  // Gift shelf (own profile only): local log of sent and received gifts.
+  const [sentGifts, setSentGifts] = useState<GiftLogEntry[]>([]);
+  const [receivedGifts, setReceivedGifts] = useState<GiftLogEntry[]>([]);
+
+  useEffect(() => {
+    if (!isOwnProfile) return;
+    setSentGifts(getSentGifts());
+    setReceivedGifts(getReceivedGifts());
+  }, [isOwnProfile]);
   const [showCallModal, setShowCallModal] = useState<'audio' | null>(null);
   const [showVideoCall, setShowVideoCall] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
@@ -215,6 +203,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [phoneRevealed, setPhoneRevealed] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
+  const [editingBio, setEditingBio] = useState(false);
+  const [bioDraft, setBioDraft] = useState('');
   const [fieldDraft, setFieldDraft] = useState('');
   const [showContactEdit, setShowContactEdit] = useState(false);
   const [contactDraft, setContactDraft] = useState({ name: '', nickname: '', phone: '' });
@@ -439,7 +429,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       return;
     }
     try {
-      if (!deviceLinkManagerRef.current) throw new Error('No pending link offer');
+      if (!deviceLinkManagerRef.current) throw new Error(t('settings.deviceLinkErrorNoOffer'));
       const session = deviceLinkManagerRef.current.finalizeFromResponse(response);
       setLinkedDeviceCount((count) => count + 1);
       setDeviceLinkReplyInput('');
@@ -493,7 +483,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     setDeviceLinkError(null);
     try {
       if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Camera not supported on this device');
+        throw new Error(t('settings.deviceLinkErrorCameraUnsupported'));
       }
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       cameraStreamRef.current = stream;
@@ -838,7 +828,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         ) : (
           <div className="flex items-center justify-center gap-1.5">
-            <h1 className="text-xl font-bold text-[var(--nova-text-primary)] tracking-tight">{profile.name}</h1>
+            <Typography.Display size="md" as="h1" className="tracking-tight">{profile.name}</Typography.Display>
             {isOwnProfile && premium && (
               <span
                 data-testid="premium-crown"
@@ -854,6 +844,70 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <p className="text-xs text-[var(--nova-text-muted)] mt-0.5">
           {profile.status}
         </p>
+
+        {/* Bio row (own profile only) */}
+        {isOwnProfile && (
+          <div className="flex items-start gap-2.5 mt-1.5">
+            {editingBio ? (
+              <>
+                <input
+                  value={bioDraft}
+                  onChange={(e) => setBioDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const next = bioDraft.trim();
+                      updateAccount({ bio: next });
+                      setEditingBio(false);
+                    }
+                    if (e.key === 'Escape') setEditingBio(false);
+                  }}
+                  autoFocus
+                  aria-label={t('profile.bio')}
+                  className="flex-1 px-3 py-1.5 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-accent-color)]/50 text-sm text-[var(--nova-text-primary)] outline-none max-w-[260px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateAccount({ bio: bioDraft.trim() });
+                    setEditingBio(false);
+                  }}
+                  className="p-1.5 rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition hover:opacity-90"
+                  title={t('common.save')}
+                  aria-label={t('common.save')}
+                >
+                  <Check className="w-3 h-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingBio(false)}
+                  className="p-1.5 rounded-lg bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
+                  title={t('common.cancel')}
+                  aria-label={t('common.cancel')}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-[11px] text-[var(--nova-text-secondary)] break-words min-w-[120px] max-w-[260px]">
+                  {profile.bio || t('profile.bioPlaceholder')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBioDraft(profile.bio);
+                    setEditingBio(true);
+                  }}
+                  className="p-1.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                  title={t('common.edit')}
+                  aria-label={t('common.edit')}
+                >
+                  <Edit className="w-3.5 h-3.5" />
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Quick Action Buttons */}
         <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-3 mt-6 w-full max-w-[360px]`}>
@@ -963,7 +1017,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* Contact Details Card */}
       <div className="px-5 mb-4">
-        <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] rounded-[24px] p-4 space-y-4 shadow-md shadow-black/50">
+        <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] rounded-[20px] p-4 space-y-4 shadow-md shadow-black/50">
 
           <div className="h-[1px] bg-[var(--nova-overlay-weak)]" />
 
@@ -1273,6 +1327,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {profile.voiceCount}
             </span>
           </NovaSelectableButton>
+
+          {isOwnProfile && (
+            <NovaSelectableButton
+              selected={activeTab === 'gifts'}
+              onClick={() => setActiveTab('gifts')}
+            >
+              {t('common.gifts')}
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'gifts' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
+                {sentGifts.length + receivedGifts.length}
+              </span>
+            </NovaSelectableButton>
+          )}
         </ScrollableRow>
       </div>
 
@@ -1333,9 +1399,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {Object.keys(groupedMedia).map((month) => (
               <div key={month} className="space-y-2">
                 <div className="flex items-center justify-between px-0.5">
-                  <h3 className="text-[11px] font-bold text-[var(--nova-text-muted)] tracking-wider uppercase">
-                    {month}
-                  </h3>
+                  <Typography.Title size="sm">{month}</Typography.Title>
                   <span className="text-[10px] text-[var(--nova-text-muted)]">
                     {t('profile.itemsCount', { count: groupedMedia[month].length })}
                   </span>
@@ -1469,28 +1533,32 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <div className="space-y-2">
             {extractedVoice.length > 0 ? (
               extractedVoice.map((voice, i) => (
-                <div
-                  key={i}
-                  className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center">
-                      <Mic className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
-                        {t('profile.voiceMessage', { duration: voice.duration })}
-                      </p>
-                      <p className="text-[10px] text-[var(--nova-text-muted)]">{voice.date}</p>
+                <div key={i} className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)]">
+                  <div className="mb-2 flex items-center gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center">
+                        <Mic className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
+                          {t('profile.voiceMessage', { duration: voice.duration })}
+                        </p>
+                        <p className="text-[10px] text-[var(--nova-text-muted)]">{voice.date}</p>
+                      </div>
                     </div>
                   </div>
-                  <button
-                    onClick={() => triggerToast(t('profile.playingVoice', { duration: voice.duration }))}
-                    className="min-h-[40px] text-xs text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] px-3 py-2 bg-[var(--nova-overlay-weak)] rounded-lg active:scale-95 transition cursor-pointer"
-                    aria-label={t('profile.playVoice')}
-                  >
-                    {t('profile.play')}
-                  </button>
+                  <AudioWaveformPlayer
+                    voiceNote={{
+                      duration: voice.duration,
+                      durationSeconds: voice.durationSeconds ?? 10,
+                      waveform: voice.waveform ?? [20, 35, 50, 70, 90, 60, 40, 65, 80, 95, 60, 45, 30, 50, 75, 85, 60, 40, 25, 35],
+                      audioUrl: voice.url,
+                    }}
+                    isMe={false}
+                    compact={true}
+                    accentColor="var(--nova-accent-color,#ff4e18)"
+                    showSpeedButton={false}
+                  />
                 </div>
               ))
             ) : (
@@ -1498,6 +1566,108 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 {t('profile.noVoice')}
               </div>
             )}
+          </div>
+        )}
+
+        {/* GIFTS TAB CONTENT */}
+        {activeTab === 'gifts' && isOwnProfile && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between px-2">
+              <Typography.Title size="md">{t('gift.shelfTitle')}</Typography.Title>
+              <span className="text-[10px] text-[var(--nova-text-muted)]">
+                {t('gift.shelfHint')}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              {/* Sent */}
+              <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Gift className="w-4 h-4 text-[var(--nova-accent-color)]" />
+                  <Typography.Title size="sm">{t('gift.shelfSent')}</Typography.Title>
+                </div>
+                {sentGifts.length === 0 ? (
+                  <div className="text-center text-[11px] text-[var(--nova-text-muted)] py-6">
+                    {t('gift.shelfEmptySent')}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {sentGifts.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex items-center justify-between p-2 rounded-lg bg-[var(--nova-canvas)] border border-[var(--nova-border-subtle)]"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-primary)]">
+                            {entry.peerName ? entry.peerName.slice(0, 1).toUpperCase() : '?'}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[var(--nova-text-primary)] truncate">
+                              {entry.peerName || entry.peer.slice(0, 8)}
+                            </p>
+                            <p className="text-[10px] text-[var(--nova-text-muted)]">
+                              {t('gift.days', { days: entry.days })}
+                              {entry.note ? ` · ${entry.note}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          entry.status === 'claimed'
+                            ? 'bg-emerald-500/20 text-emerald-400'
+                            : 'bg-amber-500/20 text-amber-400'
+                        }`}>
+                          {entry.status === 'claimed' ? t('gift.claimed') : t('gift.unclaimed')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Received */}
+              <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <Gift className="w-4 h-4 text-emerald-400" />
+                  <Typography.Title size="sm">{t('gift.shelfReceived')}</Typography.Title>
+                </div>
+                {receivedGifts.length === 0 ? (
+                  <div className="text-center text-[11px] text-[var(--nova-text-muted)] py-6">
+                    {t('gift.shelfEmptyReceived')}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {receivedGifts.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="flex items-center justify-between p-2 rounded-lg bg-[var(--nova-canvas)] border border-[var(--nova-border-subtle)]"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-primary)]">
+                            {entry.peerName ? entry.peerName.slice(0, 1).toUpperCase() : '?'}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-medium text-[var(--nova-text-primary)] truncate">
+                              {entry.peerName || entry.peer.slice(0, 8)}
+                            </p>
+                            <p className="text-[10px] text-[var(--nova-text-muted)]">
+                              {t('gift.days', { days: entry.days })}
+                              {entry.note ? ` · ${entry.note}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          entry.status === 'claimed'
+                            ? 'bg-emerald-500/20 text-emerald-400'
+                            : 'bg-amber-500/20 text-amber-400'
+                        }`}>
+                          {entry.status === 'claimed' ? t('gift.claimed') : t('gift.unclaimed')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -1512,7 +1682,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.qrCodeTitle', { name: profile.name })}</h3>
+            <Typography.Title size="lg" as="h3">{t('profile.qrCodeTitle', { name: profile.name })}</Typography.Title>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {qrDataUrl ? (
                 <img src={qrDataUrl} alt="QR Code" className="w-48 h-48 rounded-lg" />
@@ -1547,9 +1717,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 eager
               />
             </div>
-            <h2 className="text-2xl font-bold text-[var(--nova-text-primary)] tracking-tight">
+            <Typography.Display size="md" as="h2" className="tracking-tight">
               {profile.name}
-            </h2>
+            </Typography.Display>
             <p className="text-sm text-[var(--nova-accent-color)] font-medium">{t('profile.calling')}</p>
           </div>
 
@@ -1789,7 +1959,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.safetyNumberTitle')}</h3>
+            <Typography.Title size="lg" as="h3">{t('profile.safetyNumberTitle')}</Typography.Title>
             <div className="bg-[var(--nova-on-accent)] p-4 rounded-2xl inline-block shadow-inner flex items-center justify-center">
               {safetyQrUrl ? (
                 <img src={safetyQrUrl} alt="Safety QR" className="w-44 h-44 rounded-lg" />
@@ -1808,7 +1978,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 value={peerSafetyInput}
                 onChange={(e) => setPeerSafetyInput(e.target.value)}
                 placeholder={t('profile.safetyNumberPlaceholder')}
-                className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-white/30 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-white/30 transition-all duration-200 focus:outline-none"
               />
               {peerSafetyInput.trim() && (
                 <p
@@ -1843,7 +2013,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-6 animate-in fade-in"
         >
           <div className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-6 text-center max-w-xs w-full shadow-2xl space-y-4">
-            <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">{t('profile.linkNewDevice')}</h3>
+            <Typography.Title size="lg" as="h3">{t('profile.linkNewDevice')}</Typography.Title>
             <div className="flex gap-1 p-1 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl">
               <button
                 onClick={() => {
@@ -1909,7 +2079,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   value={deviceLinkReplyInput}
                   onChange={(e) => setDeviceLinkReplyInput(e.target.value)}
                   placeholder={t('profile.deviceLinkPlaceholderReply')}
-                  aria-label="Device link reply"
+                  aria-label={t('profile.deviceLinkReply')}
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[11px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60"
                 />
                 <button
@@ -1985,7 +2155,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   value={deviceLinkOfferInput}
                   onChange={(e) => setDeviceLinkOfferInput(e.target.value)}
                   placeholder={t('profile.deviceLinkPlaceholderOffer')}
-                  aria-label="Device link offer"
+                  aria-label={t('profile.deviceLinkOffer')}
                   rows={3}
                   className="w-full px-3 py-2 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl text-[11px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color)]/60 resize-none"
                 />

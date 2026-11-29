@@ -19,6 +19,7 @@
  */
 
 import { getApiBase } from '../premium';
+import { signWithIdentity, type UserIdentity } from '../crypto/identity';
 import {
   loadPrivacyPrefs,
   presenceTtlMs,
@@ -26,6 +27,9 @@ import {
 } from '../network/privacyMode';
 
 const HEARTBEAT_INTERVAL_MS = 60_000;
+
+/** Presence identifiers whose signing key this session already registered. */
+const registeredPresenceIds = new Set<string>();
 
 export interface PresenceEntry {
   fingerprint: string;
@@ -55,20 +59,48 @@ function privacyDefaults(): { hash: boolean; ttl: PresenceTtl } {
   }
 }
 
-/** Send a heartbeat for the local device. Fire-and-forget. */
+/**
+ * Send a heartbeat for the local device. Fire-and-forget.
+ *
+ * The relay only accepts signed heartbeats: the first call registers the
+ * identity's Ed25519 signing key under the announced presence id (idempotent;
+ * the relay refuses to replace a pinned key), and every heartbeat signs the id.
+ * Without an identity the heartbeat is skipped rather than sent unsigned.
+ */
 export async function heartbeatPresence(
   fingerprint: string,
   fetchImpl: typeof fetch = fetch,
-  opts: { hash?: boolean; ttl?: PresenceTtl } = {},
+  opts: { hash?: boolean; ttl?: PresenceTtl; identity?: UserIdentity } = {},
 ): Promise<boolean> {
   if (!fingerprint) return false;
+  const { identity } = opts;
+  if (!identity?.privateKeyRaw || !identity.signingPublicKey) return false;
   const { hash, ttl } = { ...privacyDefaults(), ...opts };
   try {
     const presenceId = await presenceIdFor(fingerprint, hash);
-    const res = await fetchImpl(`${getApiBase()}/api/presence`, {
+    const base = getApiBase();
+    const headers = { 'Content-Type': 'application/json' };
+
+    if (!registeredPresenceIds.has(presenceId)) {
+      const reg = await fetchImpl(`${base}/api/presence/register`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ fingerprint: presenceId, publicKey: identity.signingPublicKey }),
+      });
+      // 409 means a different key is already pinned to this id: signing with
+      // ours cannot work, so do not retry the registration every minute.
+      if (!reg.ok) return false;
+      registeredPresenceIds.add(presenceId);
+    }
+
+    const res = await fetchImpl(`${base}/api/presence`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fingerprint: presenceId, ttlMs: presenceTtlMs(ttl) }),
+      headers,
+      body: JSON.stringify({
+        fingerprint: presenceId,
+        ttlMs: presenceTtlMs(ttl),
+        signature: signWithIdentity(identity, presenceId),
+      }),
     });
     return res.ok;
   } catch {

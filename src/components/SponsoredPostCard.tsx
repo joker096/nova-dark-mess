@@ -13,6 +13,7 @@ import {
 import type { AdCampaign } from '../lib/ads/types';
 import type { ModerationReport } from '../types/moderation';
 import { ReportSheet } from './ReportSheet';
+import { Typography } from '../lib/ui';
 
 interface SponsoredPostCardProps {
   campaign: AdCampaign;
@@ -117,7 +118,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
         ref={cardRef}
         aria-label={`${t('ads.label')}: ${campaign.headline}`}
         data-testid="sponsored-post-card"
-        className="relative overflow-hidden rounded-[24px] border border-[var(--nova-border-color)]/40 bg-[var(--nova-surface-high)]/95 shadow-md shadow-black/50"
+        className="relative overflow-hidden rounded-[20px] border border-[var(--nova-border-color)]/40 bg-[var(--nova-surface-high)]/95 shadow-md shadow-black/50"
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-px"
@@ -188,9 +189,9 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
             />
           </div>
 
-          <h3 className="mt-3 text-[14.5px] font-bold leading-snug text-[var(--nova-text-primary)]">
+          <Typography.Title size="md" as="h3" className="mt-3 leading-snug">
             {campaign.headline}
-          </h3>
+          </Typography.Title>
           <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#a0a5b2]">
             {campaign.body}
           </p>

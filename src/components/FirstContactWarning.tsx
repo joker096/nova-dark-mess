@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconAlertCircle as AlertCircle, IconShieldCheck as ShieldCheck, IconX as X } from '@tabler/icons-react';
+import { IconAlertCircle as AlertCircle, IconShieldCheck as ShieldCheck } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   shouldShowFirstContactWarning,
@@ -10,7 +10,7 @@ import {
   checkImpersonationRisk,
 } from '../lib/security/socialEngineering';
 import { getContactDisplayName } from '../lib/security/socialEngineering';
-import { getPhoneAccessContacts } from '../lib/social/socialPrivacy';
+
 
 interface FirstContactWarningProps {
   contactId: string;
@@ -261,15 +261,14 @@ interface PhishingWarningProps {
 }
 
 export const PhishingWarning: React.FC<PhishingWarningProps> = ({ analysis, onDismiss, className = '' }) => {
-  if (!analysis.isSuspicious) return null;
-
   const { t } = useLanguage();
+  if (!analysis.isSuspicious) return null;
   const riskColors = {
     low: 'bg-blue-500/15 text-blue-400',
     medium: 'bg-amber-500/15 text-amber-400',
     high: 'bg-red-500/15 text-red-400',
   };
-  const riskIcons = {
+  const _riskIcons = {
     low: 'info',
     medium: 'alert',
     high: 'shield-off',

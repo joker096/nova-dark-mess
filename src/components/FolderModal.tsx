@@ -2,36 +2,11 @@ import React, { useState, useMemo } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import {IconX as X,
-  IconCheck as Check,
-  IconFolderPlus as FolderPlus,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconFolder as Folder,
-  IconUser as User,
-  IconBriefcase as Briefcase,
-  IconRadio as Radio,
-  IconStar as Star,
-  IconUsers as Users,
-  IconShield as Shield,
-  IconCrown as Crown,
-  IconGift as Gift,
-  IconRocket as Rocket,
-  IconSparkles as Sparkles,
-  IconHeart as Heart,
-  IconLock as Lock,
-  IconBell as Bell,
-  IconBellOff as BellOff,
-  IconVolumeOff as VolumeX,
-  IconVolume2 as Volume2,
-  IconPlus as Plus,
-  IconMessageCircle as MessageCircle,
-  IconMessageCircle as MessageSquare,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { Typography } from '../lib/ui';
+import { IconX as X, IconCheck as Check, IconFolderPlus as FolderPlus, IconTrash as TrashX, IconFolder as Folder, IconUser as User, IconBriefcase as Briefcase, IconRadio as Radio, IconStar as Star, IconUsers as Users, IconShield as Shield, IconCrown as Crown, IconGift as Gift, IconRocket as Rocket, IconSparkles as Sparkles, IconHeart as Heart, IconLock as Lock, IconBell as Bell, IconBellOff as BellOff, IconVolumeOff as VolumeX, IconMessageCircle as MessageSquare } from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';
-import { LazyMedia } from './LazyMedia';
+
 import {
   getFolderNotificationLevel,
   setFolderNotificationLevel,
@@ -39,12 +14,7 @@ import {
   getFolderMuteUntil,
   getEffectiveFolderNotificationLevel,
   type NotificationLevel} from '../lib/notifications/notificationPrefs';
-import {
-  SettingsTabs,
-  SettingsSection,
-  SettingsTile,
-  IconCycleButton,
-  SettingsSheet} from './settings/settingsPrimitives';
+import { SettingsTabs, SettingsSection, SettingsTile, IconCycleButton } from './settings/settingsPrimitives';
 import { NovaIconButton } from '../lib/ui/NovaIconButton';
 
 const FOLDER_ICONS = [
@@ -115,7 +85,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   const [selectedChatIds, setSelectedChatIds] = useState<string[]>(editingFolder?.chatIds || []);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const toggleChatSelection = (chatId: string) => {
+  const _toggleChatSelection = (chatId: string) => {
     setSelectedChatIds((prev) =>
       prev.includes(chatId) ? prev.filter((id) => id !== chatId) : [...prev, chatId]
     );
@@ -167,9 +137,9 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
   const tabs = useMemo(
     () => [
-      { key: 'create' as const, label: t('foldersObj.newTab'), icon: <FolderPlus className="w-4 h-4" /> },
-      { key: 'manage' as const, label: t('foldersObj.manageTab', { count: folders.length }), icon: <Folder className="w-4 h-4" /> },
-      { key: 'notifications' as const, label: t('foldersObj.notificationsTab'), icon: <Bell className="w-4 h-4" /> },
+      { id: 'create' as const, label: t('foldersObj.newTab'), icon: <FolderPlus className="w-4 h-4" />, testId: 'folder-tab-create' },
+      { id: 'manage' as const, label: t('foldersObj.manageTab', { count: folders.length }), icon: <Folder className="w-4 h-4" />, testId: 'folder-tab-manage' },
+      { id: 'notifications' as const, label: t('foldersObj.notificationsTab'), icon: <Bell className="w-4 h-4" />, testId: 'folder-tab-notifications' },
     ],
     [t, folders.length]
   );
@@ -385,7 +355,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         description={t('foldersObj.notificationsDescription')}
       >
         {folders.filter((f) => !f.isDefault).map((folder) => {
-          const level = getFolderNotificationLevel(folder.id);
+          const _level = getFolderNotificationLevel(folder.id);
           const muteUntil = getFolderMuteUntil(folder.id);
           const isMuted = muteUntil && muteUntil > Date.now();
           const effectiveLevel = getEffectiveFolderNotificationLevel(folder.id);
@@ -485,9 +455,9 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               <FolderPlus className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 id="folder-modal-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight truncate">
+              <Typography.Title size="sm" as="h3" id="folder-modal-title" className="leading-tight truncate">
                 {editingFolder ? t('foldersObj.editTitle') : t('foldersObj.title')}
-              </h3>
+              </Typography.Title>
               <p className="text-[10.5px] text-[var(--nova-text-muted)] truncate">{t('foldersObj.subtitle')}</p>
             </div>
           </div>
@@ -502,28 +472,30 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         </div>
 
         {!editingFolder && (
-          <SettingsTabs
-            tabs={tabs}
-            active={activeTab}
-            onChange={(key) => setActiveTab(key as 'create' | 'manage' | 'notifications')}
-            className="border-b border-[var(--nova-border-subtle)] shrink-0"
-          />
+          <div className="shrink-0 w-full min-w-0">
+            <SettingsTabs
+              tabs={tabs}
+              active={activeTab}
+              onChange={(key) => setActiveTab(key as 'create' | 'manage' | 'notifications')}
+              className="border-b border-[var(--nova-border-subtle)] shrink-0"
+            />
+          </div>
         )}
 
         {/* Tab Panels - Fixed height, scroll inside */}
         <div className="flex-1 min-h-0 overflow-hidden">
           {activeTab === 'create' && (
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {createTabContent}
             </div>
           )}
           {activeTab === 'manage' && (
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {manageTabContent}
             </div>
           )}
           {activeTab === 'notifications' && (
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] p-4 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
               {notificationsTabContent}
             </div>
           )}

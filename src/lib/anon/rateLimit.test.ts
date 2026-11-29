@@ -1,13 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  recordMessage,
-  isRateLimited,
-  getRateLimitStatus,
-  blockSenderRateLimit,
-  unblockSenderRateLimit,
-  clearRateLimitData,
-  DEFAULT_RATE_LIMIT_CONFIG,
-} from './rateLimit';
+import { recordMessage, isRateLimited, getRateLimitStatus, blockSenderRateLimit, unblockSenderRateLimit, clearRateLimitData } from './rateLimit';
 
 const TEST_KEY = 'test_key_1234567890123456789012345678901234567890';
 const TEST_KEY_2 = 'test_key_2234567890123456789012345678901234567890';

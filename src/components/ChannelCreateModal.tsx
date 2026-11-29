@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {IconGlobe as Globe, IconLock as Lock, IconPlus as Plus, IconRadio as Radio} from '@tabler/icons-react';
-import { NovaModal } from '../lib/ui/NovaModal';
+import { NovaModal, Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { ImagePicker } from './ImagePicker';
 import type { ChannelDraft, ChannelVisibility } from '../types/messenger';
@@ -63,15 +63,15 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
             <Radio className="h-4 w-4" />
           </div>
-          <p className="text-[11px] leading-relaxed text-[var(--nova-text-secondary)]">
+          <Typography.Label className="leading-relaxed text-[var(--nova-text-secondary)]">
             {t('channel.createSubtitle')}
-          </p>
+          </Typography.Label>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="channel-name" className="px-1 text-[11px] font-semibold text-[var(--nova-text-muted)]">
+          <Typography.Label htmlFor="channel-name" className="px-1 text-[var(--nova-text-muted)]">
             {t('channel.channelName')}
-          </label>
+          </Typography.Label>
           <input
             id="channel-name"
             value={name}
@@ -81,14 +81,14 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
               setError(null);
             }}
             placeholder={t('channel.channelNamePlaceholder')}
-            className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="channel-description" className="px-1 text-[11px] font-semibold text-[var(--nova-text-muted)]">
+          <Typography.Label htmlFor="channel-description" className="px-1 text-[var(--nova-text-muted)]">
             {t('channel.channelDescription')}
-          </label>
+          </Typography.Label>
           <textarea
             id="channel-description"
             value={description}
@@ -96,14 +96,14 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t('channel.channelDescriptionPlaceholder')}
             rows={2}
-            className="w-full resize-none bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className="w-full resize-none bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="px-1 text-[11px] font-semibold text-[var(--nova-text-muted)]">
+          <Typography.Label className="px-1 text-[var(--nova-text-muted)]">
             {t('channel.visibility')}
-          </label>
+          </Typography.Label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -132,11 +132,11 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
               <span className="text-xs font-semibold">{t('channel.private')}</span>
             </button>
           </div>
-          <p className="px-1 text-[10px] leading-relaxed text-[var(--nova-text-muted)]">
+          <Typography.Caption className="px-1 leading-relaxed text-[var(--nova-text-muted)]">
             {visibility === 'private'
               ? t('channel.privateHint')
               : t('channel.publicHint')}
-          </p>
+          </Typography.Caption>
         </div>
 
         <ImagePicker
@@ -154,9 +154,9 @@ export const ChannelCreateModal: React.FC<ChannelCreateModalProps> = ({
         />
 
         {error && (
-          <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-[11px] text-red-400">
+          <Typography.Label className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-red-400">
             {error}
-          </p>
+          </Typography.Label>
         )}
 
         <div className="flex items-center gap-2 pt-1">

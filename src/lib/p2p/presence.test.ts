@@ -1,11 +1,26 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ed25519 } from '@noble/curves/ed25519.js';
+import type { UserIdentity } from '../crypto/identity';
 import {
   heartbeatPresence,
   presenceIdFor,
   resolvePresenceIds,
 } from './presence';
+
+// A real Ed25519 identity: the relay verifies the heartbeat signature against
+// the key registered for the presence id.
+const signingSecret = ed25519.utils.randomSecretKey();
+const identity = {
+  version: 2,
+  fingerprint: 'nova_pk_test',
+  publicKey: '',
+  signingPublicKey: Buffer.from(ed25519.getPublicKey(signingSecret)).toString('base64'),
+  privateKeyRaw: Buffer.concat([Buffer.alloc(32), Buffer.from(signingSecret)]).toString('base64'),
+  mnemonic: '',
+  createdAt: '2026-01-01T00:00:00.000Z',
+} as UserIdentity;
 
 function fetchRecorder() {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
@@ -33,20 +48,36 @@ describe('presence privacy', () => {
     await expect(presenceIdFor('ABCD-1234', false)).resolves.toBe('ABCD-1234');
   });
 
-  it('sends a hashed id and TTL on the heartbeat', async () => {
+  it('registers the signing key once, then sends a signed hashed heartbeat', async () => {
     const { impl, calls } = fetchRecorder();
-    await heartbeatPresence('ABCD-1234', impl, { hash: true, ttl: 'long' });
-    expect(calls).toHaveLength(1);
-    const body = JSON.parse(String(calls[0].init?.body));
+    expect(await heartbeatPresence('ABCD-1234', impl, { hash: true, ttl: 'long', identity })).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].url).toMatch(/\/api\/presence\/register$/);
+    expect(JSON.parse(String(calls[0].init?.body)).publicKey).toBe(identity.signingPublicKey);
+
+    const body = JSON.parse(String(calls[1].init?.body));
     expect(body.fingerprint).toMatch(/^ph1\.[0-9a-f]{32}$/);
     expect(body.ttlMs).toBe(300_000);
+    expect(body.signature).toEqual(expect.any(String));
+
+    // The signature covers the announced id, so a relay can verify it.
+    const signature = Uint8Array.from(Buffer.from(body.signature, 'base64'));
+    expect(
+      ed25519.verify(signature, new TextEncoder().encode(body.fingerprint), ed25519.getPublicKey(signingSecret)),
+    ).toBe(true);
   });
 
   it('sends the raw fingerprint when hashing is disabled', async () => {
     const { impl, calls } = fetchRecorder();
-    await heartbeatPresence('ABCD-1234', impl, { hash: false });
-    const body = JSON.parse(String(calls[0].init?.body));
-    expect(body.fingerprint).toBe('ABCD-1234');
+    await heartbeatPresence('RAW-9876', impl, { hash: false, identity });
+    const body = JSON.parse(String(calls[calls.length - 1].init?.body));
+    expect(body.fingerprint).toBe('RAW-9876');
+  });
+
+  it('sends nothing unsigned when no identity is available', async () => {
+    const { impl, calls } = fetchRecorder();
+    expect(await heartbeatPresence('ABCD-1234', impl, { hash: true })).toBe(false);
+    expect(calls).toHaveLength(0);
   });
 
   it('resolves hashed ids back to locally known fingerprints', async () => {

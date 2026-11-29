@@ -2,20 +2,9 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
-import {IconClock as Clock,
-  IconEye as Eye,
-  IconMicrophone as Microphone,
-  IconMoodSmile as MoodSmile,
-  IconPaperclip as Paperclip,
-  IconSend as Send,
-  IconVolumeOff as VolumeOff,
-  IconMicrophone as MicIcon,
-  IconPaperclip as PaperclipIcon,
-  IconSend as SendIcon,
-  IconVolumeOff as VolumeX,
-} from '@tabler/icons-react';
+import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { NovaTooltip } from '../../lib/ui';
+
 
 interface ComposerProps {
   draft: string;
@@ -40,8 +29,8 @@ export const Composer: React.FC<ComposerProps> = ({
   onVoiceEnd,
   isRecording,
   disabled = false,
-  showOptions = false,
-  onOptionsToggle,
+  showOptions: _showOptions = false,
+  onOptionsToggle: _onOptionsToggle,
   hasAttachment = false,
 }) => {
   const { t } = useLanguage();
@@ -196,7 +185,7 @@ export const Composer: React.FC<ComposerProps> = ({
           onKeyDown={handleKeyDown}
           disabled={disabled}
           placeholder={t('chat.messagePlaceholder', { defaultValue: 'Message…' })}
-          className="w-full min-h-[40px] max-h-28 px-3 py-2 pr-10 rounded-xl bg-[var(--nova-overlay-weak)] text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)] resize-none transition"
+          className="w-full min-h-[40px] max-h-28 px-3 py-2 pr-10 rounded-xl bg-[var(--nova-overlay-weak)] text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none resize-none transition"
           rows={1}
         />
 

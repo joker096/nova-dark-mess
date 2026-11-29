@@ -25,7 +25,17 @@ const peerKeyMock = vi.hoisted(() => ({
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string) => key,
+    t: (key: string) => {
+      if (key === 'chat.noMembers') return 'No members';
+      if (key === 'chat.memberFingerprint') return 'Member fingerprint';
+      if (key === 'chat.addMember') return 'Add member';
+      if (key === 'chat.systemMemberAdded') return 'Member added';
+      if (key === 'chat.makeAdmin') return 'Make admin';
+      if (key === 'chat.systemMemberPromoted') return 'Member promoted';
+      if (key === 'chat.removeMember') return 'Remove member';
+      if (key === 'chat.systemMemberRemoved') return 'Member removed';
+      return key;
+    },
     language: 'en',
     changeLanguage: vi.fn(),
     languages: [],
@@ -48,24 +58,37 @@ vi.mock('../hooks/usePremium', () => ({
     loading: false,
     checkout: vi.fn(),
     canUse: () => false,
+    refresh: vi.fn(async () => false),
   }),
 }));
+
+const giftMocks = vi.hoisted(() => ({
+  activate: vi.fn(async () => ({ ok: true, expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 })),
+  purchase: vi.fn(async () => ({ ok: true, giftCode: `NOVA-GIFT-${'A'.repeat(32)}` })),
+}));
+vi.mock('../lib/premium', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/premium')>();
+  return {
+    ...actual,
+    activatePremiumLicense: giftMocks.activate,
+    purchasePremiumGiftCode: giftMocks.purchase,
+  };
+});
 
 vi.mock('./AudioWaveformPlayer', () => ({
   AudioWaveformPlayer: vi.fn(() => null),
 }));
 vi.mock('./VoiceMemoInput', () => ({
   VoiceMemoInput: vi.fn(
-    ({ onSendVoiceMemo }: { onSendVoiceMemo: (note: { duration: string; durationSeconds: number; waveform: number[]; audioUrl: string }) => void }) => (
+    ({ onSendVoiceMemo }: { onSendVoiceMemo: (note: { duration: string; durationSeconds: number; url?: string }) => void }) => (
       <button
         type="button"
-        data-testid="test-send-voice-note"
+        data-testid="test-send-video-note"
         onClick={() =>
           onSendVoiceMemo({
             duration: '0:01',
             durationSeconds: 1,
-            waveform: [35],
-            audioUrl: 'blob:voice-test',
+            url: 'blob:voice-test',
           })
         }
       >
@@ -73,7 +96,6 @@ vi.mock('./VoiceMemoInput', () => ({
       </button>
     ),
   ),
-  VoiceMemoInputHandle: Symbol('VoiceMemoInputHandle'),
 }));
 vi.mock('./WallpaperSettingsModal', () => ({
   WallpaperSettingsModal: vi.fn(() => null),
@@ -264,7 +286,7 @@ describe('ChatScreen - message rendering', () => {
     expect(menu.parentElement).toBe(document.body);
     expect(menu.className).toContain('fixed');
     expect(menu.className).toContain('z-50');
-    fireEvent.click(within(menu).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(menu).getByRole('button', { name: 'common.close' }));
     expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
   });
 
@@ -404,7 +426,7 @@ describe('ChatScreen - send button interactions', () => {
     fireEvent.change(screen.getByPlaceholderText('chat.typeMessage'), { target: { value: '' } });
     const sentVoiceBubblesBefore = screen.queryAllByTestId(/^bubble-m-/).length;
 
-    fireEvent.click(screen.getByTestId('test-send-voice-note'));
+    fireEvent.click(screen.getByTestId('test-send-video-note'));
 
     expect(screen.getAllByTestId(/^bubble-m-/)).toHaveLength(sentVoiceBubblesBefore + 1);
   });
@@ -571,6 +593,74 @@ describe('ChatScreen - smart replies', () => {
   it('shows suggestions after an incoming message', () => {
     renderChat({ chatId: 'kurt', onBack: vi.fn(), onOpenProfile: vi.fn() });
     expect(screen.getByTestId('smart-replies')).toBeTruthy();
+  });
+});
+
+describe('ChatScreen - Premium gifts', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    CONVERSATION_HISTORIES.katie = (CONVERSATION_HISTORIES.katie ?? []).filter(
+      (message) => !(message.gift && message.id.startsWith('gift-')),
+    );
+  });
+
+  it('renders an incoming gift with a hidden code and activates it', async () => {
+    const code = `NOVA-GIFT-${'A'.repeat(32)}`;
+    CONVERSATION_HISTORIES.katie = [
+      ...(CONVERSATION_HISTORIES.katie ?? []),
+      {
+        id: 'gift-test-1',
+        senderId: 'other',
+        gift: { code, plan: 'premium', days: 30, status: 'unclaimed' },
+        time: '12:00',
+        createdAt: Date.now(),
+        isRead: false,
+      },
+    ];
+
+    renderChat();
+
+    const bubble = screen.getByTestId('gift-bubble');
+    expect(bubble.textContent).toContain('gift.days');
+    expect(bubble.textContent).not.toContain('NOVA-GIFT-AAAA');
+
+    fireEvent.click(within(bubble).getByRole('button', { name: 'gift.open' }));
+
+    await waitFor(() => expect(giftMocks.activate).toHaveBeenCalledWith(code));
+    await waitFor(() =>
+      expect(screen.getByTestId('gift-bubble').getAttribute('data-gift-status')).toBe('claimed'),
+    );
+    expect(screen.getByTestId('gift-bubble').textContent).not.toContain('AAAA');
+  });
+
+  it('buys the chosen term and renders it as a gift bubble', async () => {
+    renderChat();
+
+    fireEvent.click(screen.getByRole('button', { name: 'chat.moreActions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'chat.contactInfo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'gift.menu' }));
+    fireEvent.click(screen.getByTestId('gift-plan-premium_90'));
+    fireEvent.click(screen.getByRole('button', { name: 'gift.buy' }));
+
+    await waitFor(() => expect(screen.getByTestId('gift-bubble')).toBeTruthy());
+    expect(screen.getByTestId('gift-bubble').textContent).toContain('gift.awaiting');
+    expect(screen.getByTestId('gift-bubble').textContent).not.toContain('NOVA-GIFT');
+    expect(giftMocks.purchase).toHaveBeenCalledWith('katie', { plan: 'premium_90' });
+  });
+
+  it('opens the gift picker from the direct chat actions menu', () => {
+    renderChat();
+
+    fireEvent.click(screen.getByRole('button', { name: 'chat.moreActions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'chat.contactInfo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'gift.menu' }));
+
+    expect(screen.getByTestId('gift-picker')).toBeTruthy();
+    expect(screen.getByTestId('gift-plan-premium')).toBeTruthy();
+    expect(screen.getByTestId('gift-plan-premium_365')).toBeTruthy();
   });
 });
 
@@ -741,10 +831,10 @@ describe('ChatScreen - group chat and P2P wiring', () => {
     });
 
     openGroupMembers();
-    fireEvent.change(screen.getByLabelText('chat.memberFingerprint'), {
+    fireEvent.change(screen.getByPlaceholderText('Member fingerprint'), {
       target: { value: 'nova_pk_gateway_bot' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'chat.addMember' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add member' }));
     await waitFor(() => expect(screen.getByText('nova_pk_gateway_bot')).toBeTruthy());
 
     await waitFor(() => {
@@ -761,20 +851,20 @@ describe('ChatScreen - group chat and P2P wiring', () => {
     });
 
     openGroupMembers();
-    fireEvent.change(screen.getByLabelText('chat.memberFingerprint'), {
+    fireEvent.change(screen.getByPlaceholderText('Member fingerprint'), {
       target: { value: 'nova_pk_bob' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'chat.addMember' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add member' }));
     await waitFor(() =>
-      expect(screen.getAllByText('chat.systemMemberAdded').length).toBeGreaterThan(0),
+      expect(screen.getAllByText('Member added').length).toBeGreaterThan(0),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'chat.makeAdmin: nova_pk_bob' }));
-    expect(screen.getAllByText('chat.systemMemberPromoted').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Make admin: nova_pk_bob' }));
+    expect(screen.getAllByText('Member promoted').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'chat.removeMember: nova_pk_bob' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove member: nova_pk_bob' }));
     await waitFor(() =>
-      expect(screen.getAllByText('chat.systemMemberRemoved').length).toBeGreaterThan(0),
+      expect(screen.getAllByText('Member removed').length).toBeGreaterThan(0),
     );
     expect(screen.getAllByTestId('system-message').length).toBeGreaterThanOrEqual(3);
   });

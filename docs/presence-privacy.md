@@ -14,16 +14,42 @@ How "who is online" works and what the relay can and cannot learn.
 
 ## What is transmitted
 
-With sharing enabled, each heartbeat (once per minute) sends:
+With sharing enabled, the first heartbeat of a session registers the device's
+Ed25519 signing public key for its presence id (idempotent; the relay refuses
+to replace an already pinned key for that id):
+
+```json
+POST /api/presence/register
+{ "fingerprint": "ph1.<32 hex chars>", "publicKey": "<base64 Ed25519>" }
+```
+
+Each heartbeat (once per minute) then sends:
 
 ```json
 POST /api/presence
-{ "fingerprint": "ph1.<32 hex chars>", "ttlMs": 120000 }
+{
+  "fingerprint": "ph1.<32 hex chars>",
+  "ttlMs": 120000,
+  "signature": "<base64 Ed25519 over the fingerprint string>"
+}
 ```
 
-Nothing else — no name, no IP-derived identifier beyond the connection itself,
-no message content. The server keeps an in-memory `id → { lastSeen, ttlMs }`
-map and deletes entries after the TTL; it stores no history.
+Nothing else — no name, no key material beyond the public signing key, no
+IP-derived identifier beyond the connection itself, no message content. The
+server keeps an in-memory `id → { lastSeen, ttlMs }` map and deletes entries
+after the TTL; it stores no history. Unsigned heartbeats and ids with no
+registered key are rejected with `401`.
+
+Registered keys are kept only as long as they are useful: a key unused for 30
+days is dropped, and when the 5000-entry key store fills, the least recently
+used ids that are not currently online are evicted. Eviction only means that
+id may register a key again — presence is a display hint, never an
+authentication factor, so a re-registration cannot unlock anything.
+
+`GET /api/presence` is rate limited per IP (120/min) and answered with
+`Cache-Control: no-store`; the response is bounded by the same 5000-entry cap
+as the map. The list is opaque (hashed ids, see below), so it cannot be turned
+into a directory of users, but it does reveal how many ids are online.
 
 ## Hashing
 

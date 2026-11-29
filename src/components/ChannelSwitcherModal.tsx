@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {IconCheck as Check, IconPlus as Plus, IconTrash as TrashX} from '@tabler/icons-react';
-import { NovaModal } from '../lib/ui/NovaModal';
+import { NovaModal, Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { Avatar } from '../lib/ui';
 import type { ChannelInfo } from '../types/messenger';
@@ -86,9 +86,9 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
           <div className="flex items-center justify-between rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2">
             {selecting ? (
               <>
-                <span className="text-[11px] font-semibold text-[var(--nova-text-secondary)]">
+                <Typography.Label className="text-[var(--nova-text-secondary)]">
                   {selectedIds.length} / {ownedChannels.length}
-                </span>
+                </Typography.Label>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -97,14 +97,14 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
                         allSelected ? [] : ownedChannels.map((channel) => channel.id),
                       )
                     }
-                    className="text-[11px] font-semibold text-[var(--nova-accent-color)] transition hover:brightness-110"
+                    className="text-[var(--nova-accent-color)] transition hover:brightness-110"
                   >
                     {allSelected ? t('common.deselectAll') : t('common.selectAll')}
                   </button>
                   <button
                     type="button"
                     onClick={exitSelection}
-                    className="text-[11px] font-semibold text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
+                    className="text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
                   >
                     {t('common.cancel')}
                   </button>
@@ -112,9 +112,9 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
               </>
             ) : (
               <>
-                <span className="text-[11px] text-[var(--nova-text-muted)]">
+                <Typography.Label className="text-[var(--nova-text-muted)]">
                   {t('channel.channels')}
-                </span>
+                </Typography.Label>
                 <button
                   type="button"
                   onClick={() => {
@@ -122,7 +122,7 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
                     setSelectedIds([]);
                     setConfirmId(null);
                   }}
-                  className="text-[11px] font-semibold text-[var(--nova-accent-color)] transition hover:brightness-110"
+                  className="text-[var(--nova-accent-color)] transition hover:brightness-110"
                 >
                   {t('common.select')}
                 </button>
@@ -168,23 +168,23 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
                       {channel.name}
                     </span>
                     {channel.isOwned && (
-                      <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">
+                      <Typography.Overline className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[var(--nova-accent-color)]">
                         {t('channel.owned')}
-                      </span>
+                      </Typography.Overline>
                     )}
                     {channel.visibility === 'private' && (
-                      <span className="shrink-0 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-[var(--nova-text-muted)]">
+                      <Typography.Overline className="shrink-0 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-1.5 py-0.5 text-[var(--nova-text-muted)]">
                         {t('channel.privateBadge')}
-                      </span>
+                      </Typography.Overline>
                     )}
                   </div>
-                  <p className="truncate text-[10px] text-[var(--nova-text-muted)]">
+                  <Typography.Caption className="truncate text-[var(--nova-text-muted)]">
                     {channel.description ||
                       t('channel.subscribersCompact', {
                         value: formatSubscribers(channel.subscribers),
                         count: channel.subscribers,
                       })}
-                  </p>
+                  </Typography.Caption>
                 </div>
                 {selecting ? (
                   channel.isOwned && (
@@ -218,7 +218,7 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
                   }}
                   className={`flex h-8 shrink-0 items-center justify-center rounded-full transition ${
                     confirmId === channel.id
-                      ? 'w-14 border border-red-500/40 bg-red-500/15 px-1 text-[9px] font-bold text-red-300'
+                      ? 'w-14 border border-red-500/40 bg-red-500/15 px-1 text-red-300'
                       : 'w-8 border border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-muted)] hover:text-red-400'
                   }`}
                   aria-label={t('channel.deleteChannel')}
@@ -228,7 +228,11 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
                       : t('channel.deleteChannel')
                   }
                 >
-                  {confirmId === channel.id ? t('common.delete') : <TrashX className="h-3.5 w-3.5" />}
+                  {confirmId === channel.id ? (
+                    <Typography.Overline className="font-bold">{t('common.delete')}</Typography.Overline>
+                  ) : (
+                    <TrashX className="h-3.5 w-3.5" />
+                  )}
                 </button>
               )}
             </div>
@@ -238,9 +242,9 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
         {selecting ? (
           confirmingBulk ? (
             <div className="mt-1 space-y-2 rounded-2xl border border-red-500/30 bg-red-500/10 p-2.5">
-              <p className="text-center text-[11px] font-semibold text-red-200">
+              <Typography.Label className="text-center text-red-200">
                 {t('channel.confirmDelete')}
-              </p>
+              </Typography.Label>
               <div className="flex gap-2">
                 <button
                   type="button"

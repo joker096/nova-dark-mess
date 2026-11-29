@@ -38,11 +38,11 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         className={`flex items-center justify-center gap-1.5 px-3 py-2.5 text-[15px] font-medium transition-all duration-200 ${
           variant === 'underline'
             ? activeTab === tab.key
-              ? 'text-[var(--c-primary)]'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              ? 'text-[var(--nova-brand-primary)]'
+              : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
             : activeTab === tab.key
-              ? 'bg-[var(--c-primary)] text-[var(--c-on-primary)] shadow-sm'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-field)]'
+              ? 'bg-[var(--nova-brand-primary)] text-[var(--nova-text-on-accent)] shadow-sm'
+              : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
         } ${tab.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${
           fullWidth ? 'flex-1' : ''
         }`}
@@ -52,11 +52,11 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
           <span className={`text-[12px] font-semibold rounded-full px-1.5 py-0.2 ${
             variant === 'underline'
               ? activeTab === tab.key
-                ? 'bg-[var(--c-primary)] text-[var(--c-on-primary)]'
-                : 'bg-[var(--bg-field)] text-[var(--text-secondary)]'
+                ? 'bg-[var(--nova-brand-primary)] text-[var(--nova-text-on-accent)]'
+                : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)]'
               : activeTab === tab.key
-                ? 'bg-[var(--c-on-primary)]/20 text-[var(--c-on-primary)]'
-                : 'bg-[var(--bg-field)] text-[var(--text-secondary)]'
+                ? 'bg-[var(--nova-text-on-accent)]/20 text-[var(--nova-text-on-accent)]'
+                : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)]'
           }`}>
             {tab.count}
           </span>
@@ -69,14 +69,14 @@ export const NovaSegmentedTabs = forwardRef<HTMLDivElement, NovaSegmentedTabsPro
         ref={ref}
         role="tablist"
         aria-orientation="horizontal"
-        className={`flex items-center gap-1 ${variant === 'pill' ? 'bg-[var(--bg-field)] rounded-[var(--radius-field)] p-1' : 'border-b border-[var(--border-divider)]'} ${fullWidth ? 'w-full' : ''} ${className ?? ''}`}
+        className={`flex items-center gap-1 ${variant === 'pill' ? 'bg-[var(--nova-surface-raised)] rounded-[var(--nova-radius-field)] p-1' : 'border-b border-[var(--nova-border-divider)]'} ${fullWidth ? 'w-full' : ''} ${className ?? ''}`}
         style={style}
         {...props}
       >
         {variant === 'underline' && (
           <div className="relative h-0.5 w-full overflow-hidden">
             <div
-              className="absolute bottom-0 h-[3px] bg-[var(--c-primary)] rounded-full transition-transform duration-200"
+              className="absolute bottom-0 h-[3px] bg-[var(--nova-brand-primary)] rounded-full transition-transform duration-200"
               style={{
                 transform: `translateX(${tabs.findIndex(t => t.key === activeTab) * (100 / tabs.filter(t => !t.disabled).length)}%)`,
                 width: `${100 / tabs.filter(t => !t.disabled).length}%`,

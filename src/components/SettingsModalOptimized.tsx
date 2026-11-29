@@ -1,11 +1,13 @@
-import React, { useState, useCallback, useMemo, useRef, useEffect, Suspense } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { SettingsProvider, useSettings } from '../context/SettingsContext';
 import { getSettingsTabs } from './settings/SettingsRegistry';
 import { SettingsTabs } from './settings/settingsPrimitives';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { IconX as X, IconSettings as SettingsIcon } from '@tabler/icons-react';
+import type { ScreenId } from '../types/navigation';
 
 interface SettingsModalOptimizedProps {
   isOpen: boolean;
@@ -17,7 +19,7 @@ interface SettingsModalOptimizedProps {
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   onBotInstallHandled?: () => void;
   onOpenBotChat?: (botId: string) => void;
-  navigate?: (screen: string, params?: any) => void;
+  navigate?: (screen: ScreenId, params?: any) => void;
 }
 
 const TabContent = React.memo(function TabContent({
@@ -31,7 +33,7 @@ const TabContent = React.memo(function TabContent({
   onOpenAnalytics?: () => void;
   onOpenSites?: () => void;
   onOpenMeshMap?: () => void;
-  navigate?: (screen: string, params?: any) => void;
+  navigate?: (screen: ScreenId, params?: any) => void;
 }) {
   const tabs = getSettingsTabs();
   const tabConfig = tabs.find((t) => t.id === activeTab);
@@ -69,15 +71,14 @@ function SettingsModalInner({
   navigate,
 }: SettingsModalOptimizedProps) {
   const { t } = useLanguage();
-  const { state, subscribe } = useSettings();
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const { state: _state, subscribe: _subscribe } = useSettings();
   const focusTrap = useFocusTrap<HTMLDivElement>(isOpen, onClose);
 
   const [activeTab, setActiveTab] = useState<string>(() => {
     const tabs = getSettingsTabs();
     return tabs[0]?.id || 'general';
   });
-  const [lastFocusedTab, setLastFocusedTab] = useState<string>(activeTab);
+  const [_lastFocusedTab, setLastFocusedTab] = useState<string>(activeTab);
 
   useEffect(() => {
     const tabs = getSettingsTabs();
@@ -102,9 +103,10 @@ function SettingsModalInner({
     return tabs
       .filter((t) => !t.enabled || t.enabled())
       .map((tab) => ({
-        key: tab.id,
-        label: t(tab.label),
+        id: tab.id,
+        label: tab.translationKey ? t(tab.translationKey) : tab.label,
         icon: tab.icon,
+        testId: tab.testId ?? `settings-tab-${tab.id}`,
       }));
   }, [t]);
 
@@ -126,10 +128,7 @@ function SettingsModalInner({
       role="presentation"
     >
       <div
-        ref={(el) => {
-          dialogRef.current = el;
-          focusTrap.current = el;
-        }}
+        ref={focusTrap}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-modal-title"
@@ -143,9 +142,9 @@ function SettingsModalInner({
                 <SettingsIcon className="w-4 h-4" />
               </div>
               <div>
-                <h2 id="settings-modal-title" className="text-sm font-bold leading-tight">
+                <Typography.Title size="sm" as="h2" id="settings-modal-title" className="leading-tight">
                   {t('settings.title')}
-                </h2>
+                </Typography.Title>
                 <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">
                   {t('settings.subtitle')}
                 </p>
@@ -162,7 +161,7 @@ function SettingsModalInner({
           </button>
         </div>
 
-        <div className="shrink-0">
+        <div className="shrink-0 w-full min-w-0">
           <SettingsTabs
             tabs={tabButtons}
             active={activeTab}
@@ -193,9 +192,9 @@ export const SettingsModalOptimized: React.FC<SettingsModalOptimizedProps> = ({
   onOpenSites,
   onOpenMeshMap,
   getBotSession,
-  pendingBotInstall,
-  onBotInstallHandled,
-  onOpenBotChat,
+  pendingBotInstall: _pendingBotInstall,
+  onBotInstallHandled: _onBotInstallHandled,
+  onOpenBotChat: _onOpenBotChat,
   navigate,
 }) => {
   return (

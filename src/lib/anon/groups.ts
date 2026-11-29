@@ -1,12 +1,6 @@
 import { sendAnonMessage, type AnonInvite } from './session';
 import type { AnonTransport, EnqueueResult } from './types';
-import {
-  encodeGroupKeyDistribution,
-  sealGroupMessage,
-  type GroupSession,
-  createGroupSession,
-  rotateGroupSession,
-} from './groupSession';
+import { encodeGroupKeyDistribution, sealGroupMessage, type GroupSession } from './groupSession';
 
 /**
  * Client-side group fan-out.

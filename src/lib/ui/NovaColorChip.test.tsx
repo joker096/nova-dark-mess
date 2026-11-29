@@ -25,7 +25,7 @@ describe('NovaColorChip', () => {
     render(<NovaColorChip selected label="Selected" onClick={vi.fn()}>Selected</NovaColorChip>);
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('aria-pressed', 'true');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/10');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color)]/10');
   });
 
   it('applies locked state with grey text', () => {
@@ -34,7 +34,7 @@ describe('NovaColorChip', () => {
     );
     const btn = container.firstChild as HTMLElement;
     const labelSpan = btn.querySelector('span.text-\\[11px\\]');
-    expect(labelSpan).toHaveClass('text-[var(--text-disabled)]');
+    expect(labelSpan).toHaveClass('text-[var(--nova-text-disabled)]');
   });
 
   it('applies disabled state', () => {
@@ -63,7 +63,7 @@ describe('NovaColorChip', () => {
       <NovaColorChip locked label="Premium" onClick={vi.fn()}>Premium</NovaColorChip>,
     );
     const btn = container.firstChild as HTMLElement;
-    expect(btn.querySelector('span.text-\\[11px\\]')).toHaveClass('text-[var(--text-disabled)]');
+    expect(btn.querySelector('span.text-\\[11px\\]')).toHaveClass('text-[var(--nova-text-disabled)]');
   });
 
   it('forwards ref to button element', () => {

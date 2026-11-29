@@ -1,5 +1,5 @@
 import { P2PSignalingClient, SignalingMessage } from './signaling';
-import { setTurnServers, TURN_SERVERS, P2PMessengerChannel } from './webrtc';
+import { P2PMessengerChannel } from './webrtc';
 
 export type MediaCallMode = 'voice' | 'video';
 
@@ -169,7 +169,7 @@ export class GroupCallManager {
   }
 
   private getOrCreatePeerConnection(peerFingerprint: string): RTCPeerConnection {
-    const channel = this.getOrCreateChannel(peerFingerprint);
+    const _channel = this.getOrCreateChannel(peerFingerprint);
     // Access the internal peer connection - we'll need to add a getter or use the channel's methods
     // For now, the channel manages the peer connection internally
     return null as any; // Channel handles PC internally
@@ -214,7 +214,7 @@ export class GroupCallManager {
     if (msg.targetFingerprint !== this.options.localFingerprint) return;
 
     const peerFingerprint = msg.senderFingerprint;
-    const channel = this.getOrCreateChannel(peerFingerprint);
+    const _channel = this.getOrCreateChannel(peerFingerprint);
 
     try {
       if (msg.type === 'group-call-invite') {
@@ -431,7 +431,7 @@ export class GroupCallManager {
 
       // Replace video track in all peer connections
       const videoTrack = screenStream.getVideoTracks()[0];
-      for (const [fingerprint, channel] of this.channels) {
+      for (const [_fingerprint, channel] of this.channels) {
         const pc = (channel as any).pc;
         if (!pc) continue;
 
@@ -462,7 +462,7 @@ export class GroupCallManager {
     // Restore camera track
     if (this.localStream) {
       const videoTrack = this.localStream.getVideoTracks()[0];
-      for (const [fingerprint, channel] of this.channels) {
+      for (const [_fingerprint, channel] of this.channels) {
         const pc = (channel as any).pc;
         if (!pc) continue;
 
@@ -527,7 +527,7 @@ export class GroupCallManager {
     this.localScreenStream = null;
     this.isScreenSharing = false;
 
-    for (const [fingerprint, channel] of this.channels) {
+    for (const [_fingerprint, channel] of this.channels) {
       channel.close();
     }
     this.channels.clear();

@@ -60,7 +60,7 @@ export const NovaDateSeparator = forwardRef<HTMLDivElement, NovaDateSeparatorPro
         {...props}
       >
         <span
-          className="px-3 py-0.5 rounded-full text-[13px] font-medium text-[var(--text-secondary)] bg-[var(--bg-field)] backdrop-blur-sm"
+          className="px-3 py-0.5 rounded-full text-[13px] font-medium text-[var(--nova-text-secondary)] bg-[var(--nova-surface-raised)] backdrop-blur-sm"
           style={{
             boxShadow: sticky ? '0 2px 8px rgba(0,0,0,0.1)' : 'none',
           } as React.CSSProperties}

@@ -45,16 +45,14 @@ function safeStorage(): Storage | null {
 }
 
 function loadTrackers(): Map<string, SenderTracker> {
-  console.log('[rateLimit] loadTrackers, sessionTrackers:', sessionTrackers?.size ?? 'null');
-  if (sessionTrackers !== null) {
-    console.log('[rateLimit] returning cached, size:', sessionTrackers.size);
-    return new Map(sessionTrackers);
-  }
+  // The in-memory map is the authoritative copy once loaded: reading it back
+  // from localStorage on every message was both slow and lost nothing, while
+  // the previous "cache" was written and immediately invalidated.
+  if (sessionTrackers !== null) return sessionTrackers;
   const storage = safeStorage();
   if (!storage) return new Map();
   try {
     const raw = JSON.parse(storage.getItem(STORAGE_KEY) || '{}');
-    console.log('[rateLimit] loaded from storage:', raw);
     if (!raw || typeof raw !== 'object') return new Map();
     const map = new Map<string, SenderTracker>();
     const now = Date.now();
@@ -71,7 +69,7 @@ function loadTrackers(): Map<string, SenderTracker> {
         map.set(key, tracker);
       }
     }
-    console.log('[rateLimit] parsed map size:', map.size);
+    sessionTrackers = map;
     return map;
   } catch {
     return new Map();
@@ -79,23 +77,21 @@ function loadTrackers(): Map<string, SenderTracker> {
 }
 
 function saveTrackers(map: Map<string, SenderTracker>): void {
-  sessionTrackers = new Map(map);
+  if (map.size > MAX_TRACKERS) {
+    const now = Date.now();
+    const entries = Array.from(map.entries())
+      .filter(([, v]) => now - v.lastUpdated < DEFAULT_RATE_LIMIT_CONFIG.ttlMs)
+      .sort((a, b) => b[1].lastUpdated - a[1].lastUpdated)
+      .slice(0, MAX_TRACKERS);
+    map = new Map(entries);
+  }
+  sessionTrackers = map;
   const storage = safeStorage();
   if (!storage) return;
   try {
-    if (map.size > MAX_TRACKERS) {
-      const now = Date.now();
-      const entries = Array.from(map.entries())
-        .filter(([, v]) => now - v.lastUpdated < DEFAULT_RATE_LIMIT_CONFIG.ttlMs)
-        .sort((a, b) => b[1].lastUpdated - a[1].lastUpdated)
-        .slice(0, MAX_TRACKERS);
-      map = new Map(entries);
-    }
-    const obj = Object.fromEntries(map);
-    storage.setItem(STORAGE_KEY, JSON.stringify(obj));
-    sessionTrackers = null;
+    storage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(map)));
   } catch {
-    // Storage unavailable, keep in memory
+    // Storage unavailable, keep the in-memory copy
   }
 }
 

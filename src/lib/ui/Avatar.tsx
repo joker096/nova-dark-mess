@@ -10,10 +10,10 @@
  * - Custom fallback colors, special channel icons
  */
 
-import { forwardRef, useMemo, type HTMLAttributes } from 'react';
+import { forwardRef, memo, useMemo, type HTMLAttributes } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
 
-export type AvatarSize = 'xs' | 'sm' | 's' | 'md' | 'm' | 'lg' | 'l' | 'xl' | number;
+export type AvatarSize = 'xs' | 'sm' | 's' | 'md' | 'm' | 'lg' | 'l' | 'xl' | '2xl' | number;
 export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away';
 
 const SIZE_PX_MAP: Record<string, number> = {
@@ -25,6 +25,7 @@ const SIZE_PX_MAP: Record<string, number> = {
   lg: 56,
   l: 56,
   xl: 80,
+  '2xl': 120,
 };
 
 const STATUS_SIZE_MAP: Record<number, number> = {
@@ -34,6 +35,7 @@ const STATUS_SIZE_MAP: Record<number, number> = {
   40: 12,
   56: 14,
   80: 18,
+  120: 24,
 };
 
 export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
@@ -69,6 +71,10 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   style?: React.CSSProperties;
   /** Force use of initials even if src provided */
   forceInitials?: boolean;
+  /** Show border for separation on similar backgrounds */
+  border?: boolean;
+  /** Show loading skeleton while image loads */
+  loading?: boolean;
 }
 
 function getInitials(name: string): string {
@@ -81,9 +87,9 @@ function getInitials(name: string): string {
 }
 
 const CHANNEL_COLORS = [
-  'var(--c-name-1)', 'var(--c-name-2)', 'var(--c-name-3)',
-  'var(--c-name-4)', 'var(--c-name-5)', 'var(--c-name-6)',
-  'var(--c-name-7)', 'var(--c-name-8)',
+  'var(--nova-name-1)', 'var(--nova-name-2)', 'var(--nova-name-3)',
+  'var(--nova-name-4)', 'var(--nova-name-5)', 'var(--nova-name-6)',
+  'var(--nova-name-7)', 'var(--nova-name-8)',
 ];
 
 function getColorFromName(name: string): string {
@@ -123,6 +129,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
       className,
       style,
       forceInitials = false,
+      border = false,
+      loading = false,
       ...props
     },
     ref
@@ -142,7 +150,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     const fallbackBgColor = useMemo(() => {
       if (fallbackColor) return fallbackColor;
       if (name) return getColorFromName(name);
-      return 'var(--c-primary)';
+      return 'var(--nova-brand-primary)';
     }, [fallbackColor, name]);
 
     const initials = name ? getInitials(name) : '?';
@@ -157,6 +165,13 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
     const renderSingleAvatar = () => {
       const hasImage = !forceInitials && isImageUrl(src);
       const isUkraine = isUkraineChannel;
+
+      // Loading skeleton
+      if (loading && hasImage) {
+        return (
+          <div className="w-full h-full rounded-full animate-pulse bg-[var(--nova-surface-raised)]" />
+        );
+      }
 
       if (hasImage) {
         return (
@@ -186,7 +201,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
           className="w-full h-full rounded-full flex items-center justify-center font-semibold select-none"
           style={{
             backgroundColor: fallbackBgColor,
-            color: 'var(--c-on-primary)',
+            color: 'var(--nova-text-on-accent)',
             fontSize: `${fontSize}px`,
           } as React.CSSProperties}
         >
@@ -200,7 +215,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         {groupAvatars.map((source, i) => (
           <div
             key={source}
-            className="relative shrink-0 rounded-full overflow-hidden border-2 border-[var(--bg-surface)] shadow-sm"
+            className="relative shrink-0 rounded-full overflow-hidden border-2 border-[var(--nova-surface)] shadow-sm"
             style={{
               width: sizePx,
               height: sizePx,
@@ -218,7 +233,7 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         ))}
         {groupSources && groupSources.length > maxGroupAvatars && (
           <div
-            className="flex shrink-0 items-center justify-center rounded-full border-2 border-[var(--bg-surface)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] font-semibold"
+            className="flex shrink-0 items-center justify-center rounded-full border-2 border-[var(--nova-surface)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] font-semibold"
             style={{
               width: sizePx,
               height: sizePx,
@@ -246,21 +261,21 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         } as React.CSSProperties}
         {...props}
       >
-        <div className="relative w-full h-full rounded-full overflow-hidden">
+        <div className={`relative w-full h-full rounded-full overflow-hidden ${border ? 'border border-[var(--nova-border-subtle)]' : ''}`}>
           {avatarContent}
         </div>
 
         {shouldShowStatus && effectiveStatus !== 'offline' && !showGroup && (
           <span
-            className="absolute bottom-0 right-0 rounded-full border-2 border-[var(--bg-surface)] flex items-center justify-center"
+            className="absolute bottom-0 right-0 rounded-full border-2 border-[var(--nova-surface)] flex items-center justify-center"
             style={{
               width: statusDotSize,
               height: statusDotSize,
               backgroundColor:
-                effectiveStatus === 'online' ? 'var(--online)' :
-                effectiveStatus === 'busy' ? 'var(--danger)' :
-                effectiveStatus === 'away' ? 'var(--warning)' :
-                'var(--text-secondary)',
+                effectiveStatus === 'online' ? 'var(--nova-online)' :
+                effectiveStatus === 'busy' ? 'var(--nova-danger)' :
+                effectiveStatus === 'away' ? 'var(--nova-warning)' :
+                'var(--nova-text-secondary)',
             } as React.CSSProperties}
             aria-label={`Status: ${effectiveStatus}`}
           />
@@ -273,3 +288,20 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
 );
 
 Avatar.displayName = 'Avatar';
+
+export default memo(Avatar, (prev, next) => {
+  return (
+    prev.src === next.src &&
+    prev.name === next.name &&
+    prev.size === next.size &&
+    prev.status === next.status &&
+    prev.fallbackColor === next.fallbackColor &&
+    prev.border === next.border &&
+    prev.loading === next.loading &&
+    prev.groupSources === next.groupSources &&
+    prev.groupNames === next.groupNames &&
+    prev.maxGroupAvatars === next.maxGroupAvatars &&
+    prev.className === next.className &&
+    prev.style === next.style
+  );
+});

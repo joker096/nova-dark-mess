@@ -9,6 +9,10 @@ import type { AdCampaign } from './types';
 import { cachedFetch } from '../../lib/api';
 
 const AD_SERVER_URL = (import.meta.env.VITE_AD_SERVER_URL || 'http://localhost:8082').replace(/\/+$/, '');
+// Ad revenue aggregates are staff-only on the server. Set this only in trusted
+// operator builds: a VITE_ value ends up in the shipped JavaScript, so a public
+// build must leave it empty and simply show no revenue numbers.
+const AD_STATS_TOKEN = (import.meta.env.VITE_AD_STATS_TOKEN || '').trim();
 
 interface AdServerAd {
   creative_id: string;
@@ -94,7 +98,8 @@ export async function recordImpression(campaignId: string, creativeId: string, c
 
 /**
  * Fetch ad statistics for a channel (impressions, clicks, revenue).
- * Returns null if the ad server is unreachable or no stats available.
+ * Returns null when no stats token is configured, the ad server is unreachable,
+ * or the server does not accept the token — the caller shows "no data".
  */
 export interface AdStats {
   impressions: number;
@@ -106,13 +111,14 @@ export interface AdStats {
 }
 
 export async function fetchAdStats(channelId: string, fromMs?: number, toMs?: number): Promise<AdStats | null> {
+  if (!AD_STATS_TOKEN) return null;
   try {
     const params = new URLSearchParams({ channel_id: channelId });
     if (fromMs) params.append('from', String(fromMs));
     if (toMs) params.append('to', String(toMs));
     
     const res = await fetch(`${AD_SERVER_URL}/v1/ads/stats?${params.toString()}`, {
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', Authorization: `Bearer ${AD_STATS_TOKEN}` },
       signal: AbortSignal.timeout(5_000),
     });
     if (!res.ok) return null;

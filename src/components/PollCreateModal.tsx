@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  IconPlus as Plus,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconHelpCircle as HelpCircle,
-  IconCheck as Check,
-  IconChartBar as BarChart,
-  IconChartBar as BarChart2,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconPlus as Plus, IconHelpCircle as HelpCircle, IconCheck as Check, IconChartBar as BarChart2, IconTrash as TrashX } from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
 import { PollData, PollOption } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
@@ -148,7 +139,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               type="button"
               onClick={() => setError(null)}
               className="text-rose-400 hover:text-white"
-              aria-label="Dismiss error"
+              aria-label={t('poll.dismissError')}
             >
               ✕
             </button>

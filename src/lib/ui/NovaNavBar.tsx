@@ -33,7 +33,7 @@ export const NovaNavBar = forwardRef<HTMLDivElement, NovaNavBarProps>(
       <button
         type="button"
         onClick={onBack}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         aria-label={backLabel}
         title={backLabel}
       >
@@ -43,11 +43,11 @@ export const NovaNavBar = forwardRef<HTMLDivElement, NovaNavBarProps>(
 
     const titleElement = title && (
       <div className="min-w-0 flex flex-col">
-        <h1 className="text-[16px] font-semibold leading-tight tracking-tight text-[var(--text-primary)] truncate">
+        <h1 className="text-[16px] font-semibold leading-tight tracking-tight text-[var(--nova-text-primary)] truncate">
           {title}
         </h1>
         {subtitle && (
-          <span className="text-[11px] leading-tight text-[var(--text-tertiary)] truncate">
+          <span className="text-[11px] leading-tight text-[var(--nova-text-tertiary)] truncate">
             {subtitle}
           </span>
         )}
@@ -57,7 +57,7 @@ export const NovaNavBar = forwardRef<HTMLDivElement, NovaNavBarProps>(
     return (
       <header
         ref={ref}
-        className={`flex items-center justify-between gap-2 h-[52px] px-3 sm:px-4 bg-[var(--bg-screen)]/90 backdrop-blur-xl shrink-0 ${showDivider ? 'border-b border-[var(--border-divider)]' : ''} ${className ?? ''}`}
+        className={`flex items-center justify-between gap-2 h-[52px] px-3 sm:px-4 bg-[var(--nova-canvas)]/90 backdrop-blur-xl shrink-0 ${showDivider ? 'border-b border-[var(--nova-border-divider)]' : ''} ${className ?? ''}`}
         style={style}
         {...props}
       >

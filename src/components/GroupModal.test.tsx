@@ -6,7 +6,15 @@ import { GroupModal } from './GroupModal';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string) => key,
+    t: (key: string) => {
+      if (key === 'group.create') return 'Create group';
+      if (key === 'group.addMember') return 'Add member';
+      if (key === 'group.settings') return 'Settings';
+      if (key === 'group.members') return 'Members';
+      if (key === 'group.namePlaceholder') return 'Group name';
+      if (key === 'common.close') return 'Close';
+      return key;
+    },
     language: 'en',
     changeLanguage: vi.fn(),
     languages: [],
@@ -90,7 +98,7 @@ describe('GroupModal', () => {
   it('renders create tab on fresh open', () => {
     render(<GroupModal isOpen onClose={vi.fn()} />);
     // Check for the create tab button (first button with this role)
-    const createTabs = screen.getAllByRole('button', { name: 'group.create' });
+    const createTabs = screen.getAllByRole('button', { name: 'Create group' });
     expect(createTabs.length).toBeGreaterThanOrEqual(1);
     expect(createTabs[0]).toBeVisible();
     expect(screen.getByPlaceholderText('Group name')).toBeVisible();
@@ -115,13 +123,13 @@ describe('GroupModal', () => {
     };
 
     render(<GroupModal isOpen existingGroup={existingGroup} onClose={vi.fn()} />);
-    expect(screen.getByText('group.settings')).toBeVisible();
-    expect(screen.getByText('group.members')).toBeVisible();
+    expect(screen.getByText('Settings')).toBeVisible();
+    expect(screen.getByText('Members')).toBeVisible();
   });
 
   it('adds member when add button clicked', () => {
     render(<GroupModal isOpen onClose={vi.fn()} />);
-    const addButton = screen.getByText('group.addMember');
+    const addButton = screen.getByText('Add member');
     // Initial members are "You", "Bob", "Carol" - no "Member 4" yet
     expect(screen.queryAllByText('Member 4').length).toBe(0);
     fireEvent.click(addButton);
@@ -131,7 +139,7 @@ describe('GroupModal', () => {
 
   it('enables create button when name and members provided', () => {
     render(<GroupModal isOpen onClose={vi.fn()} />);
-    const buttons = screen.getAllByRole('button', { name: 'group.create' });
+    const buttons = screen.getAllByRole('button', { name: 'Create group' });
     const submitBtn = buttons.find(btn => btn.hasAttribute('disabled'));
     expect(submitBtn).toBeDisabled();
 
@@ -161,28 +169,29 @@ describe('GroupModal', () => {
     };
 
     render(<GroupModal isOpen existingGroup={existingGroup} onClose={vi.fn()} />);
-    await waitFor(() => expect(screen.getByText('group.members')).toBeVisible());
-    fireEvent.click(screen.getByText('group.members'));
-    await waitFor(() => expect(screen.getByText('group.members (3)')).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Members')).toBeVisible());
+    fireEvent.click(screen.getByText('Members'));
+    await waitFor(() => expect(screen.getByText('Members (3)')).toBeVisible());
   });
 
   it('closes on close button click', () => {
     const onClose = vi.fn();
     render(<GroupModal isOpen onClose={onClose} />);
-    fireEvent.click(screen.getByLabelText('common.close'));
+    fireEvent.click(screen.getByLabelText('Close'));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('shows error when creating group without name', () => {
     render(<GroupModal isOpen onClose={vi.fn()} />);
-    // The submit button should be disabled when group name is empty (members are pre-populated)
-    const buttons = screen.getAllByRole('button', { name: 'group.create' });
-    const submitBtn = buttons.find(btn => btn.hasAttribute('disabled'));
-    expect(submitBtn).toBeDefined();
+    // The submit button has flex-1 class and is the one that gets enabled/disabled
+    // Find it by class (second "Create group" button is the submit)
+    const submitBtn = screen.getAllByRole('button', { name: 'Create group' })[1];
     expect(submitBtn).toBeDisabled();
     
-    // Enter a name to enable the button
+    // Enter a name to enable the submit button
     fireEvent.change(screen.getByPlaceholderText('Group name'), { target: { value: 'Test Group' } });
-    expect(submitBtn).toBeEnabled();
+    // Re-query to get fresh state
+    const newSubmitBtn = screen.getAllByRole('button', { name: 'Create group' })[1];
+    expect(newSubmitBtn).toBeEnabled();
   });
 });

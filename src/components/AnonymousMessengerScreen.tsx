@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconPaperclip as Paperclip, IconPhone as Phone, IconSend as Send, IconShieldCheck as ShieldCheck, IconVideo as Video} from '@tabler/icons-react';
+import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconPaperclip as Paperclip, IconPhone as Phone, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash as Trash2, IconVideo as Video} from '@tabler/icons-react';
 import { toDataURL } from 'qrcode';
 import { useLanguage } from '../context/LanguageContext';
 import { sanitizeDownloadMime } from '../lib/security/safeUrl';
@@ -29,7 +29,7 @@ import {
   type LocalInbox} from '../lib/anon/pairing';
 import { decodeInvite, encodeInvite, isAllowedRelayUrl } from '../lib/anon/session';
 import { buildContactInviteUrl, buildNativeContactInviteUrl, parseDeepLink, parseDeepLinkFromHash } from '../lib/network/deepLinks';
-import { isTauriRuntime } from '../lib/network/tauriDeepLinks';
+
 import {
   blockSender,
   createAbuseReportSubmission,
@@ -47,6 +47,8 @@ import { relayRateLimitRemainingMs } from '../lib/anon/httpRelay';
 import { getRateLimitStatus, recordMessage, unblockSenderRateLimit } from '../lib/anon/rateLimit';
 import { checkTorRunning, isOnionUrl } from '../lib/anon/tor';
 import { uint8ToBase64 } from '../lib/anon/packet';
+import { Typography } from '../lib/ui';
+import { SwipeableListItem } from './chat/SwipeableListItem';
 import {
   assembleFile,
   createFileEnvelopes,
@@ -70,7 +72,17 @@ import {
   shouldEmitCoverTraffic,
   type BatteryStatus,
   type PrivacyPrefs} from '../lib/network/privacyMode';
-import { clearPendingPremiumGiftOrder, purchasePremiumGiftCode } from '../lib/premium';
+import { clearPendingPremiumGiftOrder, purchasePremiumGiftCode, activatePremiumLicense } from '../lib/premium';
+import { GiftBubble } from './chat/GiftBubble';
+import { logSentGift } from '../lib/social/giftLog';
+import {
+  encodeGiftMessage,
+  markGiftMessage,
+  decodeGiftMessage,
+  decodeGiftClaimed,
+  getGiftPlan,
+} from '../lib/gifts';
+import type { GiftData, GiftPlanId } from '../types/messenger';
 
 const STORAGE_KEY = 'anon_messenger_state_v1';
 const FAILURES_KEY = 'anon_relay_failures_v1';
@@ -135,6 +147,7 @@ interface StoredMessage {
   createdAt: number;
   status?: 'queued' | 'sent' | 'error';
   file?: StoredFile;
+  gift?: GiftData;
 }
 
 interface StoredContact {
@@ -363,6 +376,7 @@ export const AnonymousMessengerScreen: React.FC<{
   const [isBusy, setIsBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const [openingGiftId, setOpeningGiftId] = useState<string | null>(null);
   // Identity keys the spam limiter paused during this session. The limiter
   // itself persists to localStorage, so the list is only a render trigger.
   const [rateLimitedKeys, setRateLimitedKeys] = useState<string[]>([]);
@@ -404,7 +418,7 @@ export const AnonymousMessengerScreen: React.FC<{
     let cancelled = false;
     const load = async () => {
       try {
-        if (!dbInstance.isReady()) throw new Error('Encrypted local storage is unavailable');
+        if (!dbInstance.isReady()) throw new Error(t('anonymous.encryptedStorageUnavailable'));
         const stored = await dbInstance.loadSetting<AnonymousMessengerState>(STORAGE_KEY);
         const defaultSettings = { ...EMPTY_SETTINGS, relayUrl: defaultRelayUrl() };
         const storedSettings =
@@ -461,7 +475,7 @@ export const AnonymousMessengerScreen: React.FC<{
   }, [initialInvite]);
 
   const persist = useCallback(async (next: AnonymousMessengerState) => {
-    if (!dbInstance.isReady()) throw new Error('Encrypted local storage is unavailable');
+    if (!dbInstance.isReady()) throw new Error(t('anonymous.encryptedStorageUnavailable'));
     await dbInstance.saveSetting(STORAGE_KEY, next);
     stateRef.current = next;
     setState(next);
@@ -746,7 +760,7 @@ export const AnonymousMessengerScreen: React.FC<{
     setStatus('');
     try {
       const invite = decodeInvite(inviteCodeFromInput(inviteInput));
-      if (!invite) throw new Error('Invite is invalid or expired.');
+      if (!invite) throw new Error(t('anonymous.inviteInvalidOrExpired'));
       const current = stateRef.current;
       if (current.contacts.some((entry) => entry.id === invite.queueId)) {
         throw new Error(t('anonymous.alreadyAdded'));
@@ -771,7 +785,7 @@ export const AnonymousMessengerScreen: React.FC<{
           ? { transport: backupTransport, relayUrl: backupEndpoint.url }
           : undefined,
       );
-      if (!prepared) throw new Error('Could not accept this invite.');
+      if (!prepared) throw new Error(t('anonymous.couldNotAcceptInvite'));
       const contact: Contact = {
         ...prepared,
         inbox: {
@@ -1135,6 +1149,46 @@ export const AnonymousMessengerScreen: React.FC<{
               acknowledgements.set(inbox.queueId, bucket);
               continue;
             }
+            const giftPayload = decodeGiftMessage(packet.body);
+            let messageBody = packet.body;
+            let messageGift: GiftData | undefined;
+            if (giftPayload) {
+              messageGift = {
+                code: giftPayload.code,
+                plan: giftPayload.plan,
+                days: giftPayload.days,
+                note: giftPayload.note,
+                status: 'unclaimed',
+              };
+            } else {
+              // A sender's confirmation that a previously sent gift was claimed.
+              const claimedGiftId = decodeGiftClaimed(packet.body);
+              if (claimedGiftId) {
+                next = {
+                  ...next,
+                  contacts: next.contacts.map((entry) =>
+                    entry.id === contactId
+                      ? {
+                          ...entry,
+                          messages: entry.messages.map((m) =>
+                            m.id === claimedGiftId && m.gift
+                              ? {
+                                  ...m,
+                                  gift: { ...m.gift, status: 'claimed', claimedAt: Date.now(), code: undefined },
+                                }
+                              : m,
+                          ),
+                        }
+                      : entry,
+                  ),
+                };
+                changed = true;
+                const bucket = acknowledgements.get(inbox.queueId) ?? { inbox, packetIds: [] };
+                bucket.packetIds.push(packet.packetId);
+                acknowledgements.set(inbox.queueId, bucket);
+                continue;
+              }
+            }
             next = {
               ...next,
               contacts: next.contacts.map((entry) =>
@@ -1145,9 +1199,10 @@ export const AnonymousMessengerScreen: React.FC<{
                         ...entry.messages,
                         {
                           id: packet.packetId,
-                          body: packet.body,
+                          body: messageBody,
                           fromMe: false,
                           createdAt: Date.now(),
+                          gift: messageGift,
                         },
                       ].slice(-MAX_STORED_MESSAGES),
                     }
@@ -1479,7 +1534,7 @@ export const AnonymousMessengerScreen: React.FC<{
         signingPublicKey: queueSigningKey,
         category: reportCategory,
       });
-      if (!report) throw new Error('Could not create an anonymous abuse report.');
+      if (!report) throw new Error(t('anonymous.couldNotCreateAbuseReport'));
       if (!report.reportId || !transport?.submitAbuseReport) {
         setStatus(t('anonymous.reportUploadFailed'));
         return;
@@ -1669,11 +1724,33 @@ export const AnonymousMessengerScreen: React.FC<{
       return;
     }
 
-    const body = t('anonymous.giftMessage', { code: gift.code });
+    // The code travels only inside the encoded E2EE payload: never as plain
+    // message body, never in the chat-list preview or localStorage text.
+    const plan: GiftPlanId = 'premium';
+    const { days } = getGiftPlan(plan) ?? { days: 30 };
+    const body = encodeGiftMessage({
+      messageId: gift.messageId,
+      code: gift.code,
+      plan,
+      days,
+    });
+    const giftData: GiftData = {
+      code: gift.code,
+      plan,
+      days,
+      status: 'unclaimed',
+    };
     const existing = entry.messages.find((message) => message.id === gift.messageId);
     const queued: StoredMessage = existing
-      ? { ...existing, status: 'queued' }
-      : { id: gift.messageId, body, fromMe: true, createdAt: gift.createdAt, status: 'queued' };
+      ? { ...existing, status: 'queued', gift: giftData }
+      : {
+          id: gift.messageId,
+          body,
+          fromMe: true,
+          createdAt: gift.createdAt,
+          status: 'queued',
+          gift: giftData,
+        };
     const queuedState: AnonymousMessengerState = {
       ...stateRef.current,
       contacts: stateRef.current.contacts.map((contact) =>
@@ -1719,6 +1796,16 @@ export const AnonymousMessengerScreen: React.FC<{
       ),
       pendingPremiumGift: sent ? undefined : gift,
     };
+    if (sent) {
+      logSentGift({
+        messageId: gift.messageId,
+        peer: entry.contact.peerInvite.queueId,
+        peerName: entry.contact.peerInvite.displayName ?? undefined,
+        plan: giftData.plan,
+        days: giftData.days,
+        status: 'unclaimed',
+      });
+    }
     try {
       await persist(updatedState);
     } catch (persistError) {
@@ -1731,6 +1818,63 @@ export const AnonymousMessengerScreen: React.FC<{
     }
     if (sent) setStatus(t('anonymous.giftSent'));
     else setError(sendError ? friendlyError(sendError) : t('anonymous.giftDeliveryFailed'));
+  };
+
+  /** Redeems the gift code on this device and tells the sender it is done. */
+  const handleOpenGift = async (message: StoredMessage) => {
+    const code = message.gift?.code;
+    if (!code || openingGiftId) return;
+
+    setOpeningGiftId(message.id);
+    try {
+      const result = await activatePremiumLicense(code);
+      if (!result.ok) {
+        const reason = String(result.error || '');
+        setError(
+          reason.includes('expired')
+            ? t('gift.expired')
+            : reason.includes('already')
+              ? t('gift.already')
+              : reason.includes('device')
+                ? t('gift.deviceMismatch')
+                : t('gift.activationFailed'),
+        );
+        return;
+      }
+
+      setState((prev) => ({
+        ...prev,
+        contacts: prev.contacts.map((entry) =>
+          entry.id === selectedContactId
+            ? {
+                ...entry,
+                messages: entry.messages.map((m) =>
+                  m.id === message.id && m.gift
+                    ? { ...m, gift: { ...m.gift, status: 'claimed', claimedAt: Date.now(), code: undefined } }
+                    : m,
+                ),
+              }
+            : entry,
+        ),
+      }));
+      const selected = selectedContact;
+      if (selected) {
+        const claimTransport = getTransport(selected.contact.peerInvite.relayUrl);
+        if (claimTransport) {
+          void sendContactMessage(
+            claimTransport,
+            selected.contact,
+            markGiftMessage(message.id),
+            { standbyTransport: null },
+          ).catch(() => undefined);
+        }
+      }
+      setStatus(t('gift.activatedToast'));
+    } catch {
+      setError(t('gift.activationFailed'));
+    } finally {
+      setOpeningGiftId(null);
+    }
   };
 
   const giftPremiumToSelectedContact = async () => {
@@ -1881,9 +2025,9 @@ export const AnonymousMessengerScreen: React.FC<{
             // explanation, so name the control after the mode itself.
             aria-label={t('anonymous.localModeTitle')}
             title={t('anonymous.localModeNote')}
-            className="ml-auto shrink-0 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-[10px] font-medium text-sky-200 hover:bg-sky-400/20"
+            className="ml-auto shrink-0 rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-sky-200 hover:bg-sky-400/20"
           >
-            {t('anonymous.localModeBadge', { contacts: localOnlyContacts.length, pending: localPendingInvitesCount })}
+            <Typography.Overline>{t('anonymous.localModeBadge', { contacts: localOnlyContacts.length, pending: localPendingInvitesCount })}</Typography.Overline>
           </button>
         )}
       </header>
@@ -1909,7 +2053,7 @@ export const AnonymousMessengerScreen: React.FC<{
             </button>
           </div>
           {localOnlyContacts.length === 0 ? (
-            <p className="pt-2 text-[11px] text-white/45">{t('anonymous.noLocalContacts')}</p>
+            <Typography.Caption className="pt-2 text-white/45">{t('anonymous.noLocalContacts')}</Typography.Caption>
           ) : (
             <ul className="mt-2 space-y-1">
               {localOnlyContacts.map((entry) => {
@@ -1942,9 +2086,9 @@ export const AnonymousMessengerScreen: React.FC<{
             </ul>
           )}
           {localPendingInvitesCount > 0 && (
-            <p className="pt-2 text-[11px] text-sky-200/70">
+            <Typography.Caption className="pt-2 text-sky-200/70">
               {t('anonymous.localPendingNote', { count: localPendingInvitesCount })}
-            </p>
+            </Typography.Caption>
           )}
         </section>
       )}
@@ -1954,7 +2098,7 @@ export const AnonymousMessengerScreen: React.FC<{
           <div className="space-y-1 rounded-2xl border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/[0.06] p-3">
             <h2 className="text-xs font-semibold text-white">{t('anonymous.setupTitle')}</h2>
             <p className="text-xs leading-relaxed text-white/60">{t('anonymous.pairingGuide')}</p>
-            <p className="pt-1 text-[11px] leading-relaxed text-amber-200/75">{t('anonymous.privacyNote')}</p>
+            <Typography.Caption className="pt-1 leading-relaxed text-amber-200/75">{t('anonymous.privacyNote')}</Typography.Caption>
           </div>
           <div className="space-y-3 rounded-2xl border border-white/10 bg-[#11131a] p-3">
             {usesLocalMode ? (
@@ -1965,9 +2109,9 @@ export const AnonymousMessengerScreen: React.FC<{
                 className="rounded-xl border border-sky-400/25 bg-sky-400/10 p-3 focus:outline-none"
               >
                 <h2 className="text-xs font-semibold text-sky-100">{t('anonymous.localModeTitle')}</h2>
-                <p className="pt-1 text-[11px] leading-relaxed text-sky-100/80">
+                <Typography.Caption className="pt-1 leading-relaxed text-sky-100/80">
                   {t('anonymous.localModeNote')}
-                </p>
+                </Typography.Caption>
                 {!advancedOpen && (
                   <button
                     type="button"
@@ -2061,7 +2205,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       {qrError ? t('anonymous.qrFailed') : t('anonymous.qrLoading')}
                     </p>
                   )}
-                  {qrError && <p className="text-center text-[10px] text-red-600">{qrError}</p>}
+                  {qrError && <Typography.Caption className="text-center text-red-600">{qrError}</Typography.Caption>}
                   <p className="text-center text-xs text-black/70">{t('anonymous.showQr')}</p>
                 </div>
               </div>
@@ -2157,7 +2301,7 @@ export const AnonymousMessengerScreen: React.FC<{
                   />
                 </label>
               ))}
-              <p className="text-[11px] leading-relaxed text-white/45">{t('anonymous.pushTokenHint')}</p>
+              <Typography.Caption className="leading-relaxed text-white/45">{t('anonymous.pushTokenHint')}</Typography.Caption>
               <label className="flex items-center gap-2 text-xs text-white/60">
                 <input
                   type="checkbox"
@@ -2170,7 +2314,7 @@ export const AnonymousMessengerScreen: React.FC<{
                 />
                 <span>{t('anonymous.torRouting')}</span>
               </label>
-              <p className="text-[11px] leading-relaxed text-white/45">{t('anonymous.torHint')}</p>
+              <Typography.Caption className="leading-relaxed text-white/45">{t('anonymous.torHint')}</Typography.Caption>
               <button
                 type="button"
                 onClick={() => void checkRelayConnection()}
@@ -2227,32 +2371,22 @@ export const AnonymousMessengerScreen: React.FC<{
                   entry.contact.peerInvite.displayName?.trim() ||
                   `Contact ${entry.id.slice(-6)}`;
                 return (
-                  <div
+                  <SwipeableListItem
                     key={entry.id}
-                    className={`flex items-center gap-1 ${
-                      selectedContactId === entry.id ? 'bg-white/10' : ''
-                    }`}
+                    itemId={entry.id}
+                    isSelected={selectedContactId === entry.id}
+                    onPress={() => setSelectedContactId(entry.id)}
+                    onDelete={() => setContactPendingDeleteId(entry.id)}
+                    className="mb-1"
+                    rowClassName="min-w-0 flex-1 truncate px-3 py-3 text-left text-sm"
                   >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedContactId(entry.id)}
-                      className={`min-w-0 flex-1 truncate px-3 py-3 text-left text-sm ${
-                        selectedContactId === entry.id
-                          ? 'text-white'
-                          : 'text-white/60 hover:bg-white/5'
-                      }`}
-                    >
+                    <span className={selectedContactId === entry.id ? 'text-white' : 'text-white/60 hover:text-white'}>
                       {name}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setContactPendingDeleteId(entry.id)}
-                      aria-label={`${t('anonymous.deleteContact')}: ${name}`}
-                      className="mr-1 shrink-0 rounded-lg p-1.5 text-white/30 hover:bg-red-500/10 hover:text-red-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                    </span>
+                    <span className="text-[10px] text-white/40 shrink-0">
+                      {entry.id.slice(-6)}
+                    </span>
+                  </SwipeableListItem>
                 );
               })}
               {state.pendingInbox && (
@@ -2309,9 +2443,9 @@ export const AnonymousMessengerScreen: React.FC<{
                       }}
                       className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#181a22] px-2 py-2 text-xs text-white"
                     >
-                      <option value="spam">Spam</option>
-                      <option value="harassment">Harassment</option>
-                      <option value="illegal">Illegal content</option>
+                      <option value="spam">{t('anonymous.reportCategorySpam')}</option>
+                      <option value="harassment">{t('anonymous.reportCategoryHarassment')}</option>
+                      <option value="illegal">{t('anonymous.reportCategoryIllegal')}</option>
                     </select>
                     <button
                       type="button"
@@ -2329,7 +2463,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       {t('anonymous.report')}
                     </button>
                   </div>
-                  <p className="text-[10px] text-white/40">{t('anonymous.reportPrivacy')}</p>
+                  <Typography.Caption className="text-white/40">{t('anonymous.reportPrivacy')}</Typography.Caption>
                 </div>
               )}
               <div className="flex-1 space-y-2 overflow-y-auto p-3">
@@ -2350,17 +2484,24 @@ export const AnonymousMessengerScreen: React.FC<{
                       >
                         <Paperclip className="h-4 w-4 shrink-0" />
                         <span>{message.file.name}</span>
-                        <span className="shrink-0 text-[10px] opacity-70">
+                        <Typography.Caption className="shrink-0 opacity-70">
                           {Math.max(1, Math.ceil(message.file.size / 1024))} KB
-                        </span>
+                        </Typography.Caption>
                       </a>
+                    ) : message.gift ? (
+                      <GiftBubble
+                        gift={message.gift}
+                        isMine={message.fromMe}
+                        busy={openingGiftId === message.id}
+                        onOpen={() => void handleOpenGift(message)}
+                      />
                     ) : (
                       <p className="whitespace-pre-wrap break-words">{message.body}</p>
                     )}
-                    <p className="mt-1 text-right text-[10px] opacity-60">
+                    <Typography.Caption className="mt-1 text-right opacity-60">
                       {new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       {message.status === 'error' ? ' · error' : ''}
-                    </p>
+                    </Typography.Caption>
                   </div>
                 ))}
                 {!selectedContact && (
@@ -2368,21 +2509,21 @@ export const AnonymousMessengerScreen: React.FC<{
                 )}
               </div>
               {selectedContactRateLimited && (
-                <div className="flex items-center justify-between gap-2 border-t border-amber-300/30 bg-amber-300/10 px-3 py-2 text-[11px] text-amber-200">
+                <Typography.Label className="flex items-center justify-between gap-2 border-t border-amber-300/30 bg-amber-300/10 px-3 py-2 text-amber-200">
                   <span>
                     {t(
                       'anonymous.senderRateLimitedNotice',
                       'Incoming messages from this contact are paused: they exceeded the spam limit.',
                     )}
                   </span>
-                  <button
-                    type="button"
+                  <Typography.Label
+                    as="button"
                     onClick={unblockRateLimitedContact}
-                    className="shrink-0 rounded-lg border border-amber-300/40 px-2 py-1 font-medium hover:bg-amber-300/10"
+                    className="shrink-0 rounded-lg border border-amber-300/40 px-2 py-1 hover:bg-amber-300/10"
                   >
                     {t('anonymous.rateLimitUnblock', 'Resume messages')}
-                  </button>
-                </div>
+                  </Typography.Label>
+                </Typography.Label>
               )}
               <form onSubmit={sendMessage} className="flex gap-2 border-t border-white/10 p-2">
                 <input

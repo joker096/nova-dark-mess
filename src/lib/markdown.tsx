@@ -21,7 +21,7 @@ import React, { ReactNode } from 'react';
 import { toSafeExternalUrl } from './security/safeUrl';
 
 const ALLOWED_HTML_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 'code', 'a', 'br', 'p']);
-const ALLOWED_HTML_ATTRS = new Set(['href']);
+const _ALLOWED_HTML_ATTRS = new Set(['href']);
 
 function sanitizeHtml(html: string): string {
   return html
@@ -100,7 +100,7 @@ function processHtmlInText(text: string, opts: { onLinkPress?: (url: string) => 
     }
 
     const innerContent = remaining.slice(fullMatch.length, closeIndex);
-    const beforeClose = remaining.slice(0, closeIndex + closeTag.length);
+    const _beforeClose = remaining.slice(0, closeIndex + closeTag.length);
     remaining = remaining.slice(closeIndex + closeTag.length);
 
     let element: ReactNode;
@@ -226,7 +226,7 @@ export function renderMarkdown({ text, onLinkPress }: RenderMarkdownProps): Reac
       blocks.push(
         <h3
           key={`h3-${i}`}
-          className="text-lg font-bold text-[var(--text-primary)] my-2"
+          className="text-lg font-bold text-[var(--nova-text-primary)] my-2"
         >
           {processHtmlInText(trimmed.slice(4), opts, `h3-inner-${i}`)}
         </h3>
@@ -238,7 +238,7 @@ export function renderMarkdown({ text, onLinkPress }: RenderMarkdownProps): Reac
       blocks.push(
         <h2
           key={`h2-${i}`}
-          className="text-xl font-bold text-[var(--text-primary)] my-2"
+          className="text-xl font-bold text-[var(--nova-text-primary)] my-2"
         >
           {processHtmlInText(trimmed.slice(3), opts, `h2-inner-${i}`)}
         </h2>
@@ -250,7 +250,7 @@ export function renderMarkdown({ text, onLinkPress }: RenderMarkdownProps): Reac
       blocks.push(
         <h1
           key={`h1-${i}`}
-          className="text-2xl font-bold text-[var(--text-primary)] my-2"
+          className="text-2xl font-bold text-[var(--nova-text-primary)] my-2"
         >
           {processHtmlInText(trimmed.slice(2), opts, `h1-inner-${i}`)}
         </h1>
@@ -263,7 +263,7 @@ export function renderMarkdown({ text, onLinkPress }: RenderMarkdownProps): Reac
       listItems.push(
         <li
           key={`li-${i}`}
-          className="my-1 pl-4 text-[var(--text-primary)]"
+          className="my-1 pl-4 text-[var(--nova-text-primary)]"
         >
           {processHtmlInText(trimmed.slice(2), opts, `li-inner-${i}`)}
         </li>
@@ -399,7 +399,7 @@ function renderStrike(
  * Block-level rendering: quotes, headers, lists, paragraphs.
  * Calls renderInline for inline formatting within each line.
  */
-function renderBlocks(
+function _renderBlocks(
   text: string,
   opts: { onLinkPress?: (url: string) => void },
   keyBase: string,
@@ -448,7 +448,7 @@ function renderBlocks(
       blocks.push(
         <h3
           key={`${keyBase}-h3-${i}`}
-          className="text-lg font-bold text-[var(--text-primary)] my-2"
+          className="text-lg font-bold text-[var(--nova-text-primary)] my-2"
         >
           {renderInline(trimmed.slice(4), opts, `${keyBase}-h3-inner-${i}`)}
         </h3>
@@ -460,7 +460,7 @@ function renderBlocks(
       blocks.push(
         <h2
           key={`${keyBase}-h2-${i}`}
-          className="text-xl font-bold text-[var(--text-primary)] my-2"
+          className="text-xl font-bold text-[var(--nova-text-primary)] my-2"
         >
           {renderInline(trimmed.slice(3), opts, `${keyBase}-h2-inner-${i}`)}
         </h2>
@@ -472,7 +472,7 @@ function renderBlocks(
       blocks.push(
         <h1
           key={`${keyBase}-h1-${i}`}
-          className="text-2xl font-bold text-[var(--text-primary)] my-2"
+          className="text-2xl font-bold text-[var(--nova-text-primary)] my-2"
         >
           {renderInline(trimmed.slice(2), opts, `${keyBase}-h1-inner-${i}`)}
         </h1>
@@ -485,7 +485,7 @@ function renderBlocks(
       listItems.push(
         <li
           key={`${keyBase}-li-${i}`}
-          className="my-1 pl-4 text-[var(--text-primary)]"
+          className="my-1 pl-4 text-[var(--nova-text-primary)]"
         >
           {renderInline(trimmed.slice(2), opts, `${keyBase}-li-inner-${i}`)}
         </li>

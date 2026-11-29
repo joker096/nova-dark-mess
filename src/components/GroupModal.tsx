@@ -1,26 +1,11 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
-import {IconX as X,
-  IconCheck as Check,
-  IconUsers as Users,
-  IconUserPlus as UserPlus,
-  IconUserMinus as UserMinus,
-  IconCrown as Crown,
-  IconShield as Shield,
-  IconSettings as Settings,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconUserX as UserX,
-  IconSend as Send,
-  IconMessageCircle as MessageCircle,
-  IconKey as Key,
-  IconRotate as Rotate,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconX as X, IconUserPlus as UserPlus, IconCrown as Crown, IconUserX as UserX, IconSend as Send, IconKey as Key, IconTrash as TrashX, IconVolumeOff as VolumeX, IconVolume2 as Volume2 } from '@tabler/icons-react';
 import {
   createGroupSession,
   rotateGroupSession,
@@ -52,6 +37,7 @@ interface GroupMember {
   avatar?: string;
   isAdmin?: boolean;
   isSelf?: boolean;
+  muted?: boolean;
 }
 
 interface GroupModalProps {
@@ -108,18 +94,18 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  const { encryptAndSendMessage, identity } = useSecurity();
+  const { encryptAndSendMessage: _encryptAndSendMessage, identity: _identity } = useSecurity();
   const { account } = useAccount();
 
   const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'members'>(existingGroup ? 'members' : 'create');
   const [groupName, setGroupName] = useState('');
-  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [_selectedMembers, _setSelectedMembers] = useState<string[]>([]);
   const [members, setMembers] = useState<GroupMember[]>(existingGroup?.members || []);
   const [session, setSession] = useState<GroupSession | null>(existingGroup?.session || null);
   const [relayUrl, setRelayUrl] = useState(existingGroup?.relayUrl || 'http://localhost');
   const [groupId, setGroupId] = useState(existingGroup?.id || '');
   const [isCreating, setIsCreating] = useState(false);
-  const [isDistributing, setIsDistributing] = useState(false);
+  const [_isDistributing, setIsDistributing] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
@@ -217,7 +203,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       const newSession = await rotateGroupSession(session!, remainingMembers.map(m => m.invite.queueId));
       
       // Distribute new key
-      const result = await distributeGroupSession(
+      const _result = await distributeGroupSession(
         () => transport,
         remainingMembers.map(m => ({ memberId: m.memberId, invite: m.invite })),
         newSession
@@ -284,6 +270,146 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     }
   };
 
+  const handlePromoteAdmin = async (memberId: string) => {
+    const member = members.find(m => m.memberId === memberId);
+    if (!member || member.isSelf) return;
+    
+    if (!window.confirm(t('group.confirmPromote'))) return;
+    
+    setIsRotating(true);
+    try {
+      const updatedMembers = members.map(m => 
+        m.memberId === memberId ? { ...m, isAdmin: true } : m
+      );
+      const newSession = await rotateGroupSession(session!, updatedMembers.map(m => m.invite.queueId));
+      const result = await distributeGroupSession(
+        () => transport,
+        updatedMembers.map(m => ({ memberId: m.memberId, invite: m.invite })),
+        newSession
+      );
+      setSession(newSession);
+      setMembers(updatedMembers);
+      
+      const groupData = {
+        id: groupId,
+        name: groupName,
+        relayUrl,
+        session: newSession,
+        members: updatedMembers,
+      };
+      localStorage.setItem(`anon_group_${groupId}`, JSON.stringify(groupData));
+      
+      setSuccessMsg(t('group.promoteToAdmin'));
+    } catch (err) {
+      setErrorMsg(`Failed to promote: ${err}`);
+    } finally {
+      setIsRotating(false);
+    }
+  };
+
+  const handleDemoteAdmin = async (memberId: string) => {
+    const member = members.find(m => m.memberId === memberId);
+    if (!member || member.isSelf) return;
+    
+    if (!window.confirm(t('group.confirmDemote'))) return;
+    
+    setIsRotating(true);
+    try {
+      const updatedMembers = members.map(m => 
+        m.memberId === memberId ? { ...m, isAdmin: false } : m
+      );
+      const newSession = await rotateGroupSession(session!, updatedMembers.map(m => m.invite.queueId));
+      const result = await distributeGroupSession(
+        () => transport,
+        updatedMembers.map(m => ({ memberId: m.memberId, invite: m.invite })),
+        newSession
+      );
+      setSession(newSession);
+      setMembers(updatedMembers);
+      
+      const groupData = {
+        id: groupId,
+        name: groupName,
+        relayUrl,
+        session: newSession,
+        members: updatedMembers,
+      };
+      localStorage.setItem(`anon_group_${groupId}`, JSON.stringify(groupData));
+      
+      setSuccessMsg(t('group.demoteFromAdmin'));
+    } catch (err) {
+      setErrorMsg(`Failed to demote: ${err}`);
+    } finally {
+      setIsRotating(false);
+    }
+  };
+
+  const handleBanMember = async (memberId: string) => {
+    const member = members.find(m => m.memberId === memberId);
+    if (!member || member.isSelf) return;
+    
+    if (!window.confirm(t('group.confirmBan'))) return;
+    
+    setIsRotating(true);
+    try {
+      const remainingMembers = members.filter(m => m.memberId !== memberId);
+      const newSession = await rotateGroupSession(session!, remainingMembers.map(m => m.invite.queueId));
+      
+      const result = await distributeGroupSession(
+        () => transport,
+        remainingMembers.map(m => ({ memberId: m.memberId, invite: m.invite })),
+        newSession
+      );
+      setSession(newSession);
+      setMembers(remainingMembers.map(m => ({
+        ...m,
+        isAdmin: m.isAdmin || m.isSelf,
+      })));
+      
+      const groupData = {
+        id: groupId,
+        name: groupName,
+        relayUrl,
+        session: newSession,
+        members: remainingMembers.map(m => ({
+          ...m,
+          isAdmin: m.isAdmin || m.isSelf,
+        })),
+      };
+      localStorage.setItem(`anon_group_${groupId}`, JSON.stringify(groupData));
+      
+      setSuccessMsg(t('group.banMember'));
+    } catch (err) {
+      setErrorMsg(`Failed to ban: ${err}`);
+    } finally {
+      setIsRotating(false);
+    }
+  };
+
+  const handleMuteMember = (memberId: string) => {
+    const member = members.find(m => m.memberId === memberId);
+    if (!member || member.isSelf) return;
+    
+    if (!window.confirm(t('group.confirmMute'))) return;
+    
+    setMembers(members.map(m => 
+      m.memberId === memberId ? { ...m, muted: true } : m
+    ));
+    setSuccessMsg(t('group.muteMember'));
+  };
+
+  const handleUnmuteMember = (memberId: string) => {
+    const member = members.find(m => m.memberId === memberId);
+    if (!member || member.isSelf) return;
+    
+    if (!window.confirm(t('group.confirmUnmute'))) return;
+    
+    setMembers(members.map(m => 
+      m.memberId === memberId ? { ...m, muted: false } : m
+    ));
+    setSuccessMsg(t('group.unmuteMember'));
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -297,9 +423,9 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-2xl w-full max-h-[90vh] shadow-2xl animate-in slide-in-from-bottom-2"
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-lg text-[var(--nova-text-primary)]">
+          <Typography.Title size="lg" as="h3">
             {existingGroup ? 'Group Settings' : 'Create Group'}
-          </h3>
+          </Typography.Title>
           <button
             onClick={() => { setErrorMsg(''); setSuccessMsg(''); onClose(); }}
             className="p-1 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]"
@@ -367,7 +493,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               <input
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
-                placeholder="Group name"
+                placeholder={t('group.namePlaceholder')}
                 className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
               />
             </div>
@@ -454,9 +580,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         {activeTab === 'members' && session && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)]">
-                {t('group.members')} ({members.length})
-              </h4>
+              <Typography.Title size="sm">{t('group.members')} ({members.length})</Typography.Title>
               <button
                 onClick={handleAddMember}
                 className="px-3 py-1.5 text-xs font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 flex items-center gap-1.5"
@@ -493,15 +617,58 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                         <Crown className="w-3 h-3" /> {t('group.admin')}
                       </span>
                     )}
+                    {member.muted && (
+                      <span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded">
+                        {t('group.muted')}
+                      </span>
+                    )}
                     {!member.isSelf && (
-                      <button
-                        onClick={() => handleRemoveMember(member.memberId)}
-                        disabled={isRotating}
-                        className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50"
-                        aria-label={t('group.removeMember')}
-                      >
-                        <UserX className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        {member.isAdmin ? (
+                          <button
+                            onClick={() => handleDemoteAdmin(member.memberId)}
+                            disabled={isRotating}
+                            className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-amber-400 hover:bg-amber-500/10 transition disabled:opacity-50"
+                            aria-label={t('group.demoteFromAdmin')}
+                          >
+                            <Crown className="w-4 h-4" />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handlePromoteAdmin(member.memberId)}
+                            disabled={isRotating}
+                            className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-amber-400 hover:bg-amber-500/10 transition disabled:opacity-50"
+                            aria-label={t('group.promoteToAdmin')}
+                          >
+                            <Crown className="w-4 h-4" />
+                          </button>
+                        )}
+                        {!member.muted ? (
+                          <button
+                            onClick={() => handleMuteMember(member.memberId)}
+                            className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-amber-400 hover:bg-amber-500/10 transition"
+                            aria-label={t('group.muteMember')}
+                          >
+                            <VolumeX className="w-4 h-4" />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleUnmuteMember(member.memberId)}
+                            className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-emerald-400 hover:bg-emerald-500/10 transition"
+                            aria-label={t('group.unmuteMember')}
+                          >
+                            <Volume2 className="w-4 h-4" />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleBanMember(member.memberId)}
+                          disabled={isRotating}
+                          className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50"
+                          aria-label={t('group.banMember')}
+                        >
+                          <UserX className="w-4 h-4" />
+                        </button>
+                      </div>
                     )}
                     {member.isSelf && (
                       <span className="px-2 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
@@ -516,9 +683,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             {session && (
               <div className="pt-4 border-t border-[var(--nova-border-subtle)]">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-medium text-sm text-[var(--nova-text-secondary)]">
-                    {t('group.session')}
-                  </h4>
+                  <Typography.Title size="sm">{t('group.session')}</Typography.Title>
                   <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
                     v{session.version} • {session.members.length} members
                   </span>
@@ -547,9 +712,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         {activeTab === 'manage' && session && (
           <div className="space-y-4">
             <div>
-              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)] mb-2">
-                {t('group.dangerZone')}
-              </h4>
+              <Typography.Title size="sm" className="mb-2">{t('group.dangerZone')}</Typography.Title>
               <button
                 onClick={() => {
                   if (confirm(t('group.confirmDelete'))) {
@@ -565,9 +728,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             </div>
 
             <div>
-              <h4 className="font-medium text-sm text-[var(--nova-text-secondary)] mb-2">
-                {t('group.exportImport')}
-              </h4>
+              <Typography.Title size="sm" className="mb-2">{t('group.exportImport')}</Typography.Title>
               <div className="space-y-2">
                 <button
                   onClick={() => {

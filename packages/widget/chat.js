@@ -274,7 +274,10 @@ function typing() {
 
 /* ───── history ───── */
 async function loadHistory() {
-  const r = await fetch(REST + '/guest/history?thread=' + encodeURIComponent(threadId));
+  if (!guestToken) return;
+  const r = await fetch(REST + '/guest/history?thread=' + encodeURIComponent(threadId), {
+    headers: { Authorization: 'Bearer ' + guestToken },
+  });
   const j = await r.json();
   if (!j.ok) return;
   for (const m of j.messages) {

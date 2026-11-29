@@ -1,0 +1,25 @@
+{
+  "entryPoints": ["src/lib", "src/hooks", "src/context"],
+  "out": "docs/api",
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/*.visual.test.tsx", "**/__visual__/**", "src/test/**", "src-tauri/**", "examples/**"],
+  "excludeExternals": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "includeVersion": true,
+  "theme": "default",
+  "name": "Nova Dark Messenger API",
+  "readme": "README.md",
+  "categorizeByGroup": false,
+  "defaultCategory": "Core",
+  "categoryOrder": [
+    "Core",
+    "Crypto",
+    "P2P",
+    "Bots",
+    "Storage",
+    "UI",
+    "Hooks",
+    "Context"
+  ],
+  "tsconfig": "tsconfig.json"
+}

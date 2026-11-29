@@ -8,12 +8,8 @@ import {
   applyFontSize,
   FontSize,
 } from '../../../lib/ui/appearance';
-import {
-  SettingsSection,
-  SettingsTile,
-  IconSegmented,
-  type IconSegmentOption,
-} from '../settingsPrimitives';
+import { SettingsSection, IconSegmented, type IconSegmentOption } from '../settingsPrimitives';
+import { Typography } from '../../../lib/ui';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { CryptoCheckoutModal } from '../../../components/CryptoCheckoutModal';
 import {
@@ -25,89 +21,90 @@ import {
   IconSparkles as SparklesIcon,
   IconHandClick as HandIcon,
   IconLock as LockIcon,
+  IconCheck as CheckIcon,
 } from '@tabler/icons-react';
 
-const THEME_OPTIONS: IconSegmentOption<'light' | 'dark' | 'system'>[] = [
-  { value: 'light', label: 'Light', icon: <SunIcon className="w-4 h-4" /> },
-  { value: 'dark', label: 'Dark', icon: <MoonIcon className="w-4 h-4" /> },
-  { value: 'system', label: 'System', icon: <MonitorIcon className="w-4 h-4" /> },
-];
+type ThemeOption = {
+  value: 'light' | 'dark' | 'system';
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  preview: string;
+};
 
-const FONT_SIZE_OPTIONS: IconSegmentOption<FontSize>[] = [
-  { value: 'small', label: 'Small', icon: <span className="text-[11px] font-bold">A</span> },
-  { value: 'medium', label: 'Medium', icon: <span className="text-[14px] font-bold">A</span> },
-  { value: 'large', label: 'Large', icon: <span className="text-[18px] font-bold">A</span> },
-];
-
-const FAB_SIDE_OPTIONS: IconSegmentOption<'left' | 'right'>[] = [
-  { value: 'left', label: 'Left hand', icon: <HandIcon className="w-4 h-4 -scale-x-100" /> },
-  { value: 'right', label: 'Right hand', icon: <HandIcon className="w-4 h-4" /> },
-];
-
-const CHAT_COLOR_OPTIONS: Array<{
+type ChatColorOption = {
   value: 'default' | 'sapphire' | 'amethyst' | 'emerald';
   label: string;
   gradient: string;
-}> = [
-  { value: 'default', label: 'Default', gradient: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]' },
-  { value: 'sapphire', label: 'Sapphire', gradient: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
-  { value: 'amethyst', label: 'Amethyst', gradient: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
-  { value: 'emerald', label: 'Emerald', gradient: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
-];
+  description: string;
+};
 
-interface ChatColorOptionProps {
-  opt: (typeof CHAT_COLOR_OPTIONS)[0];
+// Radio card component for theme/chat color selection
+interface RadioCardProps {
+  option: ThemeOption | ChatColorOption;
   isSelected: boolean;
-  isPremiumLocked: boolean;
+  isPremiumLocked?: boolean;
   onSelect: () => void;
+  label: string;
+  description?: string;
   t: (...args: any[]) => any;
+  variant?: 'theme' | 'color';
 }
 
-const ChatColorOption = React.memo(function ChatColorOption({
-  opt,
-  isSelected,
-  isPremiumLocked,
-  onSelect,
-  t,
-}: ChatColorOptionProps) {
-  const label = opt.value === 'default'
-    ? t('settings.chatColorDefault')
-    : opt.value === 'sapphire'
-    ? t('settings.chatColorSapphire')
-    : opt.value === 'amethyst'
-    ? t('settings.chatColorAmethyst')
-    : t('settings.chatColorEmerald');
-
-  const baseClass = 'flex-1 flex flex-col items-center gap-1 py-2 px-2 rounded-xl border transition cursor-pointer relative overflow-hidden min-h-[44px]';
-  const selectedClass = 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/40 text-[var(--nova-accent-color)] font-semibold shadow-sm shadow-[var(--nova-accent-color)]/25';
-  const unselectedClass = 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]';
-  const disabledClass = isPremiumLocked ? ' opacity-60' : '';
-  const className = `${baseClass} ${isSelected ? selectedClass : unselectedClass}${disabledClass}`;
-
+const RadioCard = React.memo(function RadioCard({ 
+  option, 
+  isSelected, 
+  isPremiumLocked = false,
+  onSelect, 
+  label, 
+  description,
+  t: _t,
+  variant = 'theme'
+}: RadioCardProps) {
+  const isTheme = variant === 'theme';
+  const themeOpt = isTheme ? option as ThemeOption : null;
+  const colorOpt = !isTheme ? option as ChatColorOption : null;
   return (
     <button
-      key={opt.value}
       type="button"
-      aria-disabled={isPremiumLocked}
+      role="radio"
+      aria-checked={isSelected}
       aria-label={label}
-      aria-pressed={isSelected}
       onClick={onSelect}
-      className={className}
+      disabled={isPremiumLocked}
+      className={`
+        relative rounded-2xl border-2 transition-all duration-200 p-2 flex flex-col items-center justify-center gap-2
+        ${isSelected 
+          ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/10' 
+          : 'border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/50 hover:bg-[var(--nova-overlay-weak)]'
+        }
+        ${isPremiumLocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+      `}
     >
-      <div className="relative w-8 h-8 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden">
-        <div className={`absolute inset-0 bg-gradient-to-tr ${opt.gradient}`} />
-        <div className="absolute inset-1 rounded-full bg-[var(--nova-overlay-strong)]" />
-        {isPremiumLocked && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-            <LockIcon className="w-4 h-4 text-[var(--nova-text-primary)]" />
-          </div>
-        )}
-      </div>
-      <span className={`text-[11px] font-medium ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}`}>
+      <div
+        className={`
+          w-full h-full aspect-square rounded-xl ${isTheme ? themeOpt?.preview : colorOpt?.gradient}
+          ${variant === 'color' ? 'shadow-inner' : ''}
+        `}
+        style={colorOpt?.gradient ? { background: colorOpt.gradient } : undefined}
+      />
+      <Typography.Caption className={`
+        text-center font-medium transition-colors
+        ${isSelected ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}
+        ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : ''}
+      `}>
         {label}
-      </span>
+      </Typography.Caption>
+      {description && (
+        <Typography.Caption className={`
+          text-center text-xs leading-tight
+          ${isPremiumLocked ? 'text-[var(--nova-text-muted)]' : 'text-[var(--nova-text-muted)]'}
+        `}>
+          {description}
+        </Typography.Caption>
+      )}
       {isPremiumLocked && (
-        <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center text-[11px] font-bold">
+        <span className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] flex items-center justify-center">
           <LockIcon className="w-3 h-3 fill-[var(--nova-text-primary)]" />
         </span>
       )}
@@ -120,6 +117,79 @@ export const GeneralTab = React.memo(function GeneralTab() {
   const { state, updateAppSetting } = useSettings();
   const { premium, checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
   const [cryptoModalOpen, setCryptoModalOpen] = useState(false);
+
+  const THEME_OPTIONS: Array<{
+    value: 'light' | 'dark' | 'system';
+    label: string;
+    description: string;
+    icon: React.ReactNode;
+    preview: string;
+  }> = [
+    { 
+      value: 'light', 
+      label: t('settings.themeLight'), 
+      description: t('settings.themeLightDesc'),
+      icon: <SunIcon className="w-5 h-5" />,
+      preview: 'bg-white border border-[var(--nova-border-color)]'
+    },
+    { 
+      value: 'dark', 
+      label: t('settings.themeDark'), 
+      description: t('settings.themeDarkDesc'),
+      icon: <MoonIcon className="w-5 h-5" />,
+      preview: 'bg-[var(--nova-canvas)] border border-[var(--nova-border-color)]'
+    },
+    { 
+      value: 'system', 
+      label: t('settings.themeSystem'), 
+      description: t('settings.themeSystemDesc'),
+      icon: <MonitorIcon className="w-5 h-5" />,
+      preview: 'bg-gradient-to-r from-white to-[var(--nova-canvas)] border border-[var(--nova-border-color)]'
+    },
+  ];
+
+  const FONT_SIZE_OPTIONS: IconSegmentOption<FontSize>[] = [
+    { value: 'small', label: t('settings.fontSizeSmall'), icon: <Typography.Caption className="font-bold">A</Typography.Caption> },
+    { value: 'medium', label: t('settings.fontSizeMedium'), icon: <Typography.Body size="sm" className="font-bold">A</Typography.Body> },
+    { value: 'large', label: t('settings.fontSizeLarge'), icon: <Typography.Title size="sm" className="font-bold">A</Typography.Title> },
+  ];
+
+  const FAB_SIDE_OPTIONS: IconSegmentOption<'left' | 'right'>[] = [
+    { value: 'left', label: t('settings.fabSideLeft'), icon: <HandIcon className="w-4 h-4 -scale-x-100" /> },
+    { value: 'right', label: t('settings.fabSideRight'), icon: <HandIcon className="w-4 h-4" /> },
+  ];
+
+  const CHAT_COLOR_OPTIONS: Array<{
+    value: 'default' | 'sapphire' | 'amethyst' | 'emerald';
+    label: string;
+    gradient: string;
+    description: string;
+  }> = [
+    { 
+      value: 'default', 
+      label: t('settings.chatColorDefault'), 
+      gradient: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]',
+      description: t('settings.chatColorDefaultDesc')
+    },
+    { 
+      value: 'sapphire', 
+      label: t('settings.chatColorSapphire'), 
+      gradient: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]',
+      description: t('settings.chatColorSapphireDesc')
+    },
+    { 
+      value: 'amethyst', 
+      label: t('settings.chatColorAmethyst'), 
+      gradient: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]',
+      description: t('settings.chatColorAmethystDesc')
+    },
+    { 
+      value: 'emerald', 
+      label: t('settings.chatColorEmerald'), 
+      gradient: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]',
+      description: t('settings.chatColorEmeraldDesc')
+    },
+  ];
 
   const handleThemeChange = useCallback((value: 'light' | 'dark' | 'system') => {
     updateAppSetting('appTheme', value);
@@ -163,18 +233,25 @@ export const GeneralTab = React.memo(function GeneralTab() {
       >
         <div className="space-y-4 px-1">
           <div>
-            <label className="block text-[13px] text-[var(--nova-text-primary)] mb-1.5">{t('settings.theme')}</label>
-            <IconSegmented
-              options={THEME_OPTIONS}
-              value={state.app.appTheme}
-              onChange={handleThemeChange}
-              ariaLabel={t('settings.theme')}
-              testId="settings-theme-segmented"
-            />
+            <Typography.Label as="label" className="block mb-1.5">{t('settings.theme')}</Typography.Label>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('settings.theme')}>
+              {THEME_OPTIONS.map((opt) => (
+                <RadioCard
+                  key={opt.value}
+                  option={opt}
+                  isSelected={state.app.appTheme === opt.value}
+                  onSelect={() => handleThemeChange(opt.value)}
+                  label={opt.label}
+                  description={opt.description}
+                  t={t}
+                  variant="theme"
+                />
+              ))}
+            </div>
           </div>
 
           <div>
-            <label className="block text-[13px] text-[var(--nova-text-primary)] mb-1.5">{t('settings.fontSize')}</label>
+            <Typography.Label as="label" className="block mb-1.5">{t('settings.fontSize')}</Typography.Label>
             <IconSegmented
               options={FONT_SIZE_OPTIONS}
               value={state.app.fontSize}
@@ -186,32 +263,35 @@ export const GeneralTab = React.memo(function GeneralTab() {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fabSide', { defaultValue: 'One-handed button' })}</label>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}</span>
+              <Typography.Label as="label">{t('settings.fabSide')}</Typography.Label>
+              <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.fabSideDesc')}</Typography.Caption>
             </div>
             <IconSegmented
               options={FAB_SIDE_OPTIONS}
               value={state.app.fabSide}
               onChange={handleFabSideChange}
-              ariaLabel={t('settings.fabSide', { defaultValue: 'One-handed button' })}
+              ariaLabel={t('settings.fabSide')}
               testId="settings-fab-side-segmented"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</label>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span>
+              <Typography.Label as="label">{t('settings.chatColors')}</Typography.Label>
+              <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</Typography.Caption>
             </div>
-            <div className="flex gap-1" role="radiogroup" aria-label={t('settings.chatColors')}>
+            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t('settings.chatColors')}>
               {CHAT_COLOR_OPTIONS.map((opt) => (
-                <ChatColorOption
+                <RadioCard
                   key={opt.value}
-                  opt={opt}
+                  option={opt}
                   isSelected={state.app.chatColorTheme === opt.value}
                   isPremiumLocked={opt.value !== 'default' && !premium}
                   onSelect={() => handleChatColorChange(opt.value)}
+                  label={opt.label}
+                  description={opt.description}
                   t={t}
+                  variant="color"
                 />
               ))}
             </div>
@@ -224,50 +304,40 @@ export const GeneralTab = React.memo(function GeneralTab() {
         icon={<SparklesIcon className="w-3.5 h-3.5" />}
       >
         <div className="space-y-3 px-1">
-          <p className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.premiumDesc')}</p>
+          <Typography.Body size="sm">{t('settings.premiumDesc')}</Typography.Body>
           {freeDays > 0 && (
-            <div className="px-1 py-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-xs text-[var(--nova-accent-color)]">
-              {t('settings.premiumFreeTrial', { days: freeDays })}
+            <div className="p-3 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/20">
+              <Typography.Body size="sm" className="text-[var(--nova-accent-color)]">
+                {t('settings.premiumFreeTrial', { days: freeDays })}
+              </Typography.Body>
             </div>
           )}
-          <button
-            onClick={async () => {
-              const r = await checkout();
-              if (!r.ok && r.error) alert(r.error);
-            }}
-            disabled={loading || premium}
-            className={`w-full py-2.5 px-4 rounded-xl border transition cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-md ${
-              premium
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/25'
-                : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:border-[var(--nova-accent-color)]/30'
-            }`}
-          >
-            <SparklesIcon className="w-4 h-4" />
-            <span>
-              {premium
-                ? t('settings.premiumActive')
-                : `${t('settings.premiumUpgrade')} • ${minSubscriptionCost / 100} ${t('settings.premiumCurrency')}`}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setCryptoModalOpen(true)}
-            disabled={premium}
-            className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-          >
-            <IconCurrencyDollar className="w-3.5 h-3.5 mr-1.5" />
-            {t('premium.cryptoTitle')}
-          </button>
+          {premium ? (
+            <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/20">
+              <Typography.Body size="sm" className="text-green-400">
+                {t('settings.premiumActive')}{' '}
+                {minSubscriptionCost && t('settings.premiumExpires', { date: new Date(minSubscriptionCost).toLocaleDateString() })}
+              </Typography.Body>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCryptoModalOpen(true)}
+              className="w-full py-3 rounded-2xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] font-medium hover:bg-[var(--nova-accent-color)]/20 transition disabled:opacity-50"
+              disabled={loading}
+            >
+              {loading ? t('settings.premiumUpgrade') : `${t('settings.premiumUpgrade')} — $${(minSubscriptionCost || 299) / 100}`}
+            </button>
+          )}
         </div>
+        {cryptoModalOpen && (
+          <CryptoCheckoutModal
+            isOpen={cryptoModalOpen}
+            onClose={() => setCryptoModalOpen(false)}
+            onSuccess={() => setCryptoModalOpen(false)}
+          />
+        )}
       </SettingsSection>
-
-      <CryptoCheckoutModal
-        isOpen={cryptoModalOpen}
-        onClose={() => setCryptoModalOpen(false)}
-        onSuccess={() => setCryptoModalOpen(false)}
-      />
     </>
   );
 });
-
-import { IconCurrencyDollar } from '@tabler/icons-react';

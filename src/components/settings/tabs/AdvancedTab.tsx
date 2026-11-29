@@ -2,48 +2,20 @@ import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useSettings } from '../../../context/SettingsContext';
 import { useSecurity } from '../../../hooks/useSecurity';
-import {
-  SettingsSection,
-  SettingsTile,
-  IconSegmented,
-  type IconSegmentOption,
-} from '../settingsPrimitives';
-import {
-  IconSpeakerphone as MegaphoneIcon,
-  IconSend as SendIcon,
-  IconLock as LockIcon,
-  IconShieldExclamation as ShieldExclamationIcon,
-  IconChartBar as BarChart3Icon,
-  IconGlobe as GlobeIcon,
-  IconMapPin as MapPinIcon,
-  IconBug as BugIcon,
-  IconTrashX as TrashXIcon,
-  IconToggleLeft as ToggleLeftIcon,
-  IconToggleRight as ToggleRightIcon,
-  IconShieldOff as ShieldOffIcon,
-  IconShieldCheck as ShieldCheckIcon,
-  IconLink as LinkIcon,
-  IconFingerprint as FingerprintIcon,
-  IconEdit as EditIcon,
-  IconExternalLink as ExternalLinkIcon,
-  IconEye as EyeIcon,
-  IconEyeOff as EyeOffIcon,
-  IconX as XIcon,
-  IconCheck as CheckIcon,
-  IconInfoCircle as InfoCircleIcon,
-  IconSettings as SettingsIcon,
-} from '@tabler/icons-react';
+import type { ScreenId } from '../../../types/navigation';
+import { SettingsSection, SettingsTile } from '../settingsPrimitives';
+import { Typography } from '../../../lib/ui';
+import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
-import { type BotPermission, type BotCommand, ALL_BOT_PERMISSIONS } from '../../../lib/bots/types';
+import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
 import {
   IconChevronRight as ChevronRightIcon,
   IconCheck as Check,
   IconX as X,
   IconSparkles as Sparkles,
-  IconCopy as CopyIcon,
   IconKey as KeyIcon,
 } from '@tabler/icons-react';
 const PERMISSION_LABELS: Record<BotPermission, string> = {
@@ -55,7 +27,7 @@ const PERMISSION_LABELS: Record<BotPermission, string> = {
   manage_bots: 'Manage bots',
 };
 
-const PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
+const _PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
   read_messages: 'Read messages in chats the bot participates in',
   send_messages: 'Send messages on behalf of the bot',
   inline_keyboard: 'Attach inline keyboards to its own messages',
@@ -64,31 +36,53 @@ const PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
   manage_bots: 'Install and manage other bots',
 };
 
+// Mock logs for debug section
+const mockLogs = [
+  { level: 'info' as const, time: '14:32:15', msg: 'App initialized' },
+  { level: 'debug' as const, time: '14:32:16', msg: 'Loading settings from IndexedDB' },
+  { level: 'info' as const, time: '14:32:16', msg: 'Settings loaded' },
+  { level: 'debug' as const, time: '14:32:17', msg: 'Connecting to relay wss://relay.nova.example' },
+  { level: 'info' as const, time: '14:32:18', msg: 'Relay connection established' },
+  { level: 'debug' as const, time: '14:32:19', msg: 'Starting ICE gathering' },
+  { level: 'info' as const, time: '14:32:20', msg: 'ICE candidates gathered: 6' },
+  { level: 'warn' as const, time: '14:32:21', msg: 'Peer connection timeout, retrying...' },
+  { level: 'info' as const, time: '14:32:23', msg: 'Peer connection established' },
+  { level: 'debug' as const, time: '14:32:24', msg: 'Syncing message queue' },
+  { level: 'info' as const, time: '14:32:25', msg: 'Queue synced: 42 messages' },
+  { level: 'error' as const, time: '14:32:26', msg: 'Failed to decrypt message: invalid key' },
+  { level: 'debug' as const, time: '14:32:27', msg: 'Re-keying session' },
+  { level: 'info' as const, time: '14:32:28', msg: 'Session re-keyed successfully' },
+];
+
 export const AdvancedTab = React.memo(function AdvancedTab({
   onOpenAnalytics,
   onOpenSites,
   onOpenMeshMap,
-  navigate,
+  navigate: _navigate,
 }: {
   onOpenAnalytics?: () => void;
   onOpenSites?: () => void;
   onOpenMeshMap?: () => void;
-  navigate?: (screen: string, params?: any) => void;
+  navigate?: (screen: ScreenId, params?: any) => void;
 }) {
   const { t } = useLanguage();
-  const { state } = useSettings();
+  const { state: _state } = useSettings();
   const { pinEnabled, identity, setPin, removePin } = useSecurity();
-  const { session, listBots, installBot, uninstallBot, setBotEnabled, setBotBlocked, setPeerFingerprint, setGatewayUrl } = useBotSession();
+  const { session, listBots: _listBots, installBot: _installBot, uninstallBot, setBotEnabled, setBotBlocked, setPeerFingerprint, setGatewayUrl } = useBotSession();
   
   const [joinOutbox, setJoinOutbox] = useState(loadJoinOutbox());
   const [isRetryingJoin, setIsRetryingJoin] = useState(false);
-  const [adPrefs, setAdPrefs] = useState(loadAdPreferences());
+  const [_adPrefs, setAdPrefs] = useState(loadAdPreferences());
   const [aboutMsg, setAboutMsg] = useState<string | null>(null);
   const [bots, setBots] = useState<InstalledBot[]>([]);
   const [loadingBots, setLoadingBots] = useState(true);
   const [selectedBot, setSelectedBot] = useState<string | null>(null);
   const [peerFingerprintInput, setPeerFingerprintInput] = useState('');
   const [gatewayUrlInput, setGatewayUrlInput] = useState('');
+
+  // Debug section state
+  const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
+  const [logLevelFilter, setLogLevelFilter] = useState<'all' | 'debug' | 'info' | 'warn' | 'error'>('all');
 
   const retryAll = useCallback(async () => {
     setIsRetryingJoin(true);
@@ -97,7 +91,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
     setIsRetryingJoin(false);
   }, []);
 
-  const handleClearAdPrefs = useCallback(async () => {
+  const _handleClearAdPrefs = useCallback(async () => {
     await clearLocalAdPrefs();
     setAdPrefs(loadAdPreferences());
     setAboutMsg('Ad preferences cleared');
@@ -108,7 +102,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
       await removePin();
       return;
     }
-    const pin = window.prompt('Set a 4-digit PIN');
+    const pin = window.prompt(t('settings.setPinPrompt'));
     if (!pin) return;
     if (!/^\d{4}$/.test(pin)) {
       setAboutMsg('PIN must be 4 digits');
@@ -123,7 +117,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
     try {
       await navigator.clipboard.writeText(phrase);
       setAboutMsg('Seed phrase copied to clipboard');
-    } catch {}
+    } catch { /* noop */ }
   }, [identity]);
 
   const loadBots = useCallback(async () => {
@@ -163,7 +157,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   }, [setBotBlocked, loadBots]);
 
   const handleUninstallBot = useCallback(async (botId: string) => {
-    if (!window.confirm('Are you sure you want to uninstall this bot? This action cannot be undone.')) return;
+    if (!window.confirm(t('settings.uninstallBotConfirm'))) return;
     try {
       await uninstallBot(botId);
       setSelectedBot(null);
@@ -227,9 +221,9 @@ export const AdvancedTab = React.memo(function AdvancedTab({
       >
         <div className="px-1 py-2 space-y-2">
           {joinOutbox.length === 0 ? (
-            <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-4">
+            <Typography.Caption className="text-center py-4">
               {t('settings.joinOutboxEmpty')}
-            </p>
+            </Typography.Caption>
           ) : (
             joinOutbox.map((item) => (
               <div
@@ -241,17 +235,17 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                     <SendIcon className="w-3 h-3" />
                   </div>
                   <div>
-                    <span className="text-[12px] font-medium text-[var(--nova-text-primary)]">
+                    <Typography.Body size="sm" className="font-medium">
                       {item.name ?? item.groupId}
-                    </span>
-                    <span className="text-[10px] text-[var(--nova-text-muted)] block">
+                    </Typography.Body>
+                    <Typography.Caption className="block">
                       {t('bot.retryPlaceholder', { count: item.attempts ?? 0 })}
-                    </span>
+                    </Typography.Caption>
                   </div>
                 </div>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">
+                <Typography.Caption>
                   {t('bot.nextAttempt', { time: new Date(item.nextAttemptAt ?? item.createdAt).toLocaleTimeString() })}
-                </span>
+                </Typography.Caption>
               </div>
             ))
           )}
@@ -277,12 +271,12 @@ export const AdvancedTab = React.memo(function AdvancedTab({
           ) : bots.length === 0 ? (
             <div className="text-center py-4">
               <BugIcon className="w-8 h-8 mx-auto text-[var(--nova-text-muted)]" />
-              <p className="text-[11px] text-[var(--nova-text-muted)] mt-2">
+              <Typography.Caption className="mt-2">
                 {t('bot.noBotsInstalled')}
-              </p>
-              <p className="text-[10px] text-[var(--nova-text-muted)]">
+              </Typography.Caption>
+              <Typography.Caption>
                 {t('bot.installViaNovaFather')}
-              </p>
+              </Typography.Caption>
             </div>
           ) : (
             <div className="space-y-2">
@@ -312,12 +306,12 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                     <BugIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-sm font-semibold text-[var(--nova-text-primary)]">
+                    <Typography.Title size="sm" className="font-semibold">
                       @{selectedBotData.manifest.username}
-                    </span>
-                    <span className="text-[11px] text-[var(--nova-text-muted)] block">
+                    </Typography.Title>
+                    <Typography.Caption className="block">
                       {selectedBotData.manifest.name}
-                    </span>
+                    </Typography.Caption>
                   </div>
                 </div>
                 <button
@@ -328,28 +322,28 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                 </button>
               </div>
 
-              <div className="space-y-3 text-[11px]">
+              <div className="space-y-3">
                 <div>
-                  <span className="text-[var(--nova-text-secondary)]">{t('bot.version')}:</span>
-                  <span className="text-[var(--nova-text-primary)] ml-2 font-mono">
+                  <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('bot.version')}:</Typography.Caption>
+                  <Typography.Caption className="text-[var(--nova-text-primary)] ml-2 font-mono">
                     {selectedBotData.manifest.version}
-                  </span>
+                  </Typography.Caption>
                 </div>
                 <div>
-                  <span className="text-[var(--nova-text-secondary)]">{t('bot.description')}:</span>
-                  <p className="text-[var(--nova-text-primary)] mt-1">{selectedBotData.manifest.description || t('bot.noDescription')}</p>
+                  <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('bot.description')}:</Typography.Caption>
+                  <Typography.Body size="sm" className="mt-1">{selectedBotData.manifest.description || t('bot.noDescription')}</Typography.Body>
                 </div>
 
                 {/* Permissions */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[var(--nova-text-secondary)]">{t('bot.permissions', { count: selectedBotData.grantedPermissions.length })}</span>
+                    <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('bot.permissions', { count: selectedBotData.grantedPermissions.length })}</Typography.Caption>
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {selectedBotData.grantedPermissions.map((perm) => (
-                      <span key={perm} className="px-2 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] text-[var(--nova-text-primary)]">
+                      <Typography.Caption key={perm} className="px-2 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
                         {PERMISSION_LABELS[perm as BotPermission] || perm}
-                      </span>
+                      </Typography.Caption>
                     ))}
                   </div>
                 </div>
@@ -357,12 +351,12 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                 {/* Commands */}
                 {selectedBotData.manifest.commands?.length > 0 && (
                   <div>
-                    <span className="text-[var(--nova-text-secondary)]">{t('bot.commands', { count: selectedBotData.manifest.commands.length })}</span>
+                    <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('bot.commands', { count: selectedBotData.manifest.commands.length })}</Typography.Caption>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {selectedBotData.manifest.commands.map((cmd: BotCommand) => (
-                        <span key={cmd.command} className="px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 text-[10px] text-[var(--nova-accent-color)] font-mono">
+                        <Typography.Caption key={cmd.command} className="px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] font-mono">
                           /{cmd.command}
-                        </span>
+                        </Typography.Caption>
                       ))}
                     </div>
                   </div>
@@ -376,19 +370,19 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                       {t('bot.meshFingerprint')}
                     </span>
                     {selectedBotData.peerFingerprint ? (
-                      <span className="text-[10px] text-emerald-400 flex items-center gap-1">
+                      <Typography.Caption className="text-emerald-400 flex items-center gap-1">
                         <ShieldCheckIcon className="w-3 h-3" />
                         {t('bot.fingerprintSet')}
-                      </span>
+                      </Typography.Caption>
                     ) : (
-                      <span className="text-[10px] text-[var(--nova-text-muted)]">{t('bot.fingerprintNotSet')}</span>
+                      <Typography.Caption className="text-[var(--nova-text-muted)]">{t('bot.fingerprintNotSet')}</Typography.Caption>
                     )}
                   </div>
                   {selectedBotData.manifest.gatewayUrl && (
                     <div className="mb-2">
-                      <span className="text-[var(--nova-text-secondary)]">{t('bot.gatewayUrl')}: </span>
-                      <a href={selectedBotData.manifest.gatewayUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--nova-accent-color)] text-[10px] truncate block">
-                        {selectedBotData.manifest.gatewayUrl}
+                      <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('bot.gatewayUrl')}: </Typography.Caption>
+                      <a href={selectedBotData.manifest.gatewayUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--nova-accent-color)] truncate block">
+                        <Typography.Caption>{selectedBotData.manifest.gatewayUrl}</Typography.Caption>
                       </a>
                     </div>
                   )}
@@ -398,19 +392,19 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                       value={peerFingerprintInput}
                       onChange={(e) => setPeerFingerprintInput(e.target.value)}
                       placeholder={t('bot.placeholderFingerprint')}
-                      className="flex-1 px-2 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-[11px] focus:border-[var(--nova-accent-color)] focus:outline-none"
+                      className="flex-1 px-2 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] focus:border-[var(--nova-accent-color)] focus:outline-none"
                       maxLength={128}
                     />
                     <button
                       onClick={() => handleSetPeerFingerprint(selectedBotData.manifest.id)}
                       disabled={!peerFingerprintInput.trim()}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color)] text-white text-[11px] font-medium hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color)] text-white font-medium hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition"
                     >
                       {t('bot.setFingerprint')}
                     </button>
                     <button
                       onClick={() => handleSetGatewayUrl(selectedBotData.manifest.id)}
-                      className="px-3 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-[11px] font-medium hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
+                      className="px-3 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] font-medium hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
                     >
                       {t('bot.setGatewayUrl')}
                     </button>
@@ -421,7 +415,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                       value={gatewayUrlInput}
                       onChange={(e) => setGatewayUrlInput(e.target.value)}
                       placeholder="https://gateway.example.com"
-                      className="w-full mt-2 px-2 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-[11px] focus:border-[var(--nova-accent-color)] focus:outline-none"
+                      className="w-full mt-2 px-2 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] focus:border-[var(--nova-accent-color)] focus:outline-none"
                     />
                   )}
                 </div>
@@ -430,7 +424,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                 <div className="pt-2 border-t border-[var(--nova-border-subtle)] flex gap-2">
                   <button
                     onClick={() => handleEnableBot(selectedBotData.manifest.id, !selectedBotData.enabled)}
-                    className={`flex-1 py-1.5 rounded-lg text-[11px] font-medium transition ${
+                    className={`flex-1 py-1.5 rounded-lg font-medium transition ${
                       selectedBotData.enabled
                         ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
                         : 'bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -441,7 +435,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                   </button>
                   <button
                     onClick={() => handleBlockBot(selectedBotData.manifest.id, !selectedBotData.blocked)}
-                    className={`flex-1 py-1.5 rounded-lg text-[11px] font-medium transition ${
+                    className={`flex-1 py-1.5 rounded-lg font-medium transition ${
                       selectedBotData.blocked
                         ? 'bg-red-500/15 border border-red-500/30 text-red-400'
                         : 'bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -452,7 +446,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                   </button>
                   <button
                     onClick={() => handleUninstallBot(selectedBotData.manifest.id)}
-                    className="flex-1 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 text-[11px] font-medium hover:bg-red-500/25 transition"
+                    className="flex-1 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 font-medium hover:bg-red-500/25 transition"
                   >
                     <TrashXIcon className="w-3 h-3 inline mr-1" />
                     {t('bot.uninstall')}
@@ -536,6 +530,122 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         </div>
       </SettingsSection>
 
+      <SettingsSection
+        title={t('settings.debug')}
+        icon={<BugIcon className="w-3.5 h-3.5" />}
+      >
+        <div className="px-1 py-2 space-y-2">
+          {/* Collapsible debug sections */}
+          <div className="space-y-2">
+            {[
+              { id: 'performance', label: t('settings.debugPerformance'), icon: <BarChart3Icon className="w-4 h-4" /> },
+              { id: 'network', label: t('settings.debugNetwork'), icon: <GlobeIcon className="w-4 h-4" /> },
+              { id: 'storage', label: t('settings.debugStorage'), icon: <FileTextIcon className="w-4 h-4" /> },
+              { id: 'bots', label: t('settings.debugBots'), icon: <BugIcon className="w-4 h-4" /> },
+              { id: 'crypto', label: t('settings.debugCrypto'), icon: <LockIcon className="w-4 h-4" /> },
+            ].map((section) => {
+              const expanded = debugExpanded[section.id] ?? false;
+              return (
+                <div key={section.id} className="border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
+                  <button
+                    onClick={() => setDebugExpanded((prev) => ({ ...prev, [section.id]: !expanded }))}
+                    className="w-full flex items-center justify-between p-3 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                    aria-expanded={expanded}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                        {section.icon}
+                      </div>
+                      <Typography.Label>{section.label}</Typography.Label>
+                    </div>
+                    <ChevronDownIcon
+                      className={`w-4 h-4 text-[var(--nova-text-muted)] transition-transform ${expanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {expanded && (
+                    <div className="px-3 pb-3 border-t border-[var(--nova-border-subtle)]">
+                      <Typography.Caption className="mb-2">
+                        {t('settings.debugSectionDesc', { section: section.label })}
+                      </Typography.Caption>
+                      <div className="space-y-1 font-mono text-[var(--nova-text-secondary)]">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[var(--nova-text-muted)]">●</span>
+                          <Typography.Caption>{t('settings.natIceCandidatesGathering')}</Typography.Caption>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-emerald-400">●</span>
+                          <Typography.Caption>{t('settings.natRelayConnectionEstablished')}</Typography.Caption>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-amber-400">●</span>
+                          <Typography.Caption>{t('settings.natQueueSyncPending', { count: 3 })}</Typography.Caption>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Log viewer with level filter */}
+          <div className="border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between p-3 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                  <FileTextIcon className="w-4 h-4" />
+                </div>
+                <Typography.Label>{t('settings.debugLogs')}</Typography.Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={logLevelFilter}
+                  onChange={(e) => setLogLevelFilter(e.target.value as typeof logLevelFilter)}
+                  className="px-2 py-1 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] focus:border-[var(--nova-accent-color)] focus:outline-none"
+                >
+                  <option value="all">{t('settings.logAll')}</option>
+                  <option value="debug">{t('settings.logDebug')}</option>
+                  <option value="info">{t('settings.logInfo')}</option>
+                  <option value="warn">{t('settings.logWarn')}</option>
+                  <option value="error">{t('settings.logError')}</option>
+                </select>
+                <button
+                  onClick={() => navigator.clipboard.writeText(mockLogs.filter(l => logLevelFilter === 'all' || l.level === logLevelFilter).map(l => `[${l.level.toUpperCase()}] ${l.time} ${l.msg}`).join('\n'))}
+                  className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
+                  aria-label={t('settings.copyLogs')}
+                >
+                  <CopyIcon className="w-4 h-4" />
+                </button>
+                <button
+                  className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
+                  aria-label={t('settings.clearLogs')}
+                >
+                  <TrashIcon className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="max-h-64 overflow-y-auto p-2 font-mono bg-[var(--nova-canvas)]">
+              {mockLogs
+                .filter((l) => logLevelFilter === 'all' || l.level === logLevelFilter)
+                .map((log, idx) => (
+                  <div key={idx} className={`py-0.5 px-2 select-all ${log.level === 'error' ? 'text-red-400' : log.level === 'warn' ? 'text-amber-400' : log.level === 'info' ? 'text-blue-400' : log.level === 'debug' ? 'text-[var(--nova-text-muted)]' : ''}`}>
+                    <span className="text-[var(--nova-text-muted)]">[{log.time}]</span>
+                    <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-normal {
+                      log.level === 'error' ? 'bg-red-500/15 text-red-400' :
+                      log.level === 'warn' ? 'bg-amber-500/15 text-amber-400' :
+                      log.level === 'info' ? 'bg-blue-500/15 text-blue-400' :
+                      'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]'
+                    }">
+                      {log.level.toUpperCase()}
+                    </span>
+                    <span className="ml-2">{log.msg}</span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
+      </SettingsSection>
+
       {aboutMsg && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color)]/50 text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
           <Sparkles className="w-3.5 h-3.5 text-[var(--nova-accent-color)]" />
@@ -553,8 +663,8 @@ function BotListItem({
   onEnable,
   onBlock,
   onUninstall,
-  onSetPeerFingerprint,
-  onSetGatewayUrl,
+  onSetPeerFingerprint: _onSetPeerFingerprint,
+  onSetGatewayUrl: _onSetGatewayUrl,
   t,
 }: {
   bot: { manifest: any; grantedPermissions: string[]; enabled: boolean; blocked?: boolean; installedAt: number; peerFingerprint?: string };
@@ -593,25 +703,25 @@ function BotListItem({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 truncate">
-              <span className="text-[12px] font-medium text-[var(--nova-text-primary)] truncate">
+              <Typography.Body size="sm" className="font-medium truncate">
                 @{bot.manifest.username}
-              </span>
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{bot.manifest.name}</span>
+              </Typography.Body>
+              <Typography.Caption>{bot.manifest.name}</Typography.Caption>
               {bot.blocked && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-red-500/15 text-red-400 border border-red-500/30">
+                <Typography.Caption className="px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30">
                   {t('bot.blocked')}
-                </span>
+                </Typography.Caption>
               )}
               {!bot.enabled && !bot.blocked && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] border border-[var(--nova-border-subtle)]">
+                <Typography.Caption className="px-1.5 py-0.5 rounded bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] border border-[var(--nova-border-subtle)]">
                   {t('bot.disabled')}
-                </span>
+                </Typography.Caption>
               )}
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-[var(--nova-text-muted)]">
-              <span className="truncate">{bot.grantedPermissions.length} permissions</span>
+            <div className="flex items-center gap-1.5 text-[var(--nova-text-muted)]">
+              <Typography.Caption className="truncate">{bot.grantedPermissions.length} permissions</Typography.Caption>
               <span>·</span>
-              <span>{bot.manifest.commands?.length || 0} commands</span>
+              <Typography.Caption>{bot.manifest.commands?.length || 0} commands</Typography.Caption>
             </div>
           </div>
         </div>

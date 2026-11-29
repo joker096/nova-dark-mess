@@ -1,15 +1,5 @@
 import React from 'react';
-import {
-  IconArrowBackUp as ArrowBackUp,
-  IconArrowForwardUp as ArrowForwardUp,
-  IconChevronDown as ChevronDown,
-  IconChevronUp as ChevronUp,
-  IconClock as Clock,
-  IconSearch as Search,
-  IconX as X,
-  IconArrowForward as Forward,
-  IconArrowBackUp as Reply,
-} from '@tabler/icons-react';
+import { IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconClock as Clock, IconSearch as Search, IconX as X, IconArrowForward as Forward, IconArrowBackUp as Reply } from '@tabler/icons-react';
 import { ChatMessage, VoiceNoteData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -127,7 +117,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
           >
             <Forward className="w-3.5 h-3.5" />
-            <span>Forward</span>
+            <span>{t('common.forward')}</span>
           </button>
           <button
             onClick={handleCancelForward}
@@ -135,7 +125,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-white/60" />
-            <span>Cancel</span>
+            <span>{t('common.cancel')}</span>
           </button>
         </div>
       </div>
@@ -167,13 +157,13 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
         <button
           onClick={() => {
             setReplyingTo(null);
-            triggerPinnedToast('Reply cancelled');
+            triggerPinnedToast(t('chat.replyCancelled'));
           }}
           className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0 active:scale-95"
           title={t('common.cancel')}
         >
           <X className="w-3.5 h-3.5 text-white/60" />
-          <span>Cancel</span>
+          <span>{t('common.cancel')}</span>
         </button>
       </div>
     )}
@@ -188,14 +178,14 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
               {scheduledMessages.length}
             </strong>{' '}
             {scheduledMessages.length === 1 ? 'message scheduled' : 'messages scheduled'} (
-            {scheduledMessages[0].formattedTime})
+            {scheduledMessages[0]!.formattedTime})
           </span>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => {
-              const item = scheduledMessages[0];
+              const item = scheduledMessages[0]!;
               setScheduledMessages((prev) => prev.slice(1));
               const newMsg: ChatMessage = {
                 id: 'm-' + Date.now(),

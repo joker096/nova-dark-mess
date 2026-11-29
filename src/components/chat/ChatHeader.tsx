@@ -263,7 +263,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 }
               }}
               placeholder={t('chat.searchInChat')}
-              className="w-full bg-transparent text-[13px] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none py-0.5 min-w-0"
+              className="w-full bg-transparent text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none py-0.5 min-w-0"
             />
 
             {searchQuery && (
@@ -381,7 +381,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 }}
               >
                 <div className="flex items-center gap-1.5 max-w-full">
-                  <span className="font-semibold text-[15px] leading-tight text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
+                  <span className="font-semibold text-[13px] leading-tight text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
                     {profile.name}
                   </span>
                   {roomPeerCount > 0 && (
@@ -401,18 +401,18 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     {typingActivity === 'recording' ? (
                       <>
                         <Mic className="w-3 h-3 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
-                        <span className="text-[12px] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
-                          recording audio...
+                        <span className="text-[0.75rem] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
+                          {t('common.recording')}
                         </span>
                       </>
                     ) : (
-                      <span className="text-[12px] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
-                        typing...
+                      <span className="text-[0.75rem] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
+                        {t('common.typing')}
                       </span>
                     )}
                   </div>
                 ) : (
-                  <span className="max-w-[180px] sm:max-w-[260px] truncate text-[12px] leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
+                  <span className="max-w-[180px] sm:max-w-[260px] truncate text-[11px] leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
                     {profile.status}
                   </span>
                 )}
@@ -463,7 +463,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   aria-label={t('chat.tabGallery', { defaultValue: 'Gallery' })}
                 >
                   <ImageIcon className="w-3 h-3" />
-                  <span>Gallery</span>
+                  <span>{t('chat.tabGallery')}</span>
                   <span className="text-[10px] opacity-80 font-mono">({sharedMediaCount})</span>
                 </button>
               </div>
@@ -515,7 +515,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
                 {isActionsMenuOpen && (
                   <div
-                    className="absolute right-0 top-full mt-1.5 w-56 bg-[var(--bg-surface)]/[0.97] backdrop-blur-xl border border-[var(--border-strong)] rounded-xl p-1.5 shadow-[var(--shadow-2)] overflow-hidden z-40 animate-in fade-in zoom-in-95 duration-100"
+                    className="absolute right-0 top-full mt-1.5 w-56 bg-[var(--nova-surface)]/[0.97] backdrop-blur-xl border border-[var(--nova-border-strong)] rounded-xl p-1.5 shadow-[var(--shadow-2)] overflow-hidden z-40 animate-in fade-in zoom-in-95 duration-100"
                     role="menu"
                   >
                     {/* Mobile-only Video Call shortcut */}
@@ -558,7 +558,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
                     {isGroupChat && onOpenGroupMembers && (
                       <>
-                        <div className="h-px bg-[var(--border-strong)] my-1" role="separator" />
+                        <div className="h-px bg-[var(--nova-border-strong)] my-1" role="separator" />
                         <button
                           type="button"
                           onClick={() => {
@@ -577,7 +577,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     {/* Pending join requests */}
                     {isGroupChat && currentUserIsGroupAdmin && pendingJoinRequests.length > 0 && (
                       <>
-                        <div className="h-px bg-[var(--border-strong)] my-1" role="separator" />
+                        <div className="h-px bg-[var(--nova-border-strong)] my-1" role="separator" />
                         <button
                           type="button"
                           onClick={() => {

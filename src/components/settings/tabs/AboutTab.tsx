@@ -1,32 +1,49 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useSettings } from '../../../context/SettingsContext';
+import { useSecurity } from '../../../hooks/useSecurity';
 import {
   SettingsSection,
   SettingsTile,
 } from '../settingsPrimitives';
-import {
-  IconInfoCircle as InfoIcon,
-  IconCopy as CopyIcon,
-  IconExternalLink as ExternalLinkIcon,
-  IconGitBranch as GitBranchIcon,
-  IconShieldCheck as ShieldCheckIcon,
-  IconBug as BugIcon,
-  IconHeart as HeartIcon,
-  IconSparkles as SparklesIcon,
-  IconChevronRight as ChevronRightIcon,
-} from '@tabler/icons-react';
+import { Typography } from '../../../lib/ui';
+import { IconInfoCircle as InfoIcon, IconCopy as CopyIcon, IconExternalLink as ExternalLinkIcon, IconGitBranch as GitBranchIcon, IconShieldCheck as ShieldCheckIcon, IconBug as BugIcon, IconHeart as HeartIcon, IconSparkles as SparklesIcon, IconChevronRight as ChevronRightIcon, IconRefresh as RefreshIcon, IconFingerprint as FingerprintIcon, IconLoader as LoaderIcon } from '@tabler/icons-react';
 
 export const AboutTab = React.memo(function AboutTab() {
   const { t } = useLanguage();
-  const { state } = useSettings();
+  const { state: _state } = useSettings();
+  const { identity } = useSecurity();
   const [aboutMsg, setAboutMsg] = useState<string | null>(null);
+  const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'update' | 'latest' | 'error'>('idle');
 
   const copyAppLink = useCallback(() => {
     try {
       navigator.clipboard.writeText(window.location.href);
       setAboutMsg(t('about.copyAppLinkCopied'));
-    } catch {}
+    } catch { /* noop */ }
+  }, []);
+
+  const copyFingerprint = useCallback(() => {
+    const fp = identity?.fingerprint ?? '';
+    if (!fp) return;
+    try {
+      navigator.clipboard.writeText(fp);
+      setAboutMsg(t('about.fingerprintCopied'));
+    } catch { /* noop */ }
+  }, [identity]);
+
+  const checkForUpdates = useCallback(async () => {
+    setUpdateState('checking');
+    // Simulate update check
+    await new Promise((r) => setTimeout(r, 1500));
+    // Mock: randomly show update available or latest
+    if (Math.random() > 0.5) {
+      setUpdateState('update');
+      setAboutMsg(t('about.updateAvailable'));
+    } else {
+      setUpdateState('latest');
+      setTimeout(() => setUpdateState('idle'), 2000);
+    }
   }, []);
 
   const openGitHub = useCallback(() => {
@@ -52,13 +69,43 @@ export const AboutTab = React.memo(function AboutTab() {
         icon={<InfoIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
-          <SettingsTile
-            icon={<InfoIcon className="w-4 h-4" />}
-            label={t('settings.version')}
-            description={t('about.version', { version: '1.0.59' })}
-            onClick={() => {}}
-            testId="settings-version"
-          />
+          <div className="p-3 rounded-xl bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                <InfoIcon className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <Typography.Label>{t('settings.version')}</Typography.Label>
+                <Typography.Caption>{t('about.version', { version: '1.0.59' })}</Typography.Caption>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--nova-border-subtle)]">
+              <button
+                type="button"
+                onClick={copyFingerprint}
+                disabled={!identity?.fingerprint}
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] hover:bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <FingerprintIcon className="w-4 h-4" />
+                <Typography.Body size="sm">{t('about.copyFingerprint')}</Typography.Body>
+              </button>
+              <button
+                type="button"
+                onClick={checkForUpdates}
+                disabled={updateState === 'checking'}
+                className="flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] hover:bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {updateState === 'checking' && <LoaderIcon className="w-4 h-4 animate-spin" />}
+                {updateState !== 'checking' && <RefreshIcon className="w-4 h-4" />}
+                <span>
+                  {updateState === 'checking' ? t('about.checkingUpdates') :
+                   updateState === 'update' ? t('about.updateAvailable') :
+                   updateState === 'latest' ? t('about.latestVersion') :
+                   t('about.checkUpdates')}
+                </span>
+              </button>
+            </div>
+          </div>
           <SettingsTile
             icon={<GitBranchIcon className="w-4 h-4" />}
             label={t('about.sourceCode')}
@@ -155,10 +202,10 @@ export const AboutTab = React.memo(function AboutTab() {
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-copy-link"
           />
-          <div className="px-1 py-2 text-center text-[11px] text-[var(--nova-text-muted)] border-t border-[var(--nova-border-subtle)]">
-            <p>{t('about.appVersion', { version: '1.0.59' })}</p>
-            <p className="mt-1">{t('about.builtWith')}</p>
-            <p className="mt-1">{t('about.copyright')}</p>
+          <div className="px-1 py-2 text-center border-t border-[var(--nova-border-subtle)]">
+            <Typography.Caption>{t('about.appVersion', { version: '1.0.59' })}</Typography.Caption>
+            <Typography.Caption className="mt-1">{t('about.builtWith')}</Typography.Caption>
+            <Typography.Caption className="mt-1">{t('about.copyright')}</Typography.Caption>
           </div>
         </div>
       </SettingsSection>
@@ -173,5 +220,4 @@ export const AboutTab = React.memo(function AboutTab() {
   );
 });
 
-import { useState } from 'react';
 import { IconShield as SecurityIcon } from '@tabler/icons-react';

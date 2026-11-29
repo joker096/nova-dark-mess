@@ -9,6 +9,7 @@ import {
   IconPhoto as ImageIcon,
 } from '@tabler/icons-react';
 import { ModalOverlay } from './ModalOverlay';
+import { Typography } from '../lib/ui';
 import { DocumentAttachment } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';
 import { useLanguage } from '../context/LanguageContext';
@@ -331,7 +332,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
               <Paperclip className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-white text-base leading-tight">{t('fileSelection.attachTitle')}</h3>
+              <Typography.Title size="md" as="h3" className="leading-tight">{t('fileSelection.attachTitle')}</Typography.Title>
               <p className="text-[11px] text-[#8e93a0]">{t('fileSelection.attachSubtitle')}</p>
             </div>
           </div>

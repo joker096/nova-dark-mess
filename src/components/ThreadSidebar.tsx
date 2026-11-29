@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
-import {IconChevronLeft as ChevronLeft, IconMessageCircle as MessageCircle, IconMessageCircle as MessageSquare} from '@tabler/icons-react';
+import { IconChevronLeft as ChevronLeft, IconMessageCircle as MessageSquare } from '@tabler/icons-react';
 import { LazyMedia } from './LazyMedia';
 import { ChatMessage, ContactProfile } from '../types/messenger';
 import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import { CONTACT_PROFILES } from '../data/mockMessengerData';
 import { useLanguage } from '../context/LanguageContext';
-import { NovaIconButton } from '../lib/ui';
+import { NovaIconButton, Typography } from '../lib/ui';
 
 interface ThreadSidebarProps {
   threadRootId: string | null;
@@ -24,7 +24,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   onClose,
   onScrollToMessage,
   profile,
-  isOwnProfile,
+  isOwnProfile: _isOwnProfile,
   accountDisplayName,
   accountAvatar,
 }) => {
@@ -127,13 +127,13 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
             >
               {/* Avatar */}
               <div className="relative shrink-0">
-                <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)]">
+                <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)]">
                   {msg.senderId === 'me' ? (
                     <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white text-xs font-bold">{t('chat.you', 'You')}</div>
                   ) : senderInfo.avatar ? (
                     <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--text-tertiary)]">
+                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--nova-text-tertiary)]">
                       {senderInfo.initials}
                     </div>
                   )}
@@ -179,7 +179,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
             onClick={onClose}
           />
           <MessageSquare className="w-5 h-5 text-[var(--nova-accent-color)]" />
-          <h2 className="font-semibold text-[15px] text-[var(--nova-text-primary)] truncate">{t('chat.thread')}</h2>
+          <Typography.Title size="md" as="h2" className="truncate">{t('chat.thread')}</Typography.Title>
         </div>
         <span className="text-[11px] text-[#8c919d]">{threadMessages.length} {t('chat.messages')}</span>
       </header>
@@ -196,7 +196,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
                 return senderInfo.avatar ? (
                   <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--text-tertiary)]">
+                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--nova-text-tertiary)]">
                     {senderInfo.initials}
                   </div>
                 );

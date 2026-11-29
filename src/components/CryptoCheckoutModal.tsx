@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {IconX as X, IconCheck as Check, IconCurrencyDollar as DollarSign, IconLock as Lock, IconClock as Clock} from '@tabler/icons-react';
 import { createPremiumCheckout, activatePremiumLicense, MIN_SUBSCRIPTION_COST } from '../lib/premium';
-import { NovaButton } from '../lib/ui';
+import { NovaButton, Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
@@ -80,9 +80,9 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="crypto-checkout-title" className="font-bold text-sm text-white leading-tight">
+              <Typography.Title size="sm" as="h3" id="crypto-checkout-title" className="leading-tight">
                 {t('premium.cryptoTitle')}
-              </h3>
+              </Typography.Title>
               <p className="text-[10px] text-[#828795]">
                 {t('premium.cryptoSubtitle')}
               </p>

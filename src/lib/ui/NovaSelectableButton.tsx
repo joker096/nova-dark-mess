@@ -13,8 +13,8 @@ const BASE =
   'flex-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition rounded-lg border px-2 py-1.5 text-xs';
 
 const VARIANT_CONFIG: Record<string, string> = {
-  selected: 'bg-[var(--nova-accent-color,#ff4e18)]/10 border-[var(--nova-accent-color,#ff4e18)]/40 text-white shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/25',
-  unselected: 'bg-white/[0.03] border-transparent text-white/60 hover:bg-white/[0.06]',
+  selected: 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/40 text-[var(--nova-text-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/25',
+  unselected: 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)]',
   disabled: 'opacity-60 pointer-events-none',
 };
 

@@ -303,10 +303,35 @@ const PREMIUM_LICENSE_SECRET = (
 ).trim();
 const PREMIUM_PLANS = {
   premium: { id: 'premium', days: 30, price: 3.9, currency: 'USD' },
+  premium_90: { id: 'premium_90', days: 90, price: 9.9, currency: 'USD' },
+  premium_365: { id: 'premium_365', days: 365, price: 29.9, currency: 'USD' },
 };
+// An unredeemed gift code stops working after this long, so a code found in a
+// years-old backup cannot resurrect a purchase.
+const GIFT_TTL_DAYS = 180;
 const ORDERS_DIR = process.env.ORDERS_DIR ? path.resolve(process.env.ORDERS_DIR) : path.join(__dirname, 'orders');
 const LICENSES_DIR = process.env.LICENSES_DIR ? path.resolve(process.env.LICENSES_DIR) : path.join(__dirname, 'licenses');
 const GIFTS_DIR = process.env.GIFTS_DIR ? path.resolve(process.env.GIFTS_DIR) : path.join(__dirname, 'gifts');
+const CHANNELS_DIR = process.env.CHANNELS_DIR ? path.resolve(process.env.CHANNELS_DIR) : path.join(__dirname, 'channels');
+// Signs CH1 bearer tokens for paid channel access. Derived from the premium
+// licence secret with a distinct salt when unset, like the premium/premium-gift
+// keys, so one leaked secret cannot mint another class of token.
+const CHANNEL_LICENSE_SECRET = (
+  String(process.env.CHANNEL_LICENSE_SECRET || '').trim() ||
+  (PREMIUM_LICENSE_SECRET
+    ? crypto.createHash('sha256').update(`nova-channel-license:${PREMIUM_LICENSE_SECRET}`).digest('hex')
+    : '')
+).trim();
+const CHANNEL_PLANS = {
+  '30d': { id: '30d', days: 30 },
+  '90d': { id: '90d', days: 90 },
+  '365d': { id: '365d', days: 365 },
+};
+const CHANNEL_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
+const CHANNEL_FP_PATTERN = /^nova_pk_[0-9a-f]{64}$/;
+const CHANNEL_MAX_ENVELOPES_PER_BATCH = 500;
+const CHANNEL_MAX_ENVELOPE_BYTES = 1024;
+const CHANNEL_MAX_META_BYTES = 64 * 1024;
 const PAID_STATUSES = new Set([7, 8]);
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
@@ -456,6 +481,7 @@ function normalizeIpn(input) {
     amount: Number(body.Amount ?? body.amount ?? 0) || null,
     currency: String(body.Currency ?? body.currency ?? '').toUpperCase() || null,
     plan: String(body.Plan ?? body.plan ?? (Array.isArray(additional) ? '' : '') ?? ''),
+    kind: String(body.Kind ?? body.kind ?? ''),
   };
 }
 
@@ -679,6 +705,7 @@ function ensureGiftEntitlement(order) {
       plan: order.plan,
       status: 'available',
       createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + GIFT_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
     });
   } else if (existing.orderId !== order.orderId || existing.codeHash !== order.giftCodeHash) {
     throw new Error('gift entitlement does not match order');
@@ -728,12 +755,57 @@ async function fulfillOrder(orderId) {
     const fresh = loadOrder(orderId) || order;
     if (
       fresh.license ||
-      (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeHash)
+      (fresh.kind === 'gift' && fresh.status === 'paid' && fresh.giftCodeHash) ||
+      (fresh.kind === 'channel_sub' && fresh.status === 'paid')
     ) return fresh;
+    const paymentId = verified.paymentId || verified.id || verified.txnId || null;
+    if (fresh.kind === 'channel_sub') {
+      const record = loadChannelRecord(fresh.channelId);
+      if (record) {
+        const existing = loadEntitlement(record.certificate.ch, fresh.fp);
+        if (existing && existing.status === 'revoked') {
+          fresh.status = 'revoked';
+          fresh.paidAt = new Date().toISOString();
+          fresh.paymentId = paymentId;
+          saveOrder(fresh);
+          console.log('[paymento] channel subscription blocked (revoked)', { orderId: fresh.orderId });
+          return fresh;
+        }
+        const plan = (record.pricePlans || []).find((entry) => entry.id === fresh.plan);
+        const days = plan ? plan.days : (CHANNEL_PLANS[fresh.plan] ? CHANNEL_PLANS[fresh.plan].days : 30);
+        const now = Date.now();
+        if (!existing || existing.status === 'expired') {
+          saveEntitlement({
+            v: 1,
+            ch: record.certificate.ch,
+            fp: fresh.fp,
+            x25519Pub: fresh.x25519Pub,
+            plan: fresh.plan,
+            status: 'pending_grant',
+            startedAt: now,
+            expiresAt: now + days * 24 * 60 * 60 * 1000,
+            createdAt: new Date(now).toISOString(),
+            orderId: fresh.orderId,
+          });
+        } else if (existing.status === 'pending_grant') {
+          // Retry of the same payment must not stack periods.
+          saveEntitlement({
+            ...existing,
+            orderId: fresh.orderId,
+          });
+        }
+        // An already-active entitlement is left untouched (no period extension).
+      }
+      fresh.status = 'paid';
+      fresh.paidAt = new Date().toISOString();
+      fresh.paymentId = paymentId;
+      saveOrder(fresh);
+      console.log('[paymento] channel subscription paid', { orderId: fresh.orderId });
+      return fresh;
+    }
     if (fresh.kind === 'gift') {
       ensureGiftEntitlement(fresh);
     } else {
-      const paymentId = verified.paymentId || verified.id || verified.txnId || null;
       const { license, expiresAt } = issueLicense({
         device: fresh.device,
         plan: fresh.plan,
@@ -806,6 +878,16 @@ app.post('/api/paymento/ipn', express.raw({ type: '*/*', limit: '128kb' }), asyn
   const id = persistReceipt(ipn);
   console.log('[paymento] IPN accepted', { id, amount: ipn.amount, plan: ipn.plan, orderId: ipn.orderId });
 
+  // A channel subscription IPN may arrive before the order row carries its
+  // kind (older clients); trust the body's kind when it is explicit.
+  if (ipn.kind === 'channel_sub' && ipn.orderId) {
+    const existingOrder = loadOrder(ipn.orderId);
+    if (existingOrder && existingOrder.kind !== 'channel_sub') {
+      existingOrder.kind = 'channel_sub';
+      saveOrder(existingOrder);
+    }
+  }
+
   res.json({ ok: true, id });
 
   // Async fulfillment: only confirm license when the provider really settled.
@@ -824,7 +906,12 @@ app.use(
     // make the length meaningful again) is rejected before parsing. Requests
     // without a Content-Length (chunked) and everything outside /api/anon skip
     // this, so the premium/IPN flows are unaffected.
-    verify: verifyAnonPaddedBody,
+    verify: (req, res, buf) => {
+      verifyAnonPaddedBody(req, res, buf);
+      // Channel author requests are signed over the exact body bytes; keep
+      // them for `verifyChannelAuthor` instead of re-serializing parsed JSON.
+      req.rawBody = Buffer.from(buf);
+    },
   }),
 );
 app.use(express.urlencoded({ extended: false, limit: '256kb' }));
@@ -875,8 +962,10 @@ app.post('/api/premium/gift/checkout', async (req, res) => {
     const ip = req.ip || 'unknown';
     if (!checkoutLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
     const device = String((req.body && req.body.device) || '');
-    const plan = PREMIUM_PLANS.premium;
+    const requestedPlan = String((req.body && req.body.plan) || 'premium');
+    const plan = PREMIUM_PLANS[requestedPlan];
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
+    if (!plan) return res.status(400).json({ ok: false, error: 'unknown plan' });
     if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
     if (!PREMIUM_LICENSE_SECRET && !currentPremiumLicenseSecret()) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
 
@@ -970,6 +1059,15 @@ app.post('/api/premium/gift/redeem', (req, res) => {
     if (!gift || gift.codeHash !== codeHash) {
       return res.status(400).json({ ok: false, error: 'invalid gift code' });
     }
+    if (
+      gift.status === 'available' &&
+      gift.expiresAt &&
+      Date.parse(gift.expiresAt) + CLOCK_SKEW_MS < Date.now()
+    ) {
+      gift.status = 'expired';
+      saveGift(gift);
+      return res.status(400).json({ ok: false, error: 'gift code expired' });
+    }
     if (gift.status === 'redeemed') {
       if (gift.device !== device || typeof gift.license !== 'string') {
         return res.status(409).json({ ok: false, error: 'gift code already redeemed' });
@@ -1058,6 +1156,1043 @@ app.get('/api/premium/status', (req, res) => {
     return res.status(403).json({ ok: false, error: 'device mismatch' });
   }
   res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Paid channels (stage 1: keys and entitlements, no money yet)
+//
+// The server stores a channel certificate, signed epoch metadata, per-subscriber
+// entitlements and key envelopes. It never sees `K_e`, plaintext posts or any
+// private key; a stolen entitlement token is useless without the subscriber's
+// X25519 secret. See docs/paid-channel-key-delivery.md §6, §11.
+// ───────────────────────────────────────────────────────────────────────────
+const channelsLimiter = createRateLimiter({ max: 120, windowMs: 60_000 });
+// Subscribing is a user action, but shared NAT addresses make a tight per-IP
+// bucket risky for legitimate users; the proof-of-possession check below is what
+// stops entitlement spam per fingerprint.
+const channelSubscribeLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
+// Checkout calls the payment provider; keep it separate from the premium
+// checkout bucket so premium traffic does not starve channel purchases.
+const channelCheckoutLimiter = createRateLimiter({ max: 20, windowMs: 60_000 });
+const channelNonces = new Map();
+
+// @noble/curves rejects Node Buffers (it wants plain Uint8Array), and every
+// channel signature check goes through it.
+function channelBytes(value, encoding = 'utf8') {
+  return new Uint8Array(Buffer.isBuffer(value) ? value : Buffer.from(value, encoding));
+}
+
+function currentChannelLicenseSecret() {
+  return String(process.env.CHANNEL_LICENSE_SECRET || '').trim() || CHANNEL_LICENSE_SECRET;
+}
+
+function channelDirOf(channelId) {
+  return path.join(CHANNELS_DIR, safeFileId(channelId));
+}
+
+function loadChannelRecord(channelId) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(channelDirOf(channelId), 'channel.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function saveChannelRecord(record) {
+  writeAtomic(
+    path.join(channelDirOf(record.certificate.ch), 'channel.json'),
+    JSON.stringify(record, null, 2),
+  );
+}
+
+function loadEpochRecord(channelId, epoch) {
+  try {
+    return JSON.parse(
+      fs.readFileSync(path.join(channelDirOf(channelId), 'epochs', `${safeFileId(epoch)}.json`), 'utf8'),
+    );
+  } catch {
+    return null;
+  }
+}
+
+function saveEpochRecord(channelId, meta) {
+  writeAtomic(
+    path.join(channelDirOf(channelId), 'epochs', `${safeFileId(meta.e)}.json`),
+    JSON.stringify(meta, null, 2),
+  );
+}
+
+function entitlementFile(channelId, fingerprint) {
+  return path.join(channelDirOf(channelId), 'entitlements', `${safeFileId(fingerprint)}.json`);
+}
+
+function loadEntitlement(channelId, fingerprint) {
+  try {
+    return JSON.parse(fs.readFileSync(entitlementFile(channelId, fingerprint), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function saveEntitlement(entitlement) {
+  writeAtomic(entitlementFile(entitlement.ch, entitlement.fp), JSON.stringify(entitlement, null, 2));
+}
+
+function envelopeFile(channelId, epoch, fingerprint) {
+  return path.join(
+    channelDirOf(channelId),
+    'envelopes',
+    safeFileId(epoch),
+    `${safeFileId(fingerprint)}.json`,
+  );
+}
+
+function loadEnvelope(channelId, epoch, fingerprint) {
+  try {
+    return JSON.parse(fs.readFileSync(envelopeFile(channelId, epoch, fingerprint), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function saveEnvelope(envelope) {
+  writeAtomic(envelopeFile(envelope.ch, envelope.e, envelope.to), JSON.stringify(envelope, null, 2));
+}
+
+function publicChannelRecord(record) {
+  return {
+    ch: record.certificate.ch,
+    certificate: record.certificate,
+    access: record.access,
+    pricePlans: record.pricePlans,
+    preview: record.preview ?? null,
+    currentEpoch: record.currentEpoch,
+    updatedAt: record.updatedAt,
+  };
+}
+
+function channelCertificateMessage(channelId, signingPub, ownerFp) {
+  return `nova-channel-cert-v1|${channelId}|${signingPub}|${ownerFp}`;
+}
+
+function verifyChannelCertificate(certificate) {
+  if (!certificate || certificate.v !== 1) return false;
+  if (!CHANNEL_ID_PATTERN.test(String(certificate.ch || ''))) return false;
+  if (!CHANNEL_FP_PATTERN.test(String(certificate.ownerFp || ''))) return false;
+  try {
+    const ownerPub = channelBytes(String(certificate.ownerSigningPub || ''), 'base64');
+    const signingPub = channelBytes(String(certificate.signingPub || ''), 'base64');
+    if (ownerPub.length !== 32 || signingPub.length !== 32) return false;
+    const fingerprint = `nova_pk_${crypto.createHash('sha256').update(ownerPub).digest('hex')}`;
+    if (fingerprint !== certificate.ownerFp) return false;
+    return ed25519.verify(
+      channelBytes(String(certificate.sigByOwner || ''), 'base64'),
+      channelBytes(
+        channelCertificateMessage(certificate.ch, certificate.signingPub, certificate.ownerFp),
+      ),
+      ownerPub,
+    );
+  } catch {
+    return false;
+  }
+}
+
+function channelEpochMessage(channelId, epoch, issuedAt) {
+  return `nova-channel-epoch-v1|${channelId}|${epoch}|${issuedAt}`;
+}
+
+function verifyChannelEpochMeta(meta, certificate) {
+  if (!meta || meta.v !== 1) return false;
+  if (meta.ch !== certificate.ch) return false;
+  if (!Number.isInteger(meta.e) || meta.e < 1) return false;
+  if (!Number.isFinite(meta.issuedAt)) return false;
+  try {
+    return ed25519.verify(
+      channelBytes(String(meta.sig || ''), 'base64'),
+      channelBytes(channelEpochMessage(meta.ch, meta.e, meta.issuedAt)),
+      channelBytes(certificate.signingPub, 'base64'),
+    );
+  } catch {
+    return false;
+  }
+}
+
+function channelEnvelopeDigest(envelope) {
+  return crypto
+    .createHash('sha256')
+    .update(`v1|${envelope.ch}|${envelope.e}|${envelope.to}|${envelope.eph}|${envelope.iv}|${envelope.ct}`)
+    .digest();
+}
+
+function verifyChannelEnvelope(envelope, certificate) {
+  if (!envelope || envelope.v !== 1) return false;
+  if (envelope.ch !== certificate.ch) return false;
+  if (!Number.isInteger(envelope.e) || envelope.e < 1) return false;
+  if (!CHANNEL_FP_PATTERN.test(String(envelope.to || ''))) return false;
+  if (typeof envelope.eph !== 'string' || typeof envelope.iv !== 'string' || typeof envelope.ct !== 'string') {
+    return false;
+  }
+  try {
+    const eph = channelBytes(envelope.eph, 'base64');
+    const iv = channelBytes(envelope.iv, 'base64');
+    const ct = channelBytes(envelope.ct, 'base64');
+    if (eph.length !== 32 || iv.length !== 12 || ct.length < 16 || ct.length > 512) return false;
+    return ed25519.verify(
+      channelBytes(String(envelope.sig || ''), 'base64'),
+      new Uint8Array(channelEnvelopeDigest(envelope)),
+      channelBytes(certificate.signingPub, 'base64'),
+    );
+  } catch {
+    return false;
+  }
+}
+
+const CHANNEL_POST_VERSION = 'nova-channel-post-v1';
+const CHANNEL_MAX_POSTS_PER_BATCH = 100;
+const CHANNEL_MAX_POST_BYTES = 1024 * 1024;
+const CHANNEL_POST_ID_PATTERN = /^[A-Za-z0-9._:-]{1,160}$/;
+
+function channelPostSigningPayload(post) {
+  return new Uint8Array(
+    Buffer.from(
+      [
+        CHANNEL_POST_VERSION,
+        post.channelId,
+        String(post.e),
+        post.id,
+        String(post.createdAt),
+        post.enc.iv,
+        post.enc.ct,
+      ].join('|'),
+      'utf8',
+    ),
+  );
+}
+
+/**
+ * The server stores ciphertext only: a record with a plaintext payload is
+ * rejected outright (R1), so a buggy or malicious client cannot use this
+ * endpoint as plaintext storage. The signature is verified here as well, so a
+ * stolen author token cannot inject unsigned posts.
+ */
+function verifyChannelPostRecord(post, certificate) {
+  if (!post || typeof post !== 'object') return 'invalid post';
+  if (!CHANNEL_POST_ID_PATTERN.test(String(post.id || ''))) return 'invalid post id';
+  if (post.channelId !== certificate.ch) return 'wrong channel';
+  if (!Number.isInteger(post.e) || post.e < 1) return 'invalid epoch';
+  if (!Number.isFinite(post.createdAt)) return 'invalid createdAt';
+  if (!post.enc || typeof post.enc.iv !== 'string' || typeof post.enc.ct !== 'string') {
+    return 'missing ciphertext';
+  }
+  if (post.signingPub !== certificate.signingPub) return 'wrong signing key';
+  if (post.title || post.text || post.image || post.images || post.video || post.poll || post.sticker || post.comments) {
+    return 'plaintext rejected';
+  }
+  const iv = channelBytes(post.enc.iv, 'base64');
+  const ct = channelBytes(post.enc.ct, 'base64');
+  if (iv.length !== 12 || ct.length < 16) return 'bad ciphertext';
+  try {
+    const valid = ed25519.verify(
+      channelBytes(String(post.sig || ''), 'base64'),
+      channelPostSigningPayload(post),
+      channelBytes(certificate.signingPub, 'base64'),
+    );
+    return valid ? null : 'bad post signature';
+  } catch {
+    return 'bad post signature';
+  }
+}
+
+/** Whitelist of open metadata; unknown keys are dropped, not stored. */
+function sanitizeChannelPostRecord(post, certificate) {
+  const reactions = Array.isArray(post.reactions)
+    ? post.reactions.slice(0, 20).map((reaction) => ({
+        emoji: String((reaction && reaction.emoji) || '').slice(0, 8),
+        count: Number.isFinite(Number(reaction && reaction.count)) ? Number(reaction.count) : 0,
+        userReacted: reaction && reaction.userReacted === true,
+      }))
+    : [];
+  const record = {
+    id: String(post.id),
+    channelId: certificate.ch,
+    time: typeof post.time === 'string' ? post.time.slice(0, 5) : '',
+    dateKey: Number.isInteger(post.dateKey) ? post.dateKey : 0,
+    title: '',
+    text: '',
+    commentsCount: Number.isFinite(Number(post.commentsCount)) ? Number(post.commentsCount) : 0,
+    reactions,
+    createdAt: post.createdAt,
+    isPinned: post.isPinned === true,
+    enc: { iv: post.enc.iv, ct: post.enc.ct },
+    e: post.e,
+    sig: post.sig,
+    signingPub: post.signingPub,
+  };
+  if (Number.isFinite(Number(post.views))) record.views = Number(post.views);
+  if (Number.isFinite(Number(post.scheduledFor))) record.scheduledFor = Number(post.scheduledFor);
+  if (typeof post.authorName === 'string') record.authorName = post.authorName.slice(0, 64);
+  if (Number.isFinite(Number(post.editedAt))) record.editedAt = Number(post.editedAt);
+  if (typeof post.forwardedFrom === 'string') record.forwardedFrom = post.forwardedFrom.slice(0, 64);
+  return record;
+}
+
+function channelPostFile(channelId, postId) {
+  return path.join(channelDirOf(channelId), 'posts', `${safeFileId(postId)}.json`);
+}
+
+function saveChannelPostRecord(record) {
+  writeAtomic(channelPostFile(record.channelId, record.id), JSON.stringify(record));
+}
+
+function loadChannelPostRecord(channelId, postId) {
+  try {
+    return JSON.parse(fs.readFileSync(channelPostFile(channelId, postId), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function deleteChannelPostRecord(channelId, postId) {
+  try {
+    fs.unlinkSync(channelPostFile(channelId, postId));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function listChannelPostRecords(channelId, { since = 0, limit = 50 } = {}) {
+  const dir = path.join(channelDirOf(channelId), 'posts');
+  let files = [];
+  try {
+    files = fs.readdirSync(dir).filter((name) => name.endsWith('.json'));
+  } catch {
+    return [];
+  }
+  const posts = [];
+  for (const name of files) {
+    let record;
+    try {
+      record = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (!record || record.channelId !== channelId) continue;
+    if (!Number.isFinite(Number(record.createdAt)) || Number(record.createdAt) < since) continue;
+    posts.push(record);
+  }
+  posts.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+  return posts.slice(0, limit);
+}
+
+/** Paid channels require an active entitlement; free channels are public. */
+function channelReadAccess(req, record) {
+  if (record.access !== 'paid') return { ok: true, entitlement: null };
+  const payload = verifyChannelToken(channelTokenFromRequest(req));
+  if (!payload || payload.ch !== record.certificate.ch) {
+    return { ok: false, status: 401, reason: 'invalid token' };
+  }
+  const entitlement = loadEntitlement(record.certificate.ch, payload.fp);
+  if (!entitlement || entitlementStatus(entitlement) !== 'active') {
+    return { ok: false, status: 403, reason: 'access not granted' };
+  }
+  return { ok: true, entitlement };
+}
+
+function consumeChannelNonce(key) {
+  const now = Date.now();
+  if (channelNonces.size > 5000) {
+    for (const [nonceKey, expiresAt] of channelNonces) {
+      if (expiresAt <= now) channelNonces.delete(nonceKey);
+    }
+  }
+  if (channelNonces.has(key)) return false;
+  channelNonces.set(key, now + CLOCK_SKEW_MS);
+  return true;
+}
+
+/**
+ * Author request auth: headers `X-Nova-Channel-Pub/Ts/Nonce/Sig`, signature over
+ * `METHOD\nPATH\nSHA-256(raw body)\nts\nnonce`. Returns an error string or null.
+ */
+function verifyChannelAuthor(req, record) {
+  const pub = String(req.headers['x-nova-channel-pub'] || '');
+  const ts = Number(req.headers['x-nova-channel-ts']);
+  const nonce = String(req.headers['x-nova-channel-nonce'] || '');
+  const sig = String(req.headers['x-nova-channel-sig'] || '');
+  if (pub !== record.certificate.signingPub) return 'wrong signing key';
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > CLOCK_SKEW_MS) return 'stale timestamp';
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(nonce)) return 'bad nonce';
+  const bodyHash = crypto.createHash('sha256').update(req.rawBody || Buffer.from('')).digest('hex');
+  const message = `${req.method}\n${req.path}\n${bodyHash}\n${ts}\n${nonce}`;
+  let valid = false;
+  try {
+    valid = ed25519.verify(
+      channelBytes(sig, 'base64'),
+      channelBytes(message),
+      channelBytes(pub, 'base64'),
+    );
+  } catch {
+    valid = false;
+  }
+  if (!valid) return 'bad signature';
+  // Consume the nonce only after the signature checks out: otherwise an
+  // unauthenticated caller could burn nonces for the real author.
+  if (!consumeChannelNonce(`${record.certificate.ch}:${nonce}`)) return 'replayed nonce';
+  return null;
+}
+
+const CHANNEL_SUBSCRIBE_VERSION = 'nova-channel-subscribe-v1';
+
+function channelSubscribeMessage({ ch, fp, x25519Pub, plan, ts, nonce }) {
+  return [CHANNEL_SUBSCRIBE_VERSION, ch, fp, x25519Pub, plan, String(ts), nonce].join('|');
+}
+
+/**
+ * Subscribe proof of possession: the caller must control the identity behind
+ * `fp`, otherwise anyone could pre-empt someone else's fingerprint (or spam
+ * entitlements under fake ones) and block that user from subscribing.
+ * Returns an error string or null.
+ */
+function verifyChannelSubscribeProof({ record, fp, x25519Pub, plan, proof }) {
+  if (!proof || typeof proof !== 'object') return 'subscribe proof required';
+  const signingPub = String(proof.signingPub || '');
+  const ts = Number(proof.ts);
+  const nonce = String(proof.nonce || '');
+  const sig = String(proof.sig || '');
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > CLOCK_SKEW_MS) return 'stale timestamp';
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(nonce)) return 'bad nonce';
+  let ownerPub;
+  try {
+    ownerPub = channelBytes(signingPub, 'base64');
+  } catch {
+    return 'bad signing key';
+  }
+  if (ownerPub.length !== 32) return 'bad signing key';
+  const fingerprint = `nova_pk_${crypto.createHash('sha256').update(ownerPub).digest('hex')}`;
+  if (fingerprint !== fp) return 'signing key does not match fingerprint';
+  let valid = false;
+  try {
+    valid = ed25519.verify(
+      channelBytes(sig, 'base64'),
+      channelBytes(
+        channelSubscribeMessage({ ch: record.certificate.ch, fp, x25519Pub, plan, ts, nonce }),
+      ),
+      ownerPub,
+    );
+  } catch {
+    valid = false;
+  }
+  if (!valid) return 'bad subscribe signature';
+  if (!consumeChannelNonce(`sub:${record.certificate.ch}:${nonce}`)) return 'replayed nonce';
+  return null;
+}
+
+function issueChannelToken({ ch, fp, x25519Pub, exp }) {
+  const secret = currentChannelLicenseSecret();
+  if (!secret) throw new Error('CHANNEL_LICENSE_SECRET is not configured');
+  const body = Buffer.from(JSON.stringify({ v: 1, ch, fp, x25519Pub, exp })).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
+  return `CH1.${body}.${sig}`;
+}
+
+function verifyChannelToken(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 3 || parts[0] !== 'CH1') return null;
+  const secret = currentChannelLicenseSecret();
+  if (!secret) return null;
+  const [, body, sig] = parts;
+  const expected = Buffer.from(crypto.createHmac('sha256', secret).update(body).digest('base64url'));
+  const given = Buffer.from(sig);
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    if (!payload || payload.v !== 1) return null;
+    if (!CHANNEL_ID_PATTERN.test(String(payload.ch || ''))) return null;
+    if (!CHANNEL_FP_PATTERN.test(String(payload.fp || ''))) return null;
+    if (!Number.isFinite(Number(payload.exp))) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+function channelTokenFromRequest(req) {
+  const header = String(req.headers['x-nova-channel-token'] || '');
+  if (header) return header;
+  const auth = String(req.headers.authorization || '');
+  const match = /^Bearer\s+(CH1\S+)$/i.exec(auth);
+  return match ? match[1] : '';
+}
+
+/** Entitlement status as of now (expiry is computed, never mutated by reads). */
+function entitlementStatus(entitlement, now = Date.now()) {
+  if (!entitlement) return 'none';
+  if (entitlement.status === 'revoked') return 'revoked';
+  if (Number(entitlement.expiresAt) <= now) return 'expired';
+  return entitlement.status;
+}
+
+function sanitizeChannelPlans(plans) {
+  if (!Array.isArray(plans) || plans.length > 5) return null;
+  const out = [];
+  for (const plan of plans) {
+    if (!plan || typeof plan !== 'object') return null;
+    const id = String(plan.id || '');
+    const days = Number(plan.days);
+    const price = Number(plan.price);
+    const currency = String(plan.currency || 'USD').toUpperCase();
+    if (!/^[A-Za-z0-9._-]{1,32}$/.test(id)) return null;
+    if (!Number.isInteger(days) || days < 1 || days > 3650) return null;
+    if (!Number.isFinite(price) || price < 0 || price > 100000) return null;
+    if (!/^[A-Z]{3}$/.test(currency)) return null;
+    out.push({ id, days, price, currency });
+  }
+  return out;
+}
+
+app.post('/api/channels/register', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const certificate = req.body && req.body.certificate;
+  if (!verifyChannelCertificate(certificate)) {
+    return res.status(400).json({ ok: false, reason: 'invalid certificate' });
+  }
+  const existing = loadChannelRecord(certificate.ch);
+  if (existing) {
+    if (
+      existing.certificate.signingPub !== certificate.signingPub ||
+      existing.certificate.ownerFp !== certificate.ownerFp
+    ) {
+      return res.status(409).json({ ok: false, reason: 'channel already registered' });
+    }
+    return res.json({ ok: true, channel: publicChannelRecord(existing) });
+  }
+  const now = new Date().toISOString();
+  const record = {
+    certificate,
+    access: 'free',
+    pricePlans: [],
+    preview: null,
+    currentEpoch: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+  saveChannelRecord(record);
+  return res.status(201).json({ ok: true, channel: publicChannelRecord(record) });
+});
+
+app.get('/api/channels/:id', (req, res) => {
+  if (!channelsLimiter(req.ip || 'unknown')) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  return res.json({ ok: true, channel: publicChannelRecord(record) });
+});
+
+app.put('/api/channels/:id/meta', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  if (req.rawBody && req.rawBody.length > CHANNEL_MAX_META_BYTES) {
+    return res.status(413).json({ ok: false, reason: 'meta too large' });
+  }
+  const body = req.body || {};
+  const access = body.access === 'paid' ? 'paid' : 'free';
+  const pricePlans = sanitizeChannelPlans(body.pricePlans ?? []);
+  if (!pricePlans) return res.status(400).json({ ok: false, reason: 'invalid price plans' });
+  if (access === 'paid' && pricePlans.length === 0) {
+    return res.status(400).json({ ok: false, reason: 'paid channel needs a price plan' });
+  }
+  const preview = body.preview == null ? null : String(body.preview).slice(0, 280);
+  const next = { ...record, access, pricePlans, preview, updatedAt: new Date().toISOString() };
+  saveChannelRecord(next);
+  return res.json({ ok: true, channel: publicChannelRecord(next) });
+});
+
+app.post('/api/channels/:id/epochs', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  const meta = req.body && req.body.meta;
+  if (!verifyChannelEpochMeta(meta, record.certificate)) {
+    return res.status(400).json({ ok: false, reason: 'invalid epoch metadata' });
+  }
+  if (meta.e <= record.currentEpoch) {
+    if (loadEpochRecord(record.certificate.ch, meta.e)) {
+      return res.json({ ok: true, epoch: loadEpochRecord(record.certificate.ch, meta.e) });
+    }
+    return res.status(409).json({ ok: false, reason: 'epoch must increase' });
+  }
+  saveEpochRecord(record.certificate.ch, meta);
+  const next = { ...record, currentEpoch: meta.e, updatedAt: new Date().toISOString() };
+  saveChannelRecord(next);
+  return res.status(201).json({ ok: true, epoch: meta });
+});
+
+app.get('/api/channels/:id/epochs/current', (req, res) => {
+  if (!channelsLimiter(req.ip || 'unknown')) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const epoch = record.currentEpoch > 0 ? loadEpochRecord(record.certificate.ch, record.currentEpoch) : null;
+  return res.json({ ok: true, epoch, currentEpoch: record.currentEpoch });
+});
+
+app.get('/api/channels/:id/posts', (req, res) => {
+  if (!channelsLimiter(req.ip || 'unknown')) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const access = channelReadAccess(req, record);
+  if (!access.ok) return res.status(access.status).json({ ok: false, reason: access.reason });
+  const since = Number(req.query && req.query.since) || 0;
+  const limit = Math.min(Math.max(Number(req.query && req.query.limit) || 50, 1), 200);
+  const now = Date.now();
+  // Scheduled posts stay unpublished until their time even though they are
+  // already ciphertext on disk.
+  const posts = listChannelPostRecords(record.certificate.ch, { since, limit: limit * 2 })
+    .filter((post) => !Number.isFinite(Number(post.scheduledFor)) || Number(post.scheduledFor) <= now)
+    .slice(0, limit);
+  return res.json({
+    ok: true,
+    posts,
+    currentEpoch: record.currentEpoch,
+    access: record.access,
+  });
+});
+
+app.put('/api/channels/:id/posts', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  if (req.rawBody && req.rawBody.length > CHANNEL_MAX_POST_BYTES) {
+    return res.status(413).json({ ok: false, reason: 'body too large' });
+  }
+  const posts = req.body && req.body.posts;
+  if (!Array.isArray(posts) || posts.length === 0) {
+    return res.status(400).json({ ok: false, reason: 'posts required' });
+  }
+  if (posts.length > CHANNEL_MAX_POSTS_PER_BATCH) {
+    return res.status(413).json({ ok: false, reason: 'batch too large' });
+  }
+  let stored = 0;
+  const rejected = [];
+  for (const post of posts) {
+    if (Buffer.byteLength(JSON.stringify(post)) > CHANNEL_MAX_POST_BYTES) {
+      rejected.push({ id: post && post.id, reason: 'post too large' });
+      continue;
+    }
+    const problem = verifyChannelPostRecord(post, record.certificate);
+    if (problem) {
+      rejected.push({ id: post && post.id, reason: problem });
+      continue;
+    }
+    if (post.e > record.currentEpoch) {
+      rejected.push({ id: post.id, reason: 'epoch not declared' });
+      continue;
+    }
+    saveChannelPostRecord(sanitizeChannelPostRecord(post, record.certificate));
+    stored += 1;
+  }
+  return res.json({ ok: true, stored, rejected });
+});
+
+app.delete('/api/channels/:id/posts/:postId', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  const postId = String(req.params.postId || '');
+  if (!CHANNEL_POST_ID_PATTERN.test(postId)) {
+    return res.status(400).json({ ok: false, reason: 'invalid post id' });
+  }
+  const existing = loadChannelPostRecord(record.certificate.ch, postId);
+  if (!existing) return res.status(404).json({ ok: false, reason: 'unknown post' });
+  deleteChannelPostRecord(record.certificate.ch, postId);
+  return res.json({ ok: true });
+});
+
+app.post('/api/channels/:id/subscribe', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelSubscribeLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const body = req.body || {};
+  const fp = String(body.fp || '');
+  const x25519Pub = String(body.x25519Pub || '');
+  if (!CHANNEL_FP_PATTERN.test(fp)) return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
+  let publicKeyBytes;
+  try {
+    publicKeyBytes = Buffer.from(x25519Pub, 'base64');
+  } catch {
+    publicKeyBytes = null;
+  }
+  if (!publicKeyBytes || publicKeyBytes.length !== 32) {
+    return res.status(400).json({ ok: false, reason: 'invalid encryption key' });
+  }
+  const planId = String(body.plan || '30d');
+  // Paid channels sell the plans declared in their own meta (arbitrary ids such
+  // as `month`); built-in terms remain as a fallback for older clients. The
+  // proof below binds this exact plan id, so it cannot be swapped here.
+  const plan =
+    (record.pricePlans || []).find((entry) => entry.id === planId) || CHANNEL_PLANS[planId];
+  if (!plan) return res.status(400).json({ ok: false, reason: 'unknown plan' });
+  const proofError = verifyChannelSubscribeProof({
+    record,
+    fp,
+    x25519Pub,
+    plan: planId,
+    proof: body.proof,
+  });
+  if (proofError) return res.status(401).json({ ok: false, reason: proofError });
+  const now = Date.now();
+  const existing = loadEntitlement(record.certificate.ch, fp);
+  if (existing && entitlementStatus(existing, now) === 'active') {
+    return res.status(409).json({ ok: false, reason: 'already subscribed' });
+  }
+  // A revoked entitlement is final for this fingerprint in stage 1: otherwise a
+  // replayed or re-signed subscribe would silently restore access.
+  if (existing && existing.status === 'revoked') {
+    return res.status(403).json({ ok: false, reason: 'access revoked' });
+  }
+  if (existing && entitlementStatus(existing, now) === 'pending_grant') {
+    // Re-subscribing before the author grants only re-issues the token (the
+    // period must not stack), so a retry is idempotent.
+    const token = issueChannelToken({
+      ch: record.certificate.ch,
+      fp,
+      x25519Pub: existing.x25519Pub,
+      exp: existing.expiresAt,
+    });
+    return res.json({
+      ok: true,
+      status: 'pending_grant',
+      expiresAt: existing.expiresAt,
+      token,
+    });
+  }
+  const entitlement = {
+    v: 1,
+    ch: record.certificate.ch,
+    fp,
+    x25519Pub,
+    plan: plan.id,
+    status: 'pending_grant',
+    startedAt: now,
+    expiresAt: now + plan.days * 24 * 60 * 60 * 1000,
+    createdAt: new Date(now).toISOString(),
+  };
+  saveEntitlement(entitlement);
+  const token = issueChannelToken({
+    ch: entitlement.ch,
+    fp,
+    x25519Pub,
+    exp: entitlement.expiresAt,
+  });
+  return res.status(201).json({
+    ok: true,
+    status: 'pending_grant',
+    expiresAt: entitlement.expiresAt,
+    token,
+  });
+});
+
+app.get('/api/channels/:id/entitlement', (req, res) => {
+  if (!channelsLimiter(req.ip || 'unknown')) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const payload = verifyChannelToken(channelTokenFromRequest(req));
+  if (!payload || payload.ch !== record.certificate.ch) {
+    return res.status(401).json({ ok: false, reason: 'invalid token' });
+  }
+  const entitlement = loadEntitlement(record.certificate.ch, payload.fp);
+  if (!entitlement) return res.status(404).json({ ok: false, reason: 'no entitlement' });
+  return res.json({
+    ok: true,
+    status: entitlementStatus(entitlement),
+    expiresAt: entitlement.expiresAt,
+    plan: entitlement.plan,
+    epoch: entitlement.epoch ?? null,
+  });
+});
+
+app.get('/api/channels/:id/envelopes/:e', (req, res) => {
+  if (!channelsLimiter(req.ip || 'unknown')) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const payload = verifyChannelToken(channelTokenFromRequest(req));
+  if (!payload || payload.ch !== record.certificate.ch) {
+    return res.status(401).json({ ok: false, reason: 'invalid token' });
+  }
+  const entitlement = loadEntitlement(record.certificate.ch, payload.fp);
+  if (!entitlement || entitlementStatus(entitlement) !== 'active') {
+    return res.status(403).json({ ok: false, reason: 'access not granted', status: entitlementStatus(entitlement) });
+  }
+  const epoch = Number(req.params.e);
+  if (!Number.isInteger(epoch) || epoch < 1) {
+    return res.status(400).json({ ok: false, reason: 'bad epoch' });
+  }
+  const envelope = loadEnvelope(record.certificate.ch, epoch, payload.fp);
+  if (!envelope) return res.status(404).json({ ok: false, reason: 'envelope not available' });
+  return res.json({ ok: true, envelope });
+});
+
+app.put('/api/channels/:id/envelopes/:e', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  const epoch = Number(req.params.e);
+  if (!Number.isInteger(epoch) || epoch < 1) {
+    return res.status(400).json({ ok: false, reason: 'bad epoch' });
+  }
+  if (epoch > record.currentEpoch || !loadEpochRecord(record.certificate.ch, epoch)) {
+    return res.status(409).json({ ok: false, reason: 'epoch not declared' });
+  }
+  const envelopes = req.body && req.body.envelopes;
+  if (!Array.isArray(envelopes) || envelopes.length === 0) {
+    return res.status(400).json({ ok: false, reason: 'envelopes required' });
+  }
+  if (envelopes.length > CHANNEL_MAX_ENVELOPES_PER_BATCH) {
+    return res.status(413).json({ ok: false, reason: 'batch too large' });
+  }
+  let stored = 0;
+  const rejected = [];
+  for (const envelope of envelopes) {
+    if (Buffer.byteLength(JSON.stringify(envelope)) > CHANNEL_MAX_ENVELOPE_BYTES) {
+      rejected.push({ to: envelope && envelope.to, reason: 'envelope too large' });
+      continue;
+    }
+    if (!verifyChannelEnvelope(envelope, record.certificate) || envelope.e !== epoch) {
+      rejected.push({ to: envelope && envelope.to, reason: 'invalid envelope' });
+      continue;
+    }
+    const entitlement = loadEntitlement(record.certificate.ch, envelope.to);
+    if (!entitlement) {
+      rejected.push({ to: envelope.to, reason: 'no entitlement' });
+      continue;
+    }
+    if (entitlementStatus(entitlement) === 'revoked') {
+      rejected.push({ to: envelope.to, reason: 'revoked' });
+      continue;
+    }
+    if (entitlementStatus(entitlement) === 'expired') {
+      rejected.push({ to: envelope.to, reason: 'expired' });
+      continue;
+    }
+    saveEnvelope(envelope);
+    if (entitlement.status !== 'active') {
+      saveEntitlement({
+        ...entitlement,
+        status: 'active',
+        epoch,
+        grantedAt: new Date().toISOString(),
+      });
+    } else if (entitlement.epoch !== epoch) {
+      saveEntitlement({ ...entitlement, epoch });
+    }
+    stored += 1;
+  }
+  return res.json({ ok: true, stored, rejected });
+});
+
+function listChannelEntitlements(channelId) {
+  const dir = path.join(channelDirOf(channelId), 'entitlements');
+  let files = [];
+  try {
+    files = fs.readdirSync(dir).filter((name) => name.endsWith('.json'));
+  } catch {
+    return [];
+  }
+  const entitlements = [];
+  for (const name of files) {
+    try {
+      entitlements.push(JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')));
+    } catch {
+      continue;
+    }
+  }
+  return entitlements;
+}
+
+app.get('/api/channels/:id/pending', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  const pending = listChannelEntitlements(record.certificate.ch)
+    .filter((entitlement) => entitlementStatus(entitlement) === 'pending_grant')
+    .map((entitlement) => ({
+      fp: entitlement.fp,
+      x25519Pub: entitlement.x25519Pub,
+      expiresAt: entitlement.expiresAt,
+    }));
+  return res.json({ ok: true, currentEpoch: record.currentEpoch, pending });
+});
+
+/**
+ * Everyone who may need a fresh envelope for the next epoch. Revoked
+ * entitlements are excluded so a rotation cannot accidentally re-grant access.
+ */
+app.get('/api/channels/:id/subscribers', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  const subscribers = listChannelEntitlements(record.certificate.ch)
+    .filter((entitlement) => entitlementStatus(entitlement) !== 'revoked')
+    .map((entitlement) => ({
+      fp: entitlement.fp,
+      x25519Pub: entitlement.x25519Pub,
+      status: entitlementStatus(entitlement),
+      expiresAt: entitlement.expiresAt,
+      epoch: entitlement.epoch ?? null,
+    }));
+  return res.json({ ok: true, currentEpoch: record.currentEpoch, subscribers });
+});
+
+app.post('/api/channels/:id/revoke', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const authError = verifyChannelAuthor(req, record);
+  if (authError) return res.status(401).json({ ok: false, reason: authError });
+  const fp = String((req.body && req.body.fp) || '');
+  if (!CHANNEL_FP_PATTERN.test(fp)) {
+    return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
+  }
+  const entitlement = loadEntitlement(record.certificate.ch, fp);
+  if (!entitlement) return res.status(404).json({ ok: false, reason: 'no entitlement' });
+  saveEntitlement({
+    ...entitlement,
+    status: 'revoked',
+    revokedAt: new Date().toISOString(),
+  });
+  return res.json({ ok: true, status: 'revoked' });
+});
+
+app.post('/api/channels/:id/checkout', async (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelCheckoutLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  if (record.access !== 'paid') return res.status(400).json({ ok: false, reason: 'channel is not paid' });
+  const body = req.body || {};
+  const fp = String(body.fp || '');
+  const x25519Pub = String(body.x25519Pub || '');
+  const planId = String(body.plan || '');
+  if (!CHANNEL_FP_PATTERN.test(fp)) return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
+  let publicKeyBytes;
+  try {
+    publicKeyBytes = Buffer.from(x25519Pub, 'base64');
+  } catch {
+    publicKeyBytes = null;
+  }
+  if (!publicKeyBytes || publicKeyBytes.length !== 32) {
+    return res.status(400).json({ ok: false, reason: 'invalid encryption key' });
+  }
+  const plan = (record.pricePlans || []).find((entry) => entry.id === planId);
+  if (!plan) return res.status(400).json({ ok: false, reason: 'unknown plan' });
+  const existing = loadEntitlement(record.certificate.ch, fp);
+  if (existing && entitlementStatus(existing) === 'active') {
+    return res.status(409).json({ ok: false, reason: 'already subscribed' });
+  }
+  if (existing && existing.status === 'revoked') {
+    return res.status(403).json({ ok: false, reason: 'access revoked' });
+  }
+  if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, reason: 'payments disabled' });
+
+  const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
+  const order = {
+    orderId,
+    kind: 'channel_sub',
+    channelId: record.certificate.ch,
+    plan: plan.id,
+    fp,
+    x25519Pub,
+    amount: plan.price,
+    currency: plan.currency,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+  saveOrder(order);
+  try {
+    const returnUrl = resolveReturnUrl(req);
+    const { token, paymentUrl } = await paymentoCreate({
+      amount: plan.price,
+      currency: plan.currency,
+      orderId,
+      returnUrl,
+    });
+    order.token = token;
+    saveOrder(order);
+    return res.json({ ok: true, orderId, token, url: paymentUrl });
+  } catch (err) {
+    console.error('[paymento] channel checkout failed', { error: String(err && err.message ? err.message : err) });
+    return res.status(502).json({ ok: false, reason: 'payment provider error' });
+  }
+});
+
+app.get('/api/channels/:id/order/:orderId', async (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const order = loadOrder(req.params.orderId);
+  if (!order || order.kind !== 'channel_sub' || order.channelId !== record.certificate.ch) {
+    return res.status(404).json({ ok: false, reason: 'order not found' });
+  }
+  const fp = String(req.query && req.query.fp || '');
+  if (fp && fp !== order.fp) return res.status(403).json({ ok: false, reason: 'fingerprint mismatch' });
+  if (order.token && PAYMENTO_API_KEY && order.status !== 'paid') {
+    try {
+      const fresh = await fulfillOrder(order.orderId);
+      if (fresh) Object.assign(order, fresh);
+    } catch (err) {
+      console.error('[paymento] channel order fulfillment failed', { orderId: order.orderId, error: String(err && err.message ? err.message : err) });
+    }
+  }
+  const response = { ok: true, status: order.status, orderId: order.orderId };
+  if (order.status === 'paid') {
+    const entitlement = loadEntitlement(record.certificate.ch, order.fp);
+    if (entitlement) {
+      response.entitlementStatus = entitlementStatus(entitlement);
+      response.expiresAt = entitlement.expiresAt;
+      response.token = issueChannelToken({
+        ch: record.certificate.ch,
+        fp: order.fp,
+        x25519Pub: order.x25519Pub,
+        exp: entitlement.expiresAt,
+      });
+    }
+  }
+  return res.json(response);
 });
 
 // ───────────────────────────────────────────────────────────────────────────

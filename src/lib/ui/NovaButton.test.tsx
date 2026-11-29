@@ -16,7 +16,8 @@ describe('NovaButton', () => {
     expect(btn).toBeInTheDocument();
     expect(btn).toHaveTextContent('Click me');
     expect(btn).toHaveAttribute('type', 'button');
-    expect(btn.className).toContain('w-10 h-10');
+    expect(btn.className).toContain('h-10');
+    expect(btn.className).toContain('min-w-[44px]');
     expect(btn.className).toContain('bg-white/5');
     expect(btn.className).toContain('text-white/70');
   });
@@ -45,22 +46,22 @@ describe('NovaButton', () => {
   it('applies sm size', () => {
     render(<NovaButton size="sm" onClick={vi.fn()}>Small</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('w-10 h-10');
-    expect(btn.className).toContain('min-w-[44px]');
+    expect(btn.className).toContain('h-9');
+    expect(btn.className).toContain('min-w-[40px]');
   });
 
   it('applies md size', () => {
     render(<NovaButton size="md" onClick={vi.fn()}>Medium</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('w-10 h-10');
-    expect(btn.className).toContain('px-4 py-2');
+    expect(btn.className).toContain('h-10');
+    expect(btn.className).toContain('min-w-[44px]');
   });
 
   it('applies lg size', () => {
     render(<NovaButton size="lg" onClick={vi.fn()}>Large</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('w-12 h-12');
-    expect(btn.className).toContain('min-w-[52px]');
+    expect(btn.className).toContain('h-11');
+    expect(btn.className).toContain('min-w-[48px]');
   });
 
   it('calls onClick handler once (no double-submit)', () => {

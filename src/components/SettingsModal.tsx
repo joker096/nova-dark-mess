@@ -132,6 +132,7 @@ import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
 import { useSettings } from '../context/SettingsContext';
+import type { TabConfig } from './settings/types';
 import { GeneralTab } from './settings/tabs/GeneralTab';
 import { NotificationsTab } from './settings/tabs/NotificationsTab';
 import { PrivacyTab } from './settings/tabs/PrivacyTab';
@@ -911,7 +912,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const operator = newRelayOperator.trim() || undefined;
     if (!url) return;
     if (!/^https?:\/\//i.test(url)) {
-      showToast('Relay URL must start with http:// or https://');
+      showToast(t('settings.relayUrlInvalid'));
       return;
     }
     const id = 'relay_' + Math.random().toString(36).slice(2, 10);
@@ -1156,7 +1157,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       const text = await source.text();
       if (!text.includes('NOVA_BACKUP')) {
-        throw new Error('This is not a .nova-backup file');
+        throw new Error(t('settings.invalidBackupFile'));
       }
       await importEncryptedBackup(text, importPassphrase);
       setBackupMsg('Backup imported');
@@ -1541,13 +1542,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     : t('settings.premiumUpgrade');
 
   // Tab config
-  const tabs = [
-    { key: 'general' as const, label: t('settings.tabGeneral'), icon: <SlidersHorizontal className="w-4 h-4" /> },
-    { key: 'notifications' as const, label: t('settings.tabNotifications'), icon: <Bell className="w-4 h-4" /> },
-    { key: 'privacy' as const, label: t('settings.tabPrivacy'), icon: <Shield className="w-4 h-4" /> },
-    { key: 'advanced' as const, label: t('settings.tabAdvanced'), icon: <LayoutGrid className="w-4 h-4" /> },
-    { key: 'data' as const, label: t('settings.tabData'), icon: <Database className="w-4 h-4" /> },
-    { key: 'about' as const, label: t('settings.tabAbout'), icon: <Info className="w-4 h-4" /> },
+  const tabs: TabConfig[] = [
+    { id: 'general', label: t('settings.tabGeneral'), translationKey: 'settings.tabGeneral', icon: <SlidersHorizontal className="w-4 h-4" />, testId: 'settings-tab-general' },
+    { id: 'notifications', label: t('settings.tabNotifications'), translationKey: 'settings.tabNotifications', icon: <Bell className="w-4 h-4" />, testId: 'settings-tab-notifications' },
+    { id: 'privacy', label: t('settings.tabPrivacy'), translationKey: 'settings.tabPrivacy', icon: <Shield className="w-4 h-4" />, testId: 'settings-tab-privacy' },
+    { id: 'advanced', label: t('settings.tabAdvanced'), translationKey: 'settings.tabAdvanced', icon: <LayoutGrid className="w-4 h-4" />, testId: 'settings-tab-advanced' },
+    { id: 'data', label: t('settings.tabData'), translationKey: 'settings.tabData', icon: <Database className="w-4 h-4" />, testId: 'settings-tab-data' },
+    { id: 'about', label: t('settings.tabAbout'), translationKey: 'settings.tabAbout', icon: <Info className="w-4 h-4" />, testId: 'settings-tab-about' },
   ];
 
   return (
@@ -1597,12 +1598,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Tabs */}
-        <SettingsTabs
-          tabs={tabs}
-          active={activeTab}
-          onChange={(key) => setActiveTab(key as any)}
-          className="border-b border-[var(--nova-border-subtle)] shrink-0"
-        />
+        <div className="shrink-0 w-full min-w-0">
+          <SettingsTabs
+            tabs={tabs}
+            active={activeTab}
+            onChange={(key) => setActiveTab(key as any)}
+            className="border-b border-[var(--nova-border-subtle)] shrink-0"
+          />
+        </div>
 
         {/* Tab Panels - Fixed height, scroll inside */}
         <div className="flex-1 min-h-0 overflow-hidden">
@@ -2407,7 +2410,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   value={cloudToken}
                   onChange={(e) => setCloudToken(e.target.value)}
                   className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[12px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
-                  placeholder="Bearer token (optional, kept in memory)"
+                  placeholder={t('settings.bearerTokenOptional')}
                 />
                 <p className="text-[10px] text-[var(--nova-text-muted)]">
                   Only the encrypted .nova-backup blob is uploaded. Keys stay on this device.
@@ -2919,7 +2922,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devName}
                     onChange={(e) => setDevName(e.target.value)}
-                    placeholder="My Bot"
+                    placeholder={t('settings.myBot')}
                     className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
@@ -2928,7 +2931,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devUsername}
                     onChange={(e) => setDevUsername(e.target.value)}
-                    placeholder="mybot"
+                    placeholder={t('settings.myBotId')}
                     className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>
@@ -2937,7 +2940,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <input
                     value={devDesc}
                     onChange={(e) => setDevDesc(e.target.value)}
-                    placeholder="Optional description"
+                    placeholder={t('settings.optionalDescription')}
                     className="w-full py-1.5 px-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color)] transition"
                   />
                 </div>

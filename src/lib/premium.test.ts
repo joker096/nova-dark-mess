@@ -54,10 +54,17 @@ describe('isPremium (negative / empty state)', () => {
     expect(localStorage.getItem('nova_premium_expiry')).toBeNull();
   });
 
-  it('ignores a corrupt (non-numeric) expiry and stays active', () => {
+  it('rejects a flag with a corrupt expiry instead of granting premium', () => {
     localStorage.setItem('nova_premium_active', 'true');
     localStorage.setItem('nova_premium_expiry', 'not-a-number');
-    expect(isPremium()).toBe(true);
+    expect(isPremium()).toBe(false);
+    expect(localStorage.getItem('nova_premium_active')).toBeNull();
+  });
+
+  it('rejects a forged flag that has no expiry', () => {
+    localStorage.setItem('nova_premium_active', 'true');
+    expect(isPremium()).toBe(false);
+    expect(localStorage.getItem('nova_premium_active')).toBeNull();
   });
 
   it('returns true while the free trial is active, without a paid flag', () => {
@@ -86,11 +93,11 @@ describe('isPremium (negative / empty state)', () => {
 });
 
 describe('setPremium', () => {
-  it('activates premium without an expiry', () => {
+  it('refuses to activate premium without an expiry', () => {
     setPremium(true);
-    expect(localStorage.getItem('nova_premium_active')).toBe('true');
+    expect(localStorage.getItem('nova_premium_active')).toBeNull();
     expect(localStorage.getItem('nova_premium_expiry')).toBeNull();
-    expect(isPremium()).toBe(true);
+    expect(isPremium()).toBe(false);
   });
 
   it('stores a future expiry and stays active', () => {
@@ -171,7 +178,7 @@ describe('canUseFeature', () => {
   });
 
   it('allows every sold feature with premium', () => {
-    setPremium(true);
+    setPremium(true, Date.now() + 24 * 60 * 60 * 1000);
     for (const feature of PREMIUM_FEATURES) {
       expect(canUseFeature(feature)).toBe(true);
     }
@@ -248,6 +255,7 @@ describe('premium gifts', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('/api/premium/gift/checkout');
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       device: expect.stringMatching(/^dev_[a-f0-9]{32}$/),
+      plan: 'premium',
     });
     expect(localStorage.getItem('nova_premium_pending_gift_order')).toContain('"contactId":"peer-1"');
   });

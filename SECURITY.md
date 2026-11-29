@@ -28,9 +28,18 @@
 - Zero network transmission
 - Types: app_open/close, chat_open, message_send/receive, backup_export/import, pin_set/remove, 2FA enable/disable, settings changes, folder create/delete
 
+## Server Components
+Three optional services exist in this repository; none of them holds message plaintext:
+- **`server.js` relay** — store-and-forward for opaque encrypted envelopes. `/api/relay` requires `RELAY_HMAC_SECRET`; without it the relay is closed (401), including in development. `RELAY_ALLOW_UNAUTHENTICATED=1` is an explicit local-dev opt-in, ignored in production.
+- **`server/site-gateway`** — website chat widget. Owner endpoints require per-owner bearer tokens (`OWNER_TOKENS`), guest history requires a guest token, and the “Sign in with Mess” consent screen verifies the account token before issuing an OAuth code.
+- **`server/ad-server`** — ad campaign/creative mutations and the per-channel revenue stats (`GET /v1/ads/stats`) require `AD_ADMIN_TOKEN`; ad selection and anonymous impressions stay public. All endpoints are per-IP rate limited. The client only fetches revenue stats for the owner's own channel and only when `VITE_AD_STATS_TOKEN` is configured.
+- **Incoming anonymous messages** — a per-sender local rate limiter pauses delivery when one contact exceeds the message rate; paused packets are acknowledged and dropped, and the chat offers an explicit "resume messages" action.
+
+Premium licenses are issued by the server and verified there; a local `localStorage` flag is only a cache with an enforced expiry.
+
 ## Security Boundaries (What We Do NOT Do)
-- No server-side user accounts
-- No cloud message storage
+- No server-side user accounts for the messenger itself (the site gateway has owner tokens for site administration)
+- No cloud message storage (the relay stores only opaque encrypted envelopes, with a TTL)
 - No push notification service
 - No phone number or email registration
 - No contact discovery service

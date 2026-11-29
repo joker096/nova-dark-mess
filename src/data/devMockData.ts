@@ -1,4 +1,4 @@
-import type { ChatItem, ContactProfile, Story, ChatMessage, ChannelPost, SharedMediaItem } from '../types/messenger';
+import type { ChatItem, ContactProfile, Story, ChatMessage, SharedMediaItem } from '../types/messenger';
 import { STICKER_PACKS } from './stickers';
 
 let mockDataPromise: Promise<{

@@ -1,7 +1,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import {IconChevronRight as ChevronRight} from '@tabler/icons-react';
-import { Avatar } from './Avatar';
-import { NovaBadge } from './NovaBadge';
+
+
 
 interface NovaListGroupProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -13,8 +13,8 @@ export const NovaListGroup = forwardRef<HTMLDivElement, NovaListGroupProps>(
     return (
       <div
         ref={ref}
-        className={`bg-[var(--bg-card)] rounded-[var(--radius-card)] border border-[var(--border-divider)] overflow-hidden ${
-          variant === 'inset' ? 'mx-[var(--space-screen)]' : ''
+        className={`bg-[var(--nova-surface)] rounded-[var(--nova-radius-card)] border border-[var(--nova-border-divider)] overflow-hidden ${
+          variant === 'inset' ? 'mx-[var(--nova-space-screen)]' : ''
         } ${className ?? ''}`}
         style={style}
         {...props}
@@ -57,18 +57,18 @@ export const NovaListRow = ({
   ref,
   ...props
 }: NovaListRowProps & { ref?: Ref<HTMLDivElement | HTMLButtonElement> }) => {
-  const rowClassName = `flex items-center gap-3 px-[var(--space-screen)] py-3.5 transition-colors ${
-    inset ? 'border-t border-[var(--border-divider)]' : 'first:border-t-0 border-t border-[var(--border-divider)]'
+  const rowClassName = `flex items-center gap-3 px-[var(--nova-space-screen)] py-3.5 transition-colors ${
+    inset ? 'border-t border-[var(--nova-border-divider)]' : 'first:border-t-0 border-t border-[var(--nova-border-divider)]'
   } ${
     onClick
-      ? 'cursor-pointer active:bg-[var(--bg-field)]'
+      ? 'cursor-pointer active:bg-[var(--nova-surface-raised)]'
       : ''
-  } ${destructive ? 'text-[var(--c-danger)]' : ''} ${active ? 'bg-[var(--bg-field)]' : ''} ${className ?? ''}`;
+  } ${destructive ? 'text-[var(--nova-danger)]' : ''} ${active ? 'bg-[var(--nova-surface-raised)]' : ''} ${className ?? ''}`;
   // `style` comes from the typed props; it must not be read back from the rest
   // object, where only the attributes that were not destructured remain.
   const rowStyle = {
     ...(style as React.CSSProperties),
-    paddingLeft: inset ? 'calc(var(--space-screen) + 56px)' : 'var(--space-screen)',
+    paddingLeft: inset ? 'calc(var(--nova-space-screen) + 56px)' : 'var(--nova-space-screen)',
   } as React.CSSProperties;
 
   const content = (
@@ -77,7 +77,7 @@ export const NovaListRow = ({
           <div
             className="w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0"
             style={{
-              backgroundColor: iconBgColor ?? 'var(--c-icon-1)',
+              backgroundColor: iconBgColor ?? 'var(--nova-icon-1)',
             } as React.CSSProperties}
           >
             {icon}
@@ -86,11 +86,11 @@ export const NovaListRow = ({
         {!icon && <div className="w-7 shrink-0" />}
 
         <div className="flex-1 min-w-0">
-          <p className="text-[16px] font-medium leading-[24px] text-[var(--text-primary)] truncate">
+          <p className="text-[16px] font-medium leading-[24px] text-[var(--nova-text-primary)] truncate">
             {title}
           </p>
           {subtitle && (
-            <p className="text-[14px] font-normal leading-[20px] text-[var(--text-secondary)] truncate">
+            <p className="text-[14px] font-normal leading-[20px] text-[var(--nova-text-secondary)] truncate">
               {subtitle}
             </p>
           )}
@@ -100,7 +100,7 @@ export const NovaListRow = ({
           {rightContent}
           {chevron && (
             <ChevronRight
-              className="w-5 h-5 text-[var(--text-secondary)] shrink-0"
+              className="w-5 h-5 text-[var(--nova-text-secondary)] shrink-0"
               aria-hidden="true"
             />
           )}
@@ -154,11 +154,11 @@ export const NovaListSectionHeader = forwardRef<HTMLDivElement, NovaListSectionH
     return (
       <div
         ref={ref}
-        className={`flex items-center gap-2 px-[var(--space-screen)] py-2 text-[13px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] bg-[var(--bg-field)] ${inset ? 'ml-[calc(var(--space-screen)+56px)]' : ''} ${className ?? ''}`}
+        className={`flex items-center gap-2 px-[var(--nova-space-screen)] py-2 text-[13px] font-semibold uppercase tracking-wider text-[var(--nova-text-secondary)] bg-[var(--nova-surface-raised)] ${inset ? 'ml-[calc(var(--nova-space-screen)+56px)]' : ''} ${className ?? ''}`}
         style={style}
         {...props}
       >
-        {icon && <span className="w-5 h-5 text-[var(--c-primary)]">{icon}</span>}
+        {icon && <span className="w-5 h-5 text-[var(--nova-brand-primary)]">{icon}</span>}
         {title}
       </div>
     );

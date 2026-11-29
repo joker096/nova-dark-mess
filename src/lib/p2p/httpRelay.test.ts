@@ -52,6 +52,30 @@ describe('httpRelay', () => {
     expect(await pullRelayEnvelopes({ baseUrl: 'https://relay.example.com', fetchImpl: fetchErr as any }, 'fp-dest')).toEqual([]);
   });
 
+  it('sends the bearer token on push and pull when configured', async () => {
+    const env = makeEnvelope();
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ envelopes: [] }) });
+    const t = new HttpRelayTransport({
+      baseUrl: 'https://relay.example.com',
+      token: '  relay-secret ',
+      fetchImpl: fetchMock as any,
+    });
+
+    await t.push(env);
+    await t.pull('fp-dest');
+
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ Authorization: 'Bearer relay-secret' });
+    expect(fetchMock.mock.calls[1][1].headers).toMatchObject({ Authorization: 'Bearer relay-secret' });
+  });
+
+  it('sends no Authorization header when no token is configured', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ envelopes: [] }) });
+    await pullRelayEnvelopes({ baseUrl: 'https://relay.example.com', fetchImpl: fetchMock as any }, 'fp-dest');
+    expect(fetchMock.mock.calls[0][1].headers).not.toHaveProperty('Authorization');
+  });
+
   it('HttpRelayTransport wraps push/pull', async () => {
     const env = makeEnvelope();
     const fetchMock = vi.fn()

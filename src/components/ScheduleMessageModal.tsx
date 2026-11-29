@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {IconClock as Clock, IconCalendar as Calendar, IconX as X, IconCheck as Check, IconSend as Send} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 
 interface ScheduleMessageModalProps {
   isOpen: boolean;
@@ -83,9 +84,9 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="schedule-message-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">
+              <Typography.Title size="sm" as="h3" id="schedule-message-title" className="leading-tight">
                 {t('schedule.title')}
-              </h3>
+              </Typography.Title>
               <p className="text-[10px] text-[var(--nova-text-muted)]">
                 {t('schedule.subtitle')}
               </p>
@@ -212,7 +213,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   type="date"
                   value={customDate}
                   onChange={(e) => setCustomDate(e.target.value)}
-                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
                 />
               </div>
               <div>
@@ -221,7 +222,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
                   type="time"
                   value={customTime}
                   onChange={(e) => setCustomTime(e.target.value)}
-                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
                 />
               </div>
             </div>

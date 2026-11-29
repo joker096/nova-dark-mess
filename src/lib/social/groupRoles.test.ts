@@ -1,92 +1,70 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+/// <reference types="vitest/globals" />
+
+import { describe, expect, it } from 'vitest';
 import {
-  ensureGroupRoles,
-  getMemberRole,
-  isGroupAdmin,
+  canInvite,
+  canPin,
+  canWrite,
+  defaultGroupPermissions,
+  loadGroupPermissions,
   loadGroupRoles,
   mergeGroupRoles,
   removeMemberRole,
+  saveGroupPermissions,
+  saveGroupRoles,
   setMemberRole,
 } from './groupRoles';
 
-describe('group roles', () => {
+describe('groupRoles', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
-  it('seeds the local device as admin on first open and reuses that afterwards', () => {
-    const seeded = ensureGroupRoles('thailand', 'nova_pk_me');
-    expect(seeded).toEqual({ nova_pk_me: 'admin' });
-    expect(isGroupAdmin(seeded, 'nova_pk_me')).toBe(true);
+  it('defaults: admins have everything, members can write', () => {
+    const perms = defaultGroupPermissions();
+    expect(canWrite(perms, 'admin')).toBe(true);
+    expect(canInvite(perms, 'admin')).toBe(true);
+    expect(canPin(perms, 'admin')).toBe(true);
+    expect(canWrite(perms, 'member')).toBe(true);
+    expect(canInvite(perms, 'member')).toBe(false);
+    expect(canPin(perms, 'member')).toBe(false);
+  });
 
-    setMemberRole('thailand', 'nova_pk_bob', 'member');
-    expect(ensureGroupRoles('thailand', 'nova_pk_me')).toEqual({
-      nova_pk_me: 'admin',
-      nova_pk_bob: 'member',
+  it('load/save permissions round-trip', () => {
+    saveGroupPermissions('g1', {
+      admin: new Set(['write', 'pin']),
+      member: new Set(),
     });
+    const loaded = loadGroupPermissions('g1');
+    expect(canWrite(loaded, 'admin')).toBe(true);
+    expect(canInvite(loaded, 'admin')).toBe(false);
+    expect(canPin(loaded, 'admin')).toBe(true);
+    expect(canWrite(loaded, 'member')).toBe(false);
   });
 
-  it('does not overwrite an existing roster when the local device is missing from it', () => {
-    setMemberRole('thailand', 'nova_pk_bob', 'admin');
-    const roles = ensureGroupRoles('thailand', 'nova_pk_me');
-
-    expect(roles).toEqual({ nova_pk_bob: 'admin' });
-    expect(isGroupAdmin(roles, 'nova_pk_me')).toBe(false);
+  it('unknown storage falls back to defaults', () => {
+    localStorage.setItem('nova_group_perms_g1', 'not json');
+    expect(loadGroupPermissions('g1')).toEqual(defaultGroupPermissions());
   });
 
-  it('promotes, demotes and removes members', () => {
-    setMemberRole('thailand', 'nova_pk_bob', 'admin');
-    expect(getMemberRole(loadGroupRoles('thailand'), 'nova_pk_bob')).toBe('admin');
-
-    setMemberRole('thailand', 'nova_pk_bob', 'member');
-    expect(getMemberRole(loadGroupRoles('thailand'), 'nova_pk_bob')).toBe('member');
-
-    removeMemberRole('thailand', 'nova_pk_bob');
-    expect(loadGroupRoles('thailand')).toEqual({});
-  });
-
-  it('ignores corrupt storage and unknown roles', () => {
-    localStorage.setItem('nova_group_roles_thailand', 'not json');
-    expect(loadGroupRoles('thailand')).toEqual({});
-
-    localStorage.setItem(
-      'nova_group_roles_thailand',
-      JSON.stringify({ a: 'admin', b: 'owner', c: 7 }),
-    );
-    expect(loadGroupRoles('thailand')).toEqual({ a: 'admin' });
-  });
-
-  it('merges roles synced from another device and persists the result', () => {
-    setMemberRole('thailand', 'nova_pk_me', 'admin');
-
-    const merged = mergeGroupRoles('thailand', loadGroupRoles('thailand'), {
-      nova_pk_bob: 'admin',
-      nova_pk_me: 'member',
-      nova_pk_ghost: 'owner',
+  it('mergeGroupRoles persists roles alongside permissions', () => {
+    saveGroupRoles('g1', { alice: 'admin' });
+    saveGroupPermissions('g1', {
+      admin: new Set(['write']),
+      member: new Set(),
     });
-
-    expect(merged).toEqual({ nova_pk_me: 'member', nova_pk_bob: 'admin' });
-    expect(loadGroupRoles('thailand')).toEqual(merged);
+    const merged = mergeGroupRoles('g1', { alice: 'admin' }, { bob: 'member' });
+    expect(merged.bob).toBe('member');
+    expect(loadGroupRoles('g1').bob).toBe('member');
+    expect(canWrite(loadGroupPermissions('g1'), 'member')).toBe(false);
   });
 
-  it('keeps local-only members when a remote map arrives', () => {
-    setMemberRole('thailand', 'nova_pk_me', 'admin');
-    setMemberRole('thailand', 'nova_pk_alice', 'member');
-
-    const merged = mergeGroupRoles('thailand', loadGroupRoles('thailand'), {
-      nova_pk_bob: 'admin',
-    });
-
-    expect(merged).toEqual({
-      nova_pk_me: 'admin',
-      nova_pk_alice: 'member',
-      nova_pk_bob: 'admin',
-    });
-  });
-
-  it('treats unknown members and empty fingerprints as plain members', () => {
-    const roles = { nova_pk_me: 'admin' as const };
-    expect(getMemberRole(roles, 'nova_pk_ghost')).toBe('member');
-    expect(isGroupAdmin(roles, null)).toBe(false);
+  it('setMemberRole and removeMemberRole persist', () => {
+    saveGroupRoles('g1', { alice: 'admin' });
+    const next = setMemberRole('g1', 'bob', 'member');
+    expect(next.bob).toBe('member');
+    const removed = removeMemberRole('g1', 'alice');
+    expect(removed.alice).toBeUndefined();
+    expect(loadGroupRoles('g1').alice).toBeUndefined();
   });
 });

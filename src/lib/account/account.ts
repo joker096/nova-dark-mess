@@ -12,6 +12,7 @@ export interface AccountProfile {
   phone: string;
   avatar: string;
   status: string;
+  bio?: string;
   createdAt: number;
 }
 
@@ -26,6 +27,7 @@ function defaultAccount(): AccountProfile {
     phone: '',
     avatar: '',
     status: 'Online',
+    bio: '',
     createdAt: Date.now(),
   };
 }
@@ -111,6 +113,7 @@ export function saveAccount(account: AccountProfile): AccountProfile {
     displayName: account.displayName.trim() || nickname.slice(1),
     nickname,
     phone: account.phone.trim(),
+    bio: (account.bio || '').trim(),
   };
   try {
     localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(next));

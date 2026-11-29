@@ -16,6 +16,7 @@ const VOICE_LABELS: Record<string, string> = {
   'voiceMemo.send': 'Send voice note',
   'voiceMemo.sendNow': 'Send voice note (hold to schedule)',
   'voiceMemo.recording': 'Recording...',
+  'settings.voiceMemo.sendVoiceNote': 'Send voice note (hold to schedule)',
 };
 vi.mock('./AudioWaveformPlayer', () => ({
   AudioWaveformPlayer: () => null,
@@ -76,16 +77,18 @@ describe('VoiceMemoInput visual snapshot', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders idle mic button with dark bg and accent mic', () => {
+  it('renders idle mic button with subtle bg and accent mic on hover', () => {
     render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
     const btn = screen.getByLabelText('voiceMemo.tapToRecord');
     expect(btn.className).toContain('w-11 h-11 rounded-full');
-    expect(btn.className).toContain('bg-[#181920]/95');
-    expect(btn.className).toContain('border-white/10');
-    expect(btn.className).toContain('hover:bg-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('bg-[var(--nova-overlay-weak)]');
+    expect(btn.className).toContain('border-[var(--nova-border-subtle)]');
+    expect(btn.className).toContain('hover:bg-[var(--nova-overlay-medium)]');
+    expect(btn.className).toContain('hover:text-[var(--nova-accent-color)]');
     const mic = btn.querySelector('svg')!;
     const micClass = mic.getAttribute('class') ?? '';
-    expect(micClass).toContain('text-[var(--nova-accent-color)]');
+    expect(micClass).toContain('text-[var(--nova-text-secondary)]');
+    expect(micClass).toContain('group-hover:text-[var(--nova-accent-color)]');
   });
 
   it('renders disabled mic button when disabled prop set', () => {

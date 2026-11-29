@@ -9,7 +9,7 @@ const MENU_MARGIN = 8;
 const MENU_MAX_HEIGHT = 340;
 
 export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const { language, changeLanguage, languages } = useLanguage();
+  const { language, changeLanguage, languages, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -92,10 +92,15 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         className={`flex items-center gap-2 rounded-xl transition-all duration-200 border border-white/10 bg-[#1a1b26] hover:bg-[#22242f] text-white/90 hover:text-white shadow-md backdrop-blur-sm cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-sm'
         }`}
-        title="Change Language / Змінити мову / Сменить язык"
+        title={t('settings.changeLanguage')}
       >
         <span className="text-base leading-none">{currentLang.flag}</span>
-        <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : currentLang.nativeName}</span>
+        <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : (
+                  <span className="flex flex-col items-start leading-tight">
+                    <span>{currentLang.nativeName}</span>
+                    <span className="text-[10px] text-white/40">{currentLang.name}</span>
+                  </span>
+                )}</span>
         <ChevronDown className={`w-3.5 h-3.5 text-white/45 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
@@ -127,7 +132,10 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-base">{lang.flag}</span>
-                  <span>{lang.nativeName}</span>
+                  <div className="flex flex-col items-start leading-tight">
+                    <span className="text-sm font-medium">{lang.nativeName}</span>
+                    <span className="text-[10px] text-white/40">{lang.name}</span>
+                  </div>
                 </div>
                 {language === lang.code && <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />}
               </button>

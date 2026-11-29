@@ -1,23 +1,8 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import {
-  loadAllAccounts,
-  saveAllAccounts,
-  getActiveAccountId,
-  setActiveAccountId,
-  getActiveAccount,
-  addAccount,
-  removeAccount,
-  switchAccount,
-  updateAccountProfile,
-  setPrimaryAccount,
-  createAccountFromOnboarding,
-  MULTI_ACCOUNT_STORAGE_KEY,
-  ACTIVE_ACCOUNT_KEY,
-  StoredAccount,
-} from './multiAccount';
-import { loadAccount } from './account';
+import { loadAllAccounts, saveAllAccounts, getActiveAccountId, setActiveAccountId, getActiveAccount, addAccount, removeAccount, switchAccount, updateAccountProfile, setPrimaryAccount, createAccountFromOnboarding, MULTI_ACCOUNT_STORAGE_KEY, StoredAccount } from './multiAccount';
+
 
 describe('multiAccount', () => {
   beforeEach(() => {

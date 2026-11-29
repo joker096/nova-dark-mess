@@ -10,6 +10,7 @@ export interface Story {
   scheduledFor?: number;
   viewed?: boolean;
   isMine?: boolean;
+  chatId?: string;
   reactions?: {
     emoji: string;
     count: number;
@@ -55,6 +56,22 @@ export interface ChannelInfo {
   admins?: { id: string; isOwner?: boolean }[];
   /** Linked discussion group ID (for comments/community). */
   discussionGroupId?: string;
+  /** Access model; `paid` channels require an entitlement for the payload. */
+  access?: 'free' | 'paid';
+  /** Price plans published by the channel author. */
+  pricePlans?: ChannelPricePlan[];
+  /** Free preview shown before a subscription is granted. */
+  preview?: string;
+  /** Current key epoch of an owned channel (rotation advances it). */
+  keyEpoch?: number;
+}
+
+export interface ChannelPricePlan {
+  id: string;
+  days: number;
+  /** Price in `currency`; 0 means a free plan. */
+  price: number;
+  currency: string;
 }
 
 export interface ChannelDraft {
@@ -94,6 +111,7 @@ export interface ChatItem {
   unreadCount?: number;
   isPinned?: boolean;
   isChannel?: boolean;
+  isBot?: boolean;
   type: 'direct' | 'group' | 'channel';
   category?: string;
   members?: string[];
@@ -104,6 +122,25 @@ export interface VoiceNoteData {
   durationSeconds: number;
   waveform: number[];
   audioUrl?: string;
+}
+
+export interface VideoNoteData {
+  duration: string;
+  durationSeconds: number;
+  url?: string;
+  /** Round video plays muted by default; tap to unmute. */
+  isRound?: boolean;
+}
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  checked: boolean;
+}
+
+export interface ChecklistData {
+  title?: string;
+  items: ChecklistItem[];
 }
 
 export interface DocumentAttachment {
@@ -163,6 +200,18 @@ export interface LocationData {
   duration?: string;
 }
 
+export type GiftPlanId = 'premium' | 'premium_90' | 'premium_365';
+
+export interface GiftData {
+  /** One-time NOVA-GIFT code. Cleared once the gift is claimed. */
+  code?: string;
+  plan: GiftPlanId;
+  days: number;
+  note?: string;
+  status: 'unclaimed' | 'claimed';
+  claimedAt?: number;
+}
+
 export interface ChatMessage {
   id: string;
   /** Server/peer message id, when it differs from the local `id`. */
@@ -178,10 +227,15 @@ export interface ChatMessage {
   images?: string[];
   document?: DocumentAttachment;
   voiceNote?: VoiceNoteData;
+  videoNote?: VideoNoteData;
+  checklist?: ChecklistData;
   poll?: PollData;
   sticker?: StickerData;
+  gift?: GiftData;
   location?: LocationData;
   time: string;
+  /** Optional message effect rendered when the bubble appears. */
+  effect?: 'confetti' | 'hearts' | 'explode' | 'love';
   /** Optional ISO/epoch timestamp used for smart-reply recency and date grouping. */
   createdAt?: number;
   /** Delivery lifecycle: queued → sent → delivered → read, or error with retry. */
@@ -232,6 +286,9 @@ export interface ChannelPost {
   image?: string;
   images?: string[];
   imageBadge?: string;
+  video?: string;
+  videoThumbnail?: string;
+  videoDuration?: string;
   commentsCount: number;
   /** View counter; absent until the post has been measured. */
   views?: number;
@@ -250,6 +307,18 @@ export interface ChannelPost {
   isPinned?: boolean;
   editedAt?: number;
   forwardedFrom?: string;
+  /**
+   * Sealed payload of an encrypted channel post (see
+   * `src/lib/channels/channelCrypto.ts`). When present, the text, media and
+   * poll fields above are empty until the post is opened in memory.
+   */
+  enc?: { iv: string; ct: string };
+  /** Key epoch the post was sealed with. */
+  e?: number;
+  /** Ed25519 signature of the channel over the sealed record. */
+  sig?: string;
+  /** Channel signing public key the signature was made with. */
+  signingPub?: string;
 }
 
 export interface SharedMediaItem {
@@ -272,6 +341,7 @@ export interface ContactProfile {
   status: string;
   phone: string;
   nickname: string;
+  bio?: string;
   mediaCount: number;
   filesCount: number;
   linksCount: number;

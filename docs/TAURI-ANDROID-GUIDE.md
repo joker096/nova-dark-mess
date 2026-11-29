@@ -179,6 +179,18 @@ const isNative = '__TAURI_INTERNALS__' in window;
 - Плагины проекта: `tauri-plugin-deep-link`, `tauri-plugin-log` (только в
   debug). Deep links: схемы в `tauri.conf.json` → `plugins.deep-link`.
 
+## 5.5. Фоновый режим и трей (десктоп)
+
+На десктопе закрытие главного окна не завершает приложение: `CloseRequested`
+отменяется, окно скрывается (`window.hide()`), а иконка в трее даёт «Показать»
+и «Выйти». Зачем: `useChannelGrantDaemon` работает в webview, и пока приложение
+живёт в трее, платные каналы продолжают выдавать ключи подписчикам.
+
+Реализация: `tauri = { features = ["tray-icon"] }`, `TrayIconBuilder` и
+`.on_window_event(...)` в `src-tauri/src/lib.rs`; на Android/iOS блок отключён
+через `#[cfg(desktop)]`. Мобильные ОС сами решают, когда приостанавливать
+webview — там фоновый daemon не гарантируется.
+
 ## 6. Частые ошибки агентов в этом репозитории
 
 1. Искать `AndroidApp`/`activity()` в `tauri` — его нет; используй

@@ -1,20 +1,64 @@
 /**
- * Group member roles, stored on-device per group.
+ * Group member roles and granular permissions, stored on-device per group.
  *
  * A group starts with the local device as its admin. Admins can add and remove
  * members, promote others, and rotate the invite link; plain members can only
  * read the roster. Roles are local bookkeeping — sender keys still guard the
  * messages themselves.
+ *
+ * Permissions control what each role may do in the group:
+ *  - write: send messages
+ *  - invite: add and remove members
+ *  - pin: pin and unpin messages
+ *
+ * By default admins have every permission and members can write. An admin can
+ * tighten permissions (for example disable member writes for announcement
+ * groups). Permissions are stored alongside roles in localStorage.
  */
 
 export type GroupRole = 'admin' | 'member';
 
+export type GroupPermission = 'write' | 'invite' | 'pin';
+
+export interface GroupPermissions {
+  admin: Set<GroupPermission>;
+  member: Set<GroupPermission>;
+}
+
 export type GroupRoles = Record<string, GroupRole>;
 
 const ROLES_KEY_PREFIX = 'nova_group_roles_';
+const PERMISSIONS_KEY_PREFIX = 'nova_group_perms_';
 
 function storageKey(chatId: string): string {
   return `${ROLES_KEY_PREFIX}${chatId}`;
+}
+
+function permissionsKey(chatId: string): string {
+  return `${PERMISSIONS_KEY_PREFIX}${chatId}`;
+}
+
+const DEFAULT_PERMISSIONS: GroupPermissions = {
+  admin: new Set(['write', 'invite', 'pin']),
+  member: new Set(['write']),
+};
+
+function parsePermissions(value: unknown): GroupPermissions {
+  const admin = new Set<GroupPermission>();
+  const member = new Set<GroupPermission>();
+  if (typeof value !== 'object' || value === null) return { admin, member };
+  const parsed = value as Record<string, unknown>;
+  const adminRaw = parsed.admin;
+  const memberRaw = parsed.member;
+  const add = (raw: unknown, target: Set<GroupPermission>) => {
+    if (!Array.isArray(raw)) return;
+    for (const entry of raw) {
+      if (entry === 'write' || entry === 'invite' || entry === 'pin') target.add(entry);
+    }
+  };
+  add(adminRaw, admin);
+  add(memberRaw, member);
+  return { admin, member };
 }
 
 function sanitize(value: unknown): GroupRoles {
@@ -43,6 +87,50 @@ export function saveGroupRoles(chatId: string, roles: GroupRoles): void {
   } catch {
     /* storage unavailable: roles stay in memory for this session */
   }
+}
+
+export function loadGroupPermissions(chatId: string): GroupPermissions {
+  try {
+    const raw = localStorage.getItem(permissionsKey(chatId));
+    if (!raw) return DEFAULT_PERMISSIONS;
+    return parsePermissions(JSON.parse(raw));
+  } catch {
+    return DEFAULT_PERMISSIONS;
+  }
+}
+
+export function saveGroupPermissions(chatId: string, permissions: GroupPermissions): void {
+  try {
+    localStorage.setItem(
+      permissionsKey(chatId),
+      JSON.stringify({
+        admin: [...permissions.admin],
+        member: [...permissions.member],
+      }),
+    );
+  } catch {
+    /* storage unavailable: permissions stay in memory for this session */
+  }
+}
+
+/** True when the given role may send messages in this group. */
+export function canWrite(permissions: GroupPermissions, role: GroupRole): boolean {
+  return permissions[role].has('write');
+}
+
+/** True when the given role may add or remove members. */
+export function canInvite(permissions: GroupPermissions, role: GroupRole): boolean {
+  return permissions[role].has('invite');
+}
+
+/** True when the given role may pin or unpin messages. */
+export function canPin(permissions: GroupPermissions, role: GroupRole): boolean {
+  return permissions[role].has('pin');
+}
+
+/** Default permissions (admins: everything; members: write only). */
+export function defaultGroupPermissions(): GroupPermissions {
+  return { admin: new Set(DEFAULT_PERMISSIONS.admin), member: new Set(DEFAULT_PERMISSIONS.member) };
 }
 
 /**

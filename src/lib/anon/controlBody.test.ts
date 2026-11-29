@@ -158,7 +158,7 @@ describe('A9: control body sizes match the relay', () => {
   });
 
   it('relay verifies the declared length only for padded anon paths', () => {
-    expect(serverSource).toContain('verify: verifyAnonPaddedBody');
+    expect(serverSource).toContain('verifyAnonPaddedBody(req, res, buf)');
     expect(serverSource).toContain("error.code = 'INVALID_BODY_LENGTH'");
   });
 

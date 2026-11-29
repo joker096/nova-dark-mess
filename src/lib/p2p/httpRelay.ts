@@ -11,10 +11,22 @@ import type { RelayEnvelope } from './relay';
 export interface HttpRelayConfig {
   baseUrl: string;
   fetchImpl?: typeof fetch;
+  /**
+   * Bearer token for a relay that requires `RELAY_HMAC_SECRET`. Server-side
+   * callers (for example the bot gateway) pass it from their own env; it must
+   * never be shipped to browsers, where the app uses the signed queue API.
+   */
+  token?: string;
 }
 
 function normalizeBase(baseUrl: string): string {
   return baseUrl.replace(/\/+$/, '');
+}
+
+/** Adds the bearer header only when a token is configured. */
+function authHeaders(config: HttpRelayConfig): Record<string, string> {
+  const token = config.token?.trim();
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export async function pushRelayEnvelope(
@@ -25,7 +37,7 @@ export async function pushRelayEnvelope(
   try {
     const res = await fetchFn(`${normalizeBase(config.baseUrl)}/api/relay`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders(config) },
       body: JSON.stringify({ envelope }),
     });
     return res.ok;
@@ -42,6 +54,7 @@ export async function pullRelayEnvelopes(
   try {
     const res = await fetchFn(
       `${normalizeBase(config.baseUrl)}/api/relay/${encodeURIComponent(destination)}`,
+      { headers: authHeaders(config) },
     );
     if (!res.ok) return [];
     const data = (await res.json()) as { envelopes?: RelayEnvelope[] };

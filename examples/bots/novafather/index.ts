@@ -70,8 +70,9 @@ function createMainKeyboard(): any[][] {
 function createBotListKeyboard(bots: InstalledBot[], action: string): any[][] {
   const keyboard: any[][] = [];
   bots.forEach(bot => {
+    const enabled = bot.enabled ?? true;
     keyboard.push([{ 
-      text: `${bot.enabled ? '✅' : '❌'} ${bot.manifest.name} (@${bot.manifest.username})`, 
+      text: `${enabled ? '✅' : '❌'} ${bot.manifest.name} (@${bot.manifest.username})`, 
       callback_data: `${action}:${bot.manifest.id}` 
     }]);
   });
@@ -96,9 +97,10 @@ function createPermissionsKeyboard(selected: BotPermissionName[] = []): any[][] 
 
 function formatBotInfo(bot: InstalledBot): string {
   const perms = bot.grantedPermissions.join(', ') || 'none';
+  const enabled = bot.enabled ?? true;
   return `🤖 <b>${bot.manifest.name}</b> (@${bot.manifest.username})
 <b>ID:</b> ${bot.manifest.id}
-<b>Status:</b> ${bot.enabled ? '✅ Enabled' : '❌ Disabled'}
+<b>Status:</b> ${enabled ? '✅ Enabled' : '❌ Disabled'}
 <b>Permissions:</b> ${perms}
 <b>Description:</b> ${bot.manifest.description || 'No description'}
 <b>Created:</b> ${new Date(bot.installedAt).toLocaleString()}`;
@@ -429,6 +431,10 @@ const novafatherBot: BotModule = {
 
         // Bot management actions
         const [action, botId] = data.split(':');
+        if (!botId) {
+          await ctx.answerCallbackQuery(queryId, { text: 'Invalid action', showAlert: true });
+          return;
+        }
         const bot = state.bots.find(b => b.manifest.id === botId);
 
         if (!bot) {
@@ -437,10 +443,11 @@ const novafatherBot: BotModule = {
         }
 
         if (action === 'manage') {
+          const enabled = bot.enabled ?? true;
           await ctx.editMessage(chat.id, messageId,
             `${formatBotInfo(bot)}\n\n<b>Actions:</b>`,
             { keyboard: [
-              [{ text: bot.enabled ? '❌ Disable' : '✅ Enable', callback_data: `toggle:${botId}` }],
+              [{ text: enabled ? '❌ Disable' : '✅ Enable', callback_data: `toggle:${botId}` }],
               [{ text: '🔑 Token', callback_data: `token:${botId}` }],
               [{ text: '🔗 Webhook', callback_data: `webhook:${botId}` }],
               [{ text: '🌐 Gateway', callback_data: `gateway:${botId}` }],
@@ -460,8 +467,9 @@ const novafatherBot: BotModule = {
             await ctx.answerCallbackQuery(queryId, { text: 'NovaFather cannot disable itself', showAlert: true });
             return;
           }
-          await ctx.setBotEnabled(botId, !bot.enabled);
-          const newEnabled = !bot.enabled;
+          const enabled = bot.enabled ?? true;
+          await ctx.setBotEnabled(botId, !enabled);
+          const newEnabled = !enabled;
           state.bots = await ctx.listBots();
           await ctx.editMessage(chat.id, messageId,
             `${formatBotInfo(bot)}\n\n<b>Actions:</b>`,
@@ -686,11 +694,16 @@ async function handlePendingAction(
 
   if (action.type === 'gateway_bot' || action.type === 'peer_bot' ||
       action.type === 'commands_bot' || action.type === 'desc_bot') {
+    const botId = action.data.botId;
+    if (!botId) {
+      await ctx.sendMessage(chatId, '❌ Internal error: bot ID missing');
+      return;
+    }
     if (action.type === 'peer_bot') {
       const value = text.trim();
       const peerFingerprint = value.toLowerCase() === 'none' ? undefined : value;
       try {
-        await ctx.setPeerFingerprint(action.data.botId, peerFingerprint);
+        await ctx.setPeerFingerprint(botId, peerFingerprint);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Invalid fingerprint';
         await ctx.sendMessage(chatId, `❌ ${message}\n\nSend the gateway fingerprint or "none" to clear.`);
@@ -703,7 +716,7 @@ async function handlePendingAction(
       const value = text.trim();
       const gatewayUrl = value.toLowerCase() === 'none' ? undefined : value;
       try {
-        await ctx.setGatewayUrl(action.data.botId, gatewayUrl);
+        await ctx.setGatewayUrl(botId, gatewayUrl);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Invalid gateway URL';
         await ctx.sendMessage(chatId, `❌ ${message}\n\nSend a valid https:// URL or "none" to clear.`);
@@ -716,7 +729,7 @@ async function handlePendingAction(
       try {
         const commands = JSON.parse(text);
         if (!Array.isArray(commands)) throw new Error('Not an array');
-        await ctx.setBotCommands(action.data.botId, commands);
+        await ctx.setBotCommands(botId, commands);
         state.bots = await ctx.listBots();
         await ctx.sendMessage(chatId, `✅ Commands updated (${commands.length} commands)`);
       } catch (error) {
@@ -726,7 +739,7 @@ async function handlePendingAction(
       }
     } else if (action.type === 'desc_bot') {
       try {
-        await ctx.setBotDescription(action.data.botId, text);
+        await ctx.setBotDescription(botId, text);
         state.bots = await ctx.listBots();
         await ctx.sendMessage(chatId, `✅ Description updated: ${text}`);
       } catch (error) {

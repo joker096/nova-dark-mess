@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {IconX as X, IconCheck as Check, IconRotate as Rotate, IconPalette as Palette, IconLayersOff as LayersOff, IconLayersOff as Layers, IconAdjustmentsHorizontal as Sliders, IconSparkles as Sparkles, IconSpider as Spider, IconChecks as CheckCheck2, IconLock as Lock} from '@tabler/icons-react';
+import { IconX as X, IconCheck as Check, IconRotate as Rotate, IconPalette as Palette, IconLayersOff as Layers, IconAdjustmentsHorizontal as Sliders, IconSparkles as Sparkles, IconChecks as CheckCheck2, IconLock as Lock } from '@tabler/icons-react';
 import {
   WALLPAPER_OPTIONS,
   WallpaperId,
@@ -9,6 +9,7 @@ import { DoodleBackground } from './DoodleBackground';
 import { usePremium } from '../hooks/usePremium';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useLanguage } from '../context/LanguageContext';
+import { Typography } from '../lib/ui';
 
 interface WallpaperSettingsModalProps {
   isOpen: boolean;
@@ -74,9 +75,9 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
               <Palette className="w-4 h-4" />
             </div>
             <div>
-              <h3 id="wallpaper-modal-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight">
+              <Typography.Title size="sm" as="h3" id="wallpaper-modal-title" className="leading-tight">
                 {t('wallpaper.title', { defaultValue: 'Chat Background' })}
-              </h3>
+              </Typography.Title>
               <p className="text-[10.5px] text-[var(--nova-text-muted)]">
                 {t('wallpaper.subtitle', { defaultValue: 'Dark abstract gradients & geometric patterns' })}
               </p>

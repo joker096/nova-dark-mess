@@ -1,21 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   createPortal } from 'react-dom';
-import {IconArrowBackUp as ArrowBackUp,
-  IconArrowForwardUp as ArrowForwardUp,
-  IconCopy as Copy,
-  IconDots as Dots,
-  IconFlag as Flag,
-  IconHeart as Heart,
-  IconPencil as Pencil,
-  IconPin as Pin,
-  IconShieldExclamation as ShieldExclamation,
-  IconTrashX as Trash2,
-  IconTrash as Trash,
-  IconArrowForward as Forward,
-  IconArrowBackUp as Reply,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconCopy as Copy, IconFlag as Flag, IconHeart as Heart, IconPencil as Pencil, IconPin as Pin, IconShieldExclamation as ShieldExclamation, IconArrowForward as Forward, IconArrowBackUp as Reply, IconTrash as TrashX } from '@tabler/icons-react';
 import { NovaIconButton, NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -25,6 +11,8 @@ interface MessageHoverActionsProps {
     text?: string;
     isPinned?: boolean;
     replyTo?: { id: string };
+    /** Whether this message is currently in the user's Saved list. */
+    isSaved?: boolean;
   };
   isMine: boolean;
   onReply: () => void;
@@ -35,6 +23,7 @@ interface MessageHoverActionsProps {
   onDelete: () => void;
   onReaction: () => void;
   onBlock: () => void;
+  onSave: () => void;
   hasThread: boolean;
   triggerRef: React.RefObject<HTMLElement | null>;
   isOpen: boolean;
@@ -52,6 +41,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
   onDelete,
   onReaction,
   onBlock,
+  onSave,
   hasThread,
   triggerRef,
   isOpen,
@@ -69,7 +59,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
       const menuRect = menuRef.current?.getBoundingClientRect();
       const menuWidth = menuRect?.width ?? 280;
       const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
+      const _viewportHeight = window.innerHeight;
 
       const offset = 14;
       const triggerTop = triggerRect.top;
@@ -149,6 +139,19 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
           },
         ]
       : []),
+    ...([
+      {
+        key: msg.isSaved ? 'unsave' : 'save',
+        label: msg.isSaved ? t('chat.messageActions.unsave') : t('chat.messageActions.save'),
+        icon: <Flag className="w-4 h-4" />,
+        separatorBefore: true,
+        active: msg.isSaved,
+        onSelect: () => {
+          onClose();
+          onSave();
+        },
+      },
+    ]),
     ...(isMine
       ? [
           {
@@ -187,16 +190,16 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
       ref={menuRef}
       role="menu"
       aria-label={t('chat.messageActions.title')}
-      className="fixed z-[80] max-h-[calc(100dvh-1rem)] overflow-y-auto bg-[var(--nova-surface)]/95 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-2xl px-2 py-1.5 shadow-xl shadow-black/80 select-none animate-in fade-in-10 zoom-in-95 duration-150"
+      className="fixed z-[80] max-h-[calc(100dvh-1rem)] overflow-y-auto bg-[var(--nova-surface)]/96 border border-[var(--nova-border-color)]/80 backdrop-blur-[12px] rounded-2xl px-2 py-1.5 shadow-2xl shadow-black/85 select-none animate-in fade-in-10 zoom-in-95 duration-200"
       style={{ top: position.top, left: position.left }}
     >
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5">
         <NovaTooltip label={t('a11y.addReaction')}>
           <NovaIconButton
             label={t('a11y.addReaction')}
-            icon={<Heart className="fill-rose-400/50 w-5 h-5" />}
-            size={36}
-            className="text-rose-400 hover:bg-rose-500/25"
+            icon={<Heart className="fill-rose-400/60 w-4.5 h-4.5" />}
+            size={32}
+            className="text-rose-400 hover:bg-rose-500/20"
             onClick={(e) => {
               e.stopPropagation();
               onReaction();
@@ -206,9 +209,9 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
         <NovaTooltip label={t('a11y.replyToMessage')}>
           <NovaIconButton
             label={t('a11y.replyToMessage')}
-            icon={<Reply className="w-5 h-5" />}
-            size={36}
-            className="text-[var(--nova-accent-color,#ff4e18)]"
+            icon={<Reply className="w-4.5 h-4.5" />}
+            size={32}
+            className="text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/15"
             onClick={(e) => {
               e.stopPropagation();
               onReply();
@@ -218,9 +221,9 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
         <NovaTooltip label={t('a11y.forwardMessage')}>
           <NovaIconButton
             label={t('a11y.forwardMessage')}
-            icon={<Forward className="w-5 h-5" />}
-            size={36}
-            className="text-[var(--nova-accent-color,#ff4e18)]"
+            icon={<Forward className="w-4.5 h-4.5" />}
+            size={32}
+            className="text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/15"
             onClick={(e) => {
               e.stopPropagation();
               onForward();
@@ -230,22 +233,35 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
         <NovaTooltip label={msg.isPinned ? t('chat.messageActions.unpin') : t('chat.messageActions.pin')}>
           <NovaIconButton
             label={msg.isPinned ? t('chat.messageActions.unpin') : t('chat.messageActions.pin')}
-            icon={<Pin className="w-5 h-5" />}
-            size={36}
+            icon={<Pin className="w-4.5 h-4.5" />}
+            size={32}
             active={msg.isPinned}
-            className="text-[var(--nova-accent-color,#ff4e18)]"
+            className={`text-[var(--nova-accent-color,#ff4e18)] ${msg.isPinned ? 'bg-[var(--nova-accent-color,#ff4e18)]/15' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
               onPin();
             }}
           />
         </NovaTooltip>
+        <NovaTooltip label={msg.isSaved ? t('chat.messageActions.unsave') : t('chat.messageActions.save')}>
+          <NovaIconButton
+            label={msg.isSaved ? t('chat.messageActions.unsave') : t('chat.messageActions.save')}
+            icon={<Flag className={`w-4.5 h-4.5 ${msg.isSaved ? 'text-[var(--nova-accent-color)]' : ''}`} />}
+            size={32}
+            active={msg.isSaved}
+            className={msg.isSaved ? 'text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15' : ''}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSave();
+            }}
+          />
+        </NovaTooltip>
       </div>
-      <div className="mt-1 flex flex-col">
+      <div className="mt-1.5 flex flex-col">
         {items.map((item) => (
           <React.Fragment key={item.key}>
             {item.separatorBefore && (
-              <div className="h-px bg-[var(--nova-border-subtle)] mx-2 my-1" role="separator" />
+              <div className="h-[1px] bg-[var(--nova-border-subtle)] mx-1 my-1" role="separator" />
             )}
             <button
               type="button"
@@ -254,9 +270,9 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
                 onClose();
                 item.onSelect();
               }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-[13px] font-medium transition cursor-pointer ${
+              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left text-[12.5px] font-medium transition-all cursor-pointer ${
                 item.danger
-                  ? 'text-red-400 hover:bg-red-500/10'
+                  ? 'text-red-400 hover:bg-red-500/10 hover:text-red-400'
                   : 'text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
               }`}
             >

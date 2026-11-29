@@ -1,24 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import {
-  IconClock as Clock,
-  IconCrown as Crown,
-  IconLayoutGrid as LayoutGrid,
-  IconLayoutRows as LayoutRows,
-  IconLoader2 as Loader2,
-  IconLock as Lock,
-  IconMoodSmile as MoodSmile,
-  IconMovie as Movie,
-  IconGrid3x3 as Rows3,
-  IconSearch as Search,
-  IconSparkles as Sparkles,
-  IconStar as Star,
-  IconTrash as Trash,
-  IconTypography as Type,
-  IconTypography as Typography,
-  IconUpload as Upload,
-  IconX as X,
-  IconTrash as TrashX,
-} from '@tabler/icons-react';
+import { IconClock as Clock, IconCrown as Crown, IconLayoutGrid as LayoutGrid, IconLoader2 as Loader2, IconLock as Lock, IconMoodSmile as MoodSmile, IconMovie as Movie, IconGrid3x3 as Rows3, IconSearch as Search, IconSparkles as Sparkles, IconStar as Star, IconTypography as Type, IconUpload as Upload, IconX as X, IconTrash as TrashX } from '@tabler/icons-react';
 import { STICKER_PACKS } from '../../data/stickers';
 import { StickerData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
@@ -48,7 +29,7 @@ import {
   toggleStickerFavorite} from '../../lib/stickers';
 import type { StickerEntry } from '../../lib/stickers';
 import { StickerMedia } from './StickerMedia';
-import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult, configureGifApiKeys, getConfiguredGifApis } from '../../lib/gif/gifSearch';
+import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult } from '../../lib/gif/gifSearch';
 
 interface StickerPickerDrawerProps {
   isOpen: boolean;
@@ -196,23 +177,6 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
     }
   }, [activeTab, gifSearch, gifCategory, performGifSearch]);
 
-  // Intersection Observer for infinite scroll
-  useEffect(() => {
-    if (!gifListRef.current) return;
-    gifObserverRef.current = new IntersectionObserver(
-      (entries) => {
-        const target = entries[0];
-        if (target.isIntersecting && gifHasMore && !gifLoading) {
-          loadMoreGifs();
-        }
-      },
-      { rootMargin: '100px' }
-    );
-    const sentinel = gifListRef.current.querySelector('[data-gif-sentinel]');
-    if (sentinel) gifObserverRef.current.observe(sentinel);
-    return () => gifObserverRef.current?.disconnect();
-  }, [gifHasMore, gifLoading]);
-
   const loadMoreGifs = useCallback(async () => {
     if (gifLoading || !gifHasMore) return;
     setGifLoading(true);
@@ -234,6 +198,23 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
       setGifLoading(false);
     }
   }, [gifLoading, gifHasMore, gifOffset, gifCategory, gifSearch]);
+
+  // Intersection Observer for infinite scroll
+  useEffect(() => {
+    if (!gifListRef.current) return;
+    gifObserverRef.current = new IntersectionObserver(
+      (entries) => {
+        const target = entries[0];
+        if (target.isIntersecting && gifHasMore && !gifLoading) {
+          loadMoreGifs();
+        }
+      },
+      { rootMargin: '100px' }
+    );
+    const sentinel = gifListRef.current.querySelector('[data-gif-sentinel]');
+    if (sentinel) gifObserverRef.current.observe(sentinel);
+    return () => gifObserverRef.current?.disconnect();
+  }, [gifHasMore, gifLoading, loadMoreGifs]);
 
   if (!isOpen) return null;
 
@@ -515,7 +496,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                 type="button"
                 onClick={() => setStickerSearch('')}
                 className="text-white/40 hover:text-white text-xs cursor-pointer"
-                aria-label="Clear sticker search"
+                aria-label={t('a11y.clearStickerSearch')}
               >
                 ✕
               </button>
@@ -693,14 +674,14 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                       }
                     >
                       <div
-                        className={`${compact ? 'w-11 h-11' : 'w-16 h-16'} flex items-center justify-center group-hover:scale-110 transition duration-200`}
+                        className={`${compact ? 'w-10 h-10' : 'w-12 h-12'} flex items-center justify-center group-hover:scale-110 transition duration-200`}
                       >
                         <StickerMedia
                           sticker={sticker}
                           className={`w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] ${
                             locked ? 'grayscale opacity-30' : ''
                           }`}
-                          emojiClassName={`${compact ? 'text-2xl' : 'text-3xl'} ${locked ? 'grayscale opacity-30' : ''}`}
+                          emojiClassName={`${compact ? 'text-xl' : 'text-2xl'} ${locked ? 'grayscale opacity-30' : ''}`}
                         />
                         {(sticker.animated || pack.animated) && !locked && !compact && (
                           <span className="absolute top-7 right-1 flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300 text-[7px] font-bold tracking-wider">
@@ -814,7 +795,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                   type="button"
                   onClick={() => setGifSearch('')}
                   className="text-white/40 hover:text-white text-xs"
-                  aria-label="Clear GIF search"
+                  aria-label={t('a11y.clearGifSearch')}
                 >
                   ✕
                 </button>

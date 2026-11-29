@@ -3,6 +3,7 @@ import {IconX as X, IconExternalLink as ExternalLink, IconShieldCheck as ShieldC
 import { useLanguage } from '../context/LanguageContext';
 import { getLegalDocument, type LegalDocId } from '../lib/legal';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { Typography } from '../lib/ui';
 
 interface LegalModalProps {
   docId: LegalDocId;
@@ -38,7 +39,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-sm text-white leading-tight truncate">{doc.title}</h3>
+              <Typography.Title size="sm" as="h3" className="leading-tight truncate">{doc.title}</Typography.Title>
               <p className="text-[10px] text-[#828795]">
                 {t('legal.lastUpdated')}: {doc.updated}
               </p>
@@ -59,7 +60,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
           </p>
           {doc.sections.map((section) => (
             <section key={section.heading} className="space-y-1.5">
-              <h4 className="text-[12.5px] font-semibold text-white">{section.heading}</h4>
+              <Typography.Title size="sm" as="h4">{section.heading}</Typography.Title>
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}

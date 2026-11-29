@@ -19,15 +19,22 @@ export interface TranslationProvider {
 
 /**
  * LibreTranslate provider - free, open source, can be self-hosted
- * Default public instance: https://libretranslate.de
+ * Default public instances (try in order):
+ * - https://libretranslate.com (new domain)
+ * - https://translate.argosopentech.com (alternative)
+ * - https://libretranslate.de (old domain, may redirect)
  */
 export class LibreTranslateProvider implements TranslationProvider {
   name = 'LibreTranslate';
-  private baseUrl: string;
+  private baseUrls: string[];
   private apiKey?: string;
 
-  constructor(baseUrl = 'https://libretranslate.de', apiKey?: string) {
-    this.baseUrl = baseUrl;
+  constructor(baseUrls?: string[], apiKey?: string) {
+    this.baseUrls = baseUrls || [
+      'https://libretranslate.com',
+      'https://translate.argosopentech.com',
+      'https://libretranslate.de',
+    ];
     this.apiKey = apiKey;
   }
 
@@ -43,30 +50,51 @@ export class LibreTranslateProvider implements TranslationProvider {
       params.append('api_key', this.apiKey);
     }
 
-    const response = await fetch(`${this.baseUrl}/translate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params,
-    });
+    // Try each base URL until one works
+    let lastError: Error | null = null;
+    for (const baseUrl of this.baseUrls) {
+      try {
+        const response = await fetch(`${baseUrl}/translate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: params,
+        });
 
-    if (!response.ok) {
-      throw new Error(`LibreTranslate error: ${response.status}`);
+        if (!response.ok) {
+          throw new Error(`LibreTranslate error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return {
+          translatedText: data.translatedText,
+          detectedLanguage: data.detectedLanguage || sourceLang,
+          sourceLanguage: sourceLang,
+          targetLanguage: targetLang,
+        };
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+        // Try next URL
+        continue;
+      }
     }
 
-    const data = await response.json();
-    return {
-      translatedText: data.translatedText,
-      detectedLanguage: data.detectedLanguage || sourceLang,
-      sourceLanguage: sourceLang,
-      targetLanguage: targetLang,
-    };
+    throw lastError || new Error('All LibreTranslate endpoints failed');
   }
 
   async getSupportedLanguages(): Promise<string[]> {
-    const response = await fetch(`${this.baseUrl}/languages`);
-    if (!response.ok) throw new Error('Failed to fetch languages');
-    const data = await response.json();
-    return data.map((lang: any) => lang.code);
+    let lastError: Error | null = null;
+    for (const baseUrl of this.baseUrls) {
+      try {
+        const response = await fetch(`${baseUrl}/languages`);
+        if (!response.ok) throw new Error('Failed to fetch languages');
+        const data = await response.json();
+        return data.map((lang: any) => lang.code);
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+        continue;
+      }
+    }
+    throw lastError || new Error('All LibreTranslate endpoints failed');
   }
 }
 

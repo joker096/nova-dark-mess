@@ -10,8 +10,8 @@ import React, {
 } from 'react';
 import type { FontSize, FabSide } from '../lib/ui/appearance';
 import type { PrivacyPrefs } from '../lib/network/privacyMode';
-import type { SocialPrivacySettings, PrivacyScope } from '../lib/social/socialPrivacy';
-import type { NotificationPrefs, NotificationLevel } from '../lib/notifications/notificationPrefs';
+import type { SocialPrivacySettings } from '../lib/social/socialPrivacy';
+import type { NotificationPrefs } from '../lib/notifications/notificationPrefs';
 import type { SoundId } from '../lib/notifications/sounds';
 import type { LocalAdPreferences } from '../lib/ads/localAds';
 import { getSocialPrivacy, setSocialPrivacy, DEFAULT_SOCIAL_PRIVACY } from '../lib/social/socialPrivacy';
@@ -65,14 +65,14 @@ function loadFromStorage<T>(key: string, defaultValue: T): T {
   try {
     const saved = localStorage.getItem(key);
     if (saved) return JSON.parse(saved);
-  } catch {}
+  } catch { /* noop */ }
   return defaultValue;
 }
 
 function saveToStorage(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  } catch { /* noop */ }
 }
 
 type SettingsUpdater<T> = (prev: T) => T;
@@ -140,11 +140,11 @@ export function SettingsProvider({ children, initialState }: SettingsProviderPro
     listenersRef.current.forEach((listener) => {
       try {
         listener(newState);
-      } catch {}
+      } catch { /* noop */ }
     });
   }, []);
 
-  const updateState = useCallback(<T,>(updater: (prev: SettingsState) => SettingsState) => {
+  const updateState = useCallback((updater: (prev: SettingsState) => SettingsState) => {
     setState((prev) => {
       const next = updater(prev);
       notifyListeners(next);

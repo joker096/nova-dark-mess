@@ -23,7 +23,7 @@ function barColor(wrapper: HTMLElement, index: number): string | null {
   const inner = bar ? (bar.querySelector('div') as HTMLElement | null) : null;
   if (!inner) return null;
   // Idle bars are painted by theme tokens, played ones by the accent colour.
-  if (inner.className.includes('--nova-wave-idle-on-accent')) return 'rgba(255, 255, 255, 0.22)';
+  if (inner.className.includes('--nova-wave-idle-on-accent')) return 'rgba(255, 255, 255, 0.18)';
   if (inner.className.includes('--nova-wave-idle')) return 'rgb(43, 45, 56)';
   return inner.style.backgroundColor || null;
 }
@@ -38,29 +38,29 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     const wrapper = container.firstChild as HTMLElement;
     expect(wrapper.className).toContain('flex');
     expect(wrapper.className).toContain('items-center');
-    expect(wrapper.className).toContain('gap-2.5');
+    expect(wrapper.className).toContain('gap-2');
     expect(wrapper.className).toContain('select-none');
   });
 
   it('renders circular play/pause button with accent bg', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} />);
     const btn = container.querySelector('button')!;
-    expect(btn.className).toContain('w-9 h-9 rounded-full');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color)]');
-    expect(btn.className).toContain('text-white');
-    expect(btn).toHaveAttribute('aria-label', 'Play voice message');
+    expect(btn.className).toContain('w-8 h-8 rounded-full');
+    expect(btn.className).toContain('bg-[var(--nova-surface-raised)]');
+    expect(btn.className).toContain('text-[var(--nova-text-primary)]');
+    expect(btn).toHaveAttribute('aria-label', 'a11y.playVoice');
   });
 
   it('renders pause icon when playing', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} autoPlayOnMount />);
     const btn = container.querySelector('button')!;
-    expect(btn.getAttribute('aria-label')).toBe('Pause voice message');
+    expect(btn.getAttribute('aria-label')).toBe('a11y.pauseVoice');
   });
 
   it('renders isMe variant with accent shadow', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} isMe />);
     const btn = container.querySelector('button')!;
-    expect(btn.className).toContain('shadow-[var(--nova-accent-color)]/25');
+    expect(btn.className).toContain('shadow-[var(--nova-accent-color)]/20');
   });
 
   it('renders 20 waveform bars', () => {
@@ -75,9 +75,9 @@ describe('AudioWaveformPlayer visual snapshot', () => {
     expect(barColor(container, 19)).toBe('rgb(43, 45, 56)');
   });
 
-  it('applies isMe bars in white/22 when not played', () => {
+  it('applies isMe bars in white/18 when not played', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} isMe />);
-    expect(barColor(container, 19)).toBe('rgba(255, 255, 255, 0.22)');
+    expect(barColor(container, 19)).toBe('rgba(255, 255, 255, 0.18)');
   });
 
   it('renders time labels as mono text', () => {
@@ -93,7 +93,7 @@ describe('AudioWaveformPlayer visual snapshot', () => {
   it('renders speed multiplier pill', () => {
     render(<AudioWaveformPlayer voiceNote={voiceNote} showSpeedButton />);
     const pill = screen.getByText('1x').closest('button')!;
-    expect(pill.className).toContain('bg-[var(--nova-surface)]');
+    expect(pill.className).toContain('bg-[var(--nova-surface-raised)]');
     expect(pill.className).toContain('rounded-full');
   });
 

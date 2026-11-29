@@ -5,7 +5,7 @@ import React, {
   useCallback,
   useImperativeHandle,
   forwardRef} from 'react';
-import {IconMicrophone as Mic, IconTrashX as Trash2, IconTrash as Trash, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock} from '@tabler/icons-react';
+import { IconMicrophone as Mic, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VoiceNoteData } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
@@ -154,7 +154,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
 
         try {
           if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            throw new Error('Voice recording is not supported');
+            throw new Error(t('settings.voiceMemo.recordingNotSupported'));
           }
 
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -194,7 +194,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             const AudioCtx =
               window.AudioContext ||
               (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-            if (!AudioCtx) throw new Error('Web Audio API is not supported');
+            if (!AudioCtx) throw new Error(t('settings.voiceMemo.webAudioNotSupported'));
             const audioCtx = new AudioCtx();
             audioCtxRef.current = audioCtx;
 
@@ -265,7 +265,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         if (audioChunksRef.current.length > 0) {
           const mime = mediaRecorderRef.current?.mimeType || 'audio/webm';
           const blob = new Blob(audioChunksRef.current, { type: mime });
-          if (blob.size === 0) throw new Error('The voice recording is empty');
+          if (blob.size === 0) throw new Error(t('settings.voiceMemo.recordingEmpty'));
           try {
             if (blob.size > 0) recordedAudioUrlRef.current = URL.createObjectURL(blob);
           } catch {
@@ -303,7 +303,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     // Stop recording and stage voice note for preview
     const stopMediaRecorder = useCallback(async () => {
       const recorder = mediaRecorderRef.current;
-      if (!recorder) throw new Error('No active voice recorder');
+      if (!recorder) throw new Error(t('settings.voiceMemo.noActiveRecorder'));
       if (recorder.state !== 'inactive') {
         await new Promise<void>((resolve, reject) => {
           const onStop = () => {
@@ -326,7 +326,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         });
       }
       if (!audioChunksRef.current.some((chunk) => chunk.size > 0)) {
-        throw new Error('The voice recording is empty');
+        throw new Error(t('settings.voiceMemo.recordingEmpty'));
       }
       cleanupAudio();
     }, [cleanupAudio]);
@@ -558,7 +558,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           type="button"
           onClick={() => setStagedVoiceNote(null)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-          title="Discard voice recording"
+          title={t('settings.voiceMemo.discardRecording')}
         >
           <Trash2 className="w-4 h-4" />
         </button>
@@ -569,7 +569,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             voiceNote={stagedVoiceNote}
             isMe={true}
             compact={true}
-            accentColor="#ff4e18"
+            accentColor="var(--nova-accent-color,#ff4e18)"
           />
         </div>
 
@@ -578,7 +578,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           type="button"
           onClick={() => startRecording(false)}
           className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
-          title="Re-record voice note"
+          title={t('settings.voiceMemo.rerecordVoiceNote')}
         >
           <Refresh className="w-4 h-4" />
         </button>
@@ -619,7 +619,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             }
           }}
           className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
-          title="Send voice note (hold to schedule)"
+          title={t('settings.voiceMemo.sendVoiceNote')}
         >
           <Send className="w-4 h-4 ml-0.5" />
         </button>
@@ -751,14 +751,14 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           aria-busy={isStarting}
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
-          className="w-11 h-11 rounded-full bg-[#181920]/95 hover:bg-[var(--nova-accent-color)] hover:text-white hover:shadow-lg hover:shadow-[var(--nova-accent-color)]/30 border border-white/10 text-white/80 flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md group touch-manipulation disabled:opacity-60 disabled:cursor-wait"
+          className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait"
           title={
             voiceSendMode === 'hold'
               ? t('voiceMemo.holdToRecord', 'Hold to record, release to send')
               : t('voiceMemo.oneHandHint', 'Tap to record · hold and slide up to lock · slide left to cancel')
           }
         >
-          <Mic className="w-4 h-4 group-hover:scale-110 transition-transform text-[var(--nova-accent-color)] group-hover:text-white" />
+          <Mic className="w-4 h-4 text-[var(--nova-text-secondary)] group-hover:text-[var(--nova-accent-color)] transition-colors" />
         </button>
         {recordingError && (
           <span

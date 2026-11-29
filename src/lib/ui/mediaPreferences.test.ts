@@ -40,6 +40,9 @@ describe('mediaPreferences', () => {
       stickerPickerDensity: 'compact',
       voiceSendMode: 'hold',
       stickerInsertInsteadOfSend: true,
+      autoDownloadMobile: DEFAULT_MEDIA_PREFERENCES.autoDownloadMobile,
+      autoDownloadWifi: DEFAULT_MEDIA_PREFERENCES.autoDownloadWifi,
+      autoDownloadRoaming: DEFAULT_MEDIA_PREFERENCES.autoDownloadRoaming,
     });
 
     expect(loadMediaPreferences()).toEqual({
@@ -47,6 +50,9 @@ describe('mediaPreferences', () => {
       stickerPickerDensity: 'compact',
       voiceSendMode: 'hold',
       stickerInsertInsteadOfSend: true,
+      autoDownloadMobile: DEFAULT_MEDIA_PREFERENCES.autoDownloadMobile,
+      autoDownloadWifi: DEFAULT_MEDIA_PREFERENCES.autoDownloadWifi,
+      autoDownloadRoaming: DEFAULT_MEDIA_PREFERENCES.autoDownloadRoaming,
     });
   });
 
@@ -55,6 +61,9 @@ describe('mediaPreferences', () => {
     window.addEventListener(MEDIA_PREFERENCES_EVENT, listener);
     saveMediaPreferences({ ...DEFAULT_MEDIA_PREFERENCES, stickerSize: 'sm' });
     expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0][0].detail).toHaveProperty('autoDownloadMobile');
+    expect(listener.mock.calls[0][0].detail).toHaveProperty('autoDownloadWifi');
+    expect(listener.mock.calls[0][0].detail).toHaveProperty('autoDownloadRoaming');
     window.removeEventListener(MEDIA_PREFERENCES_EVENT, listener);
   });
 

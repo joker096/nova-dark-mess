@@ -62,6 +62,19 @@ describe('vault key wrapping', () => {
     expect(await unwrapMasterKey('wrong_pin')).toBeNull();
   });
 
+  it('does not return a cached key for a different PIN', async () => {
+    const masterKey = 'cached_key_guard';
+    const wrapped = await wrapMasterKey('real_pin', masterKey);
+    await storeWrappedMasterKey(wrapped);
+    clearVaultCache();
+
+    expect(await unwrapMasterKey('real_pin')).toBe(masterKey);
+    // The cache is now warm; a wrong PIN must not short-circuit it.
+    expect(await unwrapMasterKey('wrong_pin')).toBeNull();
+    // The failed attempt must have dropped the entry too.
+    expect(await unwrapMasterKey('wrong_pin')).toBeNull();
+  });
+
   it('returns null when no wrapped key exists', async () => {
     const result = await unwrapMasterKey('any_pin');
     expect(result).toBeNull();

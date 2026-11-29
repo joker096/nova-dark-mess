@@ -274,4 +274,54 @@ describe('GroupChatManager', () => {
     });
     expect(onJoinResponse).toHaveBeenCalledTimes(1);
   });
+
+  it('slow mode blocks sends during the cooldown', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const sendToPeer = vi.fn();
+
+    const manager = new GroupChatManager({
+      groupId: 'g1',
+      localFingerprint: alice.fingerprint,
+      members: [alice.fingerprint, bob.fingerprint],
+      slowModeSeconds: 5,
+      sendToPeer,
+    });
+    await manager.initialize(true);
+    sendToPeer.mockClear();
+
+    // First send is allowed immediately.
+    expect(manager.canSend()).toBe(true);
+    expect(manager.slowModeRemainingMs()).toBe(0);
+    const delivered = await manager.sendText('hello');
+    expect(delivered).toBe(true);
+    sendToPeer.mockClear();
+
+    // Cooldown is now running.
+    expect(manager.canSend()).toBe(false);
+    const remaining = manager.slowModeRemainingMs();
+    expect(remaining).toBeGreaterThan(0);
+    expect(remaining).toBeLessThanOrEqual(5000);
+
+    // A send during cooldown is rejected without touching the network.
+    const rejected = await manager.sendText('too soon');
+    expect(rejected).toBe(false);
+    expect(sendToPeer).not.toHaveBeenCalled();
+  });
+
+  it('slow mode seconds can be updated at runtime', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const manager = new GroupChatManager({
+      groupId: 'g1',
+      localFingerprint: alice.fingerprint,
+      members: [alice.fingerprint, bob.fingerprint],
+    });
+
+    expect(manager.getSlowModeSeconds()).toBe(0);
+    manager.setSlowModeSeconds(30);
+    expect(manager.getSlowModeSeconds()).toBe(30);
+    manager.setSlowModeSeconds(-5);
+    expect(manager.getSlowModeSeconds()).toBe(0);
+  });
 });

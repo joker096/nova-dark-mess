@@ -1007,13 +1007,15 @@ return () => {
   const mobileChannelListVisible =
     mobileScreen === 'channel' && (mobileChannelListOpen || !activeChannelId);
   const mobileScreenSlot: string =
-    mobileScreen === 'channel'
-      ? mobileChannelListVisible
-        ? 'channel-list'
-        : 'channel'
-      : mobileScreen === 'anonymous'
-        ? 'contacts'
-        : mobileScreen;
+    currentScreen === 'chat'
+      ? 'chat'
+      : mobileScreen === 'channel'
+        ? mobileChannelListVisible
+          ? 'channel-list'
+          : 'channel'
+        : mobileScreen === 'anonymous'
+          ? 'contacts'
+          : mobileScreen;
   const mobileScreenSlots = useSeenScreens<string>(mobileScreenSlot, ['chats']);
 
   const renderMobileScreen = (slot: string) => {
@@ -1403,26 +1405,30 @@ return () => {
               )}
             </Suspense>
           </div>
-          <BottomNav
-            activeTab={activeBottomTab}
-            onTabChange={(tab) => {
-              if (tab === 'channels') {
-                setMobileChannelListOpen(true);
-                setActiveBottomTab('channels');
-                navigate('channel');
-              } else {
-                navigate(tab);
-              }
-            }}
-            onNewChat={() => navigate('chat', { chatId: 'new' })}
-            onNewChannel={() => openChannel()}
-            onOpenContacts={() => navigate('anonymous')}
-            onOpenProfile={() => navigate('profile')}
-            onOpenSettings={() => navigate('profile')}
-            unreadChats={totalUnreadChats}
-            unreadChannels={totalUnreadChannels}
-            unreadContacts={0}
-          />
+          {/* A conversation is a full-screen surface on phones: the tab bar and
+              its folder chips would otherwise sit on top of the composer. */}
+          {currentScreen !== 'chat' && (
+            <BottomNav
+              activeTab={activeBottomTab}
+              onTabChange={(tab) => {
+                if (tab === 'channels') {
+                  setMobileChannelListOpen(true);
+                  setActiveBottomTab('channels');
+                  navigate('channel');
+                } else {
+                  navigate(tab);
+                }
+              }}
+              onNewChat={() => navigate('chat', { chatId: 'new' })}
+              onNewChannel={() => openChannel()}
+              onOpenContacts={() => navigate('anonymous')}
+              onOpenProfile={() => navigate('profile')}
+              onOpenSettings={() => navigate('profile')}
+              unreadChats={totalUnreadChats}
+              unreadChannels={totalUnreadChannels}
+              unreadContacts={0}
+            />
+          )}
         </div>
 
 

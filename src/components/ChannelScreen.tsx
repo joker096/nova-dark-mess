@@ -1,50 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import {
-  IconArrowLeft as ArrowLeft,
-  IconSearch as Search,
-  IconShare2 as Share2,
-  IconVolume2 as Volume2,
-  IconVolumeOff as VolumeX,
-  IconPlus as Plus,
-  IconChevronLeft as ChevronLeft,
-  IconChevronRight as ChevronRight,
-  IconChevronDown as ChevronDown,
-  IconChevronUp as ChevronUp,
-  IconBell as Bell,
-  IconBellOff as BellOff,
-  IconClock as Clock,
-  IconCopy as Copy,
-  IconCheck as Check,
-  IconRadio as Radio,
-  IconMoodPlus as SmilePlus,
-  IconPencil as PenSquare,
-  IconX as X,
-  IconEye as Eye,
-  IconEyeOff as EyeOff,
-  IconLock as Lock,
-  IconBookmark as Bookmark,
-  IconLanguage as Language,
-  IconFlag as Flag,
-  IconCalendar as Calendar,
-  IconPin as Pin,
-  IconMapPinOff as PinOff,
-  IconUsers as Users,
-  IconHeart as Heart,
-  IconZoomIn as ZoomIn,
-  IconZoomOut as ZoomOut,
-  IconDownload as Download,
-  IconMessageShare as MessageShare,
-  IconTrendingUp as TrendingUp,
-  IconTrendingDown as TrendingDown,
-  IconCurrencyDollar as DollarSign,
-  IconChartBar as BarChart3,
-  IconSelector as ChevronsUpDown,
-  IconDotsVertical as MoreVertical,
-  IconClick as MousePointerClick,
-  IconPlayerPlay as Play,
-  IconTrash as TrashX,
-  IconFilter as ListFilter,
-} from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconPlus as Plus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconBell as Bell, IconBellOff as BellOff, IconClock as Clock, IconCopy as Copy, IconCheck as Check, IconRadio as Radio, IconMoodPlus as SmilePlus, IconPencil as PenSquare, IconX as X, IconEye as Eye, IconEyeOff as EyeOff, IconLock as Lock, IconBookmark as Bookmark, IconLanguage as Language, IconFlag as Flag, IconCalendar as Calendar, IconPin as Pin, IconMapPinOff as PinOff, IconUsers as Users, IconHeart as Heart, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconDownload as Download, IconMessageShare as MessageShare, IconMessageCircle as MessageCircle, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconChartBar as BarChart3, IconSelector as ChevronsUpDown, IconDotsVertical as MoreVertical, IconClick as MousePointerClick, IconPlayerPlay as Play, IconTrash as TrashX } from '@tabler/icons-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
 import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar } from '../lib/ui';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
@@ -59,6 +14,10 @@ import type { AdCampaign } from '../lib/ads/types';
 import { DoodleBackground } from './DoodleBackground';
 import { useLanguage } from '../context/LanguageContext';
 import { usePremium } from '../hooks/usePremium';
+import { useChannelAccess } from '../hooks/useChannelAccess';
+import { useChannelFeed } from '../hooks/useChannelFeed';
+import { useGrantDaemonStatus } from '../hooks/useChannelGrantDaemon';
+import { PaidChannelPaywall } from './PaidChannelPaywall';
 
 import { ChannelSwitcherModal } from './ChannelSwitcherModal';
 import { ChannelCreateModal } from './ChannelCreateModal';
@@ -141,6 +100,59 @@ const HEADER_AUTO_COLLAPSE_OFFSET = 64;
 const HEADER_SCROLL_DELTA = 12;
 const HEADER_MANUAL_GRACE_MS = 700;
 
+/** Latest grant-daemon pass for one owned paid channel. */
+const OwnerGrantPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
+  const { t } = useLanguage();
+  const status = useGrantDaemonStatus();
+  const entry = status.entries.find((item) => item.channelId === channelId);
+  const pending = entry?.result?.pending ?? 0;
+  const granted = entry?.result?.granted ?? 0;
+  const checkedAt = status.lastRunAt
+    ? new Date(status.lastRunAt).toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    : null;
+
+  return (
+    <div
+      data-testid="channel-grant-status"
+      className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span data-testid="channel-grant-pending" className="font-semibold">
+          {t('channel.paid.grantPending', {
+            count: pending,
+            defaultValue: '{{count}} awaiting key',
+          })}
+        </span>
+        <span data-testid="channel-grant-daemon">
+          {status.lastRunAt
+            ? t('channel.paid.grantDaemonRunning', 'Daemon active')
+            : t('channel.paid.grantDaemonIdle', 'Daemon idle')}
+        </span>
+        <span>
+          {t('channel.paid.grantGranted', {
+            count: granted,
+            defaultValue: '{{count}} granted',
+          })}
+        </span>
+        {checkedAt && (
+          <span className="text-[var(--nova-text-muted)]">
+            {t('channel.paid.grantCheckedAt', {
+              time: checkedAt,
+              defaultValue: 'Checked at {{time}}',
+            })}
+          </span>
+        )}
+      </div>
+      {status.lastError && (
+        <p className="mt-1 text-[var(--nova-danger)]">{status.lastError}</p>
+      )}
+    </div>
+  );
+};
+
 export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onBack,
   channelId,
@@ -166,7 +178,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onOpenStats,
   onManageAdmins,
   onAddAdmin,
-  onRemoveAdmin,
+  onRemoveAdmin: _onRemoveAdmin,
   onToggleAdmin,
   onSetDiscussionGroup,
 }) => {
@@ -176,12 +188,27 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const availableChannels = channels ?? fallbackChannels;
   const channel = availableChannels.find((item) => item.id === channelId) ?? availableChannels[0];
 
+  // Paid-channel access (docs/paid-channel-key-delivery.md §13). Owners keep
+  // seeing their own feed; subscribers need an active entitlement.
+  const paidChannel = channel?.access === 'paid' && channel?.isOwned !== true;
+  const channelAccess = useChannelAccess(paidChannel ? channel?.id : undefined);
+  const feedLocked = paidChannel && channelAccess.status !== 'active';
+  const subscriberFeed = paidChannel && channelAccess.status === 'active';
+  const channelFeed = useChannelFeed({
+    channelId: channel?.id,
+    enabled: Boolean(paidChannel),
+    status: channelAccess.status,
+    token: channelAccess.token,
+    unlockEpoch: channelAccess.unlockEpoch,
+  });
+
   const [localPosts, setLocalPosts] = useState<ChannelPost[] | null>(null);
   const sourcePosts = useMemo(() => {
+    if (subscriberFeed) return channelFeed.posts;
     if (localPosts !== null) return localPosts;
     if (posts !== undefined) return posts;
     return channel?.id === KYIV_CHANNEL_ID ? MOCK_CHANNEL_POSTS : [];
-  }, [localPosts, posts, channel?.id]);
+  }, [subscriberFeed, channelFeed.posts, localPosts, posts, channel?.id]);
 
   const handleChannelPollVote = (pollId: string, optionId: string) => {
     // Votes go through the store when it is wired up, so they land in
@@ -236,7 +263,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     if (post.dateKey !== new Date(now).getDate()) {
       date.setDate(date.getDate() - 1);
     }
-    const [hours, minutes] = post.time.split(':').map(Number);
+    const timeParts = post.time.split(':');
+    const hours = Number(timeParts[0] ?? '0');
+    const minutes = Number(timeParts[1] ?? '0');
     date.setHours(hours, minutes, 0, 0);
     return date.getTime();
   };
@@ -317,16 +346,19 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const [subscribed, setSubscribedState] = useState(() => isSubscribed(channelId));
-  const [notificationsEnabled, setNotificationsEnabled] = useState(() => isNotificationsEnabled(channelId));
+  const [subscribed, setSubscribedState] = useState(() => channelId ? isSubscribed(channelId) : false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => channelId ? isNotificationsEnabled(channelId) : false);
 
   // The channel can change without unmounting this screen.
   useEffect(() => {
-    setSubscribedState(isSubscribed(channelId));
-    setNotificationsEnabled(isNotificationsEnabled(channelId));
+    if (channelId) {
+      setSubscribedState(isSubscribed(channelId));
+      setNotificationsEnabled(isNotificationsEnabled(channelId));
+    }
   }, [channelId]);
 
   const toggleSubscription = () => {
+    if (!channelId) return;
     const next = !subscribed;
     setSubscribedState(next);
     setSubscribed(channelId, next);
@@ -334,6 +366,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   };
 
   const toggleNotifications = () => {
+    if (!channelId) return;
     const next = !notificationsEnabled;
     setNotificationsEnabled(next);
     setNotificationsEnabledForChannel(channelId, next);
@@ -407,6 +440,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   // Helper to detect video URLs (same as ChatScreen)
   const isVideoMediaUrl = (url: string) => /\.(mp4|webm|mov|mkv|m4v|3gp)(\?.*)?$/i.test(url);
+
+  // Current lightbox image for type-safe access in JSX
+  const currentImage = lightbox?.images[lightbox?.index ?? 0];
 
   useEffect(() => {
     return () => {
@@ -771,6 +807,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     setAdStatsLoading(true);
     
     async function loadAdStats() {
+      if (!channel) return;
       try {
         const now = Date.now();
         let fromMs: number | undefined;
@@ -799,6 +836,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const showSponsoredCard =
     !query &&
     !canUse('ads_free') &&
+    channel &&
     !channel.isOwned &&
     channel.visibility !== 'private' &&
     displayPosts.length >= 5 &&
@@ -808,21 +846,23 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   // Record server-side impression when a real (non-demo) ad becomes visible.
   useEffect(() => {
-    if (!adCampaign) return;
+    if (!adCampaign || !channel) return;
     recordImpression(adCampaign.id, adCampaign.id, channel.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adCampaign]);
+  }, [adCampaign, channel]);
 
   useEffect(() => {
     const root = postsScrollRef.current;
     if (!root) return;
     const observer = new IntersectionObserver(
-      (entries) => {
+      (entries: IntersectionObserverEntry[]) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible.length === 0) return;
-        const key = Number(visible[0].target.getAttribute('data-day-key'));
+        const first = visible[0];
+        if (!first) return;
+        const key = Number(first.target.getAttribute('data-day-key'));
         if (!Number.isNaN(key)) setSelectedDay(key);
       },
       { root, rootMargin: '0px 0px -85% 0px', threshold: 0 },
@@ -1331,7 +1371,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               ref={dateScrubberRef}
               role="grid"
               aria-label={monthLabel}
-              className="w-full flex items-center gap-x-1 px-1 overflow-x-scroll no-scrollbar flex-nowrap pb-2"
+              className="w-full flex items-center gap-x-1 px-1 overflow-x-scroll no-scrollbar flex-nowrap pb-2 touch-none"
               onWheel={(e) => {
                 if (e.deltaX === 0 && e.deltaY !== 0) {
                   e.preventDefault();
@@ -1339,7 +1379,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 }
               }}
             >
-              {weekDays.map((date, index) => {
+              {weekDays.map((date, _index) => {
                 const key = dayKey(date);
                 const count = dayPostCounts.get(key) ?? 0;
                 const isSelected = key === selectedDay;
@@ -1420,7 +1460,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
                   {t('channel.replyingTo', { defaultValue: 'Replying to' })} {commentingPost.title || t('channel.post')}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">· Click to jump</span>
+                <span className="text-[10px] text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
               </div>
               <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
                 {commentDraft}
@@ -1487,13 +1527,53 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
           )}
         </div>
+        {feedLocked && (
+          <div className="mx-auto mb-3 w-full max-w-[840px]">
+            <PaidChannelPaywall
+              plans={channel?.pricePlans ?? []}
+              status={channelAccess.status}
+              expiresAt={channelAccess.expiresAt}
+              busy={channelAccess.busy}
+              error={channelAccess.error}
+              onRequest={() => {
+                // The hook rejects when identity/network is unavailable; the
+                // component surfaces `error`, so swallow the rejection here.
+                void channelAccess.requestAccess().catch(() => undefined);
+              }}
+              onRefresh={() => {
+                void channelAccess.refresh();
+              }}
+            />
+          </div>
+        )}
+        {channel?.access === 'paid' && channel.isOwned && (
+          <OwnerGrantPanel channelId={channel.id} />
+        )}
         <div className="flex items-center justify-end px-1">
           <span className="text-[10px] text-[var(--nova-text-muted)]">
             {t('channel.postsCount', { count: displayPosts.length })}
           </span>
         </div>
 
-        {displayPosts.length === 0 ? (
+        {subscriberFeed && channelFeed.loading ? (
+          <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-[var(--nova-text-muted)]">
+            {t('channel.loadingPosts', 'Loading posts...')}
+          </div>
+        ) : subscriberFeed && channelFeed.error ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+            <p className="text-sm font-semibold text-[var(--nova-text-secondary)]">
+              {t('channel.couldNotLoadPosts', 'Could not load posts')}
+            </p>
+            <p className="max-w-[260px] text-xs text-[var(--nova-text-muted)]">{channelFeed.error}</p>
+            <button
+              type="button"
+              onClick={() => channelFeed.refresh()}
+              className="mt-1 rounded-2xl bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)]"
+            >
+              {t('common.retry', 'Retry')}
+            </button>
+          </div>
+        ) : displayPosts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)]">
             <Radio className="h-4 w-4" />
@@ -1522,6 +1602,31 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         ) : (
           <div className="mx-auto w-full max-w-[840px] space-y-4">
             {displayPosts.map((post, index) => {
+              // Locked feed: the newest post stays as a free preview, the rest
+              // render as placeholders so the payload never reaches the DOM.
+              if (feedLocked && index > 0) {
+                return (
+                  <div
+                    key={post.id}
+                    data-testid="locked-channel-post"
+                    className="rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 p-3.5 shadow-md shadow-black/50"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-medium text-[var(--nova-text-muted)]">
+                      <span>{post.time}</span>
+                      <Lock className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="mt-2 space-y-2" aria-hidden="true">
+                      <div className="h-3 w-2/3 rounded-full bg-[var(--nova-overlay-strong)]" />
+                      <div className="h-3 w-full rounded-full bg-[var(--nova-overlay-weak)]" />
+                      <div className="h-3 w-4/5 rounded-full bg-[var(--nova-overlay-weak)]" />
+                    </div>
+                    <p className="mt-3 text-xs text-[var(--nova-text-muted)]">
+                      {t('channel.paid.lockedPost', 'This post is for subscribers')}
+                    </p>
+                  </div>
+                );
+              }
+
               const scheduled = isPostScheduled(post, now);
               const postCardClassName = scheduled
                 ? 'bg-[var(--nova-surface-raised)]/80 border border-dashed border-[var(--nova-accent-color)]/40 shadow-md shadow-black/40'
@@ -1841,7 +1946,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     {post.text && (
                       <div>
                         <p
-                          className={`text-[13px] font-normal leading-relaxed text-[var(--nova-text-secondary)] ${
+                          className={`break-words text-[0.8125rem] font-normal leading-relaxed text-[var(--nova-text-secondary)] ${
                             expandedPostIds.has(post.id) ? '' : 'line-clamp-4'
                           }`}
                         >
@@ -2016,9 +2121,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <ChevronLeft className="h-5 w-5" />
               </button>
             )}
-            {isVideoMediaUrl(lightbox.images[lightbox.index]) ? (
+            {isVideoMediaUrl(currentImage!) ? (
               <video
-                src={lightbox.images[lightbox.index]}
+                src={currentImage!}
                 controls
                 playsInline
                 aria-label={`Media ${lightbox.index + 1}`}
@@ -2034,28 +2139,36 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   }
                 }}
                 onTouchStart={(e) => {
-                  if (e.touches.length === 2) {
-                    const touch1 = e.touches[0];
-                    const touch2 = e.touches[1];
+                  const touches = e.touches;
+                  if (touches.length === 2) {
+                    const touch1 = touches[0];
+                    const touch2 = touches[1];
+                    if (!touch1 || !touch2) return;
                     const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
                     mediaTouchStartRef.current = { x: (touch1.clientX + touch2.clientX) / 2, y: (touch1.clientY + touch2.clientY) / 2, distance, scale: mediaScale };
-                  } else if (e.touches.length === 1 && mediaScale > 1) {
-                    mediaTouchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, distance: 0, scale: mediaScale };
+                  } else if (touches.length === 1 && mediaScale > 1) {
+                    const touch = touches[0];
+                    if (!touch) return;
+                    mediaTouchStartRef.current = { x: touch.clientX, y: touch.clientY, distance: 0, scale: mediaScale };
                   }
                 }}
                 onTouchMove={(e) => {
                   if (!mediaTouchStartRef.current) return;
-                  if (e.touches.length === 2) {
-                    const touch1 = e.touches[0];
-                    const touch2 = e.touches[1];
+                  const touches = e.touches;
+                  if (touches.length === 2) {
+                    const touch1 = touches[0];
+                    const touch2 = touches[1];
+                    if (!touch1 || !touch2) return;
                     const distance = Math.hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
                     const newScale = Math.max(0.5, Math.min(4, mediaTouchStartRef.current.scale * (distance / mediaTouchStartRef.current.distance)));
                     setMediaScale(newScale);
-                  } else if (e.touches.length === 1 && mediaScale > 1) {
-                    const dx = e.touches[0].clientX - mediaTouchStartRef.current.x;
-                    const dy = e.touches[0].clientY - mediaTouchStartRef.current.y;
+                  } else if (touches.length === 1 && mediaScale > 1) {
+                    const touch = touches[0];
+                    if (!touch) return;
+                    const dx = touch.clientX - mediaTouchStartRef.current.x;
+                    const dy = touch.clientY - mediaTouchStartRef.current.y;
                     setMediaPosition((p) => ({ x: p.x + dx, y: p.y + dy }));
-                    mediaTouchStartRef.current = { ...mediaTouchStartRef.current, x: e.touches[0].clientX, y: e.touches[0].clientY };
+                    mediaTouchStartRef.current = { ...mediaTouchStartRef.current, x: touch.clientX, y: touch.clientY };
                   }
                 }}
                 onTouchEnd={() => {
@@ -2063,7 +2176,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 }}
               >
                 <LazyMedia
-                  src={lightbox.images[lightbox.index]}
+                  src={currentImage!}
                   alt={`Media ${lightbox.index + 1}`}
                   eager
                   className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
@@ -2101,7 +2214,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           )}
 
           {/* Zoom controls */}
-          {!isVideoMediaUrl(lightbox.images[lightbox.index]) && mediaScale > 1 && (
+          {!isVideoMediaUrl(currentImage!) && mediaScale > 1 && (
             <div className="absolute bottom-16 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-full px-3 py-1.5">
               <button
                 type="button"
@@ -2134,14 +2247,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <div className="absolute bottom-16 right-4 z-20 flex items-center gap-2">
             <button
               type="button"
-              aria-label="Share"
+              aria-label={t('common.share')}
               onClick={async () => {
-                const url = lightbox.images[lightbox.index];
+                const url = currentImage!;
                 if (navigator.share) {
                   await navigator.share({ title: 'Media', url });
                 } else {
                   await navigator.clipboard.writeText(url);
-                  showToast('Link copied');
+                  showToast(t('channel.linkCopied'));
                 }
               }}
               className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
@@ -2152,7 +2265,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               type="button"
               aria-label="Save"
               onClick={async () => {
-                const url = lightbox.images[lightbox.index];
+                const url = currentImage!;
                 try {
                   const response = await fetch(url);
                   const blob = await response.blob();
@@ -2164,9 +2277,9 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   a.click();
                   document.body.removeChild(a);
                   URL.revokeObjectURL(blobUrl);
-                  showToast('Saved to device');
+                  showToast(t('channel.savedToDevice'));
                 } catch {
-                  showToast('Failed to save');
+                  showToast(t('channel.failedToSave'));
                 }
               }}
               className="p-2 bg-black/70 backdrop-blur-sm rounded-full text-[var(--nova-on-accent)] hover:text-[var(--nova-accent-color)] cursor-pointer"
@@ -2399,7 +2512,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     {item.type === 'video' && (
                       <>
                         <LazyMedia
-                          src={item.thumbnail}
+                          src={item.thumbnail ?? ''}
                           alt={item.alt}
                           className="w-full h-full object-cover"
                         />

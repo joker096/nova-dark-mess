@@ -88,8 +88,10 @@ describe('NovaFather system bot', () => {
 
     expect(await runtime.deliverUpdate(command('/start', 'start'))).toBe(true);
     expect(sink.sent).toHaveLength(1);
-    expect(sink.sent[0].text).toContain('Welcome to NovaFather');
-    expect(sink.sent[0].keyboard?.length).toBeGreaterThan(0);
+    const sent = sink.sent[0];
+    expect(sent).toBeDefined();
+    expect(sent?.text).toContain('Welcome to NovaFather');
+    expect(sent?.keyboard?.length).toBeGreaterThan(0);
   });
 
   it('reports an empty installed-bot list', async () => {
@@ -97,7 +99,9 @@ describe('NovaFather system bot', () => {
     await novafatherBot.init(runtime.createContext());
 
     expect(await runtime.deliverUpdate(command('/mybots', 'mybots'))).toBe(true);
-    expect(sink.sent[0].text).toContain('No bots are installed');
+    const sent = sink.sent[0];
+    expect(sent).toBeDefined();
+    expect(sent?.text).toContain('No bots are installed');
   });
 
   it('lists installed bots and toggles one through the admin API', async () => {
@@ -111,7 +115,9 @@ describe('NovaFather system bot', () => {
     await novafatherBot.init(runtime.createContext());
 
     await runtime.deliverUpdate(command('/mybots', 'mybots'));
-    expect(sink.sent[0].text).toContain('My Bots</b> (1)');
+    const sent = sink.sent[0];
+    expect(sent).toBeDefined();
+    expect(sent?.text).toContain('My Bots</b> (1)');
 
     await runtime.deliverUpdate({
       type: 'callback_query',
@@ -164,7 +170,7 @@ describe('NovaFather system bot', () => {
     });
 
     expect(admin.setGatewayUrl).toHaveBeenCalledWith('echo', 'https://gateway.example.com');
-    expect(sink.sent.some((m) => m.text.includes('Gateway URL set'))).toBe(true);
+    expect(sink.sent.some((m) => m.text && m.text.includes('Gateway URL set'))).toBe(true);
   });
 
   it('sets a gateway bot peer fingerprint through the admin API', async () => {

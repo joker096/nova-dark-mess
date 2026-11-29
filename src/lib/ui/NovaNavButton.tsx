@@ -11,13 +11,13 @@ const BASE =
   'flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition';
 
 const ACTIVE_STYLE =
-  'text-[var(--nova-accent-color,#ff4e18)] font-bold';
+  'text-[var(--nova-accent-color)] font-bold';
 
 const INACTIVE_STYLE =
-  'text-[var(--text-secondary)] hover:text-[var(--text-primary)]';
+  'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]';
 
 const ICON_ACTIVE = 'fill-current';
-const ICON_INACTIVE = 'fill-[var(--text-secondary)]';
+const ICON_INACTIVE = 'fill-[var(--nova-text-secondary)]';
 
 export const NovaNavButton = forwardRef<HTMLButtonElement, NovaNavButtonProps>(
   ({ active = false, icon, label, className, children, ...props }, ref) => {

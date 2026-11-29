@@ -27,13 +27,21 @@ const WRAP_SALT_KEY = 'nova_wrap_salt';
 /**
  * In-memory (RAM-only) cache for the unwrapped master key. Never persisted.
  *
- * Deliberately NOT keyed by the PIN: the PIN is the low-entropy secret this
- * wrapping is meant to protect, and a map keyed by it leaves every correct PIN
- * (plus the plaintext master key) sitting in a heap snapshot forever. One
- * cache entry is enough — the vault is per-device and unlocked by one PIN —
- * and a fresh unwrap replaces the previous entry.
+ * One entry is enough — the vault is per-device and unlocked by one PIN — and
+ * a fresh unwrap replaces the previous entry. The entry carries a verifier
+ * derived from the PIN that produced it: the cache must never hand the master
+ * key to a caller that supplies a different (wrong) PIN, otherwise re-entering
+ * a PIN would accept any digits while the app stays unlocked.
+ *
+ * The verifier is salted with a per-process random value and the plain PIN is
+ * not kept, so a heap snapshot does not reveal it.
  */
-let unwrappedCache: string | null = null;
+let unwrappedCache: { key: string; pinVerifier: string } | null = null;
+
+const CACHE_VERIFIER_SALT = (() => {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+})();
 
 /** Clear all in-memory vault caches. Call on PIN removal or logout. */
 export function clearVaultCache(): void {
@@ -42,6 +50,19 @@ export function clearVaultCache(): void {
 
 function randomBase64(length: number): string {
   return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(length))));
+}
+
+async function pinVerifier(pin: string): Promise<string> {
+  const data = new TextEncoder().encode(`${CACHE_VERIFIER_SALT}:${pin}`);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+  return Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function verifiersEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 async function ensureWrapSalt(): Promise<string> {
@@ -97,10 +118,14 @@ export async function wrapMasterKey(pin: string, masterKey: string): Promise<str
  */
 export async function unwrapMasterKey(pin: string): Promise<string | null> {
   // RAM-only cache: unwrapped master key never touches disk. It is reused only
-  // for the most recent successful unwrap (see `unwrappedCache` above) and is
-  // dropped by every failure path below.
-  const cached = unwrappedCache as string | null;
-  if (cached !== null) return cached;
+  // for the most recent successful unwrap (see `unwrappedCache` above) and only
+  // when the supplied PIN is the one that produced it; a different PIN drops the
+  // entry and falls through to real decryption below.
+  if (unwrappedCache !== null) {
+    const expected = await pinVerifier(pin);
+    if (verifiersEqual(expected, unwrappedCache.pinVerifier)) return unwrappedCache.key;
+    unwrappedCache = null;
+  }
 
   const kc = createKeychain();
   const wrapped = await kc.get(KEYCHAIN_SERVICE, WRAPPED_MASTER_KEY_KEY);
@@ -120,7 +145,7 @@ export async function unwrapMasterKey(pin: string): Promise<string | null> {
   const wrappingKey = await deriveWrappingKey(pin, parsed.salt, params);
   try {
     const decrypted = await decryptAESGCM({ ciphertext: parsed.ciphertext, iv: parsed.iv }, wrappingKey);
-    unwrappedCache = decrypted;
+    unwrappedCache = { key: decrypted, pinVerifier: await pinVerifier(pin) };
     return decrypted;
   } catch {
     unwrappedCache = null;

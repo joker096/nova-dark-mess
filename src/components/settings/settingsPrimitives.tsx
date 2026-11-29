@@ -6,8 +6,10 @@ import React, {
   useState,
   type ReactNode} from 'react';
 import { createPortal } from 'react-dom';
-import {IconCheck as Check, IconInfoCircle as Info, IconX as X, IconSearch as Search, IconEye as Eye, IconEyeOff as EyeOff} from '@tabler/icons-react';
+import { IconInfoCircle as Info, IconX as X } from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
+import { Typography } from '../../lib/ui/Typography';
+import { useLanguage } from '../../context/LanguageContext';
 
 /* --------------------------------------------------------------------------
  * Shared settings primitives.
@@ -24,7 +26,7 @@ const FOCUS_RING =
 
 /* Layout constants */
 const TILE_SIZE = 'min-w-[56px] min-h-[56px]';
-const TILE_GAP = 'gap-2';
+const _TILE_GAP = 'gap-2';
 
 export interface IconControlProps {
   icon: ReactNode;
@@ -115,7 +117,7 @@ export const IconCycleButton: React.FC<IconControlProps> = ({
       {...handlers}
       className={`relative ${TILE_SIZE} flex flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-1.5 transition duration-200 active:scale-95 disabled:opacity-40 disabled:pointer-events-none ${FOCUS_RING} ${
         selected
-          ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/30 ring-offset-2 ring-offset-[var(--nova-surface)]'
+          ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/30 ring-offset-2 ring-offset-[var(--nova-surface)]'
           : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)]/30'
       } ${className}`}
     >
@@ -242,7 +244,7 @@ export function IconSegmented<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       data-testid={testId}
-      className={`flex items-center justify-center gap-1.5 ${className}`}
+      className={`nova-settings-segmented ${className}`}
     >
       {options.map((option, index) => {
         const active = option.value === value;
@@ -257,11 +259,7 @@ export function IconSegmented<T extends string>({
             disabled={option.disabled}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => move(event, index)}
-            className={`relative ${TILE_SIZE} flex-1 flex flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-1.5 text-[12px] font-medium transition duration-200 active:scale-95 disabled:opacity-40 disabled:pointer-events-none ${FOCUS_RING} ${
-              active
-                ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/30 ring-offset-2 ring-offset-[var(--nova-surface)]'
-                : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-secondary)] hover:border-[var(--nova-accent-color)]/30'
-            }`}
+            className={`nova-settings-segment ${active ? 'nova-settings-segment-selected' : ''} ${!active ? 'nova-settings-segment-hover' : ''}`}
           >
             <span className="[&>svg]:h-[20px] [&>svg]:w-[20px]" aria-hidden="true">{option.icon}</span>
             <span className="max-w-full truncate leading-none">{option.label}</span>
@@ -285,36 +283,30 @@ export const SettingsTile: React.FC<{
   testId?: string;
   tone?: 'default' | 'danger';
   className?: string;
-}> = ({ icon, label, description, badge, onClick, disabled, testId, tone = 'default', className = '' }) => (
+  shortcut?: string;
+}> = ({ icon, label, description, badge, onClick, disabled, testId, tone = 'default', className = '', shortcut }) => (
   <button
     type="button"
     data-testid={testId}
     onClick={onClick}
     disabled={disabled}
-    className={`relative flex min-h-[64px] w-full items-center gap-3 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-left transition duration-200 hover:bg-[var(--nova-overlay-medium)] active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40 ${FOCUS_RING} ${className}`}
+    className={`nova-settings-tile ${tone === 'danger' ? 'nova-settings-tile-danger' : ''} ${className}`}
   >
     <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-        tone === 'danger'
-          ? 'border-[var(--nova-danger)]/30 bg-[var(--nova-danger)]/10 text-[var(--nova-danger)]'
-          : 'border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
-      }`}
+      className={`nova-settings-tile-icon ${tone === 'danger' ? 'nova-settings-tile-icon-danger' : ''}`}
       aria-hidden="true"
     >
       {icon}
     </span>
-    <span className="min-w-0 flex-1">
-      <span className={`block truncate text-[13px] font-semibold ${tone === 'danger' ? 'text-[var(--nova-danger)]' : 'text-[var(--nova-text-primary)]'}`}>
-        {label}
-      </span>
-      {description && (
-        <span className="mt-0.5 block truncate text-[11px] text-[var(--nova-text-muted)]">{description}</span>
-      )}
+    <span className="nova-settings-tile-content">
+      <span className={`nova-settings-tile-label ${tone === 'danger' ? 'nova-settings-tile-label-danger' : ''}`}>{label}</span>
+      {description && <span className="nova-settings-tile-description">{description}</span>}
     </span>
     {badge !== undefined && badge !== '' && (
-      <span className="min-w-[22px] rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-medium)] px-1.5 py-0.5 text-center text-[10px] font-bold text-[var(--nova-text-secondary)]">
-        {badge}
-      </span>
+      <span className="nova-settings-tile-badge">{badge}</span>
+    )}
+    {shortcut && (
+      <kbd className="nova-settings-tile-shortcut">{shortcut}</kbd>
     )}
   </button>
 );
@@ -331,8 +323,10 @@ export const InfoHint: React.FC<{ label: string; onClick?: () => void; className
   </button>
 );
 
+import type { TabConfig } from './types';
+
 export const SettingsTabs: React.FC<{
-  tabs: { key: string; label: string; icon: ReactNode }[];
+  tabs: TabConfig[];
   active: string;
   onChange: (key: string) => void;
   className?: string;
@@ -342,16 +336,18 @@ export const SettingsTabs: React.FC<{
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const index = tabs.findIndex((tab) => tab.key === active);
+    const index = tabs.findIndex((tab) => tab.id === active);
     const next =
       event.key === 'Home'
         ? 0
         : event.key === 'End'
-          ? tabs.length - 1
-          : (index + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
-    onChange(tabs[next].key);
+        ? tabs.length - 1
+        : (index + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+    onChange(tabs[next].id);
     listRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   };
+
+  const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac');
 
   return (
     <div
@@ -359,31 +355,32 @@ export const SettingsTabs: React.FC<{
       role="tablist"
       aria-orientation="horizontal"
       onKeyDown={onKeyDown}
-      className={`flex shrink-0 items-stretch border-b border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] overflow-x-auto no-scrollbar ${className}`}
+      className={`nova-settings-tabs ${className} overflow-x-auto scrollbar-thin scrollbar-thumb-[var(--nova-border-subtle)] scrollbar-track-transparent`}
+      style={{ scrollbarGutter: 'stable' }}
     >
-      {tabs.map((tab) => {
-        const selected = tab.key === active;
+      {tabs.map((tab, idx) => {
+        const selected = tab.id === active;
+        const shortcut = tab.shortcut ?? (isMac ? `⌘${idx + 1}` : `Ctrl+${idx + 1}`);
         return (
           <button
-            key={tab.key}
+            key={tab.id}
             type="button"
             role="tab"
-            id={`settings-tab-${tab.key}`}
+            id={`settings-tab-${tab.id}`}
             aria-selected={selected}
-            aria-controls={`settings-panel-${tab.key}`}
+            aria-controls={`settings-panel-${tab.id}`}
             tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(tab.key)}
-            className={`relative flex min-h-[56px] flex-shrink-0 flex-col items-center justify-center gap-1 px-3 py-2 text-[12px] font-medium transition ${FOCUS_RING} ${
-              selected
-                ? 'text-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/5'
-                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)]'
-            }`}
+            onClick={() => onChange(tab.id)}
+            className={`nova-settings-tab ${selected ? 'nova-settings-tab-selected' : ''}`}
+            title={shortcut}
+            data-testid={tab.testId}
           >
-            <span className="[&>svg]:h-[20px] [&>svg]:w-[20px]" aria-hidden="true">{tab.icon}</span>
+            <span aria-hidden="true">{tab.icon}</span>
             <span className={`max-w-full truncate px-1 ${selected ? 'font-semibold' : 'font-medium'}`}>{tab.label}</span>
             {selected && (
               <span className="absolute bottom-0 inset-x-3 h-1 rounded-full bg-[var(--nova-accent-color)]" />
             )}
+            <kbd className="nova-settings-tab-shortcut">{shortcut}</kbd>
           </button>
         );
       })}
@@ -400,6 +397,7 @@ export const SettingsSheet: React.FC<{
   footer?: ReactNode;
   testId?: string;
 }> = ({ open, title, description, onClose, children, footer, testId }) => {
+  const { t } = useLanguage();
   const trapRef = useFocusTrap<HTMLDivElement>(open, onClose);
   const titleId = useMemo(() => `settings-sheet-${Math.random().toString(36).slice(2, 9)}`, []);
   if (!open) return null;
@@ -416,17 +414,17 @@ export const SettingsSheet: React.FC<{
         aria-labelledby={titleId}
         data-testid={testId}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[min(86dvh,720px)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-2xl sm:rounded-3xl"
+        className="nova-settings-sheet flex max-h-[min(86dvh,720px)] w-full max-w-md flex-col overflow-hidden"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--nova-border-subtle)] p-4">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-sm font-bold leading-tight">{title}</h2>
+            <Typography.Title size="sm" as="h2" id={titleId} className="leading-tight">{title}</Typography.Title>
             {description && <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('settings.closeModal')}
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] ${FOCUS_RING}`}
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -493,7 +491,7 @@ export const HoldToConfirm: React.FC<{
       className={`relative flex min-h-[48px] w-full items-center justify-center overflow-hidden rounded-2xl border px-3 text-[13px] font-semibold transition disabled:opacity-40 ${FOCUS_RING} ${
         tone === 'danger'
           ? 'border-[var(--nova-danger)]/40 bg-[var(--nova-danger)]/10 text-[var(--nova-danger)] hover:bg-[var(--nova-danger)]/15'
-          : 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)]'
+          : 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15'
       }`}
     >
       <span
@@ -545,17 +543,7 @@ export const Input: React.FC<InputProps> = ({
         <input
           id={inputId}
           data-testid={testId}
-          className={`
-            w-full bg-[var(--nova-overlay-weak)]/50 text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)]
-            rounded-xl px-3 py-2.5 text-sm transition-all duration-200
-            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]
-            focus-visible:ring-offset-0
-            disabled:opacity-40 disabled:cursor-not-allowed
-            ${iconLeft ? 'pl-10' : ''}
-            ${iconRight ? 'pr-10' : ''}
-            ${error ? 'focus-visible:ring-[var(--nova-danger)]' : ''}
-            ${className}
-          `}
+          className={`nova-settings-input ${iconLeft ? 'pl-10' : ''} ${iconRight ? 'pr-10' : ''} ${className} ${error ? 'nova-settings-input-focus' : ''}`}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? `${inputId}-error` : description ? `${inputId}-desc` : undefined}
           {...props}
@@ -589,7 +577,7 @@ export const SettingsSection: React.FC<{
   divider?: boolean;
   description?: string;
 }> = ({ title, children, action, icon, className = '', divider, description }) => (
-  <section className={`space-y-2 ${className} ${divider ? 'pt-4 border-t border-[var(--nova-border-subtle)]' : ''}`}>
+  <section className={`nova-settings-section ${divider ? 'nova-settings-divider' : ''} ${className}`}>
     <div className="flex items-center justify-between gap-2 px-1">
       <div className="flex min-w-0 items-center gap-2">
         {icon && (
@@ -598,8 +586,8 @@ export const SettingsSection: React.FC<{
           </span>
         )}
         <div className="min-w-0">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</h3>
-          {description && <p className="mt-0.5 text-[10px] text-[var(--nova-text-muted)]">{description}</p>}
+          <Typography.Title size="sm" as="h3" className="uppercase tracking-wider">{title}</Typography.Title>
+          {description && <Typography.Caption className="mt-0.5">{description}</Typography.Caption>}
         </div>
       </div>
       {action}

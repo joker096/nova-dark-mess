@@ -89,7 +89,7 @@ export function rafThrottle<T extends (...args: unknown[]) => unknown>(fn: T): (
 export function createDebouncedCallback<T extends (...args: unknown[]) => unknown>(
   callback: T,
   delay: number,
-  deps: React.DependencyList = []
+  _deps: React.DependencyList = []
 ): T {
   const callbackRef = { current: callback };
   const timeoutRef = { current: null as ReturnType<typeof setTimeout> | null };
@@ -116,15 +116,12 @@ export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
     callbackRef.current = callback;
   }, [callback, ...deps]);
 
-  return React.useCallback(
-    ((...args: Parameters<T>) => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(() => {
-        callbackRef.current(...args);
-      }, delay);
-    }) as T,
-    [delay]
-  );
+  return React.useCallback((...args: Parameters<T>) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      callbackRef.current(...args);
+    }, delay);
+  }, [delay]) as unknown as T;
 }
 
 export function useThrottledCallback<T extends (...args: unknown[]) => unknown>(
@@ -140,23 +137,20 @@ export function useThrottledCallback<T extends (...args: unknown[]) => unknown>(
     callbackRef.current = callback;
   }, [callback, ...deps]);
 
-  return React.useCallback(
-    ((...args: Parameters<T>) => {
-      lastArgsRef.current = args;
-      if (!inThrottleRef.current) {
-        callbackRef.current(...args);
-        inThrottleRef.current = true;
-        setTimeout(() => {
-          inThrottleRef.current = false;
-          if (lastArgsRef.current) {
-            callbackRef.current(...lastArgsRef.current);
-            lastArgsRef.current = null;
-          }
-        }, limit);
-      }
-    }) as T,
-    [limit]
-  );
+  return React.useCallback((...args: Parameters<T>) => {
+    lastArgsRef.current = args;
+    if (!inThrottleRef.current) {
+      callbackRef.current(...args);
+      inThrottleRef.current = true;
+      setTimeout(() => {
+        inThrottleRef.current = false;
+        if (lastArgsRef.current) {
+          callbackRef.current(...lastArgsRef.current);
+          lastArgsRef.current = null;
+        }
+      }, limit);
+    }
+  }, [limit]) as unknown as T;
 }
 
 export function useRafCallback<T extends (...args: unknown[]) => unknown>(callback: T): T {
@@ -168,18 +162,15 @@ export function useRafCallback<T extends (...args: unknown[]) => unknown>(callba
     callbackRef.current = callback;
   }, [callback]);
 
-  const rafCallback = React.useCallback(
-    ((...args: Parameters<T>) => {
-      lastArgsRef.current = args;
-      if (rafIdRef.current === null) {
-        rafIdRef.current = requestAnimationFrame(() => {
-          rafIdRef.current = null;
-          if (lastArgsRef.current) callbackRef.current(...lastArgsRef.current);
-        });
-      }
-    }) as T,
-    []
-  );
+  const rafCallback = React.useCallback((...args: Parameters<T>) => {
+    lastArgsRef.current = args;
+    if (rafIdRef.current === null) {
+      rafIdRef.current = requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        if (lastArgsRef.current) callbackRef.current(...lastArgsRef.current);
+      });
+    }
+  }, []) as unknown as T;
 
   React.useEffect(() => {
     return () => {
@@ -198,18 +189,18 @@ export function useEventCallback<T extends (...args: unknown[]) => unknown>(call
     callbackRef.current = callback;
   }, [callback]);
   return React.useCallback(
-    ((...args: Parameters<T>) => callbackRef.current(...args)) as T,
+    (...args: Parameters<T>) => callbackRef.current(...args),
     []
-  );
+  ) as unknown as T;
 }
 
 export function useStableCallback<T extends (...args: unknown[]) => unknown>(callback: T): T {
   const callbackRef = React.useRef(callback);
   callbackRef.current = callback;
   return React.useCallback(
-    ((...args: Parameters<T>) => callbackRef.current(...args)) as T,
+    (...args: Parameters<T>) => callbackRef.current(...args),
     []
-  );
+  ) as unknown as T;
 }
 
 import React from 'react';

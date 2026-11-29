@@ -10,13 +10,13 @@ interface NovaInputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const BASE_INPUT =
-  'w-full bg-transparent text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none py-1 min-w-0';
+  'w-full bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:outline-none py-1.5 min-w-0 text-base';
 
 const BASE_WRAPPER =
-  'flex flex-col gap-1.5';
+  'flex flex-col gap-1';
 
 const BASE_FIELD =
-  'flex items-center gap-2 rounded-lg border px-3 py-2 transition-[border-color,background-color] duration-150 hover:border-[var(--focus-ring)]/35 focus-within:border-[var(--focus-ring)]/60 focus-within:bg-[var(--accent-soft)]/20';
+  'flex items-center gap-2 rounded-xl border px-3 h-10 transition-[border-color,background-color] duration-150 hover:border-[var(--nova-focus-ring)]/35 focus-within:border-[var(--nova-focus-ring)]/60 focus-within:bg-[var(--nova-accent-soft)]/20';
 
 export const NovaInput = forwardRef<HTMLInputElement, NovaInputProps>(
   ({
@@ -35,13 +35,13 @@ export const NovaInput = forwardRef<HTMLInputElement, NovaInputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-medium text-[var(--text-secondary)]"
+            className="text-xs font-medium text-[var(--nova-text-secondary)]"
           >
             {label}
           </label>
         )}
         <div
-          className={`${BASE_FIELD} ${error ? 'border-[var(--danger)] focus-within:border-[var(--danger)]/70' : 'border-[var(--border)]'} ${className ?? ''}`.trim()}
+          className={`${BASE_FIELD} ${error ? 'border-[var(--nova-danger)] focus-within:border-[var(--nova-danger)]/70' : 'border-[var(--nova-border)]'} ${className ?? ''}`.trim()}
         >
           <input
             ref={ref}
@@ -56,12 +56,12 @@ export const NovaInput = forwardRef<HTMLInputElement, NovaInputProps>(
           />
         </div>
         {error && (
-          <span id={`${inputId}-error`} className="text-xs text-[var(--danger)]">
+          <span id={`${inputId}-error`} className="text-xs text-[var(--nova-danger)]">
             {error}
           </span>
         )}
         {helperText && !error && (
-          <span id={`${inputId}-helper`} className="text-xs text-[var(--text-tertiary)]">
+          <span id={`${inputId}-helper`} className="text-xs text-[var(--nova-text-tertiary)]">
             {helperText}
           </span>
         )}

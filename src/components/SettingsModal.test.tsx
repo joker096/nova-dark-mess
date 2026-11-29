@@ -5,7 +5,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { SettingsModal } from './SettingsModal';
 import { usePremium } from '../hooks/usePremium';
-import { PIN_ENABLED_KEY, PIN_HASH_KEY } from '../context/SecurityContext';
+
 
 const languageMock = vi.hoisted(() => ({
   changeLanguage: vi.fn(),
@@ -180,12 +180,12 @@ describe('SettingsModal', () => {
 
   it('has all six tabs', () => {
     renderSettings();
-    expect(screen.getByRole('tab', { name: 'settings.tabGeneral' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'settings.tabNotifications' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'settings.tabPrivacy' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'settings.tabAdvanced' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'settings.tabData' })).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'settings.tabAbout' })).toBeTruthy();
+    expect(screen.getByTestId('settings-tab-general')).toBeTruthy();
+    expect(screen.getByTestId('settings-tab-notifications')).toBeTruthy();
+    expect(screen.getByTestId('settings-tab-privacy')).toBeTruthy();
+    expect(screen.getByTestId('settings-tab-advanced')).toBeTruthy();
+    expect(screen.getByTestId('settings-tab-data')).toBeTruthy();
+    expect(screen.getByTestId('settings-tab-about')).toBeTruthy();
   });
 
   it('opens the premium sheet from header chip', () => {
@@ -197,7 +197,7 @@ describe('SettingsModal', () => {
 
   it('has Terms and Privacy buttons in About tab', () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('tab', { name: 'settings.tabAbout' }));
+    fireEvent.click(screen.getByTestId('settings-tab-about'));
     // Check by testId since label+description are now localized
     expect(screen.getByTestId('settings-terms')).toBeTruthy();
     expect(screen.getByTestId('settings-privacy')).toBeTruthy();
@@ -211,7 +211,7 @@ describe('SettingsModal', () => {
 
   it('has metadata minimization toggle in privacy tab', () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('tab', { name: 'settings.tabPrivacy' }));
+    fireEvent.click(screen.getByTestId('settings-tab-privacy'));
     const toggle = screen.getByText('settings.metadataMinimization');
     expect(toggle).toBeTruthy();
   });

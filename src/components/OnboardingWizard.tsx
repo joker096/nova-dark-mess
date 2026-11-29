@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconAlertTriangle as AlertTriangle, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconGlobe as Globe, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUpload as Upload, IconUser as User, IconUserCircle as UserCircle, IconUserCircle as UserRound} from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconAlertTriangle as AlertTriangle, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconGlobe as Globe, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUpload as Upload, IconUserCircle as UserCircle } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
@@ -8,14 +8,11 @@ import {
   normalizeNickname,
   isShortNicknamePaid,
   setShortNicknamePaid} from '../lib/account/account';
-import {
-  createAccountFromOnboarding,
-  addAccount,
-  switchAccount,
-  loadAllAccounts} from '../lib/account/multiAccount';
+import { createAccountFromOnboarding, loadAllAccounts } from '../lib/account/multiAccount';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard, saveTextFile, type TextSaveOutcome } from '../lib/ui/download';
+import { Typography } from '../lib/ui';
 
 interface OnboardingWizardProps {
   onDone: () => void;
@@ -89,7 +86,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     exportEncryptedBackup,
     importEncryptedBackup,
   } = useSecurity();
-  const { account, updateAccount, addAccount, switchAccount } = useAccount();
+  const { account, updateAccount: _updateAccount, addAccount, switchAccount } = useAccount();
 
   // Two onboarding paths share this wizard: the first-run flow creates the
   // primary account, while "Add account" from Settings must add and activate a
@@ -529,7 +526,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <Sparkles className="w-9 h-9" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.welcomeTitle')}</h1>
+                <Typography.Display size="md" as="h1" className="tracking-tight">{t('onboarding.welcomeTitle')}</Typography.Display>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
@@ -555,7 +552,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'language' && (
             <div className="space-y-4" data-testid="onboarding-language">
               <div className="text-center space-y-2">
-                <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.languageTitle')}</h1>
+                <Typography.Display size="md" as="h1" className="tracking-tight">{t('onboarding.languageTitle')}</Typography.Display>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.languageBody')}</p>
               </div>
               <div className="grid grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto no-scrollbar pr-1">
@@ -585,7 +582,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'choice' && (
             <div className="space-y-3" data-testid="onboarding-choice">
-              <h2 className="text-lg font-bold">{t('onboarding.restoreOption')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.restoreOption')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">
                 {t('onboarding.restoreOptionDesc')}
               </p>
@@ -634,7 +631,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'nickname' && (
             <div className="space-y-4" data-testid="onboarding-nickname">
-              <h2 className="text-lg font-bold">{t('onboarding.nameLabel')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.nameLabel')}</Typography.Title>
               <input
                 autoFocus
                 value={nickname}
@@ -670,7 +667,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'shortNicknamePayment' && (
             <div className="space-y-4" data-testid="onboarding-short-nickname-payment">
-              <h2 className="text-lg font-bold">{t('onboarding.shortNicknameTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.shortNicknameTitle')}</Typography.Title>
               <div className="bg-[#1e2029]/80 border border-white/10 rounded-xl p-4">
                 <p className="text-white/80 text-sm leading-relaxed">
                   {t('onboarding.shortNicknameDesc')}
@@ -729,7 +726,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'phrase' && path === 'restore' && (
             <div className="space-y-3" data-testid="onboarding-restore">
-              <h2 className="text-lg font-bold">{t('onboarding.restoreTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.restoreTitle')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBody')}</p>
               <textarea
                 value={phraseInput}
@@ -776,7 +773,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'phrase' && path !== 'restore' && (
             <div className="space-y-3" data-testid="onboarding-seed">
-              <h2 className="text-lg font-bold">{t('onboarding.identityTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.identityTitle')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.identityBody')}</p>
               <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
                 {words.map((word, index) => (
@@ -824,7 +821,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'phraseCheck' && (
             <div className="space-y-4" data-testid="onboarding-phrase-check" data-round={String(quizRound)}>
               <div className="space-y-1.5">
-                <h2 className="text-lg font-bold">{t('onboarding.phraseCheckTitle')}</h2>
+                <Typography.Title size="md" as="h2">{t('onboarding.phraseCheckTitle')}</Typography.Title>
                 <p className="text-[12px] leading-relaxed text-white/60">
                   {t('onboarding.phraseCheckPrompt', {
                     position: (quiz[quizRound]?.index ?? 0) + 1,
@@ -867,7 +864,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'restoreBackup' && (
             <div className="space-y-3" data-testid="onboarding-restore-backup">
-              <h2 className="text-lg font-bold">{t('settings.importBackup')}</h2>
+              <Typography.Title size="md" as="h2">{t('settings.importBackup')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBackupBody')}</p>
               <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-file">
                 {t('onboarding.backupFileLabel')}
@@ -915,7 +912,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'security' && (
             <div className="space-y-3" data-testid="onboarding-security">
-              <h2 className="text-lg font-bold">{t('onboarding.securityTitle')}</h2>
+              <Typography.Title size="md" as="h2">{t('onboarding.securityTitle')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.securityBody')}</p>
               <input
                 value={pin}
@@ -970,7 +967,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
 
           {step === 'backup' && (
             <div className="space-y-3" data-testid="onboarding-backup">
-              <h2 className="text-lg font-bold">{t('settings.exportBackup')}</h2>
+              <Typography.Title size="md" as="h2">{t('settings.exportBackup')}</Typography.Title>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.backupSetupBody')}</p>
               <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-passphrase">
                 {t('onboarding.backupPassphrase')}
@@ -1029,7 +1026,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <h2 className="text-xl font-bold">{t('onboarding.doneTitle')}</h2>
+              <Typography.Display size="md" as="h2" className="tracking-tight">{t('onboarding.doneTitle')}</Typography.Display>
               <p className="text-[12.5px] leading-relaxed text-white/60">{t('onboarding.doneBody')}</p>
               {identity?.fingerprint && (
                 <p className="text-[10.5px] font-mono text-white/40 break-all">{identity.fingerprint}</p>

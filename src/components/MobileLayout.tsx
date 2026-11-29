@@ -1,84 +1,58 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState, lazy } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import type { BottomTab } from '../types/navigation';
 import { useSecurity } from '../hooks/useSecurity';
-import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
-import type { BotManifest, BotPermission } from '../lib/bots/types';
-import { createAnonymousIdentity } from '../lib/crypto/identity';
+
+import type { BotManifest } from '../lib/bots/types';
+
 import { usePremium } from '../hooks/usePremium';
-import { resetOnboarding } from '../lib/onboarding';
-import { PIN_HASH_KEY, PIN_ENABLED_KEY } from '../context/SecurityContext';
-import { createKeychain } from '../lib/storage/keychain';
-import { downloadEncryptedBackup, uploadEncryptedBackup } from '../lib/storage/cloudBackup';
-import { downloadMyDataExport } from '../lib/dataExport';
-import { localAnalytics } from '../lib/analytics/localAnalytics';
-import {
-  loadPrivacyPrefs,
-  readBatteryStatus,
-  savePrivacyPrefs,
-  shouldEmitCoverTraffic,
-  probeTor,
-  type BatteryStatus,
-  type PrivacyPrefs} from '../lib/network/privacyMode';
-import { loadJoinOutbox, retryJoinOutboxNow } from '../lib/social/joinRequestRelay';
-import {
-  getSocialPrivacy,
-  setSocialPrivacy,
-  setContactBlocked,
-  getBlockedContactsWithProfiles,
-  type SocialPrivacySettings,
-  type PrivacyScope} from '../lib/social/socialPrivacy';
-import {
-  clearLocalAdPrefs,
-  loadAdPreferences,
-  restoreHiddenAd,
-  unblockAdvertiser,
-  type LocalAdPreferences} from '../lib/ads/localAds';
-import { loadSoundId, playSound, saveSoundId, SOUND_IDS, SOUNDS, type SoundId } from '../lib/notifications/sounds';
-import {
-  getNotificationPrefs,
-  setNotificationPref,
-  setNotificationException,
-  setNotificationSound,
-  muteContact,
-  getMutedContacts,
-  setPriorityContact,
-  getPriorityContacts,
-  type NotificationPrefs,
-  type NotificationLevel,
-  type MuteDurationKey} from '../lib/notifications/notificationPrefs';
-import { LanguageSwitcher } from './LanguageSwitcher';
-import { useFocusTrap } from '../lib/ui/useFocusTrap';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { CryptoCheckoutModal } from './CryptoCheckoutModal';
-import { LegalModal } from './LegalModal';
-import { SanctionScreen } from './SanctionScreen';
-import { AccountSwitcher } from './AccountSwitcher';
+
+
+
 import { BottomNav } from './BottomNav';
-import { ChatsScreen } from './ChatsScreen';
-import { ChatScreen } from './ChatScreen';
-import { AnonymousMessengerScreen } from './AnonymousMessengerScreen';
 import { ChannelListPanel } from './ChannelListPanel';
-import { ChannelScreen } from './ChannelScreen';
-import { ProfileScreen } from './ProfileScreen';
-import { SettingsModal } from './SettingsModal';
-import { SettingsModalTabbed } from './SettingsModalTabbed';
-import { NovaIconButton } from '../lib/ui/NovaIconButton';
-import { LazyMedia } from './LazyMedia';
-import { JoinRequestNotice, type JoinRequestNoticeData } from './JoinRequestNotice';
-import { PinLockScreen } from './PinLockScreen';
-import { SanctionGate } from './SanctionGate';
-import { EncryptedBotStorage, NOVA_BOTS } from '../lib/bots/runtime';
-import { dbInstance } from '../lib/storage/db';
-import { botSession } from '../lib/bots/session';
-import { ThreadSidebar } from './ThreadSidebar';
+
+
+
+
+
+
+
+
+
+
+import SkipLink from './SkipLink';
 
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
 import { novafatherManifest } from '../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../examples/bots/echo/manifest';
 
-import type { BotSession } from '../lib/bots/session';
 
-const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
+
+// Lazy-load heavy screens to reduce initial bundle size
+const ChatsScreen = lazy(() => import('./ChatsScreen').then((m) => ({ default: m.ChatsScreen })));
+const ChatScreen = lazy(() => import('./ChatScreen').then((m) => ({ default: m.ChatScreen })));
+const AnonymousMessengerScreen = lazy(() => import('./AnonymousMessengerScreen').then((m) => ({ default: m.AnonymousMessengerScreen })));
+const ChannelScreen = lazy(() => import('./ChannelScreen').then((m) => ({ default: m.ChannelScreen })));
+const _ProfileScreen = lazy(() => import('./ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const SettingsModalTabbed = lazy(() => import('./SettingsModalTabbed').then((m) => ({ default: m.SettingsModalTabbed })));
+
+const _AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
   novafatherManifest,
   echoBotManifest,
@@ -93,6 +67,7 @@ interface MobileLayoutProps {
   onNavigate: (screen: string, opts?: { chatId?: string; profileId?: string; channelId?: string }) => void;
   onGoBack: () => void;
   onSetActiveBottomTab: (tab: BottomTab) => void;
+  onSetMobileChannelListOpen?: (open: boolean) => void;
   getBotSession?: () => any;
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   onBotInstallHandled?: () => void;
@@ -103,13 +78,13 @@ interface MobileLayoutProps {
 }
 
 const ScreenFallback = () => (
-  <div className="flex-1 flex items-center justify-center bg-[var(--bg-app)]">
+  <div className="flex-1 flex items-center justify-center bg-[var(--nova-canvas)]">
     <div className="text-center text-[var(--nova-text-muted)]">Loading…</div>
   </div>
 );
 
 export const MobileLayout: React.FC<MobileLayoutProps> = ({
-  currentScreen,
+  currentScreen: _currentScreen,
   activeChatId,
   activeProfileId,
   activeChannelId,
@@ -117,6 +92,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   onNavigate,
   onGoBack,
   onSetActiveBottomTab,
+  onSetMobileChannelListOpen,
   getBotSession,
   pendingBotInstall,
   onBotInstallHandled,
@@ -125,16 +101,16 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   onOpenAnalytics,
   onOpenSites,
 }) => {
-  const { t, language } = useLanguage();
-  const { isInitialized, identity, clearLocalEncryptedData, pinHash, pinEnabled } = useSecurity();
-  const { premium, checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
+  const { t: _t, language: _language } = useLanguage();
+  const { isInitialized: _isInitialized, identity, clearLocalEncryptedData: _clearLocalEncryptedData, pinHash: _pinHash, pinEnabled: _pinEnabled } = useSecurity();
+  const { premium: _premium, checkout: _checkout, minSubscriptionCost: _minSubscriptionCost, freeDaysRemaining: _freeDaysRemaining, loading: _loading } = usePremium();
   const { account } = (() => ({ account: { id: 'me', displayName: 'You', nickname: 'You', avatar: undefined } }))();
   const [mobileChannelListOpen, setMobileChannelListOpen] = useState(true);
-  const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isPremiumOpen, setIsPremiumOpen] = useState(false);
-  const [stories, setStories] = useState<any[]>([]);
-  const [channels, setChannels] = useState<any[]>([]);
+  const [pendingCommentsPostId, _setPendingCommentsPostId] = useState<string | null>(null);
+  const [_isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [_isPremiumOpen, setIsPremiumOpen] = useState(false);
+  const [stories, _setStories] = useState<any[]>([]);
+  const [channels, _setChannels] = useState<any[]>([]);
   const [now, setNow] = useState(Date.now());
 
   const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
@@ -255,14 +231,25 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   };
 
   return (
-    <div className="flex-1 w-full h-full overflow-hidden flex flex-col relative bg-[var(--bg-app)]">
-      <div className="flex-1 overflow-hidden">
+    <div className="flex-1 w-full h-full overflow-hidden flex flex-col relative bg-[var(--nova-canvas)]">
+      <SkipLink />
+      <main id="main-content" className="flex-1 overflow-hidden">
         <Suspense fallback={<ScreenFallback />}>{renderMobileScreen()}</Suspense>
-      </div>
+      </main>
       <BottomNav
         activeTab={activeBottomTab}
-        onTabChange={onSetActiveBottomTab}
+        onTabChange={(tab) => {
+          if (tab === 'channels') {
+            onSetMobileChannelListOpen?.(true);
+            onSetActiveBottomTab('channels');
+            onNavigate('channel');
+          } else {
+            onNavigate(tab);
+          }
+        }}
         onNewChat={() => onNavigate('chat', { chatId: 'new' })}
+        onOpenProfile={() => onNavigate('profile')}
+        onOpenSettings={() => onNavigate('profile')}
         unreadChats={0}
         unreadChannels={0}
         unreadContacts={0}

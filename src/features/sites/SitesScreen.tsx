@@ -8,37 +8,19 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   useLanguage } from '../../context/LanguageContext';
 import { useAccount } from '../../hooks/useAccount';
-import {IconArrowLeft as ArrowLeft,
-  IconPlus as Plus,
-  IconLock as Lock,
-  IconShieldHeart as ShieldHeart,
-  IconChecks as CheckCheck2,
-  IconClock as Clock,
-  IconMessageCircle as MessageCircle,
-  IconBorderVertical as BorderVertical,
-  IconX as X,
-  IconBan as Ban,
-  IconBell as Bell,
-  IconChartBar as BarChart,
-  IconRobot as Bot,
-  IconLink as Link,
-  IconChartBar as BarChart3,
-  IconLink as Link2,
-  IconMessageCircle as MessageSquare,
-  IconDotsVertical as MoreVertical,
-  IconShieldExclamation as ShieldExclamation,
-} from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconPlus as Plus, IconLock as Lock, IconChecks as CheckCheck2, IconClock as Clock, IconX as X, IconBan as Ban, IconBell as Bell, IconRobot as Bot, IconChartBar as BarChart3, IconLink as Link2, IconMessageCircle as MessageSquare, IconDotsVertical as MoreVertical, IconShieldExclamation as ShieldExclamation } from '@tabler/icons-react';
 import {
   fetchSites, createSite, fetchThreads, fetchMessages, sendMessage, closeThread, blockGuest,
   fetchNotifications, fetchUnreadNotifications, markNotificationRead, type Notification,
   fetchStats, type DailyStat,
   createBotTokenApi, fetchBotTokens, deleteBotTokenApi, updateSiteSettings, type BotToken,
   buildOAuthAuthorizeUrl, generateCodeVerifier,
-  connectWs, subscribeSites,
+  connectWs, subscribeSites, getOwnerToken, setOwnerToken,
   type Site, type Thread, type Message} from './sitesApi';
 import { cachedFetch, invalidateCachePrefix } from '../../lib/api';
 import { x25519 } from '@noble/curves/ed25519.js';
 import { HandoffPrompt, type SiteHandoff } from './HandoffPrompt';
+import { Typography } from '../../lib/ui';
 
 function b64u(bytes: Uint8Array): string {
   return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -69,64 +51,64 @@ const wizardModal = (
   t: any
 ) => (
   <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
-    <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+    <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
       {step === 1 ? (
         <>
-          <h2 className="font-semibold text-[var(--text-primary)] text-lg">{t('sites.wizard.title')}</h2>
+          <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('sites.wizard.title')}</h2>
           <form onSubmit={onSubmit} className="mt-4 space-y-3">
             <div>
-              <label className="text-[11px] text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.name')}</label>
+              <Typography.Label className="text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.name')}</Typography.Label>
               <input value={wizardForm.name} onChange={(e) => setWizardForm({ ...wizardForm, name: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border-color)] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
             </div>
             <div>
-              <label className="text-[11px] text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.domains')}</label>
+              <Typography.Label className="text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.domains')}</Typography.Label>
               <input value={wizardForm.domains} onChange={(e) => setWizardForm({ ...wizardForm, domains: e.target.value })} placeholder="http://localhost:3000, https://example.com" className="w-full px-3 py-2 rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border-color)] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
-              <p className="text-[10px] text-[var(--nova-text-muted)] mt-1">{t('sites.wizard.domainsHint')}</p>
+              <Typography.Caption className="text-[var(--nova-text-muted)] mt-1">{t('sites.wizard.domainsHint')}</Typography.Caption>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.color')}</label>
+                <Typography.Label className="text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.color')}</Typography.Label>
                 <input type="color" value={wizardForm.color} onChange={(e) => setWizardForm({ ...wizardForm, color: e.target.value })} className="w-full h-10 rounded-lg border-none bg-transparent cursor-pointer" />
               </div>
               <div>
-                <label className="text-[11px] text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.language')}</label>
+                <Typography.Label className="text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.language')}</Typography.Label>
                 <select value={wizardForm.language} onChange={(e) => setWizardForm({ ...wizardForm, language: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border-color)] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm">
                   <option value="en">English</option>
                   <option value="ru">Русский</option>
                 </select>
               </div>
             </div>
-            <div className="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
-              <input type="checkbox" checked={wizardForm.dnd} onChange={(e) => setWizardForm({ ...wizardForm, dnd: e.target.checked })} className="rounded bg-[var(--bg-surface-2)] border-[var(--border-strong)] text-[var(--nova-accent-color)] focus:ring-0" />
-              <label className="text-[11px] text-[#8c919d] cursor-pointer">{t('sites.wizard.dnd')}</label>
+            <div className="flex items-center gap-2 pt-2 border-t border-[var(--nova-border)]">
+              <input type="checkbox" checked={wizardForm.dnd} onChange={(e) => setWizardForm({ ...wizardForm, dnd: e.target.checked })} className="rounded bg-[var(--nova-surface-raised)] border-[var(--nova-border-strong)] text-[var(--nova-accent-color)] focus:ring-0" />
+              <Typography.Label className="text-[#8c919d] cursor-pointer">{t('sites.wizard.dnd')}</Typography.Label>
             </div>
             <div className="flex justify-between">
-              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] text-sm">{t('common.cancel')}</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)] text-sm">{t('common.cancel')}</button>
               <button type="submit" disabled={!wizardForm.name.trim()} className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-semibold disabled:opacity-50">{t('sites.wizard.create')}</button>
             </div>
           </form>
         </>
       ) : (
         <>
-          <h2 className="font-semibold text-[var(--text-primary)] text-lg">{t('sites.wizard.created')}</h2>
+          <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('sites.wizard.created')}</h2>
           <div className="mt-3 space-y-2">
             <div className="flex items-center gap-2">
-              <span className="text-[var(--text-tertiary)] text-xs">{t('sites.wizard.siteId')}:</span>
-              <code className="text-xs text-[var(--text-tertiary)] truncate">{wizardSite?.site_id}</code>
+              <span className="text-[var(--nova-text-tertiary)] text-xs">{t('sites.wizard.siteId')}:</span>
+              <code className="text-xs text-[var(--nova-text-tertiary)] truncate">{wizardSite?.site_id}</code>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[var(--text-tertiary)] text-xs">{t('sites.wizard.pubkey')}:</span>
-              <code className="text-xs text-[var(--text-tertiary)] truncate">{wizardSite?.site_pubkey}</code>
+              <span className="text-[var(--nova-text-tertiary)] text-xs">{t('sites.wizard.pubkey')}:</span>
+              <code className="text-xs text-[var(--nova-text-tertiary)] truncate">{wizardSite?.site_pubkey}</code>
             </div>
           </div>
           <div className="mt-3">
-            <label className="text-[11px] text-[var(--text-tertiary)] block mb-1">{t('sites.wizard.snippet')}</label>
+            <Typography.Label className="text-[var(--nova-text-tertiary)] block mb-1">{t('sites.wizard.snippet')}</Typography.Label>
             <div className="flex gap-2">
-              <input value={wizardSite?.snippet} readOnly className="flex-1 px-3 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-primary)] text-xs focus:outline-none" />
-              <button onClick={() => { navigator.clipboard.writeText(wizardSite?.snippet || ''); }} className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-[var(--text-on-accent)] text-xs font-semibold">{t('common.copy')}</button>
+              <input value={wizardSite?.snippet} readOnly className="flex-1 px-3 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] focus:outline-none" />
+              <Typography.Label as="button" onClick={() => { navigator.clipboard.writeText(wizardSite?.snippet || ''); }} className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-on-accent)]">{t('common.copy')}</Typography.Label>
             </div>
           </div>
-          <button onClick={onClose} className="w-full px-4 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-semibold hover:bg-[var(--bg-hover)]">{t('common.close')}</button>
+          <Typography.Label as="button" onClick={onClose} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-surface-hover)]">{t('common.close')}</Typography.Label>
         </>
       )}
     </div>
@@ -188,6 +170,30 @@ export default function SitesScreen({
 
   const wsRef = useRef<WebSocket | null>(null);
   const sitePrivKeyRef = useRef<Uint8Array | null>(null);
+
+  /* ───── owner token (runtime, never baked into the bundle) ───── */
+  const [needToken, setNeedToken] = useState(() => !getOwnerToken());
+  const [tokenDraft, setTokenDraft] = useState('');
+  const [tokenError, setTokenError] = useState('');
+
+  async function saveOwnerToken() {
+    const token = tokenDraft.trim();
+    if (!token) return;
+    setOwnerToken(token);
+    setTokenError('');
+    setLoading(true);
+    try {
+      const list = await fetchSites();
+      setSites(list);
+      setError(null);
+      setNeedToken(false);
+    } catch {
+      setOwnerToken('');
+      setTokenError('Не удалось авторизоваться. Проверьте токен.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   /* ───── load sites ───── */
   useEffect(() => {
@@ -288,7 +294,8 @@ export default function SitesScreen({
     };
     load();
 
-    const token = (import.meta.env.VITE_SITE_OWNER_TOKEN || 'dev-token-123');
+    const token = getOwnerToken();
+    if (!token) return;
     const ws = connectWs(token, (data) => {
       if (data.type === 'notification') {
         if (!cancelled) setNotifications(prev => [data as Notification, ...prev]);
@@ -463,6 +470,34 @@ export default function SitesScreen({
   );
 
   /* ───── render ───── */
+  if (needToken) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center gap-3 p-6 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
+        <Lock className="w-12 h-12 text-[var(--nova-text-tertiary)]" />
+        <Typography.Title size="md">{t('sites.title')}</Typography.Title>
+        <Typography.Body size="sm" className="text-[var(--nova-text-tertiary)] max-w-xs text-center">
+          Введите токен владельца, выданный сервером шлюза. Он хранится только на этом устройстве.
+        </Typography.Body>
+        <input
+          type="password"
+          value={tokenDraft}
+          onChange={(e) => setTokenDraft(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') saveOwnerToken(); }}
+          placeholder="Owner token"
+          aria-label="Owner token"
+          className="w-full max-w-xs px-3 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border-strong)] text-sm outline-none focus:border-[var(--nova-accent-color)]"
+        />
+        {tokenError && <Typography.Label className="text-[var(--nova-danger)]">{tokenError}</Typography.Label>}
+        <button
+          onClick={saveOwnerToken}
+          className="px-4 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-on-accent)] text-xs font-semibold hover:opacity-90"
+        >
+          Сохранить
+        </button>
+      </div>
+    );
+  }
+
   if (view === 'sites') {
     return (
       <>
@@ -472,32 +507,32 @@ export default function SitesScreen({
           onOpened={() => setHandoffNotice(true)}
         />
         {handoffNotice && (
-          <div className="px-4 py-2 text-xs text-[var(--text-tertiary)]" role="status">
+          <div className="px-4 py-2 text-xs text-[var(--nova-text-tertiary)]" role="status">
             Переписка с сайта перенесена в мессенджер
           </div>
         )}
-        <div className="h-full flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)]">
-          <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--border-strong)] shrink-0">
-            <button onClick={onBack} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]" aria-label={t('common.back')}>
+        <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
+          <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
+            <button onClick={onBack} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
-            <h1 className="font-semibold text-[15px]">{t('sites.title')}</h1>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
+            <Typography.Title size="md">{t('sites.title')}</Typography.Title>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
           </header>
           <main className="flex-1 overflow-y-auto p-4">
-            {loading && <div className="text-center py-10 text-[#8c919d] text-xs">{t('common.loading')}</div>}
-            {error && <div className="p-4 rounded-xl bg-red/10 border border-red/30 text-red text-xs">{error}</div>}
+            {loading && <Typography.Body size="sm" className="text-center py-10 text-[#8c919d]">{t('common.loading')}</Typography.Body>}
+            {error && <Typography.Body size="sm" className="p-4 rounded-xl bg-red/10 border border-red/30 text-red">{error}</Typography.Body>}
             {!loading && !error && sites.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <Lock className="w-12 h-12 text-[var(--text-tertiary)] mb-3" />
-                <h3 className="font-semibold text-[var(--text-primary)] mb-2">{t('sites.noSites')}</h3>
-                <p className="text-[var(--text-tertiary)] text-xs max-w-xs">{t('sites.noSitesDesc')}</p>
-                <button onClick={openWizard} className="mt-4 px-4 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--text-on-accent)] text-xs font-semibold hover:opacity-90">
+                <Lock className="w-12 h-12 text-[var(--nova-text-tertiary)] mb-3" />
+                <Typography.Title size="sm" className="mb-2">{t('sites.noSites')}</Typography.Title>
+                <Typography.Body size="sm" className="text-[var(--nova-text-tertiary)] max-w-xs">{t('sites.noSitesDesc')}</Typography.Body>
+                <Typography.Label as="button" onClick={openWizard} className="mt-4 px-4 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-on-accent)] hover:opacity-90">
                   {t('sites.connectSite')}
-                </button>
+                </Typography.Label>
               </div>
             )}
             {!loading && !error && sites.length > 0 && sites.some((s) => s.confirmed) && (
@@ -506,17 +541,17 @@ export default function SitesScreen({
                   <button
                     key={site.id}
                     onClick={() => { setSelectedSite(site); setView('threads'); }}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-hover)] text-left transition"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-hover)] text-left transition"
                   >
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium text-[var(--text-primary)] truncate">{site.name}</div>
-                      <div className="text-[11px] text-[var(--text-tertiary)] truncate">{site.domains.join(', ')}</div>
+                      <Typography.Title size="sm" className="truncate">{site.name}</Typography.Title>
+                      <Typography.Caption className="text-[var(--nova-text-tertiary)] truncate">{site.domains.join(', ')}</Typography.Caption>
                     </div>
-                    <div className="w-2 h-2 rounded-full bg-[var(--online)]" aria-hidden="true" />
-                    <button onClick={(e) => { e.stopPropagation(); openBotPanel(site); }} className="w-6 h-6 rounded-lg flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]" aria-label={t('sites.manageBot')}>
+                    <div className="w-2 h-2 rounded-full bg-[var(--nova-online)]" aria-hidden="true" />
+                    <button onClick={(e) => { e.stopPropagation(); openBotPanel(site); }} className="w-6 h-6 rounded-lg flex items-center justify-center text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.manageBot')}>
                       <Bot size={16} />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); createOAuthLink(); }} className="w-6 h-6 rounded-lg flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--bg-surface-2)]" aria-label={t('sites.createOAuthLink')}>
+                    <button onClick={(e) => { e.stopPropagation(); createOAuthLink(); }} className="w-6 h-6 rounded-lg flex items-center justify-center text-[var(--nova-text-tertiary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.createOAuthLink')}>
                       <Link2 size={16} />
                     </button>
                   </button>
@@ -526,11 +561,11 @@ export default function SitesScreen({
             {!loading && !error && sites.length > 0 && !sites.some((s) => s.confirmed) && (
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <ShieldExclamation className="w-12 h-12 text-[#ff4e18] mb-3" />
-                <h3 className="font-semibold text-[var(--text-primary)] mb-2">{t('sites.notConfirmed')}</h3>
-                <p className="text-[var(--text-tertiary)] text-xs max-w-xs text-center">{t('sites.notConfirmedDesc')}</p>
-                <button onClick={openWizard} className="mt-4 px-4 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--text-on-accent)] text-xs font-semibold hover:opacity-90">
+                <Typography.Title size="sm" className="mb-2">{t('sites.notConfirmed')}</Typography.Title>
+                <Typography.Body size="sm" className="text-[var(--nova-text-tertiary)] max-w-xs text-center">{t('sites.notConfirmedDesc')}</Typography.Body>
+                <Typography.Label as="button" onClick={openWizard} className="mt-4 px-4 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-on-accent)] hover:opacity-90">
                   {t('sites.connectSite')}
-                </button>
+                </Typography.Label>
               </div>
             )}
           </main>
@@ -543,29 +578,29 @@ export default function SitesScreen({
   if (view === 'threads') {
     return (
       <>
-      <div className="h-full flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)]">
-        <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--border-strong)] shrink-0">
-          <button onClick={() => { setSelectedSite(null); setView('sites'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]" aria-label={t('common.back')}>
+      <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
+        <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
+          <button onClick={() => { setSelectedSite(null); setView('sites'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
-            <h1 className="font-semibold text-[15px] truncate flex-1">{selectedSite?.name}</h1>
-            <button onClick={openWizard} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]" aria-label={t('sites.connectSite')}>
+            <Typography.Title size="md" className="truncate flex-1">{selectedSite?.name}</Typography.Title>
+            <button onClick={openWizard} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.connectSite')}>
               <Plus size={16} />
             </button>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
-              <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]" aria-label={t('sites.analytics')}>
+              <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.analytics')}>
               <BarChart3 size={18} />
             </button>
           </header>
           <main className="flex-1 overflow-y-auto p-4">
             {threads.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 text-center">
-                <MessageSquare className="w-12 h-12 text-[var(--text-tertiary)] mb-3" />
-                <h3 className="font-semibold text-[var(--text-primary)] mb-2">{t('sites.noThreads')}</h3>
-                <p className="text-[var(--text-tertiary)] text-xs">{t('sites.noThreadsDesc')}</p>
+                <MessageSquare className="w-12 h-12 text-[var(--nova-text-tertiary)] mb-3" />
+                <Typography.Title size="sm" className="mb-2">{t('sites.noThreads')}</Typography.Title>
+                <Typography.Body size="sm" className="text-[var(--nova-text-tertiary)]">{t('sites.noThreadsDesc')}</Typography.Body>
               </div>
             )}
             <div className="space-y-2">
@@ -573,15 +608,15 @@ export default function SitesScreen({
                 <button
                   key={th.id}
                   onClick={() => { setSelectedThread(th); setView('chat'); }}
-                  className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-2)] hover:bg-[var(--bg-hover)] text-left transition"
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-hover)] text-left transition"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-[var(--text-primary)] truncate">{t('sites.guestChat', { site: selectedSite!.name })}</div>
-                    <div className="text-[11px] text-[var(--text-tertiary)] truncate">{fmtTime(th.last_message_at || th.created_at)}</div>
+                    <Typography.Title size="sm" className="truncate">{t('sites.guestChat', { site: selectedSite!.name })}</Typography.Title>
+                    <Typography.Caption className="text-[var(--nova-text-tertiary)] truncate">{fmtTime(th.last_message_at || th.created_at)}</Typography.Caption>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-[var(--online)]" aria-hidden="true" />
-                    {th.status === 'open' ? null : <Lock size={14} className="text-[var(--text-tertiary)]" />}
+                    {th.status === 'open' ? null : <Lock size={14} className="text-[var(--nova-text-tertiary)]" />}
                   </div>
                 </button>
               ))}
@@ -591,117 +626,152 @@ export default function SitesScreen({
         {wizardOpen && wizardContent}
         {notifPanelOpen && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setNotifPanelOpen(false)}>
-            <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <h2 className="font-semibold text-[var(--text-primary)] text-lg">{t('sites.notificationsTitle')}</h2>
+            <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+              <Typography.Title size="md">{t('sites.notificationsTitle')}</Typography.Title>
               {notifications.length === 0 ? (
-                <div className="text-center py-8 text-[#8c919d] text-xs">{t('sites.notificationsEmpty')}</div>
+                <Typography.Body size="sm" className="text-center py-8 text-[#8c919d]">{t('sites.notificationsEmpty')}</Typography.Body>
               ) : (
                 <div className="space-y-2">
                   {notifications.map((n) => (
                     <div
                       key={n.id}
                       onClick={() => { markAsRead(n.id); setNotifPanelOpen(false); }}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-xl ${!n.read ? 'bg-[var(--bg-surface-2)] border border-[var(--border-strong)]' : 'bg-[var(--bg-surface-2)]/30'} cursor-pointer hover:bg-[var(--bg-hover)] transition`}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-xl ${!n.read ? 'bg-[var(--nova-surface-raised)] border border-[var(--nova-border-strong)]' : 'bg-[var(--nova-surface-raised)]/30'} cursor-pointer hover:bg-[var(--nova-surface-hover)] transition`}
                     >
                       <div className="w-2 h-2 rounded-full bg-[var(--nova-accent-color)]" aria-hidden="true" />
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-medium text-[var(--text-primary)] truncate">{n.preview || t('sites.notificationNew')}</div>
-                        <div className="text-[10px] text-[var(--text-tertiary)]">{new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                        <Typography.Body size="sm" className="font-medium text-[var(--nova-text-primary)] truncate">{n.preview || t('sites.notificationNew')}</Typography.Body>
+                        <Typography.Caption className="text-[var(--nova-text-tertiary)]">{new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Typography.Caption>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-              <button onClick={() => setNotifPanelOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-strong)] text-[var(--text-secondary)] text-xs font-semibold hover:bg-[var(--bg-hover)]">{t('common.close')}</button>
+              <Typography.Label as="button" onClick={() => setNotifPanelOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border-strong)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-surface-hover)]">{t('common.close')}</Typography.Label>
             </div>
           </div>
         )}
         {statsPanelOpen && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setStatsPanelOpen(false)}>
-            <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-[var(--text-primary)] text-lg">{t('sites.statsTitle')}</h2>
+                <Typography.Title size="md">{t('sites.statsTitle')}</Typography.Title>
                 <div className="flex gap-2">
-                  <button onClick={() => setStatsDays(7)} className={`px-3 py-1 rounded-lg text-xs ${statsDays === 7 ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)]' : 'bg-[var(--bg-surface-2)] text-[var(--text-tertiary)] border border-[var(--border)]'}`}>7 {t('sites.statsDays')}</button>
-                  <button onClick={() => setStatsDays(30)} className={`px-3 py-1 rounded-lg text-xs ${statsDays === 30 ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)]' : 'bg-[var(--bg-surface-2)] text-[var(--text-tertiary)] border border-[var(--border)]'}`}>30 {t('sites.statsDays')}</button>
+                  <Typography.Label as="button" onClick={() => setStatsDays(7)} className={`px-3 py-1 rounded-lg ${statsDays === 7 ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)]' : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-tertiary)] border border-[var(--nova-border)]'}`}>7 {t('sites.statsDays')}</Typography.Label>
+                  <Typography.Label as="button" onClick={() => setStatsDays(30)} className={`px-3 py-1 rounded-lg ${statsDays === 30 ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)]' : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-tertiary)] border border-[var(--nova-border)]'}`}>30 {t('sites.statsDays')}</Typography.Label>
                 </div>
               </div>
               {stats.length === 0 ? (
-                <div className="text-center py-8 text-[#8c919d] text-xs">{t('sites.statsEmpty')}</div>
+                <Typography.Body size="sm" className="text-center py-8 text-[#8c919d]">{t('sites.statsEmpty')}</Typography.Body>
               ) : (
                 <div className="space-y-2">
                   {stats.slice(0, statsDays).map((s) => (
-                    <div key={s.date} className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)]">
+                    <div key={s.date} className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)]">
                       <div>
-                        <div className="text-xs text-[var(--text-tertiary)]">{s.date}</div>
-                        <div className="text-xs font-medium text-[var(--text-primary)]">{t('sites.statsLoaded', { count: s.loaded })}</div>
+                        <Typography.Caption className="text-[var(--nova-text-tertiary)]">{s.date}</Typography.Caption>
+                        <Typography.Label className="text-[var(--nova-text-primary)]">{t('sites.statsLoaded', { count: s.loaded })}</Typography.Label>
                       </div>
-                      <div className="flex gap-2 text-[10px] text-[var(--text-tertiary)]">
-                        <span>{t('sites.statsOpened', { count: s.opened })}</span>
-                        <span>{t('sites.statsFirstMsg', { count: s.first_message })}</span>
-                        <span>{t('sites.statsOwnerReplied', { count: s.owner_replied })}</span>
-                        <span>{t('sites.statsHandoffCompleted', { count: s.handoff_completed })}</span>
+                      <div className="flex gap-2 text-[var(--nova-text-tertiary)]">
+                        <Typography.Caption>{t('sites.statsOpened', { count: s.opened })}</Typography.Caption>
+                        <Typography.Caption>{t('sites.statsFirstMsg', { count: s.first_message })}</Typography.Caption>
+                        <Typography.Caption>{t('sites.statsOwnerReplied', { count: s.owner_replied })}</Typography.Caption>
+                        <Typography.Caption>{t('sites.statsHandoffCompleted', { count: s.handoff_completed })}</Typography.Caption>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-              <button onClick={() => setStatsPanelOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] text-xs font-semibold hover:bg-[var(--bg-hover)]">{t('common.close')}</button>
+              <Typography.Label as="button" onClick={() => setStatsPanelOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-surface-hover)]">{t('common.close')}</Typography.Label>
             </div>
           </div>
         )}
         {botPanelOpen && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setBotPanelOpen(false)}>
-            <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <h2 className="font-semibold text-[var(--text-primary)] text-lg">{t('sites.botTitle')}</h2>
+            <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+              <Typography.Title size="md">{t('sites.botTitle')}</Typography.Title>
               <form onSubmit={(e) => { e.preventDefault(); saveBotConfig(); }} className="mt-4 space-y-3">
                 <div>
-                  <label className="text-[11px] text-[var(--text-tertiary)] block mb-1">{t('sites.botWebhookUrl')}</label>
-                  <input value={botWebhookUrl} onChange={(e) => setBotWebhookUrl(e.target.value)} placeholder="https://your-server.com/webhook" className="w-full px-3 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
+                  <Typography.Label className="text-[var(--nova-text-tertiary)] block mb-1">{t('sites.botWebhookUrl')}</Typography.Label>
+                  <input value={botWebhookUrl} onChange={(e) => setBotWebhookUrl(e.target.value)} placeholder="https://your-server.com/webhook" className="w-full px-3 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
                 </div>
                 <div>
-                  <label className="text-[11px] text-[var(--text-tertiary)] block mb-1">{t('sites.botSecret')}</label>
-                  <input value={botSecret} onChange={(e) => setBotSecret(e.target.value)} placeholder="random-secret" className="w-full px-3 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
-                  <p className="text-[10px] text-[var(--text-tertiary)] mt-1">{t('sites.botSecretHint')}</p>
+                  <Typography.Label className="text-[var(--nova-text-tertiary)] block mb-1">{t('sites.botSecret')}</Typography.Label>
+                  <input value={botSecret} onChange={(e) => setBotSecret(e.target.value)} placeholder="random-secret" className="w-full px-3 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm" />
+                  <Typography.Caption className="text-[var(--nova-text-tertiary)] mt-1">{t('sites.botSecretHint')}</Typography.Caption>
                 </div>
                 <div className="flex justify-between">
-                  <button type="button" onClick={() => setBotPanelOpen(false)} className="px-4 py-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] text-sm">{t('common.cancel')}</button>
-                  <button type="submit" className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-[var(--text-on-accent)] text-xs font-semibold">{t('sites.botSave')}</button>
+                  <button
+                    type="button"
+                    onClick={() => setBotPanelOpen(false)}
+                    className="px-4 py-2 rounded-lg text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)]"
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-on-accent)]"
+                  >
+                    {t('sites.botSave')}
+                  </button>
                 </div>
               </form>
-              <div className="mt-4 border-t border-[var(--border)] pt-3 space-y-2">
-                <h3 className="text-xs text-[var(--text-tertiary)]">{t('sites.botTokens')}</h3>
+              <div className="mt-4 border-t border-[var(--nova-border)] pt-3 space-y-2">
+                <Typography.Caption className="text-[var(--nova-text-tertiary)]">{t('sites.botTokens')}</Typography.Caption>
                 {botTokens.length === 0 ? (
-                  <div className="text-center py-4 text-[var(--text-tertiary)] text-xs">{t('sites.botTokensEmpty')}</div>
+                  <Typography.Body size="sm" className="text-center py-4 text-[var(--nova-text-tertiary)]">{t('sites.botTokensEmpty')}</Typography.Body>
                 ) : (
                   <div className="space-y-1">
                     {botTokens.map((bt) => (
-                      <div key={bt.token} className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border)]">
-                        <span className="text-[10px] text-[var(--text-tertiary)] truncate">{bt.token}</span>
-                        <button onClick={(e) => { e.stopPropagation(); revokeBotToken(bt.token); }} className="text-[var(--danger)] text-[10px] hover:underline">{t('sites.botRevoke')}</button>
+                      <div key={bt.token} className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)]">
+                        <Typography.Caption className="text-[var(--nova-text-tertiary)] truncate">{bt.token}</Typography.Caption>
+                        <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); revokeBotToken(bt.token); }}
+                        className="text-[var(--danger)] hover:underline"
+                      >
+                        {t('sites.botRevoke')}
+                      </button>
                       </div>
                     ))}
                   </div>
                 )}
-                <button onClick={async () => {
-                  try {
-                    const t = await createBotTokenApi(botSiteId);
-                    setBotTokens([...botTokens, t]);
-                  } catch { /* ignore */ }
-                }} className="w-full px-4 py-2 rounded-lg border border-[var(--border-strong)] text-[var(--text-tertiary)] text-xs hover:bg-[var(--bg-surface-2)]">{t('sites.botCreateToken')}</button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const t = await createBotTokenApi(botSiteId);
+                      setBotTokens([...botTokens, t]);
+                    } catch { /* ignore */ }
+                  }}
+                  className="w-full px-4 py-2 rounded-lg border border-[var(--nova-border-strong)] text-[var(--nova-text-tertiary)] hover:bg-[var(--nova-surface-raised)]"
+                >
+                  {t('sites.botCreateToken')}
+                </button>
               </div>
             </div>
           </div>
         )}
         {oauthShowing && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setOauthShowing(false)}>
-            <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-              <h2 className="font-semibold text-[var(--text-primary)] text-lg">{t('sites.oauthTitle')}</h2>
-              <p className="text-[var(--text-tertiary)] text-xs">{t('sites.oauthDesc')}</p>
-              <div className="bg-[var(--bg-app)] border border-[var(--border)] rounded-lg p-3 text-[11px] text-[var(--text-tertiary)] break-all mb-3">{oauthUrl}</div>
+            <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+              <Typography.Title size="md">{t('sites.oauthTitle')}</Typography.Title>
+              <Typography.Body size="sm" className="text-[var(--nova-text-tertiary)]">{t('sites.oauthDesc')}</Typography.Body>
+              <div className="bg-[var(--nova-canvas)] border border-[var(--nova-border)] rounded-lg p-3 text-[var(--nova-text-tertiary)] break-all mb-3">{oauthUrl}</div>
               <div className="flex gap-2">
-                <button onClick={() => { navigator.clipboard.writeText(oauthUrl); setOauthShowing(false); }} className="flex-1 px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-[var(--text-on-accent)] text-xs font-semibold">{t('sites.oauthCopy')}</button>
-                <button onClick={() => setOauthShowing(false)} className="px-4 py-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] text-sm">{t('common.close')}</button>
+                <button
+                  type="button"
+                  onClick={() => { navigator.clipboard.writeText(oauthUrl); setOauthShowing(false); }}
+                  className="flex-1 px-4 py-2 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-on-accent)]"
+                >
+                  {t('sites.oauthCopy')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOauthShowing(false)}
+                  className="px-4 py-2 rounded-lg text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)]"
+                >
+                  {t('common.close')}
+                </button>
               </div>
             </div>
           </div>
@@ -713,26 +783,26 @@ export default function SitesScreen({
   /* view === 'chat' */
   return (
     <>
-      <div className="h-full flex flex-col bg-[var(--bg-app)] text-[var(--text-primary)]">
-        <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--border-strong)] shrink-0">
-          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]" aria-label={t('common.back')}>
+      <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
+        <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
+          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
             <ArrowLeft size={18} />
           </button>
           <div className="flex-1 min-w-0">
-            <div className="font-semibold text-[15px] truncate">{t('sites.guestChat', { site: selectedSite!.name })}</div>
-            <div className="text-[11px] text-[var(--text-tertiary)]">{online ? t('sites.online') : t('sites.offline')}</div>
+            <Typography.Title size="md" className="truncate">{t('sites.guestChat', { site: selectedSite!.name })}</Typography.Title>
+            <Typography.Caption className="text-[var(--nova-text-tertiary)]">{online ? t('sites.online') : t('sites.offline')}</Typography.Caption>
           </div>
-          {!online && <ShieldExclamation className="w-5 h-5 text-[var(--text-tertiary)]" />}
-          <button onClick={() => setActionsOpen(!actionsOpen)} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-2)]" aria-label={t('sites.threadActions')}>
+          {!online && <ShieldExclamation className="w-5 h-5 text-[var(--nova-text-tertiary)]" />}
+          <button onClick={() => setActionsOpen(!actionsOpen)} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.threadActions')}>
             <MoreVertical size={18} />
           </button>
           {actionsOpen && (
-            <div className="absolute right-4 top-14 w-48 bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-xl shadow-[var(--shadow-2)] p-2">
-              <button onClick={() => { setActionsOpen(false); setCloseConfirm(true); }} className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-[var(--text-tertiary)] hover:bg-[var(--bg-surface-2)] rounded-lg">
+            <div className="absolute right-4 top-14 w-48 bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-xl shadow-[var(--shadow-2)] p-2">
+              <button onClick={() => { setActionsOpen(false); setCloseConfirm(true); }} className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-[var(--nova-text-tertiary)] hover:bg-[var(--nova-surface-raised)] rounded-lg">
                 <Ban size={14} className="shrink-0" />
                 {t('sites.actionCloseThread')}
               </button>
-              <button onClick={() => { setActionsOpen(false); setBlockConfirm(true); }} className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-[var(--text-tertiary)] hover:bg-[var(--bg-surface-2)] rounded-lg">
+              <button onClick={() => { setActionsOpen(false); setBlockConfirm(true); }} className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-[var(--nova-text-tertiary)] hover:bg-[var(--nova-surface-raised)] rounded-lg">
                 <X size={14} className="shrink-0" />
                 {t('sites.actionBlockGuest')}
               </button>
@@ -748,7 +818,7 @@ export default function SitesScreen({
                 <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] rounded-xl px-3 py-2 text-sm ${mine ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] rounded-tr-none' : 'bg-[var(--nova-surface)] text-[var(--nova-text-primary)] rounded-tl-none'}`}>
                     {text}
-                    <div className="text-[10px] opacity-60 mt-1">{fmtTime(m.created_at)} {m.delivered_at ? <CheckCheck2 size={10} className="ml-1 inline" /> : <Clock size={10} className="ml-1 inline text-[#8c919d]" />}</div>
+                    <Typography.Caption className="opacity-60 mt-1">{fmtTime(m.created_at)} {m.delivered_at ? <CheckCheck2 size={10} className="ml-1 inline" /> : <Clock size={10} className="ml-1 inline text-[#8c919d]" />}</Typography.Caption>
                   </div>
                 </div>
               );
@@ -756,16 +826,16 @@ export default function SitesScreen({
           </div>
           {!online && <div className="text-center py-4 text-[#8c919d] text-xs">{t('sites.ownerOffline')}</div>}
         </main>
-        <form onSubmit={handleSend} className="p-4 border-t border-[var(--border-strong)] bg-[var(--bg-app)] shrink-0">
+        <form onSubmit={handleSend} className="p-4 border-t border-[var(--nova-border-strong)] bg-[var(--nova-canvas)] shrink-0">
           <div className="flex gap-2">
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={t('sites.typeMessage')}
-              className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm"
+              className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm"
               disabled={!online}
             />
-            <button type="submit" disabled={!input.trim() || sending || !online} className="px-4 py-2.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--text-on-accent)] text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90">
+            <button type="submit" disabled={!input.trim() || sending || !online} className="px-4 py-2.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-on-accent)] text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90">
               {t('common.send') || 'Send'}
             </button>
           </div>
@@ -774,24 +844,24 @@ export default function SitesScreen({
       {wizardOpen && wizardContent}
       {closeConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setCloseConfirm(false)}>
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-semibold text-[var(--text-primary)]">{t('sites.confirmCloseTitle')}</h3>
-            <p className="text-[var(--text-tertiary)] text-xs">{t('sites.confirmCloseBody')}</p>
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-semibold text-[var(--nova-text-primary)]">{t('sites.confirmCloseTitle')}</h3>
+            <p className="text-[var(--nova-text-tertiary)] text-xs">{t('sites.confirmCloseBody')}</p>
             <div className="flex gap-2">
-              <button onClick={() => setCloseConfirm(false)} className="px-4 py-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] text-xs">{t('common.cancel')}</button>
-              <button onClick={doCloseThread} disabled={mutating} className="px-4 py-2 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger)] text-[var(--danger)] text-xs font-semibold disabled:opacity-50">{t('sites.actionCloseThread')}</button>
+              <button onClick={() => setCloseConfirm(false)} className="px-4 py-2 rounded-lg text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)] text-xs">{t('common.cancel')}</button>
+              <button onClick={doCloseThread} disabled={mutating} className="px-4 py-2 rounded-lg bg-[var(--nova-danger-soft)] border border-[var(--nova-danger)] text-[var(--nova-danger)] text-xs font-semibold disabled:opacity-50">{t('sites.actionCloseThread')}</button>
             </div>
           </div>
         </div>
       )}
       {blockConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setBlockConfirm(false)}>
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-semibold text-[var(--text-primary)]">{t('sites.confirmBlockTitle')}</h3>
-            <p className="text-[var(--text-tertiary)] text-xs">{t('sites.confirmBlockBody')}</p>
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-semibold text-[var(--nova-text-primary)]">{t('sites.confirmBlockTitle')}</h3>
+            <p className="text-[var(--nova-text-tertiary)] text-xs">{t('sites.confirmBlockBody')}</p>
             <div className="flex gap-2">
-              <button onClick={() => setBlockConfirm(false)} className="px-4 py-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] text-xs">{t('common.cancel')}</button>
-              <button onClick={doBlockGuest} disabled={mutating} className="px-4 py-2 rounded-lg bg-[var(--danger-soft)] border border-[var(--danger)] text-[var(--danger)] text-xs font-semibold disabled:opacity-50">{t('sites.actionBlockGuest')}</button>
+              <button onClick={() => setBlockConfirm(false)} className="px-4 py-2 rounded-lg text-[var(--nova-text-tertiary)] hover:text-[var(--nova-text-primary)] text-xs">{t('common.cancel')}</button>
+              <button onClick={doBlockGuest} disabled={mutating} className="px-4 py-2 rounded-lg bg-[var(--nova-danger-soft)] border border-[var(--nova-danger)] text-[var(--nova-danger)] text-xs font-semibold disabled:opacity-50">{t('sites.actionBlockGuest')}</button>
             </div>
           </div>
         </div>

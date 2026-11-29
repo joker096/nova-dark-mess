@@ -13,6 +13,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, type WebSocketServer } from 'ws';
 import { ed25519 } from '@noble/curves/ed25519.js';
@@ -23,6 +24,7 @@ let RECEIPTS_DIR = '';
 let ORDERS_DIR = '';
 let LICENSES_DIR = '';
 let GIFTS_DIR = '';
+let CHANNELS_DIR = '';
 let PAYMENTO_SECRET = '';
 let PREMIUM_LICENSE_SECRET = '';
 let DERIVED_LICENSE_SECRET = '';
@@ -80,6 +82,7 @@ beforeAll(async () => {
   ORDERS_DIR = path.join(TMP_ROOT, 'orders');
   LICENSES_DIR = path.join(TMP_ROOT, 'licenses');
   GIFTS_DIR = path.join(TMP_ROOT, 'gifts');
+  CHANNELS_DIR = path.join(TMP_ROOT, 'channels');
   const RELAY_DIR = path.join(TMP_ROOT, 'relay');
   const ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports');
   const ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state.sqlite');
@@ -97,6 +100,7 @@ beforeAll(async () => {
   process.env.ORDERS_DIR = ORDERS_DIR;
   process.env.LICENSES_DIR = LICENSES_DIR;
   process.env.GIFTS_DIR = GIFTS_DIR;
+  process.env.CHANNELS_DIR = CHANNELS_DIR;
   process.env.ANON_REPORTS_DIR = ANON_REPORTS_DIR;
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
   // server.js loads `.env` with `override: true`; without this a developer
@@ -107,6 +111,9 @@ beforeAll(async () => {
   delete process.env.PAYMENTO_SECRET_KEYS;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
   process.env.ADMIN_TOKEN = '';
+  // The relay is closed without a secret by default; these tests exercise the
+  // transport, so they opt in to the secretless mode explicitly.
+  process.env.RELAY_ALLOW_UNAUTHENTICATED = '1';
 
   console.log('[test] Before import, process.env.RECEIPTS_DIR:', process.env.RECEIPTS_DIR);
   console.log('[test] Before import, RECEIPTS_DIR var:', RECEIPTS_DIR);
@@ -292,6 +299,82 @@ describe('server: CORS allowlist (F3.3)', () => {
     const res = await call('GET', '/api/health', undefined, { Origin: 'https://evil.example' });
     expect(res.status).toBe(200);
     expect(res.headers.get('access-control-allow-origin')).toBeNull();
+  });
+});
+
+describe('server: presence keys', () => {
+  const secret = ed25519.utils.randomSecretKey();
+  const publicKey = Buffer.from(ed25519.getPublicKey(secret)).toString('base64');
+  const presenceId = 'ph1.00112233445566778899aabbccddeeff';
+  const signPresenceId = (id: string, key: Uint8Array) =>
+    Buffer.from(ed25519.sign(new TextEncoder().encode(id), key)).toString('base64');
+
+  it('rejects a malformed or missing public key', async () => {
+    expect(
+      (await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey: 'nope' })).status,
+    ).toBe(400);
+    expect((await call('POST', '/api/presence/register', { fingerprint: presenceId })).status).toBe(400);
+  });
+
+  it('pins the first key for an identifier and refuses a different one', async () => {
+    const first = await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey });
+    expect(first.status).toBe(200);
+
+    const again = await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey });
+    expect(again.status).toBe(200);
+    expect(again.json.alreadyRegistered).toBe(true);
+
+    const otherKey = Buffer.from(ed25519.getPublicKey(new Uint8Array(32).fill(1))).toString('base64');
+    const takeover = await call('POST', '/api/presence/register', {
+      fingerprint: presenceId,
+      publicKey: otherKey,
+    });
+    expect(takeover.status).toBe(409);
+  });
+
+  it('rejects unsigned and wrongly signed heartbeats', async () => {
+    const unsigned = await call('POST', '/api/presence', { fingerprint: presenceId });
+    expect(unsigned.status).toBe(401);
+
+    const otherSecret = new Uint8Array(32).fill(7);
+    const wrong = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      signature: signPresenceId(presenceId, otherSecret),
+    });
+    expect(wrong.status).toBe(401);
+  });
+
+  it('accepts a heartbeat signed by the registered key', async () => {
+    const res = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      ttlMs: 60_000,
+      signature: signPresenceId(presenceId, secret),
+    });
+    expect(res.status).toBe(200);
+
+    const list = await call('GET', '/api/presence');
+    expect(list.json.fingerprints).toContain(presenceId);
+    // A presence snapshot must never be served from a shared cache.
+    expect(list.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('keeps the pinned key after a heartbeat refreshes it', async () => {
+    // `lastSeen` is refreshed on use, which reorders the LRU map; the id must
+    // still resolve to the same pinned key afterwards.
+    const res = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      ttlMs: 45_000,
+      signature: signPresenceId(presenceId, secret),
+    });
+    expect(res.status).toBe(200);
+
+    const reRegister = await call('POST', '/api/presence/register', { fingerprint: presenceId, publicKey });
+    expect(reRegister.json.alreadyRegistered).toBe(true);
+    const signedAgain = await call('POST', '/api/presence', {
+      fingerprint: presenceId,
+      signature: signPresenceId(presenceId, secret),
+    });
+    expect(signedAgain.status).toBe(200);
   });
 });
 
@@ -875,6 +958,78 @@ describe('server: Premium checkout flow', () => {
     expect(res.json.url).toContain('token=');
   });
 
+  it('accepts 90- and 365-day gift terms and rejects unknown plans', async () => {
+    for (const plan of ['premium_90', 'premium_365']) {
+      const res = await call('POST', '/api/premium/gift/checkout', {
+        device: 'dev_test_1234567890abcdef1234567890abcdef',
+        plan,
+      });
+      expect(res.status, plan).toBe(200);
+      expect(res.json.ok).toBe(true);
+    }
+
+    const unknown = await call('POST', '/api/premium/gift/checkout', {
+      device: 'dev_test_1234567890abcdef1234567890abcdef',
+      plan: 'premium_999',
+    });
+    expect(unknown.status).toBe(400);
+    expect(unknown.json.error).toBe('unknown plan');
+  });
+
+  it('redeems a 90-day gift for the plan term', async () => {
+    const code = `NOVA-GIFT-${'B'.repeat(32)}`;
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    fs.mkdirSync(GIFTS_DIR, { recursive: true });
+    fs.writeFileSync(
+      path.join(GIFTS_DIR, `${codeHash}.json`),
+      JSON.stringify({
+        codeHash,
+        orderId: 'ord_gift_90_test',
+        plan: 'premium_90',
+        status: 'available',
+        createdAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      }),
+    );
+
+    const res = await call('POST', '/api/premium/gift/redeem', {
+      code,
+      device: 'dev_gift_90_1234567890abcdef',
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.json.ok).toBe(true);
+    const days = (Number(res.json.expiresAt) - Date.now()) / (24 * 60 * 60 * 1000);
+    expect(days).toBeGreaterThan(89.9);
+    expect(days).toBeLessThan(90.1);
+  });
+
+  it('rejects an unactivated gift code after its TTL', async () => {
+    const code = `NOVA-GIFT-${'C'.repeat(32)}`;
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+    fs.mkdirSync(GIFTS_DIR, { recursive: true });
+    fs.writeFileSync(
+      path.join(GIFTS_DIR, `${codeHash}.json`),
+      JSON.stringify({
+        codeHash,
+        orderId: 'ord_gift_expired_test',
+        plan: 'premium',
+        status: 'available',
+        createdAt: new Date(Date.now() - 200 * 24 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(),
+      }),
+    );
+
+    const res = await call('POST', '/api/premium/gift/redeem', {
+      code,
+      device: 'dev_gift_expired_1234567890abcd',
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.json.ok).toBe(false);
+    expect(res.json.error).toBe('gift code expired');
+  });
+
   it('rejects checkout with missing device', async () => {
     const res = await call('POST', '/api/premium/checkout', {
       plan: 'premium',
@@ -1001,5 +1156,1134 @@ describe('server: License activation', () => {
     expect(res.status).toBe(400);
     expect(res.json.ok).toBe(false);
     expect(res.json.error).toBe('invalid license');
+  });
+});
+
+/**
+ * The fail-closed relay default has to be checked in a fresh process: the suite
+ * above pins `RELAY_ALLOW_UNAUTHENTICATED=1` before importing server.js, and
+ * env is read once at module load.
+ */
+describe('server: relay auth defaults', () => {
+  it('rejects relay traffic when no secret is configured and opt-in is off', () => {
+    const script = path.join(TMP_ROOT, 'relay-default-check.mjs');
+    const serverUrl = pathToFileURL(path.resolve(import.meta.dirname, '..', 'server.js')).href;
+    fs.writeFileSync(
+      script,
+      `
+const { default: app } = await import(${JSON.stringify(serverUrl)});
+const server = app.listen(0, '127.0.0.1');
+await new Promise((resolve) => server.once('listening', resolve));
+const { port } = server.address();
+const base = \`http://127.0.0.1:\${port}\`;
+const post = await fetch(\`\${base}/api/relay\`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ envelope: { destination: 'victim', id: 'packet-1' } }),
+});
+const get = await fetch(\`\${base}/api/relay/victim\`);
+process.stdout.write('RESULT:' + JSON.stringify({ post: post.status, get: get.status }));
+server.close();
+process.exit(0);
+`,
+      'utf8',
+    );
+
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.RELAY_HMAC_SECRET;
+    delete env.RELAY_ALLOW_UNAUTHENTICATED;
+    delete env.TRUST_PROXY;
+    env.DOTENV_CONFIG_PATH = path.join(TMP_ROOT, 'no-such.env');
+    env.RELAY_DIR = path.join(TMP_ROOT, 'relay-default');
+    env.ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports-default');
+    env.ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state-default.sqlite');
+
+    const output = execFileSync(process.execPath, [script], { env, encoding: 'utf8' });
+    // server.js logs its boot state on import, so only the marked line is data.
+    const result = output.slice(output.lastIndexOf('RESULT:') + 'RESULT:'.length);
+    expect(JSON.parse(result)).toEqual({ post: 401, get: 401 });
+  }, 60_000);
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Paid channels — stage 1 (certificates, entitlements, key envelopes). No money.
+// ───────────────────────────────────────────────────────────────────────────
+interface TestChannelAuthor {
+  identitySecret: Uint8Array;
+  identityPub: string;
+  ownerFp: string;
+  channelSecret: Uint8Array;
+  signingPub: string;
+}
+
+// @noble/curves wants plain Uint8Array, not Node Buffers.
+function channelBytes(value: string): Uint8Array {
+  return new Uint8Array(Buffer.from(value, 'utf8'));
+}
+
+function channelKeyBytes(value: Uint8Array): Uint8Array {
+  return new Uint8Array(value);
+}
+
+function makeChannelAuthor(): TestChannelAuthor {
+  const identitySecret = ed25519.utils.randomSecretKey();
+  const identityPub = ed25519.getPublicKey(identitySecret);
+  return {
+    identitySecret,
+    identityPub: Buffer.from(identityPub).toString('base64'),
+    ownerFp: `nova_pk_${crypto.createHash('sha256').update(identityPub).digest('hex')}`,
+    channelSecret: ed25519.utils.randomSecretKey(),
+    signingPub: '',
+  };
+}
+
+function initAuthorChannel(author: TestChannelAuthor, channelId: string) {
+  const channelSecret = author.channelSecret;
+  const signingPub = Buffer.from(ed25519.getPublicKey(channelSecret)).toString('base64');
+  author.signingPub = signingPub;
+  const message = `nova-channel-cert-v1|${channelId}|${signingPub}|${author.ownerFp}`;
+  const certificate = {
+    v: 1,
+    ch: channelId,
+    signingPub,
+    ownerFp: author.ownerFp,
+    ownerSigningPub: author.identityPub,
+    sigByOwner: Buffer.from(
+      ed25519.sign(channelBytes(message), channelKeyBytes(author.identitySecret)),
+    ).toString('base64'),
+  };
+  return certificate;
+}
+
+function newChannelAuthor(channelId: string) {
+  const author = makeChannelAuthor();
+  return { author, certificate: initAuthorChannel(author, channelId) };
+}
+
+function channelAuthorHeaders(
+  author: TestChannelAuthor,
+  method: string,
+  route: string,
+  body?: unknown,
+): Record<string, string> {
+  const ts = Date.now();
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const bodyString = body === undefined ? '' : JSON.stringify(body);
+  const bodyHash = crypto.createHash('sha256').update(bodyString).digest('hex');
+  const message = `${method}\n${route}\n${bodyHash}\n${ts}\n${nonce}`;
+  return {
+    'X-Nova-Channel-Pub': author.signingPub,
+    'X-Nova-Channel-Ts': String(ts),
+    'X-Nova-Channel-Nonce': nonce,
+    'X-Nova-Channel-Sig': Buffer.from(
+      ed25519.sign(channelBytes(message), channelKeyBytes(author.channelSecret)),
+    ).toString('base64'),
+  };
+}
+
+function makeTestEnvelope(options: {
+  channelId: string;
+  epoch: number;
+  to: string;
+  secret: Uint8Array;
+  validSignature?: boolean;
+}) {
+  const envelope = {
+    v: 1,
+    ch: options.channelId,
+    e: options.epoch,
+    to: options.to,
+    eph: crypto.randomBytes(32).toString('base64'),
+    iv: crypto.randomBytes(12).toString('base64'),
+    ct: crypto.randomBytes(48).toString('base64'),
+  };
+  const digest = crypto
+    .createHash('sha256')
+    .update(`v1|${envelope.ch}|${envelope.e}|${envelope.to}|${envelope.eph}|${envelope.iv}|${envelope.ct}`)
+    .digest();
+  return {
+    ...envelope,
+    sig: Buffer.from(
+      ed25519.sign(
+        new Uint8Array(digest),
+        channelKeyBytes(
+          options.validSignature === false ? ed25519.utils.randomSecretKey() : options.secret,
+        ),
+      ),
+    ).toString('base64'),
+  };
+}
+
+function signedEpoch(author: TestChannelAuthor, channelId: string, epoch: number) {
+  const issuedAt = Date.now();
+  const message = `nova-channel-epoch-v1|${channelId}|${epoch}|${issuedAt}`;
+  return {
+    v: 1,
+    ch: channelId,
+    e: epoch,
+    issuedAt,
+    sig: Buffer.from(
+      ed25519.sign(channelBytes(message), channelKeyBytes(author.channelSecret)),
+    ).toString('base64'),
+  };
+}
+
+function makeTestSealedPost(options: {
+  channelId: string;
+  epoch: number;
+  secret: Uint8Array;
+  signingPub: string;
+  postId?: string;
+  createdAt?: number;
+  scheduledFor?: number;
+  overrides?: Record<string, unknown>;
+}) {
+  interface SealedTestPost {
+    id: string;
+    channelId: string;
+    createdAt: number;
+    e: number;
+    enc: { iv: string; ct: string };
+    [key: string]: unknown;
+  }
+  const record: SealedTestPost = {
+    id: options.postId ?? 'post-1',
+    channelId: options.channelId,
+    time: '12:00',
+    dateKey: 28,
+    title: '',
+    text: '',
+    commentsCount: 0,
+    reactions: [],
+    createdAt: options.createdAt ?? Date.now(),
+    isPinned: false,
+    enc: {
+      iv: crypto.randomBytes(12).toString('base64'),
+      ct: crypto.randomBytes(64).toString('base64'),
+    },
+    e: options.epoch,
+    ...options.overrides,
+  };
+  if (Number.isFinite(options.scheduledFor)) record.scheduledFor = options.scheduledFor;
+  const payload = `nova-channel-post-v1|${record.channelId}|${record.e}|${record.id}|${record.createdAt}|${record.enc.iv}|${record.enc.ct}`;
+  return {
+    ...record,
+    sig: Buffer.from(ed25519.sign(channelBytes(payload), channelKeyBytes(options.secret))).toString(
+      'base64',
+    ),
+    signingPub: options.signingPub,
+  };
+}
+
+function newSubscriber() {
+  const secret = ed25519.utils.randomSecretKey();
+  const publicKey = ed25519.getPublicKey(secret);
+  return {
+    secret,
+    signingPub: Buffer.from(publicKey).toString('base64'),
+    fp: `nova_pk_${crypto.createHash('sha256').update(publicKey).digest('hex')}`,
+  };
+}
+
+/** Body for `POST /subscribe`, including the identity proof of possession. */
+function subscribeBody(
+  subscriber: { secret: Uint8Array; signingPub: string; fp: string },
+  channelId: string,
+  x25519Pub: string,
+  plan = '30d',
+) {
+  const ts = Date.now();
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const message = `nova-channel-subscribe-v1|${channelId}|${subscriber.fp}|${x25519Pub}|${plan}|${ts}|${nonce}`;
+  return {
+    fp: subscriber.fp,
+    x25519Pub,
+    plan,
+    proof: {
+      signingPub: subscriber.signingPub,
+      ts,
+      nonce,
+      sig: Buffer.from(
+        ed25519.sign(channelBytes(message), channelKeyBytes(subscriber.secret)),
+      ).toString('base64'),
+    },
+  };
+}
+
+describe('server: paid channels (stage 1)', () => {
+  it('registers a channel certificate and rejects a conflicting re-registration', async () => {
+    const channelId = 'chan-register-1';
+    const { author, certificate } = newChannelAuthor(channelId);
+
+    const created = await call('POST', '/api/channels/register', { certificate });
+    expect(created.status).toBe(201);
+    expect(created.json.channel.certificate.signingPub).toBe(author.signingPub);
+
+    const repeated = await call('POST', '/api/channels/register', { certificate });
+    expect(repeated.status).toBe(200);
+
+    const conflict = await call('POST', '/api/channels/register', {
+      certificate: newChannelAuthor(channelId).certificate,
+    });
+    expect(conflict.status).toBe(409);
+
+    const forged = await call('POST', '/api/channels/register', {
+      certificate: { ...certificate, ownerFp: `nova_pk_${'a'.repeat(64)}` },
+    });
+    expect(forged.status).toBe(400);
+
+    const fetched = await call('GET', `/api/channels/${channelId}`);
+    expect(fetched.status).toBe(200);
+    expect(fetched.json.channel.access).toBe('free');
+  });
+
+  it('requires an author signature for paid meta and validates price plans', async () => {
+    const channelId = 'chan-meta-1';
+    const { author, certificate } = newChannelAuthor(channelId);
+    await call('POST', '/api/channels/register', { certificate });
+    const route = `/api/channels/${channelId}/meta`;
+
+    const anonymous = await call('PUT', route, { access: 'paid' });
+    expect(anonymous.status).toBe(401);
+
+    const paidWithoutPlans = { access: 'paid', pricePlans: [] };
+    const missingPlan = await call(
+      'PUT',
+      route,
+      paidWithoutPlans,
+      channelAuthorHeaders(author, 'PUT', route, paidWithoutPlans),
+    );
+    expect(missingPlan.status).toBe(400);
+
+    const body = {
+      access: 'paid',
+      pricePlans: [{ id: 'month', days: 30, price: 3.9, currency: 'USD' }],
+      preview: 'First post is free',
+    };
+    const headers = channelAuthorHeaders(author, 'PUT', route, body);
+    const updated = await call('PUT', route, body, headers);
+    expect(updated.status).toBe(200);
+    expect(updated.json.channel.access).toBe('paid');
+    expect(updated.json.channel.pricePlans).toHaveLength(1);
+
+    // Reusing the same signed headers is a replay.
+    const replayed = await call('PUT', route, body, headers);
+    expect(replayed.status).toBe(401);
+    expect(replayed.json.reason).toBe('replayed nonce');
+  });
+
+  it('rejects a request whose body changed after signing', async () => {
+    const channelId = 'chan-body-1';
+    const { author, certificate } = newChannelAuthor(channelId);
+    await call('POST', '/api/channels/register', { certificate });
+    const route = `/api/channels/${channelId}/meta`;
+    const body = { access: 'free', pricePlans: [] };
+    const headers = channelAuthorHeaders(author, 'PUT', route, body);
+
+    const tampered = await call(
+      'PUT',
+      route,
+      { access: 'paid', pricePlans: [{ id: 'x', days: 1, price: 1, currency: 'USD' }] },
+      headers,
+    );
+    expect(tampered.status).toBe(401);
+  });
+
+  it('declares monotonic epochs and serves the current one', async () => {
+    const channelId = 'chan-epoch-1';
+    const { author, certificate } = newChannelAuthor(channelId);
+    await call('POST', '/api/channels/register', { certificate });
+    const route = `/api/channels/${channelId}/epochs`;
+
+    const epoch1 = signedEpoch(author, channelId, 1);
+    const created = await call(
+      'POST',
+      route,
+      { meta: epoch1 },
+      channelAuthorHeaders(author, 'POST', route, { meta: epoch1 }),
+    );
+    expect(created.status).toBe(201);
+
+    const current = await call('GET', `/api/channels/${channelId}/epochs/current`);
+    expect(current.status).toBe(200);
+    expect(current.json.epoch.e).toBe(1);
+
+    const epoch2 = signedEpoch(author, channelId, 2);
+    const next = await call(
+      'POST',
+      route,
+      { meta: epoch2 },
+      channelAuthorHeaders(author, 'POST', route, { meta: epoch2 }),
+    );
+    expect(next.status).toBe(201);
+
+    const unsigned = await call('POST', route, { meta: { ...epoch2, e: 9 } });
+    expect(unsigned.status).toBe(401);
+  });
+
+  it('walks a subscriber from pending_grant to an envelope and revocation', async () => {
+    const channelId = 'chan-grant-1';
+    const { author, certificate } = newChannelAuthor(channelId);
+    await call('POST', '/api/channels/register', { certificate });
+    const metaRoute = `/api/channels/${channelId}/meta`;
+    const metaBody = {
+      access: 'paid',
+      pricePlans: [{ id: 'month', days: 30, price: 3.9, currency: 'USD' }],
+    };
+    await call(
+      'PUT',
+      metaRoute,
+      metaBody,
+      channelAuthorHeaders(author, 'PUT', metaRoute, metaBody),
+    );
+    const epochsRoute = `/api/channels/${channelId}/epochs`;
+    const epochMeta = signedEpoch(author, channelId, 1);
+    await call(
+      'POST',
+      epochsRoute,
+      { meta: epochMeta },
+      channelAuthorHeaders(author, 'POST', epochsRoute, { meta: epochMeta }),
+    );
+
+    const subscriber = newSubscriber();
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub),
+    );
+    expect(subscribed.status).toBe(201);
+    expect(subscribed.json.status).toBe('pending_grant');
+    const token = subscribed.json.token;
+    expect(token.startsWith('CH1.')).toBe(true);
+
+    const pendingEntitlement = await call(
+      'GET',
+      `/api/channels/${channelId}/entitlement`,
+      undefined,
+      { 'X-Nova-Channel-Token': token },
+    );
+    expect(pendingEntitlement.json.status).toBe('pending_grant');
+
+    const envelopeBeforeGrant = await call(
+      'GET',
+      `/api/channels/${channelId}/envelopes/1`,
+      undefined,
+      { 'X-Nova-Channel-Token': token },
+    );
+    expect(envelopeBeforeGrant.status).toBe(403);
+
+    const pendingRoute = `/api/channels/${channelId}/pending`;
+    const pending = await call(
+      'GET',
+      pendingRoute,
+      undefined,
+      channelAuthorHeaders(author, 'GET', pendingRoute),
+    );
+    expect(pending.status).toBe(200);
+    expect(pending.json.pending.map((entry: { fp: string }) => entry.fp)).toContain(subscriber.fp);
+
+    const envelopesRoute = `/api/channels/${channelId}/envelopes/1`;
+    const forgedEnvelope = makeTestEnvelope({
+      channelId,
+      epoch: 1,
+      to: subscriber.fp,
+      secret: author.channelSecret,
+      validSignature: false,
+    });
+    const rejected = await call(
+      'PUT',
+      envelopesRoute,
+      { envelopes: [forgedEnvelope] },
+      channelAuthorHeaders(author, 'PUT', envelopesRoute, { envelopes: [forgedEnvelope] }),
+    );
+    expect(rejected.json.stored).toBe(0);
+    expect(rejected.json.rejected[0].reason).toBe('invalid envelope');
+
+    const envelope = makeTestEnvelope({
+      channelId,
+      epoch: 1,
+      to: subscriber.fp,
+      secret: author.channelSecret,
+    });
+    const uploaded = await call(
+      'PUT',
+      envelopesRoute,
+      { envelopes: [envelope] },
+      channelAuthorHeaders(author, 'PUT', envelopesRoute, { envelopes: [envelope] }),
+    );
+    expect(uploaded.json.stored).toBe(1);
+
+    const active = await call('GET', `/api/channels/${channelId}/entitlement`, undefined, {
+      'X-Nova-Channel-Token': token,
+    });
+    expect(active.json.status).toBe('active');
+
+    const fetchedEnvelope = await call(
+      'GET',
+      `/api/channels/${channelId}/envelopes/1`,
+      undefined,
+      { 'X-Nova-Channel-Token': token },
+    );
+    expect(fetchedEnvelope.status).toBe(200);
+    expect(fetchedEnvelope.json.envelope.sig).toBe(envelope.sig);
+
+    const revokeRoute = `/api/channels/${channelId}/revoke`;
+    const revoked = await call(
+      'POST',
+      revokeRoute,
+      { fp: subscriber.fp },
+      channelAuthorHeaders(author, 'POST', revokeRoute, { fp: subscriber.fp }),
+    );
+    expect(revoked.status).toBe(200);
+
+    const afterRevoke = await call(
+      'GET',
+      `/api/channels/${channelId}/envelopes/1`,
+      undefined,
+      { 'X-Nova-Channel-Token': token },
+    );
+    expect(afterRevoke.status).toBe(403);
+
+    const anonymousPending = await call('GET', pendingRoute);
+    expect(anonymousPending.status).toBe(401);
+  });
+
+  it('rejects a token for another channel and a batch over the limit', async () => {
+    const channelId = 'chan-limits-1';
+    const { author, certificate } = newChannelAuthor(channelId);
+    await call('POST', '/api/channels/register', { certificate });
+    const subscriber = newSubscriber();
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(
+        subscriber,
+        channelId,
+        Buffer.from(crypto.randomBytes(32)).toString('base64'),
+      ),
+    );
+    const token = subscribed.json.token;
+
+    const otherChannel = 'chan-limits-2';
+    await call('POST', '/api/channels/register', {
+      certificate: newChannelAuthor(otherChannel).certificate,
+    });
+    const wrongChannel = await call(
+      'GET',
+      `/api/channels/${otherChannel}/entitlement`,
+      undefined,
+      { 'X-Nova-Channel-Token': token },
+    );
+    expect(wrongChannel.status).toBe(401);
+
+    const epochMeta = signedEpoch(author, channelId, 1);
+    const epochsRoute = `/api/channels/${channelId}/epochs`;
+    await call(
+      'POST',
+      epochsRoute,
+      { meta: epochMeta },
+      channelAuthorHeaders(author, 'POST', epochsRoute, { meta: epochMeta }),
+    );
+    const envelopesRoute = `/api/channels/${channelId}/envelopes/1`;
+    const batch = {
+      envelopes: Array.from({ length: 501 }, () =>
+        makeTestEnvelope({
+          channelId,
+          epoch: 1,
+          to: subscriber.fp,
+          secret: author.channelSecret,
+        }),
+      ),
+    };
+    const tooLarge = await call(
+      'PUT',
+      envelopesRoute,
+      batch,
+      channelAuthorHeaders(author, 'PUT', envelopesRoute, batch),
+    );
+    expect(tooLarge.status).toBe(413);
+  });
+});
+
+describe('server: channel post ciphertext', () => {
+  async function setupChannel(channelId: string, access: 'free' | 'paid' = 'free') {
+    const { author, certificate } = newChannelAuthor(channelId);
+    const registered = await call('POST', '/api/channels/register', { certificate });
+    expect(registered.status).toBe(201);
+
+    const epochsRoute = `/api/channels/${channelId}/epochs`;
+    const epochMeta = signedEpoch(author, channelId, 1);
+    const declared = await call(
+      'POST',
+      epochsRoute,
+      { meta: epochMeta },
+      channelAuthorHeaders(author, 'POST', epochsRoute, { meta: epochMeta }),
+    );
+    expect(declared.status).toBe(201);
+
+    if (access === 'paid') {
+      const metaRoute = `/api/channels/${channelId}/meta`;
+      const metaBody = {
+        access: 'paid',
+        pricePlans: [{ id: 'month', days: 30, price: 3.9, currency: 'USD' }],
+      };
+      const paid = await call(
+        'PUT',
+        metaRoute,
+        metaBody,
+        channelAuthorHeaders(author, 'PUT', metaRoute, metaBody),
+      );
+      expect(paid.status).toBe(200);
+    }
+
+    return { author, certificate, postsRoute: `/api/channels/${channelId}/posts` };
+  }
+
+  it('stores only signed ciphertext and rejects plaintext, forged and future-epoch posts', async () => {
+    const channelId = 'chan-posts-1';
+    const { author, postsRoute } = await setupChannel(channelId);
+
+    const valid = makeTestSealedPost({
+      channelId,
+      epoch: 1,
+      secret: author.channelSecret,
+      signingPub: author.signingPub,
+      postId: 'post-1',
+    });
+    const scheduled = makeTestSealedPost({
+      channelId,
+      epoch: 1,
+      secret: author.channelSecret,
+      signingPub: author.signingPub,
+      postId: 'post-scheduled',
+      scheduledFor: Date.now() + 86_400_000,
+    });
+    const body = { posts: [valid, scheduled] };
+    const uploaded = await call(
+      'PUT',
+      postsRoute,
+      body,
+      channelAuthorHeaders(author, 'PUT', postsRoute, body),
+    );
+    expect(uploaded.status).toBe(200);
+    expect(uploaded.json.stored).toBe(2);
+    expect(uploaded.json.rejected).toEqual([]);
+
+    // The scheduled post is on disk but not served yet.
+    const listed = await call('GET', postsRoute);
+    expect(listed.status).toBe(200);
+    expect(listed.json.posts).toHaveLength(1);
+    expect(listed.json.posts[0].id).toBe('post-1');
+    expect(listed.json.posts[0].title).toBe('');
+    expect(listed.json.posts[0].text).toBe('');
+    expect(JSON.stringify(listed.json.posts[0])).not.toContain('Secret');
+
+    const plaintext = makeTestSealedPost({
+      channelId,
+      epoch: 1,
+      secret: author.channelSecret,
+      signingPub: author.signingPub,
+      postId: 'post-plain',
+      overrides: { text: 'Secret body' },
+    });
+    const forged = makeTestSealedPost({
+      channelId,
+      epoch: 1,
+      secret: ed25519.utils.randomSecretKey(),
+      signingPub: author.signingPub,
+      postId: 'post-forged',
+    });
+    const futureEpoch = makeTestSealedPost({
+      channelId,
+      epoch: 2,
+      secret: author.channelSecret,
+      signingPub: author.signingPub,
+      postId: 'post-future',
+    });
+    const mixed = { posts: [plaintext, forged, futureEpoch] };
+    const rejected = await call(
+      'PUT',
+      postsRoute,
+      mixed,
+      channelAuthorHeaders(author, 'PUT', postsRoute, mixed),
+    );
+    expect(rejected.json.stored).toBe(0);
+    expect(rejected.json.rejected.map((entry: { reason: string }) => entry.reason)).toEqual([
+      'plaintext rejected',
+      'bad post signature',
+      'epoch not declared',
+    ]);
+
+    const anonymous = await call('PUT', postsRoute, { posts: [valid] });
+    expect(anonymous.status).toBe(401);
+  });
+
+  it('deletes a post only with an author signature', async () => {
+    const channelId = 'chan-posts-2';
+    const { author, postsRoute } = await setupChannel(channelId);
+    const post = makeTestSealedPost({
+      channelId,
+      epoch: 1,
+      secret: author.channelSecret,
+      signingPub: author.signingPub,
+      postId: 'post-delete',
+    });
+    await call(
+      'PUT',
+      postsRoute,
+      { posts: [post] },
+      channelAuthorHeaders(author, 'PUT', postsRoute, { posts: [post] }),
+    );
+
+    const route = `${postsRoute}/post-delete`;
+    const anonymous = await call('DELETE', route);
+    expect(anonymous.status).toBe(401);
+
+    const deleted = await call(
+      'DELETE',
+      route,
+      undefined,
+      channelAuthorHeaders(author, 'DELETE', route),
+    );
+    expect(deleted.status).toBe(200);
+
+    const missing = await call(
+      'DELETE',
+      route,
+      undefined,
+      channelAuthorHeaders(author, 'DELETE', route),
+    );
+    expect(missing.status).toBe(404);
+
+    const listed = await call('GET', postsRoute);
+    expect(listed.json.posts).toEqual([]);
+  });
+
+  it('gates paid channel posts behind an active entitlement', async () => {
+    const channelId = 'chan-posts-3';
+    const { author, postsRoute } = await setupChannel(channelId, 'paid');
+    const post = makeTestSealedPost({
+      channelId,
+      epoch: 1,
+      secret: author.channelSecret,
+      signingPub: author.signingPub,
+      postId: 'post-paid',
+    });
+    await call(
+      'PUT',
+      postsRoute,
+      { posts: [post] },
+      channelAuthorHeaders(author, 'PUT', postsRoute, { posts: [post] }),
+    );
+
+    const anonymous = await call('GET', postsRoute);
+    expect(anonymous.status).toBe(401);
+
+    const subscriber = newSubscriber();
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(
+        subscriber,
+        channelId,
+        Buffer.from(crypto.randomBytes(32)).toString('base64'),
+      ),
+    );
+    const token = subscribed.json.token;
+
+    const pending = await call('GET', postsRoute, undefined, {
+      'X-Nova-Channel-Token': token,
+    });
+    expect(pending.status).toBe(403);
+
+    const envelope = makeTestEnvelope({
+      channelId,
+      epoch: 1,
+      to: subscriber.fp,
+      secret: author.channelSecret,
+    });
+    const envelopesRoute = `/api/channels/${channelId}/envelopes/1`;
+    await call(
+      'PUT',
+      envelopesRoute,
+      { envelopes: [envelope] },
+      channelAuthorHeaders(author, 'PUT', envelopesRoute, { envelopes: [envelope] }),
+    );
+
+    const granted = await call('GET', postsRoute, undefined, {
+      'X-Nova-Channel-Token': token,
+    });
+    expect(granted.status).toBe(200);
+    expect(granted.json.posts).toHaveLength(1);
+    expect(granted.json.posts[0].enc.ct).toBe(post.enc.ct);
+    expect(granted.json.access).toBe('paid');
+  });
+});
+
+describe('server: channel rotation and revocation', () => {
+  async function setupPaidChannelWithSubscribers(channelId: string, count: number) {
+    const { author, certificate } = newChannelAuthor(channelId);
+    await call('POST', '/api/channels/register', { certificate });
+    const metaRoute = `/api/channels/${channelId}/meta`;
+    const metaBody = {
+      access: 'paid',
+      pricePlans: [{ id: 'month', days: 30, price: 3.9, currency: 'USD' }],
+    };
+    await call(
+      'PUT',
+      metaRoute,
+      metaBody,
+      channelAuthorHeaders(author, 'PUT', metaRoute, metaBody),
+    );
+    const epochsRoute = `/api/channels/${channelId}/epochs`;
+    const epochMeta = signedEpoch(author, channelId, 1);
+    await call(
+      'POST',
+      epochsRoute,
+      { meta: epochMeta },
+      channelAuthorHeaders(author, 'POST', epochsRoute, { meta: epochMeta }),
+    );
+
+    const subscribers = Array.from({ length: count }, () => ({
+      ...newSubscriber(),
+      x25519Pub: Buffer.from(crypto.randomBytes(32)).toString('base64'),
+      token: '',
+    }));
+    for (const subscriber of subscribers) {
+      const subscribed = await call(
+        'POST',
+        `/api/channels/${channelId}/subscribe`,
+        subscribeBody(subscriber, channelId, subscriber.x25519Pub),
+      );
+      subscriber.token = subscribed.json.token;
+    }
+    return { author, subscribers, epochsRoute };
+  }
+
+  async function uploadEpochEnvelopes(
+    author: TestChannelAuthor,
+    channelId: string,
+    epoch: number,
+    recipients: { fp: string }[],
+  ) {
+    const route = `/api/channels/${channelId}/envelopes/${epoch}`;
+    const body = {
+      envelopes: recipients.map((recipient) =>
+        makeTestEnvelope({
+          channelId,
+          epoch,
+          to: recipient.fp,
+          secret: author.channelSecret,
+        }),
+      ),
+    };
+    return call(
+      'PUT',
+      route,
+      body,
+      channelAuthorHeaders(author, 'PUT', route, body),
+    );
+  }
+
+  it('lists non-revoked subscribers for the author only', async () => {
+    const channelId = 'chan-subscribers-1';
+    const { author, subscribers } = await setupPaidChannelWithSubscribers(channelId, 2);
+    await uploadEpochEnvelopes(author, channelId, 1, subscribers);
+    const route = `/api/channels/${channelId}/subscribers`;
+
+    const anonymous = await call('GET', route);
+    expect(anonymous.status).toBe(401);
+
+    const listed = await call(
+      'GET',
+      route,
+      undefined,
+      channelAuthorHeaders(author, 'GET', route),
+    );
+    expect(listed.status).toBe(200);
+    expect(listed.json.subscribers).toHaveLength(2);
+    expect(listed.json.subscribers.map((entry: { status: string }) => entry.status)).toEqual([
+      'active',
+      'active',
+    ]);
+    // The encryption key is what the author needs to wrap the next epoch.
+    // Directory order is not guaranteed, so compare as a set.
+    const listedKeys = listed.json.subscribers.map(
+      (entry: { x25519Pub: string }) => entry.x25519Pub,
+    );
+    for (const subscriber of subscribers) {
+      expect(listedKeys).toContain(subscriber.x25519Pub);
+    }
+  });
+
+  it('stops a revoked subscriber from getting the next epoch key', async () => {
+    const channelId = 'chan-rotation-1';
+    const { author, subscribers, epochsRoute } = await setupPaidChannelWithSubscribers(
+      channelId,
+      2,
+    );
+    const [kept, revoked] = subscribers;
+    await uploadEpochEnvelopes(author, channelId, 1, subscribers);
+
+    const revokeRoute = `/api/channels/${channelId}/revoke`;
+    const revokedResponse = await call(
+      'POST',
+      revokeRoute,
+      { fp: revoked.fp },
+      channelAuthorHeaders(author, 'POST', revokeRoute, { fp: revoked.fp }),
+    );
+    expect(revokedResponse.status).toBe(200);
+
+    // The next epoch must be declared before any envelope for it is accepted.
+    const earlyUpload = await uploadEpochEnvelopes(author, channelId, 2, [revoked]);
+    expect(earlyUpload.status).toBe(409);
+
+    const epoch2 = signedEpoch(author, channelId, 2);
+    const declared = await call(
+      'POST',
+      epochsRoute,
+      { meta: epoch2 },
+      channelAuthorHeaders(author, 'POST', epochsRoute, { meta: epoch2 }),
+    );
+    expect(declared.status).toBe(201);
+
+    const rejected = await uploadEpochEnvelopes(author, channelId, 2, [revoked]);
+    expect(rejected.json.stored).toBe(0);
+    expect(rejected.json.rejected[0].reason).toBe('revoked');
+
+    const granted = await uploadEpochEnvelopes(author, channelId, 2, [kept]);
+    expect(granted.json.stored).toBe(1);
+
+    const subscribersRoute = `/api/channels/${channelId}/subscribers`;
+    const listed = await call(
+      'GET',
+      subscribersRoute,
+      undefined,
+      channelAuthorHeaders(author, 'GET', subscribersRoute),
+    );
+    expect(listed.json.subscribers.map((entry: { fp: string }) => entry.fp)).toEqual([kept.fp]);
+
+    // The kept subscriber reads both epochs, the revoked one reads neither.
+    const keptEpoch2 = await call(
+      'GET',
+      `/api/channels/${channelId}/envelopes/2`,
+      undefined,
+      { 'X-Nova-Channel-Token': kept.token },
+    );
+    expect(keptEpoch2.status).toBe(200);
+    const keptEpoch1 = await call(
+      'GET',
+      `/api/channels/${channelId}/envelopes/1`,
+      undefined,
+      { 'X-Nova-Channel-Token': kept.token },
+    );
+    expect(keptEpoch1.status).toBe(200);
+
+    for (const epoch of [1, 2]) {
+      const denied = await call(
+        'GET',
+        `/api/channels/${channelId}/envelopes/${epoch}`,
+        undefined,
+        { 'X-Nova-Channel-Token': revoked.token },
+      );
+      expect(denied.status).toBe(403);
+    }
+  });
+});
+
+describe('server: channel subscribe proof of possession', () => {
+  async function registerChannel(channelId: string) {
+    const { author, certificate } = newChannelAuthor(channelId);
+    const registered = await call('POST', '/api/channels/register', { certificate });
+    expect(registered.status).toBe(201);
+    return { author, certificate };
+  }
+
+  it('requires a proof and rejects one for another fingerprint', async () => {
+    const channelId = 'chan-proof-1';
+    await registerChannel(channelId);
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+    const subscriber = newSubscriber();
+
+    const withoutProof = await call('POST', `/api/channels/${channelId}/subscribe`, {
+      fp: subscriber.fp,
+      x25519Pub,
+    });
+    expect(withoutProof.status).toBe(401);
+    expect(withoutProof.json.reason).toBe('subscribe proof required');
+
+    const body = subscribeBody(subscriber, channelId, x25519Pub);
+    const impostor = newSubscriber();
+    const stolenFingerprint = await call('POST', `/api/channels/${channelId}/subscribe`, {
+      ...body,
+      fp: impostor.fp,
+    });
+    expect(stolenFingerprint.status).toBe(401);
+    expect(stolenFingerprint.json.reason).toBe('signing key does not match fingerprint');
+  });
+
+  it('rejects a replayed proof', async () => {
+    const channelId = 'chan-proof-2';
+    await registerChannel(channelId);
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+    const body = subscribeBody(newSubscriber(), channelId, x25519Pub);
+
+    const first = await call('POST', `/api/channels/${channelId}/subscribe`, body);
+    expect(first.status).toBe(201);
+
+    const replay = await call('POST', `/api/channels/${channelId}/subscribe`, body);
+    expect(replay.status).toBe(401);
+    expect(replay.json.reason).toBe('replayed nonce');
+  });
+
+  it('does not let a revoked subscriber re-create the entitlement', async () => {
+    const channelId = 'chan-proof-3';
+    const { author } = await registerChannel(channelId);
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+    const subscriber = newSubscriber();
+
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub),
+    );
+    expect(subscribed.status).toBe(201);
+
+    const revokeRoute = `/api/channels/${channelId}/revoke`;
+    const revoked = await call(
+      'POST',
+      revokeRoute,
+      { fp: subscriber.fp },
+      channelAuthorHeaders(author, 'POST', revokeRoute, { fp: subscriber.fp }),
+    );
+    expect(revoked.status).toBe(200);
+
+    const again = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub),
+    );
+    expect(again.status).toBe(403);
+    expect(again.json.reason).toBe('access revoked');
+  });
+});
+
+describe('server: channel subscription checkout + IPN', () => {
+  async function paidChannel(channelId: string) {
+    const { author, certificate } = newChannelAuthor(channelId);
+    const registered = await call('POST', '/api/channels/register', { certificate });
+    expect(registered.status).toBe(201);
+    const route = `/api/channels/${channelId}/meta`;
+    const body = {
+      access: 'paid',
+      pricePlans: [{ id: 'month', days: 30, price: 3.9, currency: 'USD' }],
+    };
+    const updated = await call('PUT', route, body, channelAuthorHeaders(author, 'PUT', route, body));
+    expect(updated.status).toBe(200);
+    return { author, certificate };
+  }
+
+  it('rejects checkout for a free channel and an unknown plan', async () => {
+    const freeId = 'chan-checkout-free';
+    const { certificate } = newChannelAuthor(freeId);
+    await call('POST', '/api/channels/register', { certificate });
+    const fp = `nova_pk_${'a'.repeat(64)}`;
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+
+    const free = await call('POST', `/api/channels/${freeId}/checkout`, { plan: 'month', fp, x25519Pub });
+    expect(free.status).toBe(400);
+    expect(free.json.reason).toBe('channel is not paid');
+
+    const paidId = 'chan-checkout-plans';
+    await paidChannel(paidId);
+    const unknownPlan = await call('POST', `/api/channels/${paidId}/checkout`, { plan: 'year', fp, x25519Pub });
+    expect(unknownPlan.status).toBe(400);
+    expect(unknownPlan.json.reason).toBe('unknown plan');
+
+    const badFp = await call('POST', `/api/channels/${paidId}/checkout`, { plan: 'month', fp: 'x', x25519Pub });
+    expect(badFp.status).toBe(400);
+  });
+
+  it('accepts a signed subscription for a plan declared by the channel', async () => {
+    const channelId = 'chan-subscribe-plans';
+    await paidChannel(channelId);
+    const subscriber = newSubscriber();
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+
+    const subscribed = await call(
+      'POST',
+      `/api/channels/${channelId}/subscribe`,
+      subscribeBody(subscriber, channelId, x25519Pub, 'month'),
+    );
+    expect(subscribed.status).toBe(201);
+    expect(subscribed.json.status).toBe('pending_grant');
+    expect(subscribed.json.token).toContain('CH1.');
+  });
+
+  it('creates an order and the IPN grants a pending entitlement', async () => {
+    const channelId = 'chan-checkout-ipn';
+    await paidChannel(channelId);
+    const subscriber = newSubscriber();
+    const x25519Pub = Buffer.from(crypto.randomBytes(32)).toString('base64');
+
+    const checkout = await call('POST', `/api/channels/${channelId}/checkout`, {
+      plan: 'month',
+      fp: subscriber.fp,
+      x25519Pub,
+    });
+    expect(checkout.status).toBe(200);
+    expect(checkout.json.orderId).toMatch(/^ord_/);
+    expect(checkout.json.url).toContain('app.paymento.io');
+
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = String(typeof input === 'string' ? input : input?.url || '');
+      if (url.includes('/v1/payment/verify')) {
+        return new Response(JSON.stringify({ orderStatus: 8, amount: 3.9, currency: 'USD' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+
+    try {
+      const payload = {
+        payment_id: 'pay_channel_test_1',
+        order_id: checkout.json.orderId,
+        amount: 3.9,
+        currency: 'USD',
+        status: 'paid',
+      };
+      const raw = JSON.stringify(payload);
+      const signature = crypto.createHmac('sha256', PAYMENTO_SECRET).update(raw).digest('hex');
+      const ipn = await call('POST', '/api/paymento/ipn', payload, {
+        'X-Hmac-Sha256-Signature': signature,
+      });
+      expect(ipn.status).toBe(200);
+
+      let order: any = null;
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        order = await call(
+          'GET',
+          `/api/channels/${channelId}/order/${checkout.json.orderId}?fp=${encodeURIComponent(subscriber.fp)}`,
+        );
+        if (order.json.status === 'paid') break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(order.status).toBe(200);
+      expect(order.json.status).toBe('paid');
+      expect(order.json.token).toContain('CH1.');
+
+      const entitlement = await call('GET', `/api/channels/${channelId}/entitlement`, undefined, {
+        'X-Nova-Channel-Token': order.json.token,
+      });
+      expect(entitlement.status).toBe(200);
+      expect(entitlement.json.status).toBe('pending_grant');
+      expect(entitlement.json.plan).toBe('month');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 });

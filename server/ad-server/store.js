@@ -13,7 +13,7 @@
  * Only aggregates: channel_id, campaign_id, timestamp, country, device_type.
  */
 
-import { createHash, randomBytes } from 'crypto';
+import { randomBytes } from 'crypto';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, unlinkSync, renameSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -89,7 +89,7 @@ class EntityStore {
   }
 
   create(data) {
-    const id = data.id || crypto.randomUUID().replace(/-/g, '');
+    const id = data.id || randomToken(16);
     const record = { ...data, id };
     writeAtomic(this._file(id), JSON.stringify(record, null, 2));
     this.cache.set(id, record);

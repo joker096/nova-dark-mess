@@ -70,7 +70,7 @@ export function useSwipeActions<T = string>({
     isSwipingRef.current = false;
   }, [state.swipingId, onSwipeReset]);
 
-  const startLongPress = useCallback((e: React.TouchEvent, itemId: T) => {
+  const startLongPress = useCallback((_e: React.TouchEvent, _itemId: T) => {
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
     }

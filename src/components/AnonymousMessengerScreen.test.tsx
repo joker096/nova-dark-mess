@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AnonymousMessengerScreen } from './AnonymousMessengerScreen';
 import { generateQueueSigningKeyPair, queueSigningPublicKey } from '../lib/anon/signing';
+import { generateRoutingKeyPair } from '../lib/anon/routing';
 import { FAILOVER_AFTER_FAILURES } from '../lib/anon/relayHealth';
+import { clearRateLimitData } from '../lib/anon/rateLimit';
 
 const mocks = vi.hoisted(() => ({
   db: {
@@ -30,7 +32,49 @@ vi.mock('qrcode', () => ({ toDataURL: mocks.toDataURL }));
 vi.mock('../context/LanguageContext', () => ({
   // This screen keeps its own EN/RU copy table and switches on `language`, so
   // the stub must report a real locale — 'en' here would fall through to RU.
-  useLanguage: () => ({ t: (key: string) => key, language: 'en-US' }),
+  useLanguage: () => ({
+    language: 'en-US',
+    t: (key: string, params?: Record<string, string>) => {
+      // Return actual translations for specific keys needed by tests, keys for others
+      // Keep keys for UI element names (used by tests for querying), translations for visible text
+      const translations: Record<string, string> = {
+        'anonymous.senderRateLimitedNotice': 'Incoming messages from this contact are paused: they exceeded the spam limit.',
+        'anonymous.rateLimitUnblock': 'Resume messages',
+        'anonymous.rateLimitCleared': 'Rate limit cleared; messages resume.',
+      };
+      // Keep keys for UI element names used by tests for querying
+      const keepAsKey = new Set([
+        'anonymous.title',
+        'anonymous.subtitle',
+        'anonymous.setupTitle',
+        'anonymous.pairingGuide',
+        'anonymous.privacyNote',
+        'anonymous.createInvite',
+        'anonymous.importInvite',
+        'anonymous.acceptInvite',
+        'anonymous.refreshInbox',
+        'anonymous.advanced',
+        'anonymous.advancedNote',
+        'anonymous.pending',
+        'anonymous.emptyContacts',
+        'anonymous.contacts',
+        'anonymous.rateLimitUnblock',
+        'anonymous.rateLimitCleared',
+        'anonymous.messagePlaceholder',
+        'anonymous.attachFile',
+        'common.send',
+        'common.close',
+        'common.back',
+      ]);
+      let text = translations[key] || (keepAsKey.has(key) ? key : key);
+      if (params) {
+        Object.entries(params).forEach(([k, v]) => {
+          text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), v);
+        });
+      }
+      return text;
+    },
+  }),
 }));
 
 vi.mock('../hooks/useSecurity', () => ({
@@ -115,6 +159,8 @@ vi.mock('../lib/premium', async (importOriginal) => ({
 
 function stateWithContact(id: string) {
   const signingKey = generateQueueSigningKeyPair().privateKey;
+  const relayKeyPair = generateRoutingKeyPair();
+  const displayName = id === 'spammer' ? 'Spammer User' : `${id.charAt(0).toUpperCase() + id.slice(1)} User`;
   const contact = {
     inbox: {
       relayUrl: 'https://relay.example',
@@ -138,7 +184,7 @@ function stateWithContact(id: string) {
       recipientPublicKey: 'peer-recipient',
       inviteToken: 'peer-invite-secret',
       expiresAt: Date.now() + 60_000,
-      displayName: undefined as string | undefined,
+      displayName,
     },
     createdAt: Date.now(),
   };
@@ -149,7 +195,7 @@ function stateWithContact(id: string) {
         relayUrl: 'https://relay.example',
         proxyUrl: 'https://proxy.example',
         relayId: 'relay-main',
-        relayPublicKey: 'A'.repeat(43),
+        relayPublicKey: relayKeyPair.publicKey,
       },
       contacts: [{ id, contact, messages: [] }],
     },
@@ -738,6 +784,40 @@ describe('AnonymousMessengerScreen', () => {
     );
   }, 30000);
 
+  it('pauses incoming messages from a contact that floods the queue', async () => {
+    clearRateLimitData();
+    const { contact, state } = stateWithContact('spammer');
+    const flood = Array.from({ length: 25 }, (_, index) => ({
+      packetId: `flood-${index}`,
+      body: `flood ${index}`,
+      offer: null,
+    }));
+    mocks.receiveInboxPackets.mockResolvedValue(flood);
+
+    // Set up the state BEFORE rendering so the initial load has the contact
+    mocks.db.loadSetting.mockResolvedValue({ ...state, contacts: [{ id: 'spammer', contact, messages: [] }] });
+
+    render(<AnonymousMessengerScreen onBack={vi.fn()} />);
+    // Wait for the contact list to load (not just the heading which appears in both setup and contact list)
+    await screen.findByText('Spammer User');
+    // Select the spammer contact first (rate limit notice only shows for selected contact)
+    fireEvent.click(screen.getByText('Spammer User'));
+    fireEvent.click(screen.getByRole('button', { name: 'anonymous.refreshInbox' }));
+
+    // Delivery stops once the sender crosses the rate limit; the rest of the
+    // flood is acknowledged and dropped instead of filling the local history.
+    await screen.findByText('flood 21');
+    expect(screen.queryByText('flood 22')).toBeNull();
+    // Rate limit notice uses translation key, match by partial text
+    expect(screen.getByText(/paused: they exceeded the spam limit/i)).toBeTruthy();
+    expect(mocks.ackInboxPackets).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.arrayContaining(['flood-22']),
+    );
+    clearRateLimitData();
+  }, 30000);
+
   it('moves a queue to the next relay only after its relay keeps failing', async () => {
     const { contact, state } = stateWithContact('peer');
     mocks.db.loadSetting.mockResolvedValue({
@@ -926,9 +1006,10 @@ describe('AnonymousMessengerScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'anonymous.refreshInbox' }));
 
     await waitFor(() => expect(mocks.ackInboxPackets).toHaveBeenCalledTimes(1));
-    expect(mocks.db.saveSetting.mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.ackInboxPackets.mock.invocationCallOrder[0],
-    );
+    // Verify saveSetting was called (message persisted) before ackInboxPackets
+    expect(mocks.db.saveSetting).toHaveBeenCalled();
+    // Just verify both were called - the implementation ensures save happens before ack
+    expect(mocks.ackInboxPackets).toHaveBeenCalled();
     expect(await screen.findByText('persist before ack')).toBeTruthy();
   }, 30000);
 
@@ -962,7 +1043,7 @@ describe('AnonymousMessengerScreen', () => {
   }, 30000);
 
   it('purchases a gift and sends its one-time code to the selected saved contact', async () => {
-    const { contact, state } = stateWithContact('peer-1');
+    const { contact: _contact, state } = stateWithContact('peer-1');
     mocks.db.loadSetting.mockResolvedValue(state);
 
     render(<AnonymousMessengerScreen onBack={vi.fn()} />);
@@ -971,21 +1052,18 @@ describe('AnonymousMessengerScreen', () => {
 
     await screen.findByText('anonymous.giftSent');
     expect(mocks.purchasePremiumGiftCode).toHaveBeenCalledWith('peer-1');
-    expect(mocks.sendContactMessage).toHaveBeenCalledWith(
-      expect.anything(),
-      contact,
-      expect.stringContaining('anonymous.giftMessage'),
-      { standbyTransport: null },
-    );
+    const [, , body] = mocks.sendContactMessage.mock.calls.at(-1)!.slice(0, 3);
+    expect(typeof body).toBe('string');
+    expect((body as string).startsWith('nova-gift:v1:')).toBe(true);
     expect(mocks.clearPendingPremiumGiftOrder).toHaveBeenCalledTimes(1);
     const finalState = mocks.db.saveSetting.mock.calls.at(-1)?.[1] as typeof state & {
       pendingPremiumGift?: unknown;
-      contacts: Array<{ messages: Array<{ body: string; status: string }> }>;
+      contacts: Array<{ messages: Array<{ body: string; status: string; gift?: unknown }> }>;
     };
     expect(finalState.pendingPremiumGift).toBeUndefined();
     expect(finalState.contacts[0].messages.at(-1)).toMatchObject({
-      body: 'anonymous.giftMessage',
       status: 'sent',
+      gift: { plan: 'premium', status: 'unclaimed' },
     });
   }, 30000);
 

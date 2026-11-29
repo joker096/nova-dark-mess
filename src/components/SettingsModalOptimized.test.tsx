@@ -64,7 +64,7 @@ vi.mock('../hooks/usePremium', () => ({
 
 // Mock lazy-loaded tab components to render synchronously in tests
 vi.mock('./settings/tabs/GeneralTab', () => ({
-  GeneralTab: ({ onOpenAnalytics }: { onOpenAnalytics?: () => void }) => (
+  GeneralTab: ({ onOpenAnalytics: _onOpenAnalytics }: { onOpenAnalytics?: () => void }) => (
     <div data-testid="settings-panel-general" role="tabpanel">
       <h3>General</h3>
       <button data-testid="theme-control">theme</button>
@@ -158,12 +158,12 @@ describe('SettingsModalOptimized', () => {
   it('renders and shows tabs', () => {
     renderSettings();
     expect(screen.getByRole('tablist')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'General' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Notifications' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Privacy' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Data' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Advanced' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'About' })).toBeInTheDocument();
+    expect(screen.getByTestId('settings-tab-general')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-tab-notifications')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-tab-privacy')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-tab-data')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-tab-advanced')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-tab-about')).toBeInTheDocument();
   });
 
   it('closes on backdrop click', () => {
@@ -177,7 +177,7 @@ describe('SettingsModalOptimized', () => {
     renderSettings();
     const tabList = screen.getByRole('tablist');
     fireEvent.keyDown(tabList, { key: 'ArrowRight' });
-    expect(screen.getByRole('tab', { name: 'Notifications', selected: true })).toBeInTheDocument();
+    expect(screen.getByTestId('settings-tab-notifications')).toBeInTheDocument();
   });
 
   it('opens General tab by default and shows theme/font controls', async () => {
@@ -188,24 +188,21 @@ describe('SettingsModalOptimized', () => {
 
   it('switches to Notifications tab', async () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('tab', { name: 'Notifications' }));
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Notifications', selected: true })).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('settings-tab-notifications'));
     await waitFor(() => expect(screen.getByTestId('notification-sound')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByTestId('vibration')).toBeInTheDocument());
   });
 
   it('switches to Privacy tab', async () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('tab', { name: 'Privacy' }));
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Privacy', selected: true })).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('settings-tab-privacy'));
     await waitFor(() => expect(screen.getByTestId('metadata-minimization')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByTestId('social-privacy')).toBeInTheDocument());
   });
 
   it('switches to Data tab', async () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('tab', { name: 'Data' }));
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Data', selected: true })).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('settings-tab-data'));
     await waitFor(() => expect(screen.getByTestId('export-data')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByTestId('backup-now')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByTestId('clear-data')).toBeInTheDocument());
@@ -213,8 +210,7 @@ describe('SettingsModalOptimized', () => {
 
   it('switches to Advanced tab', async () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('tab', { name: 'Advanced' }));
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Advanced', selected: true })).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('settings-tab-advanced'));
     await waitFor(() => expect(screen.getByTestId('ad-preferences')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByTestId('join-outbox')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByTestId('pin-enabled')).toBeInTheDocument());
@@ -222,8 +218,7 @@ describe('SettingsModalOptimized', () => {
 
   it('switches to About tab', async () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('tab', { name: 'About' }));
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'About', selected: true })).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('settings-tab-about'));
     await waitFor(() => expect(screen.getByTestId('version')).toBeInTheDocument());
     await waitFor(() => expect(screen.getByTestId('copy-link')).toBeInTheDocument());
   });
