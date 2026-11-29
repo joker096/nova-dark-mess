@@ -37,13 +37,13 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
   const totalCount = checklist.items.length;
 
   return (
-    <div className={`bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-2xl p-3 shadow-sm ${className ?? ''}`}>
+    <div className={`bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2.5 shadow-sm ${className ?? ''}`}>
       {checklist.title && (
-        <div className="mb-2.5">
-          <Typography.Overline className="block mb-1 text-[var(--nova-text-muted)]">
+        <div className="mb-2">
+          <Typography.Overline className="block mb-1 text-[var(--nova-text-muted)]/80 text-[10px]">
             {t('checklist.title', 'Checklist')}
           </Typography.Overline>
-          <Typography.Title size="sm" className="break-words text-[var(--nova-text-primary)]">
+          <Typography.Title size="sm" className="break-words text-[var(--nova-text-primary)] text-[12.5px]">
             {checklist.title}
           </Typography.Title>
         </div>
@@ -53,7 +53,7 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
         {checklist.items.map((item) => (
           <li
             key={item.id}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2"
           >
             <button
               type="button"
@@ -62,18 +62,18 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
               onClick={() => toggleItem(item)}
               aria-label={t('checklist.toggleItem', 'Toggle item')}
               disabled={!editable}
-              className={`w-4 h-4 rounded-md border border-[var(--nova-border-subtle)] flex items-center justify-center shrink-0 transition ${
+              className={`w-3.5 h-3.5 rounded-sm border border-[var(--nova-border-subtle)] flex items-center justify-center shrink-0 transition-all ${
                 item.checked
-                  ? 'bg-[var(--nova-accent-color,#ff4e18)] border-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-on-accent)]'
+                  ? 'bg-[var(--nova-accent-color,#ff4e18)] border-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-on-accent)] shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/30'
                   : 'bg-transparent text-[var(--nova-text-muted)] hover:border-[var(--nova-text-primary)]'
               }`}
             >
-              {item.checked ? <Check className="w-2.5 h-2.5" /> : <Square className="w-2.5 h-2.5" />}
+              {item.checked ? <Check className="w-2 h-2 stroke-[2.5]" /> : <Square className="w-2 h-2 stroke-[1.5]" />}
             </button>
             <span
-              className={`text-xs break-words leading-snug min-w-0 transition ${
+              className={`text-[11px] break-words leading-snug min-w-0 transition-all ${
                 item.checked
-                  ? 'line-through text-[var(--nova-text-muted)]'
+                  ? 'line-through text-[var(--nova-text-muted)]/70'
                   : 'text-[var(--nova-text-primary)]'
               }`}
             >
@@ -84,12 +84,12 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
       </ul>
 
       {totalCount > 0 && (
-        <div className="mt-2.5 flex items-center justify-between">
-          <Typography.Caption className="text-[var(--nova-text-muted)]">
+        <div className="mt-2 flex items-center justify-between">
+          <Typography.Caption className="text-[var(--nova-text-muted)] text-[10px]">
             {completedCount} / {totalCount}
           </Typography.Caption>
           {completedCount === totalCount && completedCount > 0 && (
-            <Typography.Label className="text-emerald-400">
+            <Typography.Label className="text-emerald-400 text-[10px] font-semibold">
               {t('checklist.completed', 'Completed')}
             </Typography.Label>
           )}

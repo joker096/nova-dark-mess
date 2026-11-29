@@ -37,31 +37,36 @@ export const ChatMediaGrid: React.FC<ChatMediaGridProps> = ({
             type="button"
             onClick={() => onOpenLightbox(urls, index)}
             onPointerDown={(e) => e.stopPropagation()}
-            className="nova-media-grid-item relative group"
+            className="relative group overflow-hidden rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] shadow-sm hover:shadow-md transition-all duration-200"
             aria-label={`Open media ${index + 1}`}
             data-testid={testId}
           >
-            {isVideo ? (
-              <>
-                <video
+            <div className="h-full w-full object-cover">
+              {isVideo ? (
+                <>
+                  <video
+                    src={url}
+                    muted
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                    <svg className="h-7 w-7 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                  <span className="absolute bottom-2 right-2 z-10 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/10 text-[10px] text-white font-medium">
+                    <svg className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"></path></svg>
+                  </span>
+                </>
+              ) : (
+                <LazyMedia
                   src={url}
-                  muted
-                  preload="metadata"
-                  className="h-full w-full object-cover"
+                  alt=""
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
-                <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-[var(--nova-text-primary)]">
-                  <svg className="h-7 w-7 drop-shadow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </span>
-              </>
-            ) : (
-              <LazyMedia
-                src={url}
-                alt=""
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-              />
-            )}
+              )}
+            </div>
           </button>
         );
       })}

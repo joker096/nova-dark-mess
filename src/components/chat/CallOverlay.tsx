@@ -39,7 +39,7 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black flex flex-col">
       {/* Remote video */}
-      <div className="flex-1 relative">
+      <div className="flex-1 relative bg-black">
         {remoteStream ? (
           <video
             ref={(el) => { if (el) el.srcObject = remoteStream; }}
@@ -48,10 +48,10 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gray-900">
-            <div className="text-center text-white">
-              <Typography.Title size="lg" as="h2">{contactName}</Typography.Title>
-              <p className="text-gray-400 mt-2">{t('chat.connecting')}</p>
+          <div className="w-full h-full flex items-center justify-center bg-black text-center">
+            <div className="text-center">
+              <Typography.Title size="lg" as="h2" className="text-[var(--nova-text-primary)]">{contactName}</Typography.Title>
+              <p className="text-[var(--nova-text-muted)] mt-2">{t('chat.connecting')}</p>
             </div>
           </div>
         )}
@@ -59,7 +59,7 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
 
       {/* Local video preview */}
       {localStream && (
-        <div className="absolute top-4 right-4 w-32 h-32 md:w-48 md:h-48 rounded-xl overflow-hidden border-2 border-white/20">
+        <div className="absolute top-4 right-4 w-32 h-32 md:w-48 md:h-48 rounded-2xl overflow-hidden border border-[var(--nova-border-color)] shadow-2xl shadow-black/80">
           <video
             ref={(el) => { if (el) el.srcObject = localStream; }}
             autoPlay
@@ -71,35 +71,43 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
       )}
 
       {/* Call duration */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white text-lg font-mono">
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-[var(--nova-text-primary)] text-lg font-mono drop-shadow-md">
         {duration}
       </div>
 
       {/* Controls */}
-      <div className="flex items-center justify-center gap-4 p-4 pb-6 bg-gradient-to-t from-black/80 to-transparent">
+      <div className="flex items-center justify-center gap-3 p-4 pb-6 bg-gradient-to-t from-black/90 to-transparent">
         <button
           onClick={onToggleMute}
-          className={`p-3 rounded-full transition ${isMuted ? 'bg-red-500' : 'bg-white/20'}`}
+          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+            isMuted
+              ? 'bg-red-500/20 border border-red-500/50 text-red-400 hover:bg-red-500/35'
+              : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
+          }`}
           aria-label={isMuted ? t('chat.unmute') : t('chat.mute')}
         >
-          {isMuted ? <MicOff className="w-6 h-6 text-white" /> : <Mic className="w-6 h-6 text-black" />}
+          {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
         </button>
 
         <button
           onClick={onEndCall}
-          className="p-3 rounded-full bg-red-500 hover:bg-red-600 transition"
+          className="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-600/40 active:scale-90 transition-all cursor-pointer"
           aria-label={t('chat.endCall')}
         >
-          <Phone className="w-6 h-6 text-white" />
+          <Phone className="w-5 h-5 stroke-[2.4]" />
         </button>
 
         {isVideo && (
           <button
             onClick={onToggleCamera}
-            className={`p-3 rounded-full transition ${!isCameraOn ? 'bg-red-500' : 'bg-white/20'}`}
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+              !isCameraOn
+                ? 'bg-red-500/20 border border-red-500/50 text-red-400 hover:bg-red-500/35'
+                : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
+            }`}
             aria-label={isCameraOn ? t('chat.cameraOff') : t('chat.cameraOn')}
           >
-            {!isCameraOn ? <VideoOff className="w-6 h-6 text-white" /> : <Video className="w-6 h-6 text-black" />}
+            {!isCameraOn ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
           </button>
         )}
       </div>

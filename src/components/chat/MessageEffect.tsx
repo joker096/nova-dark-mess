@@ -23,12 +23,12 @@ export const MessageEffect: React.FC<MessageEffectProps> = ({
     const el = containerRef.current;
     if (!el) return;
 
-    const count = effect === 'confetti' ? 40 : effect === 'hearts' ? 20 : 24;
+    const count = effect === 'confetti' ? 50 : effect === 'hearts' ? 24 : 30;
     const isHeart = effect === 'hearts' || effect === 'love';
     const colorMap: Record<string, string[]> = {
-      love: ['#ff4e18', '#ff8c42', '#ffb3a7', '#ff6b6b'],
-      hearts: ['#ff4e18', '#ff6b6b', '#ff8c42', '#ffb3a7'],
-      confetti: ['#ff4e18', '#00d2ff', '#7b2cbf', '#ffd700', '#2ecc71'],
+      love: ['#ff4e18', '#ff8c42', '#ffb3a7', '#ff6b6b', '#ffd700'],
+      hearts: ['#ff4e18', '#ff6b6b', '#ff8c42', '#ffb3a7', '#ffd700'],
+      confetti: ['#ff4e18', '#00d2ff', '#7b2cbf', '#ffd700', '#2ecc71', '#e91e63'],
     };
     const colors = (colorMap[effect] ?? ['#ff4e18', '#ff8c42', '#ffd700', '#fff']) as string[];
 
@@ -47,8 +47,9 @@ export const MessageEffect: React.FC<MessageEffectProps> = ({
       piece.style.pointerEvents = 'none';
       piece.style.userSelect = 'none';
       piece.style.transform = 'translate(-50%, -50%) scale(0)';
-      piece.style.transition = 'transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.6s ease';
+      piece.style.transition = 'transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.7s ease';
       piece.style.opacity = '0';
+      piece.style.willChange = 'transform, opacity';
       el.appendChild(piece);
       pieces.push(piece);
     }
@@ -58,10 +59,11 @@ export const MessageEffect: React.FC<MessageEffectProps> = ({
       raf = requestAnimationFrame(() => {
         pieces.forEach((piece, i) => {
           const angle = (i / count) * Math.PI * 2;
-          const distance = 60 + Math.random() * 120;
+          const distance = 70 + Math.random() * 140;
           const dx = Math.cos(angle) * distance;
-          const dy = Math.sin(angle) * distance - 40;
-          piece.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -50%) scale(${isHeart ? 1.2 : 1})`;
+          const dy = Math.sin(angle) * distance - 50;
+          const scale = isHeart ? 1.3 : 1.1;
+          piece.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -50%) scale(${scale})`;
           piece.style.opacity = '1';
         });
 
@@ -73,8 +75,8 @@ export const MessageEffect: React.FC<MessageEffectProps> = ({
           setTimeout(() => {
             pieces.forEach((piece) => piece.remove());
             onFinish?.();
-          }, 600);
-        }, 900);
+          }, 700);
+        }, 1100);
       });
     });
 
