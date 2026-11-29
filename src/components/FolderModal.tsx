@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -153,7 +153,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
   // Create Tab Content
   const createTabContent = (
-    <form onSubmit={handleSave} className="flex-1 overflow-y-auto no-scrollbar space-y-4">
+    <form onSubmit={handleSave} className="space-y-4 pb-4">
       <SettingsSection
         title={t('foldersObj.nameLabel')}
         description={t('foldersObj.nameDesc')}
@@ -176,7 +176,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         title={t('foldersObj.iconLabel')}
         description={t('foldersObj.iconDesc')}
       >
-        <div data-testid="folder-icon-list" className="grid grid-cols-7 gap-2 pb-2 overflow-x-auto no-scrollbar min-w-0 touch-pan-x">
+        <div data-testid="folder-icon-list" className="grid grid-flow-col grid-cols-[repeat(auto-fill,minmax(48px,1fr))] gap-2 pb-2 overflow-x-auto no-scrollbar min-w-0 touch-pan-x">
           {FOLDER_ICONS.map((item) => {
             const IconComp = ICON_BY_ID[item.id];
             const isSelected = selectedIcon === item.id;
@@ -239,18 +239,21 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               />
             </div>
           </div>
-          <div className="max-h-48 overflow-y-auto no-scrollbar space-y-1.5">
+          <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar">
             {chats.map((chat) => {
               const isChecked = selectedChatIds.includes(chat.id);
               const ChatIconComp = getChatIcon(chat);
               return (
-                <label key={chat.id} className="flex items-center gap-3 p-2 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30 cursor-pointer transition">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center shrink-0">
-                    <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
+                <label
+                  key={chat.id}
+                  className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30 cursor-pointer transition"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center shrink-0">
+                    <ChatIconComp className="w-5 h-5 text-[var(--nova-accent-color)]" />
                   </div>
                   <div className="truncate flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
-                    <p className="text-[10px] text-[var(--nova-text-muted)] truncate">
+                    <p className="text-sm font-medium text-[var(--nova-text-primary)] truncate">{chat.name}</p>
+                    <p className="text-[11px] text-[var(--nova-text-muted)] truncate">
                       {chat.type === 'channel'
                         ? t('foldersObj.chatTypeChannel')
                         : chat.type === 'group'
@@ -258,15 +261,16 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                         : t('foldersObj.chatTypeDirect')}
                     </p>
                   </div>
-                  <div
-                    className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${
-                      isChecked
-                        ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm ring-2 ring-[var(--nova-accent-color)]/30 ring-offset-2 ring-offset-[var(--nova-surface)]'
-                        : 'border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]'
-                    }`}
-                  >
-                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                  </div>
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      _toggleChatSelection(chat.id);
+                    }}
+                    className="w-5 h-5 rounded border-[var(--nova-border-color)] text-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/30 focus:ring-offset-2 focus:ring-offset-[var(--nova-surface)] cursor-pointer transition shrink-0"
+                    aria-label={t('foldersObj.includeChat', { name: chat.name })}
+                  />
                 </label>
               );
             })}
@@ -294,7 +298,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
   // Manage Tab Content
   const manageTabContent = (
-    <div className="flex-1 overflow-y-auto no-scrollbar space-y-3">
+    <div className="space-y-3">
       <SettingsSection
         title={t('foldersObj.manageTab')}
         description={t('foldersObj.manageDescription')}
@@ -349,7 +353,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
   // Notifications Tab Content
   const notificationsTabContent = (
-    <div className="flex-1 overflow-y-auto no-scrollbar space-y-4">
+    <div className="space-y-4">
       <SettingsSection
         title={t('foldersObj.notificationsTab')}
         description={t('foldersObj.notificationsDescription')}
@@ -433,6 +437,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
     </div>
   );
 
+  const headerRef = useRef<HTMLDivElement>(null);
+
   if (!isOpen) return null;
 
   return (
@@ -449,7 +455,10 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-lg text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0">
+        <div
+          ref={headerRef}
+          className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0"
+        >
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <FolderPlus className="w-4 h-4" />
@@ -471,6 +480,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           </button>
         </div>
 
+        {/* Tabs */}
         {!editingFolder && (
           <div className="shrink-0 w-full min-w-0">
             <SettingsTabs
@@ -483,22 +493,10 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         )}
 
         {/* Tab Panels - Fixed height, scroll inside */}
-        <div className="flex-1 min-h-0 overflow-hidden">
-          {activeTab === 'create' && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-              {createTabContent}
-            </div>
-          )}
-          {activeTab === 'manage' && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-              {manageTabContent}
-            </div>
-          )}
-          {activeTab === 'notifications' && (
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-              {notificationsTabContent}
-            </div>
-          )}
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4 pb-[calc(4rem+env(safe-area-inset-bottom))]">
+          {activeTab === 'create' && createTabContent}
+          {activeTab === 'manage' && manageTabContent}
+          {activeTab === 'notifications' && notificationsTabContent}
         </div>
       </div>
     </div>

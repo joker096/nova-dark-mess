@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, useOptimistic } from 'react';
 import {
   createPortal } from 'react-dom';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
@@ -243,20 +243,91 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const groupMembersKey = (isGroupChat ? chatItem?.members ?? [] : []).join('|');
   const localFingerprint = identity?.fingerprint ?? 'nova_pk_local_group';
 
-  const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    return (CONVERSATION_HISTORIES[chatId] || CONVERSATION_HISTORIES['katie']).map((msg, idx) => {
-      if (idx === 1) {
-        return {
-          ...msg,
-          reactions: [
-            { emoji: '🔥', count: 2, fromMe: false },
-            { emoji: '❤️', count: 1, fromMe: true },
-          ],
-        };
-      }
-      return msg;
-    });
+  const initialMessages = (CONVERSATION_HISTORIES[chatId] || CONVERSATION_HISTORIES['katie']).map((msg, idx) => {
+    if (idx === 1) {
+      return {
+        ...msg,
+        reactions: [
+          { emoji: '🔥', count: 2, fromMe: false },
+          { emoji: '❤️', count: 1, fromMe: true },
+        ],
+      };
+    }
+    return msg;
   });
+
+  // Base messages state (confirmed messages)
+  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  // Optimistic messages state (pending messages with queued/confirmed/error status)
+  const [optimisticMessages, setOptimisticMessages] = useState<Map<string, ChatMessage>>(new Map());
+
+  // Merge base messages with optimistic updates
+  const mergedMessages = useMemo(() => {
+    if (!Array.isArray(messages)) return [];
+    if (optimisticMessages.size === 0) return messages;
+    const optimisticMap = optimisticMessages;
+    return messages.map((msg) => {
+      const optimistic = optimisticMap.get(msg.id);
+      return optimistic ?? msg;
+    }).concat(
+      // Add optimistic messages that don't exist in base messages yet
+      Array.from(optimisticMap.values()).filter(
+        (optMsg) => !messages.some((msg) => msg.id === optMsg.id)
+      )
+    );
+  }, [messages, optimisticMessages]);
+
+  // Helper to update optimistic message state
+  const updateOptimisticMessage = useCallback((messageId: string, updates: Partial<ChatMessage>) => {
+    setOptimisticMessages((prev) => {
+      const existing = prev.get(messageId);
+      if (!existing) return prev;
+      const next = new Map(prev);
+      next.set(messageId, { ...existing, ...updates });
+      return next;
+    });
+  }, []);
+
+  // Helper to add optimistic message
+  const addOptimisticMessage = useCallback((message: ChatMessage) => {
+    setOptimisticMessages((prev) => {
+      const next = new Map(prev);
+      next.set(message.id, message);
+      return next;
+    });
+  }, []);
+
+  // Helper to remove optimistic message (when confirmed, merge into base)
+  const confirmOptimisticMessage = useCallback((messageId: string) => {
+    setOptimisticMessages((prev) => {
+      const optimistic = prev.get(messageId);
+      if (!optimistic) return prev;
+      const next = new Map(prev);
+      next.delete(messageId);
+      return next;
+    });
+    // Merge into base messages
+    setMessages((current) => {
+      const optimisticMsg = optimisticMessages.get(messageId);
+      if (!optimisticMsg) return current;
+      const exists = current.some((m) => m.id === messageId);
+      if (exists) {
+        return current.map((m) => (m.id === messageId ? { ...m, ...optimisticMsg, deliveryStatus: 'sent' as const } : m));
+      }
+      return [...current, { ...optimisticMsg, deliveryStatus: 'sent' as const }];
+    });
+  }, [optimisticMessages]);
+
+  // Helper to mark optimistic message as error
+  const errorOptimisticMessage = useCallback((messageId: string, error?: Error) => {
+    setOptimisticMessages((prev) => {
+      const existing = prev.get(messageId);
+      if (!existing) return prev;
+      const next = new Map(prev);
+      next.set(messageId, { ...existing, deliveryStatus: 'error', error: error?.message });
+      return next;
+    });
+  }, [optimisticMessages]);
   const [_botTyping, setBotTyping] = useState(false);
 
   // Wire the bot session's MessageSink into this chat so bot outgoing
@@ -1146,19 +1217,30 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   useEffect(() => {
     if (loadedMessagesChatId !== chatId) return;
-    const unreadIds = messages
+    const unreadIds = mergedMessages
       .filter((message) => message.senderId === 'other' && !message.isRead)
       .map((message) => message.id);
     if (unreadIds.length === 0) return;
 
     markChatRead(chatId);
     const unreadIdSet = new Set(unreadIds);
+    // Update base messages
     setMessages((current) =>
       current.map((message) =>
         unreadIdSet.has(message.id) ? { ...message, isRead: true } : message,
       ),
     );
-  }, [chatId, loadedMessagesChatId, messages]);
+    // Update optimistic messages
+    setOptimisticMessages((prev) => {
+      const next = new Map(prev);
+      for (const [id, msg] of prev) {
+        if (unreadIdSet.has(id)) {
+          next.set(id, { ...msg, isRead: true });
+        }
+      }
+      return next;
+    });
+  }, [chatId, loadedMessagesChatId, mergedMessages]);
 
   useEffect(() => {
     let active = true;
@@ -1190,7 +1272,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       CONVERSATION_HISTORIES[chatId] = (CONVERSATION_HISTORIES[chatId] ?? []).filter(
         (message) => !expiredIds.has(message.id),
       );
-      setMessages((current) => current.filter((message) => !expiredIds.has(message.id)));
+      const expiredIdSet = new Set(expiredIds);
+      setMessages((current) => current.filter((message) => !expiredIdSet.has(message.id)));
+      setOptimisticMessages((prev) => {
+        const next = new Map(prev);
+        for (const id of expiredIdSet) {
+          next.delete(id);
+        }
+        return next;
+      });
     }, 1000);
     return () => {
       active = false;
@@ -1627,7 +1717,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const emojiBarRef = useWheelScroll();
 
 
-  const pinnedMessages = messages.filter((m) => m.isPinned);
+  const pinnedMessages = mergedMessages.filter((m) => m.isPinned);
 
   // Pixel height of the messages scroll viewport, used to size the virtualized
   // list window. Measured from the list wrapper so it follows resizes.
@@ -1654,7 +1744,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // or removed). Reaction/edit/read tweaks mutate messages in place, and they
   // must NOT yank the viewport to the bottom of the conversation.
   const messageListSignature = useMemo(
-    () => messages.map((m) => m.id).join('|'),
+    () => mergedMessages.map((m) => m.id).join('|'),
     [messages],
   );
   const lastScrollSignatureRef = useRef<string | null>(null);
@@ -1833,7 +1923,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   }, [isSendOptionsOpen, sendOptionsPosition?.left, sendOptionsPosition?.top, sendOptionsPosition?.bottom]);
 
   // Matching messages based on search query
-  const matchingMessages = messages.filter((msg) => {
+  const matchingMessages = mergedMessages.filter((msg) => {
     if (!searchQuery.trim()) return false;
     const q = searchQuery.toLowerCase().trim();
 
@@ -1872,12 +1962,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // that point on (inclusive) is "new" for this session and gets an unread
   // divider so the user can see where they left off.
   const firstUnreadId = useMemo(() => {
-    const unread = messages.find((m) => m.senderId === 'other' && !m.isRead);
+    const unread = mergedMessages.find((m) => m.senderId === 'other' && !m.isRead);
     return unread ? unread.id : null;
   }, [messages]);
 
   const unreadCount = useMemo(
-    () => messages.filter((m) => m.senderId === 'other' && !m.isRead).length,
+    () => mergedMessages.filter((m) => m.senderId === 'other' && !m.isRead).length,
     [messages],
   );
 
@@ -1901,7 +1991,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const displayedMessages =
     isSearchOpen && searchQuery.trim() && searchFilterMode === 'filtered'
       ? matchingMessages
-      : messages;
+      : mergedMessages;
 
   const renderedMessages = useMemo<ChatRenderItem[]>(() => {
     const list = displayedMessages;
@@ -1961,7 +2051,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setSearchQuery(query);
     setActiveMatchIndex(0);
     setTimeout(() => {
-      const match = messages.find((m) => {
+      const match = mergedMessages.find((m) => {
         const q = query.toLowerCase().trim();
         return (
           (m.text && m.text.toLowerCase().includes(q)) ||
@@ -2644,6 +2734,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       voiceNote: noteToSend,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: false,
+      deliveryStatus: 'queued',
       expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
             viewOnce: viewOnceMode || undefined,
       replyTo: replyingTo
@@ -2655,11 +2746,17 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    setMessages((prev) => [...prev, newMessage]);
+    // Optimistic update for voice note
+    addOptimisticMessage(newMessage);
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
     appendConversationHistory(chatId, [newMessage]);
+
+    // Confirm after a short delay (voice notes are sent via P2P)
+    setTimeout(() => {
+      confirmOptimisticMessage(messageId);
+    }, 600);
   };
 
   const _handleCycleChatTheme = () => {
@@ -3011,8 +3108,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Keep a copy so the Undo toast can put the message back where it was.
     // The clone is taken before the secure wipe, which mutates the object.
-    const index = messages.findIndex((m) => m.id === msgId);
-    const removed = index >= 0 ? { ...messages[index] } : undefined;
+    const index = mergedMessages.findIndex((m) => m.id === msgId);
+    const removed = index >= 0 ? { ...mergedMessages[index] } : undefined;
     if (forEveryone && dbInstance.isReady()) {
       void dbInstance.deleteEncryptedMessage(msgId).catch((error: unknown) => {
         console.error('Failed to remove deleted encrypted message:', error);
@@ -3093,7 +3190,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
     setIsForwardModalOpen(true);
   };  const handleForwardToChat = (targetChatId: string) => {
-    const selectedMsgs = messages.filter((m) => forwardSelectedIds.has(m.id) && !m.deleted);
+    const selectedMsgs = mergedMessages.filter((m) => forwardSelectedIds.has(m.id) && !m.deleted);
 
     if (selectedMsgs.length === 0) {
       setIsForwardModalOpen(false);
@@ -3319,6 +3416,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       sticker,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: false,
+      deliveryStatus: 'queued',
       expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
             viewOnce: viewOnceMode || undefined,
       replyTo: replyingTo
@@ -3329,23 +3427,20 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           }
         : undefined,
     };
-    setMessages((prev) => [...prev, newMsg]);
+    // Optimistic update for sticker
+    addOptimisticMessage(newMsg);
     setReplyingTo(null);
 
     if (isGroupChat) {
       setTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-        );
+        confirmOptimisticMessage(messageId);
       }, 600);
       appendConversationHistory(chatId, [newMsg]);
       return;
     }
 
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
+      confirmOptimisticMessage(messageId);
     }, 600);
   };
 
@@ -3359,6 +3454,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       text: title || 'GIF',
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: false,
+      deliveryStatus: 'queued',
       expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
             viewOnce: viewOnceMode || undefined,
       replyTo: replyingTo
@@ -3369,13 +3465,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           }
         : undefined,
     };
-    setMessages((prev) => [...prev, newMsg]);
+    // Optimistic update for GIF
+    addOptimisticMessage(newMsg);
     setReplyingTo(null);
 
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
+      confirmOptimisticMessage(messageId);
     }, 600);
   };
 
@@ -3388,6 +3483,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       location,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: false,
+      deliveryStatus: 'queued',
       expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
             viewOnce: viewOnceMode || undefined,
       replyTo: replyingTo
@@ -3398,24 +3494,21 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           }
         : undefined,
     };
-    setMessages((prev) => [...prev, newMsg]);
+    // Optimistic update for location
+    addOptimisticMessage(newMsg);
     setReplyingTo(null);
     triggerPinnedToast(location.isLive ? 'Live location shared' : 'Location sent');
 
     if (isGroupChat) {
       setTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-        );
+        confirmOptimisticMessage(messageId);
       }, 600);
       appendConversationHistory(chatId, [newMsg]);
       return;
     }
 
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
+      confirmOptimisticMessage(messageId);
     }, 600);
   };
 
@@ -3454,6 +3547,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       document: payload.document,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isRead: false,
+      deliveryStatus: 'queued',
       expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
             viewOnce: viewOnceMode || undefined,
       replyTo: replyingTo
@@ -3465,7 +3559,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    setMessages((prev) => [...prev, newMessage]);
+    // Optimistic update for attachment
+    addOptimisticMessage(newMessage);
     setReplyingTo(null);
     setStagedAttachment(null);
     triggerPinnedToast(
@@ -3478,9 +3573,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     if (isGroupChat) {
       setTimeout(() => {
-        setMessages((prev) =>
-          prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-        );
+        confirmOptimisticMessage(messageId);
       }, 500);
       appendConversationHistory(chatId, [newMessage]);
       return;
@@ -3488,9 +3581,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Transition read status after 500ms
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
-      );
+      confirmOptimisticMessage(messageId);
     }, 500);
 
     // Katie begins real-time typing after 750ms
@@ -3506,7 +3597,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
 
   // Suggestions follow the last message, so they vanish the moment we send.
-  const lastMessage = messages[messages.length - 1];
+  const lastMessage = mergedMessages[mergedMessages.length - 1];
   const smartReplySuggestions = useMemo(
     () =>
       lastMessage && lastMessage.senderId !== 'me' && lastMessage.text
@@ -3546,7 +3637,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    setMessages((prev) => [...prev, newMessage]);
+    // Optimistic update: add message immediately with 'queued' status
+    addOptimisticMessage(newMessage);
     // Announce sent message assertively for screen readers
     if (text) {
       announce(`${t('common.you')}: ${text}`, 'assertive');
@@ -3578,18 +3670,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             expiresAt: newMessage.expiresAt,
           });
       void promise.then(() => {
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m
-          )
-        );
+        // Confirm optimistic update
+        confirmOptimisticMessage(messageId);
       }).catch((err) => {
         console.warn('Message send failed:', err);
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === messageId ? { ...m, deliveryStatus: 'error' as const } : m
-          )
-        );
+        // Rollback optimistic update to error state
+        errorOptimisticMessage(messageId, err instanceof Error ? err : new Error(String(err)));
       });
     }
     if (currentAttachment?.document) {
@@ -3751,7 +3837,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   }, [chatId, pendingBotStart]);
 
   const handleRetrySend = (messageId: string) => {
-    const msg = messages.find((m) => m.id === messageId);
+    const msg = mergedMessages.find((m) => m.id === messageId);
     if (!msg) return;
     const reply = msg.replyTo ? msg : null;
     handleSendMessage(msg.text ?? undefined, reply);
@@ -3840,7 +3926,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const sharedMediaCount = useMemo(() => {
     const urls = new Set<string>();
-    messages.forEach((m) => {
+    mergedMessages.forEach((m) => {
       m.images?.forEach((u) => urls.add(u));
     });
     (profile.sharedMedia || KATIE_SHARED_MEDIA).forEach((item) => {
@@ -4791,7 +4877,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       // TODO: Implement save message functionality
                       triggerPinnedToast('Message saved');
                     }}
-                    hasThread={messages.some((m) => m.replyTo?.id === msg.id)}
+                    hasThread={mergedMessages.some((m) => m.replyTo?.id === msg.id)}
                     triggerRef={getHoverActionsTriggerRef(msg.id)}
                     isOpen={hoverActionsMsgId === msg.id}
                     onClose={() => setHoverActionsMsgId(null)}
