@@ -13,6 +13,8 @@ import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
 import { BotAnalyticsScreen } from '../BotAnalyticsScreen';
 import { CustomEmojiManager } from '../../chat/CustomEmojiManager';
+import { GiftShelf } from '../../chat/GiftShelf';
+import { IconGift as Gift } from '@tabler/icons-react';
 import {
   IconChevronRight as ChevronRightIcon,
   IconCheck as Check,
@@ -83,6 +85,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [gatewayUrlInput, setGatewayUrlInput] = useState('');
   const [showBotAnalytics, setShowBotAnalytics] = useState<string | null>(null);
   const [showCustomEmojiManager, setShowCustomEmojiManager] = useState(false);
+  const [showGiftShelf, setShowGiftShelf] = useState(false);
 
   // Debug section state
   const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
@@ -486,6 +489,23 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         </div>
       </SettingsSection>
 
+      {/* Collectible Gift Series Section */}
+      <SettingsSection
+        title={t('gift.giftSeriesTitle', { defaultValue: 'Collectible Gift Series' })}
+        icon={<Gift className="w-3.5 h-3.5" />}
+      >
+        <div className="px-1 py-2 space-y-2">
+          <SettingsTile
+            icon={<Gift className="w-4 h-4" />}
+            label={t('gift.giftShelf', { defaultValue: 'Gift Shelf' })}
+            description={t('gift.giftSeriesDesc', { defaultValue: 'View and manage your collectible gifts' })}
+            onClick={() => setShowGiftShelf(true)}
+            badge={<Gift className="w-4 h-4" />}
+            testId="settings-gift-shelf"
+          />
+        </div>
+      </SettingsSection>
+
       <SettingsSection
         title={t('settings.security')}
         icon={<LockIcon className="w-3.5 h-3.5" />}
@@ -691,6 +711,14 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         <CustomEmojiManager
           isOpen={showCustomEmojiManager}
           onClose={() => setShowCustomEmojiManager(false)}
+          currentFingerprint={identity?.fingerprint ?? ''}
+        />
+      )}
+
+      {showGiftShelf && (
+        <GiftShelf
+          isOpen={showGiftShelf}
+          onClose={() => setShowGiftShelf(false)}
           currentFingerprint={identity?.fingerprint ?? ''}
         />
       )}

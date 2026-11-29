@@ -43,6 +43,8 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 - **Визуальная регрессионная тест-система (7.10)**: Storybook 10 + Vite, stories для NovaButton/NovaIconButton/NovaToggle/NovaPillButton, Chromatic GitHub Action, npm scripts
 - **Онбординг улучшения (7.9)**: skip-переводы для phraseCheck/backup, инфобокс shortNicknameInfo перед вводом ника, тесты проходят
 - **Дедупликация Contacts (7.9)**: убрана кнопка "Open Contacts" из FAB (дублировала вкладку Contacts), очищены пропсы onOpenContacts
+- **Мобильный поиск чатов (7.9)**: добавлен перевод `searchPlaceholderMobile`
+- **Относительное время сообщений (7.9)**: `relativeTime.ts` + переводы EN/RU, интеграция в MessageBubble/VoiceBubble/VideoBubble
 
 ## 2. Главный пробел: подарки
 
@@ -325,8 +327,8 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 ### 7.9 UX-долг из пользовательского фидбэка
 - **Онбординг: пропуск проверки фразы/бэкапа, объяснение платных коротких ников** ✅ — добавлены переводы `skipPhraseCheck`, `skipBackup`, `shortNicknameInfo`; в OnboardingWizard: кнопки "Пропустить проверку"/"Напомнить позже" используют переводы, инфобокс с объяснением коротких ников перед полем ввода
 - **Дедупликация "Контакты" в FAB и нижней вкладке** ✅ — убрана кнопка "Open Contacts" из FAB-меню (дублировала вкладку Contacts), удалён неиспользуемый проп `onOpenContacts` из BottomNav, ChatsScreen, App.tsx
-- Проверка поиска по чатам на мобильном
-- Читаемость относительного времени
+- **Проверка поиска по чатам на мобильном** ✅ — мобильный search bar уже есть, добавлен перевод `searchPlaceholderMobile` (EN/RU)
+- **Читаемость относительного времени** ✅ — создан `src/lib/ui/relativeTime.ts`, используется в MessageBubble/VoiceBubble/VideoBubble; форматы: "Just now", "2 min ago", "3 hours ago", "Yesterday 10:35", "Mon 14:20", "Oct 28 14:20"; переводы EN/RU в `common.relativeTime`
 - Быстрое "прочитано" свайпом
 
 ### 7.10 Визуальная регрессионная тест-система ✅ реализовано

@@ -48,6 +48,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
 
   const { videoNote } = msg;
   const displayTime = formatMsgTime(msg);
+  const displayTime = formatMsgTime(msg);
   if (!videoNote) return null;
 
   const renderMessageStatus = () => {
@@ -181,7 +182,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
             <span className="text-[9px]">Reply</span>
           </button>
           <div className="flex items-center gap-1.5">
-            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
             {renderMessageStatus()}
           </div>
         </div>
@@ -213,7 +214,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
               </button>
             )}
           </div>
-          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{msg.time}</span>
+          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
         </div>
       )}
     </div>
