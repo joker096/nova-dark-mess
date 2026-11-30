@@ -2685,6 +2685,7 @@
       "rarity": "Редкость",
       "totalSupply": "Всего экземпляров",
       "plan": "Premium план",
+      "edition": "Издание",
       "imageUrl": "URL изображения (опционально)",
       "animationUrl": "URL анимации (опционально)",
       "signed": "Подписано",

@@ -117,8 +117,8 @@ vi.mock('../lib/network/privacyMode', () => ({
   probeTor: async () => ({ ok: false, error: 'not running' }),
   createNetworkProfile: vi.fn(),
   applyNetworkProfile: vi.fn(),
-  buildNetworkProfileLink: vi.fn(),
-  parseNetworkProfileLink: vi.fn(),
+  buildNetworkProfileLink: vi.fn().mockResolvedValue('nova://network-profile?data=mock'),
+  parseNetworkProfileLink: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock('../lib/anon/transport', () => ({

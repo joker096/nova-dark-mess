@@ -2487,6 +2487,7 @@
       "rarity": "Rarity",
       "totalSupply": "Total Supply",
       "plan": "Premium Plan",
+      "edition": "Edition",
       "imageUrl": "Image URL (optional)",
       "animationUrl": "Animation URL (optional)",
       "signed": "Signed",

@@ -119,11 +119,9 @@ pub fn run() {
     ])
     .on_permission_request(|_, kind| match kind {
       tauri::webview::PermissionKind::Camera
-      | tauri::webview::PermissionKind::Microphone => {
-        tauri::webview::PermissionResponse::Allow
-      }
-      tauri::webview::PermissionKind::Geolocation => {
-        tauri::webview::PermissionResponse::Allow
+      | tauri::webview::PermissionKind::Microphone
+      | tauri::webview::PermissionKind::Geolocation => {
+        tauri::webview::PermissionResponse::Prompt
       }
       _ => tauri::webview::PermissionResponse::Default,
     })

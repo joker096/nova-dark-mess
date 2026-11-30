@@ -471,7 +471,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)]'
             }`}
             onClick={() => { setActiveTab('create'); setEditingSeries(null); setCreateForm({
-              id: '', name: '', description: '', icon: '🎁', occasion: 'just-because', rarity: 'common', totalSupply: 100, plan: 'premium_30', imageUrl: '', animationUrl: '', signWithKey: false,
+              id: '', name: '', description: '', icon: '🎁', occasion: 'just-because', rarity: 'common', totalSupply: 100, plan: 'premium_30', edition: 1, imageUrl: '', animationUrl: '', signWithKey: false,
             }); }}
           >
             <PlusIcon className="w-3.5 h-3.5 inline mr-1" />

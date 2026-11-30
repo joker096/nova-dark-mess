@@ -175,6 +175,7 @@ export class TransportManager {
     } catch (err) {
       this.consecutiveFailures++;
       if (this.consecutiveFailures >= this.options.failoverThreshold) {
+        console.warn(`TransportManager: failover triggered after ${this.consecutiveFailures} consecutive failures`);
         await this.failover();
       }
       throw err;
@@ -276,6 +277,7 @@ export class TransportManager {
     );
 
     if (available.length === 0) {
+      console.warn('TransportManager: no available backends for failover, status=blocked');
       this.status = 'blocked';
       this.markStatusDirty();
       this.notifyStatusChange();
@@ -286,6 +288,7 @@ export class TransportManager {
     available.sort((a, b) => a.priority - b.priority);
     const next = available[0];
 
+    console.warn(`TransportManager: failing over from ${current} to ${next.id} (priority=${next.priority})`);
     await this.disconnect();
     await this.connectToBackend(next.id);
     this.markStatusDirty();

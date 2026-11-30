@@ -2,14 +2,42 @@ const STORAGE_KEY = 'nova_pin_attempts_v1';
 const RESET_REQUEST_KEY = 'nova_pin_reset_request_v1';
 const MAX_DELAY_MS = 5 * 60 * 1000;
 const PIN_RESET_WAIT_MS = 7 * 24 * 60 * 60 * 1000;
+const PIN_STATE_MAC_KEY = 'nova_pin_state_mac_key';
 
 interface PinAttemptState {
   version: 1;
   failedAttempts: number;
   lockedUntil: number;
+  mac?: string;
 }
 
-function readState(): PinAttemptState {
+async function getMacKey(): Promise<CryptoKey> {
+  let stored = localStorage.getItem(PIN_STATE_MAC_KEY);
+  if (stored) {
+    const raw = Uint8Array.from(atob(stored), c => c.charCodeAt(0));
+    return crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+  }
+  const key = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256', length: 256 }, true, ['sign', 'verify']);
+  const raw = await crypto.subtle.exportKey('raw', key);
+  localStorage.setItem(PIN_STATE_MAC_KEY, btoa(String.fromCharCode(...new Uint8Array(raw))));
+  return key;
+}
+
+async function computeMac(state: Omit<PinAttemptState, 'mac'>): Promise<string> {
+  const key = await getMacKey();
+  const data = new TextEncoder().encode(JSON.stringify(state));
+  const mac = await crypto.subtle.sign('HMAC', key, data);
+  return btoa(String.fromCharCode(...new Uint8Array(mac)));
+}
+
+async function verifyMac(state: PinAttemptState): Promise<boolean> {
+  if (!state.mac) return false;
+  const { mac, ...stateWithoutMac } = state;
+  const expectedMac = await computeMac(stateWithoutMac);
+  return mac === expectedMac;
+}
+
+async function readState(): Promise<PinAttemptState> {
   let raw: string | null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
@@ -44,16 +72,24 @@ function readState(): PinAttemptState {
     throw new Error('PIN retry state has an unsupported format.');
   }
 
-  return {
+  const state: PinAttemptState = {
     version: 1,
     failedAttempts: value.failedAttempts,
     lockedUntil: value.lockedUntil,
+    mac: value.mac,
   };
+
+  if (!(await verifyMac(state))) {
+    throw new Error('PIN retry state MAC verification failed; refusing PIN verification.');
+  }
+
+  return state;
 }
 
-function writeState(state: PinAttemptState): void {
+async function writeState(state: PinAttemptState): Promise<void> {
+  const stateWithMac = { ...state, mac: await computeMac(state) };
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateWithMac));
   } catch (error) {
     throw new Error(
       `PIN retry state could not be saved: ${error instanceof Error ? error.message : String(error)}`,
@@ -61,24 +97,24 @@ function writeState(state: PinAttemptState): void {
   }
 }
 
-export function getPinLockoutUntil(now = Date.now()): number | null {
-  const { lockedUntil } = readState();
+export async function getPinLockoutUntil(now = Date.now()): Promise<number | null> {
+  const { lockedUntil } = await readState();
   return lockedUntil > now ? lockedUntil : null;
 }
 
-export function recordPinFailure(now = Date.now()): number | null {
-  const state = readState();
+export async function recordPinFailure(now = Date.now()): Promise<number | null> {
+  const state = await readState();
   const failedAttempts = Math.min(state.failedAttempts + 1, 32);
   const delay =
     failedAttempts < 3
       ? 0
       : Math.min(MAX_DELAY_MS, 1000 * 2 ** Math.min(failedAttempts - 3, 10));
   const lockedUntil = delay > 0 ? now + delay : 0;
-  writeState({ version: 1, failedAttempts, lockedUntil });
+  await writeState({ version: 1, failedAttempts, lockedUntil });
   return lockedUntil || null;
 }
 
-export function clearPinFailures(): void {
+export async function clearPinFailures(): Promise<void> {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch (error) {

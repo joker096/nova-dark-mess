@@ -447,7 +447,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           const enabledPin = Boolean(storedPinHash);
           setPinEnabled(enabledPin);
           setIsLocked(enabledPin);
-          setPinLockoutUntil(getPinLockoutUntil());
+          const lockoutUntil = await getPinLockoutUntil();
+          setPinLockoutUntil(lockoutUntil);
           setPinLengthState(localStorage.getItem(PIN_LENGTH_KEY) === '6' ? 6 : 4);
           setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
           const biometricId = await getBiometricCredentialId();
@@ -714,7 +715,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     (pin: string): Promise<boolean> =>
       runSerialized(async () => {
         if (!pinHash) return false;
-        const lockedUntil = getPinLockoutUntil();
+        const lockedUntil = await getPinLockoutUntil();
         setPinLockoutUntil(lockedUntil);
         if (lockedUntil !== null) return false;
 
@@ -726,7 +727,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         );
 
         if (!result.ok) {
-          setPinLockoutUntil(recordPinFailure());
+          const newLockout = await recordPinFailure();
+          setPinLockoutUntil(newLockout);
           return false;
         }
 
@@ -745,7 +747,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setPinHash(result.hash);
         }
 
-        clearPinFailures();
+        await clearPinFailures();
         setPinLockoutUntil(null);
 
         // F2.2: unwrap the PIN-wrapped master key into memory so message
@@ -763,7 +765,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const removePin = useCallback(async (): Promise<void> => {
-    clearPinFailures();
+    await clearPinFailures();
     const kc = createKeychain();
     await kc.remove(KEYCHAIN_SERVICE, PIN_HASH_KEY);
     await kc.remove(KEYCHAIN_SERVICE, PIN_ENABLED_KEY);
@@ -794,7 +796,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!isPinResetAllowedBase()) {
       throw new Error('PIN reset not yet allowed. Wait 7 days after request.');
     }
-    clearPinFailures();
+    await clearPinFailures();
     clearPinResetRequest();
     const kc = createKeychain();
     await kc.remove(KEYCHAIN_SERVICE, PIN_HASH_KEY);

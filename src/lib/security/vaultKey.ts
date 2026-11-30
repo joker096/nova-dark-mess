@@ -35,13 +35,17 @@ const WRAP_SALT_KEY = 'nova_wrap_salt';
  *
  * The verifier is salted with a per-process random value and the plain PIN is
  * not kept, so a heap snapshot does not reveal it.
+ *
+ * The cache has a TTL to limit exposure if memory is dumped.
  */
-let unwrappedCache: { key: string; pinVerifier: string } | null = null;
+let unwrappedCache: { key: string; pinVerifier: string; timestamp: number } | null = null;
 
 const CACHE_VERIFIER_SALT = (() => {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 })();
+
+const VAULT_CACHE_TTL_MS = 30 * 60 * 1000;
 
 /** Clear all in-memory vault caches. Call on PIN removal or logout. */
 export function clearVaultCache(): void {
@@ -122,9 +126,14 @@ export async function unwrapMasterKey(pin: string): Promise<string | null> {
   // when the supplied PIN is the one that produced it; a different PIN drops the
   // entry and falls through to real decryption below.
   if (unwrappedCache !== null) {
-    const expected = await pinVerifier(pin);
-    if (verifiersEqual(expected, unwrappedCache.pinVerifier)) return unwrappedCache.key;
-    unwrappedCache = null;
+    const now = Date.now();
+    if (now - unwrappedCache.timestamp > VAULT_CACHE_TTL_MS) {
+      unwrappedCache = null;
+    } else {
+      const expected = await pinVerifier(pin);
+      if (verifiersEqual(expected, unwrappedCache.pinVerifier)) return unwrappedCache.key;
+      unwrappedCache = null;
+    }
   }
 
   const kc = createKeychain();
@@ -145,7 +154,7 @@ export async function unwrapMasterKey(pin: string): Promise<string | null> {
   const wrappingKey = await deriveWrappingKey(pin, parsed.salt, params);
   try {
     const decrypted = await decryptAESGCM({ ciphertext: parsed.ciphertext, iv: parsed.iv }, wrappingKey);
-    unwrappedCache = { key: decrypted, pinVerifier: await pinVerifier(pin) };
+    unwrappedCache = { key: decrypted, pinVerifier: await pinVerifier(pin), timestamp: Date.now() };
     return decrypted;
   } catch {
     unwrappedCache = null;

@@ -12,6 +12,37 @@ import { selectRelaysForContact, shouldRotateQueue, nextRelay } from '../anon/re
 import { isOnionUrl, checkTorRunning, type TorCheckResult } from '../anon/tor';
 
 const DEEP_LINK_SCHEME = 'nova';
+const PROFILE_SIGNING_KEY = 'nova_network_profile_signing_key';
+
+async function getOrCreateSigningKey(): Promise<CryptoKey> {
+  const stored = localStorage.getItem(PROFILE_SIGNING_KEY);
+  if (stored) {
+    const raw = Uint8Array.from(atob(stored), c => c.charCodeAt(0));
+    return crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+  }
+  const key = await crypto.subtle.generateKey({ name: 'HMAC', hash: 'SHA-256', length: 256 }, true, ['sign', 'verify']);
+  const raw = await crypto.subtle.exportKey('raw', key);
+  localStorage.setItem(PROFILE_SIGNING_KEY, btoa(String.fromCharCode(...new Uint8Array(raw))));
+  return key;
+}
+
+async function signProfile(profile: NetworkProfile): Promise<string> {
+  const key = await getOrCreateSigningKey();
+  const data = new TextEncoder().encode(JSON.stringify({ ...profile, signature: undefined }));
+  const sig = await crypto.subtle.sign('HMAC', key, data);
+  return btoa(String.fromCharCode(...new Uint8Array(sig)));
+}
+
+async function verifyProfileSignature(profile: NetworkProfile, signature: string): Promise<boolean> {
+  try {
+    const key = await getOrCreateSigningKey();
+    const data = new TextEncoder().encode(JSON.stringify({ ...profile, signature: undefined }));
+    const sigBytes = Uint8Array.from(atob(signature), c => c.charCodeAt(0));
+    return crypto.subtle.verify('HMAC', key, sigBytes, data);
+  } catch {
+    return false;
+  }
+}
 
 export type PresenceTtl = 'short' | 'normal' | 'long';
 
@@ -47,6 +78,8 @@ export interface NetworkProfile {
   turnServers: RTCIceServer[];
   torEnabled: boolean;
   torSocksPort: number;
+  /** HMAC-SHA256 signature of the profile (excluding this field) for integrity verification. */
+  signature?: string;
   /** Build-time defaults (from VITE_* env) — included so profile works across deployments. */
   defaults: {
     relayEndpoints: RelayEndpoint[];
@@ -304,15 +337,18 @@ export function applyNetworkProfile(profile: NetworkProfile, currentPrefs: Priva
 }
 
 /** Generate a shareable deep link containing the network profile. */
-export function buildNetworkProfileLink(profile: NetworkProfile): string {
+export async function buildNetworkProfileLink(profile: NetworkProfile): Promise<string> {
+  const profileToSign = { ...profile, signature: undefined };
+  const signature = await signProfile(profileToSign);
+  const signedProfile = { ...profileToSign, signature };
   const base = `${DEEP_LINK_SCHEME}://network-profile`;
   const params = new URLSearchParams();
-  params.set('data', btoa(JSON.stringify(profile)));
+  params.set('data', btoa(JSON.stringify(signedProfile)));
   return `${base}?${params.toString()}`;
 }
 
 /** Parse a network profile from a deep link. */
-export function parseNetworkProfileLink(url: string): NetworkProfile | null {
+export async function parseNetworkProfileLink(url: string): Promise<NetworkProfile | null> {
   try {
     const parsed = new URL(url);
     if (parsed.hostname !== 'network-profile') return null;
@@ -320,6 +356,9 @@ export function parseNetworkProfileLink(url: string): NetworkProfile | null {
     if (!data) return null;
     const profile = JSON.parse(atob(data)) as NetworkProfile;
     if (profile.version !== 1) return null;
+    if (!profile.signature) return null;
+    const valid = await verifyProfileSignature(profile, profile.signature);
+    if (!valid) return null;
     return profile;
   } catch {
     return null;

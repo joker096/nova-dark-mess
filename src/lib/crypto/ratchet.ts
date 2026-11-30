@@ -70,6 +70,8 @@ export interface RatchetState {
   peerFingerprint: string | null;
   /** Generation of the session keys, incremented by coordinated re-keying. */
   sessionGeneration?: number;
+  /** Timestamp of last DH ratchet (ms) for rate limiting. */
+  lastDhRatchetTime?: number;
 }
 
 export interface PreKeyBundleExtensions {
@@ -84,6 +86,7 @@ const X3DH_INFO = encoder.encode('NovaX3DH-v2');
 const ROOT_INFO = encoder.encode('NovaRatchetRoot-v2');
 const X3DH_PREFIX = new Uint8Array(32).fill(0xff);
 const MAX_SKIPPED_MESSAGES = 100;
+const MIN_DH_RATCHET_INTERVAL_MS = 1000;
 
 function concatBytes(...arrays: Uint8Array[]): Uint8Array {
   const total = arrays.reduce((sum, arr) => sum + arr.length, 0);
@@ -190,6 +193,11 @@ async function initiatorSharedSecret(
   // broken. PQ-only strength is not claimed.
   const pqKem = (bundle as PreKeyBundleWithPq).pqKem;
   if (pqKem) {
+    // Validate ML-KEM-768 public key format (1184 bytes raw = ~1579 base64 chars)
+    const pqKemBytes = base64ToBuffer(pqKem);
+    if (pqKemBytes.length !== 1184) {
+      throw new Error('Invalid ML-KEM-768 public key size');
+    }
     const { ciphertextB64, sharedSecret: pqShared } = pqEncapsulate(pqKem);
     return {
       sharedSecret: hkdf(
@@ -474,8 +482,14 @@ export async function ratchetDecryptMessage(
   }
 
   if (payload.ephemeralPublicKey !== nextState.dhRemotePublic) {
+    const now = Date.now();
+    const lastRatchet = nextState.lastDhRatchetTime ?? 0;
+    if (now - lastRatchet < MIN_DH_RATCHET_INTERVAL_MS) {
+      throw new Error('DH ratchet rate limit exceeded');
+    }
     skipMessageKeys(nextState, payload.previousChainLength);
     performDhRatchet(nextState, payload.ephemeralPublicKey);
+    nextState.lastDhRatchetTime = now;
   }
 
   if (payload.sequenceNumber < nextState.recvCount) {
