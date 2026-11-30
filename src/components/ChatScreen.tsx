@@ -1671,7 +1671,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
   const [deletedUndo, setDeletedUndo] = useState<{ message: ChatMessage; index: number } | null>(null);
   const undoDeleteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const setHighlightedMsgIdRef = useRef<(id: string | ((curr: string) => string)) => void>(() => {});
+  const setHighlightedMsgIdRef = useRef<(id: string | null | ((curr: string | null) => string | null)) => void>(() => {});
   const [activeHeaderTab, setActiveHeaderTab] = useState<'chat' | 'gallery'>('chat');
 
   useEffect(() => {
