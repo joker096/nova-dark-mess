@@ -12,8 +12,9 @@ import { SettingsSection, IconSegmented, type IconSegmentOption } from '../setti
 import { Typography } from '../../../lib/ui';
 import { LanguageSwitcher } from '../../../components/LanguageSwitcher';
 import { CryptoCheckoutModal } from '../../../components/CryptoCheckoutModal';
-import {
-  IconSun as SunIcon,
+import { DoodleBackground } from '../../../components/DoodleBackground';
+import { WALLPAPER_OPTIONS, type WallpaperId } from '../../../data/wallpapers';
+import { IconSun as SunIcon,
   IconMoon as MoonIcon,
   IconDeviceDesktop as MonitorIcon,
   IconLanguage as LanguageIcon,
@@ -22,6 +23,7 @@ import {
   IconHandClick as HandIcon,
   IconLock as LockIcon,
   IconCheck as CheckIcon,
+  IconPhoto as ImageIcon,
 } from '@tabler/icons-react';
 
 type ThemeOption = {
@@ -300,8 +302,96 @@ export const GeneralTab = React.memo(function GeneralTab() {
       </SettingsSection>
 
       <SettingsSection
+        title={t('settings.chatWallpaper')}
+        icon={<ImageIcon className="w-3.5 h-3.5" />}
+      >
+        <div className="space-y-3 px-1">
+          <div className="py-2">
+            <Typography.Label as="label" className="block mb-1.5">{t('settings.wallpaper')} </Typography.Label>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('settings.wallpaper')}>
+              {WALLPAPER_OPTIONS.map((item) => {
+                const isSelected = state.app.wallpaperId === item.id;
+                const isLocked = item.premium === true && !premium;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    aria-disabled={isLocked}
+                    disabled={isLocked}
+                    onClick={() => {
+                      if (isLocked) { checkout(); return; }
+                      updateAppSetting('wallpaperId', item.id);
+                    }}
+                    className={`relative rounded-xl overflow-hidden border p-1 cursor-pointer transition-all duration-200 group ${isSelected
+                      ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/40 shadow-lg shadow-[var(--nova-accent-color)]/15'
+                      : 'border-[var(--nova-border-subtle)] hover:border-[var(--nova-border-color)]'
+                    } ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  >
+                    <div className="relative h-20 rounded-lg overflow-hidden">
+                      <DoodleBackground wallpaperId={item.id as WallpaperId} intensity={50} className="h-full w-full" />
+                      <div className="absolute inset-0 bg-black/20" />
+                    </div>
+                    <div className="absolute top-1 right-1 flex items-center gap-1">
+                      {isLocked && (
+                        <span className="px-1 py-0.5 rounded-full bg-black/50 text-amber-300 text-[9px] border border-amber-400/40">
+                          <LockIcon className="w-2.5 h-2.5" /> Premium
+                        </span>
+                      )}
+                      {isSelected && (
+                        <span className="w-3 h-3 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-on-accent)] shadow-md">
+                          <CheckIcon className="w-2 h-2 stroke-[2]" />
+                        </span>
+                      )}
+                    </div>
+                    <Typography.Caption className="absolute bottom-1 left-1 z-10 bg-black/40 backdrop-blur text-xs text-white px-1.5 py-0.5 rounded">
+                      {item.name}
+                    </Typography.Caption>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="py-2">
+            <div className="flex items-center justify-between mb-1.5 px-1">
+              <Typography.Label as="label">{t('settings.wallpaperIntensity')}</Typography.Label>
+              <Typography.Caption className="text-[var(--nova-text-muted)]">{state.app.wallpaperIntensity}%</Typography.Caption>
+            </div>
+            <input
+              type="range"
+              min="20"
+              max="100"
+              step="5"
+              value={state.app.wallpaperIntensity}
+              onChange={(e) => updateAppSetting('wallpaperIntensity', Number(e.target.value))}
+              className="w-full h-1.5 bg-[var(--nova-overlay-medium)] rounded-lg appearance-none cursor-pointer accent-[var(--nova-accent-color)]"
+            />
+            <div className="flex justify-between px-1 text-[9px] text-[var(--nova-text-muted)] mt-0.5">
+              <span>{t('settings.wallpaperSubtle', { defaultValue: 'Subtle' })}</span>
+              <span>{t('settings.wallpaperVivid', { defaultValue: 'Vivid' })}</span>
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)]">
+            <DoodleBackground
+              wallpaperId={state.app.wallpaperId as WallpaperId}
+              intensity={state.app.wallpaperIntensity}
+              className="h-24 rounded-xl overflow-hidden relative"
+            />
+            <div className="absolute inset-0 bg-black/30 backdrop-blur-md flex items-center justify-center">
+              <Typography.Caption className="text-white font-medium">
+                {t('settings.livePreview', { defaultValue: 'Live Preview' })}
+              </Typography.Caption>
+            </div>
+          </div>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
         title={t('settings.premium')}
-        icon={<SparklesIcon className="w-3.5 h-3.5" />}
       >
         <div className="space-y-3 px-1">
           <Typography.Body size="sm">{t('settings.premiumDesc')}</Typography.Body>

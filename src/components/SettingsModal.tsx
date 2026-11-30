@@ -238,10 +238,10 @@ const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: React.Rea
 ];
 
 const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string }> = [
-  { value: 'default', grad: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]' },
-  { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
-  { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
-  { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
+  { value: 'default', grad: 'from-[var(--nova-chat-theme-default-from)] to-[var(--nova-chat-theme-default-to)]' },
+  { value: 'sapphire', grad: 'from-[var(--nova-chat-theme-sapphire-from)] to-[var(--nova-chat-theme-sapphire-to)]' },
+  { value: 'amethyst', grad: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]' },
+  { value: 'emerald', grad: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]' },
 ];
 
 const loadPrefs = (): Prefs => {
@@ -1385,7 +1385,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const nextPrefs = { ...privacyPrefs, metadataMinimization: false, webrtcRelayOnly: false, torEnabled: false, relayEndpoints: [], turnServers: [] };
       setPrivacyPrefs(nextPrefs);
       savePrivacyPrefs(nextPrefs);
-      const nextSocial = { lastSeen: 'contacts' as PrivacyScope, profilePhoto: 'contacts' as PrivacyScope, calls: 'contacts' as PrivacyScope, groupsAndChannels: 'contacts' as PrivacyScope, phoneNumber: 'nobody' as PrivacyScope, phoneAccess: [] as string[], blockedUsers: [] as string[], exceptions: {} as Record<string, PrivacyScope> };
+      const nextSocial = { lastSeen: 'contacts' as PrivacyScope, profilePhoto: 'contacts' as PrivacyScope, calls: 'contacts' as PrivacyScope, groupsAndChannels: 'contacts' as PrivacyScope, phoneNumber: 'nobody' as PrivacyScope, status: 'contacts' as PrivacyScope, phoneAccess: [] as string[], blockedUsers: [] as string[], exceptions: {} as Record<string, PrivacyScope> };
       setSocialPrivacyState(nextSocial);
       setSocialPrivacy('lastSeen', 'contacts');
       setSocialPrivacy('profilePhoto', 'contacts');
@@ -1397,7 +1397,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const nextPrefs = { ...privacyPrefs, metadataMinimization: true, webrtcRelayOnly: true, torEnabled: false, relayEndpoints: [{ id: 'relay_default', url: 'https://relay.example.com', operator: 'Example' }], turnServers: [] };
       setPrivacyPrefs(nextPrefs);
       savePrivacyPrefs(nextPrefs);
-      const nextSocial = { lastSeen: 'contacts' as PrivacyScope, profilePhoto: 'contacts' as PrivacyScope, calls: 'contacts' as PrivacyScope, groupsAndChannels: 'contacts' as PrivacyScope, phoneNumber: 'nobody' as PrivacyScope, phoneAccess: [] as string[], blockedUsers: [] as string[], exceptions: {} as Record<string, PrivacyScope> };
+      const nextSocial = { lastSeen: 'contacts' as PrivacyScope, profilePhoto: 'contacts' as PrivacyScope, calls: 'contacts' as PrivacyScope, groupsAndChannels: 'contacts' as PrivacyScope, phoneNumber: 'nobody' as PrivacyScope, status: 'contacts' as PrivacyScope, phoneAccess: [] as string[], blockedUsers: [] as string[], exceptions: {} as Record<string, PrivacyScope> };
       setSocialPrivacyState(nextSocial);
       setSocialPrivacy('lastSeen', 'contacts');
       setSocialPrivacy('profilePhoto', 'contacts');
@@ -1409,7 +1409,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const nextPrefs = { ...privacyPrefs, metadataMinimization: true, webrtcRelayOnly: true, torEnabled: true, relayEndpoints: [{ id: 'relay_default', url: 'https://relay.example.com', operator: 'Example' }], turnServers: [{ urls: 'turn:relay.example.com' }] };
       setPrivacyPrefs(nextPrefs);
       savePrivacyPrefs(nextPrefs);
-      const nextSocial = { lastSeen: 'nobody' as PrivacyScope, profilePhoto: 'nobody' as PrivacyScope, calls: 'nobody' as PrivacyScope, groupsAndChannels: 'contacts' as PrivacyScope, phoneNumber: 'nobody' as PrivacyScope, phoneAccess: [] as string[], blockedUsers: [] as string[], exceptions: {} as Record<string, PrivacyScope> };
+      const nextSocial = { lastSeen: 'nobody' as PrivacyScope, profilePhoto: 'nobody' as PrivacyScope, calls: 'nobody' as PrivacyScope, groupsAndChannels: 'contacts' as PrivacyScope, phoneNumber: 'nobody' as PrivacyScope, status: 'nobody' as PrivacyScope, phoneAccess: [] as string[], blockedUsers: [] as string[], exceptions: {} as Record<string, PrivacyScope> };
       setSocialPrivacyState(nextSocial);
       setSocialPrivacy('lastSeen', 'nobody');
       setSocialPrivacy('profilePhoto', 'nobody');

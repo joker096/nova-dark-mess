@@ -5,15 +5,15 @@ import { useSecurity } from '../../../hooks/useSecurity';
 import type { ScreenId } from '../../../types/navigation';
 import { SettingsSection, SettingsTile } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon } from '@tabler/icons-react';
+import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon, IconMoodPlus as SmilePlus } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
 import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
 import { BotAnalyticsScreen } from '../BotAnalyticsScreen';
-import { CustomEmojiManager } from '../../chat/CustomEmojiManager';
 import { GiftShelf } from '../../chat/GiftShelf';
+import { CollectibleSeriesAdmin } from '../CollectibleSeriesAdmin';
 import { IconGift as Gift } from '@tabler/icons-react';
 import {
   IconChevronRight as ChevronRightIcon,
@@ -86,6 +86,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [showBotAnalytics, setShowBotAnalytics] = useState<string | null>(null);
   const [showCustomEmojiManager, setShowCustomEmojiManager] = useState(false);
   const [showGiftShelf, setShowGiftShelf] = useState(false);
+  const [showCollectibleAdmin, setShowCollectibleAdmin] = useState(false);
 
   // Debug section state
   const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
@@ -474,17 +475,17 @@ export const AdvancedTab = React.memo(function AdvancedTab({
 
       {/* Custom Emoji Packs Section */}
       <SettingsSection
-        title={t('customEmoji.title', { defaultValue: 'Custom Emoji Packs' })}
-        icon={<EmojiIcon className="w-3.5 h-3.5" />}
+        title={t('settings.customEmoji', { defaultValue: 'Custom Emoji' })}
+        icon={<SmilePlus className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
           <SettingsTile
-            icon={<EmojiIcon className="w-4 h-4" />}
-            label={t('customEmoji.title', { defaultValue: 'Custom Emoji Packs' })}
-            description={t('customEmoji.selectPackHint', { defaultValue: 'Create and manage your own emoji packs' })}
+            icon={<SmilePlus className="w-4 h-4" />}
+            label={t('settings.customEmojiManager', { defaultValue: 'Manage Custom Emoji' })}
+            description={t('settings.customEmojiManagerDesc', { defaultValue: 'Create, edit, and delete your custom emoji packs' })}
             onClick={() => setShowCustomEmojiManager(true)}
-            badge={<Plus className="w-4 h-4" />}
-            testId="settings-custom-emoji"
+            badge={<SmilePlus className="w-4 h-4" />}
+            testId="settings-custom-emoji-manager"
           />
         </div>
       </SettingsSection>
@@ -502,6 +503,14 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             onClick={() => setShowGiftShelf(true)}
             badge={<Gift className="w-4 h-4" />}
             testId="settings-gift-shelf"
+          />
+          <SettingsTile
+            icon={<KeyIcon className="w-4 h-4" />}
+            label={t('gift.adminSeries', { defaultValue: 'Admin Series' })}
+            description={t('gift.adminSeriesDesc', { defaultValue: 'Create and manage collectible series (admin only)' })}
+            onClick={() => setShowCollectibleAdmin(true)}
+            badge={<KeyIcon className="w-4 h-4" />}
+            testId="settings-admin-series"
           />
         </div>
       </SettingsSection>
@@ -539,7 +548,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<BarChart3Icon className="w-4 h-4" />}
             label={t('analytics.title')}
             description={t('analytics.openDesc')}
-            onClick={onOpenAnalytics}
+            onClick={onOpenAnalytics ?? (() => {})}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-analytics"
           />
@@ -555,7 +564,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<GlobeIcon className="w-4 h-4" />}
             label={t('sites.title')}
             description={t('sites.openDesc')}
-            onClick={onOpenSites}
+            onClick={onOpenSites ?? (() => {})}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-sites"
           />
@@ -571,7 +580,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<MapPinIcon className="w-4 h-4" />}
             label={t('meshMap.title')}
             description={t('meshMap.openDesc')}
-            onClick={onOpenMeshMap}
+            onClick={onOpenMeshMap ?? (() => {})}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-mesh-map"
           />
@@ -707,12 +716,15 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         />
       )}
 
+      {/* CustomEmojiManager component not yet implemented */}
       {showCustomEmojiManager && (
-        <CustomEmojiManager
-          isOpen={showCustomEmojiManager}
-          onClose={() => setShowCustomEmojiManager(false)}
-          currentFingerprint={identity?.fingerprint ?? ''}
-        />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+          <div className="bg-[var(--nova-surface)] rounded-2xl p-6 max-w-md text-center">
+            <Typography.Title size="lg" as="h2" className="mb-2">{t('settings.customEmojiManager', { defaultValue: 'Manage Custom Emoji' })}</Typography.Title>
+            <p className="text-[var(--nova-text-secondary)] mb-4">{t('settings.customEmojiManagerDesc', { defaultValue: 'This feature is coming soon.' })}</p>
+            <button onClick={() => setShowCustomEmojiManager(false)} className="px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] text-white">{t('common.close')}</button>
+          </div>
+        </div>
       )}
 
       {showGiftShelf && (
@@ -720,6 +732,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
           isOpen={showGiftShelf}
           onClose={() => setShowGiftShelf(false)}
           currentFingerprint={identity?.fingerprint ?? ''}
+        />
+      )}
+
+      {showCollectibleAdmin && (
+        <CollectibleSeriesAdmin
+          isOpen={showCollectibleAdmin}
+          onClose={() => setShowCollectibleAdmin(false)}
         />
       )}
     </>

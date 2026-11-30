@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconPlus as Plus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconBell as Bell, IconBellOff as BellOff, IconClock as Clock, IconCopy as Copy, IconCheck as Check, IconRadio as Radio, IconMoodPlus as SmilePlus, IconPencil as PenSquare, IconX as X, IconEye as Eye, IconEyeOff as EyeOff, IconLock as Lock, IconBookmark as Bookmark, IconLanguage as Language, IconFlag as Flag, IconCalendar as Calendar, IconPin as Pin, IconMapPinOff as PinOff, IconUsers as Users, IconHeart as Heart, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconDownload as Download, IconMessageShare as MessageShare, IconMessageCircle as MessageCircle, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconChartBar as BarChart3, IconSelector as ChevronsUpDown, IconDotsVertical as MoreVertical, IconClick as MousePointerClick, IconPlayerPlay as Play, IconTrash as TrashX } from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconPlus as Plus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconBell as Bell, IconBellOff as BellOff, IconClock as Clock, IconCopy as Copy, IconCheck as Check, IconRadio as Radio, IconMoodPlus as SmilePlus, IconPencil as PenSquare, IconX as X, IconEye as Eye, IconEyeOff as EyeOff, IconLock as Lock, IconBookmark as Bookmark, IconLanguage as Language, IconFlag as Flag, IconCalendar as Calendar, IconPin as Pin, IconMapPinOff as PinOff, IconUsers as Users, IconHeart as Heart, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconDownload as Download, IconMessageShare as MessageShare, IconMessageCircle as MessageCircle, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconChartBar as BarChart3, IconSelector as ChevronsUpDown, IconDotsVertical as MoreVertical, IconClick as MousePointerClick, IconPlayerPlay as Play, IconTrash as TrashX, IconPhotoVideo as PhotoVideo, IconPhoto as Photo, IconVideo as Video, IconLayoutGrid as Grid, IconLayoutGrid as GridAlt } from '@tabler/icons-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
-import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar } from '../lib/ui';
+import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar, Typography } from '../lib/ui';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
 import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
@@ -12,11 +12,14 @@ import type {
   ChannelPostDraft} from '../types/messenger';
 import type { AdCampaign } from '../lib/ads/types';
 import { DoodleBackground } from './DoodleBackground';
+import type { WallpaperId } from '../data/wallpapers';
 import { useLanguage } from '../context/LanguageContext';
+import { useSettings } from '../context/SettingsContext';
 import { usePremium } from '../hooks/usePremium';
 import { useChannelAccess } from '../hooks/useChannelAccess';
 import { useChannelFeed } from '../hooks/useChannelFeed';
 import { useGrantDaemonStatus } from '../hooks/useChannelGrantDaemon';
+import { useChannelSubscribers } from '../hooks/useChannelSubscribers';
 import { PaidChannelPaywall } from './PaidChannelPaywall';
 
 import { ChannelSwitcherModal } from './ChannelSwitcherModal';
@@ -153,6 +156,178 @@ const OwnerGrantPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
   );
 };
 
+const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
+  const { t } = useLanguage();
+
+  if (!channelId) {
+    return (
+      <div className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)]">
+        {t('channel.paid.channelIdRequired', 'Channel ID is required')}
+      </div>
+    );
+  }
+
+  const { subscribers, currentEpoch, loading, error, revokeSubscriber, rotateEpoch, refresh } = useChannelSubscribers(channelId);
+  const [revokingFp, setRevokingFp] = useState<string | null>(null);
+  const [rotating, setRotating] = useState(false);
+
+  const handleRevoke = async (fp: string, rotate = true) => {
+    setRevokingFp(fp);
+    try {
+      await revokeSubscriber(fp, rotate);
+    } finally {
+      setRevokingFp(null);
+    }
+  };
+
+  const handleRotateEpoch = async () => {
+    setRotating(true);
+    try {
+      await rotateEpoch();
+    } finally {
+      setRotating(false);
+    }
+  };
+
+  const formatStatus = (status: string) => {
+    switch (status) {
+      case 'active': return t('channel.paid.statusActive', 'Active');
+      case 'expired': return t('channel.paid.statusExpired', 'Expired');
+      case 'revoked': return t('channel.paid.statusRevoked', 'Revoked');
+      case 'pending_grant': return t('channel.paid.statusPending', 'Pending');
+      default: return status;
+    }
+  };
+
+  if (loading && subscribers.length === 0) {
+    return (
+      <div className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)]">
+        {t('channel.paid.loadingSubscribers', 'Loading subscribers...')}
+      </div>
+    );
+  }
+
+  // Show distinct auth error
+  if (error === 'Authentication required') {
+    return (
+      <div className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-warning)]">
+        {t('channel.paid.authRequired', 'Please authenticate to manage subscribers')}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-testid="channel-subscriber-management"
+      className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
+        <span className="font-semibold">
+          {t('channel.paid.subscriberManagement', 'Subscriber Management')}
+        </span>
+        <span className="text-[var(--nova-text-muted)]">
+          {t('channel.paid.currentEpoch', { epoch: currentEpoch, defaultValue: 'Epoch {{epoch}}' })}
+        </span>
+        <button
+          type="button"
+          onClick={handleRotateEpoch}
+          disabled={rotating || loading}
+          className="ml-auto rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 px-3 py-1 text-[11px] font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 disabled:opacity-50 transition"
+        >
+          {rotating ? t('channel.paid.rotating', 'Rotating...') : t('channel.paid.rotateEpoch', 'Rotate Epoch')}
+        </button>
+        <button
+          type="button"
+          onClick={refresh}
+          disabled={loading}
+          className="rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] px-3 py-1 text-[11px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-strong)] disabled:opacity-50 transition"
+        >
+          {t('common.refresh', 'Refresh')}
+        </button>
+      </div>
+
+      {error && (
+        <p className="mb-2 text-[var(--nova-danger)]">{error}</p>
+      )}
+
+      {subscribers.length === 0 && !loading && (
+        <p className="text-center text-[var(--nova-text-muted)]">
+          {t('channel.paid.noSubscribers', 'No subscribers yet')}
+        </p>
+      )}
+
+      <div className="max-h-[300px] overflow-y-auto">
+        <table className="w-full text-left text-[11px]">
+          <thead>
+            <tr className="border-b border-[var(--nova-border-subtle)]">
+              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
+                {t('channel.paid.subscriberFingerprint', 'Subscriber')}
+              </th>
+              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
+                {t('channel.paid.subscriberStatus', 'Status')}
+              </th>
+              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
+                {t('channel.paid.subscriberExpires', 'Expires')}
+              </th>
+              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
+                {t('channel.paid.subscriberEpoch', 'Epoch')}
+              </th>
+              <th className="pb-1 font-semibold text-[var(--nova-text-muted)]">
+                {t('channel.paid.actions', 'Actions')}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {subscribers.map((sub) => (
+              <tr key={sub.fp} className="border-b border-[var(--nova-border-subtle)]/50 last:border-0">
+                <td className="py-1.5 pr-3 font-mono text-[10px] text-[var(--nova-text-primary)]">
+                  {sub.fp.slice(0, 12)}…
+                </td>
+                <td className="py-1.5 pr-3">
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                      sub.status === 'active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' :
+                      sub.status === 'expired' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' :
+                      sub.status === 'revoked' ? 'bg-red-500/15 text-red-400 border border-red-500/30' :
+                      'bg-blue-500/15 text-blue-400 border border-blue-500/30'
+                    }`}
+                  >
+                    {formatStatus(sub.status)}
+                  </span>
+                </td>
+                <td className="py-1.5 pr-3 text-[var(--nova-text-secondary)]">
+                  {sub.expiresAt > 0 ? new Date(sub.expiresAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : t('channel.paid.never', 'Never')}
+                </td>
+                <td className="py-1.5 pr-3 text-[var(--nova-text-secondary)]">
+                  {sub.epoch !== null ? `#${sub.epoch}` : t('channel.paid.noEpoch', '—')}
+                </td>
+                <td className="py-1.5">
+                  {sub.status === 'active' && (
+                    <button
+                      type="button"
+                      onClick={() => handleRevoke(sub.fp, true)}
+                      disabled={revokingFp === sub.fp || loading}
+                      className="rounded-lg bg-red-600/20 border border-red-600/30 px-2 py-0.5 text-[10px] font-medium text-red-400 hover:bg-red-600/30 disabled:opacity-50 transition"
+                      data-testid={`revoke-${sub.fp}`}
+                    >
+                      {revokingFp === sub.fp ? t('channel.paid.revoking', 'Revoking...') : t('channel.paid.revoke', 'Revoke')}
+                    </button>
+                  )}
+                  {sub.status !== 'active' && (
+                    <span className="text-[10px] text-[var(--nova-text-muted)]">
+                      {t('channel.paid.noAction', '—')}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
 export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onBack,
   channelId,
@@ -183,6 +358,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onSetDiscussionGroup,
 }) => {
   const { t, language } = useLanguage();
+  const { state: settingsState } = useSettings();
   const { checkout, canUse } = usePremium();
   const fallbackChannels = useMemo(() => [createDefaultChannel()], []);
   const availableChannels = channels ?? fallbackChannels;
@@ -398,6 +574,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [showJumpToLatest, setShowJumpToLatest] = useState(false);
   const [statsPanelOpen, setStatsPanelOpen] = useState(false);
   const [adminsPanelOpen, setAdminsPanelOpen] = useState(false);
+  const [postAnalyticsOpen, setPostAnalyticsOpen] = useState<ChannelPost | null>(null);
   const [statsPeriod, setStatsPeriod] = useState<'7d' | '30d' | 'all'>('30d');
 
   // A deep link can point at one post's comments; jump to its day and open it.
@@ -427,6 +604,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [lightbox, setLightbox] = useState<{ images: string[]; index: number } | null>(null);
   const [mediaScale, setMediaScale] = useState(1);
   const [mediaPosition, setMediaPosition] = useState({ x: 0, y: 0 });
+  const [mediaGalleryOpen, setMediaGalleryOpen] = useState(false);
+  const [mediaGalleryFilter, setMediaGalleryFilter] = useState<'all' | 'photos' | 'videos'>('all');
   const toastTimer = useRef<number | null>(null);
   const postsScrollRef = useRef<HTMLDivElement | null>(null);
   const dayHeaderRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -988,7 +1167,10 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   if (!channel) {
     return (
       <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
-        <DoodleBackground />
+        <DoodleBackground
+          wallpaperId={(settingsState?.app.wallpaperId as WallpaperId) ?? 'neon-nebula'}
+          intensity={settingsState?.app.wallpaperIntensity ?? 70}
+        />
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
             <Radio className="h-5 w-5" />
@@ -1157,6 +1339,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     />
                   }
                   items={[
+                    {
+                      key: 'mediaGallery',
+                      label: t('channel.mediaGallery', 'Media Gallery'),
+                      icon: <PhotoVideo />,
+                      onSelect: () => setMediaGalleryOpen(true),
+                    },
                     {
                       key: 'share',
                       label: t('common.share'),
@@ -1543,11 +1731,17 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               onRefresh={() => {
                 void channelAccess.refresh();
               }}
+              onCheckout={(planId) => {
+                void channelAccess.requestCheckout(planId).catch(() => undefined);
+              }}
             />
           </div>
         )}
         {channel?.access === 'paid' && channel.isOwned && (
-          <OwnerGrantPanel channelId={channel.id} />
+          <>
+            <OwnerGrantPanel channelId={channel.id} />
+            <SubscriberManagementPanel channelId={channel.id} />
+          </>
         )}
         <div className="flex items-center justify-end px-1">
           <span className="text-[10px] text-[var(--nova-text-muted)]">
@@ -2299,6 +2493,140 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         </div>
       )}
 
+      {/* Media Gallery Modal */}
+      {mediaGalleryOpen && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in"
+          onClick={() => setMediaGalleryOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="media-gallery-title"
+        >
+          <div
+            className="w-full max-w-5xl max-h-[90vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+                  <PhotoVideo className="w-5 h-5" />
+                </div>
+                <div>
+                  <Typography.Title size="lg" as="h2" id="media-gallery-title" className="tracking-tight">
+                    {t('channel.mediaGallery', { defaultValue: 'Media Gallery' })}
+                  </Typography.Title>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">
+                    {t('channel.mediaGalleryDesc', { defaultValue: 'All photos and videos from this channel' })}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1 border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
+                  {(['all', 'photos', 'videos'] as const).map((filter) => (
+                    <button
+                      key={filter}
+                      type="button"
+                      onClick={() => setMediaGalleryFilter(filter)}
+                      className={`px-3 py-1.5 text-sm font-medium transition min-h-[44px] flex items-center gap-1.5 ${
+                        mediaGalleryFilter === filter
+                          ? 'bg-[var(--nova-accent-color)] text-white'
+                          : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)]'
+                      }`}
+                    >
+                      {filter === 'all' && <Grid className="w-3.5 h-3.5" />}
+                      {filter === 'photos' && <Photo className="w-3.5 h-3.5" />}
+                      {filter === 'videos' && <Video className="w-3.5 h-3.5" />}
+                      <span className="hidden sm:inline">
+                        {t(`channel.mediaFilter.${filter}`, { defaultValue: filter.charAt(0).toUpperCase() + filter.slice(1) })}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMediaGalleryOpen(false)}
+                  className="p-2 rounded-xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  aria-label={t('common.close')}
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4">
+              {(() => {
+                const filteredItems = mediaItems
+                  .filter((item) => {
+                    if (mediaGalleryFilter === 'photos') return item.type === 'image';
+                    if (mediaGalleryFilter === 'videos') return item.type === 'video';
+                    return true;
+                  })
+                  .slice()
+                  .reverse(); // Newest first
+
+                if (filteredItems.length === 0) {
+                  return (
+                    <div className="flex flex-col items-center justify-center h-[40vh] text-[var(--nova-text-muted)] text-center">
+                      <PhotoVideo className="w-16 h-16 mb-4 text-[var(--nova-text-muted)]/30" />
+                      <p className="text-lg font-medium">{t('channel.mediaGalleryEmpty', { defaultValue: 'No media in this channel yet' })}</p>
+                      <p className="text-sm mt-1">{t('channel.mediaGalleryEmptyDesc', { defaultValue: 'Photos and videos from posts will appear here' })}</p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+                    {filteredItems.map((item, index) => (
+                      <button
+                        key={`${item.url}-${index}`}
+                        type="button"
+                        onClick={() => {
+                          setMediaGalleryOpen(false);
+                          // Find the index in the full mediaItems array
+                          const fullIndex = mediaItems.findIndex(m => m.url === item.url);
+                          if (fullIndex !== -1) {
+                            const openLightbox = (idx: number) => {
+                              setMediaScale(1);
+                              setMediaPosition({ x: 0, y: 0 });
+                              setLightbox({ images: mediaItems.map((m) => m.url), index: idx });
+                            };
+                            openLightbox(fullIndex);
+                          }
+                        }}
+                        className="relative aspect-square overflow-hidden rounded-xl bg-[var(--nova-surface-high)] cursor-zoom-in group"
+                      >
+                        {item.type === 'video' ? (
+                          <video
+                            src={item.url}
+                            poster={item.thumbnail}
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            playsInline
+                            muted
+                            preload="metadata"
+                          />
+                        ) : (
+                          <LazyMedia
+                            src={item.url}
+                            alt={item.alt}
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                            eager
+                          />
+                        )}
+                        {item.type === 'video' && (
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
+                            <Play className="w-10 h-10 text-white/90 drop-shadow-lg" />
+                          </div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+
       {toastMessage && (
         <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full border border-[var(--nova-accent-color)]/50 bg-[var(--nova-surface-high)]/95 px-3.5 py-1.5 text-xs text-[var(--nova-text-primary)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2">
           {toastMessage}
@@ -2439,8 +2767,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsTopPosts', 'Top posts by engagement')}</h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {topPosts.slice(0, 5).map((post) => (
-                  <div key={post.id} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                    <div className="w-10 h-10 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)]">
+                  <div key={post.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
+                    <div className="w-10 h-10 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
                       <MessageCircle className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -2449,6 +2777,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         {formatCount(post.views ?? 0)} views · {formatCount(post.reactions?.reduce((acc, r) => acc + r.count, 0) ?? 0)} reactions
                       </p>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setPostAnalyticsOpen(post)}
+                      className="px-3 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] text-[10px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition min-h-[44px] flex items-center"
+                    >
+                      {t('channel.viewAnalytics', 'View analytics')}
+                    </button>
                   </div>
                 ))}
               </div>
@@ -2625,6 +2960,128 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             <button onClick={() => setAdminsPanelOpen(false)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-surface-hover)] mt-2">
               {t('common.close')}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Post Analytics Modal */}
+      {postAnalyticsOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setPostAnalyticsOpen(null)}>
+          <div className="w-full max-w-2xl bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.postAnalytics', 'Post Analytics')}</h2>
+              <button onClick={() => setPostAnalyticsOpen(null)} aria-label={t('a11y.closePostAnalytics')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
+                <div className="w-10 h-10 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)]">
+                  <MessageCircle className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-[var(--nova-text-primary)] truncate">{postAnalyticsOpen.title}</p>
+                  <p className="text-[11px] text-[var(--nova-text-tertiary)]">
+                    {t('channel.postId', 'Post ID:')} <span className="font-mono">{postAnalyticsOpen.id}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <StatCard label={t('channel.statsViews', 'Views')} value={formatCount(postAnalyticsOpen.views ?? 0)} icon={<Eye className="w-5 h-5" />} color="text-blue-400" />
+                <StatCard label={t('channel.statsReactions', 'Reactions')} value={formatCount(postAnalyticsOpen.reactions?.reduce((acc, r) => acc + r.count, 0) ?? 0)} icon={<Heart className="w-5 h-5" />} color="text-red-400" />
+                <StatCard label={t('channel.statsComments', 'Comments')} value={formatCount(postAnalyticsOpen.commentsCount ?? 0)} icon={<MessageShare className="w-5 h-5" />} color="text-yellow-400" />
+                <StatCard label={t('channel.statsForwards', 'Forwards')} value={formatCount(postAnalyticsOpen.forwardsCount ?? 0)} icon={<Share2 className="w-5 h-5" />} color="text-cyan-400" />
+              </div>
+
+              <div className="border-t border-[var(--nova-border)] pt-3 space-y-2">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postReactionBreakdown', 'Reaction breakdown')}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {postAnalyticsOpen.reactions?.map((reaction) => (
+                    <div key={reaction.emoji} className="px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border)] text-sm">
+                      <span className="text-lg">{reaction.emoji}</span>
+                      <span className="ml-1 font-medium text-[var(--nova-text-primary)]">{formatCount(reaction.count)}</span>
+                    </div>
+                  ))}
+                  {(!postAnalyticsOpen.reactions || postAnalyticsOpen.reactions.length === 0) && (
+                    <span className="text-[var(--nova-text-tertiary)] text-sm">{t('channel.noReactions', 'No reactions yet')}</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="border-t border-[var(--nova-border)] pt-3 space-y-2">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postEngagementRate', 'Engagement rate')}</h3>
+                <div className="flex items-center gap-4">
+                  <div className="w-24 h-24 rounded-full border-4 border-[var(--nova-border)] flex items-center justify-center relative">
+                    <svg className="w-24 h-24 transform -rotate-90">
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r="40"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-[var(--nova-border)]"
+                      />
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r="40"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-[var(--nova-accent-color)]"
+                        strokeDasharray={`${2 * Math.PI * 40}`}
+                        strokeDashoffset={`${2 * Math.PI * 40 * (1 - (postAnalyticsOpen.views ? (postAnalyticsOpen.reactions?.reduce((a, r) => a + r.count, 0) ?? 0) / postAnalyticsOpen.views : 0))}`}
+                        strokeLinecap="round"
+                        style={{ transition: 'stroke-dashoffset 500ms ease-out' }}
+                      />
+                    </svg>
+                    <span className="absolute text-center">
+                      <span className="text-lg font-bold text-[var(--nova-text-primary)]">
+                        {postAnalyticsOpen.views ? ((postAnalyticsOpen.reactions?.reduce((a, r) => a + r.count, 0) ?? 0) / postAnalyticsOpen.views * 100).toFixed(1) : '0'}%
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-[var(--nova-text-secondary)]">
+                      {t('channel.postEngagementDesc', 'Percentage of viewers who reacted to this post')}
+                    </p>
+                    <div className="mt-2 h-2 bg-[var(--nova-border)] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--nova-accent-color)] rounded-full transition-all duration-500"
+                        style={{
+                          width: `${postAnalyticsOpen.views ? Math.min(100, (postAnalyticsOpen.reactions?.reduce((a, r) => a + r.count, 0) ?? 0) / postAnalyticsOpen.views * 100) : 0}%`
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {postAnalyticsOpen.image || (postAnalyticsOpen.images && postAnalyticsOpen.images.length > 0) ? (
+                <div className="border-t border-[var(--nova-border)] pt-3 space-y-2">
+                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postMedia', 'Media')}</h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    {postAnalyticsOpen.image && (
+                      <div className="aspect-square rounded-lg overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border)]">
+                        <LazyMedia src={postAnalyticsOpen.image} alt={postAnalyticsOpen.title} className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    {postAnalyticsOpen.images?.map((img, idx) => (
+                      <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border)]">
+                        <LazyMedia src={img} alt={`${postAnalyticsOpen.title} ${idx + 1}`} className="w-full h-full object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              <button onClick={() => setPostAnalyticsOpen(null)} className="w-full px-4 py-2 rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:opacity-90 min-h-[44px]">
+                {t('common.close')}
+              </button>
+            </div>
           </div>
         </div>
       )}
