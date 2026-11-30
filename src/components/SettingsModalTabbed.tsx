@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography } from '../lib/ui';
-import { IconX as X, IconBell as Bell, IconLock as Lock, IconDatabase as Database, IconPalette as Palette, IconInfoCircle as Info, IconLanguage as Language, IconDownload as Download, IconUpload as Upload, IconFileText as FileText, IconMoon as Moon, IconDeviceDesktop as Monitor, IconSun as Sun, IconCopy as Copy, IconAlertTriangle as AlertTriangle, IconSparkles as Sparkles, IconCurrencyDollar as DollarSign, IconSend as Send, IconChevronRight as ChevronRight, IconSpeakerphone as Megaphone, IconSettings as Settings, IconHandClick as Hand, IconMapPin as MapPin, IconRobot as Bot, IconCloud as Cloud, IconGlobe as Globe, IconUsers as Users, IconPhone as Phone, IconClock as Clock, IconShieldCheck as ShieldCheck, IconVolumeOff as VolumeX, IconStar as Star, IconKey as Key, IconBug as Bug, IconChecks as CheckCheck2, IconChartBar as BarChart3, IconMessageCircle as MessageSquare, IconRotate as RotateCcw, IconShieldExclamation as ShieldExclamation, IconTrash as TrashX, IconUserCircle as UserCircle, IconSearch as Search } from '@tabler/icons-react';
+import { IconX as X, IconBell as Bell, IconLock as Lock, IconDatabase as Database, IconPalette as Palette, IconInfoCircle as Info, IconLanguage as Language, IconDownload as Download, IconUpload as Upload, IconFileText as FileText, IconMoon as Moon, IconDeviceDesktop as Monitor, IconSun as Sun, IconCopy as Copy, IconAlertTriangle as AlertTriangle, IconSparkles as Sparkles, IconCurrencyDollar as DollarSign, IconSend as Send, IconChevronRight as ChevronRight, IconSpeakerphone as Megaphone, IconSettings as Settings, IconHandClick as Hand, IconMapPin as MapPin, IconRobot as Bot, IconCloud as Cloud, IconGlobe as Globe, IconUsers as Users, IconPhone as Phone, IconClock as Clock, IconShieldCheck as ShieldCheck, IconVolumeOff as VolumeX, IconStar as Star, IconKey as Key, IconBug as Bug, IconChecks as CheckCheck2, IconChartBar as BarChart3, IconMessageCircle as MessageSquare, IconRotate as RotateCcw, IconShieldExclamation as ShieldExclamation, IconTrash as TrashX, IconUserCircle as UserCircle, IconSearch as Search, IconPhoto as Photo } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 
@@ -28,6 +28,8 @@ import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import { CloudMediaSettings } from './settings/CloudMediaSettings';
 import { SettingsSheet } from './settings/settingsPrimitives';
 import { ACCENT_COLORS, APP_THEME_KEY, FontSize, applyAppTheme, applyAccentColor, applyFontSize, readFabSide, saveFabSide, isFabSide, FAB_SIDE_EVENT, type FabSide } from '../lib/ui/appearance';
+import { DoodleBackground } from '../components/DoodleBackground';
+import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
 import type { BotSession } from '../lib/bots/session';
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
@@ -248,6 +250,8 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(() => { try { return (localStorage.getItem(APP_THEME_KEY) as 'light' | 'dark' | 'system') ?? 'system'; } catch { return 'system'; } });
   const [chatColorTheme, setChatColorTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => { try { return (localStorage.getItem(CHAT_THEME_KEY) as any) ?? 'default'; } catch { return 'default'; } });
+  const [wallpaperId, setWallpaperId] = useState<string>(() => { try { return localStorage.getItem('nova_wallpaper_id') ?? 'neon-nebula'; } catch { return 'neon-nebula'; } });
+  const [wallpaperIntensity, setWallpaperIntensity] = useState<number>(() => { try { return Number(localStorage.getItem('nova_wallpaper_intensity') ?? '70'); } catch { return 70; } });
   const [soundId, setSoundId] = useState<SoundId>(() => loadSoundId());
   const [fabSide, setFabSideState] = useState<FabSide>(() => readFabSide());
   const [privacyPrefs, setPrivacyPrefs] = useState<PrivacyPrefs>(loadPrivacyPrefs);
@@ -331,6 +335,83 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
                   CHAT_THEME_KEY={CHAT_THEME_KEY}
                 />
               ))}</div></div>
+          </SearchFilter>
+          <SearchFilter searchKey="wallpaper background chat background" query={settingsSearchQuery}>
+            <SectionHeader icon={<Photo className="w-3.5 h-3.5" />} title={t('settings.chatWallpaper')} />
+            <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.wallpaper')} </div>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('settings.wallpaper')}>
+                {WALLPAPER_OPTIONS.map((item) => {
+                  const isSelected = wallpaperId === item.id;
+                  const isLocked = item.premium === true && !premium;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      aria-disabled={isLocked}
+                      disabled={isLocked}
+                      onClick={() => { if (isLocked) { checkout(); return; } const newId = item.id as any; if (newId) { try { localStorage.setItem('nova_wallpaper_id', String(newId)); setWallpaperId(String(newId)); } catch {} } } }
+                      className={`relative rounded-xl overflow-hidden border p-1 cursor-pointer transition-all duration-200 group ${isSelected
+                        ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/40 shadow-lg shadow-[var(--nova-accent-color)]/15'
+                        : 'border-[var(--nova-border-subtle)] hover:border-[var(--nova-border-color)]'
+                      } ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      <div className="relative h-20 rounded-lg overflow-hidden">
+                        <DoodleBackground wallpaperId={item.id as any} intensity={50} className="h-full w-full" />
+                        <div className="absolute inset-0 bg-black/20" />
+                      </div>
+                      <div className="absolute top-1 right-1 flex items-center gap-1">
+                        {isLocked && (
+                          <span className="px-1 py-0.5 rounded-full bg-black/50 text-amber-300 text-[9px] border border-amber-400/40">
+                            <Lock className="w-2.5 h-2.5" /> Premium
+                          </span>
+                        )}
+                        {isSelected && (
+                          <span className="w-3 h-3 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-on-accent)] shadow-md">
+                            <Check className="w-2 h-2 stroke-[2]" />
+                          </span>
+                        )}
+                      </div>
+                      <Typography.Caption className="absolute bottom-1 left-1 z-10 bg-black/40 backdrop-blur text-xs text-white px-1.5 py-0.5 rounded">
+                        {item.name}
+                      </Typography.Caption>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="py-2">
+              <div className="flex items-center justify-between mb-1.5 px-1">
+                <Typography.Label as="label">{t('settings.wallpaperIntensity')}</Typography.Label>
+                <Typography.Caption className="text-[var(--nova-text-muted)]">{wallpaperIntensity}%</Typography.Caption>
+              </div>
+              <input
+                type="range"
+                min="20"
+                max="100"
+                step="5"
+                value={wallpaperIntensity}
+                onChange={(e) => { const v = Number(e.target.value); try { localStorage.setItem('nova_wallpaper_intensity', String(v)); } catch {} setWallpaperIntensity(v); }}
+                className="w-full h-1.5 bg-[var(--nova-overlay-medium)] rounded-lg appearance-none cursor-pointer accent-[var(--nova-accent-color)]"
+              />
+              <div className="flex justify-between px-1 text-[9px] text-[var(--nova-text-muted)] mt-0.5">
+                <span>{t('settings.wallpaperSubtle', { defaultValue: 'Subtle' })}</span>
+                <span>{t('settings.wallpaperVivid', { defaultValue: 'Vivid' })}</span>
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)]">
+              <DoodleBackground
+                wallpaperId={wallpaperId as any}
+                intensity={wallpaperIntensity}
+                className="h-24 rounded-xl overflow-hidden relative"
+              />
+              <div className="absolute inset-0 bg-black/30 backdrop-blur-md flex items-center justify-center">
+                <Typography.Caption className="text-white font-medium">
+                  {t('settings.livePreview', { defaultValue: 'Live Preview' })}
+                </Typography.Caption>
+              </div>
+            </div>
           </SearchFilter>
           <SearchFilter searchKey="premium subscription crypto" query={settingsSearchQuery}>
             <SectionHeader icon={<Sparkles className="w-3.5 h-3.5" />} title={t('settings.premium')} />

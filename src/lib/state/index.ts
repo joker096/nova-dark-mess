@@ -403,6 +403,45 @@ export interface IdentityState extends Record<string, unknown> {
   pinHash: string | null;
 }
 
+/** Security state (PIN, biometric, vault, lock settings) */
+export interface SecurityState extends Record<string, unknown> {
+  pinEnabled: boolean;
+  pinHash: string | null;
+  pinLockoutUntil: number | null;
+  pinLength: 4 | 6;
+  lockOnHide: boolean;
+  biometricEnabled: boolean;
+  biometricSupported: boolean;
+  vaultWrapped: boolean;
+  secureStorage: boolean;
+  dbAvailable: boolean;
+  isLocked: boolean;
+  is2FAEnabled: boolean;
+  totpSecret: string | null;
+}
+
+export const createSecurityStore = () => createStateStore<SecurityState>({
+  name: 'security',
+  initialState: {
+    pinEnabled: false,
+    pinHash: null,
+    pinLockoutUntil: null,
+    pinLength: 6,
+    lockOnHide: true,
+    biometricEnabled: false,
+    biometricSupported: false,
+    vaultWrapped: false,
+    secureStorage: false,
+    dbAvailable: false,
+    isLocked: true,
+    is2FAEnabled: false,
+    totpSecret: null,
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
 /** Create standard domain stores */
 export const createChatHistoryStore = () => createStateStore<ChatHistoryState>({
   name: 'chatHistory',
@@ -581,6 +620,7 @@ export function initializeStandardStores(): {
   premium: StateStoreApi<any>;
   identity: StateStoreApi<any>;
   language: StateStoreApi<any>;
+  security: StateStoreApi<any>;
 } {
   const chatHistory = createChatHistoryStore();
   const contacts = createContactsStore();
@@ -588,6 +628,7 @@ export function initializeStandardStores(): {
   const premium = createPremiumStore();
   const identity = createIdentityStore();
   const language = createLanguageStore();
+  const security = createSecurityStore();
 
   registerStore('chatHistory', chatHistory);
   registerStore('contacts', contacts);
@@ -595,8 +636,9 @@ export function initializeStandardStores(): {
   registerStore('premium', premium);
   registerStore('identity', identity);
   registerStore('language', language);
+  registerStore('security', security);
 
-  return { chatHistory, contacts, settings, premium, identity, language };
+  return { chatHistory, contacts, settings, premium, identity, language, security };
 }
 
 /** Hydrate all registered stores */

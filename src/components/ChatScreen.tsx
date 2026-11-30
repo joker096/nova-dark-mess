@@ -2519,6 +2519,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       signalingUrl: resolveSignalingUrl(),
       signaling: callSignalingRef.current ?? undefined,
       icePolicy: loadPrivacyPrefs().webrtcRelayOnly ? 'relay-only' : 'direct',
+      // Enable auto-scaling (mesh -> relay -> SFU) for large group calls
+      // Requires DHT bootstrap nodes to be configured for full functionality
+      autoScaling: true,
       onStatusChange: (status) => setGroupCallStatus(status),
       onParticipantsChange: () => {}, // State updates via manager ref
       onLocalStream: (stream) => setLocalCallStream(stream),
@@ -3874,7 +3877,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   );
 
   /** Buys a gift and sends the one-time code as an ordinary E2EE message. */
-  const handleSendGift = async (planId: GiftPlanId) => {
+  const handleSendGift = async (planId: GiftPlanId, occasion: 'birthday' | 'holiday' | 'anniversary' | 'congrats' | 'just-because' = 'just-because') => {
     if (isGiftSending) return;
     const plan = getGiftPlan(planId);
     if (!plan) return;
@@ -3896,6 +3899,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           code: purchase.giftCode,
           plan: plan.id,
           days: plan.days,
+          occasion,
           status: 'unclaimed',
         },
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -3914,6 +3918,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         code: purchase.giftCode,
         plan: plan.id,
         days: plan.days,
+        occasion,
       });
       void encryptAndSendMessage(chatId, encoded, { messageId })
         .then(() => {
@@ -6809,7 +6814,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         isOpen={isGiftPickerOpen}
         busy={isGiftSending}
         error={giftPurchaseError}
-        onSelect={(plan) => void handleSendGift(plan)}
+        onSelect={(plan, occasion) => void handleSendGift(plan, occasion)}
         onClose={() => {
           if (!isGiftSending) {
             setIsGiftPickerOpen(false);

@@ -2610,6 +2610,8 @@
     "giftShelfNoSeries": "Коллекционных серий пока нет",
     "giftShelfNoSeriesDesc": "Проверьте позже для новых коллекционных серий",
     "giftShelfEmptyDesc": "Собирайте лимитированные подарки, чтобы заполнить полку",
+    "selectPlan": "Выбрать план",
+    "selectOccasion": "Повод",
     "collectibleGift": {
       "catalogTitle": "Коллекционные подарки",
       "catalogSubtitle": "Просматривайте и получайте ограниченные коллекционные подарки",

@@ -22,6 +22,7 @@ export interface GiftMessagePayload {
   code: string;
   plan: GiftPlanId;
   days: number;
+  occasion?: 'birthday' | 'holiday' | 'anniversary' | 'congrats' | 'just-because';
   note?: string;
 }
 
@@ -35,6 +36,8 @@ export function encodeGiftMessage(payload: GiftMessagePayload): string {
     id: payload.messageId,
     code: payload.code,
     plan: payload.plan,
+    days: payload.days,
+    occasion: payload.occasion,
     note: payload.note,
   });
 }
@@ -50,7 +53,10 @@ export function decodeGiftMessage(text: string): GiftMessagePayload | null {
     if (!messageId || messageId.length > 128) return null;
     if (!GIFT_CODE_PATTERN.test(code) || !plan) return null;
     const note = typeof parsed.note === 'string' ? parsed.note.slice(0, 200) : undefined;
-    return { messageId, code, plan: plan.id, days: plan.days, note };
+    const occasionRaw = typeof parsed.occasion === 'string' ? parsed.occasion : undefined;
+    const validOccasions = ['birthday', 'holiday', 'anniversary', 'congrats', 'just-because'] as const;
+    const occasion = occasionRaw && validOccasions.includes(occasionRaw as any) ? occasionRaw as GiftMessagePayload['occasion'] : undefined;
+    return { messageId, code, plan: plan.id, days: plan.days, occasion, note };
   } catch {
     return null;
   }

@@ -2416,6 +2416,15 @@
     "giftShelfNoSeries": "No collectible series yet",
     "giftShelfNoSeriesDesc": "Check back for new collectible series",
     "giftShelfEmptyDesc": "Collect limited edition gifts to fill your shelf",
+    "selectPlan": "Select Plan",
+    "selectOccasion": "Occasion",
+    "occasion": {
+      "birthday": "Birthday",
+      "holiday": "Holiday",
+      "justBecause": "Just Because",
+      "anniversary": "Anniversary",
+      "congrats": "Congratulations"
+    },
     "collectibleGift": {
       "catalogTitle": "Collectible Gifts",
       "catalogSubtitle": "Browse and claim limited edition collectibles",

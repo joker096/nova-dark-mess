@@ -245,6 +245,7 @@ export interface GiftData {
   code?: string;
   plan: GiftPlanId;
   days: number;
+  occasion?: 'birthday' | 'holiday' | 'anniversary' | 'congrats' | 'just-because';
   note?: string;
   status: 'unclaimed' | 'claimed';
   claimedAt?: number;

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useCallback, useEffect, useMemo, Reac
 import { useTranslation } from 'react-i18next';
 import { TFunction } from 'i18next';
 import { loadLanguage } from '../i18n';
-import { useStateStore, createLanguageStore, Language } from '@/lib/state';
+import { useStateStoreWithApi, createLanguageStore, Language } from '@/lib/state';
 
 export interface LanguageItem {
   code: Language;
@@ -10,6 +10,8 @@ export interface LanguageItem {
   nativeName: string;
   flag: string;
 }
+
+export type { Language } from '@/lib/state';
 
 const RTL_LANGUAGES: Language[] = ['ar'];
 
@@ -49,7 +51,7 @@ const languageStore = createLanguageStore();
 
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
-  const [state, storeApi] = useStateStore(languageStore, (s) => s);
+  const [state, storeApi] = useStateStoreWithApi(languageStore, (s) => s);
 
   useEffect(() => {
     const root = document.documentElement;
