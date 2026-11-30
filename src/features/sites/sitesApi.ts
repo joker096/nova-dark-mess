@@ -361,10 +361,10 @@ export async function buildOAuthAuthorizeUrl(siteId: string, redirectUri: string
 
 async function sha256Base64Url(str: string): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return btoa(String.fromCharCode.apply(null, new Uint8Array(hash))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode.apply(null, Array.from(new Uint8Array(hash)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 export async function generateCodeVerifier(): Promise<string> {
   const arr = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCharCode.apply(null, arr)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode.apply(null, Array.from(arr))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }

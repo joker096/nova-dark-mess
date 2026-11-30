@@ -337,15 +337,17 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (!bundle || !verifyPreKeyBundle(bundle)) {
           throw new Error('Peer pre-key bundle failed verification.');
         }
+        // bundle is guaranteed non-null here
+        const verifiedBundle = bundle;
 
         await observePeerKey(chatId, {
-          fingerprint: bundle.fingerprint,
-          signingKey: bundle.signingKey,
-          identityKey: bundle.identityKey,
+          fingerprint: verifiedBundle.fingerprint,
+          signingKey: verifiedBundle.signingKey,
+          identityKey: verifiedBundle.identityKey,
         });
 
         return {
-          peerFingerprint: bundle.fingerprint,
+          peerFingerprint: verifiedBundle.fingerprint,
           history: await getPeerKeyChanges(chatId),
           isDemoPeer: isDemo,
         };

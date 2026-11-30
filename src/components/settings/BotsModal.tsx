@@ -43,7 +43,7 @@ export const BotsModal: React.FC<BotsModalProps> = ({
       session
         ?.setBotEnabled(botId, enabled)
         .then(() => setBotsVersion((version) => version + 1))
-        .catch((err) => console.error('Failed to toggle bot:', err));
+        .catch((err: unknown) => console.error('Failed to toggle bot:', err));
     },
     [getBotSession],
   );
@@ -54,7 +54,7 @@ export const BotsModal: React.FC<BotsModalProps> = ({
       session
         ?.setBlocked(botId, blocked)
         .then(() => setBotsVersion((version) => version + 1))
-        .catch((err) => console.error('Failed to update bot block:', err));
+        .catch((err: unknown) => console.error('Failed to update bot block:', err));
     },
     [getBotSession],
   );
@@ -65,7 +65,7 @@ export const BotsModal: React.FC<BotsModalProps> = ({
       session
         ?.uninstallBot(botId)
         .then(() => setBotsVersion((version) => version + 1))
-        .catch((err) => console.error('Failed to uninstall bot:', err));
+        .catch((err: unknown) => console.error('Failed to uninstall bot:', err));
     },
     [getBotSession],
   );
@@ -73,7 +73,7 @@ export const BotsModal: React.FC<BotsModalProps> = ({
   const requestInstall = useCallback(
     (manifest: InstalledBot['manifest']) => {
       const session = getBotSession?.();
-      const installed = session?.listBots().find((b) => b.manifest.id === manifest.id);
+      const installed = session?.listBots().find((b: InstalledBot) => b.manifest.id === manifest.id);
       if (installed) {
         const pending = pendingConsent(installed);
         if (pending.length > 0) {
@@ -131,7 +131,7 @@ export const BotsModal: React.FC<BotsModalProps> = ({
             </div>
           ) : (
             <div className="space-y-1.5">
-              {getBots().map((bot) => {
+              {getBots().map((bot: InstalledBot) => {
                 const pending = pendingConsent(bot);
                 return (
                   <div
@@ -220,7 +220,7 @@ export const BotsModal: React.FC<BotsModalProps> = ({
             <Typography.Title size="sm" className="mb-2">{t('bot.availableTitle', { defaultValue: 'Available bots' })}</Typography.Title>
             <div className="space-y-1.5">
               {availableBuiltinBots
-                .filter((manifest) => !getBots().some((b) => b.manifest.id === manifest.id))
+                .filter((manifest) => !getBots().some((b: InstalledBot) => b.manifest.id === manifest.id))
                 .map((manifest) => (
                   <div
                     key={manifest.id}

@@ -56,7 +56,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
       const storage = (session as any).storage;
       if (storage) {
         const registry = await storage.load();
-        const bot = registry.bots.find(b => b.manifest.id === selectedBotId);
+        const bot = registry.bots.find((b: typeof registry.bots[0]) => b.manifest.id === selectedBotId);
         if (bot) {
           bot.webhookSecret = secretHex;
           bot.webhookSecretRotatedAt = new Date().toISOString();

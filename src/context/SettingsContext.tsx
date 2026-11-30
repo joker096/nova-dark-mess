@@ -1,98 +1,26 @@
 import React, {
   createContext,
   useContext,
-  useState,
-  useEffect,
   useCallback,
   useMemo,
-  useRef,
   ReactNode,
 } from 'react';
-import type { FontSize, FabSide } from '../lib/ui/appearance';
-import type { PrivacyPrefs } from '../lib/network/privacyMode';
-import type { SocialPrivacySettings } from '../lib/social/socialPrivacy';
-import type { NotificationPrefs } from '../lib/notifications/notificationPrefs';
-import type { SoundId } from '../lib/notifications/sounds';
-import type { LocalAdPreferences } from '../lib/ads/localAds';
-import { getSocialPrivacy, setSocialPrivacy, DEFAULT_SOCIAL_PRIVACY } from '../lib/social/socialPrivacy';
-import { getNotificationPrefs, setNotificationPref, DEFAULT_NOTIFICATION_PREFS } from '../lib/notifications/notificationPrefs';
-import { loadAdPreferences, saveAdPreferences, DEFAULT_AD_PREFS } from '../lib/ads/localAds';
-import { loadPrivacyPrefs, savePrivacyPrefs, DEFAULT_PRIVACY_PREFS } from '../lib/network/privacyMode';
-import { WALLPAPER_STORAGE_KEY, WALLPAPER_INTENSITY_KEY, type WallpaperId } from '../data/wallpapers';
+import { useStateStoreWithApi, createSettingsStore } from '@/lib/state';
+import type { SettingsState } from '@/lib/state';
 
-export interface AppSettings {
-  fontSize: FontSize;
-  appTheme: 'light' | 'dark' | 'system';
-  chatColorTheme: 'default' | 'sapphire' | 'amethyst' | 'emerald';
-  fabSide: FabSide;
-  notificationSound: boolean;
-  vibration: boolean;
-  previewMessages: boolean;
-  pushEnabled: boolean;
-  autoDownload: boolean;
-  soundId: SoundId;
-  wallpaperId: WallpaperId;
-  wallpaperIntensity: number;
-}
+const settingsStore = createSettingsStore();
 
-export interface SettingsState {
-  app: AppSettings;
-  privacy: PrivacyPrefs;
-  socialPrivacy: SocialPrivacySettings;
-  notifications: NotificationPrefs;
-  adPrefs: LocalAdPreferences;
-  isLoading: boolean;
-  lastSaved: number | null;
-}
-
-const DEFAULT_APP_SETTINGS: AppSettings = {
-  fontSize: 'medium',
-  appTheme: 'system',
-  chatColorTheme: 'default',
-  fabSide: 'right',
-  notificationSound: true,
-  vibration: false,
-  previewMessages: true,
-  pushEnabled: true,
-  autoDownload: true,
-  soundId: 'nova',
-  wallpaperId: 'neon-nebula',
-  wallpaperIntensity: 70,
-};
-
-const SETTINGS_STORAGE_KEY = 'nova_messenger_settings';
-const APP_THEME_KEY = 'nova_app_theme';
-const CHAT_THEME_KEY = 'nova_chat_theme';
-const FAB_SIDE_KEY = 'nova_fab_side';
-const SOUND_ID_KEY = 'nova_sound_id';
-
-function loadFromStorage<T>(key: string, defaultValue: T): T {
-  try {
-    const saved = localStorage.getItem(key);
-    if (saved) return JSON.parse(saved);
-  } catch { /* noop */ }
-  return defaultValue;
-}
-
-function saveToStorage(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch { /* noop */ }
-}
-
-type SettingsUpdater<T> = (prev: T) => T;
-type SettingsAction<T> = T | SettingsUpdater<T>;
-
-interface SettingsContextValue {
+export interface SettingsContextValue {
   state: SettingsState;
-  updateAppSetting: <K extends keyof AppSettings>(key: K, value: SettingsAction<AppSettings[K]>) => void;
-  updatePrivacySetting: <K extends keyof PrivacyPrefs>(key: K, value: SettingsAction<PrivacyPrefs[K]>) => void;
-  updateSocialPrivacySetting: <K extends keyof SocialPrivacySettings>(key: K, value: SettingsAction<SocialPrivacySettings[K]>) => void;
-  updateNotificationSetting: <K extends keyof NotificationPrefs>(key: K, value: SettingsAction<NotificationPrefs[K]>) => void;
-  updateAdPrefSetting: <K extends keyof LocalAdPreferences>(key: K, value: SettingsAction<LocalAdPreferences[K]>) => void;
+  updateAppSetting: <K extends keyof SettingsState['app']>(key: K, value: SettingsState['app'][K] | ((prev: SettingsState['app'][K]) => SettingsState['app'][K])) => void;
+  updatePrivacySetting: <K extends keyof SettingsState['privacy']>(key: K, value: SettingsState['privacy'][K] | ((prev: SettingsState['privacy'][K]) => SettingsState['privacy'][K])) => void;
+  updateSocialPrivacySetting: <K extends keyof SettingsState['socialPrivacy']>(key: K, value: SettingsState['socialPrivacy'][K] | ((prev: SettingsState['socialPrivacy'][K]) => SettingsState['socialPrivacy'][K])) => void;
+  updateNotificationSetting: <K extends keyof SettingsState['notifications']>(key: K, value: SettingsState['notifications'][K] | ((prev: SettingsState['notifications'][K]) => SettingsState['notifications'][K])) => void;
+  updateAdPrefSetting: <K extends keyof SettingsState['adPrefs']>(key: K, value: SettingsState['adPrefs'][K] | ((prev: SettingsState['adPrefs'][K]) => SettingsState['adPrefs'][K])) => void;
   saveAll: () => Promise<void>;
   resetToDefaults: () => void;
   subscribe: (listener: (state: SettingsState) => void) => () => void;
+  setLoading: (loading: boolean) => void;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
@@ -110,157 +38,123 @@ interface SettingsProviderProps {
   initialState?: Partial<SettingsState>;
 }
 
-export function SettingsProvider({ children, initialState }: SettingsProviderProps) {
-  const listenersRef = useRef<Set<(state: SettingsState) => void>>(new Set());
-  const saveTimeoutRef = useRef<number | null>(null);
-  const isInitializedRef = useRef(false);
+export function SettingsProvider({ children }: SettingsProviderProps) {
+  const [state, storeApi] = useStateStoreWithApi(settingsStore, (s) => s);
 
-  const [state, setState] = useState<SettingsState>(() => {
-    const savedApp = loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_APP_SETTINGS);
-    const savedAppTheme = loadFromStorage(APP_THEME_KEY, 'system') as AppSettings['appTheme'];
-    const savedChatColor = loadFromStorage(CHAT_THEME_KEY, 'default') as AppSettings['chatColorTheme'];
-    const savedFabSide = loadFromStorage(FAB_SIDE_KEY, 'right') as AppSettings['fabSide'];
-    const savedSoundId = loadFromStorage(SOUND_ID_KEY, 'nova') as SoundId;
-    const savedWallpaperId = loadFromStorage(WALLPAPER_STORAGE_KEY, DEFAULT_APP_SETTINGS.wallpaperId);
-    const savedWallpaperIntensity = loadFromStorage(WALLPAPER_INTENSITY_KEY, DEFAULT_APP_SETTINGS.wallpaperIntensity);
-
-    return {
-      app: {
-        ...DEFAULT_APP_SETTINGS,
-        ...savedApp,
-        appTheme: savedAppTheme,
-        chatColorTheme: savedChatColor,
-        fabSide: savedFabSide,
-        soundId: savedSoundId,
-        wallpaperId: savedWallpaperId,
-        wallpaperIntensity: savedWallpaperIntensity,
-      },
-      privacy: loadPrivacyPrefs(),
-      socialPrivacy: getSocialPrivacy(),
-      notifications: getNotificationPrefs(),
-      adPrefs: loadAdPreferences(),
-      isLoading: true,
-      lastSaved: null,
-      ...initialState,
-    };
-  });
-
-  const notifyListeners = useCallback((newState: SettingsState) => {
-    listenersRef.current.forEach((listener) => {
-      try {
-        listener(newState);
-      } catch { /* noop */ }
+  const updateAppSetting = useCallback(<K extends keyof SettingsState['app']>(key: K, value: SettingsState['app'][K] | ((prev: SettingsState['app'][K]) => SettingsState['app'][K])) => {
+    storeApi.setState((prev) => {
+      const newValue = typeof value === 'function' ? (value as (prev: SettingsState['app'][K]) => SettingsState['app'][K])(prev.app[key]) : value;
+      return { ...prev, app: { ...prev.app, [key]: newValue }, lastSaved: Date.now() };
     });
   }, []);
 
-  const updateState = useCallback((updater: (prev: SettingsState) => SettingsState) => {
-    setState((prev) => {
-      const next = updater(prev);
-      notifyListeners(next);
-      return next;
+  const updatePrivacySetting = useCallback(<K extends keyof SettingsState['privacy']>(key: K, value: SettingsState['privacy'][K] | ((prev: SettingsState['privacy'][K]) => SettingsState['privacy'][K])) => {
+    storeApi.setState((prev) => {
+      const newValue = typeof value === 'function' ? (value as (prev: SettingsState['privacy'][K]) => SettingsState['privacy'][K])(prev.privacy[key]) : value;
+      return { ...prev, privacy: { ...prev.privacy, [key]: newValue }, lastSaved: Date.now() };
     });
-  }, [notifyListeners]);
+  }, []);
 
-  const updateAppSetting = useCallback(<K extends keyof AppSettings>(key: K, value: SettingsAction<AppSettings[K]>) => {
-    updateState((prev) => {
-      const newValue = typeof value === 'function' ? (value as SettingsUpdater<AppSettings[K]>)(prev.app[key]) : value;
-      const nextApp = { ...prev.app, [key]: newValue };
-
-      if (key === 'appTheme') saveToStorage(APP_THEME_KEY, newValue);
-      if (key === 'chatColorTheme') saveToStorage(CHAT_THEME_KEY, newValue);
-      if (key === 'fabSide') saveToStorage(FAB_SIDE_KEY, newValue);
-      if (key === 'soundId') saveToStorage(SOUND_ID_KEY, newValue);
-      if (key === 'wallpaperId') saveToStorage(WALLPAPER_STORAGE_KEY, newValue);
-      if (key === 'wallpaperIntensity') saveToStorage(WALLPAPER_INTENSITY_KEY, newValue);
-
-      saveToStorage(SETTINGS_STORAGE_KEY, nextApp);
-
-      return { ...prev, app: nextApp, lastSaved: Date.now() };
+  const updateSocialPrivacySetting = useCallback(<K extends keyof SettingsState['socialPrivacy']>(key: K, value: SettingsState['socialPrivacy'][K] | ((prev: SettingsState['socialPrivacy'][K]) => SettingsState['socialPrivacy'][K])) => {
+    storeApi.setState((prev) => {
+      const newValue = typeof value === 'function' ? (value as (prev: SettingsState['socialPrivacy'][K]) => SettingsState['socialPrivacy'][K])(prev.socialPrivacy[key]) : value;
+      return { ...prev, socialPrivacy: { ...prev.socialPrivacy, [key]: newValue }, lastSaved: Date.now() };
     });
-  }, [updateState]);
+  }, []);
 
-  const updatePrivacySetting = useCallback(<K extends keyof PrivacyPrefs>(key: K, value: SettingsAction<PrivacyPrefs[K]>) => {
-    updateState((prev) => {
-      const newValue = typeof value === 'function' ? (value as SettingsUpdater<PrivacyPrefs[K]>)(prev.privacy[key]) : value;
-      const nextPrivacy = { ...prev.privacy, [key]: newValue };
-      savePrivacyPrefs(nextPrivacy);
-      return { ...prev, privacy: nextPrivacy, lastSaved: Date.now() };
+  const updateNotificationSetting = useCallback(<K extends keyof SettingsState['notifications']>(key: K, value: SettingsState['notifications'][K] | ((prev: SettingsState['notifications'][K]) => SettingsState['notifications'][K])) => {
+    storeApi.setState((prev) => {
+      const newValue = typeof value === 'function' ? (value as (prev: SettingsState['notifications'][K]) => SettingsState['notifications'][K])(prev.notifications[key]) : value;
+      return { ...prev, notifications: { ...prev.notifications, [key]: newValue }, lastSaved: Date.now() };
     });
-  }, [updateState]);
+  }, []);
 
-  const updateSocialPrivacySetting = useCallback(<K extends keyof SocialPrivacySettings>(key: K, value: SettingsAction<SocialPrivacySettings[K]>) => {
-    updateState((prev) => {
-      const newValue = typeof value === 'function' ? (value as SettingsUpdater<SocialPrivacySettings[K]>)(prev.socialPrivacy[key]) : value;
-      const nextSocialPrivacy = { ...prev.socialPrivacy, [key]: newValue };
-      setSocialPrivacy(key, newValue);
-      return { ...prev, socialPrivacy: nextSocialPrivacy, lastSaved: Date.now() };
+  const updateAdPrefSetting = useCallback(<K extends keyof SettingsState['adPrefs']>(key: K, value: SettingsState['adPrefs'][K] | ((prev: SettingsState['adPrefs'][K]) => SettingsState['adPrefs'][K])) => {
+    storeApi.setState((prev) => {
+      const newValue = typeof value === 'function' ? (value as (prev: SettingsState['adPrefs'][K]) => SettingsState['adPrefs'][K])(prev.adPrefs[key]) : value;
+      return { ...prev, adPrefs: { ...prev.adPrefs, [key]: newValue }, lastSaved: Date.now() };
     });
-  }, [updateState]);
-
-  const updateNotificationSetting = useCallback(<K extends keyof NotificationPrefs>(key: K, value: SettingsAction<NotificationPrefs[K]>) => {
-    updateState((prev) => {
-      const newValue = typeof value === 'function' ? (value as SettingsUpdater<NotificationPrefs[K]>)(prev.notifications[key]) : value;
-      const nextNotifications = { ...prev.notifications, [key]: newValue };
-      setNotificationPref(key, newValue);
-      return { ...prev, notifications: nextNotifications, lastSaved: Date.now() };
-    });
-  }, [updateState]);
-
-  const updateAdPrefSetting = useCallback(<K extends keyof LocalAdPreferences>(key: K, value: SettingsAction<LocalAdPreferences[K]>) => {
-    updateState((prev) => {
-      const newValue = typeof value === 'function' ? (value as SettingsUpdater<LocalAdPreferences[K]>)(prev.adPrefs[key]) : value;
-      const nextAdPrefs = { ...prev.adPrefs, [key]: newValue };
-      saveAdPreferences(nextAdPrefs);
-      return { ...prev, adPrefs: nextAdPrefs, lastSaved: Date.now() };
-    });
-  }, [updateState]);
+  }, []);
 
   const saveAll = useCallback(async () => {
-    saveToStorage(SETTINGS_STORAGE_KEY, state.app);
-  }, [state.app]);
+    await settingsStore.hydrate();
+  }, []);
 
   const resetToDefaults = useCallback(() => {
-    setState({
-      app: DEFAULT_APP_SETTINGS,
-      privacy: DEFAULT_PRIVACY_PREFS,
-      socialPrivacy: DEFAULT_SOCIAL_PRIVACY,
-      notifications: DEFAULT_NOTIFICATION_PREFS,
-      adPrefs: DEFAULT_AD_PREFS,
+    settingsStore.reset();
+    settingsStore.setState({
+      app: {
+        fontSize: 'medium',
+        appTheme: 'system',
+        chatColorTheme: 'default',
+        fabSide: 'right',
+        notificationSound: true,
+        vibration: false,
+        previewMessages: true,
+        pushEnabled: true,
+        autoDownload: true,
+        soundId: 'nova',
+        wallpaperId: 'neon-nebula',
+        wallpaperIntensity: 70,
+      },
+      privacy: {
+        metadataMinimization: false,
+        presenceSharing: false,
+        presenceHashing: true,
+        presenceTtl: 'normal',
+        webrtcRelayOnly: false,
+        relayEndpoints: [],
+        turnServers: [],
+        torEnabled: false,
+        torSocksPort: 9050,
+        analyticsConsent: false,
+        crashReports: false,
+        defaultDisappearingTimer: 0,
+      },
+      socialPrivacy: {
+        lastSeen: 'contacts',
+        profilePhoto: 'contacts',
+        calls: 'contacts',
+        groupsAndChannels: 'contacts',
+        phoneNumber: 'nobody',
+        status: 'contacts',
+        phoneAccess: [],
+        blockedUsers: [],
+        exceptions: {},
+      },
+      notifications: {
+        enabled: true,
+        sound: true,
+        vibration: false,
+        previewMessages: true,
+        pushEnabled: true,
+        privateChats: 'all',
+        groups: 'all',
+        channels: 'mentions',
+        bots: 'all',
+        exceptions: {},
+        customSounds: {},
+        muteUntil: {},
+        priorityContacts: [],
+        folders: {},
+        folderMuteUntil: {},
+      },
+      adPrefs: {
+        hiddenAds: [],
+        blockedAdvertisers: [],
+      },
       isLoading: false,
       lastSaved: Date.now(),
     });
-    localStorage.removeItem(SETTINGS_STORAGE_KEY);
-    localStorage.removeItem(APP_THEME_KEY);
-    localStorage.removeItem(CHAT_THEME_KEY);
-    localStorage.removeItem(FAB_SIDE_KEY);
-    localStorage.removeItem(SOUND_ID_KEY);
-    localStorage.removeItem(WALLPAPER_STORAGE_KEY);
-    localStorage.removeItem(WALLPAPER_INTENSITY_KEY);
   }, []);
 
-  const subscribe = useCallback((listener: (state: SettingsState) => void) => {
-    listenersRef.current.add(listener);
-    return () => listenersRef.current.delete(listener);
-  }, []);
-
-  useEffect(() => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    saveTimeoutRef.current = window.setTimeout(() => {
-      saveToStorage(SETTINGS_STORAGE_KEY, state.app);
-    }, 300);
-    return () => {
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    };
-  }, [state.app]);
-
-  useEffect(() => {
-    isInitializedRef.current = true;
-    setState((prev) => ({ ...prev, isLoading: false }));
+  const setLoading = useCallback((loading: boolean) => {
+    settingsStore.setState((prev) => ({ ...prev, isLoading: loading }));
   }, []);
 
   const value = useMemo<SettingsContextValue>(
     () => ({
-      state,
+      state: state as SettingsState,
       updateAppSetting,
       updatePrivacySetting,
       updateSocialPrivacySetting,
@@ -268,10 +162,10 @@ export function SettingsProvider({ children, initialState }: SettingsProviderPro
       updateAdPrefSetting,
       saveAll,
       resetToDefaults,
-      subscribe,
+      subscribe: settingsStore.subscribe,
+      setLoading,
     }),
     [
-      state,
       updateAppSetting,
       updatePrivacySetting,
       updateSocialPrivacySetting,
@@ -279,7 +173,7 @@ export function SettingsProvider({ children, initialState }: SettingsProviderPro
       updateAdPrefSetting,
       saveAll,
       resetToDefaults,
-      subscribe,
+      setLoading,
     ]
   );
 

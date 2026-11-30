@@ -344,7 +344,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="xl" title={t('gift.adminTitle', { defaultValue: 'Collectible Series Admin' })}>
+    <Modal isOpen={isOpen} onClose={handleClose} maxWidth="lg" title={t('gift.adminTitle', { defaultValue: 'Collectible Series Admin' })}>
       <div className="space-y-4">
         {/* Admin Token Input */}
         <div className="p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">

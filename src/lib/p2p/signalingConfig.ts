@@ -51,7 +51,7 @@ export function resolveSignalingUrl(): string | undefined {
 export function resolveTurnServers(): RTCIceServer[] {
   const urls = (import.meta.env.VITE_TURN_URLS ?? '')
     .split(',')
-    .map((url) => url.trim())
+    .map((url: string) => url.trim())
     .filter(Boolean);
   if (urls.length === 0) return [];
 

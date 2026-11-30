@@ -1589,7 +1589,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Wallpaper theme state from SettingsContext
-  const wallpaperId = settingsState?.app?.wallpaperId ?? 'neon-nebula';
+  const wallpaperId = (settingsState?.app?.wallpaperId as WallpaperId) ?? 'neon-nebula';
   const wallpaperIntensity = settingsState?.app?.wallpaperIntensity ?? 70;
   const [isWallpaperModalOpen, setIsWallpaperModalOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);

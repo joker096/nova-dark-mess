@@ -9,7 +9,7 @@ let mockDataPromise: Promise<{
   CONVERSATION_HISTORIES: Record<string, ChatMessage[]>;
   KATIE_SHARED_MEDIA: SharedMediaItem[];
   STICKER_PACKS: typeof STICKER_PACKS;
-} | null> = null;
+}> | null = null;
 
 export async function loadDevMockData() {
   if (mockDataPromise) return mockDataPromise;

@@ -23,7 +23,7 @@ import { HandoffPrompt, type SiteHandoff } from './HandoffPrompt';
 import { Typography } from '../../lib/ui';
 
 function b64u(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode.apply(null, Array.from(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function fromB64u(s: string): Uint8Array {
   return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));

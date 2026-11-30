@@ -12,6 +12,7 @@ import type {
   ChannelPostDraft} from '../types/messenger';
 import type { AdCampaign } from '../lib/ads/types';
 import { DoodleBackground } from './DoodleBackground';
+import type { WallpaperId } from '../data/wallpapers';
 import { useLanguage } from '../context/LanguageContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePremium } from '../hooks/usePremium';
@@ -1167,7 +1168,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     return (
       <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
         <DoodleBackground
-          wallpaperId={settingsState?.app.wallpaperId ?? 'neon-nebula'}
+          wallpaperId={(settingsState?.app.wallpaperId as WallpaperId) ?? 'neon-nebula'}
           intensity={settingsState?.app.wallpaperIntensity ?? 70}
         />
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">

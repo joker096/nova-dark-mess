@@ -129,7 +129,17 @@ export function decodeCollectibleGiftMessage(text: string): CollectibleGiftMessa
     if (!validRarities.includes(rarity as any)) return null;
     if (!validOccasions.includes(occasion as any)) return null;
     const note = typeof parsed.note === 'string' ? parsed.note.slice(0, 200) : undefined;
-    return { messageId, code, seriesId, seriesName, serialNumber, rarity, occasion, plan, note };
+    return { 
+      messageId, 
+      code, 
+      seriesId, 
+      seriesName, 
+      serialNumber, 
+      rarity: rarity as 'common' | 'rare' | 'epic' | 'legendary', 
+      occasion: occasion as 'birthday' | 'holiday' | 'anniversary' | 'congrats' | 'just-because', 
+      plan: plan as GiftPlanId, 
+      note 
+    };
   } catch {
     return null;
   }

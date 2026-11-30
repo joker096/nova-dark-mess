@@ -28,6 +28,7 @@ import { BottomNav } from './components/BottomNav';
 import { KeepAlive, useSeenScreens } from './components/KeepAlive';
 import SkipLink from './components/SkipLink';
 import { DoodleBackground } from './components/DoodleBackground';
+import type { WallpaperId } from './data/wallpapers';
 import { useSettings } from './context/SettingsContext';
 
 // ChatScreen and ChatsScreen are the two heaviest entry points; load them on
@@ -198,7 +199,7 @@ export default function App() {
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const { state: settingsState } = useSettings();
-  const wallpaperId = settingsState?.app?.wallpaperId ?? 'neon-nebula';
+  const wallpaperId = (settingsState?.app?.wallpaperId as WallpaperId) ?? 'neon-nebula';
   const wallpaperIntensity = settingsState?.app?.wallpaperIntensity ?? 70;
   const premium = isPremium();
 

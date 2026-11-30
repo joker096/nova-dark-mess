@@ -160,7 +160,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
 
     // Group avatar logic
     const showGroup = Boolean(groupSources && groupSources.length > 1);
-    const groupAvatars = showGroup ? groupSources.slice(0, maxGroupAvatars) : [];
+    const sources = groupSources ?? [];
+    const groupAvatars = showGroup ? sources.slice(0, maxGroupAvatars) : [];
 
     const renderSingleAvatar = () => {
       const hasImage = !forceInitials && isImageUrl(src);

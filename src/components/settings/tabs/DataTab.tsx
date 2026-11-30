@@ -27,8 +27,9 @@ const AutoDownloadMediaType: React.FC<{
   onChange: (network: NetworkCondition, mediaType: MediaType, field: 'enabled' | 'maxSizeMB', value: boolean | number) => void;
   t: ReturnType<typeof useLanguage>['t'];
 }> = ({ mediaType, network, prefs, onChange, t }) => {
-  const networkKey = `autoDownload${network.charAt(0).toUpperCase() + network.slice(1)}` as keyof MediaPreferences;
-  const rule = prefs[networkKey]?.[mediaType] ?? { enabled: true, maxSizeMB: 0 };
+  const networkKey = `autoDownload${network.charAt(0).toUpperCase() + network.slice(1)}` as keyof Pick<MediaPreferences, 'autoDownloadMobile' | 'autoDownloadWifi' | 'autoDownloadRoaming'>;
+  const networkSettings = prefs[networkKey] as NetworkAutoDownloadSettings | undefined;
+  const rule = networkSettings?.[mediaType] ?? { enabled: true, maxSizeMB: 0 };
   const isEnabled = rule.enabled;
   const maxSizeMB = rule.maxSizeMB;
 

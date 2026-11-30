@@ -76,7 +76,7 @@ async function readState(): Promise<PinAttemptState> {
     version: 1,
     failedAttempts: value.failedAttempts,
     lockedUntil: value.lockedUntil,
-    mac: value.mac,
+    mac: (value as Record<string, unknown>).mac as string | undefined,
   };
 
   if (!(await verifyMac(state))) {

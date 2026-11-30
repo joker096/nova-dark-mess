@@ -548,7 +548,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<BarChart3Icon className="w-4 h-4" />}
             label={t('analytics.title')}
             description={t('analytics.openDesc')}
-            onClick={onOpenAnalytics}
+            onClick={onOpenAnalytics ?? (() => {})}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-analytics"
           />
@@ -564,7 +564,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<GlobeIcon className="w-4 h-4" />}
             label={t('sites.title')}
             description={t('sites.openDesc')}
-            onClick={onOpenSites}
+            onClick={onOpenSites ?? (() => {})}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-sites"
           />
@@ -580,7 +580,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<MapPinIcon className="w-4 h-4" />}
             label={t('meshMap.title')}
             description={t('meshMap.openDesc')}
-            onClick={onOpenMeshMap}
+            onClick={onOpenMeshMap ?? (() => {})}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-mesh-map"
           />

@@ -306,6 +306,7 @@ export async function findOrCreateBackupFolder(config: GoogleDriveConfig): Promi
 
   const data = await resp.json();
   folderId = data.id;
+  if (!folderId) throw new Error('Failed to create backup folder: no id returned');
   await saveGoogleDriveFolderId(folderId);
   return folderId;
 }

@@ -377,7 +377,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
 
           <div className="p-3 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)]">
             <DoodleBackground
-              wallpaperId={state.app.wallpaperId}
+              wallpaperId={state.app.wallpaperId as WallpaperId}
               intensity={state.app.wallpaperIntensity}
               className="h-24 rounded-xl overflow-hidden relative"
             />
@@ -391,6 +391,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
       </SettingsSection>
 
       <SettingsSection
+        title={t('settings.premium')}
       >
         <div className="space-y-3 px-1">
           <Typography.Body size="sm">{t('settings.premiumDesc')}</Typography.Body>

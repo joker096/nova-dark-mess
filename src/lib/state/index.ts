@@ -11,7 +11,7 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage, PersistOptions } from 'zustand/middleware';
-import { EncryptedDatabase } from '../storage/db';
+import { EncryptedDatabase, dbInstance } from '../storage/db';
 import { type UserIdentity } from '../crypto/identity';
 
 // ============================================================================
@@ -98,26 +98,33 @@ function createLocalStorageAdapter(key: string) {
   };
 }
 
-/** IndexedDB adapter */
+/** IndexedDB adapter using EncryptedDatabase's STORE_SETTINGS */
 function createIndexedDBAdapter(key: string) {
-  const db = new EncryptedDatabase();
-  
   return {
     async getItem(): Promise<string | null> {
-      if (!db.isReady()) return null;
+      if (!dbInstance.isReady()) return null;
       try {
-        // For IndexedDB, we'd store in a dedicated store
-        // This is a simplified implementation
-        return null;
+        const value = await dbInstance.loadSetting<string>(key);
+        return value ?? null;
       } catch {
         return null;
       }
     },
     async setItem(value: string): Promise<void> {
-      // Implementation would use EncryptedDatabase
+      if (!dbInstance.isReady()) return;
+      try {
+        await dbInstance.saveSetting(key, value);
+      } catch {
+        // Ignore errors
+      }
     },
     async removeItem(): Promise<void> {
-      // Implementation
+      if (!dbInstance.isReady()) return;
+      try {
+        await dbInstance.deleteSetting(key);
+      } catch {
+        // Ignore errors
+      }
     },
   };
 }
@@ -281,12 +288,21 @@ export function useStateStoreApi<T>(store: StateStoreApi<T>): StateStoreApi<T> {
   return useMemo(() => store, [store]);
 }
 
+/** Hook to get both state and store API */
+export function useStateStoreWithApi<T>(
+  store: StateStoreApi<T>,
+  selector: (state: T) => T = (s) => s
+): [T, StateStoreApi<T>] {
+  const state = useStateStore(store, selector);
+  const api = useStateStoreApi(store);
+  return [state, api];
+}
+
 // ============================================================================
 // Pre-built Domain Stores
 // ============================================================================
 
-import type { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, ChecklistData } from '@/types/messenger';
-import type { ContactProfile } from '@/data/mockMessengerData';
+import type { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, ChecklistData, ContactProfile } from '@/types/messenger';
 
 /** Chat history state */
 export interface ChatHistoryState extends Record<string, unknown> {
@@ -305,36 +321,70 @@ export interface ContactsState extends Record<string, unknown> {
   recent: string[];
 }
 
-/** Settings state */
+/** Settings state - matches SettingsContext */
 export interface SettingsState extends Record<string, unknown> {
-  theme: 'light' | 'dark' | 'system';
-  language: string;
-  fontSize: number;
+  app: {
+    fontSize: 'small' | 'medium' | 'large';
+    appTheme: 'light' | 'dark' | 'system';
+    chatColorTheme: 'default' | 'sapphire' | 'amethyst' | 'emerald';
+    fabSide: 'left' | 'right';
+    notificationSound: boolean;
+    vibration: boolean;
+    previewMessages: boolean;
+    pushEnabled: boolean;
+    autoDownload: boolean;
+    soundId: string;
+    wallpaperId: string;
+    wallpaperIntensity: number;
+  };
+  privacy: {
+    metadataMinimization: boolean;
+    presenceSharing: boolean;
+    presenceHashing: boolean;
+    presenceTtl: 'short' | 'normal' | 'long';
+    webrtcRelayOnly: boolean;
+    relayEndpoints: Array<{ url: string; username?: string; credential?: string }>;
+    turnServers: Array<{ urls: string | string[]; username?: string; credential?: string }>;
+    torEnabled: boolean;
+    torSocksPort: number;
+    analyticsConsent: boolean;
+    crashReports: boolean;
+    defaultDisappearingTimer: number;
+  };
+  socialPrivacy: {
+    lastSeen: 'everyone' | 'contacts' | 'nobody';
+    profilePhoto: 'everyone' | 'contacts' | 'nobody';
+    calls: 'everyone' | 'contacts' | 'nobody';
+    groupsAndChannels: 'everyone' | 'contacts' | 'nobody';
+    phoneNumber: 'everyone' | 'contacts' | 'nobody';
+    status: 'everyone' | 'contacts' | 'nobody';
+    phoneAccess: string[];
+    blockedUsers: string[];
+    exceptions: Record<string, 'everyone' | 'contacts' | 'nobody'>;
+  };
   notifications: {
+    enabled: boolean;
+    sound: boolean;
+    vibration: boolean;
+    previewMessages: boolean;
+    pushEnabled: boolean;
     privateChats: 'all' | 'mentions' | 'none';
     groups: 'all' | 'mentions' | 'none';
     channels: 'all' | 'mentions' | 'none';
     bots: 'all' | 'mentions' | 'none';
+    exceptions: Record<string, 'all' | 'mentions' | 'none'>;
+    customSounds: Record<string, string>;
+    muteUntil: Record<string, number>;
+    priorityContacts: string[];
+    folders: Record<string, 'all' | 'mentions' | 'none'>;
+    folderMuteUntil: Record<string, number>;
   };
-  privacy: {
-    lastSeen: 'everyone' | 'contacts' | 'nobody';
-    profilePhoto: 'everyone' | 'contacts' | 'nobody';
-    about: 'everyone' | 'contacts' | 'nobody';
-    groupsAndChannels: 'everyone' | 'contacts' | 'nobody';
-    calls: 'everyone' | 'contacts' | 'nobody';
-    status: 'everyone' | 'contacts' | 'nobody';
+  adPrefs: {
+    hiddenAds: string[];
+    blockedAdvertisers: string[];
   };
-  security: {
-    passcodeEnabled: boolean;
-    biometricEnabled: boolean;
-    lockOnHide: boolean;
-    disappearingTimer: number;
-  };
-  appearance: {
-    accentColor: string;
-    wallpaper: string;
-    wallpaperIntensity: number;
-  };
+  isLoading: boolean;
+  lastSaved: number | null;
 }
 
 /** Premium state */
@@ -384,39 +434,70 @@ export const createContactsStore = () => createStateStore<ContactsState>({
 export const createSettingsStore = () => createStateStore<SettingsState>({
   name: 'settings',
   initialState: {
-    theme: 'system',
-    language: 'en',
-    fontSize: 16,
-    notifications: {
-      privateChats: 'all',
-      groups: 'all',
-      channels: 'all',
-      bots: 'all',
+    app: {
+      fontSize: 'medium',
+      appTheme: 'system',
+      chatColorTheme: 'default',
+      fabSide: 'right',
+      notificationSound: true,
+      vibration: false,
+      previewMessages: true,
+      pushEnabled: true,
+      autoDownload: true,
+      soundId: 'nova',
+      wallpaperId: 'neon-nebula',
+      wallpaperIntensity: 70,
     },
     privacy: {
+      metadataMinimization: false,
+      presenceSharing: false,
+      presenceHashing: true,
+      presenceTtl: 'normal',
+      webrtcRelayOnly: false,
+      relayEndpoints: [],
+      turnServers: [],
+      torEnabled: false,
+      torSocksPort: 9050,
+      analyticsConsent: false,
+      crashReports: false,
+      defaultDisappearingTimer: 0,
+    },
+    socialPrivacy: {
       lastSeen: 'contacts',
       profilePhoto: 'contacts',
-      about: 'contacts',
-      groupsAndChannels: 'contacts',
       calls: 'contacts',
+      groupsAndChannels: 'contacts',
+      phoneNumber: 'nobody',
       status: 'contacts',
+      phoneAccess: [],
+      blockedUsers: [],
+      exceptions: {},
     },
-    security: {
-      passcodeEnabled: false,
-      biometricEnabled: false,
-      lockOnHide: true,
-      disappearingTimer: 0,
+    notifications: {
+      enabled: true,
+      sound: true,
+      vibration: false,
+      previewMessages: true,
+      pushEnabled: true,
+      privateChats: 'all',
+      groups: 'all',
+      channels: 'mentions',
+      bots: 'all',
+      exceptions: {},
+      customSounds: {},
+      muteUntil: {},
+      priorityContacts: [],
+      folders: {},
+      folderMuteUntil: {},
     },
-    appearance: {
-      accentColor: '#8b5cf6',
-      wallpaper: 'default',
-      wallpaperIntensity: 50,
+    adPrefs: {
+      hiddenAds: [],
+      blockedAdvertisers: [],
     },
+    isLoading: true,
+    lastSaved: null,
   },
-  version: 2,
-  migrations: [
-    (state) => ({ ...state, privacy: { ...state.privacy, status: 'contacts' } }),
-  ],
+  version: 1,
   backend: 'localStorage',
   persist: true,
 });
@@ -441,6 +522,22 @@ export const createIdentityStore = () => createStateStore<IdentityState>({
     isLocked: true,
     isInitialized: false,
     pinHash: null,
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+export type Language = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'ja' | 'ko' | 'hi';
+
+export interface LanguageState extends Record<string, unknown> {
+  language: Language;
+}
+
+export const createLanguageStore = () => createStateStore<LanguageState>({
+  name: 'language',
+  initialState: {
+    language: 'en' as Language,
   },
   version: 1,
   backend: 'localStorage',
@@ -483,20 +580,23 @@ export function initializeStandardStores(): {
   settings: StateStoreApi<any>;
   premium: StateStoreApi<any>;
   identity: StateStoreApi<any>;
+  language: StateStoreApi<any>;
 } {
   const chatHistory = createChatHistoryStore();
   const contacts = createContactsStore();
   const settings = createSettingsStore();
   const premium = createPremiumStore();
   const identity = createIdentityStore();
+  const language = createLanguageStore();
 
   registerStore('chatHistory', chatHistory);
   registerStore('contacts', contacts);
   registerStore('settings', settings);
   registerStore('premium', premium);
   registerStore('identity', identity);
+  registerStore('language', language);
 
-  return { chatHistory, contacts, settings, premium, identity };
+  return { chatHistory, contacts, settings, premium, identity, language };
 }
 
 /** Hydrate all registered stores */
@@ -517,6 +617,7 @@ export default {
   createStateStore,
   useStateStore,
   useStateStoreApi,
+  useStateStoreWithApi,
   registerStore,
   getStore,
   initializeStandardStores,
