@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconPaperclip as Paperclip, IconPhone as Phone, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash as Trash2, IconVideo as Video} from '@tabler/icons-react';
-import { toDataURL } from 'qrcode';
 import { useLanguage } from '../context/LanguageContext';
+
+// Lazy load qrcode - only needed when generating invite QR codes
+const QRCode = React.lazy(() => import('qrcode').then(m => ({ default: m.toDataURL })));
 import { sanitizeDownloadMime } from '../lib/security/safeUrl';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
@@ -29,6 +31,7 @@ import {
   type LocalInbox} from '../lib/anon/pairing';
 import { decodeInvite, encodeInvite, isAllowedRelayUrl } from '../lib/anon/session';
 import { buildContactInviteUrl, buildNativeContactInviteUrl, parseDeepLink, parseDeepLinkFromHash } from '../lib/network/deepLinks';
+import { useToast } from '../lib/ui/NovaToast';
 
 import {
   blockSender,
@@ -360,6 +363,7 @@ export const AnonymousMessengerScreen: React.FC<{
   const { t, language } = useLanguage();
   const { isInitialized } = useSecurity();
   const { account } = useAccount();
+  const { show: showToast } = useToast();
 
   const [state, setState] = useState<AnonymousMessengerState>(EMPTY_STATE);
   const stateRef = useRef(state);
@@ -589,20 +593,23 @@ export const AnonymousMessengerScreen: React.FC<{
     }
     let active = true;
     setQrError('');
-    void toDataURL(inviteLink, {
-      width: 240,
-      margin: 2,
-      color: { dark: '#000000', light: '#ffffff' },
-    })
-      .then((dataUrl) => {
-        if (active) setInviteQr(dataUrl);
+    (async () => {
+      const { toDataURL } = await import('qrcode');
+      void toDataURL(inviteLink, {
+        width: 240,
+        margin: 2,
+        color: { dark: '#000000', light: '#ffffff' },
       })
-      .catch((qrGenerationError: unknown) => {
-        if (active) {
-          setInviteQr('');
-          setQrError(friendlyError(qrGenerationError));
-        }
-      });
+        .then((dataUrl) => {
+          if (active) setInviteQr(dataUrl);
+        })
+        .catch((qrGenerationError: unknown) => {
+          if (active) {
+            setInviteQr('');
+            setQrError(friendlyError(qrGenerationError));
+          }
+        });
+    })();
     return () => {
       active = false;
     };
@@ -1213,6 +1220,7 @@ export const AnonymousMessengerScreen: React.FC<{
             const bucket = acknowledgements.get(inbox.queueId) ?? { inbox, packetIds: [] };
             bucket.packetIds.push(packet.packetId);
             acknowledgements.set(inbox.queueId, bucket);
+            showToast(t('chat.giftReceivedToast', '🎁 Gift received'));
             continue;
           }
 

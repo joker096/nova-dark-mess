@@ -15,7 +15,7 @@ export interface GiftLogEntry {
   peer: string;
   /** Display name of the counterpart at the time of the gift. */
   peerName?: string;
-  plan: 'premium' | 'premium_90' | 'premium_365';
+  plan: 'premium' | 'premium_30' | 'premium_90' | 'premium_365';
   days: number;
   /** Optional sender note. */
   note?: string;

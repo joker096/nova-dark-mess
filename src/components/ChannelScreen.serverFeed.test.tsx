@@ -44,6 +44,7 @@ vi.mock('../hooks/useChannelAccess', () => ({
     busy: false,
     error: null,
     requestAccess: vi.fn(async () => undefined),
+    requestCheckout: vi.fn(async () => undefined),
     refresh: vi.fn(async () => undefined),
     unlockEpoch: vi.fn(async () => new Uint8Array(32)),
   }),

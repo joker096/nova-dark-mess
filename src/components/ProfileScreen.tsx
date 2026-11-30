@@ -18,7 +18,7 @@ import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
 import { ContactShareModal } from './ContactShareModal';
-import { toDataURL } from 'qrcode';
+// qrcode is dynamically imported where needed to reduce initial bundle size
 import {
   DeviceLinkManager,
   encodeDeviceLinkOffer,
@@ -49,11 +49,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenChat,
   onOpenSettings,
 }) => {
-  const baseProfile = CONTACT_PROFILES[profileId] || CONTACT_PROFILES['katie'];
-  const isOwnProfile = profileId === CURRENT_USER.id;
   const { account, updateAccount } = useAccount();
+  // Onboarding and extra accounts get generated ids (`user_...`), so matching
+  // only the mock CURRENT_USER id treated the owner as a stranger and fell
+  // back to the demo contact profile instead of showing their own.
+  const isOwnProfile = profileId === account.id || profileId === CURRENT_USER.id;
+  const baseProfile = isOwnProfile
+    ? CONTACT_PROFILES[CURRENT_USER.id]
+    : CONTACT_PROFILES[profileId] || CONTACT_PROFILES['katie'];
   const [contactOverride, setContactOverride] = useState<ContactOverride | null>(() =>
-    profileId === CURRENT_USER.id ? null : loadContactOverrides()[profileId] ?? null,
+    isOwnProfile ? null : loadContactOverrides()[profileId] ?? null,
   );
   const profile = isOwnProfile
     ? {
@@ -302,6 +307,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     let cancelled = false;
     (async () => {
       try {
+        const { toDataURL } = await import('qrcode');
         const url = await toDataURL(`nova-safety:${identity.fingerprint}`, {
           width: 220,
           margin: 2,
@@ -330,6 +336,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     let cancelled = false;
     (async () => {
       try {
+        const { toDataURL } = await import('qrcode');
         const url = await toDataURL(encodeDeviceLinkOffer(offer), {
           width: 220,
           margin: 2,
@@ -501,6 +508,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const openQr = async () => {
     setShowQrModal(true);
     try {
+      const { toDataURL } = await import('qrcode');
       const profileUrl = isOwnProfile && identity?.fingerprint
         ? `https://nova.app/profile/${encodeURIComponent(identity.fingerprint)}`
         : `https://nova.app/u/${encodeURIComponent(profile.nickname.replace(/^@/, ''))}`;

@@ -6,8 +6,20 @@ import { SettingsTabs } from './settings/settingsPrimitives';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
-import { IconX as X, IconSettings as SettingsIcon } from '@tabler/icons-react';
+import { IconX as X, IconSettings as SettingsIcon, IconSearch as Search } from '@tabler/icons-react';
 import type { ScreenId } from '../types/navigation';
+
+const SearchFilter: React.FC<{ children: React.ReactNode; searchKey: string; query: string }> = ({
+  children,
+  searchKey,
+  query,
+}) => {
+  if (!query.trim()) return <>{children}</>;
+  const keys = searchKey.toLowerCase().split(' ');
+  const q = query.toLowerCase().trim();
+  const match = keys.some((k) => k.includes(q) || q.includes(k));
+  return match ? <>{children}</> : null;
+};
 
 interface SettingsModalOptimizedProps {
   isOpen: boolean;
@@ -79,6 +91,7 @@ function SettingsModalInner({
     return tabs[0]?.id || 'general';
   });
   const [_lastFocusedTab, setLastFocusedTab] = useState<string>(activeTab);
+  const [settingsSearchQuery, setSettingsSearchQuery] = useState('');
 
   useEffect(() => {
     const tabs = getSettingsTabs();
@@ -161,6 +174,34 @@ function SettingsModalInner({
           </button>
         </div>
 
+        <div className="shrink-0 w-full min-w-0 p-4 border-b border-[var(--nova-border-subtle)]">
+          <div className="relative flex items-center">
+            <div className="absolute left-3 text-[var(--nova-accent-color)] pointer-events-none flex items-center justify-center">
+              <Search className="w-3.5 h-3.5" />
+            </div>
+            <input
+              type="text"
+              value={settingsSearchQuery}
+              onChange={(e) => setSettingsSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setSettingsSearchQuery("");
+              }}
+              placeholder={t('settings.searchPlaceholder', { defaultValue: 'Search settings...' })}
+              className="w-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] text-xs rounded-full pl-9 pr-9 py-2 transition-all shadow-inner focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--nova-accent-color)]/50 focus-visible:ring-offset-0"
+              data-inline-focus
+            />
+            {settingsSearchQuery && (
+              <button
+                onClick={() => setSettingsSearchQuery("")}
+                className="absolute right-2 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] p-1 transition cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                aria-label={t("common.close")}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
         <div className="shrink-0 w-full min-w-0">
           <SettingsTabs
             tabs={tabButtons}
@@ -170,13 +211,15 @@ function SettingsModalInner({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
-          <TabContent
-            activeTab={activeTab}
-            onOpenAnalytics={onOpenAnalytics}
-            onOpenSites={onOpenSites}
-            onOpenMeshMap={onOpenMeshMap}
-            navigate={navigate}
-          />
+          <SearchFilter searchKey="general notifications privacy data advanced about" query={settingsSearchQuery}>
+            <TabContent
+              activeTab={activeTab}
+              onOpenAnalytics={onOpenAnalytics}
+              onOpenSites={onOpenSites}
+              onOpenMeshMap={onOpenMeshMap}
+              navigate={navigate}
+            />
+          </SearchFilter>
         </div>
       </div>
     </div>

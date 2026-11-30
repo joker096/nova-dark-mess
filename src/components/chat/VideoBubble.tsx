@@ -1,16 +1,18 @@
 import React from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   IconArrowBackUp as Reply,
   IconCheck as Check,
   IconChecks as CheckCheck2,
   IconClock as Clock,
-  IconForward as ForwardIcon,
+  IconArrowForward as ForwardIcon,
   IconRefresh as Refresh,
-  IconPlay as Play,
-  IconPause as Pause,
+  IconCirclePlay as Play,
+  IconCirclePause as Pause,
 } from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { PREMIUM_THEMES } from './constants';
+import { formatRelativeTime } from '../../lib/ui/relativeTime';
 
 interface VideoBubbleProps {
   msg: ChatMessage;
@@ -35,7 +37,17 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
   t,
   theme,
 }) => {
+  const { t: tLocal } = useLanguage();
+
+  const formatMsgTime = (msg: ChatMessage): string => {
+    if (msg.createdAt) {
+      return formatRelativeTime(msg.createdAt, tLocal);
+    }
+    return msg.time;
+  };
+
   const { videoNote } = msg;
+  const displayTime = formatMsgTime(msg);
   if (!videoNote) return null;
 
   const renderMessageStatus = () => {
@@ -169,7 +181,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
             <span className="text-[9px]">Reply</span>
           </button>
           <div className="flex items-center gap-1.5">
-            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
             {renderMessageStatus()}
           </div>
         </div>
@@ -201,7 +213,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
               </button>
             )}
           </div>
-          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{msg.time}</span>
+          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
         </div>
       )}
     </div>

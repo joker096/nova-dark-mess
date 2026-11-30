@@ -193,6 +193,7 @@ export default defineConfig(({ mode, command }) => {
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
+        '@shared': path.resolve(import.meta.dirname, 'src/shared'),
       },
     },
     build: {
@@ -311,7 +312,7 @@ if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
     server: {
       host: '127.0.0.1',
       port: 3001,
-      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: '127.0.0.1', port: 3001, clientPort: 0 } : false,
+      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: '127.0.0.1', port: 3001 } : false,
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': { target: 'http://127.0.0.1:8080', changeOrigin: true },

@@ -36,6 +36,8 @@ export interface PrivacyPrefs {
   analyticsConsent: boolean;
   /** Crash reports consent: off by default (stage 8.4). */
   crashReports: boolean;
+  /** Default disappearing timer for new messages (seconds). 0 = off. */
+  defaultDisappearingTimer: number;
 }
 
 /** Network profile for sharing — includes relay/TURN/Tor config so recipients don't need manual setup. */
@@ -122,6 +124,7 @@ export const DEFAULT_PRIVACY_PREFS: PrivacyPrefs = {
   torSocksPort: 9050,
   analyticsConsent: false,
   crashReports: false,
+  defaultDisappearingTimer: 0,
 };
 
 const PRESENCE_TTLS: PresenceTtl[] = ['short', 'normal', 'long'];
@@ -190,6 +193,10 @@ export function loadPrivacyPrefs(): PrivacyPrefs {
         typeof parsed.crashReports === 'boolean'
           ? parsed.crashReports
           : DEFAULT_PRIVACY_PREFS.crashReports,
+      defaultDisappearingTimer:
+        typeof parsed.defaultDisappearingTimer === 'number' && parsed.defaultDisappearingTimer >= 0
+          ? parsed.defaultDisappearingTimer
+          : DEFAULT_PRIVACY_PREFS.defaultDisappearingTimer,
     };
     // Merge with build-time defaults so they're always available
     return {
@@ -427,4 +434,34 @@ export async function probeTor(
   socksPort: number,
 ): Promise<TorCheckResult> {
   return checkTorRunning({ socksPort });
+}
+
+/** Export all privacy preferences as JSON string. */
+export function exportPrivacyPrefs(): string {
+  const prefs = loadPrivacyPrefs();
+  return JSON.stringify(prefs, null, 2);
+}
+
+/** Import privacy preferences from JSON string. */
+export function importPrivacyPrefs(json: string): boolean {
+  try {
+    const parsed = JSON.parse(json) as Partial<PrivacyPrefs>;
+    // Validate required fields
+    const required: (keyof PrivacyPrefs)[] = [
+      'metadataMinimization', 'presenceSharing', 'presenceHashing', 'presenceTtl',
+      'webrtcRelayOnly', 'relayEndpoints', 'turnServers', 'torEnabled', 'torSocksPort',
+      'analyticsConsent', 'crashReports'
+    ];
+    for (const key of required) {
+      if (!(key in parsed)) {
+        console.error(`Missing required privacy field: ${key}`);
+        return false;
+      }
+    }
+    savePrivacyPrefs(parsed as PrivacyPrefs);
+    return true;
+  } catch (error) {
+    console.error('Failed to import privacy preferences:', error);
+    return false;
+  }
 }

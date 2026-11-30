@@ -16,6 +16,7 @@ export interface SocialPrivacySettings {
   calls: PrivacyScope;
   groupsAndChannels: PrivacyScope;
   phoneNumber: PrivacyScope;
+  status: PrivacyScope; // custom status message (Online, Busy, etc.)
   phoneAccess: string[]; // contact IDs explicitly granted access to phone number
   blockedUsers: string[]; // contact IDs
   exceptions: Record<string, PrivacyScope>; // contactId -> override scope (for "always allow" / "never allow")
@@ -27,6 +28,7 @@ export interface ContactPrivacyOverride {
   calls?: PrivacyScope;
   groupsAndChannels?: PrivacyScope;
   phoneNumber?: PrivacyScope;
+  status?: PrivacyScope;
 }
 
 export const DEFAULT_SOCIAL_PRIVACY: SocialPrivacySettings = {
@@ -35,6 +37,7 @@ export const DEFAULT_SOCIAL_PRIVACY: SocialPrivacySettings = {
   calls: 'contacts',
   groupsAndChannels: 'contacts',
   phoneNumber: 'nobody',
+  status: 'contacts',
   phoneAccess: [],
   blockedUsers: [],
   exceptions: {},
@@ -72,6 +75,7 @@ function readSocialPrivacy(): SocialPrivacySettings {
       calls: parsed.calls ?? DEFAULT_SOCIAL_PRIVACY.calls,
       groupsAndChannels: parsed.groupsAndChannels ?? DEFAULT_SOCIAL_PRIVACY.groupsAndChannels,
       phoneNumber,
+      status: parsed.status ?? DEFAULT_SOCIAL_PRIVACY.status,
       phoneAccess,
       blockedUsers: Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [],
       exceptions: parsed.exceptions && typeof parsed.exceptions === 'object' ? parsed.exceptions : {},
@@ -130,7 +134,7 @@ export function getBlockedContacts(): string[] {
 /** Set a per-contact exception for a privacy setting. */
 export function setContactException(
   contactId: string,
-  setting: 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber',
+  setting: 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber' | 'status',
   scope: PrivacyScope
 ): void {
   // Phone number uses explicit allowlist, not the exception system
@@ -156,7 +160,7 @@ export function setContactException(
 
 /** Get the effective privacy scope for a contact, considering exceptions. */
 export function getEffectiveScope(
-  setting: 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber',
+  setting: 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber' | 'status',
   contactId: string
 ): PrivacyScope {
   const settings = readSocialPrivacy();
@@ -261,7 +265,7 @@ export function getPhoneAccessContacts(): Array<{ id: string; name: string; avat
 /** Check if a contact can see a specific privacy setting for the current user. */
 export function canContactSee(
   contactId: string,
-  setting: 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber',
+  setting: 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber' | 'status',
   isContact: boolean
 ): boolean {
   // Blocked users never see anything
@@ -281,5 +285,34 @@ export function canContactSee(
       return isContact;
     case 'nobody':
       return false;
+  }
+}
+
+/** Export all social privacy settings as JSON string. */
+export function exportSocialPrivacy(): string {
+  const settings = readSocialPrivacy();
+  return JSON.stringify(settings, null, 2);
+}
+
+/** Import social privacy settings from JSON string. */
+export function importSocialPrivacy(json: string): boolean {
+  try {
+    const parsed = JSON.parse(json) as Partial<SocialPrivacySettings>;
+    // Validate required fields
+    const required: (keyof SocialPrivacySettings)[] = [
+      'lastSeen', 'profilePhoto', 'calls', 'groupsAndChannels', 'phoneNumber', 'status',
+      'phoneAccess', 'blockedUsers', 'exceptions'
+    ];
+    for (const key of required) {
+      if (!(key in parsed)) {
+        console.error(`Missing required field: ${key}`);
+        return false;
+      }
+    }
+    writeSocialPrivacy(parsed as SocialPrivacySettings);
+    return true;
+  } catch (error) {
+    console.error('Failed to import social privacy settings:', error);
+    return false;
   }
 }

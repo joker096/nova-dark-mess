@@ -354,30 +354,34 @@ textarea:focus {
 
 /* ─── Tabs ───────────────────────────────────────────────────────────── */
 
-[role="tablist"] {
-  display: flex;
-  gap: 0.25rem;
-}
+/* Base defaults go in the base layer: unlayered rules would outrank every
+   Tailwind utility, so `hidden md:flex` and per-tab padding could never win. */
+@layer base {
+  :where([role="tablist"]) {
+    display: flex;
+    gap: 0.25rem;
+  }
 
-[role="tab"] {
-  padding: 0.5rem 1rem;
-  border: none;
-  background: transparent;
-  color: var(--nova-text-secondary);
-  font-weight: 500;
-  cursor: pointer;
-  border-radius: 0.5rem;
-  transition: color 0.2s, background 0.2s;
-}
+  [role="tab"] {
+    padding: 0.5rem 1rem;
+    border: none;
+    background: transparent;
+    color: var(--nova-text-secondary);
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 0.5rem;
+    transition: color 0.2s, background 0.2s;
+  }
 
-[role="tab"]:hover {
-  color: var(--nova-text-primary);
-  background: var(--nova-surface-hover);
-}
+  [role="tab"]:hover {
+    color: var(--nova-text-primary);
+    background: var(--nova-surface-hover);
+  }
 
-[role="tab"][aria-selected="true"] {
-  color: var(--nova-accent-color);
-  background: var(--nova-accent-color)15;
+  [role="tab"][aria-selected="true"] {
+    color: var(--nova-accent-color);
+    background: var(--nova-accent-color)15;
+  }
 }
 
 /* ─── Menu ───────────────────────────────────────────────────────────── */

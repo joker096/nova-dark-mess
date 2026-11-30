@@ -26,6 +26,50 @@ vi.mock('../hooks/useSecurity', () => ({
 vi.mock('../hooks/usePremium', () => ({
   usePremium: () => ({ premium: false, loading: false, checkout: vi.fn(), canUse: () => false }),
 }));
+vi.mock('../context/SettingsContext', () => ({
+  useSettings: () => ({
+    state: {
+      privacy: {
+        metadataMinimization: false,
+        presenceSharing: false,
+        presenceHashing: true,
+        presenceTtl: 'normal',
+        webrtcRelayOnly: false,
+        relayEndpoints: [],
+        turnServers: [],
+        torEnabled: false,
+        torSocksPort: 9050,
+        analyticsConsent: false,
+        crashReports: false,
+        defaultDisappearingTimer: 0,
+      },
+      socialPrivacy: {
+        lastSeen: 'contacts',
+        profilePhoto: 'contacts',
+        calls: 'contacts',
+        groupsAndChannels: 'contacts',
+        phoneNumber: 'nobody',
+        status: 'contacts',
+        phoneAccess: [],
+        blockedUsers: [],
+        exceptions: {},
+      },
+      notifications: {},
+      adPrefs: {},
+      app: {},
+      isLoading: false,
+      lastSaved: null,
+    },
+    updateAppSetting: vi.fn(),
+    updatePrivacySetting: vi.fn(),
+    updateSocialPrivacySetting: vi.fn(),
+    updateNotificationSetting: vi.fn(),
+    updateAdPrefSetting: vi.fn(),
+    saveAll: vi.fn(),
+    resetToDefaults: vi.fn(),
+    subscribe: vi.fn(),
+  }),
+}));
 vi.mock('./AudioWaveformPlayer', () => ({ AudioWaveformPlayer: vi.fn(() => null) }));
 vi.mock('./VoiceMemoInput', () => ({
   VoiceMemoInput: vi.fn(() => null),

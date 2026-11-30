@@ -23,8 +23,14 @@
       ]
     },
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true
   },
   "include": ["src", "src/test/vitest-env.d.ts"],
-  "exclude": ["dist", "node_modules", "tests", "e2e*.ts", "examples", "examples/**", "src/locales"]
+  "exclude": ["dist", "node_modules", "tests", "e2e*.ts", "examples", "examples/**", "src/locales", "server.js", "*.js"]
 }

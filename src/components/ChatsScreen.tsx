@@ -80,7 +80,6 @@ interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
   onOpenChannel: (channelId?: string) => void;
 
-  onOpenContacts?: () => void;
   onOpenCalls?: () => void;
   onOpenSettings?: () => void;
   onOpenPremium?: () => void;

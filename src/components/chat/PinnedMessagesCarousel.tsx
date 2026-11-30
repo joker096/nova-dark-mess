@@ -130,7 +130,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
 
                   <p className="text-xs text-white/90 truncate mt-0.5 font-normal">
                     {currentPinnedMsg.voiceNote
-                      ? t('voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
+                      ? t('profile.voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
                       : currentPinnedMsg.text || t('chat.photoAttachment')}
                   </p>
                 </div>

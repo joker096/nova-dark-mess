@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { VideoCallOverlay } from './VideoCallOverlay';
 import { LanguageProvider } from '../context/LanguageContext';
 
@@ -34,10 +34,12 @@ describe('VideoCallOverlay visual snapshot', () => {
     vi.clearAllMocks();
     onEndCall.mockClear();
     vi.useFakeTimers();
+    vi.unstubAllGlobals();
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   it('renders nothing when isOpen false', () => {
@@ -162,6 +164,34 @@ describe('VideoCallOverlay visual snapshot', () => {
     const micBtn = screen.getByTitle('Unmute microphone');
     expect(micBtn.className).toContain('bg-red-500/25');
     expect(micBtn.className).toContain('text-red-400');
+  });
+
+  it('requires participant consent before starting call recording', () => {
+    vi.stubGlobal('MediaRecorder', class {
+      static isTypeSupported = () => true;
+      state: RecordingState = 'inactive';
+      mimeType = 'video/webm';
+      ondataavailable: ((event: BlobEvent) => void) | null = null;
+      onstop: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      start() { this.state = 'recording'; }
+      stop() { this.state = 'inactive'; this.onstop?.(); }
+    });
+    vi.stubGlobal('MediaStream', class {
+      getTracks() { return []; }
+    });
+    renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} contactName="Katie Rogers" />);
+    act(() => {
+      vi.advanceTimersByTime(1200);
+    });
+    fireEvent.click(screen.getByTitle('Record'));
+    const dialog = screen.getByRole('dialog', { name: 'Record this call?' });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByText(/Everyone on the call must consent/i)).toBeInTheDocument();
+    const startButton = within(dialog).getByRole('button', { name: 'Record' });
+    expect(startButton).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(startButton).not.toBeDisabled();
   });
 
   it('disables flip camera when camera off', () => {

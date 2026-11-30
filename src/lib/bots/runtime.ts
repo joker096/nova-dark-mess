@@ -62,6 +62,39 @@ export interface InstalledBot {
    * instead of the WebRTC room broadcast (Phase B4).
    */
   peerFingerprint?: string;
+  /**
+   * Per-bot analytics counters (local, never sent to network).
+   * Updated by BotRuntime on each action.
+   */
+  analytics?: BotAnalytics;
+  /**
+   * Webhook secret for L2/L3 gateway bots. Rotated by user in settings.
+   * Stored encrypted in registry; only the gateway holds the plaintext.
+   */
+  webhookSecret?: string;
+  /**
+   * Timestamp of last webhook secret rotation (ISO 8601).
+   */
+  webhookSecretRotatedAt?: string;
+}
+
+export interface BotAnalytics {
+  /** Total messages sent by this bot. */
+  messagesSent: number;
+  /** Total messages received by this bot (updates delivered). */
+  messagesReceived: number;
+  /** Commands invoked by users. */
+  commandsInvoked: Record<string, number>;
+  /** Callback queries answered. */
+  callbacksAnswered: number;
+  /** Inline queries answered. */
+  inlineQueriesAnswered: number;
+  /** Errors encountered by the bot. */
+  errors: number;
+  /** Last activity timestamp (ISO 8601). */
+  lastActivityAt?: string;
+  /** Daily breakdown for charts (last 30 days). */
+  dailyActivity?: Record<string, { sent: number; received: number; commands: number }>;
 }
 
 export interface BotRegistry {
@@ -409,7 +442,78 @@ export class BotRuntime {
     private readonly sink: MessageSink,
     private readonly storage: BotStorage,
     private readonly admin?: BotAdminApi,
-  ) { }
+  ) {
+    // Ensure analytics object exists
+    if (!this.bot.analytics) {
+      this.bot.analytics = {
+        messagesSent: 0,
+        messagesReceived: 0,
+        commandsInvoked: {},
+        callbacksAnswered: 0,
+        inlineQueriesAnswered: 0,
+        errors: 0,
+        dailyActivity: {},
+      };
+    }
+  }
+
+  /** Record analytics event and persist to registry. */
+  private async recordAnalytics(updater: (analytics: BotAnalytics) => void): Promise<void> {
+    if (!this.bot.analytics) return;
+    // Ensure dailyActivity is initialized before updater runs
+    const today = new Date().toISOString().split('T')[0];
+    if (!this.bot.analytics.dailyActivity) this.bot.analytics.dailyActivity = {};
+    if (!this.bot.analytics.dailyActivity[today]) {
+      this.bot.analytics.dailyActivity[today] = { sent: 0, received: 0, commands: 0 };
+    }
+    this.bot.analytics.lastActivityAt = new Date().toISOString();
+    updater(this.bot.analytics);
+    // Persist to storage
+    const registry = await this.storage.load();
+    const installed = registry.bots.find((b) => b.manifest.id === this.bot.manifest.id);
+    if (installed) {
+      installed.analytics = this.bot.analytics;
+      await this.storage.save(registry);
+    }
+  }
+
+  /** Increment messages sent counter. */
+  async trackMessageSent(): Promise<void> {
+    await this.recordAnalytics(a => { a.messagesSent++; a.dailyActivity![new Date().toISOString().split('T')[0]]!.sent++; });
+  }
+
+  /** Increment messages received counter. */
+  async trackMessageReceived(): Promise<void> {
+    await this.recordAnalytics(a => { a.messagesReceived++; a.dailyActivity![new Date().toISOString().split('T')[0]]!.received++; });
+  }
+
+  /** Increment command invoked counter. */
+  async trackCommandInvoked(command: string): Promise<void> {
+    await this.recordAnalytics(a => {
+      a.commandsInvoked[command] = (a.commandsInvoked[command] || 0) + 1;
+      a.dailyActivity![new Date().toISOString().split('T')[0]]!.commands++;
+    });
+  }
+
+  /** Increment callback answered counter. */
+  async trackCallbackAnswered(): Promise<void> {
+    await this.recordAnalytics(a => { a.callbacksAnswered++; });
+  }
+
+  /** Increment inline query answered counter. */
+  async trackInlineQueryAnswered(): Promise<void> {
+    await this.recordAnalytics(a => { a.inlineQueriesAnswered++; });
+  }
+
+  /** Increment errors counter. */
+  async trackError(): Promise<void> {
+    await this.recordAnalytics(a => { a.errors++; });
+  }
+
+  /** Get current analytics snapshot. */
+  getAnalytics(): BotAnalytics | undefined {
+    return this.bot.analytics;
+  }
 
   /** Build the sandboxed context for this bot (all calls permission-gated). */
   public createContext(): BotContext {
@@ -516,6 +620,7 @@ export class BotRuntime {
           throw new PermissionDeniedError('sendMessage: rate limit exceeded');
         }
         await this.sink.send(message);
+        await this.trackMessageSent();
         return message;
       },
       editMessage: async (chatId, messageId, text, options) => {
@@ -535,6 +640,7 @@ export class BotRuntime {
       answerCallbackQuery: async (queryId, options) => {
         require('send_messages');
         await this.sink.answerCallback(queryId, options);
+        await this.trackCallbackAnswered();
       },
       sendTyping: async (chatId, isTyping) => {
         require('send_messages');
@@ -584,6 +690,19 @@ export class BotRuntime {
 
     this.updateLog.push(update);
     if (this.updateLog.length > 200) this.updateLog.shift();
+
+    // Track analytics for incoming updates
+    if (update.type === 'message' || update.type === 'edited_message') {
+      await this.trackMessageReceived();
+      if (update.payload.isCommand && update.payload.command) {
+        await this.trackCommandInvoked(update.payload.command);
+      }
+    } else if (update.type === 'callback_query') {
+      // Callback queries are tracked when answered
+    } else if (update.type === 'inline_query') {
+      await this.trackInlineQueryAnswered();
+    }
+
     const handlers = this.handlers.get(this.bot.manifest.id);
     if (!handlers || handlers.length === 0) return false;
     let handled = false;
@@ -593,6 +712,7 @@ export class BotRuntime {
         handled = true;
       } catch (err) {
         console.error(`Bot ${this.bot.manifest.id} handler error:`, err);
+        await this.trackError();
       }
     }
     return handled;

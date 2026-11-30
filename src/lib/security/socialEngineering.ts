@@ -146,10 +146,19 @@ export function dismissVerificationReminder(contactId: string): void {
   writeSettings(settings);
 }
 
+/** Machine-readable phishing signals; translated at render time. */
+export type PhishingReason =
+  | 'credentials'
+  | 'urgency'
+  | 'money'
+  | 'urlShortener'
+  | 'suspiciousTld'
+  | 'rawIp';
+
 /** Phishing pattern detection */
 export interface PhishingAnalysis {
   isSuspicious: boolean;
-  reasons: string[];
+  reasons: PhishingReason[];
   riskLevel: 'low' | 'medium' | 'high';
 }
 
@@ -190,14 +199,14 @@ export function analyzeMessageForPhishing(text: string, senderId: string, isVeri
     return { isSuspicious: false, reasons: [], riskLevel: 'low' };
   }
 
-  const reasons: string[] = [];
+  const reasons: PhishingReason[] = [];
   let riskLevel: 'low' | 'medium' | 'high' = 'low';
   const lowerText = text.toLowerCase();
 
   // Check for credential requests
   for (const keyword of CREDENTIAL_KEYWORDS) {
     if (lowerText.includes(keyword)) {
-      reasons.push('Requests credentials or authentication codes');
+      reasons.push('credentials');
       riskLevel = 'high';
       break;
     }
@@ -206,7 +215,7 @@ export function analyzeMessageForPhishing(text: string, senderId: string, isVeri
   // Check for urgency tactics
   for (const keyword of URGENCY_KEYWORDS) {
     if (lowerText.includes(keyword)) {
-      reasons.push('Uses urgency pressure tactics');
+      reasons.push('urgency');
       if (riskLevel === 'low') riskLevel = 'medium';
       break;
     }
@@ -215,7 +224,7 @@ export function analyzeMessageForPhishing(text: string, senderId: string, isVeri
   // Check for money/crypto requests
   for (const keyword of MONEY_KEYWORDS) {
     if (lowerText.includes(keyword)) {
-      reasons.push('Requests money or cryptocurrency');
+      reasons.push('money');
       riskLevel = 'high';
       break;
     }
@@ -231,20 +240,20 @@ export function analyzeMessageForPhishing(text: string, senderId: string, isVeri
       
       // Check for URL shorteners
       if (URL_SHORTENERS.some(s => hostname.includes(s))) {
-        reasons.push('Contains URL shortener (hides real destination)');
+        reasons.push('urlShortener');
         if (riskLevel === 'low') riskLevel = 'medium';
       }
       
       // Check for suspicious TLDs
       const suspiciousTlds = ['.tk', '.ml', '.ga', '.cf', '.gq', '.xyz', '.top', '.club', '.work', '.click'];
       if (suspiciousTlds.some(tld => hostname.endsWith(tld))) {
-        reasons.push('Uses suspicious top-level domain');
+        reasons.push('suspiciousTld');
         if (riskLevel === 'low') riskLevel = 'medium';
       }
       
       // Check for IP address instead of domain
       if (/^\d+\.\d+\.\d+\.\d+$/.test(hostname)) {
-        reasons.push('Links to raw IP address (not a domain)');
+        reasons.push('rawIp');
         riskLevel = 'high';
       }
     } catch {
@@ -280,18 +289,18 @@ export function getContactDisplayName(contactId: string): string {
 export function checkImpersonationRisk(contactId: string): { isRisk: boolean; similarTo?: string } {
   const displayName = getContactDisplayName(contactId).toLowerCase();
   const knownNames = Object.values(CONTACT_PROFILES)
-    .map(p => p.name.toLowerCase())
-    .filter(n => n !== displayName);
+    .map(p => ({ name: p.name, lower: p.name.toLowerCase() }))
+    .filter(n => n.lower !== displayName);
   
   for (const known of knownNames) {
     // Simple similarity check: common substrings or edit distance
-    if (displayName.length > 3 && known.length > 3) {
-      if (displayName.includes(known) || known.includes(displayName)) {
-        return { isRisk: true, similarTo: known };
+    if (displayName.length > 3 && known.lower.length > 3) {
+      if (displayName.includes(known.lower) || known.lower.includes(displayName)) {
+        return { isRisk: true, similarTo: known.name };
       }
       // Check for common prefixes/suffixes
-      if (displayName.startsWith(known.slice(0, 3)) && known.startsWith(displayName.slice(0, 3))) {
-        return { isRisk: true, similarTo: known };
+      if (displayName.startsWith(known.lower.slice(0, 3)) && known.lower.startsWith(displayName.slice(0, 3))) {
+        return { isRisk: true, similarTo: known.name };
       }
     }
   }

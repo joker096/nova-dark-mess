@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio} from '@tabler/icons-react';
+import {IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconBlur as Blur, IconBlurOff as BlurOff, IconPlayerRecord as Record, IconPlayerStop as StopRecording, IconX as Close, IconScreenShare as ScreenShare, IconScreenShareOff as ScreenShareOff} from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
 import { Typography } from '../lib/ui';
+import { buildCallRecordingStream, CallRecorder, downloadCallRecording } from '../lib/callRecording';
 
 interface VideoCallOverlayProps {
   isOpen: boolean;
@@ -35,6 +36,7 @@ interface VideoCallOverlayProps {
 }
 
 type VideoFilter = 'none' | 'studio' | 'cyber' | 'noir';
+type BackgroundBlur = 'off' | 'blur' | 'portrait';
 
 export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   isOpen,
@@ -68,8 +70,15 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const [isSpeakerOn, setIsSpeakerOn] = useState<boolean>(true);
   const [cameraFacing, setCameraFacing] = useState<'front' | 'back'>('front');
   const [activeFilter, setActiveFilter] = useState<VideoFilter>('none');
+  const [backgroundBlur, setBackgroundBlur] = useState<BackgroundBlur>('off');
+  const [isScreenSharing, setIsScreenSharing] = useState<boolean>(false);
+  const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
   const [showControls, setShowControls] = useState<boolean>(true);
   const [remoteAudioLevel, setRemoteAudioLevel] = useState<number>(3);
+  const [isRecording, setIsRecording] = useState(false);
+  const [showRecordingConsent, setShowRecordingConsent] = useState(false);
+  const [recordingConsent, setRecordingConsent] = useState(false);
+  const [recordingError, setRecordingError] = useState('');
 
   const isCameraOn = controlledCameraOn ?? internalCameraOn;
   const isMicOn = controlledMicOn ?? internalMicOn;
@@ -79,6 +88,40 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const recorderRef = useRef<CallRecorder | null>(null);
+  const recordingStartedAtRef = useRef<Date | null>(null);
+
+  const stopRecording = async (download = true) => {
+    const recorder = recorderRef.current;
+    if (!recorder || recorder.state === 'inactive') return;
+
+    try {
+      const blob = await recorder.stop();
+      recorderRef.current = null;
+      setIsRecording(false);
+      if (download && recordingStartedAtRef.current) {
+        downloadCallRecording(blob, recordingStartedAtRef.current);
+      }
+    } catch {
+      setRecordingError(t('videoCall.recordingFailed'));
+    } finally {
+      recordingStartedAtRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      void stopRecording(false);
+      setShowRecordingConsent(false);
+      setRecordingConsent(false);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    return () => {
+      void stopRecording(false);
+    };
+  }, []);
 
   // Bind real media streams (when a P2P call is active).
   useEffect(() => {
@@ -199,8 +242,91 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     resetControlsTimeout();
   };
 
+  const handleCycleBackgroundBlur = () => {
+    const blurs: BackgroundBlur[] = ['off', 'blur', 'portrait'];
+    const currentIndex = blurs.indexOf(backgroundBlur);
+    const nextBlur = blurs[(currentIndex + 1) % blurs.length];
+    setBackgroundBlur(nextBlur);
+    resetControlsTimeout();
+  };
+
+  const handleToggleScreenShare = async () => {
+    if (isScreenSharing) {
+      // Stop screen sharing
+      if (screenStream) {
+        screenStream.getTracks().forEach((track) => track.stop());
+        setScreenStream(null);
+      }
+      setIsScreenSharing(false);
+      // Restore local camera
+      if (localVideoRef.current && localStream) {
+        localVideoRef.current.srcObject = localStream;
+      }
+    } else {
+      // Start screen sharing
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { cursor: 'always' },
+          audio: true,
+        });
+        setScreenStream(stream);
+        setIsScreenSharing(true);
+        // Replace local video with screen share
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = stream;
+        }
+        // Handle when user stops sharing via browser UI
+        stream.getVideoTracks()[0].onended = () => {
+          setIsScreenSharing(false);
+          setScreenStream(null);
+          if (localVideoRef.current && localStream) {
+            localVideoRef.current.srcObject = localStream;
+          }
+        };
+      } catch (err) {
+        console.warn('Screen share cancelled or failed:', err);
+      }
+    }
+    resetControlsTimeout();
+  };
+
+  const requestRecording = () => {
+    setRecordingError('');
+    if (!CallRecorder.isSupported()) {
+      setRecordingError(t('videoCall.recordingUnsupported'));
+      return;
+    }
+    setRecordingConsent(false);
+    setShowRecordingConsent(true);
+  };
+
+  const startRecording = () => {
+    if (!recordingConsent) return;
+
+    const stream = buildCallRecordingStream(localStream, remoteStream);
+    if (stream.getTracks().length === 0) {
+      setRecordingError(t('videoCall.recordingNoMedia'));
+      setShowRecordingConsent(false);
+      return;
+    }
+
+    try {
+      const recorder = new CallRecorder();
+      recorder.start(stream);
+      recorderRef.current = recorder;
+      recordingStartedAtRef.current = new Date();
+      setIsRecording(true);
+      setShowRecordingConsent(false);
+      setRecordingError('');
+    } catch {
+      setRecordingError(t('videoCall.recordingFailed'));
+      setShowRecordingConsent(false);
+    }
+  };
+
   const handleHangUp = () => {
     const formatted = formatTime(callDuration);
+    void stopRecording(true);
     onEndCall(formatted);
   };
 
@@ -213,6 +339,17 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
         return 'contrast-[1.2] saturate-[1.4] hue-rotate-[15deg] shadow-[inset_0_0_80px_rgba(255,78,24,0.2)]';
       case 'noir':
         return 'grayscale contrast-[1.3] brightness-[0.95]';
+      default:
+        return '';
+    }
+  };
+
+  const getBackgroundBlurStyle = (blur: BackgroundBlur) => {
+    switch (blur) {
+      case 'blur':
+        return 'blur-[12px] brightness-[1.1]';
+      case 'portrait':
+        return 'blur-[8px] brightness-[1.05] saturate-[1.1]';
       default:
         return '';
     }
@@ -301,6 +438,68 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       data-theme-preserve="dark"
       className="absolute inset-0 z-50 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col justify-between overflow-hidden select-none animate-in fade-in zoom-in-95 duration-300"
     >
+      {showRecordingConsent && (
+        <div
+          className="absolute inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="call-recording-consent-title"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-canvas)] p-5 shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="call-recording-consent-title" className="text-lg font-bold">
+                {t('videoCall.recordingConsentTitle')}
+              </h2>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowRecordingConsent(false);
+                  setRecordingConsent(false);
+                }}
+                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center"
+                title={t('common.cancel')}
+              >
+                <Close className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="mt-3 text-sm text-[var(--nova-text-secondary)]">
+              {t('videoCall.recordingConsentDescription')}
+            </p>
+            <label className="mt-4 flex items-start gap-3 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={recordingConsent}
+                onChange={(event) => setRecordingConsent(event.target.checked)}
+                className="mt-0.5"
+              />
+              <span>{t('videoCall.recordingConsentCheck')}</span>
+            </label>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowRecordingConsent(false);
+                  setRecordingConsent(false);
+                }}
+                className="px-4 py-2 rounded-lg bg-[var(--nova-overlay-medium)] text-sm"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  startRecording();
+                }}
+                disabled={!recordingConsent}
+                className="px-4 py-2 rounded-lg bg-red-600 text-[var(--nova-text-primary)] text-sm disabled:opacity-40"
+              >
+                {t('videoCall.record')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* BACKGROUND / MAIN REMOTE VIDEO FEED */}
       <div className="absolute inset-0 overflow-hidden">
         {remoteStream && !isVoiceCall ? (
@@ -426,6 +625,20 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
             <span className="font-mono text-[10px]">{isVoiceCall ? 'HD Audio' : '1080p 60fps'}</span>
           </div>
         )}
+        {isRecording && (
+          <div className="absolute right-4 top-16 flex items-center gap-1.5 rounded-full border border-red-400/40 bg-red-950/80 px-3 py-1.5 text-xs font-semibold text-red-200">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            {t('videoCall.recording')}
+          </div>
+        )}
+        {recordingError && (
+          <div
+            role="status"
+            className="absolute right-4 top-28 max-w-64 rounded-lg border border-red-400/40 bg-red-950/90 px-3 py-2 text-xs text-red-100"
+          >
+            {recordingError}
+          </div>
+        )}
       </div>
 
       {/* TOP RIGHT: SELF VIEW / PICTURE-IN-PICTURE (PIP) CAMERA */}
@@ -446,7 +659,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   muted
                   className={`w-full h-full object-cover transition-transform duration-300 ${
                     cameraFacing === 'back' ? 'scale-x-[-1]' : ''
-                  } ${activeFilter === 'noir' ? 'grayscale' : ''}`}
+                  } ${activeFilter === 'noir' ? 'grayscale' : ''} ${getBackgroundBlurStyle(backgroundBlur)}`}
                 />
               ) : account.avatar ? (
                 <LazyMedia
@@ -455,10 +668,10 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   eager
                   className={`w-full h-full object-cover transition-transform duration-300 ${
                     cameraFacing === 'back' ? 'scale-x-[-1]' : ''
-                  } ${activeFilter === 'noir' ? 'grayscale' : ''}`}
+                  } ${activeFilter === 'noir' ? 'grayscale' : ''} ${getBackgroundBlurStyle(backgroundBlur)}`}
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-2xl font-bold">
+                <div className={`w-full h-full flex items-center justify-center bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-2xl font-bold ${getBackgroundBlurStyle(backgroundBlur)}`}>
                   {account.displayName.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -469,9 +682,9 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-[var(--nova-border-color)]/60 pointer-events-none" />
               <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-[var(--nova-border-color)]/60 pointer-events-none" />
 
-              {/* Camera facing label */}
+              {/* Camera facing label / Screen share indicator */}
               <div className="absolute bottom-1 left-1.5 bg-[var(--nova-canvas)]/60 px-1 py-0.5 rounded text-[8px] font-mono text-[var(--nova-text-primary)]/80">
-                {cameraFacing === 'front' ? 'Front' : 'Back 0.5x'}
+                {isScreenSharing ? 'Screen Share' : cameraFacing === 'front' ? 'Front' : 'Back 0.5x'}
               </div>
 
               {/* Quick Flip button on hover/tap */}
@@ -633,6 +846,67 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               <Sparkles className="w-5 h-5" />
             </button>
           )}
+
+          {/* 5b. Background Blur */}
+          {!isVoiceCall && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCycleBackgroundBlur();
+              }}
+              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                backgroundBlur !== 'off'
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/40'
+                  : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
+              }`}
+              title={`Background Blur (Current: ${backgroundBlur === 'off' ? 'Off' : backgroundBlur})`}
+            >
+              {backgroundBlur === 'off' ? <BlurOff className="w-5 h-5" /> : <Blur className="w-5 h-5" />}
+            </button>
+          )}
+
+          {/* 5c. Screen Share */}
+          {!isVoiceCall && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleToggleScreenShare();
+              }}
+              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                isScreenSharing
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/40'
+                  : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
+              }`}
+              title={isScreenSharing ? t('videoCall.screenShareOff') : t('videoCall.screenShare')}
+            >
+              {isScreenSharing ? <ScreenShareOff className="w-5 h-5" /> : <ScreenShare className="w-5 h-5" />}
+            </button>
+          )}
+
+          {/* 5d. Local Call Recording */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (isRecording) {
+                void stopRecording(true);
+              } else {
+                requestRecording();
+              }
+            }}
+            disabled={callStatus !== 'connected'}
+            className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+              isRecording
+                ? 'bg-red-600 text-[var(--nova-text-primary)] shadow-md shadow-red-600/40'
+                : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] disabled:opacity-40 disabled:cursor-not-allowed'
+            }`}
+            title={isRecording ? t('videoCall.stopRecording') : t('videoCall.record')}
+          >
+            {isRecording ? (
+              <StopRecording className="w-5 h-5" />
+            ) : (
+              <Record className="w-5 h-5" />
+            )}
+          </button>
 
           {/* 6. Big Red End Call Button */}
           <button

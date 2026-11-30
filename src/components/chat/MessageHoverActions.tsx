@@ -25,6 +25,7 @@ interface MessageHoverActionsProps {
   onBlock: () => void;
   onSave: () => void;
   hasThread: boolean;
+  onOpenThread?: () => void;
   triggerRef: React.RefObject<HTMLElement | null>;
   isOpen: boolean;
   onClose: () => void;
@@ -43,6 +44,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
   onBlock,
   onSave,
   hasThread,
+  onOpenThread,
   triggerRef,
   isOpen,
   onClose,
@@ -135,6 +137,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
             icon: <Reply className="w-4 h-4" />,
             onSelect: () => {
               onClose();
+              onOpenThread?.();
             },
           },
         ]

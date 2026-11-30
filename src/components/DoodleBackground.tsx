@@ -17,18 +17,21 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
 
   // Opacity factor based on intensity (0.2 to 1.0)
   const factor = Math.max(0.2, Math.min(1.0, intensity / 100));
-  const svgPatternOpacity = (0.045 * factor * 1.4).toFixed(3);
+  const svgPatternOpacity = (0.15 * factor).toFixed(3);
   const glowOpacity = (0.16 * factor).toFixed(3);
 
   return (
     <div
-      className={`absolute inset-0 pointer-events-none overflow-hidden select-none transition-colors duration-700 ${className}`}
+      className={`fixed inset-0 pointer-events-none overflow-hidden select-none transition-colors duration-700 ${className}`}
       aria-hidden="true"
     >
       {/* 1. Underlying Dark Gradient Layer */}
       <div
         data-theme-wallpaper
-        className={`absolute inset-0 bg-gradient-to-br ${selectedConfig.gradientBg} transition-all duration-700`}
+        className="absolute inset-0 transition-all duration-700"
+        style={{
+          background: `linear-gradient(to bottom right, ${selectedConfig.gradientBg.replace('from-[', '').replace('via-[', ', ').replace('to-[', ', ').replace(/\]/g, '')})`,
+        }}
       />
 
       {/* 2. Abstract Gradient Glow Orbs (Fluid Ambient Lighting) */}

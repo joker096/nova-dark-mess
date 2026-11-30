@@ -792,8 +792,8 @@ async function fulfillOrder(orderId) {
           saveEntitlement({
             ...existing,
             orderId: fresh.orderId,
-          });
-        }
+});
+};
         // An already-active entitlement is left untouched (no period extension).
       }
       fresh.status = 'paid';
@@ -1159,6 +1159,240 @@ app.get('/api/premium/status', (req, res) => {
 });
 
 // ───────────────────────────────────────────────────────────────────────────
+// Collectible Gift Registry (G3)
+// Server-side registry for collectible gift series with Ed25519 verification
+// ───────────────────────────────────────────────────────────────────────────
+const COLLECTIBLE_DIR = path.join(__dirname, 'collectible');
+const collectibleLimiter = createRateLimiter({ max: 60, windowMs: 60_000 });
+
+function collectibleDirOf(seriesId) {
+  return path.join(COLLECTIBLE_DIR, safeFileId(seriesId));
+}
+
+function loadCollectibleSeries(seriesId) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(collectibleDirOf(seriesId), 'series.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function saveCollectibleSeries(series) {
+  const dir = collectibleDirOf(series.id);
+  fs.mkdirSync(dir, { recursive: true });
+  writeAtomic(path.join(dir, 'series.json'), JSON.stringify(series, null, 2));
+}
+
+function loadCollectibleGifts(seriesId) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(collectibleDirOf(seriesId), 'gifts.json'), 'utf8'));
+  } catch {
+    return [];
+  }
+}
+
+function saveCollectibleGifts(seriesId, gifts) {
+  const dir = collectibleDirOf(seriesId);
+  fs.mkdirSync(dir, { recursive: true });
+  writeAtomic(path.join(dir, 'gifts.json'), JSON.stringify(gifts, null, 2));
+}
+
+function loadCollectibleClaims(seriesId) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(collectibleDirOf(seriesId), 'claims.json'), 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function saveCollectibleClaims(seriesId, claims) {
+  const dir = collectibleDirOf(seriesId);
+  fs.mkdirSync(dir, { recursive: true });
+  writeAtomic(path.join(dir, 'claims.json'), JSON.stringify(claims, null, 2));
+}
+
+/** Verify Ed25519 signature */
+function verifyEd25519Signature(publicKeyB64, message, signatureB64) {
+  try {
+    const publicKey = new Uint8Array(Buffer.from(publicKeyB64, 'base64'));
+    const signature = new Uint8Array(Buffer.from(signatureB64, 'base64'));
+    const msgBytes = new Uint8Array(Buffer.from(message, 'utf8'));
+    return ed25519.verify(signature, msgBytes, publicKey);
+  } catch {
+    return false;
+  }
+}
+
+// List all collectible series
+app.get('/api/collectible/series', collectibleLimiter, (req, res) => {
+  try {
+    if (!fs.existsSync(COLLECTIBLE_DIR)) return res.json({ ok: true, series: [] });
+    const seriesList = [];
+    for (const dir of fs.readdirSync(COLLECTIBLE_DIR)) {
+      const series = loadCollectibleSeries(dir);
+      if (series) seriesList.push(series);
+    }
+    seriesList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    res.json({ ok: true, series: seriesList });
+  } catch (err) {
+    console.error('[collectible] list series failed', err);
+    res.status(500).json({ ok: false, error: 'internal error' });
+  }
+});
+
+// Get a specific series
+app.get('/api/collectible/series/:seriesId', collectibleLimiter, (req, res) => {
+  const series = loadCollectibleSeries(req.params.seriesId);
+  if (!series) return res.status(404).json({ ok: false, error: 'series not found' });
+  res.json({ ok: true, series });
+});
+
+// Get gifts for a series
+app.get('/api/collectible/series/:seriesId/gifts', collectibleLimiter, (req, res) => {
+  const series = loadCollectibleSeries(req.params.seriesId);
+  if (!series) return res.status(404).json({ ok: false, error: 'series not found' });
+  const gifts = loadCollectibleGifts(req.params.seriesId);
+  const claims = loadCollectibleClaims(req.params.seriesId);
+  // Don't expose unclaimed gift codes
+  const safeGifts = gifts.map(g => ({
+    ...g,
+    code: claims[g.id] ? g.code : '••••••••',
+    claimedBy: claims[g.id] || undefined,
+    claimedAt: claims[g.id] ? Date.now() : undefined,
+  }));
+  res.json({ ok: true, gifts: safeGifts });
+});
+
+// Create a new series (admin only - requires X-Admin-Token)
+app.post('/api/collectible/series', collectibleLimiter, (req, res) => {
+  const adminToken = req.headers['x-admin-token'];
+  if (adminToken !== process.env.ADMIN_TOKEN) {
+    return res.status(403).json({ ok: false, error: 'admin token required' });
+  }
+  try {
+    const series = req.body;
+    if (!series || !series.id || !series.name || !series.creatorPublicKey || !series.signature) {
+      return res.status(400).json({ ok: false, error: 'invalid series data' });
+    }
+    // Verify the series signature
+    const payload = { ...series };
+    delete payload.signature;
+    const message = JSON.stringify(payload);
+    if (!verifyEd25519Signature(series.creatorPublicKey, message, series.signature)) {
+      return res.status(400).json({ ok: false, error: 'invalid series signature' });
+    }
+    // Check if series already exists
+    if (loadCollectibleSeries(series.id)) {
+      return res.status(409).json({ ok: false, error: 'series already exists' });
+    }
+    // Initialize empty gifts and claims
+    saveCollectibleSeries(series);
+    saveCollectibleGifts(series.id, []);
+    saveCollectibleClaims(series.id, {});
+    res.json({ ok: true, series });
+  } catch (err) {
+    console.error('[collectible] create series failed', err);
+    res.status(500).json({ ok: false, error: 'internal error' });
+  }
+});
+
+// Add gifts to a series (admin only)
+app.post('/api/collectible/series/:seriesId/gifts', collectibleLimiter, (req, res) => {
+  const adminToken = req.headers['x-admin-token'];
+  if (adminToken !== process.env.ADMIN_TOKEN) {
+    return res.status(403).json({ ok: false, error: 'admin token required' });
+  }
+  try {
+    const series = loadCollectibleSeries(req.params.seriesId);
+    if (!series) return res.status(404).json({ ok: false, error: 'series not found' });
+    const gifts = req.body.gifts;
+    if (!Array.isArray(gifts) || gifts.length === 0) {
+      return res.status(400).json({ ok: false, error: 'no gifts provided' });
+    }
+    // Verify each gift signature against series creator public key
+    for (const gift of gifts) {
+      const payload = { ...gift };
+      delete payload.signature;
+      const message = JSON.stringify(payload);
+      if (!verifyEd25519Signature(series.creatorPublicKey, message, gift.signature)) {
+        return res.status(400).json({ ok: false, error: `invalid gift signature for ${gift.id}` });
+      }
+    }
+    const existing = loadCollectibleGifts(req.params.seriesId);
+    const merged = [...existing, ...gifts];
+    saveCollectibleGifts(req.params.seriesId, merged);
+    res.json({ ok: true, added: gifts.length, total: merged.length });
+  } catch (err) {
+    console.error('[collectible] add gifts failed', err);
+    res.status(500).json({ ok: false, error: 'internal error' });
+  }
+});
+
+// Claim a gift (user redeems a gift code)
+app.post('/api/collectible/claim', collectibleLimiter, (req, res) => {
+  try {
+    const { seriesId, code, device } = req.body;
+    if (!seriesId || !code || !device) {
+      return res.status(400).json({ ok: false, error: 'seriesId, code, and device required' });
+    }
+    const series = loadCollectibleSeries(seriesId);
+    if (!series) return res.status(404).json({ ok: false, error: 'series not found' });
+    const gifts = loadCollectibleGifts(seriesId);
+    const gift = gifts.find(g => g.code === code);
+    if (!gift) return res.status(404).json({ ok: false, error: 'gift not found' });
+    const claims = loadCollectibleClaims(seriesId);
+    if (claims[gift.id]) {
+      return res.status(409).json({ ok: false, error: 'gift already claimed' });
+    }
+    // Verify gift signature
+    const payload = { ...gift };
+    delete payload.signature;
+    const message = JSON.stringify(payload);
+    if (!verifyEd25519Signature(series.creatorPublicKey, message, gift.signature)) {
+      return res.status(400).json({ ok: false, error: 'invalid gift signature' });
+    }
+    // Claim the gift
+    claims[gift.id] = device;
+    saveCollectibleClaims(seriesId, claims);
+    series.claimedCount = Object.keys(claims).length;
+    saveCollectibleSeries(series);
+    res.json({ ok: true, gift: { ...gift, claimedBy: device, claimedAt: Date.now() } });
+  } catch (err) {
+    console.error('[collectible] claim failed', err);
+    res.status(500).json({ ok: false, error: 'internal error' });
+  }
+});
+
+// Transfer a gift to another user (re-issue on recipient device)
+// Gift owner can transfer without admin token; ownership verified via claims
+// The gift data (including signature) remains the same; only ownership changes
+app.post('/api/collectible/transfer', collectibleLimiter, (req, res) => {
+  try {
+    const { seriesId, giftId, fromDevice, toDevice } = req.body;
+    if (!seriesId || !giftId || !fromDevice || !toDevice) {
+      return res.status(400).json({ ok: false, error: 'missing required fields' });
+    }
+    const series = loadCollectibleSeries(seriesId);
+    if (!series) return res.status(404).json({ ok: false, error: 'series not found' });
+    const gifts = loadCollectibleGifts(seriesId);
+    const giftIndex = gifts.findIndex(g => g.id === giftId);
+    if (giftIndex === -1) return res.status(404).json({ ok: false, error: 'gift not found' });
+    const claims = loadCollectibleClaims(seriesId);
+    if (claims[giftId] !== fromDevice) {
+      return res.status(409).json({ ok: false, error: 'gift not owned by fromDevice' });
+    }
+    // Transfer ownership - gift data (including Ed25519 signature) remains unchanged
+    delete claims[giftId];
+    claims[giftId] = toDevice;
+    saveCollectibleClaims(seriesId, claims);
+    res.json({ ok: true, newOwner: toDevice });
+  } catch (err) {
+    console.error('[collectible] transfer failed', err);
+    res.status(500).json({ ok: false, error: 'internal error' });
+  }
+});
+
+// ───────────────────────────────────────────────────────────────────────────
 // Paid channels (stage 1: keys and entitlements, no money yet)
 //
 // The server stores a channel certificate, signed epoch metadata, per-subscriber
@@ -1268,6 +1502,10 @@ function publicChannelRecord(record) {
     preview: record.preview ?? null,
     currentEpoch: record.currentEpoch,
     updatedAt: record.updatedAt,
+    boostLevel: record.boostLevel ?? 0,
+    boostCount: record.boostCount ?? 0,
+    boostPerks: record.boostPerks ?? [],
+    boosters: record.boosters ?? [],
   };
 }
 
@@ -1677,6 +1915,10 @@ app.post('/api/channels/register', (req, res) => {
     currentEpoch: 0,
     createdAt: now,
     updatedAt: now,
+    boostLevel: 0,
+    boostCount: 0,
+    boostPerks: [],
+    boosters: [],
   };
   saveChannelRecord(record);
   return res.status(201).json({ ok: true, channel: publicChannelRecord(record) });
@@ -1930,6 +2172,104 @@ app.get('/api/channels/:id/entitlement', (req, res) => {
     expiresAt: entitlement.expiresAt,
     plan: entitlement.plan,
     epoch: entitlement.epoch ?? null,
+});
+};
+
+/** Boost endpoints */
+const BOOST_PERKS = [
+  { id: 'custom_emoji', name: 'Custom Emoji', description: 'Upload custom emoji for the channel', icon: 'Emoji', requiredLevel: 1 },
+  { id: 'custom_badge', name: 'Custom Badge', description: 'Custom badge for boosters', icon: 'Badge', requiredLevel: 2 },
+  { id: 'extra_emoji_slots', name: 'Extra Emoji Slots', description: 'Additional custom emoji slots', icon: 'Plus', requiredLevel: 3 },
+  { id: 'video_quality', name: 'HD Video', description: 'Higher video quality in calls', icon: 'Video', requiredLevel: 4 },
+  { id: 'banner', name: 'Channel Banner', description: 'Custom channel banner', icon: 'Photo', requiredLevel: 5 },
+];
+
+app.post('/api/channels/:id/boost', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const payload = verifyChannelToken(channelTokenFromRequest(req));
+  if (!payload || payload.ch !== record.certificate.ch) {
+    return res.status(401).json({ ok: false, reason: 'invalid token' });
+  }
+  const fp = payload.fp;
+  const fpName = String(req.body?.name || '').trim() || 'Anonymous';
+  const fpAvatar = String(req.body?.avatar || '').trim() || undefined;
+
+  const existingBooster = record.boosters?.find(b => b.fingerprint === fp);
+  const boostCount = (existingBooster?.boostCount || 0) + 1;
+  const newBoostLevel = record.boostCount + 1;
+
+  const updatedBoosters = [
+    ...(record.boosters || []).filter(b => b.fingerprint !== fp),
+    {
+      fingerprint: fp,
+      name: fpName,
+      avatar: fpAvatar,
+      boostedAt: Date.now(),
+      boostCount,
+    },
+  ];
+
+  const newPerks = BOOST_PERKS
+    .filter(p => p.requiredLevel <= newBoostLevel)
+    .map(p => ({ ...p, active: true }));
+
+  const updatedRecord = {
+    ...record,
+    boostLevel: newBoostLevel,
+    boostCount: record.boostCount + 1,
+    boostPerks: newPerks,
+    boosters: updatedBoosters,
+    updatedAt: new Date().toISOString(),
+  };
+  saveChannelRecord(updatedRecord);
+
+  return res.json({ ok: true, channel: publicChannelRecord(updatedRecord) });
+});
+
+app.get('/api/channels/:id/boost', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  return res.json({
+    ok: true,
+    boostLevel: record.boostLevel ?? 0,
+    boostCount: record.boostCount ?? 0,
+    boostPerks: record.boostPerks ?? [],
+    boosters: record.boosters ?? [],
+    availablePerks: BOOST_PERKS,
+  });
+});
+
+app.get('/api/channels/:id/boosters', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  return res.json({
+    ok: true,
+    boosters: record.boosters ?? [],
+    boostCount: record.boostCount ?? 0,
+    boostLevel: record.boostLevel ?? 0,
+  });
+});
+
+app.get('/api/channels/:id/perks', (req, res) => {
+  const ip = req.ip || 'unknown';
+  if (!channelsLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
+  const record = loadChannelRecord(req.params.id);
+  if (!record) return res.status(404).json({ ok: false, reason: 'unknown channel' });
+  const perks = (record.boostPerks || []).map(p => ({
+    ...p,
+    unlocked: (record.boostLevel ?? 0) >= p.requiredLevel,
+  }));
+  return res.json({
+    ok: true,
+    perks,
+    boostLevel: record.boostLevel ?? 0,
   });
 });
 

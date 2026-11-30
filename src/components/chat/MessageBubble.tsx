@@ -39,18 +39,22 @@ import {
 } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { hapticLight } from '../../lib/ui/haptics';
+import { formatRelativeTime } from '../../lib/ui/relativeTime';
 import { renderMarkdown } from '../../lib/markdown';
 import { analyzeMessageForPhishing } from '../../lib/security/socialEngineering';
 import { PhishingWarning } from '../FirstContactWarning';
 import { LinkPreview, extractUrls } from '../LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData } from '../../types/messenger';
+import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, CollectibleGiftData, ChecklistData, VideoNoteData } from '../../types/messenger';
 import { GiftBubble } from './GiftBubble';
+import { CollectibleGiftBubble } from './CollectibleGiftBubble';
 import { VoiceBubble } from './VoiceBubble';
 import { VideoBubble } from './VideoBubble';
+import { VideoNoteBubble } from './VideoNoteBubble';
 import { ChatMediaGrid } from './ChatMediaGrid';
 import { PollBubble } from './PollBubble';
 import { LocationBubble } from './LocationBubble';
 import { StickerMedia } from './StickerMedia';
+import { ChatChecklist } from './ChatChecklist';
 import { MessageHoverActions } from './MessageHoverActions';
 import { Avatar } from '../../lib/ui';
 import { translateText, getUserPreferredLanguage } from '../../lib/translation/translate';
@@ -111,9 +115,11 @@ interface MessageBubbleProps {
   onSelectReaction: (msgId: string, emoji: string) => void;
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
+  onOpenCollectibleGift: (message: ChatMessage) => void;
   onBotCallback: (botId: string, messageId: string, callbackData: string) => boolean;
   onOpenWebApp: (bId: string, webAppUrl: string) => void;
   onJumpToMessage: (msgId: string) => void;
+  onOpenThread?: (msgId: string) => void;
   onRetrySend: (messageId: string) => void;
   onDownloadDocument: (docName: string) => void;
   onSendVoiceNote: (note?: VoiceNoteData) => void;
@@ -185,9 +191,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onSelectReaction,
   onToggleForwardSelect,
   onOpenGift,
+  onOpenCollectibleGift,
   onBotCallback,
   onOpenWebApp,
   onJumpToMessage,
+  onOpenThread,
   onRetrySend,
   onDownloadDocument,
   onSendVoiceNote,
@@ -212,6 +220,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   t,
 }) => {
   const { t: tLocal } = useLanguage();
+
+  const formatMsgTime = (msg: ChatMessage): string => {
+    if (msg.createdAt) {
+      return formatRelativeTime(msg.createdAt, tLocal);
+    }
+    // Fallback to existing time string for messages without createdAt
+    return msg.time;
+  };
+
   const pointerStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isLongPressFiredRef = useRef(false);
@@ -503,7 +520,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       >
         <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[13px] max-w-[80%]">
           {t('chat.messageDeleted', { defaultValue: 'This message was deleted' })}
-          <span className="ml-2 text-[10px] not-italic text-[var(--nova-text-muted)]">{msg.time}</span>
+          <span className="ml-2 text-[10px] not-italic text-[var(--nova-text-muted)]">{formatMsgTime(msg)}</span>
         </div>
       </div>
     );
@@ -814,6 +831,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               triggerPinnedToast('Message saved');
             }}
             hasThread={false}
+            onOpenThread={() => onOpenThread?.(msg.id)}
             triggerRef={getHoverActionsTriggerRef(msg.id)}
             isOpen={hoverActionsMsgId === msg.id}
             onClose={() => setHoverActionsMsgId(null)}
@@ -850,7 +868,43 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             </div>
           )}
           {isMine ? (
-            msg.gift ? (
+            msg.collectibleGift ? (
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                <CollectibleGiftBubble
+                  gift={{
+                    id: msg.id,
+                    seriesId: msg.collectibleGift.seriesId,
+                    serialNumber: msg.collectibleGift.serialNumber,
+                    code: msg.collectibleGift.code || '',
+                    plan: msg.collectibleGift.plan,
+                    claimedBy: msg.collectibleGift.status === 'claimed' ? 'me' : undefined,
+                    claimedAt: msg.collectibleGift.claimedAt,
+                    createdAt: msg.createdAt || Date.now(),
+                    signature: '',
+                  }}
+                  series={{
+                    id: msg.collectibleGift.seriesId,
+                    name: msg.collectibleGift.seriesName,
+                    description: '',
+                    icon: '',
+                    occasion: msg.collectibleGift.occasion,
+                    rarity: msg.collectibleGift.rarity,
+                    totalSupply: 0,
+                    claimedCount: 0,
+                    creatorFingerprint: '',
+                    creatorPublicKey: '',
+                    signature: '',
+                    plan: msg.collectibleGift.plan,
+                    createdAt: msg.createdAt || Date.now(),
+                  }}
+                  isMine
+                />
+                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
+                  {renderMessageStatus(msg)}
+                </div>
+              </div>
+            ) : msg.gift ? (
               <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
                 <GiftBubble
                   gift={msg.gift}
@@ -858,7 +912,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   busy={false}
                 />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
               </div>
@@ -871,14 +925,30 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                       e.stopPropagation();
                       onJumpToMessage(msg.replyTo!.id);
                     }}
-                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]"
+                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px] flex items-center justify-between gap-2"
                   >
-                    <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
-                      {msg.replyTo.senderName}
+                    <div className="flex-1 min-w-0">
+                      <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
+                        {msg.replyTo.senderName}
+                      </div>
+                      <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                        {msg.replyTo.text}
+                      </p>
                     </div>
-                    <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
-                      {msg.replyTo.text}
-                    </p>
+                    {onOpenThread && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenThread(msg.replyTo!.id);
+                        }}
+                        className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium text-[var(--nova-accent-color)] hover:text-white hover:bg-[var(--nova-accent-color)]/20 rounded-lg transition shrink-0"
+                        title={t('chat.viewThread', 'View thread')}
+                      >
+                        <Reply className="w-3 h-3" />
+                        <span className="hidden sm:inline">{t('chat.viewThread', 'View thread')}</span>
+                      </button>
+                    )}
                   </div>
                 )}
                 <div style={{ width: 120, height: 120 }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
@@ -889,7 +959,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   />
                 </div>
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                  <span className="font-mono">{msg.time}</span>
+                  <span className="font-mono">{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" />
                   ) : (
@@ -922,7 +992,43 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   onRetractVote={onRetractVote}
                 />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
+                  {msg.isRead ? (
+                    <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
+                  )}
+                </div>
+              </div>
+            ) : msg.checklist ? (
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
+                {msg.replyTo && (
+                  <div
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onJumpToMessage(msg.replyTo!.id);
+                    }}
+                    className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
+                  >
+                    <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate">
+                      {msg.replyTo.senderName}
+                    </div>
+                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
+                      {msg.replyTo.text}
+                    </p>
+                  </div>
+                )}
+                <ChatChecklist
+                  checklist={msg.checklist}
+                  editable={msg.senderId === 'me'}
+                  onToggle={(itemId, checked) => {
+                    // TODO: send checklist item toggle to server/peer
+                    console.log('Checklist item toggle:', itemId, checked);
+                  }}
+                />
+                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
                   ) : (
@@ -934,7 +1040,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
                 <LocationBubble location={msg.location} />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
                   ) : (
@@ -944,6 +1050,16 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               </div>
             ) : msg.voiceNote ? (
               <VoiceBubble
+                msg={msg}
+                isMe={true}
+                onReplyMessage={onReplyMessage}
+                onJumpToMessage={onJumpToMessage}
+                onRetrySend={onRetrySend}
+                t={t}
+                theme={theme}
+              />
+            ) : msg.videoNote ? (
+              <VideoNoteBubble
                 msg={msg}
                 isMe={true}
                 onReplyMessage={onReplyMessage}
@@ -1140,7 +1256,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
@@ -1320,14 +1436,50 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
+                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
               </div>
             )
           ) : (
-            msg.gift ? (
+            msg.collectibleGift ? (
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+                <CollectibleGiftBubble
+                  gift={{
+                    id: msg.id,
+                    seriesId: msg.collectibleGift.seriesId,
+                    serialNumber: msg.collectibleGift.serialNumber,
+                    code: msg.collectibleGift.code || '',
+                    plan: msg.collectibleGift.plan,
+                    claimedBy: msg.collectibleGift.status === 'claimed' ? 'other' : undefined,
+                    claimedAt: msg.collectibleGift.claimedAt,
+                    createdAt: msg.createdAt || Date.now(),
+                    signature: '',
+                  }}
+                  series={{
+                    id: msg.collectibleGift.seriesId,
+                    name: msg.collectibleGift.seriesName,
+                    description: '',
+                    icon: '',
+                    occasion: msg.collectibleGift.occasion,
+                    rarity: msg.collectibleGift.rarity,
+                    totalSupply: 0,
+                    claimedCount: 0,
+                    creatorFingerprint: '',
+                    creatorPublicKey: '',
+                    signature: '',
+                    plan: msg.collectibleGift.plan,
+                    createdAt: msg.createdAt || Date.now(),
+                  }}
+                  isMine={false}
+                  onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void onOpenCollectibleGift(msg) : undefined}
+                />
+                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
+                </div>
+              </div>
+            ) : msg.gift ? (
               <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
                 <GiftBubble
                   gift={msg.gift}
@@ -1336,7 +1488,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   onOpen={() => void onOpenGift(msg)}
                 />
                 <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.sticker ? (
@@ -1366,7 +1518,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   />
                 </div>
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                  <span className="font-mono">{msg.time}</span>
+                  <span className="font-mono">{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.poll ? (
@@ -1394,14 +1546,14 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   onRetractVote={onRetractVote}
                 />
                 <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.location ? (
               <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
                 <LocationBubble location={msg.location} />
                 <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : (
@@ -1434,6 +1586,18 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                 {renderMessageMedia(msg)}
                 {msg.voiceNote && (
                   <VoiceBubble
+                    msg={msg}
+                    isMe={false}
+                    onReplyMessage={onReplyMessage}
+                    onJumpToMessage={onJumpToMessage}
+                    activeReactionMsgId={activeReactionMsgId}
+                    setActiveReactionMsgId={setActiveReactionMsgId}
+                    t={t}
+                    theme={theme}
+                  />
+                )}
+                {msg.videoNote && (
+                  <VideoNoteBubble
                     msg={msg}
                     isMe={false}
                     onReplyMessage={onReplyMessage}
@@ -1502,7 +1666,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       <Heart className="w-3 h-3" />
                     </button>
                   </div>
-                  <span>{msg.time}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             )

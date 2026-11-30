@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import { useTauriTray, useNativeNotifications } from './hooks/useTauriTray';
 import {
   IconRadio as Radio,
   IconSettings as Settings,
@@ -26,6 +27,8 @@ import { ThreadSidebar } from './components/ThreadSidebar';
 import { BottomNav } from './components/BottomNav';
 import { KeepAlive, useSeenScreens } from './components/KeepAlive';
 import SkipLink from './components/SkipLink';
+import { DoodleBackground } from './components/DoodleBackground';
+import { useSettings } from './context/SettingsContext';
 
 // ChatScreen and ChatsScreen are the two heaviest entry points; load them on
 // demand so the initial bundle stays small. MeshMap, Settings, Profile and
@@ -194,6 +197,9 @@ export default function App() {
   const { account } = useAccount();
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
+  const { state: settingsState } = useSettings();
+  const wallpaperId = settingsState?.wallpaperId ?? 'neon-nebula';
+  const wallpaperIntensity = settingsState?.wallpaperIntensity ?? 70;
   const premium = isPremium();
 
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
@@ -236,6 +242,20 @@ export default function App() {
       window.clearInterval(interval);
     };
   }, []);
+
+  // Initialize default collectible gift series on first run (legacy mode without signatures)
+  useEffect(() => {
+    const initCollectibles = async () => {
+      try {
+        const { initializeDefaultSeries } = await import('./lib/collectibleGifts');
+        await initializeDefaultSeries();
+      } catch (err) {
+        console.warn('[App] Failed to initialize default collectible series', err);
+      }
+    };
+    void initCollectibles();
+  }, []);
+
   const {
     stories,
     channels,
@@ -893,7 +913,7 @@ return () => {
     initialCommentsPostId: pendingCommentsPostId,
     onInitialCommentsHandled: () => setPendingCommentsPostId(null),
     localFingerprint: identity?.fingerprint ?? null,
-    onChannelJoinRequest: (channelId) => {
+    onChannelJoinRequest: (channelId: string) => {
       // Owner-side request handling lives in localStorage; nothing to relay.
       void channelId;
     },
@@ -921,7 +941,7 @@ return () => {
       case 'profile':
         return (
           <ProfileScreen
-            profileId={activeProfileId}
+            profileId={activeProfileId ?? account.id}
             onBack={goBack}
             onOpenChat={() => navigate('chat')}
             onOpenSettings={() => setIsSettingsOpen(true)}
@@ -1007,13 +1027,15 @@ return () => {
   const mobileChannelListVisible =
     mobileScreen === 'channel' && (mobileChannelListOpen || !activeChannelId);
   const mobileScreenSlot: string =
-    mobileScreen === 'channel'
-      ? mobileChannelListVisible
-        ? 'channel-list'
-        : 'channel'
-      : mobileScreen === 'anonymous'
-        ? 'contacts'
-        : mobileScreen;
+    currentScreen === 'chat'
+      ? 'chat'
+      : mobileScreen === 'channel'
+        ? mobileChannelListVisible
+          ? 'channel-list'
+          : 'channel'
+        : mobileScreen === 'anonymous'
+          ? 'contacts'
+          : mobileScreen;
   const mobileScreenSlots = useSeenScreens<string>(mobileScreenSlot, ['chats']);
 
   const renderMobileScreen = (slot: string) => {
@@ -1098,7 +1120,7 @@ return () => {
       case 'profile':
         return (
           <ProfileScreen
-            profileId={activeProfileId}
+            profileId={activeProfileId ?? account.id}
             onBack={goBack}
             onOpenChat={() => navigate('chat')}
             onOpenSettings={() => setIsSettingsOpen(true)}
@@ -1149,6 +1171,13 @@ return () => {
    const isDesktopChannelActive = currentScreen === 'channel';
    const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
+   const totalUnread = totalUnreadChats + totalUnreadChannels;
+
+   // Tauri tray integration for unread badge and native notifications
+   useTauriTray(() => totalUnread);
+   
+   // Native notifications for new messages
+   const { notifyNewMessage, notifyMention } = useNativeNotifications();
 
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.
@@ -1169,7 +1198,12 @@ return () => {
       ) : (
         <SanctionGate>
         <SkipLink />
-        <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col lg:flex-row font-sans selection:bg-[var(--nova-accent-color)]/30 select-none safe-area-screen">
+        <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-transparent text-[var(--nova-text-primary)] flex flex-col lg:flex-row font-sans selection:bg-[var(--nova-accent-color)]/30 select-none safe-area-screen relative">
+          <DoodleBackground
+            wallpaperId={wallpaperId}
+            intensity={wallpaperIntensity}
+            aria-hidden="true"
+          />
       {/* ======================================================== */}
       {/* 1. DESKTOP LAYOUT (>= 768px md: breakpoint)               */}
       {/* ======================================================== */}
@@ -1332,7 +1366,7 @@ return () => {
       </section>
 
       {/* Right Main Content Stage (Desktop Only) */}
-      <main id="main-content" tabIndex={-1} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-[#090a0e] flex-col relative">
+      <main id="main-content" tabIndex={-1} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-transparent flex-col relative">
         <Suspense fallback={<ScreenFallback />}>
           {desktopScreenSlots.map((screen) => (
             <KeepAlive
@@ -1365,7 +1399,7 @@ return () => {
       {/* ======================================================== */}
       {/* 2. MOBILE VIEW (< 768px md: breakpoint)                   */}
       {/* ======================================================== */}
-        <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-[var(--nova-canvas)]">
+        <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-transparent">
           <div className="flex-1 overflow-hidden relative">
             <Suspense fallback={<ScreenFallback />}>
               {mobileScreenSlots.map((slot) => (
@@ -1403,26 +1437,33 @@ return () => {
               )}
             </Suspense>
           </div>
-          <BottomNav
-            activeTab={activeBottomTab}
-            onTabChange={(tab) => {
-              if (tab === 'channels') {
-                setMobileChannelListOpen(true);
-                setActiveBottomTab('channels');
-                navigate('channel');
-              } else {
-                navigate(tab);
-              }
-            }}
-            onNewChat={() => navigate('chat', { chatId: 'new' })}
-            onNewChannel={() => openChannel()}
-            onOpenContacts={() => navigate('anonymous')}
-            onOpenProfile={() => navigate('profile')}
-            onOpenSettings={() => navigate('profile')}
-            unreadChats={totalUnreadChats}
-            unreadChannels={totalUnreadChannels}
-            unreadContacts={0}
-          />
+          {/* A conversation is a full-screen surface on phones: the tab bar and
+              its folder chips would otherwise sit on top of the composer. */}
+          {currentScreen !== 'chat' && (
+            <BottomNav
+              activeTab={activeBottomTab}
+              onTabChange={(tab) => {
+                if (tab === 'channels') {
+                  setMobileChannelListOpen(true);
+                  setActiveBottomTab('channels');
+                  navigate('channel');
+                } else if (tab === 'profile') {
+                  // Always land on the signed-in account, never on whichever
+                  // contact profile happened to be open last.
+                  openProfile(account.id);
+                } else {
+                  navigate(tab);
+                }
+              }}
+              onNewChat={() => navigate('chat', { chatId: 'new' })}
+              onNewChannel={() => openChannel()}
+              onOpenProfile={() => openProfile(account.id)}
+              onOpenSettings={() => openProfile(account.id)}
+              unreadChats={totalUnreadChats}
+              unreadChannels={totalUnreadChannels}
+              unreadContacts={0}
+            />
+          )}
         </div>
 
 

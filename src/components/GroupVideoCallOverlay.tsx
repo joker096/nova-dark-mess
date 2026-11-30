@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings } from '@tabler/icons-react';
+import { IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings, IconBlur as Blur, IconBlurOff as BlurOff } from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
@@ -24,6 +24,7 @@ interface GroupVideoCallOverlayProps {
 }
 
 type VideoFilter = 'none' | 'studio' | 'cyber' | 'noir';
+type BackgroundBlur = 'off' | 'blur' | 'portrait';
 
 export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   isOpen,
@@ -50,6 +51,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const [isSpeakerOn, setIsSpeakerOn] = useState<boolean>(true);
   const [cameraFacing, setCameraFacing] = useState<'front' | 'back'>('front');
   const [activeFilter, setActiveFilter] = useState<VideoFilter>('none');
+  const [backgroundBlur, setBackgroundBlur] = useState<BackgroundBlur>('off');
   const [showControls, setShowControls] = useState<boolean>(true);
   const [showParticipantList, setShowParticipantList] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
@@ -146,6 +148,22 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     }
   };
 
+  const getBackgroundBlurStyle = (blur: BackgroundBlur) => {
+    switch (blur) {
+      case 'blur': return 'blur-[12px] brightness-[1.1]';
+      case 'portrait': return 'blur-[8px] brightness-[1.05] saturate-[1.1]';
+      default: return '';
+    }
+  };
+
+  const handleCycleBackgroundBlur = () => {
+    const blurs: BackgroundBlur[] = ['off', 'blur', 'portrait'];
+    const currentIndex = blurs.indexOf(backgroundBlur);
+    const nextBlur = blurs[(currentIndex + 1) % blurs.length];
+    setBackgroundBlur(nextBlur);
+    resetControlsTimeout();
+  };
+
   // Get main participant to show (expanded or speaker)
   const mainParticipant = useMemo(() => {
     if (expandedParticipant) return participants.get(expandedParticipant) || null;
@@ -178,7 +196,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     const localFp = callManager?.getParticipants().keys().next().value;
     return Array.from(participants.entries())
       .filter(([fp, _p]) => fp !== localFp && fp !== expandedParticipant && fp !== mainParticipant?.fingerprint)
-      .map(([fp, p]) => ({ fingerprint: fp, ...p }));
+      .map(([fp, p]) => p); // p already contains fingerprint
   }, [participants, expandedParticipant, mainParticipant, callManager]);
 
   const localParticipant = useMemo(() => {
@@ -315,7 +333,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
               autoPlay
               playsInline
               muted={isLocal}
-              className={`w-full h-full object-cover ${getFilterStyle(activeFilter)} ${p.isCameraOff ? 'hidden' : ''}`}
+              className={`w-full h-full object-cover ${getFilterStyle(activeFilter)} ${isLocal ? getBackgroundBlurStyle(backgroundBlur) : ''} ${p.isCameraOff ? 'hidden' : ''}`}
             />
           ) : p.isCameraOff || !p.stream ? (
             <div className="w-full h-full flex flex-col items-center justify-center bg-[#1a1b24] text-white/50 p-4">
@@ -536,6 +554,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           {!isVoiceCall && (
             <button onClick={(e) => { e.stopPropagation(); handleCycleFilter(); }} className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${activeFilter !== 'none' ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`} title={`Video Filter (Current: ${activeFilter})`}>
               <Sparkles className="w-5 h-5" />
+            </button>
+          )}
+
+          {/* Background Blur */}
+          {!isVoiceCall && (
+            <button onClick={(e) => { e.stopPropagation(); handleCycleBackgroundBlur(); }} className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${backgroundBlur !== 'off' ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`} title={`Background Blur (Current: ${backgroundBlur === 'off' ? 'Off' : backgroundBlur})`}>
+              {backgroundBlur === 'off' ? <BlurOff className="w-5 h-5" /> : <Blur className="w-5 h-5" />}
             </button>
           )}
 
