@@ -649,10 +649,11 @@ export const VideoPlayer: ForwardRefExoticComponent<
                   const video = videoRef.current;
                   if (video && wasPlayingBeforeDragRef.current) video.pause();
                   const touch = e.touches[0];
-                  if (touch) {
+                  if (touch && video) {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const percent = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
-                    video.currentTime = (video.duration || 0) * percent;
+                    const duration = video.duration || 0;
+                    video.currentTime = duration * percent;
                   }
                 }}
                 onTouchMove={(e) => {
@@ -662,7 +663,8 @@ export const VideoPlayer: ForwardRefExoticComponent<
                   if (video && touch) {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const percent = Math.max(0, Math.min(1, (touch.clientX - rect.left) / rect.width));
-                    video.currentTime = (video.duration || 0) * percent;
+                    const duration = video.duration || 0;
+                    video.currentTime = duration * percent;
                   }
                 }}
                 onTouchEnd={() => {

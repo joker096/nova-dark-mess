@@ -44,6 +44,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
   onBlock,
   onSave,
   hasThread,
+  onOpenThread,
   triggerRef,
   isOpen,
   onClose,

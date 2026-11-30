@@ -3,16 +3,27 @@ import { IconGift as Gift, IconX as X, IconLoader2 as Loader2, IconLock as Lock 
 import { useLanguage } from '../../context/LanguageContext';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { GIFT_PLANS } from '../../lib/gifts';
+import { getOccasionLabel } from '../../lib/collectibleGifts';
 import type { GiftPlanId } from '../../types/messenger';
 import { Typography } from '../../lib/ui';
+
+type GiftOccasion = 'birthday' | 'holiday' | 'just-because' | 'anniversary' | 'congrats';
 
 interface GiftPickerModalProps {
   isOpen: boolean;
   busy: boolean;
   error?: string | null;
-  onSelect: (plan: GiftPlanId) => void;
+  onSelect: (plan: GiftPlanId, occasion: GiftOccasion) => void;
   onClose: () => void;
 }
+
+const OCCASIONS: { value: GiftOccasion; labelKey: string; icon: string }[] = [
+  { value: 'just-because', labelKey: 'gift.occasion.justBecause', icon: '🎁' },
+  { value: 'birthday', labelKey: 'gift.occasion.birthday', icon: '🎂' },
+  { value: 'holiday', labelKey: 'gift.occasion.holiday', icon: '🎄' },
+  { value: 'anniversary', labelKey: 'gift.occasion.anniversary', icon: '💍' },
+  { value: 'congrats', labelKey: 'gift.occasion.congrats', icon: '🎉' },
+];
 
 export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
   isOpen,
@@ -23,7 +34,8 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, busy ? () => undefined : onClose);
-  const [selected, setSelected] = useState<GiftPlanId>('premium');
+  const [selectedPlan, setSelectedPlan] = useState<GiftPlanId>('premium');
+  const [selectedOccasion, setSelectedOccasion] = useState<GiftOccasion>('just-because');
 
   if (!isOpen) return null;
 
@@ -66,36 +78,73 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-2" role="radiogroup" aria-label={t('gift.pickTitle')}>
-          {GIFT_PLANS.map((plan) => {
-            const active = selected === plan.id;
-            return (
-              <button
-                key={plan.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                data-testid={`gift-plan-${plan.id}`}
-                onClick={() => setSelected(plan.id)}
-                disabled={busy}
-                className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-3 text-left transition ${
-                  active
-                    ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15'
-                    : 'border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] hover:border-[var(--nova-border-strong)]'
-                } disabled:cursor-not-allowed disabled:opacity-60`}
-              >
-                <div>
-                  <div className="text-xs font-bold">{t('gift.days', { days: plan.days })}</div>
-                  <div className="text-[10px] text-[var(--nova-text-muted)]">
-                    {t('gift.premiumNote')}
-                  </div>
-                </div>
-                <span className="font-mono text-xs font-semibold">
-                  ${plan.priceUsd.toFixed(2)}
-                </span>
-              </button>
-            );
-          })}
+        <div className="space-y-4">
+          <div>
+            <Typography.Caption className="text-[var(--nova-text-muted)] mb-2">
+              {t('gift.selectPlan')}
+            </Typography.Caption>
+            <div className="space-y-2" role="radiogroup" aria-label={t('gift.selectPlan')}>
+              {GIFT_PLANS.map((plan) => {
+                const active = selectedPlan === plan.id;
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    data-testid={`gift-plan-${plan.id}`}
+                    onClick={() => setSelectedPlan(plan.id)}
+                    disabled={busy}
+                    className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-3 text-left transition ${
+                      active
+                        ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15'
+                        : 'border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] hover:border-[var(--nova-border-strong)]'
+                    } disabled:cursor-not-allowed disabled:opacity-60`}
+                  >
+                    <div>
+                      <div className="text-xs font-bold">{t('gift.days', { days: plan.days })}</div>
+                      <div className="text-[10px] text-[var(--nova-text-muted)]">
+                        {t('gift.premiumNote')}
+                      </div>
+                    </div>
+                    <span className="font-mono text-xs font-semibold">
+                      ${plan.priceUsd.toFixed(2)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <Typography.Caption className="text-[var(--nova-text-muted)] mb-2">
+              {t('gift.selectOccasion')}
+            </Typography.Caption>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('gift.selectOccasion')}>
+              {OCCASIONS.map((occasion) => {
+                const active = selectedOccasion === occasion.value;
+                return (
+                  <button
+                    key={occasion.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    data-testid={`gift-occasion-${occasion.value}`}
+                    onClick={() => setSelectedOccasion(occasion.value)}
+                    disabled={busy}
+                    className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-2.5 py-2.5 text-center transition ${
+                      active
+                        ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15'
+                        : 'border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] hover:border-[var(--nova-border-strong)]'
+                    } disabled:cursor-not-allowed disabled:opacity-60`}
+                  >
+                    <span className="text-xl">{occasion.icon}</span>
+                    <span className="text-[11px] font-medium">{t(occasion.labelKey)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-[var(--nova-text-muted)]">
@@ -111,7 +160,7 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
 
         <button
           type="button"
-          onClick={() => onSelect(selected)}
+          onClick={() => onSelect(selectedPlan, selectedOccasion)}
           disabled={busy}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-xs font-semibold text-white shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
         >

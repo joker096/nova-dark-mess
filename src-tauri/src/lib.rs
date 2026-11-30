@@ -2,7 +2,7 @@ mod anon_net;
 mod keychain;
 mod push;
 
-use tauri::Emitter;
+
 
 /// Bring the hidden main window back from the tray.
 #[cfg(desktop)]
@@ -23,7 +23,7 @@ fn update_tray_badge(app: &tauri::AppHandle, count: u32) {
     if count > 0 {
       let _ = tray.set_title(Some(count.to_string()));
     } else {
-      let _ = tray.set_title(None);
+      let _ = tray.set_title::<String>(None);
     }
   }
 }
@@ -39,15 +39,64 @@ fn send_notification(app: &tauri::AppHandle, title: &str, body: &str) {
 }
 
 /// Set unread count from frontend (called via invoke)
+#[cfg(desktop)]
 #[tauri::command]
 fn set_unread_count(app: tauri::AppHandle, count: u32) {
   update_tray_badge(&app, count);
 }
 
 /// Send native notification from frontend (called via invoke)
+#[cfg(desktop)]
 #[tauri::command]
 fn send_native_notification(app: tauri::AppHandle, title: String, body: String) {
   send_notification(&app, &title, &body);
+}
+
+/// Mobile stubs - no-op on non-desktop platforms
+#[cfg(not(desktop))]
+#[tauri::command]
+fn set_unread_count(_app: tauri::AppHandle, _count: u32) {}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+fn send_native_notification(_app: tauri::AppHandle, _title: String, _body: String) {}
+
+/// Revoke a channel subscriber (called via invoke)
+#[tauri::command]
+async fn channel_revoke_subscriber(
+  app: tauri::AppHandle,
+  channel_id: String,
+  fingerprint: String,
+  rotate: bool,
+) -> Result<(), String> {
+  use tauri::{Emitter, Manager};
+  let window = app.get_webview_window("main").ok_or("No main window")?;
+  
+  // Emit event to trigger the revocation in the frontend
+  window.emit("channel:revoke:subscriber", serde_json::json!({
+    "channelId": channel_id,
+    "fingerprint": fingerprint,
+    "rotate": rotate,
+  })).map_err(|e| e.to_string())?;
+  
+  Ok(())
+}
+
+/// Rotate channel epoch (called via invoke)
+#[tauri::command]
+async fn channel_rotate_epoch(
+  app: tauri::AppHandle,
+  channel_id: String,
+) -> Result<(), String> {
+  use tauri::{Emitter, Manager};
+  let window = app.get_webview_window("main").ok_or("No main window")?;
+  
+  // Emit event to trigger the epoch rotation in the frontend
+  window.emit("channel:rotate:epoch", serde_json::json!({
+    "channelId": channel_id,
+  })).map_err(|e| e.to_string())?;
+  
+  Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -65,14 +114,14 @@ pub fn run() {
         push::get_push_token,
         set_unread_count,
         send_native_notification,
+        channel_revoke_subscriber,
+        channel_rotate_epoch,
     ])
     .on_permission_request(|_, kind| match kind {
       tauri::webview::PermissionKind::Camera
-      | tauri::webview::PermissionKind::Microphone => {
-        tauri::webview::PermissionResponse::Allow
-      }
-      tauri::webview::PermissionKind::Geolocation => {
-        tauri::webview::PermissionResponse::Allow
+      | tauri::webview::PermissionKind::Microphone
+      | tauri::webview::PermissionKind::Geolocation => {
+        tauri::webview::PermissionResponse::Default
       }
       _ => tauri::webview::PermissionResponse::Default,
     })
@@ -99,8 +148,7 @@ pub fn run() {
       // channel grant loop keeps polling while the window is hidden.
       #[cfg(desktop)]
       {
-        use tauri::menu::{Menu, MenuItem};
-        use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+        use tauri::{Emitter, Manager, menu::{Menu, MenuItem}, tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}};
 
         let show = MenuItem::with_id(app, "show", "Show Nova", true, None::<&str>)?;
         let new_chat = MenuItem::with_id(app, "new_chat", "New Chat", true, Some("CmdOrCtrl+N"))?;
@@ -150,8 +198,8 @@ pub fn run() {
       // Native menu bar (desktop)
       #[cfg(desktop)]
       {
+        use tauri::{Emitter, Manager};
         use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
-        use tauri::Manager;
 
         let app_menu = Submenu::with_items(
           app,

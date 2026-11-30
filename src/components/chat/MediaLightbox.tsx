@@ -9,7 +9,7 @@ interface MediaLightboxProps {
   mediaLightbox: { urls: string[]; index: number } | null;
   mediaScale: number;
   mediaPosition: { x: number; y: number };
-  mediaLightboxRef: React.RefObject<HTMLDivElement>;
+  mediaLightboxRef: React.RefObject<HTMLDivElement | null>;
   t: TFunction;
   onClose: () => void;
   onPrevious: () => void;

@@ -16,6 +16,8 @@ export interface BridgeHealth {
   lastAttempt?: number;
 }
 
+const MAX_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
 export class BridgeClient {
   private bridges: BridgeConfig[];
   private health: Map<string, BridgeHealth> = new Map();
@@ -56,7 +58,8 @@ export class BridgeClient {
     const h = this.health.get(address);
     if (!h) return;
     h.failures += 1;
-    h.cooldownUntil = Date.now() + this.cooldownMs * h.failures;
+    const cooldown = this.cooldownMs * h.failures;
+    h.cooldownUntil = Date.now() + Math.min(cooldown, MAX_COOLDOWN_MS);
   }
 
   /** Mark a bridge as healthy; reset failure count and cooldown. */

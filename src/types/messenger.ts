@@ -64,6 +64,42 @@ export interface ChannelInfo {
   preview?: string;
   /** Current key epoch of an owned channel (rotation advances it). */
   keyEpoch?: number;
+  /** Boost level of the channel (0 = no boost). */
+  boostLevel?: number;
+  /** Number of boosts applied to this channel. */
+  boostCount?: number;
+  /** Perks unlocked by boosts. */
+  boostPerks?: ChannelBoostPerk[];
+  /** Users who have boosted this channel. */
+  boosters?: ChannelBooster[];
+}
+
+export interface ChannelBoostPerk {
+  /** Perk identifier. */
+  id: string;
+  /** Perk name. */
+  name: string;
+  /** Perk description. */
+  description: string;
+  /** Icon name (from @tabler/icons-react). */
+  icon: string;
+  /** Minimum boost level required to unlock this perk. */
+  requiredLevel: number;
+  /** Whether this perk is currently active for the channel. */
+  active: boolean;
+}
+
+export interface ChannelBooster {
+  /** Booster's fingerprint. */
+  fingerprint: string;
+  /** Booster's display name. */
+  name: string;
+  /** Booster's avatar. */
+  avatar?: string;
+  /** When the boost was applied. */
+  boostedAt: number;
+  /** Number of boosts this user has applied. */
+  boostCount: number;
 }
 
 export interface ChannelPricePlan {
@@ -128,6 +164,7 @@ export interface VideoNoteData {
   duration: string;
   durationSeconds: number;
   url?: string;
+  thumbnail?: string;
   /** Round video plays muted by default; tap to unmute. */
   isRound?: boolean;
 }
@@ -139,6 +176,7 @@ export interface ChecklistItem {
 }
 
 export interface ChecklistData {
+  id?: string;
   title?: string;
   items: ChecklistItem[];
 }
@@ -200,16 +238,32 @@ export interface LocationData {
   duration?: string;
 }
 
-export type GiftPlanId = 'premium' | 'premium_90' | 'premium_365';
+export type GiftPlanId = 'premium' | 'premium_30' | 'premium_90' | 'premium_365';
 
 export interface GiftData {
   /** One-time NOVA-GIFT code. Cleared once the gift is claimed. */
   code?: string;
   plan: GiftPlanId;
   days: number;
+  occasion?: 'birthday' | 'holiday' | 'anniversary' | 'congrats' | 'just-because';
   note?: string;
   status: 'unclaimed' | 'claimed';
   claimedAt?: number;
+}
+
+export interface CollectibleGiftData {
+  /** Collectible gift code (NOVA-COLLECTIBLE-...). Cleared once claimed by recipient. */
+  code?: string;
+  seriesId: string;
+  seriesName: string;
+  serialNumber: number;
+  rarity: 'common' | 'rare' | 'epic' | 'legendary';
+  occasion: 'birthday' | 'holiday' | 'anniversary' | 'congrats' | 'just-because';
+  plan: GiftPlanId;
+  status: 'unclaimed' | 'claimed';
+  claimedAt?: number;
+  /** Sender's note/occasion message */
+  note?: string;
 }
 
 export interface ChatMessage {
@@ -232,6 +286,7 @@ export interface ChatMessage {
   poll?: PollData;
   sticker?: StickerData;
   gift?: GiftData;
+  collectibleGift?: CollectibleGiftData;
   location?: LocationData;
   time: string;
   /** Optional message effect rendered when the bubble appears. */
@@ -307,6 +362,7 @@ export interface ChannelPost {
   isPinned?: boolean;
   editedAt?: number;
   forwardedFrom?: string;
+  forwardsCount?: number;
   /**
    * Sealed payload of an encrypted channel post (see
    * `src/lib/channels/channelCrypto.ts`). When present, the text, media and

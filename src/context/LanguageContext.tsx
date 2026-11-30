@@ -2,8 +2,7 @@ import React, { createContext, useContext, useCallback, useEffect, useMemo, Reac
 import { useTranslation } from 'react-i18next';
 import { TFunction } from 'i18next';
 import { loadLanguage } from '../i18n';
-
-export type Language = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'ja' | 'ko' | 'hi';
+import { useStateStoreWithApi, createLanguageStore, Language } from '@/lib/state';
 
 export interface LanguageItem {
   code: Language;
@@ -11,6 +10,8 @@ export interface LanguageItem {
   nativeName: string;
   flag: string;
 }
+
+export type { Language } from '@/lib/state';
 
 const RTL_LANGUAGES: Language[] = ['ar'];
 
@@ -46,32 +47,33 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+const languageStore = createLanguageStore();
+
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
-  
-  const language = (i18n.language || 'ru') as Language;
+  const [state, storeApi] = useStateStoreWithApi(languageStore, (s) => s);
 
   useEffect(() => {
     const root = document.documentElement;
-    root.lang = language;
-    root.dir = RTL_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
-  }, [language]);
-  
+    root.lang = state.language;
+    root.dir = RTL_LANGUAGES.includes(state.language) ? 'rtl' : 'ltr';
+  }, [state.language]);
+
   const changeLanguage = useCallback((lang: Language) => {
     // Non-English locales are lazy chunks: fetch the bundle before switching so
     // the UI never renders raw translation keys.
     void loadLanguage(lang).then(() => {
       i18n.changeLanguage(lang);
-      localStorage.setItem('appLanguage', lang);
+      storeApi.setState({ language: lang });
     });
-  }, [i18n]);
+  }, [i18n, storeApi]);
 
   const value = useMemo(() => ({
-    language,
+    language: state.language,
     changeLanguage,
     languages: SUPPORTED_LANGUAGES,
     t,
-  }), [language, changeLanguage, t]);
+  }), [state.language, changeLanguage, t]);
 
   return (
     <LanguageContext.Provider value={value}>

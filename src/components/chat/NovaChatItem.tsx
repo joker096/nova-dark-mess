@@ -1,7 +1,7 @@
 ﻿import React, { useState, useRef, useCallback } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
 import { triggerHaptic } from '../../lib/ui/haptics';
-import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical } from '@tabler/icons-react';
+import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical, IconCheck as Check } from '@tabler/icons-react';
 import { NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ChatItem } from '../../types/messenger';
@@ -29,6 +29,7 @@ interface NovaChatItemProps {
   onArchiveToggle?: () => void;
   onMuteToggle?: () => void;
   onDelete?: () => void;
+  onMarkRead?: () => void;
   onApproveJoin?: (fingerprint: string) => void;
   onRejectJoin?: (fingerprint: string) => void;
   selectMode?: boolean;
@@ -64,6 +65,7 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   onArchiveToggle,
   onMuteToggle,
   onDelete,
+  onMarkRead,
   onApproveJoin,
   onRejectJoin,
   selectMode = false,
@@ -79,6 +81,7 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   const { t } = useLanguage();
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [showSwipeActions, setShowSwipeActions] = useState(false);
+  const [showMarkRead, setShowMarkRead] = useState(false);
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const itemRef = useRef<HTMLDivElement>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,11 +115,22 @@ longPressTimerRef.current = window.setTimeout(() => {
     }
 
     // Only handle horizontal swipe
-    if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX < 0) {
-      e.preventDefault();
-      const offset = Math.min(Math.abs(deltaX), FULL_SWIPE);
-      setSwipeOffset(-offset);
-      setShowSwipeActions(offset > SWIPE_THRESHOLD);
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        // Right-to-left swipe: show action buttons (pin, archive, mute, delete)
+        e.preventDefault();
+        const offset = Math.min(Math.abs(deltaX), FULL_SWIPE);
+        setSwipeOffset(-offset);
+        setShowSwipeActions(offset > SWIPE_THRESHOLD);
+        setShowMarkRead(false);
+      } else if (deltaX > 0 && unreadCount > 0) {
+        // Left-to-right swipe: mark as read
+        e.preventDefault();
+        const offset = Math.min(deltaX, FULL_SWIPE);
+        setSwipeOffset(offset);
+        setShowMarkRead(offset > SWIPE_THRESHOLD);
+        setShowSwipeActions(false);
+      }
     }
   }, [touchStart]);
 
@@ -124,16 +138,23 @@ longPressTimerRef.current = window.setTimeout(() => {
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
     }
-    if (Math.abs(swipeOffset) > SWIPE_THRESHOLD) {
+    if (swipeOffset < -SWIPE_THRESHOLD) {
       setSwipeOffset(-FULL_SWIPE);
       setShowSwipeActions(true);
       triggerHaptic('light');
+    } else if (swipeOffset > SWIPE_THRESHOLD && unreadCount > 0) {
+      // Mark as read on left swipe
+      onMarkRead?.();
+      triggerHaptic('light');
+      setSwipeOffset(0);
+      setShowMarkRead(false);
     } else {
       setSwipeOffset(0);
       setShowSwipeActions(false);
+      setShowMarkRead(false);
     }
     setTouchStart(null);
-  }, [swipeOffset]);
+  }, [swipeOffset, unreadCount]);
 
   const handleTouchCancel = useCallback(() => {
     if (longPressTimerRef.current) {
@@ -141,6 +162,7 @@ longPressTimerRef.current = window.setTimeout(() => {
     }
     setSwipeOffset(0);
     setShowSwipeActions(false);
+    setShowMarkRead(false);
     setTouchStart(null);
   }, []);
 
@@ -164,11 +186,20 @@ longPressTimerRef.current = window.setTimeout(() => {
       }
     }
 
-    if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX < 0) {
-      e.preventDefault();
-      const offset = Math.min(Math.abs(deltaX), FULL_SWIPE);
-      setSwipeOffset(-offset);
-      setShowSwipeActions(offset > SWIPE_THRESHOLD);
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        e.preventDefault();
+        const offset = Math.min(Math.abs(deltaX), FULL_SWIPE);
+        setSwipeOffset(-offset);
+        setShowSwipeActions(offset > SWIPE_THRESHOLD);
+        setShowMarkRead(false);
+      } else if (deltaX > 0 && unreadCount > 0) {
+        e.preventDefault();
+        const offset = Math.min(deltaX, FULL_SWIPE);
+        setSwipeOffset(offset);
+        setShowMarkRead(offset > SWIPE_THRESHOLD);
+        setShowSwipeActions(false);
+      }
     }
   }, [touchStart]);
 
@@ -176,16 +207,22 @@ longPressTimerRef.current = window.setTimeout(() => {
     if (longPressTimerRef.current) {
       clearTimeout(longPressTimerRef.current);
     }
-    if (Math.abs(swipeOffset) > SWIPE_THRESHOLD) {
+    if (swipeOffset < -SWIPE_THRESHOLD) {
       setSwipeOffset(-FULL_SWIPE);
       setShowSwipeActions(true);
       triggerHaptic('light');
+    } else if (swipeOffset > SWIPE_THRESHOLD && unreadCount > 0) {
+      onMarkRead?.();
+      triggerHaptic('light');
+      setSwipeOffset(0);
+      setShowMarkRead(false);
     } else {
       setSwipeOffset(0);
       setShowSwipeActions(false);
+      setShowMarkRead(false);
     }
     setTouchStart(null);
-  }, [swipeOffset]);
+  }, [swipeOffset, unreadCount]);
 
   const handleMouseLeave = useCallback(() => {
     if (longPressTimerRef.current) {
@@ -193,12 +230,14 @@ longPressTimerRef.current = window.setTimeout(() => {
     }
     setSwipeOffset(0);
     setShowSwipeActions(false);
+    setShowMarkRead(false);
     setTouchStart(null);
   }, []);
 
-  const handleSwipeActionClick = useCallback((action: 'pin' | 'archive' | 'mute' | 'delete') => {
+  const handleSwipeActionClick = useCallback((action: 'pin' | 'archive' | 'mute' | 'delete' | 'markRead') => {
     setSwipeOffset(0);
     setShowSwipeActions(false);
+    setShowMarkRead(false);
     switch (action) {
       case 'pin':
         onPinToggle?.();
@@ -212,9 +251,12 @@ longPressTimerRef.current = window.setTimeout(() => {
       case 'delete':
         onDelete?.();
         break;
+      case 'markRead':
+        onMarkRead?.();
+        break;
     }
     triggerHaptic('light');
-  }, [onPinToggle, onArchiveToggle, onMuteToggle, onDelete]);
+  }, [onPinToggle, onArchiveToggle, onMuteToggle, onDelete, onMarkRead]);
 
   const handleJoinApprove = useCallback((fingerprint: string) => {
     onApproveJoin?.(fingerprint);
@@ -572,6 +614,23 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
             aria-label={t('actions.delete')}
           >
             <Trash className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Mark as read - left swipe */}
+      {!isChannelCard && showMarkRead && (
+        <div
+          className="absolute left-0 top-0 bottom-0 flex items-center gap-0.5 pl-2 pointer-events-none z-10"
+          aria-hidden={!showMarkRead}
+        >
+          <button
+            type="button"
+            onClick={() => handleSwipeActionClick('markRead')}
+            className="w-10 h-10 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 flex items-center justify-center text-emerald-400 hover:text-emerald-300 transition cursor-pointer active:bg-emerald-500/40 pointer-events-auto"
+            aria-label={t('actions.markRead', { defaultValue: 'Mark as read' })}
+          >
+            <Check className="w-4 h-4" />
           </button>
         </div>
       )}

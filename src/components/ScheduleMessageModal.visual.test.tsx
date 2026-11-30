@@ -7,11 +7,12 @@ import { ScheduleMessageModal } from './ScheduleMessageModal';
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
-    t: (key: string, fallback?: string) => {
+    t: (key: string, options?: string | { defaultValue?: string }) => {
       const translations: Record<string, string> = {
         'schedule.customDateTime': 'Custom Date & Time',
         'schedule.confirm': 'Schedule Message',
         'common.close': 'Close',
+        'common.cancel': 'Cancel',
         'schedule.title': 'Schedule Message',
         'schedule.subtitle': 'Send automatically at a chosen time',
         'schedule.preview': 'Preview',
@@ -25,8 +26,19 @@ vi.mock('../context/LanguageContext', () => ({
         'schedule.tomorrow': 'Tomorrow',
         'schedule.morningFollowUp': 'Morning follow-up',
         'schedule.demo': 'Demo',
+        'schedule.repeat': 'Repeat',
+        'schedule.date': 'Date',
+        'schedule.time': 'Time',
+        'schedule.repeat.none': 'Once',
+        'schedule.repeat.daily': 'Daily',
+        'schedule.repeat.weekly': 'Weekly',
+        'schedule.repeat.monthly': 'Monthly',
+        'schedule.repeat.yearly': 'Yearly',
       };
-      return translations[key] ?? fallback ?? key;
+      if (typeof options === 'object' && options?.defaultValue) {
+        return translations[key] ?? options.defaultValue;
+      }
+      return translations[key] ?? (typeof options === 'string' ? options : key);
     },
     language: 'en',
     changeLanguage: vi.fn(),
@@ -173,7 +185,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     expect(confirm.className).toContain('bg-[var(--nova-accent-color)]');
     expect(confirm.className).toContain('shadow-[var(--nova-accent-color)]/25');
     expect(confirm.className).toContain('active:scale-95');
-    const cancel = screen.getByRole('button', { name: 'common.cancel' })!;
+    const cancel = screen.getByRole('button', { name: 'Cancel' })!;
     expect(cancel.className).toContain('bg-[var(--nova-overlay-weak)]');
     expect(cancel.className).toContain('hover:bg-[var(--nova-overlay-medium)]');
   });

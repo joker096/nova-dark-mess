@@ -35,9 +35,10 @@ export function LazySuspense<T extends React.ComponentType<any>>({
     return children ?? null;
   }
   if (importFn) {
-    const LazyComponent = React.lazy(importFn) as React.ComponentType;
+    const LazyComponent = React.lazy(importFn);
     return (
       <React.Suspense fallback={fallback}>
+        // @ts-expect-error - LazyExoticComponent props typing
         <LazyComponent />
       </React.Suspense>
     );

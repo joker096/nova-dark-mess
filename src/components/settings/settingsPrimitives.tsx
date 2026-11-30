@@ -48,7 +48,7 @@ export interface IconControlProps {
   testId?: string;
 }
 
-function useLongPress(onClick: () => void, onLongPress?: () => void) {
+function useLongPress(onClick?: () => void, onLongPress?: () => void) {
   const timer = useRef<number | null>(null);
   const fired = useRef(false);
 
@@ -73,7 +73,7 @@ function useLongPress(onClick: () => void, onLongPress?: () => void) {
 
   const activate = useCallback(() => {
     clear();
-    if (!fired.current) onClick();
+    if (!fired.current && onClick) onClick();
     fired.current = false;
   }, [clear, onClick]);
 

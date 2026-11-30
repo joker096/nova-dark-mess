@@ -48,7 +48,6 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
 
   const { videoNote } = msg;
   const displayTime = formatMsgTime(msg);
-  const displayTime = formatMsgTime(msg);
   if (!videoNote) return null;
 
   const renderMessageStatus = () => {

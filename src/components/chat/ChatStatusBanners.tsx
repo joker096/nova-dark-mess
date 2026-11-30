@@ -1,7 +1,9 @@
 import React from 'react';
-import { IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconClock as Clock, IconSearch as Search, IconX as X, IconArrowForward as Forward, IconArrowBackUp as Reply } from '@tabler/icons-react';
+import { IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconClock as Clock, IconSearch as Search, IconX as X, IconArrowForward as Forward, IconArrowBackUp as Reply, IconRotate as Rotate } from '@tabler/icons-react';
 import { ChatMessage, VoiceNoteData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
+
+export type RepeatFrequency = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
 export interface ScheduledMessageItem {
   id: string;
@@ -9,6 +11,7 @@ export interface ScheduledMessageItem {
   voiceNote?: VoiceNoteData;
   targetTimestamp: number;
   formattedTime: string;
+  repeat?: RepeatFrequency; // 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
 }
 
 interface ChatStatusBannersProps {
@@ -178,7 +181,15 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
               {scheduledMessages.length}
             </strong>{' '}
             {scheduledMessages.length === 1 ? 'message scheduled' : 'messages scheduled'} (
-            {scheduledMessages[0]!.formattedTime})
+            {scheduledMessages[0]!.formattedTime}
+            {scheduledMessages[0]!.repeat && scheduledMessages[0]!.repeat !== 'none' && (
+              <>
+                {' '}
+                <Rotate className="w-3 h-3 inline-block text-[var(--nova-accent-color,#ff4e18)] animate-spin" />
+                {t('schedule.repeat.' + scheduledMessages[0]!.repeat, { defaultValue: scheduledMessages[0]!.repeat })}
+              </>
+            )}
+            )
           </span>
         </div>
 

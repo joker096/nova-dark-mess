@@ -127,7 +127,7 @@ export class EncryptedDatabase {
     if (!this.db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
     if (entries.length === 0) return Promise.resolve();
 
-    return Promise.all(entries.map((e) => encryptAESGCM(e.plaintext, this.masterKey))).then(
+    return Promise.all(entries.map((e) => encryptAESGCM(e.plaintext, this.masterKey!))).then(
       (encryptedDataList) =>
         new Promise<void>((resolve, reject) => {
           const tx = this.db!.transaction(storeName, 'readwrite');
@@ -211,7 +211,7 @@ export class EncryptedDatabase {
           pending -= 1;
           if (pending === 0) finish();
         };
-        req.onerror = () => finish(req.error);
+        req.onerror = () => finish(req.error ? new Error(req.error.message) : undefined);
       }
     });
   }

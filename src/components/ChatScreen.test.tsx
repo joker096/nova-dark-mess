@@ -2,8 +2,9 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { ChatScreen } from './ChatScreen';
+import { NovaToastProvider } from '../lib/ui';
 import { CONVERSATION_HISTORIES, INITIAL_KATIE_MESSAGES, KATIE_TEST_MESSAGES, MOCK_CHATS } from '../data/mockMessengerData';
 
 const peerKeyMock = vi.hoisted(() => ({
@@ -197,7 +198,7 @@ const baseProps = {
 };
 
 const renderChat = (props: ComponentProps<typeof ChatScreen> = baseProps) =>
-  render(<ChatScreen {...props} />);
+  render(<NovaToastProvider><ChatScreen {...props} /></NovaToastProvider>);
 
 const getBubble = (id = 'm1') => {
   const bubble = screen.getByTestId(`bubble-${id}`);

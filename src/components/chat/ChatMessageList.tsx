@@ -3,6 +3,7 @@ import { VirtualizedList } from '../VirtualizedList';
 import { MessageBubble } from './MessageBubble';
 import { ChatMessage } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
+import type { TFunction } from 'i18next';
 import { formatDateSeparator, ChatRenderItem } from './constants';
 
 interface ChatMessageListProps {
@@ -24,7 +25,7 @@ interface ChatMessageListProps {
   isDeleting: boolean;
   deletingMsgId: string | null;
   activeReactionMsgId: string | null;
-  setActiveReactionMsgId: (id: string | null) => void;
+  setActiveReactionMsgId: React.Dispatch<React.SetStateAction<string | null>>;
   highlightedMsgId: string | null;
   setHighlightedMsgId: (id: string | null) => void;
   forwardedSelectedIds: Set<string>;
@@ -33,7 +34,7 @@ interface ChatMessageListProps {
   editingText: string;
   setEditingText: (text: string) => void;
   hoverActionsMsgId: string | null;
-  setHoverActionsMsgId: (id: string | null) => void;
+  setHoverActionsMsgId: React.Dispatch<React.SetStateAction<string | null>>;
   copiedMsgId: string | null;
   translatingMsgId: string | null;
   translationResult: { msgId: string; translatedText: string } | null;
@@ -55,6 +56,7 @@ interface ChatMessageListProps {
   onSelectReaction: (msgId: string, emoji: string) => void;
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
+  onOpenCollectibleGift: (message: ChatMessage) => void;
   onBotCallback: (botId: string, messageId: string, callbackData: string) => boolean;
   onOpenWebApp: (bId: string, webAppUrl: string) => void;
   onJumpToMessage: (msgId: string) => void;
@@ -79,7 +81,7 @@ interface ChatMessageListProps {
   playSound: (type: string) => void;
   vibrate: () => void;
   announce: (text: string, priority: 'polite' | 'assertive') => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: TFunction;
 }
 
 export const ChatMessageList: React.FC<ChatMessageListProps> = ({
@@ -132,6 +134,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   onSelectReaction,
   onToggleForwardSelect,
   onOpenGift,
+  onOpenCollectibleGift,
   onBotCallback,
   onOpenWebApp,
   onJumpToMessage,
@@ -300,6 +303,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
         onSelectReaction={onSelectReaction}
         onToggleForwardSelect={onToggleForwardSelect}
         onOpenGift={onOpenGift}
+        onOpenCollectibleGift={onOpenCollectibleGift}
         onBotCallback={onBotCallback}
         onOpenWebApp={onOpenWebApp}
         onJumpToMessage={onJumpToMessage}
@@ -365,6 +369,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
     onSelectReaction,
     onToggleForwardSelect,
     onOpenGift,
+    onOpenCollectibleGift,
     onBotCallback,
     onOpenWebApp,
     onJumpToMessage,

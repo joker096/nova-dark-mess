@@ -192,7 +192,8 @@ export default defineConfig(({ mode, command }) => {
     ].filter(Boolean),
     resolve: {
       alias: {
-        '@': path.resolve(import.meta.dirname, '.'),
+        '@': path.resolve(import.meta.dirname, 'src'),
+        '@shared': path.resolve(import.meta.dirname, 'src/shared'),
       },
     },
     build: {

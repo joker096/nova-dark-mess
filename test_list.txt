@@ -1,0 +1,357 @@
+Listing tests:
+  [chromium] › accessibility.spec.ts:21:3 › Accessibility & Keyboard Navigation › Skip link works
+  [chromium] › accessibility.spec.ts:35:3 › Accessibility & Keyboard Navigation › Keyboard navigation: sidebar tabs
+  [chromium] › accessibility.spec.ts:58:3 › Accessibility & Keyboard Navigation › Keyboard navigation: chat list
+  [chromium] › accessibility.spec.ts:79:3 › Accessibility & Keyboard Navigation › Escape closes modals and dialogs
+  [chromium] › accessibility.spec.ts:90:3 › Accessibility & Keyboard Navigation › Focus visible on all interactive elements
+  [chromium] › accessibility.spec.ts:115:3 › Accessibility & Keyboard Navigation › Reduced motion: animations disabled
+  [chromium] › accessibility.spec.ts:136:3 › Accessibility & Keyboard Navigation › High contrast: focus indicators enhanced
+  [chromium] › accessibility.spec.ts:162:3 › Accessibility & Keyboard Navigation › Screen reader: ARIA labels present
+  [chromium] › accessibility.spec.ts:192:3 › Accessibility & Keyboard Navigation › Live regions: toast notifications announced
+  [chromium] › call-flow.spec.ts:21:3 › Voice/Video Call Flow › can initiate voice call
+  [chromium] › call-flow.spec.ts:43:3 › Voice/Video Call Flow › can initiate video call
+  [chromium] › call-flow.spec.ts:60:3 › Voice/Video Call Flow › call overlay shows correct UI elements
+  [chromium] › call-flow.spec.ts:91:3 › Group Video Call › can open group video call overlay UI
+  [chromium] › call-flow.spec.ts:109:3 › Group Video Call › group call overlay shows participant grid
+  [chromium] › call-flow.spec.ts:133:3 › Call Controls › call overlay has mute/unmute toggle
+  [chromium] › call-flow.spec.ts:170:3 › Call Controls › call overlay has screen share button
+  [chromium] › call-flow.spec.ts:192:3 › Call Controls › call overlay has background blur toggle
+  [chromium] › call-flow.spec.ts:220:3 › Call Recording › call overlay has record button
+  [chromium] › call-flow.spec.ts:248:3 › Screen Sharing › can start screen sharing
+  [chromium] › channels-and-posts.spec.ts:21:3 › Channel Workflows › Channel list loads and displays channels
+  [chromium] › channels-and-posts.spec.ts:30:3 › Channel Workflows › Open channel and view posts
+  [chromium] › channels-and-posts.spec.ts:45:3 › Channel Workflows › Channel post reactions work
+  [chromium] › channels-and-posts.spec.ts:62:3 › Channel Workflows › Channel comments open and close
+  [chromium] › channels-and-posts.spec.ts:83:3 › Channel Workflows › Channel post menu actions accessible
+  [chromium] › chat-flow.spec.ts:21:3 › Chat Flow Integration › can open chat and send text message
+  [chromium] › chat-flow.spec.ts:46:3 › Chat Flow Integration › can send voice message
+  [chromium] › chat-flow.spec.ts:64:3 › Chat Flow Integration › can send reaction to message
+  [chromium] › chat-flow.spec.ts:97:3 › Chat Flow Integration › can reply to message
+  [chromium] › chat-flow.spec.ts:128:3 › Chat Flow Integration › can forward message
+  [chromium] › chat-flow.spec.ts:155:3 › Chat Flow Integration › can edit own message
+  [chromium] › chat-flow.spec.ts:193:3 › Chat Flow Integration › can delete message
+  [chromium] › chat-flow.spec.ts:232:3 › Chat Flow Integration › can pin and unpin message
+  [chromium] › chat-flow.spec.ts:272:3 › Chat Flow Integration › can view shared media
+  [chromium] › chat-flow.spec.ts:291:3 › Chat Flow Integration › can search messages in chat
+  [chromium] › chat-flow.spec.ts:321:3 › Thread/Reply Flow › can open and view thread
+  [chromium] › gift-flow.spec.ts:21:3 › Gift Flow Integration › can open gift picker from chat
+  [chromium] › gift-flow.spec.ts:46:3 › Gift Flow Integration › can open gift picker modal
+  [chromium] › gift-flow.spec.ts:78:3 › Gift Flow Integration › gift picker shows correct plans
+  [chromium] › gift-flow.spec.ts:115:3 › Gift Shelf / Collectible Gifts › can open gift shelf from settings
+  [chromium] › gift-flow.spec.ts:139:3 › Gift Shelf / Collectible Gifts › gift shelf shows owned gifts
+  [chromium] › gift-flow.spec.ts:174:3 › Anonymous Gift Sending › can send gift from anonymous messenger
+  [chromium] › gift-flow.spec.ts:197:3 › Gift Receiving Flow › gift notification appears when received
+  [chromium] › gift-flow.spec.ts:208:3 › Gift Receiving Flow › can open and activate gift
+  [chromium] › gift-flow.spec.ts:241:3 › Gift Transfer › can transfer collectible gift
+  [chromium] › identity-and-login.spec.ts:21:3 › Identity & Login Flow › identity is persisted across reloads
+  [chromium] › identity-and-login.spec.ts:52:3 › Identity & Login Flow › can view and copy safety number
+  [chromium] › identity-and-login.spec.ts:79:3 › Identity & Login Flow › can change profile name and bio
+  [chromium] › identity-and-login.spec.ts:107:3 › Identity & Login Flow › can lock and unlock app with passcode
+  [chromium] › identity-and-login.spec.ts:141:3 › Account Switching › can switch between accounts if multiple exist
+  [chromium] › onboarding.spec.ts:9:3 › Onboarding Flow › shows welcome screen or main app
+  [chromium] › onboarding.spec.ts:15:3 › Onboarding Flow › can navigate through onboarding steps if shown
+  [chromium] › onboarding.spec.ts:28:3 › Settings Persistence › theme preference persists across reloads
+  [chromium] › onboarding.spec.ts:54:3 › Profile Screen › can navigate to profile and edit name
+  [chromium] › p2p.spec.ts:9:3 › P2P Connection Flow › can open anonymous messenger
+  [chromium] › p2p.spec.ts:20:3 › P2P Connection Flow › can create anonymous identity
+  [chromium] › p2p.spec.ts:47:3 › Chat Functionality › can open a chat and send message
+  [chromium] › p2p.spec.ts:70:3 › Chat Functionality › can pin/unpin a message
+  [chromium] › search-and-folders.spec.ts:21:3 › Search & Folders Workflows › Global message search works
+  [chromium] › search-and-folders.spec.ts:40:3 › Search & Folders Workflows › Channel search filters posts
+  [chromium] › search-and-folders.spec.ts:57:3 › Search & Folders Workflows › Chat folders: create and switch
+  [chromium] › search-and-folders.spec.ts:82:3 › Search & Folders Workflows › Folder filtering works
+  [chromium] › search-and-folders.spec.ts:96:3 › Search & Folders Workflows › Search filters: photos, videos, links, files
+  [chromium] › settings-and-profile.spec.ts:21:3 › Settings & Profile Workflows › Settings modal opens and all tabs accessible
+  [chromium] › settings-and-profile.spec.ts:38:3 › Settings & Profile Workflows › General settings: theme toggle works
+  [chromium] › settings-and-profile.spec.ts:55:3 › Settings & Profile Workflows › Privacy settings: passcode/pin toggle
+  [chromium] › settings-and-profile.spec.ts:67:3 › Settings & Profile Workflows › Notifications settings: exception management
+  [chromium] › settings-and-profile.spec.ts:83:3 › Settings & Profile Workflows › Data settings: export and storage
+  [chromium] › settings-and-profile.spec.ts:96:3 › Settings & Profile Workflows › Advanced settings: bots and debug
+  [chromium] › settings-and-profile.spec.ts:106:3 › Settings & Profile Workflows › About tab: version and links
+  [chromium] › settings-and-profile.spec.ts:116:3 › Settings & Profile Workflows › Profile screen accessible and editable
+  [chromium] › settings-and-profile.spec.ts:128:3 › Settings & Profile Workflows › Font size setting persists
+  [firefox] › accessibility.spec.ts:21:3 › Accessibility & Keyboard Navigation › Skip link works
+  [firefox] › accessibility.spec.ts:35:3 › Accessibility & Keyboard Navigation › Keyboard navigation: sidebar tabs
+  [firefox] › accessibility.spec.ts:58:3 › Accessibility & Keyboard Navigation › Keyboard navigation: chat list
+  [firefox] › accessibility.spec.ts:79:3 › Accessibility & Keyboard Navigation › Escape closes modals and dialogs
+  [firefox] › accessibility.spec.ts:90:3 › Accessibility & Keyboard Navigation › Focus visible on all interactive elements
+  [firefox] › accessibility.spec.ts:115:3 › Accessibility & Keyboard Navigation › Reduced motion: animations disabled
+  [firefox] › accessibility.spec.ts:136:3 › Accessibility & Keyboard Navigation › High contrast: focus indicators enhanced
+  [firefox] › accessibility.spec.ts:162:3 › Accessibility & Keyboard Navigation › Screen reader: ARIA labels present
+  [firefox] › accessibility.spec.ts:192:3 › Accessibility & Keyboard Navigation › Live regions: toast notifications announced
+  [firefox] › call-flow.spec.ts:21:3 › Voice/Video Call Flow › can initiate voice call
+  [firefox] › call-flow.spec.ts:43:3 › Voice/Video Call Flow › can initiate video call
+  [firefox] › call-flow.spec.ts:60:3 › Voice/Video Call Flow › call overlay shows correct UI elements
+  [firefox] › call-flow.spec.ts:91:3 › Group Video Call › can open group video call overlay UI
+  [firefox] › call-flow.spec.ts:109:3 › Group Video Call › group call overlay shows participant grid
+  [firefox] › call-flow.spec.ts:133:3 › Call Controls › call overlay has mute/unmute toggle
+  [firefox] › call-flow.spec.ts:170:3 › Call Controls › call overlay has screen share button
+  [firefox] › call-flow.spec.ts:192:3 › Call Controls › call overlay has background blur toggle
+  [firefox] › call-flow.spec.ts:220:3 › Call Recording › call overlay has record button
+  [firefox] › call-flow.spec.ts:248:3 › Screen Sharing › can start screen sharing
+  [firefox] › channels-and-posts.spec.ts:21:3 › Channel Workflows › Channel list loads and displays channels
+  [firefox] › channels-and-posts.spec.ts:30:3 › Channel Workflows › Open channel and view posts
+  [firefox] › channels-and-posts.spec.ts:45:3 › Channel Workflows › Channel post reactions work
+  [firefox] › channels-and-posts.spec.ts:62:3 › Channel Workflows › Channel comments open and close
+  [firefox] › channels-and-posts.spec.ts:83:3 › Channel Workflows › Channel post menu actions accessible
+  [firefox] › chat-flow.spec.ts:21:3 › Chat Flow Integration › can open chat and send text message
+  [firefox] › chat-flow.spec.ts:46:3 › Chat Flow Integration › can send voice message
+  [firefox] › chat-flow.spec.ts:64:3 › Chat Flow Integration › can send reaction to message
+  [firefox] › chat-flow.spec.ts:97:3 › Chat Flow Integration › can reply to message
+  [firefox] › chat-flow.spec.ts:128:3 › Chat Flow Integration › can forward message
+  [firefox] › chat-flow.spec.ts:155:3 › Chat Flow Integration › can edit own message
+  [firefox] › chat-flow.spec.ts:193:3 › Chat Flow Integration › can delete message
+  [firefox] › chat-flow.spec.ts:232:3 › Chat Flow Integration › can pin and unpin message
+  [firefox] › chat-flow.spec.ts:272:3 › Chat Flow Integration › can view shared media
+  [firefox] › chat-flow.spec.ts:291:3 › Chat Flow Integration › can search messages in chat
+  [firefox] › chat-flow.spec.ts:321:3 › Thread/Reply Flow › can open and view thread
+  [firefox] › gift-flow.spec.ts:21:3 › Gift Flow Integration › can open gift picker from chat
+  [firefox] › gift-flow.spec.ts:46:3 › Gift Flow Integration › can open gift picker modal
+  [firefox] › gift-flow.spec.ts:78:3 › Gift Flow Integration › gift picker shows correct plans
+  [firefox] › gift-flow.spec.ts:115:3 › Gift Shelf / Collectible Gifts › can open gift shelf from settings
+  [firefox] › gift-flow.spec.ts:139:3 › Gift Shelf / Collectible Gifts › gift shelf shows owned gifts
+  [firefox] › gift-flow.spec.ts:174:3 › Anonymous Gift Sending › can send gift from anonymous messenger
+  [firefox] › gift-flow.spec.ts:197:3 › Gift Receiving Flow › gift notification appears when received
+  [firefox] › gift-flow.spec.ts:208:3 › Gift Receiving Flow › can open and activate gift
+  [firefox] › gift-flow.spec.ts:241:3 › Gift Transfer › can transfer collectible gift
+  [firefox] › identity-and-login.spec.ts:21:3 › Identity & Login Flow › identity is persisted across reloads
+  [firefox] › identity-and-login.spec.ts:52:3 › Identity & Login Flow › can view and copy safety number
+  [firefox] › identity-and-login.spec.ts:79:3 › Identity & Login Flow › can change profile name and bio
+  [firefox] › identity-and-login.spec.ts:107:3 › Identity & Login Flow › can lock and unlock app with passcode
+  [firefox] › identity-and-login.spec.ts:141:3 › Account Switching › can switch between accounts if multiple exist
+  [firefox] › onboarding.spec.ts:9:3 › Onboarding Flow › shows welcome screen or main app
+  [firefox] › onboarding.spec.ts:15:3 › Onboarding Flow › can navigate through onboarding steps if shown
+  [firefox] › onboarding.spec.ts:28:3 › Settings Persistence › theme preference persists across reloads
+  [firefox] › onboarding.spec.ts:54:3 › Profile Screen › can navigate to profile and edit name
+  [firefox] › p2p.spec.ts:9:3 › P2P Connection Flow › can open anonymous messenger
+  [firefox] › p2p.spec.ts:20:3 › P2P Connection Flow › can create anonymous identity
+  [firefox] › p2p.spec.ts:47:3 › Chat Functionality › can open a chat and send message
+  [firefox] › p2p.spec.ts:70:3 › Chat Functionality › can pin/unpin a message
+  [firefox] › search-and-folders.spec.ts:21:3 › Search & Folders Workflows › Global message search works
+  [firefox] › search-and-folders.spec.ts:40:3 › Search & Folders Workflows › Channel search filters posts
+  [firefox] › search-and-folders.spec.ts:57:3 › Search & Folders Workflows › Chat folders: create and switch
+  [firefox] › search-and-folders.spec.ts:82:3 › Search & Folders Workflows › Folder filtering works
+  [firefox] › search-and-folders.spec.ts:96:3 › Search & Folders Workflows › Search filters: photos, videos, links, files
+  [firefox] › settings-and-profile.spec.ts:21:3 › Settings & Profile Workflows › Settings modal opens and all tabs accessible
+  [firefox] › settings-and-profile.spec.ts:38:3 › Settings & Profile Workflows › General settings: theme toggle works
+  [firefox] › settings-and-profile.spec.ts:55:3 › Settings & Profile Workflows › Privacy settings: passcode/pin toggle
+  [firefox] › settings-and-profile.spec.ts:67:3 › Settings & Profile Workflows › Notifications settings: exception management
+  [firefox] › settings-and-profile.spec.ts:83:3 › Settings & Profile Workflows › Data settings: export and storage
+  [firefox] › settings-and-profile.spec.ts:96:3 › Settings & Profile Workflows › Advanced settings: bots and debug
+  [firefox] › settings-and-profile.spec.ts:106:3 › Settings & Profile Workflows › About tab: version and links
+  [firefox] › settings-and-profile.spec.ts:116:3 › Settings & Profile Workflows › Profile screen accessible and editable
+  [firefox] › settings-and-profile.spec.ts:128:3 › Settings & Profile Workflows › Font size setting persists
+  [webkit] › accessibility.spec.ts:21:3 › Accessibility & Keyboard Navigation › Skip link works
+  [webkit] › accessibility.spec.ts:35:3 › Accessibility & Keyboard Navigation › Keyboard navigation: sidebar tabs
+  [webkit] › accessibility.spec.ts:58:3 › Accessibility & Keyboard Navigation › Keyboard navigation: chat list
+  [webkit] › accessibility.spec.ts:79:3 › Accessibility & Keyboard Navigation › Escape closes modals and dialogs
+  [webkit] › accessibility.spec.ts:90:3 › Accessibility & Keyboard Navigation › Focus visible on all interactive elements
+  [webkit] › accessibility.spec.ts:115:3 › Accessibility & Keyboard Navigation › Reduced motion: animations disabled
+  [webkit] › accessibility.spec.ts:136:3 › Accessibility & Keyboard Navigation › High contrast: focus indicators enhanced
+  [webkit] › accessibility.spec.ts:162:3 › Accessibility & Keyboard Navigation › Screen reader: ARIA labels present
+  [webkit] › accessibility.spec.ts:192:3 › Accessibility & Keyboard Navigation › Live regions: toast notifications announced
+  [webkit] › call-flow.spec.ts:21:3 › Voice/Video Call Flow › can initiate voice call
+  [webkit] › call-flow.spec.ts:43:3 › Voice/Video Call Flow › can initiate video call
+  [webkit] › call-flow.spec.ts:60:3 › Voice/Video Call Flow › call overlay shows correct UI elements
+  [webkit] › call-flow.spec.ts:91:3 › Group Video Call › can open group video call overlay UI
+  [webkit] › call-flow.spec.ts:109:3 › Group Video Call › group call overlay shows participant grid
+  [webkit] › call-flow.spec.ts:133:3 › Call Controls › call overlay has mute/unmute toggle
+  [webkit] › call-flow.spec.ts:170:3 › Call Controls › call overlay has screen share button
+  [webkit] › call-flow.spec.ts:192:3 › Call Controls › call overlay has background blur toggle
+  [webkit] › call-flow.spec.ts:220:3 › Call Recording › call overlay has record button
+  [webkit] › call-flow.spec.ts:248:3 › Screen Sharing › can start screen sharing
+  [webkit] › channels-and-posts.spec.ts:21:3 › Channel Workflows › Channel list loads and displays channels
+  [webkit] › channels-and-posts.spec.ts:30:3 › Channel Workflows › Open channel and view posts
+  [webkit] › channels-and-posts.spec.ts:45:3 › Channel Workflows › Channel post reactions work
+  [webkit] › channels-and-posts.spec.ts:62:3 › Channel Workflows › Channel comments open and close
+  [webkit] › channels-and-posts.spec.ts:83:3 › Channel Workflows › Channel post menu actions accessible
+  [webkit] › chat-flow.spec.ts:21:3 › Chat Flow Integration › can open chat and send text message
+  [webkit] › chat-flow.spec.ts:46:3 › Chat Flow Integration › can send voice message
+  [webkit] › chat-flow.spec.ts:64:3 › Chat Flow Integration › can send reaction to message
+  [webkit] › chat-flow.spec.ts:97:3 › Chat Flow Integration › can reply to message
+  [webkit] › chat-flow.spec.ts:128:3 › Chat Flow Integration › can forward message
+  [webkit] › chat-flow.spec.ts:155:3 › Chat Flow Integration › can edit own message
+  [webkit] › chat-flow.spec.ts:193:3 › Chat Flow Integration › can delete message
+  [webkit] › chat-flow.spec.ts:232:3 › Chat Flow Integration › can pin and unpin message
+  [webkit] › chat-flow.spec.ts:272:3 › Chat Flow Integration › can view shared media
+  [webkit] › chat-flow.spec.ts:291:3 › Chat Flow Integration › can search messages in chat
+  [webkit] › chat-flow.spec.ts:321:3 › Thread/Reply Flow › can open and view thread
+  [webkit] › gift-flow.spec.ts:21:3 › Gift Flow Integration › can open gift picker from chat
+  [webkit] › gift-flow.spec.ts:46:3 › Gift Flow Integration › can open gift picker modal
+  [webkit] › gift-flow.spec.ts:78:3 › Gift Flow Integration › gift picker shows correct plans
+  [webkit] › gift-flow.spec.ts:115:3 › Gift Shelf / Collectible Gifts › can open gift shelf from settings
+  [webkit] › gift-flow.spec.ts:139:3 › Gift Shelf / Collectible Gifts › gift shelf shows owned gifts
+  [webkit] › gift-flow.spec.ts:174:3 › Anonymous Gift Sending › can send gift from anonymous messenger
+  [webkit] › gift-flow.spec.ts:197:3 › Gift Receiving Flow › gift notification appears when received
+  [webkit] › gift-flow.spec.ts:208:3 › Gift Receiving Flow › can open and activate gift
+  [webkit] › gift-flow.spec.ts:241:3 › Gift Transfer › can transfer collectible gift
+  [webkit] › identity-and-login.spec.ts:21:3 › Identity & Login Flow › identity is persisted across reloads
+  [webkit] › identity-and-login.spec.ts:52:3 › Identity & Login Flow › can view and copy safety number
+  [webkit] › identity-and-login.spec.ts:79:3 › Identity & Login Flow › can change profile name and bio
+  [webkit] › identity-and-login.spec.ts:107:3 › Identity & Login Flow › can lock and unlock app with passcode
+  [webkit] › identity-and-login.spec.ts:141:3 › Account Switching › can switch between accounts if multiple exist
+  [webkit] › onboarding.spec.ts:9:3 › Onboarding Flow › shows welcome screen or main app
+  [webkit] › onboarding.spec.ts:15:3 › Onboarding Flow › can navigate through onboarding steps if shown
+  [webkit] › onboarding.spec.ts:28:3 › Settings Persistence › theme preference persists across reloads
+  [webkit] › onboarding.spec.ts:54:3 › Profile Screen › can navigate to profile and edit name
+  [webkit] › p2p.spec.ts:9:3 › P2P Connection Flow › can open anonymous messenger
+  [webkit] › p2p.spec.ts:20:3 › P2P Connection Flow › can create anonymous identity
+  [webkit] › p2p.spec.ts:47:3 › Chat Functionality › can open a chat and send message
+  [webkit] › p2p.spec.ts:70:3 › Chat Functionality › can pin/unpin a message
+  [webkit] › search-and-folders.spec.ts:21:3 › Search & Folders Workflows › Global message search works
+  [webkit] › search-and-folders.spec.ts:40:3 › Search & Folders Workflows › Channel search filters posts
+  [webkit] › search-and-folders.spec.ts:57:3 › Search & Folders Workflows › Chat folders: create and switch
+  [webkit] › search-and-folders.spec.ts:82:3 › Search & Folders Workflows › Folder filtering works
+  [webkit] › search-and-folders.spec.ts:96:3 › Search & Folders Workflows › Search filters: photos, videos, links, files
+  [webkit] › settings-and-profile.spec.ts:21:3 › Settings & Profile Workflows › Settings modal opens and all tabs accessible
+  [webkit] › settings-and-profile.spec.ts:38:3 › Settings & Profile Workflows › General settings: theme toggle works
+  [webkit] › settings-and-profile.spec.ts:55:3 › Settings & Profile Workflows › Privacy settings: passcode/pin toggle
+  [webkit] › settings-and-profile.spec.ts:67:3 › Settings & Profile Workflows › Notifications settings: exception management
+  [webkit] › settings-and-profile.spec.ts:83:3 › Settings & Profile Workflows › Data settings: export and storage
+  [webkit] › settings-and-profile.spec.ts:96:3 › Settings & Profile Workflows › Advanced settings: bots and debug
+  [webkit] › settings-and-profile.spec.ts:106:3 › Settings & Profile Workflows › About tab: version and links
+  [webkit] › settings-and-profile.spec.ts:116:3 › Settings & Profile Workflows › Profile screen accessible and editable
+  [webkit] › settings-and-profile.spec.ts:128:3 › Settings & Profile Workflows › Font size setting persists
+  [Mobile Chrome] › accessibility.spec.ts:21:3 › Accessibility & Keyboard Navigation › Skip link works
+  [Mobile Chrome] › accessibility.spec.ts:35:3 › Accessibility & Keyboard Navigation › Keyboard navigation: sidebar tabs
+  [Mobile Chrome] › accessibility.spec.ts:58:3 › Accessibility & Keyboard Navigation › Keyboard navigation: chat list
+  [Mobile Chrome] › accessibility.spec.ts:79:3 › Accessibility & Keyboard Navigation › Escape closes modals and dialogs
+  [Mobile Chrome] › accessibility.spec.ts:90:3 › Accessibility & Keyboard Navigation › Focus visible on all interactive elements
+  [Mobile Chrome] › accessibility.spec.ts:115:3 › Accessibility & Keyboard Navigation › Reduced motion: animations disabled
+  [Mobile Chrome] › accessibility.spec.ts:136:3 › Accessibility & Keyboard Navigation › High contrast: focus indicators enhanced
+  [Mobile Chrome] › accessibility.spec.ts:162:3 › Accessibility & Keyboard Navigation › Screen reader: ARIA labels present
+  [Mobile Chrome] › accessibility.spec.ts:192:3 › Accessibility & Keyboard Navigation › Live regions: toast notifications announced
+  [Mobile Chrome] › call-flow.spec.ts:21:3 › Voice/Video Call Flow › can initiate voice call
+  [Mobile Chrome] › call-flow.spec.ts:43:3 › Voice/Video Call Flow › can initiate video call
+  [Mobile Chrome] › call-flow.spec.ts:60:3 › Voice/Video Call Flow › call overlay shows correct UI elements
+  [Mobile Chrome] › call-flow.spec.ts:91:3 › Group Video Call › can open group video call overlay UI
+  [Mobile Chrome] › call-flow.spec.ts:109:3 › Group Video Call › group call overlay shows participant grid
+  [Mobile Chrome] › call-flow.spec.ts:133:3 › Call Controls › call overlay has mute/unmute toggle
+  [Mobile Chrome] › call-flow.spec.ts:170:3 › Call Controls › call overlay has screen share button
+  [Mobile Chrome] › call-flow.spec.ts:192:3 › Call Controls › call overlay has background blur toggle
+  [Mobile Chrome] › call-flow.spec.ts:220:3 › Call Recording › call overlay has record button
+  [Mobile Chrome] › call-flow.spec.ts:248:3 › Screen Sharing › can start screen sharing
+  [Mobile Chrome] › channels-and-posts.spec.ts:21:3 › Channel Workflows › Channel list loads and displays channels
+  [Mobile Chrome] › channels-and-posts.spec.ts:30:3 › Channel Workflows › Open channel and view posts
+  [Mobile Chrome] › channels-and-posts.spec.ts:45:3 › Channel Workflows › Channel post reactions work
+  [Mobile Chrome] › channels-and-posts.spec.ts:62:3 › Channel Workflows › Channel comments open and close
+  [Mobile Chrome] › channels-and-posts.spec.ts:83:3 › Channel Workflows › Channel post menu actions accessible
+  [Mobile Chrome] › chat-flow.spec.ts:21:3 › Chat Flow Integration › can open chat and send text message
+  [Mobile Chrome] › chat-flow.spec.ts:46:3 › Chat Flow Integration › can send voice message
+  [Mobile Chrome] › chat-flow.spec.ts:64:3 › Chat Flow Integration › can send reaction to message
+  [Mobile Chrome] › chat-flow.spec.ts:97:3 › Chat Flow Integration › can reply to message
+  [Mobile Chrome] › chat-flow.spec.ts:128:3 › Chat Flow Integration › can forward message
+  [Mobile Chrome] › chat-flow.spec.ts:155:3 › Chat Flow Integration › can edit own message
+  [Mobile Chrome] › chat-flow.spec.ts:193:3 › Chat Flow Integration › can delete message
+  [Mobile Chrome] › chat-flow.spec.ts:232:3 › Chat Flow Integration › can pin and unpin message
+  [Mobile Chrome] › chat-flow.spec.ts:272:3 › Chat Flow Integration › can view shared media
+  [Mobile Chrome] › chat-flow.spec.ts:291:3 › Chat Flow Integration › can search messages in chat
+  [Mobile Chrome] › chat-flow.spec.ts:321:3 › Thread/Reply Flow › can open and view thread
+  [Mobile Chrome] › gift-flow.spec.ts:21:3 › Gift Flow Integration › can open gift picker from chat
+  [Mobile Chrome] › gift-flow.spec.ts:46:3 › Gift Flow Integration › can open gift picker modal
+  [Mobile Chrome] › gift-flow.spec.ts:78:3 › Gift Flow Integration › gift picker shows correct plans
+  [Mobile Chrome] › gift-flow.spec.ts:115:3 › Gift Shelf / Collectible Gifts › can open gift shelf from settings
+  [Mobile Chrome] › gift-flow.spec.ts:139:3 › Gift Shelf / Collectible Gifts › gift shelf shows owned gifts
+  [Mobile Chrome] › gift-flow.spec.ts:174:3 › Anonymous Gift Sending › can send gift from anonymous messenger
+  [Mobile Chrome] › gift-flow.spec.ts:197:3 › Gift Receiving Flow › gift notification appears when received
+  [Mobile Chrome] › gift-flow.spec.ts:208:3 › Gift Receiving Flow › can open and activate gift
+  [Mobile Chrome] › gift-flow.spec.ts:241:3 › Gift Transfer › can transfer collectible gift
+  [Mobile Chrome] › identity-and-login.spec.ts:21:3 › Identity & Login Flow › identity is persisted across reloads
+  [Mobile Chrome] › identity-and-login.spec.ts:52:3 › Identity & Login Flow › can view and copy safety number
+  [Mobile Chrome] › identity-and-login.spec.ts:79:3 › Identity & Login Flow › can change profile name and bio
+  [Mobile Chrome] › identity-and-login.spec.ts:107:3 › Identity & Login Flow › can lock and unlock app with passcode
+  [Mobile Chrome] › identity-and-login.spec.ts:141:3 › Account Switching › can switch between accounts if multiple exist
+  [Mobile Chrome] › onboarding.spec.ts:9:3 › Onboarding Flow › shows welcome screen or main app
+  [Mobile Chrome] › onboarding.spec.ts:15:3 › Onboarding Flow › can navigate through onboarding steps if shown
+  [Mobile Chrome] › onboarding.spec.ts:28:3 › Settings Persistence › theme preference persists across reloads
+  [Mobile Chrome] › onboarding.spec.ts:54:3 › Profile Screen › can navigate to profile and edit name
+  [Mobile Chrome] › p2p.spec.ts:9:3 › P2P Connection Flow › can open anonymous messenger
+  [Mobile Chrome] › p2p.spec.ts:20:3 › P2P Connection Flow › can create anonymous identity
+  [Mobile Chrome] › p2p.spec.ts:47:3 › Chat Functionality › can open a chat and send message
+  [Mobile Chrome] › p2p.spec.ts:70:3 › Chat Functionality › can pin/unpin a message
+  [Mobile Chrome] › search-and-folders.spec.ts:21:3 › Search & Folders Workflows › Global message search works
+  [Mobile Chrome] › search-and-folders.spec.ts:40:3 › Search & Folders Workflows › Channel search filters posts
+  [Mobile Chrome] › search-and-folders.spec.ts:57:3 › Search & Folders Workflows › Chat folders: create and switch
+  [Mobile Chrome] › search-and-folders.spec.ts:82:3 › Search & Folders Workflows › Folder filtering works
+  [Mobile Chrome] › search-and-folders.spec.ts:96:3 › Search & Folders Workflows › Search filters: photos, videos, links, files
+  [Mobile Chrome] › settings-and-profile.spec.ts:21:3 › Settings & Profile Workflows › Settings modal opens and all tabs accessible
+  [Mobile Chrome] › settings-and-profile.spec.ts:38:3 › Settings & Profile Workflows › General settings: theme toggle works
+  [Mobile Chrome] › settings-and-profile.spec.ts:55:3 › Settings & Profile Workflows › Privacy settings: passcode/pin toggle
+  [Mobile Chrome] › settings-and-profile.spec.ts:67:3 › Settings & Profile Workflows › Notifications settings: exception management
+  [Mobile Chrome] › settings-and-profile.spec.ts:83:3 › Settings & Profile Workflows › Data settings: export and storage
+  [Mobile Chrome] › settings-and-profile.spec.ts:96:3 › Settings & Profile Workflows › Advanced settings: bots and debug
+  [Mobile Chrome] › settings-and-profile.spec.ts:106:3 › Settings & Profile Workflows › About tab: version and links
+  [Mobile Chrome] › settings-and-profile.spec.ts:116:3 › Settings & Profile Workflows › Profile screen accessible and editable
+  [Mobile Chrome] › settings-and-profile.spec.ts:128:3 › Settings & Profile Workflows › Font size setting persists
+  [Mobile Safari] › accessibility.spec.ts:21:3 › Accessibility & Keyboard Navigation › Skip link works
+  [Mobile Safari] › accessibility.spec.ts:35:3 › Accessibility & Keyboard Navigation › Keyboard navigation: sidebar tabs
+  [Mobile Safari] › accessibility.spec.ts:58:3 › Accessibility & Keyboard Navigation › Keyboard navigation: chat list
+  [Mobile Safari] › accessibility.spec.ts:79:3 › Accessibility & Keyboard Navigation › Escape closes modals and dialogs
+  [Mobile Safari] › accessibility.spec.ts:90:3 › Accessibility & Keyboard Navigation › Focus visible on all interactive elements
+  [Mobile Safari] › accessibility.spec.ts:115:3 › Accessibility & Keyboard Navigation › Reduced motion: animations disabled
+  [Mobile Safari] › accessibility.spec.ts:136:3 › Accessibility & Keyboard Navigation › High contrast: focus indicators enhanced
+  [Mobile Safari] › accessibility.spec.ts:162:3 › Accessibility & Keyboard Navigation › Screen reader: ARIA labels present
+  [Mobile Safari] › accessibility.spec.ts:192:3 › Accessibility & Keyboard Navigation › Live regions: toast notifications announced
+  [Mobile Safari] › call-flow.spec.ts:21:3 › Voice/Video Call Flow › can initiate voice call
+  [Mobile Safari] › call-flow.spec.ts:43:3 › Voice/Video Call Flow › can initiate video call
+  [Mobile Safari] › call-flow.spec.ts:60:3 › Voice/Video Call Flow › call overlay shows correct UI elements
+  [Mobile Safari] › call-flow.spec.ts:91:3 › Group Video Call › can open group video call overlay UI
+  [Mobile Safari] › call-flow.spec.ts:109:3 › Group Video Call › group call overlay shows participant grid
+  [Mobile Safari] › call-flow.spec.ts:133:3 › Call Controls › call overlay has mute/unmute toggle
+  [Mobile Safari] › call-flow.spec.ts:170:3 › Call Controls › call overlay has screen share button
+  [Mobile Safari] › call-flow.spec.ts:192:3 › Call Controls › call overlay has background blur toggle
+  [Mobile Safari] › call-flow.spec.ts:220:3 › Call Recording › call overlay has record button
+  [Mobile Safari] › call-flow.spec.ts:248:3 › Screen Sharing › can start screen sharing
+  [Mobile Safari] › channels-and-posts.spec.ts:21:3 › Channel Workflows › Channel list loads and displays channels
+  [Mobile Safari] › channels-and-posts.spec.ts:30:3 › Channel Workflows › Open channel and view posts
+  [Mobile Safari] › channels-and-posts.spec.ts:45:3 › Channel Workflows › Channel post reactions work
+  [Mobile Safari] › channels-and-posts.spec.ts:62:3 › Channel Workflows › Channel comments open and close
+  [Mobile Safari] › channels-and-posts.spec.ts:83:3 › Channel Workflows › Channel post menu actions accessible
+  [Mobile Safari] › chat-flow.spec.ts:21:3 › Chat Flow Integration › can open chat and send text message
+  [Mobile Safari] › chat-flow.spec.ts:46:3 › Chat Flow Integration › can send voice message
+  [Mobile Safari] › chat-flow.spec.ts:64:3 › Chat Flow Integration › can send reaction to message
+  [Mobile Safari] › chat-flow.spec.ts:97:3 › Chat Flow Integration › can reply to message
+  [Mobile Safari] › chat-flow.spec.ts:128:3 › Chat Flow Integration › can forward message
+  [Mobile Safari] › chat-flow.spec.ts:155:3 › Chat Flow Integration › can edit own message
+  [Mobile Safari] › chat-flow.spec.ts:193:3 › Chat Flow Integration › can delete message
+  [Mobile Safari] › chat-flow.spec.ts:232:3 › Chat Flow Integration › can pin and unpin message
+  [Mobile Safari] › chat-flow.spec.ts:272:3 › Chat Flow Integration › can view shared media
+  [Mobile Safari] › chat-flow.spec.ts:291:3 › Chat Flow Integration › can search messages in chat
+  [Mobile Safari] › chat-flow.spec.ts:321:3 › Thread/Reply Flow › can open and view thread
+  [Mobile Safari] › gift-flow.spec.ts:21:3 › Gift Flow Integration › can open gift picker from chat
+  [Mobile Safari] › gift-flow.spec.ts:46:3 › Gift Flow Integration › can open gift picker modal
+  [Mobile Safari] › gift-flow.spec.ts:78:3 › Gift Flow Integration › gift picker shows correct plans
+  [Mobile Safari] › gift-flow.spec.ts:115:3 › Gift Shelf / Collectible Gifts › can open gift shelf from settings
+  [Mobile Safari] › gift-flow.spec.ts:139:3 › Gift Shelf / Collectible Gifts › gift shelf shows owned gifts
+  [Mobile Safari] › gift-flow.spec.ts:174:3 › Anonymous Gift Sending › can send gift from anonymous messenger
+  [Mobile Safari] › gift-flow.spec.ts:197:3 › Gift Receiving Flow › gift notification appears when received
+  [Mobile Safari] › gift-flow.spec.ts:208:3 › Gift Receiving Flow › can open and activate gift
+  [Mobile Safari] › gift-flow.spec.ts:241:3 › Gift Transfer › can transfer collectible gift
+  [Mobile Safari] › identity-and-login.spec.ts:21:3 › Identity & Login Flow › identity is persisted across reloads
+  [Mobile Safari] › identity-and-login.spec.ts:52:3 › Identity & Login Flow › can view and copy safety number
+  [Mobile Safari] › identity-and-login.spec.ts:79:3 › Identity & Login Flow › can change profile name and bio
+  [Mobile Safari] › identity-and-login.spec.ts:107:3 › Identity & Login Flow › can lock and unlock app with passcode
+  [Mobile Safari] › identity-and-login.spec.ts:141:3 › Account Switching › can switch between accounts if multiple exist
+  [Mobile Safari] › onboarding.spec.ts:9:3 › Onboarding Flow › shows welcome screen or main app
+  [Mobile Safari] › onboarding.spec.ts:15:3 › Onboarding Flow › can navigate through onboarding steps if shown
+  [Mobile Safari] › onboarding.spec.ts:28:3 › Settings Persistence › theme preference persists across reloads
+  [Mobile Safari] › onboarding.spec.ts:54:3 › Profile Screen › can navigate to profile and edit name
+  [Mobile Safari] › p2p.spec.ts:9:3 › P2P Connection Flow › can open anonymous messenger
+  [Mobile Safari] › p2p.spec.ts:20:3 › P2P Connection Flow › can create anonymous identity
+  [Mobile Safari] › p2p.spec.ts:47:3 › Chat Functionality › can open a chat and send message
+  [Mobile Safari] › p2p.spec.ts:70:3 › Chat Functionality › can pin/unpin a message
+  [Mobile Safari] › search-and-folders.spec.ts:21:3 › Search & Folders Workflows › Global message search works
+  [Mobile Safari] › search-and-folders.spec.ts:40:3 › Search & Folders Workflows › Channel search filters posts
+  [Mobile Safari] › search-and-folders.spec.ts:57:3 › Search & Folders Workflows › Chat folders: create and switch
+  [Mobile Safari] › search-and-folders.spec.ts:82:3 › Search & Folders Workflows › Folder filtering works
+  [Mobile Safari] › search-and-folders.spec.ts:96:3 › Search & Folders Workflows › Search filters: photos, videos, links, files
+  [Mobile Safari] › settings-and-profile.spec.ts:21:3 › Settings & Profile Workflows › Settings modal opens and all tabs accessible
+  [Mobile Safari] › settings-and-profile.spec.ts:38:3 › Settings & Profile Workflows › General settings: theme toggle works
+  [Mobile Safari] › settings-and-profile.spec.ts:55:3 › Settings & Profile Workflows › Privacy settings: passcode/pin toggle
+  [Mobile Safari] › settings-and-profile.spec.ts:67:3 › Settings & Profile Workflows › Notifications settings: exception management
+  [Mobile Safari] › settings-and-profile.spec.ts:83:3 › Settings & Profile Workflows › Data settings: export and storage
+  [Mobile Safari] › settings-and-profile.spec.ts:96:3 › Settings & Profile Workflows › Advanced settings: bots and debug
+  [Mobile Safari] › settings-and-profile.spec.ts:106:3 › Settings & Profile Workflows › About tab: version and links
+  [Mobile Safari] › settings-and-profile.spec.ts:116:3 › Settings & Profile Workflows › Profile screen accessible and editable
+  [Mobile Safari] › settings-and-profile.spec.ts:128:3 › Settings & Profile Workflows › Font size setting persists
+Total: 355 tests in 10 files

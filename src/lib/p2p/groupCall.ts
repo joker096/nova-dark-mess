@@ -1,5 +1,6 @@
 import { P2PSignalingClient, SignalingMessage } from './signaling';
 import { P2PMessengerChannel } from './webrtc';
+import { DhtNode, ScalingManager, SfuClient, createDhtNode } from './dht';
 
 export type MediaCallMode = 'voice' | 'video';
 
@@ -10,6 +11,9 @@ export type GroupCallStatus =
   | 'connected'
   | 'failed'
   | 'ended';
+
+/** Transport mode for the group call */
+export type GroupCallTransportMode = 'mesh' | 'relay' | 'sfu';
 
 export interface GroupCallParticipant {
   fingerprint: string;
@@ -22,6 +26,8 @@ export interface GroupCallParticipant {
   stream?: MediaStream;
   screenStream?: MediaStream;
   connectionStatus: 'connecting' | 'connected' | 'failed' | 'disconnected';
+  /** Transport mode for this participant's connection */
+  transportMode?: GroupCallTransportMode;
 }
 
 export interface GroupCallOptions {
@@ -33,6 +39,18 @@ export interface GroupCallOptions {
   signaling?: P2PSignalingClient;
   iceServers?: RTCIceServer[];
   icePolicy?: 'direct' | 'relay-only';
+  /** Maximum participants for mesh mode (default: 8) */
+  meshMaxSize?: number;
+  /** Minimum participants for relay mode (default: 9) */
+  relayMinSize?: number;
+  /** Minimum participants for SFU mode (default: 20) */
+  sfuMinSize?: number;
+  /** DHT bootstrap nodes for relay/SFU discovery */
+  dhtBootstrapNodes?: Array<{ id: string; address: string; publicKey: string; isRelay: boolean }>;
+  /** Enable automatic transport mode switching based on participant count */
+  autoScaling?: boolean;
+  /** Called when transport mode changes */
+  onTransportModeChange?: (mode: GroupCallTransportMode) => void;
   /** Called when a participant joins/updates/leaves */
   onParticipantsChange?: (participants: Map<string, GroupCallParticipant>) => void;
   /** Called when call status changes */
@@ -74,9 +92,156 @@ export class GroupCallManager {
   private readonly localStreamListeners = new Set<(stream: MediaStream) => void>();
   private readonly localScreenStreamListeners = new Set<(stream: MediaStream) => void>();
 
+  // Scaling infrastructure
+  private dhtNode: Awaited<ReturnType<typeof createDhtNode>> | null = null;
+  private scalingManager: ScalingManager | null = null;
+  private sfuClient: SfuClient | null = null;
+  private currentTransportMode: GroupCallTransportMode = 'mesh';
+
   constructor(options: GroupCallOptions) {
     this.options = options;
     this.initializeLocalParticipant();
+    this.initializeScaling();
+  }
+
+  private async initializeScaling(): Promise<void> {
+    if (!this.options.autoScaling) return;
+
+    const meshMaxSize = this.options.meshMaxSize ?? 8;
+    const relayMinSize = this.options.relayMinSize ?? 9;
+    const sfuMinSize = this.options.sfuMinSize ?? 20;
+
+    // Initialize DHT node
+    const bootstrapNodes = (this.options.dhtBootstrapNodes ?? []).map(n => ({
+      id: n.id,
+      address: n.address,
+      publicKey: n.publicKey,
+      lastSeen: Date.now(),
+      latency: 0,
+      reliability: 1.0,
+      isRelay: n.isRelay,
+      relayCapacity: n.isRelay ? 100 : undefined,
+      tags: n.isRelay ? ['relay'] : [],
+      status: 'active',
+    }));
+
+    this.dhtNode = await createDhtNode(bootstrapNodes, true);
+
+    // Initialize scaling manager
+    this.scalingManager = new ScalingManager({
+      meshMaxSize: this.options.meshMaxSize ?? 8,
+      relayMinSize: this.options.relayMinSize ?? 9,
+      sfuMinSize: this.options.sfuMinSize ?? 20,
+      dhtNode: this.dhtNode,
+    });
+
+    // Listen for mode changes
+    this.scalingManager.onModeChange(async (mode) => {
+      this.currentTransportMode = mode;
+      this.options.onTransportModeChange?.(mode);
+      await this.handleTransportModeChange(mode);
+    });
+  }
+
+  /** Evaluate and apply the appropriate transport mode based on participant count */
+  private async evaluateScaling(): Promise<void> {
+    if (!this.scalingManager) return;
+
+    const participantCount = this.participants.size;
+    await this.scalingManager.evaluateMode(participantCount);
+  }
+
+  /** Handle transport mode change */
+  private async handleTransportModeChange(mode: GroupCallTransportMode): Promise<void> {
+    console.log('[GroupCall] Transport mode changed to:', mode);
+
+    // Update all participants with new transport mode
+    for (const [fingerprint, participant] of this.participants) {
+      if (fingerprint !== this.options.localFingerprint) {
+        this.updateParticipant(fingerprint, { transportMode: mode });
+      }
+    }
+
+    // Handle mode-specific setup
+    switch (mode) {
+      case 'mesh':
+        // Already using mesh - direct P2P connections
+        break;
+      case 'relay':
+        await this.setupRelayMode();
+        break;
+      case 'sfu':
+        await this.setupSfuMode();
+        break;
+    }
+  }
+
+  /** Setup relay mode - use DHT relays for message forwarding */
+  private async setupRelayMode(): Promise<void> {
+    if (!this.dhtNode) return;
+
+    console.log('[GroupCall] Setting up relay mode');
+
+    // For each participant, establish relay connection through DHT
+    for (const [fingerprint, participant] of this.participants) {
+      if (fingerprint === this.options.localFingerprint) continue;
+      
+      try {
+        const session = await this.dhtNode!.requestRelay(fingerprint);
+        if (session) {
+          this.updateParticipant(fingerprint, { 
+            transportMode: 'relay',
+            connectionStatus: 'connected'
+          });
+        }
+      } catch (error) {
+        console.error('[GroupCall] Failed to establish relay for', fingerprint, error);
+        this.updateParticipant(fingerprint, { connectionStatus: 'failed' });
+      }
+    }
+  }
+
+  /** Setup SFU mode - connect to SFU for group calls */
+  private async setupSfuMode(): Promise<void> {
+    if (!this.dhtNode || !this.localStream) return;
+
+    console.log('[GroupCall] Setting up SFU mode');
+
+    // Initialize SFU client
+    const sfuClient = new SfuClient({
+      dhtNode: this.dhtNode!,
+      maxParticipants: this.options.sfuMinSize ?? 20,
+      videoCodec: 'VP8',
+      audioCodec: 'opus',
+    });
+
+    this.sfuClient = sfuClient;
+
+    // Generate a room ID based on call participants
+    const roomId = `call_${this.options.localFingerprint}_${Date.now()}`;
+
+    try {
+      await sfuClient.join(roomId, this.localStream!);
+      
+      // Update all participants to SFU mode
+      for (const [fingerprint, participant] of this.participants) {
+        if (fingerprint !== this.options.localFingerprint) {
+          this.updateParticipant(fingerprint, { 
+            transportMode: 'sfu',
+            connectionStatus: 'connected'
+          });
+        }
+      }
+    } catch (error) {
+      console.error('[GroupCall] Failed to join SFU:', error);
+      // Fallback to relay mode
+      await this.handleTransportModeChange('relay');
+    }
+  }
+
+  /** Handle incoming scaling mode change from signaling */
+  private async handleScalingModeChange(peerFingerprint: string, mode: GroupCallTransportMode): Promise<void> {
+    this.updateParticipant(peerFingerprint, { transportMode: mode });
   }
 
   private initializeLocalParticipant(): void {
@@ -119,6 +284,8 @@ export class GroupCallManager {
         connectionStatus: 'connecting',
       };
       this.participants.set(fingerprint, participant);
+      // Evaluate scaling when new participant joins
+      this.evaluateScaling();
     }
     return participant;
   }
@@ -135,6 +302,8 @@ export class GroupCallManager {
     this.participants.delete(fingerprint);
     this.closePeerConnection(fingerprint);
     this.emitParticipantsChange();
+    // Evaluate scaling when participant leaves
+    this.evaluateScaling();
   }
 
   private ensureSignaling(): P2PSignalingClient {
@@ -222,8 +391,14 @@ export class GroupCallManager {
         const payload = msg.payload as {
           callId: string;
           mode: MediaCallMode;
+          transportMode?: GroupCallTransportMode;
           participants: Array<{ fingerprint: string; name: string; avatar?: string }>;
         };
+
+        // Update transport mode if provided
+        if (payload.transportMode) {
+          this.currentTransportMode = payload.transportMode;
+        }
 
         if (this.status === 'idle') {
           this.setStatus('connecting');
@@ -357,6 +532,18 @@ export class GroupCallManager {
     this.ensureSignaling();
     await this.signaling?.connect();
 
+    // Add all participants locally first
+    for (const fingerprint of participantFingerprints.filter(f => f !== this.options.localFingerprint)) {
+      this.getOrCreateParticipant(fingerprint, fingerprint, undefined);
+    }
+
+    // Evaluate and apply scaling mode
+    await this.evaluateScaling();
+
+    // Initialize signaling
+    this.ensureSignaling();
+    await this.signaling?.connect();
+
     // Send invites to all participants
     const participantInfos = participantFingerprints
       .filter(f => f !== this.options.localFingerprint)
@@ -369,6 +556,7 @@ export class GroupCallManager {
       await this.sendSignaling(fingerprint, 'group-call-invite', {
         callId: `call_${Date.now()}`,
         mode: this.options.mode,
+        transportMode: this.currentTransportMode,
         participants: [
           { fingerprint: this.options.localFingerprint, name: this.options.localName, avatar: this.options.localAvatar },
           ...participantInfos,
@@ -519,6 +707,21 @@ export class GroupCallManager {
         this.sendSignaling(fingerprint, 'group-call-leave', {});
       }
     }
+
+    // Clean up scaling infrastructure
+    if (this.sfuClient) {
+      this.sfuClient.leave(`call_${this.options.localFingerprint}`);
+      this.sfuClient = null;
+    }
+    if (this.scalingManager) {
+      // ScalingManager doesn't need explicit cleanup
+    }
+    if (this.dhtNode) {
+      this.dhtNode.stop();
+      this.dhtNode = null;
+    }
+    this.scalingManager = null;
+    this.currentTransportMode = 'mesh';
 
     // Clean up
     this.localStream?.getTracks().forEach(t => t.stop());

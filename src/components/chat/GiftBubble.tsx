@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconGift as Gift, IconCheck as Check, IconClock as Clock, IconLock as Lock } from '@tabler/icons-react';
+import { IconGift as Gift, IconCheck as Check, IconClock as Clock, IconLock as Lock, IconCalendar as Calendar } from '@tabler/icons-react';
 import { GiftData } from '../../types/messenger';
 import { maskGiftCode } from '../../lib/gifts';
 import { useLanguage } from '../../context/LanguageContext';
@@ -10,6 +10,14 @@ interface GiftBubbleProps {
   busy?: boolean;
   onOpen?: () => void;
 }
+
+const OCCASION_ICONS: Record<string, React.ReactNode> = {
+  birthday: <span className="text-lg">🎂</span>,
+  holiday: <span className="text-lg">🎄</span>,
+  anniversary: <span className="text-lg">💍</span>,
+  congrats: <span className="text-lg">🎉</span>,
+  'just-because': <span className="text-lg">🎁</span>,
+};
 
 /**
  * A Premium gift inside the transcript. The raw NOVA-GIFT code never leaves the
@@ -32,8 +40,17 @@ export const GiftBubble: React.FC<GiftBubbleProps> = ({ gift, isMine, busy, onOp
         </div>
         <div className="min-w-0">
           <div className="text-[12px] font-bold leading-tight">{t('gift.title')}</div>
-          <div className="text-[10.5px] text-[var(--nova-text-secondary)]/90">
+          <div className="flex items-center gap-1.5 text-[10.5px] text-[var(--nova-text-secondary)]/90">
             {t('gift.days', { days: gift.days })}
+            {gift.occasion && (
+              <>
+                <span className="text-[var(--nova-text-muted)]">·</span>
+                <span className="flex items-center gap-1">
+                  {OCCASION_ICONS[gift.occasion]}
+                  {t(`gift.occasion.${gift.occasion === 'just-because' ? 'justBecause' : gift.occasion}`, { defaultValue: gift.occasion })}
+                </span>
+              </>
+            )}
           </div>
         </div>
       </div>

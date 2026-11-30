@@ -346,3 +346,48 @@ export async function revokeChannelAccess(
     fp: fingerprint,
   });
 }
+
+export async function revokeChannelSubscriber(
+  identity: UserIdentity,
+  channelId: string,
+  fingerprint: string,
+  options?: { rotate?: boolean },
+): Promise<void> {
+  await authorRequest(identity, channelId, 'POST', channelPath(channelId, '/revoke'), {
+    fp: fingerprint,
+    rotate: options?.rotate ?? true,
+  });
+}
+
+export async function rotateChannelEpoch(
+  identity: UserIdentity,
+  channelId: string,
+): Promise<void> {
+  await authorRequest(identity, channelId, 'POST', channelPath(channelId, '/rotate-epoch'));
+}
+
+export interface ChannelCheckoutResult {
+  orderId: string;
+  url: string;
+}
+
+export async function requestChannelCheckout(options: {
+  identity: UserIdentity;
+  channelId: string;
+  plan: string;
+}): Promise<ChannelCheckoutResult> {
+  const { identity, channelId, plan } = options;
+  const response = await request<{ orderId: string; url: string }>(
+    channelPath(channelId, '/checkout'),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fp: identity.fingerprint,
+        x25519Pub: identity.publicKey,
+        plan,
+      }),
+    },
+  );
+  return { orderId: response.orderId, url: response.url };
+}

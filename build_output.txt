@@ -1,0 +1,151 @@
+
+> nova-dark-messenger@1.0.70 build
+> vite build
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 7054 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/registerSW.js                                0.13 kB
+dist/manifest.webmanifest                         0.34 kB
+dist/index.html                                   5.01 kB │ gzip:   1.71 kB
+dist/assets/ChatScreen-4oh3Xofz.css               6.27 kB │ gzip:   1.83 kB
+dist/assets/MeshMap-CFsHv3xw.css                 16.42 kB │ gzip:   6.63 kB
+dist/assets/index-DUrxKZJQ.css                  317.00 kB │ gzip:  38.52 kB
+dist/assets/dist-js-oPmKJi01.js                   0.52 kB │ gzip:   0.25 kB
+dist/assets/IconBug-BfG7f4l0.js                   0.52 kB │ gzip:   0.26 kB
+dist/assets/echo-BzB0Ux96.js                      0.78 kB │ gzip:   0.41 kB
+dist/assets/rolldown-runtime-Dwys_PaA.js          0.91 kB │ gzip:   0.50 kB
+dist/assets/notifications-BqeMuM0V.js             3.29 kB │ gzip:   1.45 kB
+dist/assets/SavedMessagesScreen-CgQuWeHC.js       3.93 kB │ gzip:   1.36 kB
+dist/assets/CryptoCheckoutModal-mUISDszc.js       4.47 kB │ gzip:   1.60 kB
+dist/assets/AudioWaveformPlayer-BdVK9bC5.js       5.39 kB │ gzip:   2.22 kB
+dist/assets/hooks-DQ9QaT8x.js                     6.55 kB │ gzip:   2.35 kB
+dist/assets/AboutTab-DNMyxiVO.js                  7.29 kB │ gzip:   1.96 kB
+dist/assets/NotificationsTab-L106Vi6P.js          8.79 kB │ gzip:   2.67 kB
+dist/assets/SettingsModalOptimized-BiDu59Bz.js    9.23 kB │ gzip:   3.19 kB
+dist/assets/ScheduleMessageModal-G2H8-mTS.js     11.10 kB │ gzip:   2.50 kB
+dist/assets/GeneralTab-slfVctYz.js               11.70 kB │ gzip:   3.67 kB
+dist/assets/WallpaperSettingsModal-CJ3g8XXN.js   11.95 kB │ gzip:   3.13 kB
+dist/assets/PrivacyTab-IAGGgcRi.js               12.98 kB │ gzip:   2.97 kB
+dist/assets/SanctionScreen-yi2tBqjG.js           13.02 kB │ gzip:   3.21 kB
+dist/assets/ChatHeader-DY-YWlo3.js               13.77 kB │ gzip:   3.86 kB
+dist/assets/AnalyticsScreen-DNuW2obX.js          15.35 kB │ gzip:   3.77 kB
+dist/assets/DataTab-DFpJSx2O.js                  15.41 kB │ gzip:   4.84 kB
+dist/assets/BottomNav-DXLB1fKc.js                17.44 kB │ gzip:   5.02 kB
+dist/assets/novafather-DMW6HQpH.js               18.38 kB │ gzip:   4.69 kB
+dist/assets/qrcode-CvQAVUFg.js                   24.06 kB │ gzip:   9.40 kB
+dist/assets/OnboardingWizard-DGg_brXt.js         25.98 kB │ gzip:   6.87 kB
+dist/assets/GroupVideoCallOverlay-DgRpUocs.js    26.70 kB │ gzip:   6.03 kB
+dist/assets/SitesScreen-BBCUGTXM.js              40.68 kB │ gzip:   8.35 kB
+dist/assets/AdvancedTab-Dx-Oe_wY.js              60.30 kB │ gzip:  13.17 kB
+dist/assets/ProfileScreen-BPyz_V0w.js            71.01 kB │ gzip:  13.78 kB
+dist/assets/index-dfmbe0Nr.js                    90.49 kB │ gzip:  24.33 kB
+dist/assets/locale-zh-dIfWUjxE.js               112.91 kB │ gzip:  44.57 kB
+dist/assets/locale-id-CoaeA7pV.js               115.32 kB │ gzip:  42.08 kB
+dist/assets/locale-tr-BAGNDg0B.js               117.16 kB │ gzip:  43.47 kB
+dist/assets/locale-sv-DaW-b_aI.js               118.36 kB │ gzip:  43.78 kB
+dist/assets/locale-es-CQ0r9ezO.js               118.44 kB │ gzip:  43.32 kB
+dist/assets/locale-nl-DQAKg7ZM.js               118.87 kB │ gzip:  43.82 kB
+dist/assets/locale-de-6V3UApJR.js               119.36 kB │ gzip:  43.86 kB
+dist/assets/movie-catalog-DWveXrCz.js           120.48 kB │ gzip:  43.62 kB
+dist/assets/locale-it-BU9qbUfD.js               121.01 kB │ gzip:  44.21 kB
+dist/assets/locale-pt-IV7XuRfA.js               121.12 kB │ gzip:  44.24 kB
+dist/assets/locale-ko-CMyC_cAX.js               121.85 kB │ gzip:  45.10 kB
+dist/assets/locale-pl-azqTF0ze.js               122.72 kB │ gzip:  45.99 kB
+dist/assets/locale-fr-B2ut0aUC.js               124.21 kB │ gzip:  45.05 kB
+dist/assets/locale-vi-BtAIbcXa.js               124.72 kB │ gzip:  44.65 kB
+dist/assets/locale-ja-Bat-ypbP.js               130.10 kB │ gzip:  46.64 kB
+dist/assets/ChatsScreen-Bs4mJsbS.js             134.56 kB │ gzip:  31.89 kB
+dist/assets/locale-ar-B3wnpKSP.js               137.38 kB │ gzip:  46.96 kB
+dist/assets/locale-uk-Cx8bVhca.js               144.60 kB │ gzip:  48.46 kB
+dist/assets/locale-ru-D6yy4Llx.js               162.74 kB │ gzip:  51.46 kB
+dist/assets/MeshMap-CqnqHhdT.js                 163.53 kB │ gzip:  48.85 kB
+dist/assets/locale-th-fGLFq4HG.js               166.02 kB │ gzip:  48.08 kB
+dist/assets/locale-hi--6dCpMRk.js               169.70 kB │ gzip:  49.72 kB
+dist/assets/react-DgUQGT5t.js                   208.08 kB │ gzip:  65.75 kB
+dist/assets/ChannelScreen-B0dMuV7_.js           251.22 kB │ gzip:  61.50 kB
+dist/assets/ChatScreen-DPK9Jq2R.js              429.08 kB │ gzip: 104.22 kB
+dist/assets/AnonymousMessenger-J-abttIZ.js      625.78 kB │ gzip: 192.22 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 300 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[INEFFECTIVE_DYNAMIC_IMPORT] src/lib/anon/signing.js is dynamically imported by src/lib/anon/blocks.ts but also statically imported by src/components/AnonymousMessengerScreen.tsx, src/lib/anon/pairing.ts, dynamic import will not move module into another chunk.
+
+[32m✓ built in 2.49s[39m
+
+PWA v2.0.0
+mode      generateSW
+precache  71 entries (5249.06 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-835c8c05.js
+
+✨ [vite-plugin-compression]:algorithm=gzip - compressed file successfully: 
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AudioWaveformPlayer-BdVK9bC5.js.gz      5.27kb / gzip: 2.17kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AnalyticsScreen-DNuW2obX.js.gz          14.99kb / gzip: 3.67kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AboutTab-DNMyxiVO.js.gz                 7.13kb / gzip: 1.92kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ChatHeader-DY-YWlo3.js.gz               13.45kb / gzip: 3.77kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/BottomNav-DXLB1fKc.js.gz                17.04kb / gzip: 4.88kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ChatScreen-4oh3Xofz.css.gz              6.13kb / gzip: 1.78kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/DataTab-DFpJSx2O.js.gz                  15.05kb / gzip: 4.72kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/CryptoCheckoutModal-mUISDszc.js.gz      4.37kb / gzip: 1.57kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AdvancedTab-Dx-Oe_wY.js.gz              58.89kb / gzip: 12.78kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/GeneralTab-slfVctYz.js.gz               11.43kb / gzip: 3.58kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/hooks-DQ9QaT8x.js.gz                    6.40kb / gzip: 2.29kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/GroupVideoCallOverlay-DgRpUocs.js.gz    26.08kb / gzip: 5.87kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/MeshMap-CFsHv3xw.css.gz                 16.04kb / gzip: 6.47kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/notifications-BqeMuM0V.js.gz            3.22kb / gzip: 1.42kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/NotificationsTab-L106Vi6P.js.gz         8.59kb / gzip: 2.61kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/PrivacyTab-IAGGgcRi.js.gz               12.68kb / gzip: 2.89kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/novafather-DMW6HQpH.js.gz               17.96kb / gzip: 4.58kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/OnboardingWizard-DGg_brXt.js.gz         25.38kb / gzip: 6.70kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SavedMessagesScreen-CgQuWeHC.js.gz      3.84kb / gzip: 1.33kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SanctionScreen-yi2tBqjG.js.gz           12.72kb / gzip: 3.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SettingsModalOptimized-BiDu59Bz.js.gz   9.02kb / gzip: 3.11kb
+dist/F:/AISTUDIO/nova-dark-messenger/index.html.gz                                  4.90kb / gzip: 1.67kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/qrcode-CvQAVUFg.js.gz                   23.50kb / gzip: 9.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/WallpaperSettingsModal-CJ3g8XXN.js.gz   11.68kb / gzip: 3.06kb
+dist/F:/AISTUDIO/nova-dark-messenger/sw.js.gz                                       5.31kb / gzip: 1.94kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ProfileScreen-BPyz_V0w.js.gz            69.35kb / gzip: 13.33kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SitesScreen-BBCUGTXM.js.gz              39.73kb / gzip: 8.10kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ChatsScreen-Bs4mJsbS.js.gz              131.42kb / gzip: 30.92kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/index-dfmbe0Nr.js.gz                    88.37kb / gzip: 23.58kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ScheduleMessageModal-G2H8-mTS.js.gz     10.85kb / gzip: 2.43kb
+dist/F:/AISTUDIO/nova-dark-messenger/workbox-835c8c05.js.gz                         21.35kb / gzip: 7.25kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-de-6V3UApJR.js.gz                116.56kb / gzip: 42.51kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-fr-B2ut0aUC.js.gz                121.30kb / gzip: 43.74kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-es-CQ0r9ezO.js.gz                115.67kb / gzip: 42.01kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-it-BU9qbUfD.js.gz                118.18kb / gzip: 42.86kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-id-CoaeA7pV.js.gz                112.62kb / gzip: 40.86kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-ar-B3wnpKSP.js.gz                134.17kb / gzip: 45.68kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-nl-DQAKg7ZM.js.gz                116.09kb / gzip: 42.53kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-pl-azqTF0ze.js.gz                119.85kb / gzip: 44.68kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-ja-Bat-ypbP.js.gz                127.06kb / gzip: 45.43kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-pt-IV7XuRfA.js.gz                118.29kb / gzip: 42.97kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/index-DUrxKZJQ.css.gz                   309.58kb / gzip: 36.63kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-ko-CMyC_cAX.js.gz                119.00kb / gzip: 43.89kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-tr-BAGNDg0B.js.gz                114.42kb / gzip: 42.16kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-th-fGLFq4HG.js.gz                162.13kb / gzip: 46.83kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-zh-dIfWUjxE.js.gz                110.27kb / gzip: 43.37kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-uk-Cx8bVhca.js.gz                141.22kb / gzip: 47.20kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-sv-DaW-b_aI.js.gz                115.59kb / gzip: 42.48kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-vi-BtAIbcXa.js.gz                121.80kb / gzip: 43.41kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/movie-catalog-DWveXrCz.js.gz            117.66kb / gzip: 42.41kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ChannelScreen-B0dMuV7_.js.gz            245.33kb / gzip: 59.55kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-hi--6dCpMRk.js.gz                165.72kb / gzip: 48.48kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/locale-ru-D6yy4Llx.js.gz                158.93kb / gzip: 50.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/MeshMap-CqnqHhdT.js.gz                  159.70kb / gzip: 47.19kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/react-DgUQGT5t.js.gz                    203.21kb / gzip: 63.34kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ChatScreen-DPK9Jq2R.js.gz               419.03kb / gzip: 100.86kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AnonymousMessenger-J-abttIZ.js.gz       611.12kb / gzip: 186.35kb
+
+
+
+✨ [vite-plugin-compression]:algorithm=brotliCompress - compressed file successfully: 
+
+

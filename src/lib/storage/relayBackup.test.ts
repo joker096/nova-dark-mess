@@ -35,7 +35,9 @@ describe('relayBackup', () => {
     await uploadEncryptedBackup({ baseUrl, bearerToken: token, destination }, encryptedBlobJson);
 
     expect(fetch).toHaveBeenCalledTimes(1);
-    const [url, init] = fetch.mock.calls[0];
+    const call = fetch.mock.calls[0];
+    expect(call).toBeDefined();
+    const [url, init] = call!;
     expect(url).toBe(`${baseUrl}/api/backup/upload`);
     expect(init.method).toBe('POST');
     const headers = init.headers as Record<string, string>;
@@ -80,7 +82,9 @@ describe('relayBackup', () => {
       storedAt: '2026-01-01T00:00:00.000Z',
       size: 123,
     });
-    const [url, init] = fetch.mock.calls[0];
+    const call = fetch.mock.calls[0];
+    expect(call).toBeDefined();
+    const [url, init] = call!;
     expect(url).toContain('/api/backup/download');
     expect(url).toContain(`destination=${encodeURIComponent(destination)}`);
     const headers = init.headers as Record<string, string>;

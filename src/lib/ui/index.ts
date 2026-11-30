@@ -47,9 +47,6 @@ export type { NovaListGroupProps, NovaListRowProps, NovaListSectionHeaderProps }
 export { NovaSearchField } from './NovaSearchField';
 export type { NovaSearchFieldProps } from './NovaSearchField';
 
-export { NovaMessage } from './NovaMessage';
-export type { NovaMessageProps, MessageReaction, MessageReply, MessageForward, MessageLinkPreview, MessageFile, MessageImage, MessageVideo } from './NovaMessage';
-
 export { NovaReactionChips } from './NovaReactionChips';
 export type { NovaReactionChipsProps } from './NovaReactionChips';
 
@@ -89,6 +86,16 @@ export {
   resolveStickerSize,
   saveMediaPreferences,
 } from './mediaPreferences';
+export * from '../customEmoji';
+export type { CustomEmoji, CustomEmojiPack } from '../customEmoji';
+export * from '../quickReplies';
+export type { QuickReply } from '../quickReplies';
+export * from '../social/groupAdminLog';
+export type { GroupAdminLogEntry, AdminActionType } from '../social/groupAdminLog';
+export * from '../notifications/reactionNotifications';
+export type { ReactionNotification } from '../notifications/reactionNotifications';
+export * from '../social/groupTopics';
+export type { GroupTopic } from '../social/groupTopics';
 export type {
   MediaPreferences,
   StickerPickerDensity,

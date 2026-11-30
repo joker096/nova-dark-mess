@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
-import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconX as X, IconCheck as Check, IconVideo as VideoIcon } from '@tabler/icons-react';
+import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconX as X, IconCheck as Check, IconVideo as VideoIcon, IconSparkles as Sparkles, IconHeart as Heart, IconFlame as Fire, IconWand as Magic, IconListCheck as ListCheck, IconClipboardText } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ChatTextInput, type ChatTextInputHandle } from './ChatTextInput';
 import { VoiceMemoInput, VoiceMemoInputHandle } from '../VoiceMemoInput';
@@ -12,7 +12,9 @@ import { PollCreateModal } from '../PollCreateModal';
 import { LocationPickerModal } from '../LocationPickerModal';
 import { ScheduleMessageModal } from '../ScheduleMessageModal';
 import { GiftPickerModal } from './GiftPickerModal';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../../types/messenger';
+import { ChecklistCreateModal } from './ChecklistCreateModal';
+import { QuickRepliesPicker } from './QuickRepliesPicker';
+import { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, ChecklistData } from '../../types/messenger';
 import { translateText, getUserPreferredLanguage } from '../../lib/translation/translate';
 import { suggestSmartReplies } from '../../lib/chat/smartReplies';
 import { MediaPreferences, loadMediaPreferences, resolveStickerSize, MEDIA_PREFERENCES_EVENT } from '../../lib/ui/mediaPreferences';
@@ -69,9 +71,12 @@ interface ChatComposerProps {
   setViewOnceMode: React.Dispatch<React.SetStateAction<boolean>>;
   disappearAfter: number;
   setDisappearAfter: React.Dispatch<React.SetStateAction<number>>;
+  messageEffect: string | null;
+  setMessageEffect: React.Dispatch<React.SetStateAction<string | null>>;
   scheduledMessages: Array<{ id: string; text?: string; voiceNote?: VoiceNoteData; targetTimestamp: number; formattedTime: string }>;
   setScheduledMessages: React.Dispatch<React.SetStateAction<Array<{ id: string; text?: string; voiceNote?: VoiceNoteData; targetTimestamp: number; formattedTime: string }>>>;
   handleScheduleMessage: (targetDate: Date, formattedTime: string) => void;
+  onCreateChecklist: (checklist: ChecklistData) => void;
   openSendOptions: (anchor: HTMLElement | null) => void;
   isSendOptionsOpen: boolean;
   setIsSendOptionsOpen: (open: boolean) => void;
@@ -140,9 +145,12 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   setViewOnceMode,
   disappearAfter,
   setDisappearAfter,
+  messageEffect,
+  setMessageEffect,
   scheduledMessages,
   setScheduledMessages,
   handleScheduleMessage,
+  onCreateChecklist,
   openSendOptions,
   isSendOptionsOpen,
   setIsSendOptionsOpen,
@@ -166,6 +174,8 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showSendOptions, setShowSendOptions] = useState(false);
   const [showVideoMemo, setShowVideoMemo] = useState(false);
+  const [isChecklistModalOpen, setIsChecklistModalOpen] = useState(false);
+  const [isQuickRepliesOpen, setIsQuickRepliesOpen] = useState(false);
   const [mediaPreferences, setMediaPreferences] = useState<MediaPreferences>(loadMediaPreferences);
   const stickerPx = resolveStickerSize(mediaPreferences.stickerSize);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
@@ -367,7 +377,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
           >
             <MicIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span>{t('common.voiceMemo')}</span>
+            <span>{t('voiceMemo')}</span>
           </button>
           <button
             type="button"
@@ -378,7 +388,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
           >
             <VideoIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span>{t('common.videoMemo')}</span>
+            <span>{t('videoMemo')}</span>
           </button>
           <button
             type="button"
@@ -752,10 +762,109 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                   ))}
                 </div>
               </div>
+
+              <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
+              <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+                {t('chat.sendOptions.effects')}
+              </div>
+              <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
+                {[
+                  { value: null, label: t('chat.sendOptions.off'), icon: <X className="h-3.5 w-3.5" /> },
+                  { value: 'confetti', label: t('chat.sendOptions.confetti'), icon: <Sparkles className="h-3.5 w-3.5" /> },
+                  { value: 'hearts', label: t('chat.sendOptions.hearts'), icon: <Heart className="h-3.5 w-3.5" /> },
+                  { value: 'explode', label: t('chat.sendOptions.explode'), icon: <Fire className="h-3.5 w-3.5" /> },
+                  { value: 'love', label: t('chat.sendOptions.love'), icon: <Magic className="h-3.5 w-3.5" /> },
+                ].map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => {
+                      setMessageEffect(option.value);
+                      setIsSendOptionsOpen(false);
+                    }}
+                    aria-pressed={messageEffect === option.value}
+                    className={`rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
+                      messageEffect === option.value
+                        ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
+                        : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
+                    }`}
+                  >
+                    {option.icon}
+                    <span>{option.label}</span>
+                  </button>
+                ))}
+              </div>
+
+            <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
+            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+              {t('chat.sendOptions.checklist', { defaultValue: 'Checklist' })}
+            </div>
+            <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsChecklistModalOpen(true);
+                  setIsSendOptionsOpen(false);
+                }}
+                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              >
+                <ListCheck className="h-3.5 w-3.5" />
+                <span>{t('chat.sendOptions.createChecklist', { defaultValue: 'Create Checklist' })}</span>
+              </button>
+            </div>
+
+            <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
+            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+              {t('chat.sendOptions.quickReplies', { defaultValue: 'Quick Replies' })}
+            </div>
+            <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsQuickRepliesOpen(true);
+                  setIsSendOptionsOpen(false);
+                }}
+                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              >
+                <IconClipboardText className="h-3.5 w-3.5" />
+                <span>{t('chat.sendOptions.quickReplies', { defaultValue: 'Quick Replies' })}</span>
+              </button>
+            </div>
             </>,
             document.body,
           )}
-      </div>
+
+          {isChecklistModalOpen && (
+            <ChecklistCreateModal
+              onClose={() => setIsChecklistModalOpen(false)}
+              onCreate={(checklist) => {
+                onCreateChecklist(checklist);
+                setIsChecklistModalOpen(false);
+              }}
+              t={tLocal}
+            />
+          )}
+
+          {isQuickRepliesOpen && (
+            <QuickRepliesPicker
+              isOpen={isQuickRepliesOpen}
+              onClose={() => setIsQuickRepliesOpen(false)}
+              onSelect={(text) => {
+                // Insert the quick reply text into the input
+                const newText = draft + (draft ? ' ' : '') + text;
+                setInputText(newText);
+                setHasInputText(true);
+                setIsQuickRepliesOpen(false);
+              }}
+              onAddToMessage={(text) => {
+                const newText = draft + (draft ? ' ' : '') + text;
+                setInputText(newText);
+                setHasInputText(true);
+              }}
+              insertInsteadOfSend={true}
+            />
+          )}
+        </div>
     </div>
   );
 }

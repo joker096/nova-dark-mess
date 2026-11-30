@@ -24,8 +24,8 @@ const identity = {
 
 function fetchRecorder() {
   const calls: Array<{ url: string; init?: RequestInit }> = [];
-  const impl = vi.fn(async (url: string, init?: RequestInit) => {
-    calls.push({ url, init });
+  const impl = vi.fn(async (url: URL | RequestInfo, init?: RequestInit) => {
+    calls.push({ url: String(url), init });
     return new Response(JSON.stringify({ ok: true }), { status: 200 });
   });
   return { impl, calls };

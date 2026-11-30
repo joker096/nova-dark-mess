@@ -246,10 +246,10 @@ export const FolderModal: React.FC<FolderModalProps> = ({
               return (
                 <label
                   key={chat.id}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30 cursor-pointer transition"
+                  className="flex items-center gap-2 p-2 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30 cursor-pointer transition"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center shrink-0">
-                    <ChatIconComp className="w-5 h-5 text-[var(--nova-accent-color)]" />
+                  <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center shrink-0">
+                    <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
                   </div>
                   <div className="truncate flex-1 min-w-0">
                     <p className="text-sm font-medium text-[var(--nova-text-primary)] truncate">{chat.name}</p>
@@ -268,7 +268,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                       e.stopPropagation();
                       _toggleChatSelection(chat.id);
                     }}
-                    className="w-5 h-5 rounded border-[var(--nova-border-color)] text-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/30 focus:ring-offset-2 focus:ring-offset-[var(--nova-surface)] cursor-pointer transition shrink-0"
+                    className="w-4 h-4 rounded border-[var(--nova-border-color)] text-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/30 focus:ring-offset-2 focus:ring-offset-[var(--nova-surface)] cursor-pointer transition shrink-0"
                     aria-label={t('foldersObj.includeChat', { name: chat.name })}
                   />
                 </label>

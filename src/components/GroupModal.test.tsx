@@ -171,7 +171,7 @@ describe('GroupModal', () => {
     render(<GroupModal isOpen existingGroup={existingGroup} onClose={vi.fn()} />);
     await waitFor(() => expect(screen.getByText('Members')).toBeVisible());
     fireEvent.click(screen.getByText('Members'));
-    await waitFor(() => expect(screen.getByText('Members (3)')).toBeVisible());
+    await waitFor(() => expect(screen.getByText('Members (3/3)')).toBeVisible());
   });
 
   it('closes on close button click', () => {

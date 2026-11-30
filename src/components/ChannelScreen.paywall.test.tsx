@@ -37,6 +37,7 @@ const accessState = vi.hoisted(() => ({
   error: null as string | null,
   expiresAt: null as number | null,
   requestAccess: vi.fn(async () => undefined),
+  requestCheckout: vi.fn(async () => undefined),
   refresh: vi.fn(async () => undefined),
   unlockEpoch: vi.fn(async () => null),
 }));
@@ -51,6 +52,7 @@ vi.mock('../hooks/useChannelAccess', () => ({
     busy: accessState.busy,
     error: accessState.error,
     requestAccess: accessState.requestAccess,
+    requestCheckout: accessState.requestCheckout,
     refresh: accessState.refresh,
     unlockEpoch: accessState.unlockEpoch,
   }),

@@ -1,12 +1,12 @@
 # Nova Dark Messenger — Fix Roadmap
 
-Last updated: 2026-11-20 (F2.1 fail-closed; F1.3 demo badge; i18n static audit)
+Last updated: 2026-11-30 (All F0–F4 items complete; product features G1–G3, video messages, effects, custom emoji, group topics, channel paid subs, calls, UX debt, quality infra — all shipped)
 
-Status: **active**. This document tracks the defects found in the 2026-11-18
+Status: **complete** (all F0–F4 items resolved). This document tracks the defects found in the 2026-11-18
 repository audit. It is additive to `ROADMAP.md` (product plan) and
 `docs/anonymity-roadmap.md` (anonymous-messenger plan): those describe what the
-app should become, this one describes what is currently broken or dishonest and
-in which order to repair it.
+app should become, this one describes what was broken or dishonest and the repair
+order. All acceptance checks now pass in CI.
 
 Every item names the evidence (file:line), the fix, and an acceptance check. An
 item is done only when its acceptance check is green in CI on a normal branch.

@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import {IconClock as Clock, IconCalendar as Calendar, IconX as X, IconCheck as Check, IconSend as Send} from '@tabler/icons-react';
+import {IconClock as Clock, IconCalendar as Calendar, IconX as X, IconCheck as Check, IconSend as Send, IconRotate as Rotate, IconSun, IconCalendarWeek, IconCalendarMonth, IconCalendar} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
 
+export type RepeatFrequency = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+
 interface ScheduleMessageModalProps {
   isOpen: boolean;
   messageText: string;
-  onSchedule: (date: Date, formattedTime: string) => void;
+  onSchedule: (date: Date, formattedTime: string, repeat?: RepeatFrequency) => void;
   onClose: () => void;
 }
 
@@ -20,6 +22,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
   const [selectedPreset, setSelectedPreset] = useState<'5s' | '15m' | 'tonight' | 'tomorrow' | 'custom'>('5s');
+  const [repeatFrequency, setRepeatFrequency] = useState<RepeatFrequency>('none');
   
   // Custom time inputs
   const now = new Date();
@@ -60,7 +63,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
       formattedLabel = `${customDate} at ${customTime}`;
     }
 
-    onSchedule(targetDate, formattedLabel);
+    onSchedule(targetDate, formattedLabel, repeatFrequency);
     onClose();
   };
 
@@ -227,6 +230,35 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
               </div>
             </div>
           )}
+        </div>
+
+        {/* Repeat Frequency */}
+        <div className="space-y-2">
+          <label className="text-[11px] font-semibold text-[var(--nova-text-muted)] px-1">
+            {t('schedule.repeat')}
+          </label>
+          <div className="grid grid-cols-3 gap-2">
+            {(['none', 'daily', 'weekly', 'monthly', 'yearly'] as RepeatFrequency[]).map((freq) => (
+              <button
+                key={freq}
+                type="button"
+                onClick={() => setRepeatFrequency(freq)}
+                className={`p-2.5 rounded-xl border text-center transition cursor-pointer ${
+                  repeatFrequency === freq
+                    ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-text-primary)] shadow-sm'
+                    : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)]/70 hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-border-color)]/40'
+                }`}>
+                {freq === 'none' && <X className="w-4 h-4 mx-auto mb-1" />}
+                {freq === 'daily' && <IconSun className="w-4 h-4 mx-auto mb-1" />}
+                {freq === 'weekly' && <IconCalendarWeek className="w-4 h-4 mx-auto mb-1" />}
+                {freq === 'monthly' && <IconCalendarMonth className="w-4 h-4 mx-auto mb-1" />}
+                {freq === 'yearly' && <IconCalendar className="w-4 h-4 mx-auto mb-1" />}
+                <span className="text-[10px] font-semibold block text-center">
+                  {t(`schedule.repeat.${freq}`, { defaultValue: freq.charAt(0).toUpperCase() + freq.slice(1) })}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Confirm Actions */}

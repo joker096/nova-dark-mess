@@ -56,7 +56,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
       const storage = (session as any).storage;
       if (storage) {
         const registry = await storage.load();
-        const bot = registry.bots.find(b => b.manifest.id === selectedBotId);
+        const bot = registry.bots.find((b: typeof registry.bots[0]) => b.manifest.id === selectedBotId);
         if (bot) {
           bot.webhookSecret = secretHex;
           bot.webhookSecretRotatedAt = new Date().toISOString();
@@ -89,7 +89,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
             className="md:hidden flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             aria-label="Back"
           >
-            <IconArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/20">
@@ -169,7 +169,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
             className="md:hidden flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             aria-label="Back"
           >
-            <IconArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/20">
@@ -290,7 +290,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
         <div className="p-6 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
           <div>
             <Typography.Title size="lg" as="h2" className="flex items-center gap-2 mb-4">
-              <IconActivity className="w-5 h-5 text-[var(--nova-accent-color)]" />
+              <Activity className="w-5 h-5 text-[var(--nova-accent-color)]" />
               {t('bot.analyticsStatus', { defaultValue: 'Status' })}
             </Typography.Title>
             <div className="space-y-3 text-xs">
@@ -345,14 +345,14 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
                 className="p-1.5 rounded-lg text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition"
                 aria-label={showSecret ? t('common.hide') : t('common.show')}
               >
-                {showSecret ? <IconEyeOff className="w-4 h-4" /> : <IconEye className="w-4 h-4" />}
+                {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
               <button
                 onClick={handleCopySecret}
                 className="p-1.5 rounded-lg text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] transition"
                 aria-label={t('common.copy')}
               >
-                <IconCopy className="w-4 h-4" />
+                <Copy className="w-4 h-4" />
               </button>
               <button
                 onClick={handleRotateWebhookSecret}
@@ -396,7 +396,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
           onClick={onBack}
           className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--nova-accent-color)] text-white font-medium shadow-lg"
         >
-          <IconArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" />
           {t('common.back')}
         </button>
       </div>

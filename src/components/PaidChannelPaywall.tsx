@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconLock as Lock, IconRefresh as Refresh, IconClock as Clock } from '@tabler/icons-react';
+import { IconLock as Lock, IconRefresh as Refresh, IconClock as Clock, IconCreditCard as CreditCard } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import type { ChannelPricePlan } from '../types/messenger';
 import type { ChannelAccessStatus } from '../lib/channels/paidAccess';
@@ -12,6 +12,7 @@ interface PaidChannelPaywallProps {
   error: string | null;
   onRequest: () => void;
   onRefresh: () => void;
+  onCheckout?: (planId: string) => void;
 }
 
 function formatPrice(plan: ChannelPricePlan, language: string): string {
@@ -29,8 +30,7 @@ function formatPrice(plan: ChannelPricePlan, language: string): string {
 
 /**
  * Paywall for a paid channel (docs/paid-channel-key-delivery.md §13).
- * Stage 2 has no payment provider yet, so the button requests a manual grant;
- * the author's device answers with a key envelope.
+ * Shows payment buttons for paid plans, "Request access" for free plans.
  */
 export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
   plans,
@@ -40,6 +40,7 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
   error,
   onRequest,
   onRefresh,
+  onCheckout,
 }) => {
   const { t, language } = useLanguage();
   const pending = status === 'pending_grant';
@@ -67,6 +68,9 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
             'channel.paid.subtitle',
             'Subscribe to unlock the full feed and future posts.',
           );
+
+  const paidPlans = plans.filter((p) => p.price > 0);
+  const freePlans = plans.filter((p) => p.price <= 0);
 
   return (
     <section
@@ -142,6 +146,37 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
                     ? t('channel.paid.checking', 'Checking...')
                     : t('channel.paid.check', 'Check again')}
                 </button>
+              ) : paidPlans.length > 0 && onCheckout ? (
+                <>
+                  {paidPlans.map((plan) => (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      onClick={() => onCheckout(plan.id)}
+                      disabled={busy}
+                      className="flex items-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)] transition hover:brightness-110 active:scale-95 disabled:opacity-60"
+                    >
+                      <CreditCard className="h-3.5 w-3.5" />
+                      {busy
+                        ? t('channel.paid.processing', 'Processing...')
+                        : t('channel.paid.subscribe', { plan: formatPrice(plan, language), defaultValue: 'Subscribe {{plan}}' })}
+                    </button>
+                  ))}
+                  {freePlans.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={onRequest}
+                      disabled={busy}
+                      className="rounded-2xl border border-[var(--nova-border-subtle)] bg-transparent px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] active:scale-95 disabled:opacity-60"
+                    >
+                      {busy
+                        ? t('channel.paid.requesting', 'Sending request...')
+                        : expired
+                          ? t('channel.paid.renew', 'Renew access')
+                          : t('channel.paid.request', 'Request access (free)')}
+                    </button>
+                  )}
+                </>
               ) : (
                 <button
                   type="button"
@@ -156,9 +191,15 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
                       : t('channel.paid.request', 'Request access')}
                 </button>
               )}
-              <span className="text-[10px] text-[var(--nova-text-muted)]">
-                {t('channel.paid.manualNote', 'Access is granted by the author; no payment is taken yet.')}
-              </span>
+              {onCheckout ? (
+                <span className="text-[10px] text-[var(--nova-text-muted)]">
+                  {t('channel.paid.paymentNote', 'Payment is processed securely via PaymentO. Access is granted after payment confirmation.')}
+                </span>
+              ) : (
+                <span className="text-[10px] text-[var(--nova-text-muted)]">
+                  {t('channel.paid.manualNote', 'Access is granted by the author; no payment is taken yet.')}
+                </span>
+              )}
             </div>
           )}
         </div>

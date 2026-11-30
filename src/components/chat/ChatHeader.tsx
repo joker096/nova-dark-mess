@@ -14,6 +14,7 @@ import {
   IconVideo as Video,
   IconX as X,
   IconDotsVertical as MoreVertical,
+  IconBell as Bell,
 } from '@tabler/icons-react';
 import { ChatMessage } from '../../types/messenger';
 import { PremiumFeature } from '../../hooks/usePremium';
@@ -22,6 +23,7 @@ import { ChatTheme } from './chatTheme';
 import { LazyMedia } from '../LazyMedia';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
 import { NovaIconButton } from '../../lib/ui';
+import { getUnreadReactionNotificationCount } from '../../lib/notifications/reactionNotifications';
 
 interface ChatHeaderProps {
   onBack: () => void;
@@ -505,6 +507,20 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 button
               );
             })}
+
+            {/* Notification Bell */}
+            <NovaIconButton
+              label={t('chat.reactions', { defaultValue: 'Reactions' })}
+              icon={<Bell className="w-[19px] h-[19px]" />}
+              size={36}
+              variant="ghost"
+              className="transition cursor-pointer active:scale-95"
+              onClick={() => {
+                // Dispatch event to open reaction notifications panel
+                window.dispatchEvent(new CustomEvent('open-reaction-notifications'));
+              }}
+              badge={getUnreadReactionNotificationCount() > 0 ? getUnreadReactionNotificationCount() : undefined}
+            />
 
             {/* Vertical More Menu (⋮) */}
             {showActionsMenu && (

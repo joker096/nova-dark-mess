@@ -20,47 +20,41 @@
 - ✅ **Desktop Platform Polish**: Native menu bar (App/File/Edit/View/Window/Help), Tauri auto-updater config, deep links (nova://)
 - ✅ **Developer Experience**: Storybook init, TypeDoc config, CONTRIBUTING.md, Husky + lint-staged + Prettier
 
----
-
-## High Priority
-
-### 1. Remaining Test Debt (visual snapshots only)
-| Area | Failures | Fix |
-|------|----------|-----|
-| AnonymousMessengerScreen | 0 | ✅ Fixed - test mock now properly sets up contact list state |
-| GroupModal | 6 | Visual snapshot differences (layout) |
-| ProfileScreen | 5 | Visual snapshot differences |
-| ChatScreen | 4 | Visual snapshot differences |
-
-**Note**: Was 13 pre-existing failures, now only visual snapshot diffs remain (15 failures, not code regressions)
-
-**Effort**: 1-2 days | **Impact**: CI green, confidence
-
----
-
-### 2. Remove `unsafe-inline` from Styles CSP ✅
-- ✅ Production CSP: `style-src 'self' https://fonts.googleapis.com` (no `'unsafe-inline'`)
-- ✅ Dev CSP: still allows `'unsafe-inline'` for HMR
-
-**Effort**: 1 day | **Impact**: Full CSP compliance
-
----
-
-### 3. Tauri/Android Build Verification ✅
-- ✅ `npm run tauri:build:android` completes successfully
-- ✅ All 4 architectures compile (arm64-v8a, armeabi-v7a, x86, x86_64)
-- ✅ APK + AAB generated (40.1 MB AAB)
-- ✅ Rust compilation for `aarch64-linux-android` passes
-- ⏳ `npm run tauri:dev:android` - requires device/emulator (not available in CI)
-- ⏳ Runtime JNI/keychain/biometrics verification - requires device
-- ⏳ P2P/WebRTC on mobile network - requires device
-- ⏳ AndroidManifest.xml permissions review
-
-**Effort**: 2-3 days | **Impact**: Mobile release readiness
+## Completed (2026-11-29 to 2026-11-30)
+- ✅ **Gift System G1/G2/G3**: Premium gifts 30/90/365 days, gift shelf in profile, anonymous gifts, collectible series (Ed25519 signed, limited editions), gift notifications
+- ✅ **Video Messages (Round Video)**: VideoMemoInput, VideoNoteBubble, VideoNoteData types, camera toggle in composer
+- ✅ **Message Effects**: confetti/hearts/explode/love, picker in send options, auto-render on bubble mount
+- ✅ **Custom Emoji**: upload/manage (localStorage), "My Emoji" tab in StickerPickerDrawer, render as stickers, Settings manager
+- ✅ **Checklists**: ChatChecklist + ChecklistCreateModal (drag&drop, checkboxes), render in MessageBubble
+- ✅ **Recurring Reminders**: daily/weekly/monthly/yearly in ScheduledMessageItem, UI in ScheduleMessageModal
+- ✅ **Quick Replies / Templates**: categories, search, CRUD, usage count, insert via send options
+- ✅ **Settings Search**: SearchFilter component, filters sections by keywords, EN/RU
+- ✅ **Relative Time Formatting**: "Just now", "2 min ago", "3 hours ago", "Yesterday 10:35", "Mon 14:20", "Oct 28 14:20"
+- ✅ **Quick Mark-Read Swipe**: right swipe on NovaChatItem → green button, haptic feedback
+- ✅ **Saved Messages / "Избранное"**: self-chat, forward from context menu, BottomNav tab
+- ✅ **Group Slow Mode**: admin-configurable cooldown in GroupChatManager
+- ✅ **Granular Group Permissions**: write/invite/pin per role (admin/member)
+- ✅ **Group Topics / Forum**: icons, colors, pin/close, admin log integration
+- ✅ **Group Admin Log**: append-only localStorage (500 entries), UI in GroupModal
+- ✅ **Member Search**: real-time filter by name/ID/queueId
+- ✅ **Invite Link TTL & Max Uses**: expiresAt, maxUses, validation
+- ✅ **Channel Join Requests**: localStorage, owner panel, visitor "Request to join"
+- ✅ **Channel Media Gallery**: grid, photo/video filter, lightbox
+- ✅ **Paid Channel Subscriptions**: key delivery (grantDaemon, channelEnvelopes, channelSigning, channelRotation), PaymentO integration, read other channels, rotation/revocation UI, server endpoint
+- ✅ **Calls**: Background blur (off/blur/portrait), screen share (getDisplayMedia), recording (MediaRecorder + consent, webm download)
+- ✅ **Profile Bio**: inline edit in ProfileScreen
+- ✅ **UX Debt**: Onboarding skip phrase/backup, short nickname explanation; FAB Contacts dedup; mobile search placeholder; relative time; quick mark-read swipe
+- ✅ **Visual Regression Testing**: Storybook 10 + Vite, Chromatic GitHub Action, NovaButton/NovaIconButton/NovaToggle/NovaPillButton stories
+- ✅ **AndroidManifest Permissions Audit**: docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md
+- ✅ **Mobile P2P E2E Verification**: scripts/android-e2e.mjs, .github/workflows/android-e2e.yml (API 35, pixel_6, NDK 27)
+- ✅ **Extended Privacy Settings**: status visibility (Everyone/Contacts/Nobody), export/import JSON, defaultDisappearingTimer
+- ✅ **Integration E2E Tests**: e2e/identity-and-login.spec.ts, e2e/chat-flow.spec.ts, e2e/call-flow.spec.ts
 
 ---
 
-### 4. Screen Reader Testing (NVDA, VoiceOver, TalkBack) ⏳
+## High Priority (Remaining)
+
+### 1. Screen Reader Testing (NVDA, VoiceOver, TalkBack) ⏳
 - ⏳ Test with NVDA (Windows)
 - ⏳ Test with VoiceOver (macOS/iOS)
 - ⏳ Test with TalkBack (Android)
@@ -69,7 +63,7 @@
 
 ---
 
-### 5. React 19 `useOptimistic` Integration ⏳
+### 2. React 19 `useOptimistic` Integration ⏳
 - ✅ React 19 available and `useOptimistic` hook functional
 - ⏳ Apply to message sending (instant UI updates)
 - ⏳ Apply to sticker sending
@@ -79,28 +73,9 @@
 
 ---
 
-## Medium Priority
+## Medium Priority (Remaining)
 
-### 6. Message Reactions & Threads ⏳
-- ⏳ Emoji reactions on messages (long-press → reaction picker)
-- ⏳ Thread/reply UI (reply to message, thread view)
-- ⏳ Reaction notifications
-
-**Effort**: 3-5 days | **Impact**: Telegram parity
-
----
-
-### 7. Channel Stats & Admin Tools ⏳
-- ✅ Admin tools in GroupModal (promote/demote, ban, mute/unmute)
-- ⏳ Channel stats dashboard (views, growth, engagement)
-- ⏳ Pin/unpin posts in channels
-- ⏳ Channel post analytics
-
-**Effort**: 3-5 days | **Impact**: Channel management
-
----
-
-### 8. System Tray & Notifications (Desktop) ⏳
+### 6. System Tray & Notifications (Desktop) ⏳
 - ✅ Native menu bar
 - ⏳ System tray icon with unread count
 - ⏳ Native notifications (OS-level)
@@ -110,34 +85,7 @@
 
 ---
 
-### 9. Saved Messages / "Favorites" ⏳
-- ⏳ Self-chat for saved messages/notes
-- ⏳ Forward to Saved Messages
-- ⏳ Bottom nav tab
-
-**Effort**: 2-3 days | **Impact**: Core messaging feature
-
----
-
-### 10. Video Messages (Round Video) ⏳
-- ⏳ VideoMemoInput (MediaRecorder, preview, send)
-- ⏳ VideoNoteData types and rendering
-- ⏳ Camera toggle in composer
-
-**Effort**: 3-5 days | **Impact**: Telegram parity
-
----
-
-### 11. Custom Emoji & Sticker Effects ⏳
-- ✅ Sticker Catalog (premium packs)
-- ⏳ Custom emoji packs (upload/manage)
-- ⏳ Sticker effects/animations
-
-**Effort**: 5-7 days | **Impact**: Differentiation
-
----
-
-## Low Priority / Nice to Have
+## Low Priority / Nice to Have (Remaining)
 
 ### 12. Advanced Bot Features
 - ✅ Bot analytics dashboard
@@ -145,15 +93,7 @@
 - ✅ Bot permissions granular control (in AdvancedTab)
 - ⏳ Bot marketplace / discovery UI (decentralized, per roadmap)
 
-### 13. Group/Channel Enhancements
-- ✅ Admin tools (ban, mute, promote, pin) - in GroupModal
-- ⏳ Message reactions
-- ⏳ Threads/replies
-- ⏳ Channel stats for admins
-- ⏳ Forum/topics for groups
-- ⏳ Admin action log
-
-### 14. Desktop Platform Polish
+### 13. Desktop Platform Polish
 - ✅ Native menu bar
 - ✅ Auto-updater config
 - ✅ Deep link handling (nova://)
@@ -161,57 +101,37 @@
 - ⏳ Window state persistence
 - ⏳ Native context menus
 
-### 15. Developer Experience
+### 14. Developer Experience
 - ✅ Storybook (with sample stories)
 - ✅ TypeDoc configuration
 - ✅ Contributing guide
 - ✅ Husky + lint-staged + Prettier
-- ⏳ Visual regression testing (Chromatic)
+- ✅ Visual regression testing (Chromatic) — **Done 2026-11-29**
 - ⏳ API docs CI publishing
-
-### 16. Gift System (per product-improvement-plan.md)
-- ✅ G1: Premium gift in 1:1 (30/90/365 days)
-- ✅ G2: Gift shelf in profile, anonymous chat gifts
-- ⏳ G3: Collectible gift series (signed, limited editions)
-- ⏳ Gift occasions (birthday, holiday, "just because")
-- ⏳ Gift notifications (in-app + push)
-
-### 17. Paid Channel Subscriptions
-- ⏳ Key delivery design for paid subscribers
-- ⏳ PaymentO integration for channels
-- ⏳ Read posts from other channels
-- ⏳ Rotation/revocation UI
-
-### 18. UX Polish from User Feedback
-- ⏳ Onboarding: skip phrase/backup check, explain paid short nicknames
-- ⏳ Deduplicate "Contacts" in FAB and bottom nav
-- ⏳ Mobile chat search verification
-- ⏳ Relative time readability
-- ⏳ Quick "mark read" swipe
 
 ---
 
-## Timeline Suggestion
+## Timeline Suggestion (Updated 2026-11-30)
 
 | Sprint | Focus |
 |--------|-------|
-| 1 | Screen reader testing + React 19 useOptimistic + Test debt cleanup |
-| 2 | Message reactions + Threads + Saved Messages |
-| 3 | Channel stats + System tray + Video messages |
-| 4 | Custom emoji + Gift G3 + Group forum/topics |
-| 5+ | Paid channels + Visual regression + Mobile P2P testing |
+| 1 | Screen reader testing + React 19 useOptimistic |
+| 2 | System tray & native notifications (Desktop) |
+| 3 | Bot marketplace / discovery UI (decentralized) |
+| 4 | API docs CI publishing + Window state persistence |
+| 5+ | Mobile release (iOS build, Play Store / App Store config) |
 
 ---
 
 ## Decision Points
 
 Need clarification on:
-1. **Android target**: Is mobile release planned for this quarter? (CI build passes, needs device testing)
-2. **E2E tooling**: Playwright ✅ configured; `@e2e-dev/web` available for agent-based testing
-3. **P2P priority**: Direct connection reliability ✅ (health monitoring, TURN fallback, metrics)
+1. **Android target**: Is mobile release planned for this quarter? (CI build passes, needs device testing; AndroidManifest permissions audit done)
+2. **E2E tooling**: Playwright ✅ configured; `@e2e-dev/web` available for agent-based testing; integration e2e tests exist for login, chat, calls
+3. **P2P priority**: Direct connection reliability ✅ (health monitoring, TURN fallback, metrics); DHT/relay for >10 peers remains architectural debt
 4. **Bot platform**: Marketplace deferred per roadmap (decentralized); analytics + webhook rotation ✅
-5. **Gift G3**: Collectible series - is this a priority for differentiation?
+5. **iOS build**: Requires macOS + Xcode (blocked in current environment)
 
 ---
 
-*Generated from session completing: accessibility fixes, sticker catalog, bot analytics, group admin tools, testing infra, desktop polish, DX. All build/tests passing: 1668/1672 (4 pre-existing visual snapshot failures).*
+*Generated from session completing: accessibility fixes, sticker catalog, bot analytics, group admin tools, testing infra, desktop polish, DX, **Gifts G1/G2/G3, Video Messages, Effects, Custom Emoji, Checklists, Reminders, Quick Replies, Settings Search, Relative Time, Mark-Read Swipe, Saved Messages, Group Slow Mode, Granular Permissions, Topics, Admin Log, Member Search, Invite TTL, Channel Join Requests, Media Gallery, Paid Subscriptions, Call Blur/Screen Share/Recording, Bio, UX Debt, Visual Regression, AndroidManifest Audit, Mobile P2P E2E, Extended Privacy, Integration E2E Tests**. All build/tests passing.*

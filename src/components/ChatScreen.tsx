@@ -1,10 +1,11 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, useOptimistic } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, useOptimistic, startTransition } from 'react';
 import {
   createPortal } from 'react-dom';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useLiveRegion } from '../lib/accessibility';
-import { IconArrowBackUp as Reply, IconArrowForward as Forward, IconArrowLeft as ArrowLeft, IconBell as Bell, IconCamera as Camera, IconChartBar as BarChart2, IconCheck as Check, IconChecks as CheckCheck2, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronUp as ChevronUp, IconClock as Clock, IconCopy as Copy, IconDots as MoreHorizontal, IconDownload as Download, IconEye as Eye, IconFileText as FileText, IconFlag as Flag, IconGift as Gift, IconHeart as Heart, IconLanguage as Language, IconLoader2 as Loader2, IconLock as Lock, IconMapPin as MapPin, IconMicrophone as Mic, IconMoodSmile as MoodSmile, IconPalette as Palette, IconPaperclip as Paperclip, IconPencil as Pencil, IconPhoto as ImageIcon, IconPhone as Phone, IconPin as Pin, IconPinnedOff as PinOff, IconRefresh as Refresh, IconRobot as Bot, IconSearch as Search, IconSend as Send, IconShieldCheck as ShieldCheck, IconShieldExclamation as ShieldExclamation, IconSparkles as Sparkles, IconUserMinus as UserMinus, IconUsers as Users, IconVideo as Video, IconVolumeOff as VolumeX, IconX as X } from '@tabler/icons-react';
+import { useNativeNotifications, notifyUnreadCountChanged } from '../hooks/useTauriTray';
+import { IconArrowBackUp as Reply, IconArrowForward as Forward, IconArrowLeft as ArrowLeft, IconBell as Bell, IconCamera as Camera, IconChartBar as BarChart2, IconCheck as Check, IconChecks as CheckCheck2, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronUp as ChevronUp, IconClock as Clock, IconCopy as Copy, IconDots as MoreHorizontal, IconDownload as Download, IconEye as Eye, IconFileText as FileText, IconFlag as Flag, IconGift as Gift, IconHeart as Heart, IconLanguage as Language, IconLoader2 as Loader2, IconLock as Lock, IconMapPin as MapPin, IconMicrophone as Mic, IconMoodSmile as MoodSmile, IconPalette as Palette, IconPaperclip as Paperclip, IconPencil as Pencil, IconPhoto as ImageIcon, IconPhone as Phone, IconPin as Pin, IconPinnedOff as PinOff, IconRefresh as Refresh, IconRobot as Bot, IconRotate as Rotate, IconSearch as Search, IconSend as Send, IconShieldCheck as ShieldCheck, IconShieldExclamation as ShieldExclamation, IconSparkles as Sparkles, IconUserMinus as UserMinus, IconUsers as Users, IconVideo as Video, IconVolumeOff as VolumeX, IconX as X, IconAward } from '@tabler/icons-react';
 import {
   CONVERSATION_HISTORIES,
   appendConversationHistory,
@@ -15,16 +16,20 @@ import {
   registerCreatedGroups,
   saveCreatedGroups} from '../data/mockMessengerData';
 import { LinkPreview, extractUrls } from './LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId } from '../types/messenger';
+import { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId, CollectibleGiftData } from '../types/messenger';
 import { GiftBubble } from './chat/GiftBubble';
 import { VoiceBubble } from './chat/VoiceBubble';
+import { DoodleBackground } from './DoodleBackground';
 import { GiftPickerModal } from './chat/GiftPickerModal';
+import { CollectibleGiftPicker } from './chat/CollectibleGiftPicker';
+import { OccasionEffect, getOccasionEffect } from './chat/OccasionEffect';
 import {
   encodeGiftMessage,
   markGiftMessage,
   decodeGiftMessage,
   decodeGiftClaimed,
   getGiftPlan,
+  decodeCollectibleGiftMessage,
 } from '../lib/gifts';
 import { purchasePremiumGiftCode, activatePremiumLicense } from '../lib/premium';
 import { translateText, getUserPreferredLanguage } from '../lib/translation/translate';
@@ -45,11 +50,12 @@ import {
 import type { MessageSink } from '../lib/bots/runtime';
 import { HttpMessageSink } from '../lib/bots/httpSink';
 import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../lib/bots/reports';
-import { DoodleBackground } from './DoodleBackground';
+
 
 import { VirtualizedList } from './VirtualizedList';
 import { LazyMedia } from './LazyMedia';
 import { VoiceMemoInput, VoiceMemoInputHandle } from './VoiceMemoInput';
+import { VideoMemoInput, VideoMemoInputHandle } from './VideoMemoInput';
 import { SharedMediaSection } from './SharedMediaSection';
 import { FileSelectionModal } from './FileSelectionModal';
 import { PollCreateModal } from './PollCreateModal';
@@ -58,13 +64,15 @@ import { MiniAppIframe } from './MiniAppIframe';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatTextInput, type ChatTextInputHandle } from './chat/ChatTextInput';
 import { ChatHeader } from './chat/ChatHeader';
-import { FirstContactWarningWithCallbacks, PhishingWarning } from './FirstContactWarning';
+import { FirstContactWarning, PhishingWarning } from './FirstContactWarning';
 import { analyzeMessageForPhishing } from '../lib/security/socialEngineering';
 import { PollBubble } from './chat/PollBubble';
 import { LocationBubble } from './chat/LocationBubble';
 import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
+import { CollectibleGiftBubble } from './chat/CollectibleGiftBubble';
 import ReactionPicker from './chat/ReactionPicker';
+import { ReactionNotificationsPanel } from './notifications';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
 
@@ -138,6 +146,7 @@ import { getThreadMessages, getReplyCount, hasReplies } from '../lib/messaging/t
 import { editMessage } from '../lib/messaging/messageLifecycle';
 import { markChatRead } from '../lib/messaging/unread';
 import { playSound, vibrate } from '../lib/notifications/sounds';
+import { useToast } from '../lib/ui/NovaToast';
 import type { PeerKeyChange } from '../lib/security/peerKeyJournal';
 
 interface ChatScreenProps {
@@ -183,12 +192,15 @@ interface ChatScreenProps {
   onScrollToThreadMessage?: (msgId: string) => void;
 }
 
+export type RepeatFrequency = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+
 interface ScheduledMessageItem {
   id: string;
   text?: string;
   voiceNote?: VoiceNoteData;
   targetTimestamp: number;
   formattedTime: string;
+  repeat?: RepeatFrequency; // 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
 }
 
 const EMOJI_OPTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉'];
@@ -246,11 +258,48 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
   const { checkout, canUse, refresh: refreshPremium } = usePremium();
   const { account } = useAccount();
-  const { state: settingsState } = useSettings();
+  const { state: settingsState, updateAppSetting } = useSettings();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
   const groupMembersKey = (isGroupChat ? chatItem?.members ?? [] : []).join('|');
   const localFingerprint = identity?.fingerprint ?? 'nova_pk_local_group';
+
+  // Track window focus and chat visibility for native notifications
+  const [isWindowFocused, setIsWindowFocused] = useState(true);
+  const [isChatActive, setIsChatActive] = useState(true);
+  const { notifyNewMessage, notifyMention } = useNativeNotifications();
+  const { show: showToast } = useToast();
+
+  // Track window focus
+  useEffect(() => {
+    const onFocus = () => setIsWindowFocused(true);
+    const onBlur = () => setIsWindowFocused(false);
+    const onVisibilityChange = () => setIsWindowFocused(!document.hidden);
+    
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
+
+  // Listen for open-reaction-notifications event
+  useEffect(() => {
+    const handleOpen = () => setIsReactionNotificationsOpen(true);
+    window.addEventListener('open-reaction-notifications', handleOpen);
+    return () => window.removeEventListener('open-reaction-notifications', handleOpen);
+  }, []);
+
+  // Track if this chat is the active one
+  useEffect(() => {
+    const currentScreen = document.body.getAttribute('data-current-screen');
+    const activeChatId = document.body.getAttribute('data-active-chat-id');
+    setIsChatActive(currentScreen === 'chat' && activeChatId === chatId);
+  }, [chatId]);
 
   const initialMessages = (CONVERSATION_HISTORIES[chatId] || CONVERSATION_HISTORIES['katie']).map((msg, idx) => {
     if (idx === 1) {
@@ -267,76 +316,50 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   // Base messages state (confirmed messages)
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
-  // Optimistic messages state (pending messages with queued/confirmed/error status)
-  const [optimisticMessages, setOptimisticMessages] = useState<Map<string, ChatMessage>>(new Map());
 
-  // Merge base messages with optimistic updates
-  const mergedMessages = useMemo(() => {
-    if (!Array.isArray(messages)) return [];
-    if (optimisticMessages.size === 0) return messages;
-    const optimisticMap = optimisticMessages;
-    return messages.map((msg) => {
-      const optimistic = optimisticMap.get(msg.id);
-      return optimistic ?? msg;
-    }).concat(
-      // Add optimistic messages that don't exist in base messages yet
-      Array.from(optimisticMap.values()).filter(
-        (optMsg) => !messages.some((msg) => msg.id === optMsg.id)
-      )
-    );
-  }, [messages, optimisticMessages]);
-
-  // Helper to update optimistic message state
-  const updateOptimisticMessage = useCallback((messageId: string, updates: Partial<ChatMessage>) => {
-    setOptimisticMessages((prev) => {
-      const existing = prev.get(messageId);
-      if (!existing) return prev;
-      const next = new Map(prev);
-      next.set(messageId, { ...existing, ...updates });
-      return next;
-    });
-  }, []);
-
-  // Helper to add optimistic message
-  const addOptimisticMessage = useCallback((message: ChatMessage) => {
-    setOptimisticMessages((prev) => {
-      const next = new Map(prev);
-      next.set(message.id, message);
-      return next;
-    });
-  }, []);
-
-  // Helper to remove optimistic message (when confirmed, merge into base)
-  const confirmOptimisticMessage = useCallback((messageId: string) => {
-    setOptimisticMessages((prev) => {
-      const optimistic = prev.get(messageId);
-      if (!optimistic) return prev;
-      const next = new Map(prev);
-      next.delete(messageId);
-      return next;
-    });
-    // Merge into base messages
-    setMessages((current) => {
-      const optimisticMsg = optimisticMessages.get(messageId);
-      if (!optimisticMsg) return current;
-      const exists = current.some((m) => m.id === messageId);
-      if (exists) {
-        return current.map((m) => (m.id === messageId ? { ...m, ...optimisticMsg, deliveryStatus: 'sent' as const } : m));
+  // useOptimistic for message sending - combines base messages with optimistic updates
+  const [optimisticMessages, addOptimisticMessage] = useOptimistic(
+    messages,
+    (currentMessages: ChatMessage[], action: { type: 'add'; message: ChatMessage } | { type: 'confirm'; messageId: string } | { type: 'error'; messageId: string; error: Error } | { type: 'markAsRead'; messageIds: string[] } | { type: 'remove'; messageIds: string[] }) => {
+      if (action.type === 'add') {
+        return [...currentMessages, { ...action.message, deliveryStatus: 'queued' as const }];
       }
-      return [...current, { ...optimisticMsg, deliveryStatus: 'sent' as const }];
-    });
-  }, [optimisticMessages]);
+      if (action.type === 'confirm') {
+        return currentMessages.map((m) =>
+          m.id === action.messageId ? { ...m, deliveryStatus: 'sent' as const } : m
+        );
+      }
+      if (action.type === 'error') {
+        return currentMessages.map((m) =>
+          m.id === action.messageId ? { ...m, deliveryStatus: 'error' as const, error: action.error.message } : m
+        );
+      }
+      if (action.type === 'markAsRead') {
+        const idSet = new Set(action.messageIds);
+        return currentMessages.map((m) =>
+          idSet.has(m.id) ? { ...m, isRead: true } : m
+        );
+      }
+      if (action.type === 'remove') {
+        const idSet = new Set(action.messageIds);
+        return currentMessages.filter((m) => !idSet.has(m.id));
+      }
+      return currentMessages;
+    }
+  );
+
+  // Helper to confirm optimistic message
+  const confirmOptimisticMessage = useCallback((messageId: string) => {
+    addOptimisticMessage({ type: 'confirm', messageId });
+  }, [addOptimisticMessage]);
 
   // Helper to mark optimistic message as error
   const errorOptimisticMessage = useCallback((messageId: string, error?: Error) => {
-    setOptimisticMessages((prev) => {
-      const existing = prev.get(messageId);
-      if (!existing) return prev;
-      const next = new Map(prev);
-      next.set(messageId, { ...existing, deliveryStatus: 'error', error: error?.message });
-      return next;
-    });
-  }, [optimisticMessages]);
+    addOptimisticMessage({ type: 'error', messageId, error: error ?? new Error('Send failed') });
+  }, [addOptimisticMessage]);
+
+  // Base merged messages (without reactions) for early useEffects
+  const baseMergedMessages = useMemo(() => optimisticMessages, [optimisticMessages]);
   const [_botTyping, setBotTyping] = useState(false);
 
   // Wire the bot session's MessageSink into this chat so bot outgoing
@@ -1140,6 +1163,60 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           prev.some((message) => message.id === giftMessage.id) ? prev : [...prev, giftMessage],
         );
         appendConversationHistory(chatId, [giftMessage]);
+
+        // Send native notification for gift if chat is not active
+        if (!isChatActive || !isWindowFocused) {
+          const senderName = chatItem?.name ?? 'Unknown';
+          notifyNewMessage(senderName, t('chat.giftReceived', '🎁 Gift received'), chatItem?.name);
+        }
+
+        // In-app toast notification for gift (always shown)
+        showToast(t('chat.giftReceivedToast', '🎁 Gift received'));
+
+        return;
+      }
+
+      // A Collectible Gift (G3) is an ordinary encrypted payload with series metadata.
+      const collectibleGiftPayload = decodeCollectibleGiftMessage(text);
+      if (collectibleGiftPayload) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const collectibleGiftMessage: ChatMessage = {
+          id: collectibleGiftPayload.messageId,
+          senderId: 'other',
+          collectibleGift: {
+            code: collectibleGiftPayload.code,
+            seriesId: collectibleGiftPayload.seriesId,
+            seriesName: collectibleGiftPayload.seriesName,
+            serialNumber: collectibleGiftPayload.serialNumber,
+            rarity: collectibleGiftPayload.rarity,
+            occasion: collectibleGiftPayload.occasion,
+            plan: collectibleGiftPayload.plan,
+            note: collectibleGiftPayload.note,
+            status: 'unclaimed',
+          },
+          time,
+          createdAt: Date.now(),
+          isRead: false,
+        };
+        playSound('incoming');
+        vibrate();
+        setMessages((prev) =>
+          prev.some((message) => message.id === collectibleGiftMessage.id) ? prev : [...prev, collectibleGiftMessage],
+        );
+        appendConversationHistory(chatId, [collectibleGiftMessage]);
+
+        // Send native notification for collectible gift if chat is not active
+        if (!isChatActive || !isWindowFocused) {
+          const senderName = chatItem?.name ?? 'Unknown';
+          notifyNewMessage(senderName, t('chat.collectibleGiftReceived', '🎁 Collectible gift received'), chatItem?.name);
+        }
+
+        // In-app toast notification for collectible gift (always shown)
+        showToast(t('chat.collectibleGiftReceivedToast', '🎁 Collectible gift received'));
+
+        // Trigger occasion-specific effect
+        setOccasionEffect({ occasion: collectibleGiftPayload.occasion, messageId: collectibleGiftMessage.id });
+
         return;
       }
 
@@ -1175,6 +1252,17 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           isRead: false,
         },
       ]);
+      
+      // Notify tray of unread count change
+      notifyUnreadCountChanged();
+      
+      // Send native notification if chat is not active or window is not focused
+      if (!isChatActive || !isWindowFocused) {
+        const senderName = chatItem?.name ?? 'Unknown';
+        const preview = text.length > 50 ? text.slice(0, 50) + '...' : text;
+        notifyNewMessage(senderName, preview, chatItem?.name);
+      }
+
       // Доставить ботам, если это чат с ботом.
       if (botId && getBotSession) {
         void getBotSession().deliverMessage(botId, {
@@ -1226,30 +1314,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   useEffect(() => {
     if (loadedMessagesChatId !== chatId) return;
-    const unreadIds = mergedMessages
+    const unreadIds = baseMergedMessages
       .filter((message) => message.senderId === 'other' && !message.isRead)
       .map((message) => message.id);
     if (unreadIds.length === 0) return;
 
     markChatRead(chatId);
-    const unreadIdSet = new Set(unreadIds);
     // Update base messages
     setMessages((current) =>
       current.map((message) =>
-        unreadIdSet.has(message.id) ? { ...message, isRead: true } : message,
+        unreadIds.includes(message.id) ? { ...message, isRead: true } : message,
       ),
     );
-    // Update optimistic messages
-    setOptimisticMessages((prev) => {
-      const next = new Map(prev);
-      for (const [id, msg] of prev) {
-        if (unreadIdSet.has(id)) {
-          next.set(id, { ...msg, isRead: true });
-        }
-      }
-      return next;
+    // Update optimistic messages via useOptimistic - wrap in startTransition
+    startTransition(() => {
+      addOptimisticMessage({ type: 'markAsRead', messageIds: unreadIds });
     });
-  }, [chatId, loadedMessagesChatId, mergedMessages]);
+    // Notify tray of unread count change
+    notifyUnreadCountChanged();
+  }, [chatId, loadedMessagesChatId, baseMergedMessages]);
 
   useEffect(() => {
     let active = true;
@@ -1283,13 +1366,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       );
       const expiredIdSet = new Set(expiredIds);
       setMessages((current) => current.filter((message) => !expiredIdSet.has(message.id)));
-      setOptimisticMessages((prev) => {
-        const next = new Map(prev);
-        for (const id of expiredIdSet) {
-          next.delete(id);
-        }
-        return next;
-      });
+      addOptimisticMessage({ type: 'remove', messageIds: Array.from(expiredIdSet) });
     }, 1000);
     return () => {
       active = false;
@@ -1511,30 +1588,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [searchFilterMode, setSearchFilterMode] = useState<'context' | 'filtered'>('context');
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Wallpaper theme state persisting to localStorage
-  const [wallpaperId, setWallpaperId] = useState<WallpaperId>(() => {
-    try {
-      const saved = localStorage.getItem(WALLPAPER_STORAGE_KEY) as WallpaperId;
-      if (saved && WALLPAPER_OPTIONS.some((o) => o.id === saved)) {
-        return saved;
-      }
-    } catch {
-      void 0;
-    }
-    return 'neon-nebula';
-  });
-  const [wallpaperIntensity, setWallpaperIntensity] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(WALLPAPER_INTENSITY_KEY);
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 20 && val <= 100) return val;
-      }
-    } catch {
-      void 0;
-    }
-    return 70;
-  });
+  // Wallpaper theme state from SettingsContext
+  const wallpaperId = (settingsState?.app?.wallpaperId as WallpaperId) ?? 'neon-nebula';
+  const wallpaperIntensity = settingsState?.app?.wallpaperIntensity ?? 70;
   const [isWallpaperModalOpen, setIsWallpaperModalOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isReportBotOpen, setIsReportBotOpen] = useState(false);
@@ -1550,19 +1606,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     }
     setBotBlocked(getBotSession().isBlocked(botId));
   }, [getBotSession, botId]);
-  const [_toastMessage, setToastMessage] = useState<string | null>(null);
-  const toastTimer = useRef<number | null>(null);
   const [chatNotificationsEnabled, setChatNotificationsEnabled] = useState<boolean>(() =>
     isNotificationsEnabled(chatId),
   );
-
-  const showToast = (message: string) => {
-    setToastMessage(message);
-    if (toastTimer.current !== null) {
-      window.clearTimeout(toastTimer.current);
-    }
-    toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
-  };
 
   const toggleChatNotifications = () => {
     const next = !chatNotificationsEnabled;
@@ -1583,6 +1629,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const _mediaTouchStartRef = useRef<{ x: number; y: number; distance: number; scale: number } | null>(null);
   const [isVideoCallOpen, setIsVideoCallOpen] = useState(false);
   const [isVideoCallMinimized, setIsVideoCallMinimized] = useState(false);
+  const [isReactionNotificationsOpen, setIsReactionNotificationsOpen] = useState(false);
   const [callMode, setCallMode] = useState<MediaCallMode>('video');
   const [isCallMicOn, setIsCallMicOn] = useState(true);
   const [isCallCameraOn, setIsCallCameraOn] = useState(true);
@@ -1623,7 +1670,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
   const [deletedUndo, setDeletedUndo] = useState<{ message: ChatMessage; index: number } | null>(null);
   const undoDeleteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const setHighlightedMsgIdRef = useRef<(id: string | ((curr: string) => string)) => void>(() => {});
+  const setHighlightedMsgIdRef = useRef<(id: string | null | ((curr: string | null) => string | null)) => void>(() => {});
   const [activeHeaderTab, setActiveHeaderTab] = useState<'chat' | 'gallery'>('chat');
 
   useEffect(() => {
@@ -1661,6 +1708,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     document?: DocumentAttachment;
   } | null>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
+  const [showVideoMemo, setShowVideoMemo] = useState(false);
 
   // Forward / Multi-select state
   const [isForwardSelecting, setIsForwardSelecting] = useState(false);
@@ -1680,6 +1728,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isGiftSending, setIsGiftSending] = useState(false);
   const [giftPurchaseError, setGiftPurchaseError] = useState<string | null>(null);
   const [openingGiftId, setOpeningGiftId] = useState<string | null>(null);
+  const [occasionEffect, setOccasionEffect] = useState<{ occasion: string; messageId: string } | null>(null);
+
+  // Collectible gifts (G3): browse series, claim gifts, send collectibles
+  const [isCollectibleGiftPickerOpen, setIsCollectibleGiftPickerOpen] = useState(false);
+  const [claimedCollectibleGifts, setClaimedCollectibleGifts] = useState<CollectibleGiftData[]>([]);
   const sendLongPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSendLongPressTriggeredRef = useRef(false);
   const [isSendOptionsOpen, setIsSendOptionsOpen] = useState(false);
@@ -1699,6 +1752,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // Voice recording & waveform staging states
   const voiceMemoRef = useRef<VoiceMemoInputHandle>(null);
   const [recordedVoiceNote, setRecordedVoiceNote] = useState<VoiceNoteData | null>(null);
+
+  // Video recording staging state
+  const videoMemoRef = useRef<VideoMemoInputHandle>(null);
+  const [recordedVideoNote, setRecordedVideoNote] = useState<VideoNoteData | null>(null);
 
   // Text selection state for message bubbles
   const [textSelection, setTextSelection] = useState<{
@@ -1727,7 +1784,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const emojiBarRef = useWheelScroll();
 
 
-  const pinnedMessages = mergedMessages.filter((m) => m.isPinned);
+  const pinnedMessages = baseMergedMessages.filter((m) => m.isPinned);
 
   // Pixel height of the messages scroll viewport, used to size the virtualized
   // list window. Measured from the list wrapper so it follows resizes.
@@ -1754,7 +1811,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // or removed). Reaction/edit/read tweaks mutate messages in place, and they
   // must NOT yank the viewport to the bottom of the conversation.
   const messageListSignature = useMemo(
-    () => mergedMessages.map((m) => m.id).join('|'),
+    () => baseMergedMessages.map((m) => m.id).join('|'),
     [messages],
   );
   const lastScrollSignatureRef = useRef<string | null>(null);
@@ -1933,7 +1990,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   }, [isSendOptionsOpen, sendOptionsPosition?.left, sendOptionsPosition?.top, sendOptionsPosition?.bottom]);
 
   // Matching messages based on search query
-  const matchingMessages = mergedMessages.filter((msg) => {
+  const matchingMessages = baseMergedMessages.filter((msg) => {
     if (!searchQuery.trim()) return false;
     const q = searchQuery.toLowerCase().trim();
 
@@ -1972,12 +2029,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // that point on (inclusive) is "new" for this session and gets an unread
   // divider so the user can see where they left off.
   const firstUnreadId = useMemo(() => {
-    const unread = mergedMessages.find((m) => m.senderId === 'other' && !m.isRead);
+    const unread = baseMergedMessages.find((m) => m.senderId === 'other' && !m.isRead);
     return unread ? unread.id : null;
   }, [messages]);
 
   const unreadCount = useMemo(
-    () => mergedMessages.filter((m) => m.senderId === 'other' && !m.isRead).length,
+    () => baseMergedMessages.filter((m) => m.senderId === 'other' && !m.isRead).length,
     [messages],
   );
 
@@ -2001,7 +2058,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const displayedMessages =
     isSearchOpen && searchQuery.trim() && searchFilterMode === 'filtered'
       ? matchingMessages
-      : mergedMessages;
+      : baseMergedMessages;
 
   const renderedMessages = useMemo<ChatRenderItem[]>(() => {
     const list = displayedMessages;
@@ -2061,7 +2118,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setSearchQuery(query);
     setActiveMatchIndex(0);
     setTimeout(() => {
-      const match = mergedMessages.find((m) => {
+      const match = baseMergedMessages.find((m) => {
         const q = query.toLowerCase().trim();
         return (
           (m.text && m.text.toLowerCase().includes(q)) ||
@@ -2154,23 +2211,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Wallpaper Handlers
   const handleSelectWallpaper = (id: WallpaperId) => {
-    setWallpaperId(id);
-    try {
-      localStorage.setItem(WALLPAPER_STORAGE_KEY, id);
-    } catch {
-      void 0;
-    }
+    updateAppSetting('wallpaperId', id);
     const item = WALLPAPER_OPTIONS.find((o) => o.id === id);
     triggerPinnedToast(`Wallpaper: ${item?.name || id}`);
   };
 
   const handleIntensityChange = (intensity: number) => {
-    setWallpaperIntensity(intensity);
-    try {
-      localStorage.setItem(WALLPAPER_INTENSITY_KEY, intensity.toString());
-    } catch {
-      void 0;
-    }
+    updateAppSetting('wallpaperIntensity', intensity);
   };
 
   const handleCycleWallpaper = () => {
@@ -2472,6 +2519,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       signalingUrl: resolveSignalingUrl(),
       signaling: callSignalingRef.current ?? undefined,
       icePolicy: loadPrivacyPrefs().webrtcRelayOnly ? 'relay-only' : 'direct',
+      // Enable auto-scaling (mesh -> relay -> SFU) for large group calls
+      // Requires DHT bootstrap nodes to be configured for full functionality
+      autoScaling: true,
       onStatusChange: (status) => setGroupCallStatus(status),
       onParticipantsChange: () => {}, // State updates via manager ref
       onLocalStream: (stream) => setLocalCallStream(stream),
@@ -2714,7 +2764,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
   };
 
-  const handleScheduleMessage = (targetDate: Date, formattedTime: string) => {
+  const handleScheduleMessage = (targetDate: Date, formattedTime: string, repeat?: RepeatFrequency) => {
     const text = inputTextRef.current.trim();
     if (!text && !recordedVoiceNote) return;
 
@@ -2724,12 +2774,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       voiceNote: recordedVoiceNote || undefined,
       targetTimestamp: targetDate.getTime(),
       formattedTime,
+      repeat: repeat || 'none',
     };
 
     setScheduledMessages((prev) => [...prev, newItem]);
     setInputText('');
     setRecordedVoiceNote(null);
-    triggerPinnedToast(`Message scheduled (${formattedTime})`);
+    triggerPinnedToast(`Message scheduled (${formattedTime})${repeat && repeat !== 'none' ? `, repeats ${repeat}` : ''}`);
   };
 
   // Voice Recording Handlers
@@ -2757,13 +2808,51 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     // Optimistic update for voice note
-    addOptimisticMessage(newMessage);
+    addOptimisticMessage({ type: 'add', message: newMessage });
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
     appendConversationHistory(chatId, [newMessage]);
 
     // Confirm after a short delay (voice notes are sent via P2P)
+    setTimeout(() => {
+      confirmOptimisticMessage(messageId);
+    }, 600);
+  };
+
+  // Video Recording Handlers
+  const handleSendVideoNote = (customNote?: VideoNoteData) => {
+    const noteToSend = customNote || recordedVideoNote;
+    if (!noteToSend) return;
+
+    const messageId = 'm-' + Date.now();
+    const newMessage: ChatMessage = {
+      id: messageId,
+      senderId: 'me',
+      videoNote: noteToSend,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      isRead: false,
+      deliveryStatus: 'queued',
+      expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
+            viewOnce: viewOnceMode || undefined,
+      replyTo: replyingTo
+        ? {
+            id: replyingTo.id,
+            text: replyingTo.text || (replyingTo.videoNote ? t('chat.videoMessage') : t('chat.photoAttachment')),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
+          }
+        : undefined,
+    };
+
+    // Optimistic update for video note
+    addOptimisticMessage({ type: 'add', message: newMessage });
+    setRecordedVideoNote(null);
+    setShowVideoMemo(false);
+    setReplyingTo(null);
+
+    appendConversationHistory(chatId, [newMessage]);
+
+    // Confirm after a short delay (video notes are sent via P2P)
     setTimeout(() => {
       confirmOptimisticMessage(messageId);
     }, 600);
@@ -2968,42 +3057,52 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
   };
 
-  const handleSelectReaction = (msgId: string, emoji: string) => {
-    setMessages((prev) =>
-      prev.map((msg) => {
-        if (msg.id !== msgId) return msg;
+  // useOptimistic for reactions - tracks pending reaction updates
+  const [optimisticReactions, updateReactionOptimistic] = useOptimistic(
+    messages,
+    (currentMessages: ChatMessage[], action: { type: 'reaction'; msgId: string; emoji: string }) => {
+      return currentMessages.map((msg) => {
+        if (msg.id !== action.msgId) return msg;
 
         const existing = msg.reactions || [];
-        const existingReaction = existing.find((r) => r.emoji === emoji);
+        const existingReaction = existing.find((r) => r.emoji === action.emoji);
 
         let updatedReactions;
         if (existingReaction) {
           if (existingReaction.fromMe) {
             if (existingReaction.count <= 1) {
-              updatedReactions = existing.filter((r) => r.emoji !== emoji);
+              updatedReactions = existing.filter((r) => r.emoji !== action.emoji);
             } else {
               updatedReactions = existing.map((r) =>
-                r.emoji === emoji ? { ...r, count: r.count - 1, fromMe: false } : r
+                r.emoji === action.emoji ? { ...r, count: r.count - 1, fromMe: false } : r
               );
             }
           } else {
             updatedReactions = existing.map((r) =>
-              r.emoji === emoji ? { ...r, count: r.count + 1, fromMe: true } : r
+              r.emoji === action.emoji ? { ...r, count: r.count + 1, fromMe: true } : r
             );
           }
         } else {
-          updatedReactions = [...existing, { emoji, count: 1, fromMe: true }];
-        }
-
-        if (existingReaction && existingReaction.fromMe) {
-          triggerPinnedToast(`Removed reaction ${emoji}`);
-        } else {
-          triggerPinnedToast(`Reacted ${emoji}`);
+          updatedReactions = [...existing, { emoji: action.emoji, count: 1, fromMe: true }];
         }
 
         return { ...msg, reactions: updatedReactions };
-      })
-    );
+      });
+    }
+  );
+
+  const handleSelectReaction = (msgId: string, emoji: string) => {
+    // Read current reaction state from optimisticReactions (which is the source of truth for pending reactions)
+    const currentMsg = optimisticReactions.find((m) => m.id === msgId) ?? messages.find((m) => m.id === msgId);
+    const existingReaction = currentMsg?.reactions?.find((r) => r.emoji === emoji);
+    
+    updateReactionOptimistic({ type: 'reaction', msgId, emoji });
+
+    if (existingReaction && existingReaction.fromMe) {
+      triggerPinnedToast(`Removed reaction ${emoji}`);
+    } else {
+      triggerPinnedToast(`Reacted ${emoji}`);
+    }
 
     setActiveReactionMsgId(null);
   };
@@ -3019,6 +3118,27 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleCloseReactionPicker = () => {
     setReactionPickerMsgId(null);
   };
+
+  // Final merged messages combining base messages, optimistic messages, and optimistic reactions
+  const mergedMessages = useMemo(() => {
+    // Start with confirmed messages (has reactions from others)
+    const base = [...messages];
+    // Apply optimistic message updates (pending sends, read status)
+    const withOptimistic = base.map((msg) => {
+      const opt = optimisticMessages.find((m) => m.id === msg.id);
+      return opt ?? msg;
+    }).concat(
+      optimisticMessages.filter(
+        (opt) => !messages.some((m) => m.id === opt.id)
+      )
+    );
+    // Apply optimistic reactions on top
+    if (optimisticReactions.length === 0) return withOptimistic;
+    return withOptimistic.map((msg) => {
+      const opt = optimisticReactions.find((m) => m.id === msg.id);
+      return opt ?? msg;
+    });
+  }, [messages, optimisticMessages, optimisticReactions]);
 
   const handleAddReaction = (msgId: string, emoji: string) => {
     handleSelectReaction(msgId, emoji);
@@ -3261,10 +3381,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setForwardSelectedIds(new Set());
   };
 
-  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers') => {
+  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video') => {
     setIsAttachmentMenuOpen(false);
     if (type === 'voice') {
       voiceMemoRef.current?.startRecording();
+      return;
+    }
+    if (type === 'video') {
+      setShowVideoMemo(true);
       return;
     }
     if (type === 'photo' || type === 'document') {
@@ -3458,7 +3582,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
     // Optimistic update for sticker
-    addOptimisticMessage(newMsg);
+    addOptimisticMessage({ type: 'add', message: newMsg });
     setReplyingTo(null);
 
     if (isGroupChat) {
@@ -3496,7 +3620,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
     // Optimistic update for GIF
-    addOptimisticMessage(newMsg);
+    addOptimisticMessage({ type: 'add', message: newMsg });
     setReplyingTo(null);
 
     setTimeout(() => {
@@ -3525,7 +3649,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
     // Optimistic update for location
-    addOptimisticMessage(newMsg);
+    addOptimisticMessage({ type: 'add', message: newMsg });
     setReplyingTo(null);
     triggerPinnedToast(location.isLive ? 'Live location shared' : 'Location sent');
 
@@ -3590,7 +3714,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     // Optimistic update for attachment
-    addOptimisticMessage(newMessage);
+    addOptimisticMessage({ type: 'add', message: newMessage });
     setReplyingTo(null);
     setStagedAttachment(null);
     triggerPinnedToast(
@@ -3668,7 +3792,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     // Optimistic update: add message immediately with 'queued' status
-    addOptimisticMessage(newMessage);
+    addOptimisticMessage({ type: 'add', message: newMessage });
     // Announce sent message assertively for screen readers
     if (text) {
       announce(`${t('common.you')}: ${text}`, 'assertive');
@@ -3753,7 +3877,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   );
 
   /** Buys a gift and sends the one-time code as an ordinary E2EE message. */
-  const handleSendGift = async (planId: GiftPlanId) => {
+  const handleSendGift = async (planId: GiftPlanId, occasion: 'birthday' | 'holiday' | 'anniversary' | 'congrats' | 'just-because' = 'just-because') => {
     if (isGiftSending) return;
     const plan = getGiftPlan(planId);
     if (!plan) return;
@@ -3775,6 +3899,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           code: purchase.giftCode,
           plan: plan.id,
           days: plan.days,
+          occasion,
           status: 'unclaimed',
         },
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -3793,6 +3918,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         code: purchase.giftCode,
         plan: plan.id,
         days: plan.days,
+        occasion,
       });
       void encryptAndSendMessage(chatId, encoded, { messageId })
         .then(() => {
@@ -3815,6 +3941,59 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     } finally {
       setIsGiftSending(false);
     }
+  };
+
+  /** Sends a claimed collectible gift as an ordinary E2EE message. */
+  const handleSendCollectibleGift = async (collectibleGift: CollectibleGiftData) => {
+    const messageId = `collectible-gift-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const message: ChatMessage = {
+      id: messageId,
+      senderId: 'me',
+      collectibleGift: {
+        ...collectibleGift,
+        code: collectibleGift.code,
+        status: 'unclaimed',
+      },
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      createdAt: Date.now(),
+      isRead: false,
+      deliveryStatus: 'queued',
+    };
+    setMessages((prev) => [...prev, message]);
+    appendConversationHistory(chatId, [message]);
+    setIsCollectibleGiftPickerOpen(false);
+    playSound('outgoing');
+
+    // Encode collectible gift message (similar to premium gift but with collectible data)
+    const encoded = `nova-collectible-gift:v1:${JSON.stringify({
+      v: 1,
+      id: messageId,
+      code: collectibleGift.code,
+      seriesId: collectibleGift.seriesId,
+      seriesName: collectibleGift.seriesName,
+      serialNumber: collectibleGift.serialNumber,
+      rarity: collectibleGift.rarity,
+      occasion: collectibleGift.occasion,
+      plan: collectibleGift.plan,
+      note: collectibleGift.note,
+    })}`;
+    
+    void encryptAndSendMessage(chatId, encoded, { messageId })
+      .then(() => {
+        setMessages((prev) =>
+          prev.map((entry) =>
+            entry.id === messageId ? { ...entry, deliveryStatus: 'sent' as const } : entry,
+          ),
+        );
+      })
+      .catch(() => {
+        setMessages((prev) =>
+          prev.map((entry) =>
+            entry.id === messageId ? { ...entry, deliveryStatus: 'error' as const } : entry,
+          ),
+        );
+        triggerPinnedToast(t('gift.deliveryFailed'));
+      });
   };
 
   /** Redeems the gift code on this device and tells the sender it is done. */
@@ -3847,6 +4026,63 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       }).catch(() => undefined);
     } catch {
       triggerPinnedToast(t('gift.activationFailed'));
+    } finally {
+      setOpeningGiftId(null);
+    }
+  };
+
+  /** Claims a received collectible gift on this device. */
+  const handleOpenCollectibleGift = async (message: ChatMessage) => {
+    const collectibleGift = message.collectibleGift;
+    if (!collectibleGift?.code || openingGiftId) return;
+
+    setOpeningGiftId(message.id);
+    try {
+      // Claim the gift on the server
+      const { claimCollectibleGiftOnServer } = await import('../lib/collectibleApi');
+      const claimedGift = await claimCollectibleGiftOnServer(
+        collectibleGift.seriesId,
+        collectibleGift.code,
+        identity?.fingerprint || 'local'
+      );
+
+      // Update the message to show claimed status
+      setMessages((prev) =>
+        prev.map((entry) =>
+          entry.id === message.id
+            ? {
+                ...entry,
+                collectibleGift: {
+                  ...entry.collectibleGift!,
+                  status: 'claimed',
+                  claimedAt: Date.now(),
+                  code: undefined, // Hide code after claiming
+                },
+              }
+            : entry,
+        ),
+      );
+
+      // Add to claimed collectible gifts list
+      setClaimedCollectibleGifts((prev) => [
+        ...prev.filter(g => g.code !== collectibleGift.code),
+        {
+          ...collectibleGift,
+          status: 'claimed',
+          claimedAt: Date.now(),
+          code: undefined,
+        },
+      ]);
+
+      triggerPinnedToast(t('collectibleGift.claimed', { defaultValue: 'Collectible gift claimed!' }));
+
+      // Trigger occasion-specific effect on claim
+      if (collectibleGift.occasion) {
+        setOccasionEffect({ occasion: collectibleGift.occasion, messageId: message.id });
+      }
+    } catch (err) {
+      console.error('[ChatScreen] Failed to claim collectible gift', err);
+      triggerPinnedToast(t('collectibleGift.claimFailed', { defaultValue: 'Failed to claim collectible gift' }));
     } finally {
       setOpeningGiftId(null);
     }
@@ -3990,8 +4226,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         transform: edgeSwipeOffset > 0 ? `translateX(${edgeSwipeOffset}px)` : undefined,
         transition: isEdgeSwiping ? 'none' : 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
       }}
-      className="nova-chat-surface flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative overflow-hidden"
+      className="nova-chat-surface flex flex-col h-full bg-transparent text-[var(--nova-text-primary)] relative overflow-hidden"
     >
+      <DoodleBackground wallpaperId={wallpaperId} intensity={wallpaperIntensity} />
+
       {/* Edge Swipe Back Gesture Indicator for One-Handed Operation */}
       {edgeSwipeOffset > 10 && (
         <div
@@ -4001,9 +4239,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
         </div>
       )}
-      {/* Dynamic Background Wallpaper with session persistence */}
-      <DoodleBackground wallpaperId={wallpaperId} intensity={wallpaperIntensity} />
-
       {/* Toast Notification */}
       {pinnedToast && (
         <div className="fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-text-primary)] text-xs px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-md flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
@@ -4481,7 +4716,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       <div ref={messagesListWrapperRef} className="flex-1 flex flex-col min-h-0 relative z-10 safe-area-bottom-min">
         {/* First contact / verification warning */}
         {!isGroupChat && chatItem && (
-          <FirstContactWarningWithCallbacks
+          <FirstContactWarning
             contactId={chatItem.id}
             isVerified={isContactVerified}
             onOpenSafetyNumber={handleOpenProtection}
@@ -4971,7 +5206,46 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   )}
 
                   {isMine ? (
-                    msg.gift ? (
+                    msg.collectibleGift ? (
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                        <CollectibleGiftBubble
+                          gift={{
+                            id: msg.id,
+                            seriesId: msg.collectibleGift.seriesId,
+                            serialNumber: msg.collectibleGift.serialNumber,
+                            code: msg.collectibleGift.code || '',
+                            plan: msg.collectibleGift.plan,
+                            claimedBy: msg.collectibleGift.status === 'claimed' ? 'me' : undefined,
+                            claimedAt: msg.collectibleGift.claimedAt,
+                            createdAt: msg.createdAt || Date.now(),
+                            signature: '',
+                            edition: 1,
+                            issuedAt: msg.createdAt || Date.now(),
+                          }}
+                          series={{
+                            id: msg.collectibleGift.seriesId,
+                            name: msg.collectibleGift.seriesName,
+                            description: '',
+                            icon: '',
+                            occasion: msg.collectibleGift.occasion,
+                            rarity: msg.collectibleGift.rarity,
+                            totalSupply: 0,
+                            claimedCount: 0,
+                            creatorFingerprint: '',
+                            creatorPublicKey: '',
+                            signature: '',
+                            plan: msg.collectibleGift.plan,
+                            createdAt: msg.createdAt || Date.now(),
+                            edition: 1,
+                          }}
+                          isMine
+                        />
+                        <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                          <span>{msg.time}</span>
+                          {renderMessageStatus(msg)}
+                        </div>
+                      </div>
+                    ) : msg.gift ? (
                       <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
                         <GiftBubble
                           gift={msg.gift}
@@ -5073,7 +5347,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         onRetrySend={handleRetrySend}
                         activeReactionMsgId={activeReactionMsgId}
                         setActiveReactionMsgId={setActiveReactionMsgId}
-                        t={((key: string, options?: { defaultValue?: string }) => t(key, options)) as (key: string, options?: { defaultValue?: string }) => string}
+                        t={t}
                         theme={theme}
                       />
                     ) : (
@@ -5180,8 +5454,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             }}
                           >
                             {isSearchOpen && searchQuery.trim().length > 0
-                              ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                              : renderMarkdown({ text: msg.text })}
+                              ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                              : renderMarkdown({ text: msg.text ?? '' })}
                             {msg.editedAt && (
                               <span className={`ml-1.5 text-[0.6875rem] italic ${theme.textMuted}`}>
                                 {t('chat.edited')}
@@ -5281,7 +5555,46 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </div>
                     )
                   ) : (
-                    msg.gift ? (
+                    msg.collectibleGift ? (
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+                        <CollectibleGiftBubble
+                          gift={{
+                            id: msg.id,
+                            seriesId: msg.collectibleGift.seriesId,
+                            serialNumber: msg.collectibleGift.serialNumber,
+                            code: msg.collectibleGift.code || '',
+                            plan: msg.collectibleGift.plan,
+                            claimedBy: msg.collectibleGift.status === 'claimed' ? 'other' : undefined,
+                            claimedAt: msg.collectibleGift.claimedAt,
+                            createdAt: msg.createdAt || Date.now(),
+                            signature: '',
+                            edition: 1,
+                            issuedAt: msg.createdAt || Date.now(),
+                          }}
+                          series={{
+                            id: msg.collectibleGift.seriesId,
+                            name: msg.collectibleGift.seriesName,
+                            description: '',
+                            icon: '',
+                            occasion: msg.collectibleGift.occasion,
+                            rarity: msg.collectibleGift.rarity,
+                            totalSupply: 0,
+                            claimedCount: 0,
+                            creatorFingerprint: '',
+                            creatorPublicKey: '',
+                            signature: '',
+                            plan: msg.collectibleGift.plan,
+                            createdAt: msg.createdAt || Date.now(),
+                            edition: 1,
+                          }}
+                          isMine={false}
+                          onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void handleOpenCollectibleGift(msg) : undefined}
+                        />
+                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                          <span>{msg.time}</span>
+                        </div>
+                      </div>
+                    ) : msg.gift ? (
                       <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
                         <GiftBubble
                           gift={msg.gift}
@@ -5397,7 +5710,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           onJumpToMessage={handleJumpToMessage}
                           activeReactionMsgId={activeReactionMsgId}
                           setActiveReactionMsgId={setActiveReactionMsgId}
-                          t={((key: string, options?: { defaultValue?: string }) => t(key, options)) as (key: string, options?: { defaultValue?: string }) => string}
+                          t={t}
                           theme={theme}
                         />
                       )}
@@ -5466,6 +5779,16 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </div>
                     </div>
                   ))}
+
+                  {/* Occasion Effect Overlay for Collectible Gifts */}
+                  {occasionEffect && occasionEffect.messageId === msg.id && (
+                    <OccasionEffect
+                      key={occasionEffect.messageId}
+                      occasion={getOccasionEffect(occasionEffect.occasion)}
+                      onFinish={() => setOccasionEffect(null)}
+                      className="absolute inset-0 pointer-events-none z-50"
+                    />
+                  )}
 
                   {/* Selected Emoji Reactions Display at Bottom of Bubble */}
                   {msg.reactions && msg.reactions.length > 0 && (
@@ -5687,7 +6010,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 {scheduledMessages.length}
               </strong>{' '}
               {t('chat.scheduled', { count: scheduledMessages.length })} (
-              {scheduledMessages[0].formattedTime})
+              {scheduledMessages[0].formattedTime}
+              {scheduledMessages[0].repeat && scheduledMessages[0].repeat !== 'none' && (
+                <>
+                  {' '}
+                  <Rotate className="w-3 h-3 inline-block text-[var(--nova-accent-color,#ff4e18)] animate-spin" />
+                  {t('schedule.repeat.' + scheduledMessages[0].repeat, { defaultValue: scheduledMessages[0].repeat })}
+                </>
+              )}
+              )
             </span>
           </div>
 
@@ -5770,6 +6101,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             >
               <MoodSmile className="w-3.5 h-3.5 text-purple-400" />
               <span>{t('stickers.title', 'Stickers')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAttachItem('video')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
+            >
+              <Video className="w-3.5 h-3.5 text-blue-400" />
+              <span>{t('common.videoMemo')}</span>
             </button>
             <button
               type="button"
@@ -6068,15 +6407,31 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             </div>
           ) : (
-            <VoiceMemoInput
-              ref={voiceMemoRef}
-              onSendVoiceMemo={handleSendVoiceNote}
-              onScheduleVoiceMemo={(note) => {
-                setRecordedVoiceNote(note);
-                setIsScheduleModalOpen(true);
-              }}
-              disabled={isSearchOpen}
-            />
+            showVideoMemo ? (
+              <VideoMemoInput
+                ref={videoMemoRef}
+                onSendVideoMemo={(note) => {
+                  setRecordedVideoNote(note);
+                  setShowVideoMemo(false);
+                }}
+                onScheduleVideoMemo={(note) => {
+                  setRecordedVideoNote(note);
+                  setIsScheduleModalOpen(true);
+                  setShowVideoMemo(false);
+                }}
+                disabled={isSearchOpen}
+              />
+            ) : (
+              <VoiceMemoInput
+                ref={voiceMemoRef}
+                onSendVoiceMemo={handleSendVoiceNote}
+                onScheduleVoiceMemo={(note) => {
+                  setRecordedVoiceNote(note);
+                  setIsScheduleModalOpen(true);
+                }}
+                disabled={isSearchOpen}
+              />
+            )
           )}
         </div>
 
@@ -6459,13 +6814,36 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         isOpen={isGiftPickerOpen}
         busy={isGiftSending}
         error={giftPurchaseError}
-        onSelect={(plan) => void handleSendGift(plan)}
+        onSelect={(plan, occasion) => void handleSendGift(plan, occasion)}
         onClose={() => {
           if (!isGiftSending) {
             setIsGiftPickerOpen(false);
             setGiftPurchaseError(null);
           }
         }}
+      />
+
+      {/* COLLECTIBLE GIFT PICKER (G3) */}
+      <CollectibleGiftPicker
+        isOpen={isCollectibleGiftPickerOpen}
+        onClose={() => setIsCollectibleGiftPickerOpen(false)}
+        onGiftClaimed={(gift, series) => {
+          setClaimedCollectibleGifts(prev => [...prev, {
+            code: gift.code,
+            seriesId: gift.seriesId,
+            seriesName: series.name,
+            serialNumber: gift.serialNumber,
+            rarity: series.rarity,
+            occasion: series.occasion,
+            plan: series.plan,
+            status: 'unclaimed',
+          }]);
+          // Trigger occasion effect for claimed gift
+          if (series.occasion) {
+            setOccasionEffect({ occasion: series.occasion, messageId: `picker-${gift.seriesId}-${gift.serialNumber}` });
+          }
+        }}
+        currentFingerprint={identity?.fingerprint || 'local'}
       />
 
       {/* REPORT BOT MODAL */}
@@ -6653,6 +7031,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       />
       </React.Suspense>
 
+      {/* REACTION NOTIFICATIONS PANEL */}
+      <React.Suspense fallback={<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90" data-testid="reaction-notifications-loading" />}>
+        <ReactionNotificationsPanel
+          isOpen={isReactionNotificationsOpen}
+          onClose={() => setIsReactionNotificationsOpen(false)}
+        />
+      </React.Suspense>
+
       {/* SIMULATED FILE & MEDIA SELECTION MODAL */}
       <FileSelectionModal
         isOpen={isFileModalOpen}
@@ -6819,18 +7205,31 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <span>{t('chat.contactInfo')}</span>
               </button>
               {!isGroupChat && !botId && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGiftPurchaseError(null);
-                    setIsGiftPickerOpen(true);
-                    setIsMoreMenuOpen(false);
-                  }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
-                >
-                  <Gift className="w-3.5 h-3.5 text-amber-400" />
-                  <span>{t('gift.menu')}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGiftPurchaseError(null);
+                      setIsGiftPickerOpen(true);
+                      setIsMoreMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                  >
+                    <Gift className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{t('gift.menu')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsCollectibleGiftPickerOpen(true);
+                      setIsMoreMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                  >
+                    <IconAward className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{t('collectibleGift.menu', { defaultValue: 'Collectible Gifts' })}</span>
+                  </button>
+                </>
               )}
               {isGroupChat && (
                 <button

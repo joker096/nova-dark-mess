@@ -18,6 +18,8 @@ interface BottomNavProps {
 
   onNewChat?: () => void;
   onNewChannel?: () => void;
+  onOpenProfile?: () => void;
+  onOpenSettings?: () => void;
   unreadChats?: number;
   unreadChannels?: number;
   unreadContacts?: number;

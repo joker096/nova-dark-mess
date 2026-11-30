@@ -38,20 +38,24 @@ import {
   IconLanguage as Language,
 } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
+import type { TFunction } from 'i18next';
 import { hapticLight } from '../../lib/ui/haptics';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
 import { renderMarkdown } from '../../lib/markdown';
 import { analyzeMessageForPhishing } from '../../lib/security/socialEngineering';
 import { PhishingWarning } from '../FirstContactWarning';
 import { LinkPreview, extractUrls } from '../LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData } from '../../types/messenger';
+import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, CollectibleGiftData, ChecklistData, VideoNoteData } from '../../types/messenger';
 import { GiftBubble } from './GiftBubble';
+import { CollectibleGiftBubble } from './CollectibleGiftBubble';
 import { VoiceBubble } from './VoiceBubble';
 import { VideoBubble } from './VideoBubble';
+import { VideoNoteBubble } from './VideoNoteBubble';
 import { ChatMediaGrid } from './ChatMediaGrid';
 import { PollBubble } from './PollBubble';
 import { LocationBubble } from './LocationBubble';
 import { StickerMedia } from './StickerMedia';
+import { ChatChecklist } from './ChatChecklist';
 import { MessageHoverActions } from './MessageHoverActions';
 import { Avatar } from '../../lib/ui';
 import { translateText, getUserPreferredLanguage } from '../../lib/translation/translate';
@@ -112,6 +116,7 @@ interface MessageBubbleProps {
   onSelectReaction: (msgId: string, emoji: string) => void;
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
+  onOpenCollectibleGift: (message: ChatMessage) => void;
   onBotCallback: (botId: string, messageId: string, callbackData: string) => boolean;
   onOpenWebApp: (bId: string, webAppUrl: string) => void;
   onJumpToMessage: (msgId: string) => void;
@@ -137,7 +142,7 @@ interface MessageBubbleProps {
   playSound: (type: string) => void;
   vibrate: () => void;
   announce: (text: string, priority: 'polite' | 'assertive') => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: TFunction;
 }
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({
@@ -187,6 +192,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onSelectReaction,
   onToggleForwardSelect,
   onOpenGift,
+  onOpenCollectibleGift,
   onBotCallback,
   onOpenWebApp,
   onJumpToMessage,
@@ -826,6 +832,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               triggerPinnedToast('Message saved');
             }}
             hasThread={false}
+            onOpenThread={() => onOpenThread?.(msg.id)}
             triggerRef={getHoverActionsTriggerRef(msg.id)}
             isOpen={hoverActionsMsgId === msg.id}
             onClose={() => setHoverActionsMsgId(null)}
@@ -862,7 +869,46 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             </div>
           )}
           {isMine ? (
-            msg.gift ? (
+            msg.collectibleGift ? (
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                <CollectibleGiftBubble
+                  gift={{
+                    id: msg.id,
+                    seriesId: msg.collectibleGift.seriesId,
+                    serialNumber: msg.collectibleGift.serialNumber,
+                    code: msg.collectibleGift.code || '',
+                    plan: msg.collectibleGift.plan,
+                    claimedBy: msg.collectibleGift.status === 'claimed' ? 'me' : undefined,
+                    claimedAt: msg.collectibleGift.claimedAt,
+                    createdAt: msg.createdAt || Date.now(),
+                    signature: '',
+                    edition: 1,
+                    issuedAt: msg.createdAt || Date.now(),
+                  }}
+                  series={{
+                    id: msg.collectibleGift.seriesId,
+                    name: msg.collectibleGift.seriesName,
+                    description: '',
+                    icon: '',
+                    occasion: msg.collectibleGift.occasion,
+                    rarity: msg.collectibleGift.rarity,
+                    totalSupply: 0,
+                    claimedCount: 0,
+                    creatorFingerprint: '',
+                    creatorPublicKey: '',
+                    signature: '',
+                    plan: msg.collectibleGift.plan,
+                    createdAt: msg.createdAt || Date.now(),
+                    edition: 1,
+                  }}
+                  isMine
+                />
+                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
+                  {renderMessageStatus(msg)}
+                </div>
+              </div>
+            ) : msg.gift ? (
               <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
                 <GiftBubble
                   gift={msg.gift}
@@ -901,10 +947,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                           onOpenThread(msg.replyTo!.id);
                         }}
                         className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium text-[var(--nova-accent-color)] hover:text-white hover:bg-[var(--nova-accent-color)]/20 rounded-lg transition shrink-0"
-                        title={t('chat.viewThread', 'View thread')}
+                        title={t('chat.viewThread', { defaultValue: 'View thread' })}
                       >
                         <Reply className="w-3 h-3" />
-                        <span className="hidden sm:inline">{t('chat.viewThread', 'View thread')}</span>
+                        <span className="hidden sm:inline">{t('chat.viewThread', { defaultValue: 'View thread' })}</span>
                       </button>
                     )}
                   </div>
@@ -958,6 +1004,42 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   )}
                 </div>
               </div>
+            ) : msg.checklist ? (
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
+                {msg.replyTo && (
+                  <div
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onJumpToMessage(msg.replyTo!.id);
+                    }}
+                    className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
+                  >
+                    <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate">
+                      {msg.replyTo.senderName}
+                    </div>
+                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
+                      {msg.replyTo.text}
+                    </p>
+                  </div>
+                )}
+                <ChatChecklist
+                  checklist={msg.checklist}
+                  editable={msg.senderId === 'me'}
+                  onToggle={(itemId, checked) => {
+                    // TODO: send checklist item toggle to server/peer
+                    console.log('Checklist item toggle:', itemId, checked);
+                  }}
+                />
+                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
+                  {msg.isRead ? (
+                    <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
+                  )}
+                </div>
+              </div>
             ) : msg.location ? (
               <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
                 <LocationBubble location={msg.location} />
@@ -972,6 +1054,16 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               </div>
             ) : msg.voiceNote ? (
               <VoiceBubble
+                msg={msg}
+                isMe={true}
+                onReplyMessage={onReplyMessage}
+                onJumpToMessage={onJumpToMessage}
+                onRetrySend={onRetrySend}
+                t={t}
+                theme={theme}
+              />
+            ) : msg.videoNote ? (
+              <VideoNoteBubble
                 msg={msg}
                 isMe={true}
                 onReplyMessage={onReplyMessage}
@@ -1008,25 +1100,29 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   </div>
                 )}
                 {renderMessageMedia(msg)}
-                {msg.document && (
-                  <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                {(() => {
+                  const doc = msg.document as DocumentAttachment | undefined;
+                  if (!doc) return null;
+                  return (
+                    <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
+                        <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadDocument(doc.name)}
+                        className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                        title={t('a11y.downloadDocument')}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                      <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{msg.document.size}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDownloadDocument(msg.document!.name)}
-                      className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                      title={t('a11y.downloadDocument')}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+                  );
+                })()}
                 {editingMsgId === msg.id ? (
                   <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
                     <textarea
@@ -1080,8 +1176,8 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     }}
                   >
                     {isSearchOpen && searchQuery.trim().length > 0
-                      ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                      : renderMarkdown({ text: msg.text })}
+                      ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                      : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
                       <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-secondary)]">
                         {t('chat.edited')}
@@ -1201,25 +1297,29 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   </div>
                 )}
                 {renderMessageMedia(msg)}
-                {msg.document && (
-                  <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                {(() => {
+                  const doc = msg.document as DocumentAttachment | undefined;
+                  if (!doc) return null;
+                  return (
+                    <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
+                        <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadDocument(doc.name)}
+                        className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                        title={t('a11y.downloadDocument')}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                      <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{msg.document.size}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDownloadDocument(msg.document!.name)}
-                      className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                      title={t('a11y.downloadDocument')}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+                  );
+                })()}
                 {editingMsgId === msg.id ? (
                   <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
                     <textarea
@@ -1273,8 +1373,8 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     }}
                   >
                     {isSearchOpen && searchQuery.trim().length > 0
-                      ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                      : renderMarkdown({ text: msg.text })}
+                      ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                      : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
                       <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-secondary)]">
                         {t('chat.edited')}
@@ -1355,7 +1455,46 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
               </div>
             )
           ) : (
-            msg.gift ? (
+            msg.collectibleGift ? (
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+                <CollectibleGiftBubble
+                  gift={{
+                    id: msg.id,
+                    seriesId: msg.collectibleGift.seriesId,
+                    serialNumber: msg.collectibleGift.serialNumber,
+                    code: msg.collectibleGift.code || '',
+                    plan: msg.collectibleGift.plan,
+                    claimedBy: msg.collectibleGift.status === 'claimed' ? 'other' : undefined,
+                    claimedAt: msg.collectibleGift.claimedAt,
+                    createdAt: msg.createdAt || Date.now(),
+                    signature: '',
+                    edition: 1,
+                    issuedAt: msg.createdAt || Date.now(),
+                  }}
+                  series={{
+                    id: msg.collectibleGift.seriesId,
+                    name: msg.collectibleGift.seriesName,
+                    description: '',
+                    icon: '',
+                    occasion: msg.collectibleGift.occasion,
+                    rarity: msg.collectibleGift.rarity,
+                    totalSupply: 0,
+                    claimedCount: 0,
+                    creatorFingerprint: '',
+                    creatorPublicKey: '',
+                    signature: '',
+                    plan: msg.collectibleGift.plan,
+                    createdAt: msg.createdAt || Date.now(),
+                    edition: 1,
+                  }}
+                  isMine={false}
+                  onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void onOpenCollectibleGift(msg) : undefined}
+                />
+                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
+                </div>
+              </div>
+            ) : msg.gift ? (
               <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
                 <GiftBubble
                   gift={msg.gift}
@@ -1472,30 +1611,46 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     theme={theme}
                   />
                 )}
-                {msg.document && (
-                  <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                      <p className="text-[10.5px] text-[var(--nova-text-muted)] mt-0.5">{msg.document.size}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDownloadDocument(msg.document!.name)}
-                      className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                      title={t('a11y.downloadDocument')}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                {msg.videoNote && (
+                  <VideoNoteBubble
+                    msg={msg}
+                    isMe={false}
+                    onReplyMessage={onReplyMessage}
+                    onJumpToMessage={onJumpToMessage}
+                    activeReactionMsgId={activeReactionMsgId}
+                    setActiveReactionMsgId={setActiveReactionMsgId}
+                    t={t}
+                    theme={theme}
+                  />
                 )}
+                {(() => {
+                  const doc = msg.document;
+                  if (!doc) return null;
+                  return (
+                    <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
+                        <p className="text-[10.5px] text-[var(--nova-text-muted)] mt-0.5">{doc.size}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadDocument(doc.name)}
+                        className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                        title={t('a11y.downloadDocument')}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  );
+                })()}
                 {msg.text && (
                   <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
                     {isSearchOpen && searchQuery.trim().length > 0
-                      ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                      : renderMarkdown({ text: msg.text })}
+                      ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                      : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
                       <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
                     )}

@@ -1,10 +1,11 @@
 import { useLanguage } from '../../context/LanguageContext';
+import { TFunction } from 'i18next';
 
 /**
  * Format a timestamp as a relative time string (e.g., "2 min ago", "Yesterday 10:35", "Oct 28 14:20")
  * Uses the current language for localization.
  */
-export function formatRelativeTime(timestamp: number, t: (key: string) => string): string {
+export function formatRelativeTime(timestamp: number, t: TFunction): string {
   const now = Date.now();
   const diffMs = now - timestamp;
   const diffSec = Math.floor(diffMs / 1000);

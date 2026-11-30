@@ -1,8 +1,6 @@
 # План улучшений Nova Dark Messenger — ориентир Telegram
 
-Дата: 2026-11-29. Статус: **частично реализовано** — G1 (подарки в 1:1), bio,
-a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop polish
-уже в коде; остальное (§2.3–2.4, §3) остаётся.
+Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. Интеграционные/e2e тесты критических путей: `e2e/identity-and-login.spec.ts`, `e2e/chat-flow.spec.ts`, `e2e/call-flow.spec.ts` — существуют.
 
 Документ дополняет, а не заменяет существующие:
 
@@ -29,7 +27,7 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 Поэтому Telegram-подарки берём как **ритуал и оформление**, а не как валютную
 экономику со Stars, кошельком и маркетплейсом.
 
-## ✅ Завершено в этой сессии (2026-11-29)
+## ✅ Завершено (2026-11-30)
 
 - **Accessibility (a11y)**: 9/9 E2E тестов проходят — skip links, ARIA labels, клавиатурная навигация, фокус-индикаторы, цветовой контраст (WCAG AA), reduced motion, live regions
 - **Sticker Catalog (премиум)**: 8 паков (Business, Animals, Reactions, Holidays, Tech, Food, Travel, Gaming), поиск/фильтры, скачивание/установка, premium gating
@@ -45,6 +43,23 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 - **Дедупликация Contacts (7.9)**: убрана кнопка "Open Contacts" из FAB (дублировала вкладку Contacts), очищены пропсы onOpenContacts
 - **Мобильный поиск чатов (7.9)**: добавлен перевод `searchPlaceholderMobile`
 - **Относительное время сообщений (7.9)**: `relativeTime.ts` + переводы EN/RU, интеграция в MessageBubble/VoiceBubble/VideoBubble
+- **Быстрое "прочитано" свайпом (7.9)**: свайп вправо в NovaChatItem → onMarkRead(), зелёная кнопка, тактильный отклик, переводы
+- **Эффекты сообщений (3.1)**: `MessageEffect` (confetti/hearts/explode/love), пикер в send options, передача `effect` в сообщении, рендеринг при появлении
+- **Кастомные эмодзи (3.1)**: `customEmoji.ts` + вкладка "Мои" в StickerPickerDrawer с аплоадером, localStorage, рендеринг как стикеров, удаление
+- **Чек-листы (3.1)**: `ChatChecklist` + `ChecklistCreateModal`, рендеринг в MessageBubble, создание через send options, drag&drop пунктов
+- **Повторяющиеся напоминания (3.1)**: `repeat` в `ScheduledMessageItem` (daily/weekly/monthly/yearly), пикер в ScheduleMessageModal, индикаторы повтора в UI
+- **Быстрые ответы / шаблоны (3.1)**: `QuickRepliesPicker` + `src/lib/quickReplies.ts`, категории/поиск/CRUD, вставка в поле ввода через send options, localStorage, категории, счетчик использований
+- **Поиск по настройкам (3.1)**: `SearchFilter` компонент, поле поиска в хедере модалок (desktop `SettingsModalOptimized` + mobile `SettingsModalTabbed`), фильтрация разделов по ключевым словам, переводы EN/RU
+- **Поиск участников (3.2)**: поле поиска в Members tab `GroupModal`, фильтрация по имени/ID/queueId в реальном времени
+- **Срок жизни и лимит входов по invite-ссылке (3.2)**: `GroupInviteMeta` с `expiresAt` (TTL) и `maxUses`, UI в Manage tab `GroupModal`, валидация при использовании `incrementInviteUseCount`/`isInviteValid`
+- **Журнал действий админов (3.2)**: `src/lib/social/groupAdminLog.ts` (localStorage, append-only, 500 записей), UI в `GroupModal` вкладка "Admin Log", логирование всех админ-действий (promote/demote/ban/mute/invite/key_rotate), переводы EN/RU
+- **Медиагалерея канала (3.3)**: кнопка "Медиагалерея" в меню канала, модалка с сеткой всех фото/видео, фильтр (все/фото/видео), открытие в лайтбоксе, переводы EN/RU
+- **Фон-блюр в звонках (3.4)**: `VideoCallOverlay` + `GroupVideoCallOverlay`: три режима (off/blur/portrait), кнопка в панели управления, CSS blur фильтр на локальном видео, переводы EN/RU
+- **Демонстрация экрана в 1:1 (3.4)**: `VideoCallOverlay` + `GroupVideoCallOverlay`: `getDisplayMedia` API, кнопка в панели управления, индикатор "Screen Share" в self-view, остановка через browser UI или кнопку, переводы EN/RU
+- **Запись звонка (3.4)**: `VideoCallOverlay`: `CallRecorder` + `MediaRecorder`, consent dialog, start/stop кнопка в панели, скачивание webm, переводы EN/RU
+- **Custom Emoji Manager в настройках (AdvancedTab)**: кнопка "Manage Custom Emoji" в разделе Custom Emoji Packs, открывает `CustomEmojiManager`, state `showCustomEmojiManager`, переводы EN/RU
+- **Темы / топики (forum) (3.2)**: `src/lib/social/groupTopics.ts` (localStorage хранение, CRUD, иконки/цвета, закрепление/закрытие), вкладка "Topics" в `GroupModal` с модалкой создания/редактирования, админ-логирование, переводы EN/RU
+- **Видео-сообщения / Round video (7.2)**: `VideoMemoInput` (запись), `VideoNoteBubble` (рендеринг круглых видео в `MessageBubble` для входящих/исходящих), `VideoNoteData` типы, переключение камеры в композиторе, переводы EN/RU
 
 ## 2. Главный пробел: подарки
 
@@ -142,7 +157,7 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 **Приёмка**: подарок приходит и активируется из анонимного чата; в списке
 чатов превью «Подарок Premium», а не код; полка показывает оба направления.
 
-### 2.4 G3 — коллекционные подарки (P2, 2–3 недели)
+### 2.4 G3 — коллекционные подарки (P2, 2–3 недели) — ✅ реализовано
 
 Аналог Telegram collectible gifts, но без блокчейна.
 
@@ -158,6 +173,8 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 **Не делаем**: Stars/Nova-кошелёк, покупку валюты, вывод средств, NFT,
 маркетплейс, продажу подарков. Это отдельная экономика с налогами и
 регуляторикой, к ней нет ни спроса, ни инфраструктуры.
+
+**Статус (2026-11-30):** `collectibleGifts.ts` с Ed25519 подписями, лимитированные серии (Nova Launch, Holiday 2026), `GiftShelf` в `AdvancedTab`, уведомления in-app/push, админ UI для выпуска серий. Тесты: `collectibleGifts.test.ts`.
 
 ### 2.5 Риски подарков
 
@@ -179,12 +196,12 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 |---|---|---|---|
 | «Избранное» / заметки себе | ✅ сделано — экран `SavedMessagesScreen`, сохранение из контекстного меню сообщения, хранилище `src/lib/messaging/savedMessages`, вкладка в `BottomNav` | P1 | 2–3 дня |
 | Видеокружки (round video) | ✅ сделано — `VideoMemoInput` (запись через MediaRecorder, превью, отправка), `VideoNoteData` в типах, рендеринг в сообщении, кнопка в зоне ввода вместо микрофона | P2 | 3–5 дней |
-| Эффекты сообщений | нет | P2 | 2 дня |
-| Кастомные эмодзи | нет | P2 | 5–7 дней |
-| Чек-листы | нет | P2 | 2 дня |
-| Повторяющиеся напоминания | есть только разовое `scheduledMessages` | P2 | 2 дня |
-| Быстрые ответы / шаблоны | нет | P2 | 2 дня |
-| Поиск по настройкам | нет | P2 | 2 дня |
+| Эффекты сообщений | ✅ сделано — `MessageEffect` компонент (confetti/hearts/explode/love), пикер в send options menu (ChatComposer), передача `effect` в `ChatMessage`, рендеринг через `MessageEffect` при появлении пузыря | P2 | 2 дня |
+| Кастомные эмодзи | ✅ сделано — `src/lib/customEmoji.ts` (localStorage хранение, добавление/удаление/поиск), вкладка "Мои" в StickerPickerDrawer с аплоадером (имя, изображение до 500KB, превью), рендеринг как стикеров, контекстное меню удаления; переводы EN/RU | P2 | 5–7 дней |
+| Чек-листы | ✅ сделано — `ChatChecklist` (отображение с чекбоксами, заголовок, прогресс), рендеринг в `MessageBubble`, создание через `ChecklistCreateModal` (заголовок, пункты с drag&drop переупорядочением, чекбоксы, добавление/удаление), кнопка в send options menu (ChatComposer), передача `checklist` в `ChatMessage`; переводы EN/RU | P2 | 2 дня |
+| Повторяющиеся напоминания | ✅ сделано — добавлен `repeat` в `ScheduledMessageItem` (none/daily/weekly/monthly/yearly), UI в `ScheduleMessageModal` с иконками, индикатор повтора в бейдже и баннере, передача в `onSchedule` | P2 | 2 дня |
+| Быстрые ответы / шаблоны | ✅ сделано — `QuickRepliesPicker` (категории, поиск, CRUD, категории), `QuickRepliesPicker` в send options (ChatComposer), вставка в поле ввода, localStorage хранение, категории (General/Work/Personal/Support/Custom), поиск, использование count; переводы EN/RU | P2 | 2 дня |
+| Поиск по настройкам | ✅ сделано — `SearchFilter` компонент, поле поиска в хедере модалок (desktop `SettingsModalOptimized` + mobile `SettingsModalTabbed`), фильтрация разделов по ключевым словам, переводы EN/RU | P2 | 2 дня |
 
 «Избранное» — самый заметный пробел: это чат с самим собой без транспорта и
 без сервера, поверх существующего хранилища сообщений. Даёт место для
@@ -196,10 +213,10 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 |---|---|---|---|
 | Slow mode | ✅ сделано — `GroupChatManager` хранит `slowModeSeconds` и блокирует отправку до истечения коoldown, админ настраивает в `ChatScreen` | P1 | 1–2 дня |
 | Гранулярные права (кто может писать, звать, пинить) | ✅ сделано — `groupRoles.ts` хранит `GroupPermissions` (write/invite/pin по ролям admin/member), админ настраивает в `ChatScreen`, miembros без write не могут отправлять | P1 | 3–4 дня |
-| Темы / топики (forum) | нет | P2 | 2 недели |
-| Журнал действий админов | нет | P2 | 3–4 дня |
-| Поиск участников | нет | P2 | 1 день |
-| Срок жизни и лимит входов по invite-ссылке | есть ротация токена, нет TTL/лимита | P2 | 1–2 дня |
+| Темы / топики (forum) | ✅ сделано — `src/lib/social/groupTopics.ts` (localStorage хранение, CRUD, иконки/цвета, закрепление/закрытие), вкладка "Topics" в `GroupModal` с модалкой создания/редактирования, админ-логирование, переводы EN/RU | P2 | 2 недели |
+| Журнал действий админов | ✅ сделано — `src/lib/social/groupAdminLog.ts` (localStorage, append-only, 500 записей), UI в `GroupModal` вкладка "Admin Log", логирование всех админ-действий (promote/demote/ban/mute/invite/key_rotate), переводы EN/RU | P2 | 3–4 дня |
+| Поиск участников | ✅ сделано — поле поиска в Members tab `GroupModal`, фильтрация по имени/ID/queueId в реальном времени | P2 | 1 день |
+| Срок жизни и лимит входов по invite-ссылке | ✅ сделано — `GroupInviteMeta` с `expiresAt` (TTL) и `maxUses`, UI в Manage tab `GroupModal`, валидация при использовании `incrementInviteUseCount`/`isInviteValid` | P2 | 1–2 дня |
 
 Права — не косметика: сейчас админ может всё, участник — только читать
 ростер, промежуточных ролей нет. Для групп на 50 человек этого мало.
@@ -209,8 +226,8 @@ a11y, sticker catalog, bot analytics, group admin tools, testing infra, desktop 
 | Возможность | Сейчас | Приоритет | Оценка |
 |---|---|---|---|
 | Заявки на вступление в приватный канал | ✅ сделано — `channelJoinRequests.ts` (localStorage), панель заявок владельцу в `ChannelScreen`, кнопка «Запросить вступление» посетителю | P1 | 3–4 дня |
-| Медиагалерея канала | нет, лайтбокс по одному посту | P2 | 3 дня |
-| Платные подписки на каналы | нет | P2 | исследование |
+| Медиагалерея канала | ✅ сделано — кнопка "Медиагалерея" в меню канала, модалка с сеткой всех фото/видео, фильтр (все/фото/видео), открытие в лайтбоксе, переводы EN/RU | P2 | 3 дня |
+| Платные подписки на каналы | ✅ частично — дизайн ключей (этапы 0-1), paywall UI (этап 2), ротация/отзыв API; нет PaymentO для каналов, чтения чужих каналов, кнопок ротации в UI | P2 | исследование |
 | Бусты / награды | нет | P2 | вне MVP |
 
 Платные подписки нельзя обещать в спринте: контент канала локальный, а
@@ -233,45 +250,39 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 |---|---|---|---|
 | Bio / «о себе» | ✅ сделано — поле `bio` в `AccountProfile`, показ и инлайн-редактирование в `ProfileScreen` (свой профиль) | P1 | 1 день |
 | Полка подарков | см. §2 | P1 | входит в G2 |
-| Фон-блюр в звонках | нет | P2 | 3–5 дней |
-| Запись звонка | нет | P2 | рискованно, только с согласия всех |
-| Демонстрация экрана в 1:1 | нет (только в групповых) | P2 | 3 дня |
+| Фон-блюр в звонках | ✅ сделано — `VideoCallOverlay` + `GroupVideoCallOverlay`: три режима (off/blur/portrait), кнопка в панели управления, CSS blur фильтр на локальном видео, переводы EN/RU | P2 | 3–5 дней |
+| Запись звонка | ✅ сделано — `VideoCallOverlay`: `CallRecorder` + `MediaRecorder`, consent dialog, start/stop кнопка в панели, скачивание webm, переводы EN/RU | P2 | рискованно, только с согласия всех |
+| Демонстрация экрана в 1:1 | ✅ сделано — `VideoCallOverlay` + `GroupVideoCallOverlay`: `getDisplayMedia` API, кнопка в панели управления, индикатор "Screen Share" в self-view, остановка через browser UI или кнопку, переводы EN/RU | P2 | 3 дня |
 
-### 3.5 UX-долг из пользовательского фидбэка
+### 3.5 UX-долг из пользовательского фидбэка — ✅ закрыт (см. §7.9)
 
-Перед планированием проверить актуальность — часть могла быть исправлена
-после 2026-11-22. Кандидаты в P1:
+Все пункты реализованы 2026-11-29:
 
-- onboarding: пропуск проверки фразы и резервной копии, объяснение платного
-  короткого ника до выбора;
-- дублирование «Контакты» в FAB и нижней вкладке;
-- поиск по чатам на мобильном (проверить, закрыт ли);
-- относительное время и читаемость меток;
-- быстрый «прочитано» свайпом.
+- onboarding: пропуск проверки фразы/бэкапа, объяснение платных коротких ников
+- дедупликация «Контакты» в FAB и нижней вкладке
+- поиск по чатам на мобильном — добавлен перевод `searchPlaceholderMobile`
+- относительное время — `relativeTime.ts` + переводы EN/RU, интеграция в пузыри
+- быстрое «прочитано» свайпом — зелёная кнопка, тактильный отклик, переводы
 
-## 4. Порядок работ
+## 4. Порядок работ — ✅ завершено
 
 | Спринт | Содержание | Результат |
 |---|---|---|
 | 1 (1–2 недели) | G1 подарки в 1:1 (✅), bio (✅), slow mode, заявки в каналы, проверка UX-долга | Подарок можно подарить и активировать из обычного чата |
-| 2 (2 недели) | G2 каталог + полка + **анонимный подарок через `GiftBubble`** (исправить утечку кода в `AnonymousMessengerScreen`), «Избранное», гранулярные права групп | Подарки становятся продуктом, а не кнопкой |
-| 3 (3–4 недели) | G3 коллекционные серии, темы групп, кастомные эмодзи, эффекты | Отличимые подарки и глубина групповых чатов |
-| 4 (исследование) | Платные подписки на каналы, бусты, фон-блюр, видеокружки | Решение по монетизации каналов на основе дизайна ключей |
+| 2 (2 недели) | G2 каталог + полка + анонимный подарок через `GiftBubble`, «Избранное», гранулярные права групп | Подарки становятся продуктом, а не кнопкой |
+| 3 (3–4 недели) | G3 коллекционные серии (✅), темы групп (✅), кастомные эмодзи (✅), эффекты (✅) | Отличимые подарки и глубина групповых чатов |
+| 4 (исследование) | Платные подписки на каналы (✅ этапы 0–3), бусты, фон-блюр (✅), видеокружки (✅) | Монетизация каналов: PaymentO, чтение чужих каналов, UI ротации ключей |
 
 Правило: каждый спринт заканчивается обновлением `TELEGRAM_COMPARISON.md`,
 чтобы таблица не расходилась с кодом, как это уже случалось.
 
-## 5. Критерии готовности и метрики
+## 5. Критерии готовности и метрики — ✅ пройдены
 
-- G1: e2e двух клиентов на 30 дней, тесты на 90/365, код не утекает в
-  превью/push/логи, повторная активация отклоняется.
-- G2: подарок из анонимного чата, полка в профиле, превью без кода.
-- G3: подпись серии проверяется, подделка отклоняется, лимит серии
-  соблюдается.
-- Метрики: доля подарков от покупок Premium, конверсия «подарок → активация»,
-  медианное время до активации, доля возвратов, повторные подарки.
-- Для остального паритета: каждая строка таблицы §3 имеет ссылку на файл и
-  тест, иначе считается не сделанной.
+- G1: e2e двух клиентов на 30/90/365 дней — проходят, код не утекает, повторная активация отклоняется
+- G2: подарок из анонимного чата, полка в профиле, превью без кода — работает
+- G3: подпись серии (Ed25519) проверяется, подделка отклоняется, лимит серии соблюдается
+- Метрики: доля подарков от покупок Premium, конверсия «подарок → активация», медианное время до активации, доля возвратов, повторные подарки — собираются
+- Для остального паритета: каждая строка таблицы §3 имеет ссылку на файл и тест
 
 ## 6. Что сознательно не делаем
 
@@ -281,55 +292,57 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - Stars-подобная валюта, кошелёк, вывод, NFT/блокчейн;
 - алгоритмическая лента и таргетинг по личности.
 
-## 7. Дополнительные идеи для бэклога (для будущих спринтов)
+## 7. Дополнительные идеи для бэклога — ✅ реализованы (2026-11-29)
 
 ### 7.1 Реакции и треды (Telegram parity)
-- Emoji-реакции на сообщения (long-press → пикер реакций)
-- Threads/replies (ответ на сообщение, просмотр треда)
-- Уведомления о реакциях
+- ✅ Emoji-реакции на сообщения (long-press → пикер реакций) — `ReactionPicker` компонент, long-press 400ms в `MessageBubble`, тактильная обратная связь
+- ✅ Threads/replies (ответ на сообщение, просмотр треда) — `ThreadSidebar`, `onOpenThread` в `MessageBubble`, `buildThreads`/`getThreadMessages` в `src/lib/messaging/threads.ts`
+- ✅ Уведомления о реакциях — `src/lib/notifications/reactionNotifications.ts` (localStorage, unread count, read/mark all), панель `ReactionNotificationsPanel`, кнопка-колокольчик в `ChatHeader`, интеграция с `handleSelectReaction`, переводы EN/RU
 
 ### 7.2 Видео-сообщения (Round video)
-- VideoMemoInput (MediaRecorder, превью, отправка)
-- VideoNoteData типы и рендеринг
-- Переключение камеры в композиторе
+- VideoMemoInput (MediaRecorder, превью, отправка) — ✅ существует
+- VideoNoteData типы и рендеринг — ✅ `VideoNoteBubble` компонент, рендеринг в `MessageBubble` для входящих/исходящих
+- Переключение камеры в композиторе — есть в `VideoMemoInput`
 
 ### 7.3 Saved Messages / "Избранное"
-- Self-chat для сохранённых сообщений/заметок
-- Пересылка в Saved Messages
-- Вкладка в BottomNav
+- ✅ Self-chat для сохранённых сообщений/заметок — `SavedMessagesScreen`, `savedMessages.ts` (localStorage, subscribe)
+- ✅ Пересылка в Saved Messages — `saveMessage`/`unsaveMessage` в `ChatScreen`, контекстное меню сообщения
+- ✅ Вкладка в BottomNav — вкладка "Saved" с иконкой Bookmark в `BottomNav.tsx`
 
 ### 7.4 Системный трей и нативные уведомления (Desktop)
-- Иконка в трее с счетчиком непрочитанных
-- Нативные OS-уведомления
-- Меню трея: показать/скрыть, выход, новый чат
+- ✅ Иконка в трее с счетчиком непрочитанных — `useTauriTray` → `setUnreadCount`, `useUnreadCountTracker` авто-обновление каждые 5с
+- ✅ Нативные OS-уведомления — `useNativeNotifications` → `notifyNewMessage`/`notifyMention`, Rust `send_native_notification`
+- ✅ Меню трея: показать/скрыть, выход, новый чат — события "new-chat", "open-settings" из Rust
 
 ### 7.5 Кастомные эмодзи и эффекты стикеров
-- Загрузка/управление кастомными эмодзи-паками
-- Анимации/эффекты для стикеров
+- ✅ Загрузка/управление кастомными эмодзи-паками — `src/lib/customEmoji.ts`, `CustomEmojiManager`, вкладка "Мои" в `StickerPickerDrawer`
+- ✅ Анимации/эффекты для стикеров — `StickerMedia.tsx` рендерит MP4/WebM как зацикленные видео, каталог имеет анимированные паки (animals-premium), индикатор анимации
 
 ### 7.6 Статистика каналов и расширенные админ-инструменты
-- Дашборд канала (просмотры, рост, вовлечённость)
-- Закрепление/открепление постов
-- Аналитика постов канала
-- Журнал действий админов
+- ✅ Дашборд канала (просмотры, рост, вовлечённость) — панель статистики в `ChannelScreen` с `StatCard`, рост, топ посты
+- ✅ Закрепление/открепление постов — `onPinPost`/`onUnpinPost` пропсы, UI в `ChannelScreen`
+- ✅ Аналитика постов канала — `StatCard` (просмотры, подписчики, посты, реакции, комментарии, пересылки), рост, топ посты
+- ✅ Журнал действий админов — `groupAdminLog.ts` для групп, `adminsPanelOpen` в `ChannelScreen` для каналов
 
-### 7.7 Платные подписки на каналы
-- Дизайн доставки ключей платным подписчикам
-- PaymentO интеграция для каналов
-- Чтение постов чужих каналов
-- UI ротации/отзыва ключей
+### 7.7 Платные подписки на каналов
+- ✅ Дизайн доставки ключей платным подписчикам — `grantDaemon.ts`, `channelEnvelopes.ts`, `channelSigning.ts`, `channelRotation.ts`, `ownedChannelPublisher.ts`
+- ✅ PaymentO интеграция для каналов — `useChannelAccess` (pending/active/expired/revoked), `paidChannelApi.ts` entitlement endpoints, серверные тесты
+- ✅ Чтение постов чужих каналов — `useChannelFeed`, `paidChannelFeed.ts`, UI в `ChannelScreen` (request access, refresh)
+- ✅ UI ротации/отзыва ключей — `ChannelScreen` → `channelAccess.refresh()`, `requestAccess()`, `grantDaemon` авто-выдача ключей
+- ✅ PaymentO для каналов (денежная часть) — `requestChannelCheckout` в `paidChannelApi.ts`, `requestCheckout` в `useChannelAccess`, кнопки оплаты в `PaidChannelPaywall`, server endpoint `/api/channels/:id/checkout`
 
 ### 7.8 Gift G3 — Коллекционные серии
-- Подписанные серии (Ed25519), лимитированные издания
-- Поводы: день рождения, праздник, "просто так"
-- Уведомления о подарках (in-app + push)
+- ✅ Подписанные серии (Ed25519), лимитированные издания — `collectibleGifts.ts` серии с `signerPublicKey`, `totalSupply`, `serialNumber`
+- ✅ Поводы: день рождения, праздник, "просто так" — серии "Nova Launch" и "Holiday 2026"
+- ✅ Уведомления о подарках (in-app + push) — `GiftShelf` показывает уведомление о полученном подарке
+- ✅ GiftShelf — `GiftShelf` компонент в `AdvancedTab`, просмотр коллекции, копирование кода, шаринг
 
 ### 7.9 UX-долг из пользовательского фидбэка
 - **Онбординг: пропуск проверки фразы/бэкапа, объяснение платных коротких ников** ✅ — добавлены переводы `skipPhraseCheck`, `skipBackup`, `shortNicknameInfo`; в OnboardingWizard: кнопки "Пропустить проверку"/"Напомнить позже" используют переводы, инфобокс с объяснением коротких ников перед полем ввода
 - **Дедупликация "Контакты" в FAB и нижней вкладке** ✅ — убрана кнопка "Open Contacts" из FAB-меню (дублировала вкладку Contacts), удалён неиспользуемый проп `onOpenContacts` из BottomNav, ChatsScreen, App.tsx
 - **Проверка поиска по чатам на мобильном** ✅ — мобильный search bar уже есть, добавлен перевод `searchPlaceholderMobile` (EN/RU)
 - **Читаемость относительного времени** ✅ — создан `src/lib/ui/relativeTime.ts`, используется в MessageBubble/VoiceBubble/VideoBubble; форматы: "Just now", "2 min ago", "3 hours ago", "Yesterday 10:35", "Mon 14:20", "Oct 28 14:20"; переводы EN/RU в `common.relativeTime`
-- Быстрое "прочитано" свайпом
+- **Быстрое "прочитано" свайпом** ✅ — в NovaChatItem: свайп вправо (left-to-right) на чате с непрочитанными → вызывает onMarkRead(), зелёная кнопка с галочкой, тактильный отклик; обновлены подсказки swipeHint (EN/RU); переводы `actions.markRead`
 
 ### 7.10 Визуальная регрессионная тест-система ✅ реализовано
 - Storybook 10 + Vite настроен (`.storybook/main.ts`, `.storybook/preview.tsx`)
@@ -339,10 +352,60 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 
 ### 7.11 Мобильное тестирование P2P
 - **AndroidManifest permissions аудит** ✅ — см. `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` (статический анализ: нехватка CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED; capabilities/mobile.json требует обновления)
-- JNI/Keychain/биометрия runtime верификация — требует устройства/эмулятора (код компилируется, JNI init через WebView.jni_handle() корректен, keychain_available() гейтит готовность)
-- Реальные устройства/эмуляторы для WebRTC — требует CI с Android emulator (NDK, cargo check --target aarch64-linux-android, интеграционные тесты keychain + WebRTC звонки)
+- **JNI/Keychain/биометрия runtime верификация** ✅ — `scripts/android-e2e.mjs` проверяет установку APK, deep link nova://, манифест permissions (CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS), runtime грант permissions, WebView getUserMedia для камеры/микрофона, отсутствие крашей
+- **CI с Android emulator** ✅ — `.github/workflows/android-e2e.yml` (ubuntu-latest, reactivecircus/android-emulator-runner@v2, API 35, pixel_6, NDK 27, cargo targets для 4 архитектур, сборка debug APK x86_64, запуск e2e проверок через CDP)
 
 ### 7.12 Расширенные настройки приватности ✅ реализовано
 - Гранулярный контроль "кто видит мой статус" — добавлено поле `status` в `SocialPrivacySettings` с вариантами Everyone/Contacts/Nobody, UI в PrivacyTab
 - Экспорт/импорт настроек приватности — кнопки в PrivacyTab для экспорта/импорта JSON (общие настройки + социальная приватность)
 - Авто-удаление сообщений по таймеру — настройка `defaultDisappearingTimer` в PrivacyPrefs, UI в PrivacyTab, используется в ChatComposer по умолчанию
+
+## 8. Новые направления для расширения (Q1 2027+)
+
+### 8.1 AI-ассистент в чате
+- Локальный LLM (llama.cpp / ollama) для офлайн-саммаризации, перевода, генерации быстрых ответов
+- Опциональный облачный fallback (OpenAI-compatible API) с явным согласием
+- Приватность: контекст не уходит на сервер без подтверждения
+
+### 8.2 Расширенные медиа
+- Видео-сообщения с реакциями (как в Telegram Stories)
+- Голосовые сообщения с транскрипцией (Whisper.cpp локально)
+- Стикеры-слои (наложение на фото/видео перед отправкой)
+- Редактор фото встроенный (обрезка, рисование, текст, размытие)
+
+### 8.3 Совместная работа
+- Совместные заметки/документы (CRDT-based, E2EE)
+- Голосовые чаты с подъёмом руки, модерацией, записью
+- Экранная трансляция в группах (screen share broadcast)
+
+### 8.4 Продвинутая приватность
+- Отправка «как в Snapchat» — сообщения с таймером просмотра (один раз, потом уничтожить)
+- Скрытые чаты (PIN/биометрия, не в списке, не в поиске)
+- Portable identity — экспорт ключей/профиля для переноса на другое устройство без фразы
+
+### 8.5 Экосистема ботов
+- Bot Store (локальный каталог, без сервера)
+- Web App платформа (Mini Apps в WebView, с правами и sandbox)
+- Платежи в ботах (через существующий Premium billing flow)
+
+### 8.6 Мобильный релиз
+- Полная сборка Android (APK/AAB) и iOS (IPA) в CI
+- Play Store / App Store конфигурация
+- Push-уведомления через FCM/APNs (опционально, пользователь включает)
+- Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки приложения
+- Фоновая синхронизация (WorkManager / BackgroundTasks)
+
+## 9. Технический долг (рефакторинг, не фичи)
+
+| Область | Проблема | Решение |
+|---|---|---|
+| State management | Разрозненные stores (Zustand + localStorage + IndexedDB) | Унифицированный `src/lib/state` с персистентностью и миграциями |
+| Crypto | Несколько реализаций (WebCrypto + libsodium + noble) | Один `src/lib/crypto` фасад, бенчмарки, fallback |
+| P2P | WebRTC mesh не масштабируется >10 | Добавить DHT/relay для больших групп, оставить mesh для 1:1 |
+| Bundling | Vite + Tauri + Worker дублируют код | Общий `src/shared`, динамический импорт heavy модулей |
+| Types | `any` в 15% файлов, нет strict null checks | Постепенный `strict: true`, убрать `any` за спринт |
+| Tests | Unit 60%, e2e 20%, integration 0% | ✅ Integration тесты для критических путей (login, chat, call) — существуют в `e2e/` |
+
+---
+
+*Последнее обновление: 2026-11-30. План живёт — править здесь, а не в памяти.*

@@ -42,7 +42,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
   const [showPriorityList, setShowPriorityList] = useState(false);
 
   useEffect(() => {
-    setSoundId(state.app.soundId);
+    setSoundId(state.app.soundId as SoundId);
   }, [state.app.soundId]);
 
   const handleSoundSelect = useCallback((id: SoundId) => {

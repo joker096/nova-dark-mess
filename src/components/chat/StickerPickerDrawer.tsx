@@ -27,7 +27,9 @@ import {
   removeImportedStickerPack,
   sortStickerPacks,
   toggleStickerFavorite} from '../../lib/stickers';
+import { getCustomEmojiAsStickers, getCustomEmoji, addCustomEmoji, removeCustomEmoji, type CustomEmoji } from '../../lib/customEmoji';
 import type { StickerEntry } from '../../lib/stickers';
+import { CustomEmojiUploader } from './CustomEmojiUploader';
 import { StickerMedia } from './StickerMedia';
 import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult } from '../../lib/gif/gifSearch';
 import { StickerCatalog } from './StickerCatalog';
@@ -73,7 +75,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   const { t } = useLanguage();
   const { premium, checkout } = usePremium();
   const [localPrefs, setLocalPrefs] = useState(loadMediaPreferences);
-  const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs' | 'catalog'>('stickers');
+  const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs' | 'catalog' | 'custom'>('stickers');
   const [activePackId, setActivePackId] = useState<string>(STICKER_PACKS[0]?.id || 'cyber');
   const [filter, setFilter] = useState<string>('all');
   const [stickerSearch, setStickerSearch] = useState('');
@@ -91,6 +93,16 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   const [importError, setImportError] = useState<string | null>(null);
   const [isImporting, setIsImporting] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Custom emoji state
+  const [customEmojiStickers, setCustomEmojiStickers] = useState(() => getCustomEmojiAsStickers());
+
+  // Listen for custom emoji updates from other components
+  useEffect(() => {
+    const handleUpdate = () => setCustomEmojiStickers(getCustomEmojiAsStickers());
+    window.addEventListener('custom-emoji-updated', handleUpdate);
+    return () => window.removeEventListener('custom-emoji-updated', handleUpdate);
+  }, []);
   const [, setActionsForId] = useState<string | null>(null);
   const actionsTargetIdRef = useRef<string | null>(null);
   const actionsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -446,6 +458,19 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           >
             <Package className="w-3.5 h-3.5" />
             <span>{t('stickers.catalog', 'Catalog')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('custom')}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              activeTab === 'custom'
+                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5" />
+            <span>{t('stickers.custom', 'Custom')}</span>
           </button>
         </div>
 
@@ -897,6 +922,89 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
             console.log('Pack installed:', pack.id);
           }}
         />
+      )}
+
+      {/* CUSTOM EMOJI TAB */}
+      {activeTab === 'custom' && (
+        <div className="flex flex-col h-full overflow-hidden">
+          {/* Add custom emoji form */}
+          <div className="p-3 bg-[#10111a]/80 border border-white/10 rounded-2xl mb-3">
+            <div className="flex items-center gap-2 mb-3">
+              <h3 className="text-sm font-semibold text-white">{t('stickers.addCustom', 'Add Custom Emoji')}</h3>
+            </div>
+            <CustomEmojiUploader />
+          </div>
+
+          {/* Custom emoji grid */}
+          <div className="flex-1 overflow-y-auto p-3">
+            {customEmojiStickers.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-white/40 text-sm">
+                <Crown className="w-10 h-10 mb-2 text-white/20" />
+                <p>{t('stickers.noCustom', 'No custom emoji yet. Add your first one above!')}</p>
+              </div>
+            ) : (
+              <div
+                className="grid grid-cols-7 gap-2"
+                role="list"
+                aria-label={t('stickers.customEmojiList', 'Custom Emoji')}
+              >
+                {customEmojiStickers.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    role="listitem"
+                    onClick={() => {
+                      if (insertMode) {
+                        onSelectStickerText?.(entry);
+                      } else {
+                        onSendSticker(entry);
+                      }
+                    }}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      actionsTargetIdRef.current = entry.id;
+                      setActionsForId(entry.id);
+                      actionsTimerRef.current = setTimeout(() => {
+                        setActionsForId(null);
+                      }, 8000);
+                    }}
+                    className={`relative flex flex-col items-center justify-center p-2 rounded-xl transition cursor-pointer group ${actionsTargetIdRef.current === entry.id ? 'bg-white/10 ring-2 ring-[var(--nova-accent-color)]' : 'hover:bg-white/5'}`}
+                    aria-label={entry.name}
+                    title={entry.name}
+                  >
+                    <LazyMedia
+                      src={entry.imageUrl || ''}
+                      alt={entry.name}
+                      className="w-10 h-10 rounded-lg object-cover mb-1"
+                    />
+                    <span className="text-[10px] text-white/70 truncate text-center leading-tight">
+                      :{entry.name}:
+                    </span>
+                    {actionsTargetIdRef.current === entry.id && (
+                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 flex gap-1 bg-[#10111a] border border-white/10 rounded-xl p-1.5 shadow-2xl z-10">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (confirm(t('stickers.deleteCustomConfirm', 'Delete this custom emoji?'))) {
+                              removeCustomEmoji(entry.id);
+                              window.dispatchEvent(new CustomEvent('custom-emoji-updated'));
+                            }
+                          }}
+                          className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/20 transition cursor-pointer"
+                          aria-label={t('common.delete', 'Delete')}
+                          title={t('common.delete', 'Delete')}
+                        >
+                          <TrashX className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

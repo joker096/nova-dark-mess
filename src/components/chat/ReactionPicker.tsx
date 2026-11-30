@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { IconSend as Send, IconX as X, IconSearch as Search, IconMoodSmile as Smile, IconHeart as Heart, IconFire as Fire, IconThumbsUp as ThumbsUp, IconThumbsDown as ThumbsDown, IconPartyPopper as PartyPopper, IconPoop as Poop, IconPray as Pray, IconClap as Clap } from '@tabler/icons-react';
+import { IconSend as Send, IconX as X, IconSearch as Search, IconMoodSmile as Smile, IconHeart as Heart, IconCampfire as Fire, IconThumbUp as ThumbsUp, IconThumbDown as ThumbsDown, IconSparkles as PartyPopper, IconPoo as Poop, IconPray as Pray, IconHeartHandshake as Clap } from '@tabler/icons-react';
 import { LazyMedia } from '../LazyMedia';
 import { StickerData } from '../../types/messenger';
 

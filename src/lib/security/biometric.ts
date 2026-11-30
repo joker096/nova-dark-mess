@@ -122,7 +122,7 @@ export async function registerBiometricCredential(): Promise<string | null> {
         authenticatorSelection: {
           authenticatorAttachment: 'platform',
           userVerification: 'required',
-          residentKey: 'preferred',
+          residentKey: 'required',
         },
         timeout: 60_000,
         attestation: 'none',

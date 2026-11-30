@@ -11,6 +11,7 @@ import {
   fetchChannelEntitlement,
   fetchChannelEnvelope,
   requestChannelAccess,
+  requestChannelCheckout,
 } from '../lib/channels/paidChannelApi';
 import { verifyChannelCertificate } from '../lib/channels/channelSigning';
 import {
@@ -34,6 +35,7 @@ export interface ChannelAccessState {
   busy: boolean;
   error: string | null;
   requestAccess: (plan?: string) => Promise<void>;
+  requestCheckout: (plan: string) => Promise<void>;
   refresh: () => Promise<void>;
   /** Downloads and opens the envelope for `epoch`; the key stays in memory. */
   unlockEpoch: (epoch: number) => Promise<Uint8Array | null>;
@@ -111,6 +113,28 @@ export function useChannelAccess(channelId: string | undefined): ChannelAccessSt
     }
   }, [channelId]);
 
+  const requestCheckout = useCallback(
+    async (plan: string) => {
+      if (!channelId) throw new Error('channel is required');
+      if (!canSealChannelPosts(identity)) throw new Error('identity is not available');
+      setBusy(true);
+      setError(null);
+      try {
+        const result = await requestChannelCheckout({ identity, channelId, plan });
+        // Open the payment URL in a new tab
+        if (typeof window !== 'undefined') {
+          window.open(result.url, '_blank', 'noopener,noreferrer');
+        }
+      } catch (err) {
+        setError(messageOf(err));
+        throw err;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [channelId, identity],
+  );
+
   const unlockEpoch = useCallback(
     async (epoch: number): Promise<Uint8Array | null> => {
       if (!channelId || !canSealChannelPosts(identity)) return null;
@@ -164,6 +188,7 @@ export function useChannelAccess(channelId: string | undefined): ChannelAccessSt
     busy,
     error,
     requestAccess,
+    requestCheckout,
     refresh,
     unlockEpoch,
   };
