@@ -100,7 +100,7 @@ fn parse_target(url: &str) -> Result<Target, String> {
     let rest = url
         .strip_prefix("http://")
         .ok_or_else(|| "only http:// .onion endpoints are supported".to_string())?;
-    if rest.contains('@') || rest.contains(char::is_whitespace) {
+    if rest.contains('@') || rest.contains(char::is_whitespace) || rest.contains('\r') || rest.contains('\n') {
         return Err("invalid onion URL".to_string());
     }
     let (authority, path) = match rest.find('/') {
@@ -120,8 +120,11 @@ fn parse_target(url: &str) -> Result<Target, String> {
         None => (authority, 80),
     };
     let host = host.to_ascii_lowercase();
-    if host.len() < 7 || !host.ends_with(".onion") || host.contains(char::is_whitespace) {
+    if host.len() < 7 || !host.ends_with(".onion") || host.contains(char::is_whitespace) || host.contains('\r') || host.contains('\n') {
         return Err("Tor transport requires a .onion hostname".to_string());
+    }
+    if path.contains('\r') || path.contains('\n') {
+        return Err("invalid onion URL: path contains newline".to_string());
     }
     Ok(Target {
         host,

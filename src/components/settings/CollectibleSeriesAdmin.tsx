@@ -77,6 +77,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
     rarity: 'common' as GiftRarity,
     totalSupply: 100,
     plan: 'premium_30' as GiftPlanId,
+    edition: 1,
     imageUrl: '',
     animationUrl: '',
     signWithKey: false,
@@ -154,6 +155,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
         signature: '',
         plan: createForm.plan,
         createdAt: now,
+        edition: createForm.edition,
         imageUrl: createForm.imageUrl || undefined,
         animationUrl: createForm.animationUrl || undefined,
       };
@@ -176,6 +178,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
           creatorPublicKey: bufferToBase64(publicKey),
           plan: seriesData.plan,
           createdAt: seriesData.createdAt,
+          edition: seriesData.edition,
           imageUrl: seriesData.imageUrl,
           animationUrl: seriesData.animationUrl,
         };
@@ -195,6 +198,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
         rarity: 'common',
         totalSupply: 100,
         plan: 'premium_30',
+        edition: 1,
         imageUrl: '',
         animationUrl: '',
         signWithKey: false,
@@ -631,7 +635,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1">{t('gift.totalSupply', { defaultValue: 'Total Supply' })}</label>
                 <Input
@@ -652,6 +656,17 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
                 >
                   {PLANS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
                 </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">{t('gift.edition', { defaultValue: 'Edition' })}</label>
+                <Input
+                  type="number"
+                  value={createForm.edition}
+                  onChange={(e) => setCreateForm(prev => ({ ...prev, edition: parseInt(e.target.value) || 1 }))}
+                  min={1}
+                  max={100}
+                  className="w-full"
+                />
               </div>
             </div>
 

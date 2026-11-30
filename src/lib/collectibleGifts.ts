@@ -22,6 +22,8 @@ export interface CollectibleGiftSeries {
   signature: string;
   plan: GiftPlanId;
   createdAt: number;
+  /** Edition number for this series (e.g., 1 for first edition) */
+  edition: number;
   imageUrl?: string;
   animationUrl?: string;
 }
@@ -35,6 +37,12 @@ export interface CollectibleGift {
   claimedBy?: string;
   claimedAt?: number;
   createdAt: number;
+  /** Edition number (matches series edition) */
+  edition: number;
+  /** Timestamp when this gift was issued */
+  issuedAt: number;
+  /** Hash of the owner's device (pseudonym, not fingerprint) */
+  ownerDeviceHash?: string;
   /** Ed25519 signature (base64) over the gift data */
   signature: string;
 }
@@ -52,6 +60,8 @@ export interface SignedSeriesPayload {
   creatorPublicKey: string;
   plan: GiftPlanId;
   createdAt: number;
+  /** Edition number for this series */
+  edition: number;
   imageUrl?: string;
   animationUrl?: string;
 }
@@ -64,6 +74,10 @@ export interface SignedGiftPayload {
   code: string;
   plan: GiftPlanId;
   createdAt: number;
+  /** Edition number (matches series edition) */
+  edition: number;
+  /** Timestamp when this gift was issued */
+  issuedAt: number;
 }
 
 const SERIES_PREFIX = 'nova_collectible_series_';
@@ -86,6 +100,7 @@ export async function verifySeriesSignature(series: CollectibleGiftSeries): Prom
       creatorPublicKey: series.creatorPublicKey,
       plan: series.plan,
       createdAt: series.createdAt,
+      edition: series.edition,
       imageUrl: series.imageUrl,
       animationUrl: series.animationUrl,
     };
@@ -108,6 +123,8 @@ export async function verifyGiftSignature(gift: CollectibleGift, series: Collect
       code: gift.code,
       plan: gift.plan,
       createdAt: gift.createdAt,
+      edition: gift.edition,
+      issuedAt: gift.issuedAt,
     };
     const message = new TextEncoder().encode(JSON.stringify(payload));
     const publicKey = base64ToBuffer(series.creatorPublicKey);
@@ -183,16 +200,20 @@ export async function createCollectibleGift(
   seriesId: string,
   serialNumber: number,
   creatorFingerprint: string,
-  creatorPrivateKey: string // base64 Ed25519 private key
+  creatorPrivateKey: string, // base64 Ed25519 private key
+  edition: number = 1
 ): Promise<CollectibleGift> {
+  const now = Date.now();
   const code = `NOVA-COLLECTIBLE-${seriesId.slice(0, 8)}-${serialNumber.toString().padStart(4, '0')}-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
   const gift: Omit<CollectibleGift, 'signature'> = {
-    id: `gift_${Date.now()}_${serialNumber}`,
+    id: `gift_${now}_${serialNumber}`,
     seriesId,
     serialNumber,
     code,
     plan: 'premium',
-    createdAt: Date.now(),
+    createdAt: now,
+    edition,
+    issuedAt: now,
   };
 
   // Sign the gift data
@@ -203,6 +224,8 @@ export async function createCollectibleGift(
     code: gift.code,
     plan: gift.plan,
     createdAt: gift.createdAt,
+    edition: gift.edition,
+    issuedAt: gift.issuedAt,
   };
   const message = new TextEncoder().encode(JSON.stringify(payload));
   const privateKey = base64ToBuffer(creatorPrivateKey);
@@ -217,7 +240,7 @@ export async function generateSeriesGifts(
 ): Promise<CollectibleGift[]> {
   const gifts: CollectibleGift[] = [];
   for (let i = 1; i <= series.totalSupply; i++) {
-    gifts.push(await createCollectibleGift(series.id, i, series.creatorFingerprint, creatorPrivateKey));
+    gifts.push(await createCollectibleGift(series.id, i, series.creatorFingerprint, creatorPrivateKey, series.edition));
   }
   return gifts;
 }
@@ -229,7 +252,7 @@ export function generateSeriesGiftsSync(
 ): CollectibleGift[] {
   const gifts: CollectibleGift[] = [];
   for (let i = 1; i <= series.totalSupply; i++) {
-    gifts.push(createCollectibleGiftSync(series.id, i, creatorFingerprint));
+    gifts.push(createCollectibleGiftSync(series.id, i, creatorFingerprint, series.edition));
   }
   return gifts;
 }
@@ -238,21 +261,25 @@ export function generateSeriesGiftsSync(
 export function createCollectibleGiftSync(
   seriesId: string,
   serialNumber: number,
-  creatorFingerprint: string
+  creatorFingerprint: string,
+  edition: number = 1
 ): CollectibleGift {
+  const now = Date.now();
   const code = `NOVA-COLLECTIBLE-${seriesId.slice(0, 8)}-${serialNumber.toString().padStart(4, '0')}-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
   return {
-    id: `gift_${Date.now()}_${serialNumber}`,
+    id: `gift_${now}_${serialNumber}`,
     seriesId,
     serialNumber,
     code,
     plan: 'premium',
-    createdAt: Date.now(),
-    signature: `${creatorFingerprint.slice(0, 16)}:${serialNumber}:${Date.now()}`,
+    createdAt: now,
+    edition,
+    issuedAt: now,
+    signature: `${creatorFingerprint.slice(0, 16)}:${serialNumber}:${now}`,
   };
 }
 
-export function claimGift(seriesId: string, giftCode: string, claimerFingerprint: string): CollectibleGift | null {
+export function claimGift(seriesId: string, giftCode: string, claimerFingerprint: string, deviceHash?: string): CollectibleGift | null {
   const gifts = getGiftsForSeries(seriesId);
   const giftIndex = gifts.findIndex(g => g.code === giftCode);
   if (giftIndex === -1) return null;
@@ -264,6 +291,7 @@ export function claimGift(seriesId: string, giftCode: string, claimerFingerprint
     ...gift,
     claimedBy: claimerFingerprint,
     claimedAt: Date.now(),
+    ownerDeviceHash: deviceHash,
   };
   saveGiftsForSeries(seriesId, gifts);
   return gifts[giftIndex];

@@ -1351,12 +1351,24 @@ app.post('/api/collectible/claim', collectibleLimiter, (req, res) => {
     if (!verifyEd25519Signature(series.creatorPublicKey, message, gift.signature)) {
       return res.status(400).json({ ok: false, error: 'invalid gift signature' });
     }
-    // Claim the gift
+    // Claim the gift - update gift with ownerDeviceHash and edition if missing
     claims[gift.id] = device;
     saveCollectibleClaims(seriesId, claims);
     series.claimedCount = Object.keys(claims).length;
     saveCollectibleSeries(series);
-    res.json({ ok: true, gift: { ...gift, claimedBy: device, claimedAt: Date.now() } });
+    // Update the gift in gifts.json with ownerDeviceHash
+    const gifts = loadCollectibleGifts(seriesId);
+    const giftIndex = gifts.findIndex(g => g.id === gift.id);
+    if (giftIndex !== -1) {
+      gifts[giftIndex] = {
+        ...gifts[giftIndex],
+        ownerDeviceHash: device,
+        edition: gifts[giftIndex].edition || series.edition || 1,
+        issuedAt: gifts[giftIndex].issuedAt || gifts[giftIndex].createdAt,
+      };
+      saveCollectibleGifts(seriesId, gifts);
+    }
+    res.json({ ok: true, gift: { ...gift, claimedBy: device, claimedAt: Date.now(), ownerDeviceHash: device, edition: gift.edition || series.edition || 1 } });
   } catch (err) {
     console.error('[collectible] claim failed', err);
     res.status(500).json({ ok: false, error: 'internal error' });
