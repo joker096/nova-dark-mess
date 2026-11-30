@@ -501,14 +501,10 @@ export default function App() {
   useEffect(() => {
     applyAppTheme(readAppTheme());
     applyFontSize(readFontSize());
-    try {
-      const saved = localStorage.getItem('nova_accent_color') || ACCENT_COLORS.default;
-      applyAccentColor(saved);
-    } catch {
-      applyAccentColor(ACCENT_COLORS.default);
-    }
+    const saved = settingsState?.app?.accentColor || ACCENT_COLORS.default;
+    applyAccentColor(saved);
     applyContactOverrides();
-  }, []);
+  }, [settingsState]);
 
   // Follow a switch to another local account. The active profile (history,
   // drafts, encryption journal, folders) is read from localStorage on read, so

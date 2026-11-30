@@ -336,6 +336,7 @@ export interface SettingsState extends Record<string, unknown> {
     soundId: string;
     wallpaperId: string;
     wallpaperIntensity: number;
+    accentColor: string;
   };
   privacy: {
     metadataMinimization: boolean;
@@ -486,6 +487,7 @@ export const createSettingsStore = () => createStateStore<SettingsState>({
       soundId: 'nova',
       wallpaperId: 'neon-nebula',
       wallpaperIntensity: 70,
+      accentColor: '#8b5cf6',
     },
     privacy: {
       metadataMinimization: false,

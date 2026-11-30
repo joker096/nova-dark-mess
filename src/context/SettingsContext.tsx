@@ -96,6 +96,7 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
         soundId: 'nova',
         wallpaperId: 'neon-nebula',
         wallpaperIntensity: 70,
+        accentColor: '#ff4e18',
       },
       privacy: {
         metadataMinimization: false,
