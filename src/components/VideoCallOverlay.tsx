@@ -266,7 +266,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       // Start screen sharing
       try {
         const stream = await navigator.mediaDevices.getDisplayMedia({
-          video: { cursor: 'always' },
+          video: { cursor: 'always' } as MediaTrackConstraints,
           audio: true,
         });
         setScreenStream(stream);

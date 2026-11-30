@@ -385,19 +385,20 @@ export function useKeyboardShortcuts(
   React.useEffect(() => {
     if (!enabled) return;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: Event) => {
+      const ke = e as KeyboardEvent;
       const activeElement = document.activeElement as HTMLElement | null;
       if (activeElement && (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA' || activeElement.isContentEditable)) {
         return;
       }
 
-      const key = e.key.toLowerCase();
-      const modifier = e.ctrlKey || e.metaKey ? 'ctrl+' : e.shiftKey ? 'shift+' : e.altKey ? 'alt+' : '';
+      const key = ke.key.toLowerCase();
+      const modifier = ke.ctrlKey || ke.metaKey ? 'ctrl+' : ke.shiftKey ? 'shift+' : ke.altKey ? 'alt+' : '';
       const combo = `${modifier}${key}`;
 
       const handler = shortcuts[combo] || shortcuts[key];
       if (handler) {
-        e.preventDefault();
+        ke.preventDefault();
         handler();
       }
     };

@@ -152,14 +152,20 @@ describe('server: WebRTC signaling', () => {
     };
   };
 
-const authenticate = async (socket, keypair) => {
+interface TestKeypair {
+  privateKey: string;
+  publicKey: string;
+  fingerprint: string;
+}
+
+const authenticate = async (socket: WebSocket, keypair: TestKeypair) => {
     return new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('auth timeout')), 5000);
       
       // First, request an auth challenge from the server
       socket.send(JSON.stringify({ type: 'auth-challenge' }));
       
-      socket.on('message', (raw) => {
+      socket.on('message', (raw: Buffer) => {
         const text = String(raw);
         console.log('[test] received:', text);
         const msg = JSON.parse(text);
@@ -196,11 +202,11 @@ const authenticate = async (socket, keypair) => {
         }
       });
       
-      socket.once('error', (err) => {
+      socket.once('error', (err: Error) => {
         clearTimeout(timeout);
         reject(err);
       });
-      socket.once('close', (code, reason) => {
+      socket.once('close', (code: number, reason: Buffer) => {
         clearTimeout(timeout);
         console.log('[test] connection closed:', code, reason?.toString());
         reject(new Error(`connection closed during auth: ${code} ${reason?.toString()}`));
@@ -208,7 +214,7 @@ const authenticate = async (socket, keypair) => {
     });
   };
   
-  const connect = async (keypair) => {
+  const connect = async (keypair: TestKeypair) => {
     const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
     openSockets.push(socket);
     

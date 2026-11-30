@@ -220,7 +220,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           ) : mp?.stream ? (
             <video ref={expandedVideoRef} autoPlay playsInline className={`w-full h-full object-cover ${getFilterStyle(activeFilter)}`} />
           ) : mp ? (
-            <LazyMedia src={mp.avatar} alt={mp.name} eager className={`w-full h-full object-cover ${getFilterStyle(activeFilter)}`} />
+            <LazyMedia src={mp.avatar ?? ''} alt={mp.name} eager className={`w-full h-full object-cover ${getFilterStyle(activeFilter)}`} />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-[var(--nova-bg-elevated)] text-[var(--nova-text-muted)]">{t('a11y.call.noVideo')}</div>
           )}

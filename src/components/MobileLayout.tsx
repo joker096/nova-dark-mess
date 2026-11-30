@@ -120,8 +120,10 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  const onOpenChannel = (channelId: string) => {
-    onNavigate('channel', { channelId, chatId: undefined, profileId: undefined });
+  const onOpenChannel = (channelId?: string) => {
+    if (channelId) {
+      onNavigate('channel', { channelId, chatId: undefined, profileId: undefined });
+    }
   };
   const handleCreateChannel = () => onSetActiveBottomTab('channels');
   const handleToggleChannelPopular = () => {};
@@ -171,7 +173,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             onOpenAnonymous={() => onNavigate('anonymous', { chatId: undefined, profileId: undefined, channelId: undefined })}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenPremium={() => setIsPremiumOpen(true)}
-            activeChatId={activeChatId}
+            activeChatId={activeChatId ?? undefined}
             stories={stories}
             channels={channels}
             localFingerprint={identity?.fingerprint}

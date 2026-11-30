@@ -74,19 +74,18 @@ export interface StateStoreApi<T> {
 // ============================================================================
 
 /** localStorage adapter */
-function createLocalStorageAdapter<T>(key: string) {
+function createLocalStorageAdapter(key: string) {
   return {
-    getItem: (): T | null => {
+    getItem: (): string | null => {
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : null;
+        return localStorage.getItem(key);
       } catch {
         return null;
       }
     },
-    setItem: (value: T): void => {
+    setItem: (value: string): void => {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(key, value);
       } catch {
         // Ignore quota/private-mode errors
       }
@@ -100,11 +99,11 @@ function createLocalStorageAdapter<T>(key: string) {
 }
 
 /** IndexedDB adapter */
-function createIndexedDBAdapter<T>(dbName: string, storeName: string, key: string) {
+function createIndexedDBAdapter(key: string) {
   const db = new EncryptedDatabase();
   
   return {
-    async getItem(): Promise<T | null> {
+    async getItem(): Promise<string | null> {
       if (!db.isReady()) return null;
       try {
         // For IndexedDB, we'd store in a dedicated store
@@ -114,7 +113,7 @@ function createIndexedDBAdapter<T>(dbName: string, storeName: string, key: strin
         return null;
       }
     },
-    async setItem(value: T): Promise<void> {
+    async setItem(value: string): Promise<void> {
       // Implementation would use EncryptedDatabase
     },
     async removeItem(): Promise<void> {
@@ -124,25 +123,26 @@ function createIndexedDBAdapter<T>(dbName: string, storeName: string, key: strin
 }
 
 /** Memory adapter (for SSR/testing) */
-function createMemoryAdapter<T>(initial: T) {
-  let data: T | null = initial;
+function createMemoryAdapter(initial: string) {
+  let data: string | null = initial;
   return {
-    getItem: (): T | null => data,
-    setItem: (value: T): void => { data = value; },
+    getItem: (): string | null => data,
+    setItem: (value: string): void => { data = value; },
     removeItem: (): void => { data = null; },
   };
 }
 
 /** Get storage adapter for backend */
-function getStorageAdapter<T>(backend: StorageBackend, key: string, initial: T) {
+function getStorageAdapter(backend: StorageBackend, key: string, initial: unknown) {
+  const initialJson = JSON.stringify(initial);
   switch (backend) {
     case 'localStorage':
       return createLocalStorageAdapter(key);
     case 'indexedDB':
-      return createIndexedDBAdapter(key, 'state', key);
+      return createIndexedDBAdapter(key);
     case 'memory':
     default:
-      return createMemoryAdapter(initial);
+      return createMemoryAdapter(initialJson);
   }
 }
 
@@ -178,27 +178,12 @@ export function createStateStore<T extends Record<string, unknown>>(
     return migrated;
   }
 
-  // Load initial state from storage
-  let loadedState: T | null = null;
-  if (shouldPersist) {
-    const raw = adapter.getItem();
-    if (raw && typeof raw === 'object' && raw !== null) {
-      const slice = raw as StateSlice<T>;
-      if (slice.version === version) {
-        loadedState = slice.data;
-      } else if (slice.version < version) {
-        loadedState = applyMigrations(slice.data, slice.version);
-      }
-    }
-  }
-
-  const initial = loadedState ?? initialState;
-
   // Create Zustand store
+  // Let persist middleware handle storage loading (supports async)
   const useStore = create<T>()(
     shouldPersist
       ? persist(
-          (set) => initial,
+          (set) => initialState,
           {
             name: storageKey,
             storage: createJSONStorage(() => adapter),
@@ -212,7 +197,7 @@ export function createStateStore<T extends Record<string, unknown>>(
             },
           } as PersistOptions<T>
         )
-      : (set) => initial
+      : (set) => initialState
   );
 
   // Hydration promise
@@ -223,10 +208,12 @@ export function createStateStore<T extends Record<string, unknown>>(
     getState: () => useStore.getState(),
 
     setState: (partial, replace = false) => {
-      useStore.setState(partial as any, replace);
+      // @ts-expect-error - zustand setState overloads are complex
+      useStore.setState(partial, replace);
     },
 
     replaceState: (state) => {
+      // @ts-expect-error - zustand setState overloads are complex
       useStore.setState(state, true);
     },
 
@@ -234,11 +221,13 @@ export function createStateStore<T extends Record<string, unknown>>(
       return useStore.subscribe((state, prev) => listener(state, prev));
     },
 
-    useStore: (selector, equalityFn) => {
+    useStore: <U>(selector: (state: T) => U, equalityFn?: (a: U, b: U) => boolean) => {
+      // @ts-expect-error - zustand useStore overloads are complex
       return useStore(selector, equalityFn);
     },
 
     reset: () => {
+      // @ts-expect-error - zustand setState overloads are complex
       useStore.setState(initialState, true);
     },
 
@@ -257,6 +246,7 @@ export function createStateStore<T extends Record<string, unknown>>(
 
     clear: async () => {
       adapter.removeItem();
+      // @ts-expect-error - zustand setState overloads are complex
       useStore.setState(initialState, true);
     },
   };
@@ -295,11 +285,11 @@ export function useStateStoreApi<T>(store: StateStoreApi<T>): StateStoreApi<T> {
 // Pre-built Domain Stores
 // ============================================================================
 
-import type { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, ChecklistData } from '../types/messenger';
-import type { ContactProfile } from '../data/mockMessengerData';
+import type { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, ChecklistData } from '@/types/messenger';
+import type { ContactProfile } from '@/data/mockMessengerData';
 
 /** Chat history state */
-export interface ChatHistoryState {
+export interface ChatHistoryState extends Record<string, unknown> {
   messages: Map<string, (ChatMessage & { voiceNote?: VoiceNoteData; videoNote?: VideoNoteData; document?: DocumentAttachment; poll?: PollData; sticker?: StickerData; location?: LocationData; gift?: GiftData; checklist?: ChecklistData })[]>;
   drafts: Map<string, string>;
   unreadCounts: Map<string, number>;
@@ -308,7 +298,7 @@ export interface ChatHistoryState {
 }
 
 /** Contacts state */
-export interface ContactsState {
+export interface ContactsState extends Record<string, unknown> {
   profiles: Map<string, ContactProfile>;
   blocked: Set<string>;
   favorites: Set<string>;
@@ -316,7 +306,7 @@ export interface ContactsState {
 }
 
 /** Settings state */
-export interface SettingsState {
+export interface SettingsState extends Record<string, unknown> {
   theme: 'light' | 'dark' | 'system';
   language: string;
   fontSize: number;
@@ -348,7 +338,7 @@ export interface SettingsState {
 }
 
 /** Premium state */
-export interface PremiumState {
+export interface PremiumState extends Record<string, unknown> {
   isPremium: boolean;
   plan: string | null;
   expiresAt: number | null;
@@ -356,7 +346,7 @@ export interface PremiumState {
 }
 
 /** Identity state */
-export interface IdentityState {
+export interface IdentityState extends Record<string, unknown> {
   identity: UserIdentity | null;
   isLocked: boolean;
   isInitialized: boolean;
@@ -461,13 +451,24 @@ export const createIdentityStore = () => createStateStore<IdentityState>({
 // Store Registry
 // ============================================================================
 
-type StoreMap = Map<string, StateStoreApi<unknown>>;
+type AnyStoreApi = {
+  getState: () => unknown;
+  setState: (partial: unknown, replace?: boolean) => void;
+  replaceState: (state: unknown) => void;
+  subscribe: (listener: (state: unknown, prevState: unknown) => void) => () => void;
+  useStore: <U>(selector: (state: unknown) => U, equalityFn?: (a: U, b: U) => boolean) => U;
+  reset: () => void;
+  hydrate: () => Promise<void>;
+  clear: () => Promise<void>;
+};
+
+type StoreMap = Map<string, AnyStoreApi>;
 
 const storeRegistry: StoreMap = new Map();
 
 /** Register a store for global access */
 export function registerStore<T>(name: string, store: StateStoreApi<T>): void {
-  storeRegistry.set(name, store);
+  storeRegistry.set(name, store as AnyStoreApi);
 }
 
 /** Get a registered store */

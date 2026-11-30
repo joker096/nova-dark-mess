@@ -304,7 +304,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const checkPeerKey = useCallback(
     (chatId: string) =>
       runSerialized(async () => {
-        let bundle: PreKeyBundle;
+        let bundle: PreKeyBundle | null = null;
         let isDemo = true;
 
         // When a real P2P transport is wired and we know the peer fingerprint for
@@ -334,7 +334,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           bundle = await getOrCreateDemoPeerBundle(chatId);
         }
 
-        if (!verifyPreKeyBundle(bundle)) {
+        if (!bundle || !verifyPreKeyBundle(bundle)) {
           throw new Error('Peer pre-key bundle failed verification.');
         }
 

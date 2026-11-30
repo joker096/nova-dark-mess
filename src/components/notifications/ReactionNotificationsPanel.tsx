@@ -14,7 +14,7 @@ import {
   type ReactionNotification
 } from '../../lib/notifications/reactionNotifications';
 
-interface ReactionNotificationsPanelProps {
+export interface ReactionNotificationsPanelProps {
   isOpen: boolean;
   onClose: () => void;
   triggerRef?: React.RefObject<HTMLElement>;
@@ -142,7 +142,7 @@ export const ReactionNotificationsPanel: React.FC<ReactionNotificationsPanelProp
                         </span>
                       </div>
                       <p className="text-[12px] text-[var(--nova-text-secondary)] truncate">
-                        {formatNotificationTime(notification.timestamp, t)}
+                        {formatNotificationTime(notification.timestamp, (key, opts) => t(key, opts as { defaultValue?: string }))}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
