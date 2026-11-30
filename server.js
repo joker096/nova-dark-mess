@@ -2178,14 +2178,14 @@ app.get('/api/channels/:id/entitlement', (req, res) => {
   }
   const entitlement = loadEntitlement(record.certificate.ch, payload.fp);
   if (!entitlement) return res.status(404).json({ ok: false, reason: 'no entitlement' });
-  return res.json({
+return res.json({
     ok: true,
     status: entitlementStatus(entitlement),
     expiresAt: entitlement.expiresAt,
     plan: entitlement.plan,
     epoch: entitlement.epoch ?? null,
+  });
 });
-};
 
 /** Boost endpoints */
 const BOOST_PERKS = [

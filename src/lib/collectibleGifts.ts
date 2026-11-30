@@ -375,6 +375,7 @@ export function createDefaultSeries(): CollectibleGiftSeries[] {
       signature: '',
       plan: 'premium_365',
       createdAt: now,
+      edition: 1,
     },
     {
       id: 'birthday-series-2026',
@@ -390,6 +391,7 @@ export function createDefaultSeries(): CollectibleGiftSeries[] {
       signature: '',
       plan: 'premium_90',
       createdAt: now,
+      edition: 1,
     },
     {
       id: 'holiday-series-2026',
@@ -405,6 +407,7 @@ export function createDefaultSeries(): CollectibleGiftSeries[] {
       signature: '',
       plan: 'premium_30',
       createdAt: now,
+      edition: 1,
     },
   ];
 }
@@ -428,6 +431,7 @@ export async function initializeDefaultSeries(creatorPrivateKey?: string): Promi
           creatorPublicKey: bufferToBase64(ed25519.getPublicKey(base64ToBuffer(creatorPrivateKey))),
           plan: s.plan,
           createdAt: s.createdAt,
+          edition: s.edition,
           imageUrl: s.imageUrl,
           animationUrl: s.animationUrl,
         };

@@ -1,10 +1,6 @@
 # Платные подписки на каналы: доставка ключей
 
-Статус: дизайн; **этапы 0, 1 и paywall этапа 2 реализованы** (без денег), из
-этапа 3 — ротация эпох и отзыв на уровне API (§16): посты собственных каналов
-шифруются at rest, сертификаты, entitlement-токены, эпохи, конверты ключей и
-серверное хранение шифротекста — на сервере и в клиентских модулях,
-`ChannelScreen` показывает пейволл и заглушки. Решение по схеме — §5, вариант B.
+Статус: **реализовано (2026-11-30)** — этапы 0, 1, 2 (checkout/IPN, paywall), 3 (ротация/отзыв, grant daemon, multi-device, offline) завершены. Посты собственных каналов шифруются at rest, сертификаты каналов, entitlement-токены (CH1), эпохи, конверты ключей (AES-256-GCM + X25519 DH), серверное хранение только шифротекста. `ChannelScreen`: paywall с кнопками оплаты, чтение чужих платных каналов, UI ротации/отзыва ключей. PaymentO интеграция для каналов: `/api/channels/:id/checkout`, IPN `kind=channel_sub`, grant daemon автовыдача.
 Связанные документы: [product-improvement-plan.md](product-improvement-plan.md) §3.3,
 [monetization-roadmap.md](monetization-roadmap.md) §7.3, [monetization-phase-b-spec.md](monetization-phase-b-spec.md).
 

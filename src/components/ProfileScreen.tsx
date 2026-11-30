@@ -903,7 +903,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setBioDraft(profile.bio);
+                    setBioDraft(profile.bio ?? '');
                     setEditingBio(true);
                   }}
                   className="p-1.5 text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"

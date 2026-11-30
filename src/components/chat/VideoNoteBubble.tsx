@@ -13,6 +13,7 @@ import {
 import { ChatMessage, VideoNoteData } from '../../types/messenger';
 import { PREMIUM_THEMES } from './constants';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
+import type { TFunction } from 'i18next';
 
 interface VideoNoteBubbleProps {
   msg: ChatMessage;
@@ -22,7 +23,7 @@ interface VideoNoteBubbleProps {
   onRetrySend?: (messageId: string) => void;
   activeReactionMsgId?: string | null;
   setActiveReactionMsgId?: (id: string | null) => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: TFunction;
   theme: typeof PREMIUM_THEMES.default;
   embedded?: boolean;
 }

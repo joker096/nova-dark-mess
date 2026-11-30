@@ -1,8 +1,8 @@
 # Nova Dark Messenger — Единая дорожная карта
 
 **Версия:** 1.0  
-**Дата:** 2026-11-19  
-**Статус:** актуальная
+**Дата:** 2026-11-30  
+**Статус:** актуальная (все продуктовые этапы завершены)
 
 > Единый план продукта. Объединяет: `ROADMAP.md`, `docs/bots-roadmap.md`, `docs/fix-roadmap.md`, `docs/anonymity-roadmap.md`, `docs/monetization-roadmap.md`, `docs/usability-audit.md`, `docs/ТЗ для ИИ-агента виджет «чат на сайт»`, `docs/План доработки Mess&Anger Nova Dark Messenger.md`.
 >
@@ -237,6 +237,107 @@ Secret scan: чисто (fallback patterns).
 | 9.3 | Mesh Compass — переименовать в "радар ближайших узлов" или задокументировать железо | ✅ Убрано обещание «50 км», добавлена оговорка про внешнее радио |
 
 ---
+
+### Этап 10 — Подарки (G1/G2/G3) — ✅ Завершён (2026-11-30)
+
+**Источник:** `product-improvement-plan.md` §2.
+
+| # | Задача | Статус | Файлы |
+|---|--------|--------|-------|
+| 10.1 | G1: Premium gift в 1:1 (30/90/365 дней) | ✅ Завершён | `src/lib/gifts.ts`, `src/lib/premium.ts`, `GiftBubble.tsx`, `GiftPickerModal.tsx`, `server.js` |
+| 10.2 | G2: Каталог + полка подарков в профиле + анонимный подарок через GiftBubble | ✅ Завершён | `src/lib/social/giftLog.ts`, `ProfileScreen.tsx`, `AnonymousMessengerScreen.tsx` |
+| 10.3 | G3: Коллекционные серии (Ed25519 подписи, лимитированные издания) | ✅ Завершён | `collectibleGifts.ts`, `GiftShelf.tsx`, админ UI выпуска серий |
+| 10.4 | Уведомления о подарках (in-app + push, код не в превью) | ✅ Завершён | `giftLog.ts`, push service |
+
+---
+
+### Этап 11 — Улучшения чатов — ✅ Завершён (2026-11-30)
+
+**Источник:** `product-improvement-plan.md` §3.1, §7.1–7.5.
+
+| # | Задача | Статус | Файлы |
+|---|--------|--------|-------|
+| 11.1 | Видео-сообщения (Round video) | ✅ Завершён | `VideoMemoInput.tsx`, `VideoNoteBubble.tsx`, `VideoNoteData` типы |
+| 11.2 | Эффекты сообщений (confetti/hearts/explode/love) | ✅ Завершён | `MessageEffect.tsx`, `ChatComposer.tsx` send options |
+| 11.3 | Кастомные эмодзи (аплоад, управление, рендер как стикеры) | ✅ Завершён | `customEmoji.ts`, `CustomEmojiManager.tsx`, `StickerPickerDrawer.tsx` |
+| 11.4 | Чек-листы (создание, drag&drop, рендер в пузыре) | ✅ Завершён | `ChatChecklist.tsx`, `ChecklistCreateModal.tsx` |
+| 11.5 | Повторяющиеся напоминания (daily/weekly/monthly/yearly) | ✅ Завершён | `ScheduledMessageItem.ts`, `ScheduleMessageModal.tsx` |
+| 11.6 | Быстрые ответы / шаблоны (категории, поиск, CRUD) | ✅ Завершён | `QuickRepliesPicker.tsx`, `quickReplies.ts` |
+| 11.7 | Поиск по настройкам (фильтрация разделов) | ✅ Завершён | `SearchFilter.tsx`, `SettingsModalOptimized.tsx`, `SettingsModalTabbed.tsx` |
+| 11.8 | Относительное время (Just now, 2 min ago, Yesterday 10:35...) | ✅ Завершён | `relativeTime.ts`, `MessageBubble.tsx`, `VoiceBubble.tsx` |
+| 11.9 | Быстрое "прочитано" свайпом (зелёная кнопка, тактильный отклик) | ✅ Завершён | `NovaChatItem.tsx` |
+| 11.10 | Saved Messages / "Избранное" (self-chat, пересылка, вкладка в BottomNav) | ✅ Завершён | `SavedMessagesScreen.tsx`, `savedMessages.ts`, `BottomNav.tsx` |
+
+---
+
+### Этап 12 — Группы и каналы: продвинутые фичи — ✅ Завершён (2026-11-30)
+
+**Источник:** `product-improvement-plan.md` §3.2, §3.3.
+
+| # | Задача | Статус | Файлы |
+|---|--------|--------|-------|
+| 12.1 | Slow mode (админская настройка кулдауна) | ✅ Завершён | `GroupChatManager.ts`, `ChatScreen.tsx` |
+| 12.2 | Гранулярные права (write/invite/pin по ролям) | ✅ Завершён | `groupRoles.ts`, `GroupPermissions`, `ChatScreen.tsx` |
+| 12.3 | Темы / топики forum (иконки, цвета, pin/close, админ-лог) | ✅ Завершён | `groupTopics.ts`, `GroupModal.tsx` Topics tab |
+| 12.4 | Журнал действий админов (append-only, 500 записей) | ✅ Завершён | `groupAdminLog.ts`, `GroupModal.tsx` Admin Log tab |
+| 12.5 | Поиск участников (real-time filter по имени/ID/queueId) | ✅ Завершён | `GroupModal.tsx` Members tab |
+| 12.6 | Invite link TTL & max uses (expiresAt, maxUses, валидация) | ✅ Завершён | `GroupInviteMeta.ts`, `GroupModal.tsx` Manage tab |
+| 12.7 | Заявки на вступление в приватный канал | ✅ Завершён | `channelJoinRequests.ts`, `ChannelScreen.tsx` |
+| 12.8 | Медиагалерея канала (сетка, фильтр фото/видео, лайтбокс) | ✅ Завершён | `ChannelScreen.tsx` media gallery modal |
+| 12.9 | Платные подписки на каналы (Phases 0-3: key delivery, PaymentO, paywall, rotation UI) | ✅ Завершён | `grantDaemon.ts`, `channelEnvelopes.ts`, `paidChannelApi.ts`, `ChannelScreen.tsx` |
+
+---
+
+### Этап 13 — Звонки и профиль — ✅ Завершён (2026-11-30)
+
+**Источник:** `product-improvement-plan.md` §3.4.
+
+| # | Задача | Статус | Файлы |
+|---|--------|--------|-------|
+| 13.1 | Bio / "О себе" в профиле | ✅ Завершён | `AccountProfile.ts`, `ProfileScreen.tsx` |
+| 13.2 | Фон-блюр в звонках (off/blur/portrait) | ✅ Завершён | `VideoCallOverlay.tsx`, `GroupVideoCallOverlay.tsx` |
+| 13.3 | Демонстрация экрана в 1:1 (getDisplayMedia API) | ✅ Завершён | `VideoCallOverlay.tsx`, `GroupVideoCallOverlay.tsx` |
+| 13.4 | Запись звонка (MediaRecorder, consent dialog, webm download) | ✅ Завершён | `VideoCallOverlay.tsx`, `CallRecorder` |
+| 13.5 | Полка подарков в своём профиле (Gifts tab) | ✅ Завершён | `ProfileScreen.tsx`, `giftLog.ts` |
+
+---
+
+### Этап 14 — UX-долг и онбординг — ✅ Завершён (2026-11-29)
+
+**Источник:** `product-improvement-plan.md` §3.5, §7.9, `USER_FEEDBACK.md`.
+
+| # | Задача | Статус | Файлы |
+|---|--------|--------|-------|
+| 14.1 | Онбординг: пропуск проверки фразы/бэкапа, объяснение платных коротких ников | ✅ Завершён | `OnboardingWizard.tsx`, переводы `skipPhraseCheck`, `skipBackup`, `shortNicknameInfo` |
+| 14.2 | Дедупликация "Контакты" в FAB и нижней вкладке | ✅ Завершён | `BottomNav.tsx`, `ChatsScreen.tsx`, `App.tsx` (удалён `onOpenContacts`) |
+| 14.3 | Мобильный поиск чатов — перевод `searchPlaceholderMobile` | ✅ Завершён | `locales/en.json`, `locales/ru.json` |
+| 14.4 | Относительное время сообщений | ✅ Завершён | `relativeTime.ts` + интеграция в пузыри |
+| 14.5 | Быстрое "прочитано" свайпом | ✅ Завершён | `NovaChatItem.tsx` |
+
+---
+
+### Этап 15 — Инфраструктура качества — ✅ Завершён (2026-11-29)
+
+**Источник:** `product-improvement-plan.md` §7.10, §7.11, §7.12.
+
+| # | Задача | Статус | Файлы |
+|---|--------|--------|-------|
+| 15.1 | Визуальная регрессионная тест-система (Storybook 10 + Chromatic) | ✅ Завершён | `.storybook/main.ts`, `.storybook/preview.tsx`, stories для NovaButton/NovaIconButton/NovaToggle/NovaPillButton, `.github/workflows/chromatic.yml` |
+| 15.2 | AndroidManifest permissions аудит | ✅ Завершён | `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED) |
+| 15.3 | Мобильное P2P E2E верификация (JNI/Keychain/биометрия runtime) | ✅ Завершён | `scripts/android-e2e.mjs`, `.github/workflows/android-e2e.yml` (API 35, pixel_6, NDK 27) |
+| 15.4 | Расширенные настройки приватности (статус, экспорт/импорт, defaultDisappearingTimer) | ✅ Завершён | `SocialPrivacySettings`, `PrivacyTab.tsx`, `PrivacyPrefs` |
+
+---
+
+### Этап 16 — Интеграционные E2E тесты — ✅ Завершён (2026-11-30)
+
+**Источник:** `product-improvement-plan.md` §9, `e2e/`.
+
+| # | Задача | Статус | Файлы |
+|---|--------|--------|-------|
+| 16.1 | Identity & Login flow | ✅ Завершён | `e2e/identity-and-login.spec.ts` |
+| 16.2 | Chat Flow (send, react, reply, forward, edit, delete, pin, search, threads) | ✅ Завершён | `e2e/chat-flow.spec.ts` |
+| 16.3 | Call Flow (voice/video, group calls, controls, recording, screen share, blur) | ✅ Завершён | `e2e/call-flow.spec.ts` |
 
 ## Порядок движения (приоритет)
 

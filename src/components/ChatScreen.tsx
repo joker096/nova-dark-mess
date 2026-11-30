@@ -70,6 +70,7 @@ import { PollBubble } from './chat/PollBubble';
 import { LocationBubble } from './chat/LocationBubble';
 import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
+import { CollectibleGiftBubble } from './chat/CollectibleGiftBubble';
 import ReactionPicker from './chat/ReactionPicker';
 import { ReactionNotificationsPanel } from './notifications';
 import { LocationPickerModal } from './LocationPickerModal';
@@ -319,7 +320,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // useOptimistic for message sending - combines base messages with optimistic updates
   const [optimisticMessages, addOptimisticMessage] = useOptimistic(
     messages,
-    (currentMessages: ChatMessage[], action: { type: 'add'; message: ChatMessage } | { type: 'confirm'; messageId: string } | { type: 'error'; messageId: string; error: Error } | { type: 'markAsRead'; messageIds: string[] }) => {
+    (currentMessages: ChatMessage[], action: { type: 'add'; message: ChatMessage } | { type: 'confirm'; messageId: string } | { type: 'error'; messageId: string; error: Error } | { type: 'markAsRead'; messageIds: string[] } | { type: 'remove'; messageIds: string[] }) => {
       if (action.type === 'add') {
         return [...currentMessages, { ...action.message, deliveryStatus: 'queued' as const }];
       }
@@ -338,6 +339,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         return currentMessages.map((m) =>
           idSet.has(m.id) ? { ...m, isRead: true } : m
         );
+      }
+      if (action.type === 'remove') {
+        const idSet = new Set(action.messageIds);
+        return currentMessages.filter((m) => !idSet.has(m.id));
       }
       return currentMessages;
     }
@@ -1361,13 +1366,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       );
       const expiredIdSet = new Set(expiredIds);
       setMessages((current) => current.filter((message) => !expiredIdSet.has(message.id)));
-      setOptimisticMessages((prev) => {
-        const next = new Map(prev);
-        for (const id of expiredIdSet) {
-          next.delete(id);
-        }
-        return next;
-      });
+      addOptimisticMessage({ type: 'remove', messageIds: Array.from(expiredIdSet) });
     }, 1000);
     return () => {
       active = false;
@@ -4070,7 +4069,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         },
       ]);
 
-      triggerPinnedToast(t('collectibleGift.claimed', { defaultValue: 'Collectible gift claimed!' }), 'success');
+      triggerPinnedToast(t('collectibleGift.claimed', { defaultValue: 'Collectible gift claimed!' }));
 
       // Trigger occasion-specific effect on claim
       if (collectibleGift.occasion) {
@@ -4078,7 +4077,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       }
     } catch (err) {
       console.error('[ChatScreen] Failed to claim collectible gift', err);
-      triggerPinnedToast(t('collectibleGift.claimFailed', { defaultValue: 'Failed to claim collectible gift' }), 'error');
+      triggerPinnedToast(t('collectibleGift.claimFailed', { defaultValue: 'Failed to claim collectible gift' }));
     } finally {
       setOpeningGiftId(null);
     }
@@ -5215,6 +5214,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             claimedAt: msg.collectibleGift.claimedAt,
                             createdAt: msg.createdAt || Date.now(),
                             signature: '',
+                            edition: 1,
+                            issuedAt: msg.createdAt || Date.now(),
                           }}
                           series={{
                             id: msg.collectibleGift.seriesId,
@@ -5230,6 +5231,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             signature: '',
                             plan: msg.collectibleGift.plan,
                             createdAt: msg.createdAt || Date.now(),
+                            edition: 1,
                           }}
                           isMine
                         />
@@ -5340,7 +5342,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         onRetrySend={handleRetrySend}
                         activeReactionMsgId={activeReactionMsgId}
                         setActiveReactionMsgId={setActiveReactionMsgId}
-                        t={((key: string, options?: { defaultValue?: string }) => t(key, options)) as (key: string, options?: { defaultValue?: string }) => string}
+                        t={t}
                         theme={theme}
                       />
                     ) : (
@@ -5447,8 +5449,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             }}
                           >
                             {isSearchOpen && searchQuery.trim().length > 0
-                              ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                              : renderMarkdown({ text: msg.text })}
+                              ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                              : renderMarkdown({ text: msg.text ?? '' })}
                             {msg.editedAt && (
                               <span className={`ml-1.5 text-[0.6875rem] italic ${theme.textMuted}`}>
                                 {t('chat.edited')}
@@ -5561,6 +5563,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             claimedAt: msg.collectibleGift.claimedAt,
                             createdAt: msg.createdAt || Date.now(),
                             signature: '',
+                            edition: 1,
+                            issuedAt: msg.createdAt || Date.now(),
                           }}
                           series={{
                             id: msg.collectibleGift.seriesId,
@@ -5576,6 +5580,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             signature: '',
                             plan: msg.collectibleGift.plan,
                             createdAt: msg.createdAt || Date.now(),
+                            edition: 1,
                           }}
                           isMine={false}
                           onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void handleOpenCollectibleGift(msg) : undefined}
@@ -5700,7 +5705,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           onJumpToMessage={handleJumpToMessage}
                           activeReactionMsgId={activeReactionMsgId}
                           setActiveReactionMsgId={setActiveReactionMsgId}
-                          t={((key: string, options?: { defaultValue?: string }) => t(key, options)) as (key: string, options?: { defaultValue?: string }) => string}
+                          t={t}
                           theme={theme}
                         />
                       )}

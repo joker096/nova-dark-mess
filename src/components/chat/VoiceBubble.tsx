@@ -12,6 +12,7 @@ import { AudioWaveformPlayer } from '../AudioWaveformPlayer';
 import { ChatMessage } from '../../types/messenger';
 import { PREMIUM_THEMES } from './constants';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
+import type { TFunction } from 'i18next';
 
 interface VoiceBubbleProps {
   msg: ChatMessage;
@@ -21,7 +22,7 @@ interface VoiceBubbleProps {
   onRetrySend?: (messageId: string) => void;
   activeReactionMsgId?: string | null;
   setActiveReactionMsgId?: (id: string | null) => void;
-  t: (key: string, options?: any) => string;
+  t: TFunction;
   theme: typeof PREMIUM_THEMES.default;
   /**
    * Rendered inside ChatScreen's own bubble, which already draws the reply

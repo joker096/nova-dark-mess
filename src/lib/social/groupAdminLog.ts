@@ -23,7 +23,14 @@ export type AdminActionType =
   | 'group_create'
   | 'member_join'
   | 'member_leave'
-  | 'key_rotate';
+  | 'key_rotate'
+  | 'topic_create'
+  | 'topic_update'
+  | 'topic_delete'
+  | 'topic_pin'
+  | 'topic_unpin'
+  | 'topic_close'
+  | 'topic_open';
 
 export interface GroupAdminLogEntry {
   id: string;

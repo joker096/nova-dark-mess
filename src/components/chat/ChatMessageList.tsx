@@ -3,6 +3,7 @@ import { VirtualizedList } from '../VirtualizedList';
 import { MessageBubble } from './MessageBubble';
 import { ChatMessage } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
+import type { TFunction } from 'i18next';
 import { formatDateSeparator, ChatRenderItem } from './constants';
 
 interface ChatMessageListProps {
@@ -24,7 +25,7 @@ interface ChatMessageListProps {
   isDeleting: boolean;
   deletingMsgId: string | null;
   activeReactionMsgId: string | null;
-  setActiveReactionMsgId: (id: string | null) => void;
+  setActiveReactionMsgId: React.Dispatch<React.SetStateAction<string | null>>;
   highlightedMsgId: string | null;
   setHighlightedMsgId: (id: string | null) => void;
   forwardedSelectedIds: Set<string>;
@@ -80,7 +81,7 @@ interface ChatMessageListProps {
   playSound: (type: string) => void;
   vibrate: () => void;
   announce: (text: string, priority: 'polite' | 'assertive') => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: TFunction;
 }
 
 export const ChatMessageList: React.FC<ChatMessageListProps> = ({

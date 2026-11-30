@@ -964,7 +964,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                       e.preventDefault();
                       actionsTargetIdRef.current = entry.id;
                       setActionsForId(entry.id);
-                      actionsTimerRef.current = window.setTimeout(() => {
+                      actionsTimerRef.current = setTimeout(() => {
                         setActionsForId(null);
                       }, 8000);
                     }}

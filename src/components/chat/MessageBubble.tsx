@@ -38,6 +38,7 @@ import {
   IconLanguage as Language,
 } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
+import type { TFunction } from 'i18next';
 import { hapticLight } from '../../lib/ui/haptics';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
 import { renderMarkdown } from '../../lib/markdown';
@@ -141,7 +142,7 @@ interface MessageBubbleProps {
   playSound: (type: string) => void;
   vibrate: () => void;
   announce: (text: string, priority: 'polite' | 'assertive') => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: TFunction;
 }
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({
@@ -946,10 +947,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                           onOpenThread(msg.replyTo!.id);
                         }}
                         className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium text-[var(--nova-accent-color)] hover:text-white hover:bg-[var(--nova-accent-color)]/20 rounded-lg transition shrink-0"
-                        title={t('chat.viewThread', 'View thread')}
+                        title={t('chat.viewThread', { defaultValue: 'View thread' })}
                       >
                         <Reply className="w-3 h-3" />
-                        <span className="hidden sm:inline">{t('chat.viewThread', 'View thread')}</span>
+                        <span className="hidden sm:inline">{t('chat.viewThread', { defaultValue: 'View thread' })}</span>
                       </button>
                     )}
                   </div>
@@ -1099,25 +1100,29 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   </div>
                 )}
                 {renderMessageMedia(msg)}
-                {msg.document && (
-                  <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                {(() => {
+                  const doc = msg.document as DocumentAttachment | undefined;
+                  if (!doc) return null;
+                  return (
+                    <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
+                        <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadDocument(doc.name)}
+                        className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                        title={t('a11y.downloadDocument')}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                      <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{msg.document.size}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDownloadDocument(msg.document!.name)}
-                      className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                      title={t('a11y.downloadDocument')}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+                  );
+                })()}
                 {editingMsgId === msg.id ? (
                   <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
                     <textarea
@@ -1171,8 +1176,8 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     }}
                   >
                     {isSearchOpen && searchQuery.trim().length > 0
-                      ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                      : renderMarkdown({ text: msg.text })}
+                      ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                      : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
                       <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-secondary)]">
                         {t('chat.edited')}
@@ -1292,25 +1297,29 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   </div>
                 )}
                 {renderMessageMedia(msg)}
-                {msg.document && (
-                  <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                {(() => {
+                  const doc = msg.document as DocumentAttachment | undefined;
+                  if (!doc) return null;
+                  return (
+                    <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
+                        <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadDocument(doc.name)}
+                        className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                        title={t('a11y.downloadDocument')}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                      <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{msg.document.size}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDownloadDocument(msg.document!.name)}
-                      className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                      title={t('a11y.downloadDocument')}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+                  );
+                })()}
                 {editingMsgId === msg.id ? (
                   <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
                     <textarea
@@ -1364,8 +1373,8 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     }}
                   >
                     {isSearchOpen && searchQuery.trim().length > 0
-                      ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                      : renderMarkdown({ text: msg.text })}
+                      ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                      : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
                       <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-secondary)]">
                         {t('chat.edited')}
@@ -1614,30 +1623,34 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     theme={theme}
                   />
                 )}
-                {msg.document && (
-                  <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                    <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                      <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
+                {(() => {
+                  const doc = msg.document;
+                  if (!doc) return null;
+                  return (
+                    <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
+                        <p className="text-[10.5px] text-[var(--nova-text-muted)] mt-0.5">{doc.size}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onDownloadDocument(doc.name)}
+                        className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                        title={t('a11y.downloadDocument')}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                      <p className="text-[10.5px] text-[var(--nova-text-muted)] mt-0.5">{msg.document.size}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onDownloadDocument(msg.document!.name)}
-                      className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
-                      title={t('a11y.downloadDocument')}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
+                  );
+                })()}
                 {msg.text && (
                   <div className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
                     {isSearchOpen && searchQuery.trim().length > 0
-                      ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
-                      : renderMarkdown({ text: msg.text })}
+                      ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
+                      : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
                       <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
                     )}

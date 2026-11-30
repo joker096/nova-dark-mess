@@ -121,7 +121,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   }, []);
 
   const onOpenChannel = (channelId: string) => {
-    onNavigate('channel', { channelId });
+    onNavigate('channel', { channelId, chatId: undefined, profileId: undefined });
   };
   const handleCreateChannel = () => onSetActiveBottomTab('channels');
   const handleToggleChannelPopular = () => {};
@@ -141,7 +141,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             <ChannelListPanel
               key="channel-list"
               channels={channels}
-              activeChannelId={activeChannelId}
+              activeChannelId={activeChannelId ?? ''}
               onSelectChannel={onOpenChannel}
               onCreateChannel={handleCreateChannel}
               onTogglePopular={handleToggleChannelPopular}
@@ -153,7 +153,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         return (
           <ChannelScreen
             key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
-            channelId={activeChannelId}
+            channelId={activeChannelId ?? ''}
             channels={channels}
             onBack={() => {
               setMobileChannelListOpen(true);
@@ -165,10 +165,10 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         return (
           <ChatsScreen
             onSelectChat={(id) => {
-              onNavigate('chat', { chatId: id });
+              onNavigate('chat', { chatId: id, profileId: undefined, channelId: undefined });
             }}
             onOpenChannel={onOpenChannel}
-            onOpenAnonymous={() => onNavigate('anonymous')}
+            onOpenAnonymous={() => onNavigate('anonymous', { chatId: undefined, profileId: undefined, channelId: undefined })}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenPremium={() => setIsPremiumOpen(true)}
             activeChatId={activeChatId}

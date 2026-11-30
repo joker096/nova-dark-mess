@@ -16,7 +16,7 @@ interface ChatThemePickerProps {
   /** Callback when picker closes */
   onClose: () => void;
   /** Anchor element for portal positioning */
-  anchorRef: React.RefObject<HTMLElement>;
+  anchorRef: React.RefObject<HTMLElement | null>;
   /** Position relative to anchor */
   position?: 'bottom' | 'top' | 'left' | 'right';
 }

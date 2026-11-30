@@ -4,11 +4,12 @@ import { createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
 import { Typography } from '../../lib/ui';
 import { ChecklistData, ChecklistItem } from '../../types/messenger';
+import type { TFunction } from 'i18next';
 
 interface ChecklistCreateModalProps {
   onClose: () => void;
   onCreate: (checklist: ChecklistData) => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: TFunction;
 }
 
 const generateId = () => `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;

@@ -958,12 +958,16 @@ export const ChatsScreen = forwardRef<
                     ]
                   : []),
                 
-                {
-                  key: 'settings',
-                  label: t('settings.title'),
-                  icon: <Settings />,
-                  onSelect: onOpenSettings,
-                },
+                ...(onOpenSettings
+                  ? [
+                      {
+                        key: 'settings',
+                        label: t('settings.title'),
+                        icon: <Settings />,
+                        onSelect: onOpenSettings,
+                      },
+                    ]
+                  : []),
               ]}
             />
           </div>
@@ -1130,7 +1134,7 @@ export const ChatsScreen = forwardRef<
                         const isArchived = archivedChatIds.has(chat.id);
                         const isMuted = (() => {
                           const prefs = getNotificationPrefs();
-                          return prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now();
+                          return Boolean(prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now());
                         })();
                         const joinPending = joinIndicators[chat.id]?.pending || 0;
                         const joinWaiting = joinIndicators[chat.id]?.membership === 'pending';
@@ -1147,7 +1151,7 @@ export const ChatsScreen = forwardRef<
                             isPinned={isPinned}
                             isArchived={isArchived}
                             isMuted={isMuted}
-                            isChannel={chat.isChannel || chat.type === 'channel'}
+                            isChannel={!!chat.isChannel || chat.type === 'channel'}
                             groupAvatars={chat.groupAvatars}
                             joinPending={joinPending}
                             joinWaiting={joinWaiting}
@@ -1422,7 +1426,7 @@ export const ChatsScreen = forwardRef<
                 const isArchived = archivedChatIds.has(chat.id);
                 const isMuted = (() => {
                   const prefs = getNotificationPrefs();
-                  return prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now();
+                  return Boolean(prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now());
                 })();
                 const joinPending = joinIndicators[chat.id]?.pending || 0;
                 const joinWaiting = joinIndicators[chat.id]?.membership === 'pending';
@@ -1436,7 +1440,7 @@ export const ChatsScreen = forwardRef<
                 
                 // Stories ring: unseen if story has unreadCount > 0
                 const story = storyFeed.find(s => s.chatId === chat.id);
-                const storiesRing = story?.unreadCount > 0 ? 'unseen' : story ? 'seen' : 'none';
+                const storiesRing = (story?.unreadCount ?? 0) > 0 ? 'unseen' : story ? 'seen' : 'none';
                 
                 // Mock online status for demo (could be real presence data)
                 const isOnline = chat.type === 'direct' && chat.id !== 'katie' && Math.random() > 0.7;
@@ -1452,7 +1456,7 @@ export const ChatsScreen = forwardRef<
                     isPinned={isPinned}
                     isArchived={isArchived}
                     isMuted={isMuted}
-                    isChannel={chat.isChannel || chat.type === 'channel'}
+                    isChannel={!!chat.isChannel || chat.type === 'channel'}
                     groupAvatars={chat.groupAvatars}
                     joinPending={joinPending}
                     joinWaiting={joinWaiting}

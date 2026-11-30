@@ -42,6 +42,8 @@ import {
   getGroupForumEnabled,
   TOPIC_ICONS,
   TOPIC_COLORS,
+  getRandomTopicIcon,
+  getRandomTopicColor,
   type GroupTopic
 } from '../lib/social/groupTopics';
 
@@ -122,10 +124,10 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
-  const { encryptAndSendMessage: _encryptAndSendMessage, identity: _identity } = useSecurity();
+  const { identity } = useSecurity();
   const { account } = useAccount();
 
-  const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'members'>(existingGroup ? 'members' : 'create');
+  const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'members' | 'adminLog' | 'topics'>(existingGroup ? 'members' : 'create');
   const [groupName, setGroupName] = useState('');
   const [_selectedMembers, _setSelectedMembers] = useState<string[]>([]);
   const [members, setMembers] = useState<GroupMember[]>(existingGroup?.members || []);
@@ -258,7 +260,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
         // Log admin action
         addGroupAdminLogEntry(groupId, {
           action: 'group_create',
-          actor: account?.fingerprint || 'unknown',
+          actor: identity?.fingerprint || 'unknown',
           actorName: account?.displayName,
           metadata: { memberCount: members.length },
         });
@@ -283,7 +285,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     if (groupId) {
       addGroupAdminLogEntry(groupId, {
         action: 'member_join',
-        actor: account?.fingerprint || 'unknown',
+        actor: identity?.fingerprint || 'unknown',
         actorName: account?.displayName,
         target: newMember.memberId,
         targetName: newMember.displayName,
@@ -364,7 +366,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       // Log admin action
       addGroupAdminLogEntry(groupId, {
         action: 'key_rotate',
-        actor: account?.fingerprint || 'unknown',
+        actor: identity?.fingerprint || 'unknown',
         actorName: account?.displayName,
         metadata: { distributedTo: result.delivered.length },
       });
@@ -392,7 +394,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       // Log admin action
       addGroupAdminLogEntry(groupId, {
         action: 'invite_regenerate',
-        actor: account?.fingerprint || 'unknown',
+        actor: identity?.fingerprint || 'unknown',
         actorName: account?.displayName,
         metadata: { ttlDays: inviteTtl || null, maxUses: inviteMaxUses || null },
       });
@@ -408,7 +410,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
   // Topic management functions
   const handleCreateTopic = () => {
     if (!newTopicTitle.trim() || !groupId) return;
-    const topic = createGroupTopic(groupId, newTopicTitle.trim(), account?.fingerprint || 'unknown', {
+    const topic = createGroupTopic(groupId, newTopicTitle.trim(), identity?.fingerprint || 'unknown', {
       icon: newTopicIcon || getRandomTopicIcon(),
       color: newTopicColor || getRandomTopicColor(),
     });
@@ -419,7 +421,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     setNewTopicColor('');
     addGroupAdminLogEntry(groupId, {
       action: 'topic_create',
-      actor: account?.fingerprint || 'unknown',
+      actor: identity?.fingerprint || 'unknown',
       actorName: account?.displayName,
       metadata: { topicId: topic.id, topicTitle: topic.title },
     });
@@ -440,7 +442,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     setNewTopicColor('');
     addGroupAdminLogEntry(groupId, {
       action: 'topic_update',
-      actor: account?.fingerprint || 'unknown',
+      actor: identity?.fingerprint || 'unknown',
       actorName: account?.displayName,
       metadata: { topicId: topic.id, topicTitle: newTopicTitle.trim() },
     });
@@ -454,7 +456,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     setTopics(getAllGroupTopics(groupId));
     addGroupAdminLogEntry(groupId, {
       action: 'topic_delete',
-      actor: account?.fingerprint || 'unknown',
+      actor: identity?.fingerprint || 'unknown',
       actorName: account?.displayName,
       metadata: { topicId },
     });
@@ -467,7 +469,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     setTopics(getAllGroupTopics(groupId));
     addGroupAdminLogEntry(groupId, {
       action: pinned ? 'topic_pin' : 'topic_unpin',
-      actor: account?.fingerprint || 'unknown',
+      actor: identity?.fingerprint || 'unknown',
       actorName: account?.displayName,
       metadata: { topicId },
     });
@@ -479,7 +481,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     setTopics(getAllGroupTopics(groupId));
     addGroupAdminLogEntry(groupId, {
       action: closed ? 'topic_close' : 'topic_open',
-      actor: account?.fingerprint || 'unknown',
+      actor: identity?.fingerprint || 'unknown',
       actorName: account?.displayName,
       metadata: { topicId },
     });
@@ -525,7 +527,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       // Log admin action
       addGroupAdminLogEntry(groupId, {
         action: 'promote',
-        actor: account?.fingerprint || 'unknown',
+        actor: identity?.fingerprint || 'unknown',
         actorName: account?.displayName,
         target: member.memberId,
         targetName: member.displayName,
@@ -571,7 +573,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       // Log admin action
       addGroupAdminLogEntry(groupId, {
         action: 'demote',
-        actor: account?.fingerprint || 'unknown',
+        actor: identity?.fingerprint || 'unknown',
         actorName: account?.displayName,
         target: member.memberId,
         targetName: member.displayName,
@@ -622,7 +624,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
       // Log admin action
       addGroupAdminLogEntry(groupId, {
         action: 'ban',
-        actor: account?.fingerprint || 'unknown',
+        actor: identity?.fingerprint || 'unknown',
         actorName: account?.displayName,
         target: member.memberId,
         targetName: member.displayName,
@@ -649,7 +651,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     // Log admin action
     addGroupAdminLogEntry(groupId, {
       action: 'mute',
-      actor: account?.fingerprint || 'unknown',
+      actor: identity?.fingerprint || 'unknown',
       actorName: account?.displayName,
       target: member.memberId,
       targetName: member.displayName,
@@ -671,7 +673,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
     // Log admin action
     addGroupAdminLogEntry(groupId, {
       action: 'unmute',
-      actor: account?.fingerprint || 'unknown',
+      actor: identity?.fingerprint || 'unknown',
       actorName: account?.displayName,
       target: member.memberId,
       targetName: member.displayName,
@@ -1163,7 +1165,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                               <span
                                 className="px-2 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[var(--nova-accent-color)] rounded"
                               >
-                                {formatAdminAction(entry.action, t)}
+                                {formatAdminAction(entry.action, (key: string, opts?: { defaultValue?: string }) => t(key, { defaultValue: opts?.defaultValue }))}
                               </span>
                               <span className="text-xs text-[var(--nova-text-muted)]">
                                 {formatAdminLogTime(entry.timestamp)}
@@ -1351,7 +1353,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={editingTopic ? handleUpdateTopic : handleCreateTopic}
+                    onClick={editingTopic ? () => handleUpdateTopic(editingTopic) : handleCreateTopic}
                     disabled={!newTopicTitle.trim()}
                     className="flex-1 px-4 py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-white font-semibold hover:brightness-110 transition disabled:opacity-50"
                   >
