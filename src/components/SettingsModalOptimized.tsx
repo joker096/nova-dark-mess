@@ -50,9 +50,9 @@ const TabContent = React.memo(function TabContent({
   const tabs = getSettingsTabs();
   const tabConfig = tabs.find((t) => t.id === activeTab);
 
-  if (!tabConfig) return null;
+  if (!tabConfig || !tabConfig.component) return null;
 
-  const TabComponent = tabConfig.component;
+  const TabComponent = tabConfig.component as React.ComponentType<any>;
 
   return (
     <div

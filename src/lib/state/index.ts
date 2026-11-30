@@ -583,6 +583,431 @@ export const createLanguageStore = () => createStateStore<LanguageState>({
   persist: true,
 });
 
+/** Chat folders state */
+export interface ChatFoldersState extends Record<string, unknown> {
+  folders: ChatFolder[];
+  activeFolderId: string;
+}
+
+import type { ChatFolder } from '@/types/messenger';
+
+export const createChatFoldersStore = () => createStateStore<ChatFoldersState>({
+  name: 'chatFolders',
+  initialState: {
+    folders: [
+      { id: 'all', name: 'All', filterType: 'all', chatIds: [], isDefault: true },
+      { id: 'personal', name: 'Personal', filterType: 'direct', chatIds: [], isDefault: true },
+      { id: 'work', name: 'Work', filterType: 'custom', chatIds: [], isDefault: true },
+      { id: 'favorites', name: 'Favorites', filterType: 'custom', chatIds: [], isDefault: true },
+      { id: 'archive', name: 'Archive', filterType: 'custom', chatIds: [], isDefault: true },
+    ],
+    activeFolderId: 'all',
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Read chats state */
+export interface ReadChatsState extends Record<string, unknown> {
+  readChatIds: Set<string>;
+}
+
+export const createReadChatsStore = () => createStateStore<ReadChatsState>({
+  name: 'readChats',
+  initialState: {
+    readChatIds: new Set<string>(),
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Group roles state (per chat) */
+export interface GroupRolesState extends Record<string, unknown> {
+  roles: Record<string, Record<string, 'admin' | 'member'>>;
+  permissions: Record<string, { admin: string[]; member: string[] }>;
+}
+
+export const createGroupRolesStore = () => createStateStore<GroupRolesState>({
+  name: 'groupRoles',
+  initialState: {
+    roles: {},
+    permissions: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Group join requests and membership state (per chat) */
+export interface GroupJoinState extends Record<string, unknown> {
+  requests: Record<string, Array<{ fingerprint: string; name?: string; timestamp: number }>>;
+  membership: Record<string, string>;
+  outbox: string[];
+}
+
+export const createGroupJoinStore = () => createStateStore<GroupJoinState>({
+  name: 'groupJoin',
+  initialState: {
+    requests: {},
+    membership: {},
+    outbox: [],
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Group admin action log state (per chat) */
+export interface GroupAdminLogState extends Record<string, unknown> {
+  logs: Record<string, GroupAdminLogEntry[]>;
+}
+
+export interface GroupAdminLogEntry {
+  id: string;
+  chatId: string;
+  action: 'promote' | 'demote' | 'ban' | 'unban' | 'mute' | 'unmute' | 'kick' | 'invite_create' | 'invite_regenerate' | 'invite_revoke' | 'permissions_change' | 'slow_mode_change' | 'group_delete' | 'group_create' | 'member_join' | 'member_leave' | 'key_rotate' | 'topic_create' | 'topic_update' | 'topic_delete' | 'topic_pin' | 'topic_unpin' | 'topic_close' | 'topic_open';
+  actor: string;
+  actorName?: string;
+  target?: string;
+  targetName?: string;
+  metadata?: Record<string, unknown>;
+  timestamp: number;
+}
+
+export const createGroupAdminLogStore = () => createStateStore<GroupAdminLogState>({
+  name: 'groupAdminLog',
+  initialState: {
+    logs: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Communities state */
+export interface CommunitiesState extends Record<string, unknown> {
+  communities: Array<{
+    id: string;
+    name: string;
+    channelId: string;
+    discussionGroupId: string;
+    adminFingerprints: string[];
+    createdAt: number;
+  }>;
+}
+
+export const createCommunitiesStore = () => createStateStore<CommunitiesState>({
+  name: 'communities',
+  initialState: {
+    communities: [],
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Gift log state */
+export interface GiftLogState extends Record<string, unknown> {
+  gifts: Array<{
+    id: string;
+    from: string;
+    to: string;
+    giftId: string;
+    occasion?: string;
+    message?: string;
+    timestamp: number;
+    status: 'pending' | 'accepted' | 'declined' | 'expired';
+  }>;
+  shelf: Array<{
+    giftId: string;
+    occasion?: string;
+    receivedAt: number;
+  }>;
+}
+
+export const createGiftLogStore = () => createStateStore<GiftLogState>({
+  name: 'giftLog',
+  initialState: {
+    gifts: [],
+    shelf: [],
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Group topics state (per chat) */
+export interface GroupTopicsState extends Record<string, unknown> {
+  topics: Record<string, Array<{
+    id: string;
+    title: string;
+    icon: string;
+    color: string;
+    isPinned: boolean;
+    isClosed: boolean;
+    createdAt: number;
+    createdBy: string;
+  }>>;
+  expanded: Record<string, boolean>;
+  forumEnabled: Record<string, boolean>;
+}
+
+export const createGroupTopicsStore = () => createStateStore<GroupTopicsState>({
+  name: 'groupTopics',
+  initialState: {
+    topics: {},
+    expanded: {},
+    forumEnabled: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Group invites state (per chat) */
+export interface GroupInvitesState extends Record<string, unknown> {
+  tokens: Record<string, string>;
+  meta: Record<string, {
+    expiresAt: number;
+    maxUses: number;
+    uses: number;
+    createdAt: number;
+    createdBy: string;
+  }>;
+}
+
+export const createGroupInvitesStore = () => createStateStore<GroupInvitesState>({
+  name: 'groupInvites',
+  initialState: {
+    tokens: {},
+    meta: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Channel subscriptions state */
+export interface ChannelSubscriptionsState extends Record<string, unknown> {
+  subscriptions: Record<string, {
+    channelId: string;
+    subscribedAt: number;
+    notificationSettings: 'all' | 'mentions' | 'none';
+  }>;
+  notifications: Record<string, {
+    channelId: string;
+    enabled: boolean;
+    sound: boolean;
+    vibration: boolean;
+  }>;
+}
+
+export const createChannelSubscriptionsStore = () => createStateStore<ChannelSubscriptionsState>({
+  name: 'channelSubscriptions',
+  initialState: {
+    subscriptions: {},
+    notifications: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Channel join requests state (per channel) */
+export interface ChannelJoinRequestsState extends Record<string, unknown> {
+  requests: Record<string, Array<{
+    id: string;
+    channelId: string;
+    requesterFingerprint: string;
+    requesterName?: string;
+    status: 'pending' | 'approved' | 'denied';
+    requestedAt: number;
+    decidedAt?: number;
+    decidedBy?: string;
+  }>>;
+}
+
+export const createChannelJoinRequestsStore = () => createStateStore<ChannelJoinRequestsState>({
+  name: 'channelJoinRequests',
+  initialState: {
+    requests: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Notification preferences state */
+export interface NotificationPrefsState extends Record<string, unknown> {
+  enabled: boolean;
+  sound: boolean;
+  vibration: boolean;
+  previewMessages: boolean;
+  pushEnabled: boolean;
+  privateChats: 'all' | 'mentions' | 'none';
+  groups: 'all' | 'mentions' | 'none';
+  channels: 'all' | 'mentions' | 'none';
+  bots: 'all' | 'mentions' | 'none';
+  exceptions: Record<string, 'all' | 'mentions' | 'none'>;
+  customSounds: Record<string, string>;
+  muteUntil: Record<string, number>;
+  priorityContacts: string[];
+  folders: Record<string, 'all' | 'mentions' | 'none'>;
+  folderMuteUntil: Record<string, number>;
+}
+
+export const createNotificationPrefsStore = () => createStateStore<NotificationPrefsState>({
+  name: 'notificationPrefs',
+  initialState: {
+    enabled: true,
+    sound: true,
+    vibration: false,
+    previewMessages: true,
+    pushEnabled: true,
+    privateChats: 'all',
+    groups: 'all',
+    channels: 'mentions',
+    bots: 'all',
+    exceptions: {},
+    customSounds: {},
+    muteUntil: {},
+    priorityContacts: [],
+    folders: {},
+    folderMuteUntil: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Ad preferences state */
+export interface AdPrefsState extends Record<string, unknown> {
+  hiddenAds: string[];
+  blockedAdvertisers: string[];
+  events: Array<{
+    adId: string;
+    timestamp: number;
+    action: 'impression' | 'click' | 'dismiss' | 'block';
+    advertiser?: string;
+  }>;
+}
+
+export const createAdPrefsStore = () => createStateStore<AdPrefsState>({
+  name: 'adPrefs',
+  initialState: {
+    hiddenAds: [],
+    blockedAdvertisers: [],
+    events: [],
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Cloud sync state */
+export interface CloudSyncState extends Record<string, unknown> {
+  files: Record<string, {
+    localId: string;
+    cloudId?: string;
+    path: string;
+    size: number;
+    mimeType: string;
+    uploadedAt: number;
+    updatedAt: number;
+    sha256: string;
+  }>;
+  pendingUploads: string[];
+  pendingDeletes: string[];
+}
+
+export const createCloudSyncStore = () => createStateStore<CloudSyncState>({
+  name: 'cloudSync',
+  initialState: {
+    files: {},
+    pendingUploads: [],
+    pendingDeletes: [],
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Premium cloud state */
+export interface PremiumCloudState extends Record<string, unknown> {
+  isPremium: boolean;
+  plan: string | null;
+  expiresAt: number | null;
+  features: Record<string, boolean>;
+  autoBackup: boolean;
+  backupFrequency: 'daily' | 'weekly' | 'monthly';
+  lastBackupAt: number | null;
+}
+
+export const createPremiumCloudStore = () => createStateStore<PremiumCloudState>({
+  name: 'premiumCloud',
+  initialState: {
+    isPremium: false,
+    plan: null,
+    expiresAt: null,
+    features: {},
+    autoBackup: true,
+    backupFrequency: 'daily',
+    lastBackupAt: null,
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Site preferences state (Mini Web Apps) */
+export interface SitePrefsState extends Record<string, unknown> {
+  sitePairs: Record<string, string>; // siteId -> base64u key pair
+}
+
+export const createSitePrefsStore = () => createStateStore<SitePrefsState>({
+  name: 'sitePrefs',
+  initialState: {
+    sitePairs: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Channel access state (paid channels) */
+export interface ChannelAccessState extends Record<string, unknown> {
+  entitlements: Record<string, {
+    channelId: string;
+    subscribedAt: number;
+    expiresAt: number;
+    epoch: number;
+    status: 'pending' | 'active' | 'expired' | 'revoked';
+  }>;
+  feedCache: Record<string, {
+    posts: Array<{
+      id: string;
+      channelId: string;
+      content: string;
+      timestamp: number;
+      encrypted: boolean;
+    }>;
+    fetchedAt: number;
+  }>;
+}
+
+export const createChannelAccessStore = () => createStateStore<ChannelAccessState>({
+  name: 'channelAccess',
+  initialState: {
+    entitlements: {},
+    feedCache: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
 // ============================================================================
 // Store Registry
 // ============================================================================
@@ -621,6 +1046,23 @@ export function initializeStandardStores(): {
   identity: StateStoreApi<any>;
   language: StateStoreApi<any>;
   security: StateStoreApi<any>;
+  chatFolders: StateStoreApi<any>;
+  readChats: StateStoreApi<any>;
+  groupRoles: StateStoreApi<any>;
+  groupJoin: StateStoreApi<any>;
+  groupAdminLog: StateStoreApi<any>;
+  communities: StateStoreApi<any>;
+  giftLog: StateStoreApi<any>;
+  groupTopics: StateStoreApi<any>;
+  groupInvites: StateStoreApi<any>;
+  channelSubscriptions: StateStoreApi<any>;
+  channelJoinRequests: StateStoreApi<any>;
+  notificationPrefs: StateStoreApi<any>;
+  adPrefs: StateStoreApi<any>;
+  cloudSync: StateStoreApi<any>;
+  premiumCloud: StateStoreApi<any>;
+  sitePrefs: StateStoreApi<any>;
+  channelAccess: StateStoreApi<any>;
 } {
   const chatHistory = createChatHistoryStore();
   const contacts = createContactsStore();
@@ -629,6 +1071,23 @@ export function initializeStandardStores(): {
   const identity = createIdentityStore();
   const language = createLanguageStore();
   const security = createSecurityStore();
+  const chatFolders = createChatFoldersStore();
+  const readChats = createReadChatsStore();
+  const groupRoles = createGroupRolesStore();
+  const groupJoin = createGroupJoinStore();
+  const groupAdminLog = createGroupAdminLogStore();
+  const communities = createCommunitiesStore();
+  const giftLog = createGiftLogStore();
+  const groupTopics = createGroupTopicsStore();
+  const groupInvites = createGroupInvitesStore();
+  const channelSubscriptions = createChannelSubscriptionsStore();
+  const channelJoinRequests = createChannelJoinRequestsStore();
+  const notificationPrefs = createNotificationPrefsStore();
+  const adPrefs = createAdPrefsStore();
+  const cloudSync = createCloudSyncStore();
+  const premiumCloud = createPremiumCloudStore();
+  const sitePrefs = createSitePrefsStore();
+  const channelAccess = createChannelAccessStore();
 
   registerStore('chatHistory', chatHistory);
   registerStore('contacts', contacts);
@@ -637,8 +1096,25 @@ export function initializeStandardStores(): {
   registerStore('identity', identity);
   registerStore('language', language);
   registerStore('security', security);
+  registerStore('chatFolders', chatFolders);
+  registerStore('readChats', readChats);
+  registerStore('groupRoles', groupRoles);
+  registerStore('groupJoin', groupJoin);
+  registerStore('groupAdminLog', groupAdminLog);
+  registerStore('communities', communities);
+  registerStore('giftLog', giftLog);
+  registerStore('groupTopics', groupTopics);
+  registerStore('groupInvites', groupInvites);
+  registerStore('channelSubscriptions', channelSubscriptions);
+  registerStore('channelJoinRequests', channelJoinRequests);
+  registerStore('notificationPrefs', notificationPrefs);
+  registerStore('adPrefs', adPrefs);
+  registerStore('cloudSync', cloudSync);
+  registerStore('premiumCloud', premiumCloud);
+  registerStore('sitePrefs', sitePrefs);
+  registerStore('channelAccess', channelAccess);
 
-  return { chatHistory, contacts, settings, premium, identity, language, security };
+  return { chatHistory, contacts, settings, premium, identity, language, security, chatFolders, readChats, groupRoles, groupJoin, groupAdminLog, communities, giftLog, groupTopics, groupInvites, channelSubscriptions, channelJoinRequests, notificationPrefs, adPrefs, cloudSync, premiumCloud, sitePrefs, channelAccess };
 }
 
 /** Hydrate all registered stores */

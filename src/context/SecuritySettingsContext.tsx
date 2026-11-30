@@ -23,8 +23,6 @@ export interface SecuritySettingsContextType {
 
 const SecuritySettingsContext = createContext<SecuritySettingsContextType | null>(null);
 
-const securityStore = createSecurityStore();
-
 export const SecuritySettingsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, storeApi] = useStateStoreWithApi(securityStore, (s) => s);
 
