@@ -11,7 +11,7 @@ import {
   IconUpload as UploadIcon,
   IconKey as KeyIcon,
   IconLock as LockIcon,
-  IconUnlock as UnlockIcon,
+  IconLockOpen as UnlockIcon,
   IconGift as GiftIcon,
   IconList as ListIcon,
   IconCirclePlus as PlusCircleIcon,
@@ -321,6 +321,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
       rarity: series.rarity,
       totalSupply: series.totalSupply,
       plan: series.plan,
+      edition: series.edition,
       imageUrl: series.imageUrl || '',
       animationUrl: series.animationUrl || '',
       signWithKey: !!series.creatorPublicKey,
@@ -394,7 +395,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
                     <code className="flex-1 bg-[var(--nova-canvas)] p-2 rounded border border-[var(--nova-border-subtle)] break-all">
                       {generatedKeyPair.publicKey}
                     </code>
-                    <Button variant="ghost" size="xs" onClick={() => handleCopy(generatedKeyPair.publicKey, 'Public key')}>
+                    <Button variant="ghost" size="sm" onClick={() => handleCopy(generatedKeyPair.publicKey, 'Public key')}>
                       <CopyIcon className="w-3.5 h-3.5" />
                     </Button>
                   </div>
@@ -405,7 +406,7 @@ export const CollectibleSeriesAdmin = React.memo(function CollectibleSeriesAdmin
                     <code className="flex-1 bg-[var(--nova-canvas)] p-2 rounded border border-[var(--nova-border-subtle)] break-all">
                       {showPrivateKey ? generatedKeyPair.privateKey : '••••••••••••••••••••••••••••••••••••'}
                     </code>
-                    <Button variant="ghost" size="xs" onClick={() => handleCopy(generatedKeyPair.privateKey, 'Private key')} disabled={!showPrivateKey}>
+                    <Button variant="ghost" size="sm" onClick={() => handleCopy(generatedKeyPair.privateKey, 'Private key')} disabled={!showPrivateKey}>
                       <CopyIcon className="w-3.5 h-3.5" />
                     </Button>
                   </div>

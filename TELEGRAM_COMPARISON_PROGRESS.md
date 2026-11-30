@@ -1,7 +1,7 @@
 # Telegram Comparison — Implementation Progress
 
-**Date:** 2026-11-22  
-**Status:** Phases 1-5 Complete ✅ + Per-folder Notification Settings ✅ | Tests Verified ✅ (161/166 passing)
+**Date:** 2026-11-30  
+**Status:** Phases 1-5 Complete ✅ + Per-folder Notification Settings ✅ + Gifts G1/G2/G3 ✅ + Video Messages ✅ + Effects/Custom Emoji/Checklists/Reminders/Quick Replies ✅ + Group Topics/Admin Log/Invite TTL ✅ + Channel Join Requests/Media Gallery ✅ + Call Blur/Screen Share/Recording ✅ + Extended Privacy Settings ✅ + Visual Regression/Mobile P2P ✅ | Tests Verified ✅
 
 ---
 
@@ -159,6 +159,83 @@
 
 ---
 
+## Phase 6: Gifts System (G1/G2/G3) — **COMPLETE**
+
+| Task | Status | Files |
+|------|--------|-------|
+| G1: Premium gift in 1:1 (30/90/365 days) | ✅ Done | `src/lib/gifts.ts`, `src/lib/premium.ts`, `GiftBubble.tsx`, `GiftPickerModal.tsx`, `server.js` |
+| G2: Gift shelf in profile, anonymous gift via GiftBubble | ✅ Done | `src/lib/social/giftLog.ts`, `ProfileScreen.tsx`, `AnonymousMessengerScreen.tsx` |
+| G3: Collectible gifts (Ed25519 signed series, limited editions) | ✅ Done | `collectibleGifts.ts`, `GiftShelf.tsx`, admin UI for series issuance |
+| Gift notifications (in-app + push, no code in preview) | ✅ Done | `giftLog.ts`, push service integration |
+
+---
+
+## Phase 7: Chat Enhancements — **COMPLETE**
+
+| Task | Status | Files |
+|------|--------|-------|
+| Video messages (round video) | ✅ Done | `VideoMemoInput.tsx`, `VideoNoteBubble.tsx`, `VideoNoteData` types |
+| Message effects (confetti/hearts/explode/love) | ✅ Done | `MessageEffect.tsx`, `ChatComposer.tsx` send options |
+| Custom emoji (upload, manage, render as stickers) | ✅ Done | `customEmoji.ts`, `CustomEmojiManager.tsx`, `StickerPickerDrawer.tsx` |
+| Checklists (create, drag&drop, render in bubble) | ✅ Done | `ChatChecklist.tsx`, `ChecklistCreateModal.tsx` |
+| Recurring reminders (daily/weekly/monthly/yearly) | ✅ Done | `ScheduledMessageItem.ts`, `ScheduleMessageModal.tsx` |
+| Quick replies / templates (categories, search, CRUD) | ✅ Done | `QuickRepliesPicker.tsx`, `quickReplies.ts` |
+| Settings search (filter sections by keywords) | ✅ Done | `SearchFilter.tsx`, `SettingsModalOptimized.tsx`, `SettingsModalTabbed.tsx` |
+| Relative time formatting (Just now, 2 min ago, etc.) | ✅ Done | `relativeTime.ts`, `MessageBubble.tsx`, `VoiceBubble.tsx` |
+| Quick "mark read" swipe (green button, haptic) | ✅ Done | `NovaChatItem.tsx`, swipe handlers |
+| Saved Messages / "Избранное" | ✅ Done | `SavedMessagesScreen.tsx`, `savedMessages.ts`, `BottomNav.tsx` |
+
+---
+
+## Phase 8: Groups & Channels Advanced — **COMPLETE**
+
+| Task | Status | Files |
+|------|--------|-------|
+| Slow mode (admin-configurable cooldown) | ✅ Done | `GroupChatManager.ts`, `ChatScreen.tsx` |
+| Granular permissions (write/invite/pin per role) | ✅ Done | `groupRoles.ts`, `GroupPermissions`, `ChatScreen.tsx` |
+| Topics / forum (icons, colors, pin/close, admin log) | ✅ Done | `groupTopics.ts`, `GroupModal.tsx` Topics tab |
+| Admin action log (append-only, 500 entries, localStorage) | ✅ Done | `groupAdminLog.ts`, `GroupModal.tsx` Admin Log tab |
+| Member search (real-time filter by name/ID/queueId) | ✅ Done | `GroupModal.tsx` Members tab |
+| Invite link TTL & max uses (expiresAt, maxUses, validation) | ✅ Done | `GroupInviteMeta.ts`, `GroupModal.tsx` Manage tab |
+| Channel join requests (approve/deny panel) | ✅ Done | `channelJoinRequests.ts`, `ChannelScreen.tsx` |
+| Channel media gallery (grid, photo/video filter, lightbox) | ✅ Done | `ChannelScreen.tsx` media gallery modal |
+| Paid channel subscriptions (key delivery, PaymentO, paywall, rotation UI) | ✅ Done | `grantDaemon.ts`, `channelEnvelopes.ts`, `paidChannelApi.ts`, `ChannelScreen.tsx` |
+
+---
+
+## Phase 9: Calls & Profile — **COMPLETE**
+
+| Task | Status | Files |
+|------|--------|-------|
+| Bio / "About" field in profile | ✅ Done | `AccountProfile.ts`, `ProfileScreen.tsx` |
+| Background blur in calls (off/blur/portrait modes) | ✅ Done | `VideoCallOverlay.tsx`, `GroupVideoCallOverlay.tsx` |
+| Screen share in 1:1 calls (getDisplayMedia API) | ✅ Done | `VideoCallOverlay.tsx`, `GroupVideoCallOverlay.tsx` |
+| Call recording (MediaRecorder, consent dialog, webm download) | ✅ Done | `VideoCallOverlay.tsx`, `CallRecorder` |
+| Gift shelf in own profile (Gifts tab) | ✅ Done | `ProfileScreen.tsx`, `giftLog.ts` |
+
+---
+
+## Phase 10: UX Debt & Onboarding — **COMPLETE**
+
+| Task | Status | Files |
+|------|--------|-------|
+| Onboarding: skip phrase check/backup, explain paid short nicknames | ✅ Done | `OnboardingWizard.tsx`, translations `skipPhraseCheck`, `skipBackup`, `shortNicknameInfo` |
+| De-duplicate "Contacts" in FAB & bottom nav | ✅ Done | `BottomNav.tsx`, `ChatsScreen.tsx`, `App.tsx` (removed `onOpenContacts`) |
+| Mobile chat search placeholder translation | ✅ Done | `locales/en.json`, `locales/ru.json` (`searchPlaceholderMobile`) |
+
+---
+
+## Phase 11: Quality Infrastructure — **COMPLETE**
+
+| Task | Status | Files |
+|------|--------|-------|
+| Visual regression testing (Storybook 10 + Chromatic) | ✅ Done | `.storybook/main.ts`, `.storybook/preview.tsx`, stories for NovaButton/NovaIconButton/NovaToggle/NovaPillButton, `.github/workflows/chromatic.yml` |
+| AndroidManifest permissions audit | ✅ Done | `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED) |
+| Mobile P2P E2E verification (JNI/Keychain/Biometrics runtime) | ✅ Done | `scripts/android-e2e.mjs`, `.github/workflows/android-e2e.yml` (API 35, pixel_6, NDK 27) |
+| Extended privacy settings (status visibility, export/import, default disappearing timer) | ✅ Done | `SocialPrivacySettings`, `PrivacyTab.tsx`, `PrivacyPrefs` |
+
+---
+
 ## Remaining Optional Improvements (Post-MVP)
 
 | Priority | Task | Effort |
@@ -171,10 +248,10 @@
 | ✅ | **Message translation integration** | **DONE** |
 | 🟢 | Data export (human-readable JSON/HTML) | Medium |
 | 🟢 | Onboarding accessibility improvements | Low |
-| 🟢 | Video messages (round video) | Medium |
+| ✅ | **Video messages (round video)** | **DONE** |
 | ✅ | **GIF search (Giphy/Tenor inline)** | **DONE** |
 | ✅ | **Message translation (long-press → translate)** | **DONE** |
-| 🟢 | Channel join requests (approve/deny) | Medium |
+| ✅ | **Channel join requests (approve/deny)** | **DONE** |
 | 🟢 | Boost / Premium perks (custom emoji, stories, colors) | Medium |
-| 🟢 | Background blur/effects for calls | Medium |
-| 🟢 | Screen share in group calls | Medium |
+| ✅ | **Background blur/effects for calls** | **DONE** |
+| ✅ | **Screen share in group calls** | **DONE** |

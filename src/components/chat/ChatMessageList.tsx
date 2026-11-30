@@ -133,6 +133,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   onSelectReaction,
   onToggleForwardSelect,
   onOpenGift,
+  onOpenCollectibleGift,
   onBotCallback,
   onOpenWebApp,
   onJumpToMessage,

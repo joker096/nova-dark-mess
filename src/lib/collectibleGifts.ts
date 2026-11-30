@@ -6,6 +6,8 @@ export type GiftOccasion = 'birthday' | 'holiday' | 'just-because' | 'anniversar
 
 export type GiftRarity = 'common' | 'rare' | 'epic' | 'legendary';
 
+export type { GiftPlanId };
+
 export interface CollectibleGiftSeries {
   id: string;
   name: string;

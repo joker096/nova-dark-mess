@@ -187,7 +187,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
       
       setClaimSuccess({ gift: claimedGift, series: claimedSeries });
       setClaimingCode('');
-      showToast(t('collectibleGift.claimed', { defaultValue: 'Gift claimed successfully!' }), 'success');
+      showToast(t('collectibleGift.claimed', { defaultValue: 'Gift claimed successfully!' }), { tone: 'success' });
       
       if (onGiftClaimed) {
         onGiftClaimed(claimedGift, claimedSeries);
@@ -419,7 +419,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                       </span>
                       {availableCount > 0 && (
                         <span className="flex items-center gap-1 text-emerald-400">
-                          <IconCheck className="h-3 w-3" />
+                          <Check className="h-3 w-3" />
                           {availableCount} {t('collectibleGift.available', { defaultValue: 'available' })}
                         </span>
                       )}
@@ -506,7 +506,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                         )}
                         {!gift.claimedBy && (
                           <span className="flex items-center gap-1 text-[9px] text-emerald-400">
-                            <IconKey className="h-2.5 w-2.5" />
+                            <Key className="h-2.5 w-2.5" />
                             {t('collectibleGift.available', { defaultValue: 'Available' })}
                           </span>
                         )}
@@ -540,7 +540,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
           {view === 'claim' && (
             <div className="space-y-4">
               <div className="p-3 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-color)]">
-                <Typography.Title size="xs" className="mb-2">{t('collectibleGift.enterCode', { defaultValue: 'Enter Gift Code' })}</Typography.Title>
+                <Typography.Title size="sm" className="mb-2">{t('collectibleGift.enterCode', { defaultValue: 'Enter Gift Code' })}</Typography.Title>
                 <p className="text-[11px] text-[var(--nova-text-muted)] mb-3">
                   {t('collectibleGift.enterCodeDesc', { defaultValue: 'Enter the NOVA-COLLECTIBLE code you received to claim your gift.' })}
                 </p>

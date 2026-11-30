@@ -198,8 +198,8 @@ export default function App() {
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const { state: settingsState } = useSettings();
-  const wallpaperId = settingsState?.wallpaperId ?? 'neon-nebula';
-  const wallpaperIntensity = settingsState?.wallpaperIntensity ?? 70;
+  const wallpaperId = settingsState?.app?.wallpaperId ?? 'neon-nebula';
+  const wallpaperIntensity = settingsState?.app?.wallpaperIntensity ?? 70;
   const premium = isPremium();
 
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.

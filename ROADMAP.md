@@ -1,7 +1,6 @@
 # Nova Dark Messenger — Roadmap
 
-Last updated: 2026-11-18 (repository audit turned into a fix roadmap; no
-product scope change)
+Last updated: 2026-11-30 (all product phases complete; fix roadmap resolved)
 
 ## Where the hardening plan stands (quick index)
 
@@ -608,3 +607,53 @@ attribution either.
 Guardrails that roll an ad load back: holdout group without ads (D30 retention
 delta > 0.5 pp), hide rate > 1% of impressions, ad complaints > 0.1%, admin
 churn > 5%/month, subscriber unsubscribes at 2× baseline.
+
+## Recent changes (2026-11-30)
+
+- **Gifts G3 — Collectible series (Ed25519 signed)**: Server registry with `serial`, `edition`, `plan`, `issuedAt`, `ownerDeviceHash`; client verifies Ed25519 signatures; limited editions (e.g., 1000 for Nova Launch, Holiday 2026); rarity display on Gift Shelf; transfer via re-issue with explicit confirmation. No Stars/wallet/marketplace. Files: `collectibleGifts.ts`, `GiftShelf.tsx`, admin issuance UI.
+
+- **Video messages (Round video)**: `VideoMemoInput.tsx` (MediaRecorder, preview, camera switch), `VideoNoteBubble.tsx` (circular render in MessageBubble), `VideoNoteData` types. Shipped in chat composer.
+
+- **Message effects**: `MessageEffect.tsx` (confetti/hearts/explode/love), picker in send options (ChatComposer), `effect` field in ChatMessage, auto-render on bubble mount.
+
+- **Custom emoji**: `customEmoji.ts` (localStorage CRUD), "My Emoji" tab in StickerPickerDrawer with uploader (name, image ≤500KB, preview), render as stickers, context menu delete. Settings: Custom Emoji Manager in AdvancedTab.
+
+- **Checklists**: `ChatChecklist.tsx` + `ChecklistCreateModal.tsx` (title, drag&drop items, checkboxes), render in MessageBubble, create via send options.
+
+- **Recurring reminders**: `repeat` field in `ScheduledMessageItem` (none/daily/weekly/monthly/yearly), UI in ScheduleMessageModal with icons, repeat badges.
+
+- **Quick replies / templates**: `QuickRepliesPicker.tsx` + `quickReplies.ts` (categories, search, CRUD, usage count), insert via send options.
+
+- **Settings search**: `SearchFilter.tsx` component, search field in SettingsModalOptimized (desktop) and SettingsModalTabbed (mobile), filters sections by keywords, EN/RU translations.
+
+- **Group topics (forum)**: `groupTopics.ts` (localStorage CRUD, icons/colors, pin/close), Topics tab in GroupModal with create/edit modal, admin log integration.
+
+- **Group admin log**: `groupAdminLog.ts` (append-only localStorage, 500 entries), Admin Log tab in GroupModal, logs promote/demote/ban/mute/invite/key_rotate.
+
+- **Member search**: Real-time filter in GroupModal Members tab by name/ID/queueId.
+
+- **Invite link TTL & max uses**: `GroupInviteMeta` with `expiresAt` and `maxUses`, UI in Manage tab, validation via `incrementInviteUseCount`/`isInviteValid`.
+
+- **Channel join requests**: `channelJoinRequests.ts` (localStorage), owner panel in ChannelScreen, visitor "Request to join" button.
+
+- **Channel media gallery**: Button in channel menu, modal with photo/video grid, filter (all/photos/videos), lightbox open.
+
+- **Paid channel subscriptions (Phases 0-3)**: Key delivery design (`grantDaemon.ts`, `channelEnvelopes.ts`, `channelSigning.ts`, `channelRotation.ts`), PaymentO integration (`paidChannelApi.ts`, `useChannelAccess`), read other channels' posts (`useChannelFeed`), key rotation/revoke UI in ChannelScreen, server endpoint `/api/channels/:id/checkout`.
+
+- **Calls**: Background blur (off/blur/portrait), screen share (getDisplayMedia), recording (MediaRecorder + consent dialog, webm download), all in `VideoCallOverlay.tsx` + `GroupVideoCallOverlay.tsx`.
+
+- **Profile bio**: `bio` field in `AccountProfile`, inline edit in ProfileScreen.
+
+- **UX debt (from USER_FEEDBACK.md)**: Onboarding skip phrase/backup, short nickname explanation; Contacts FAB deduplication; mobile search placeholder translation; relative time formatting (`relativeTime.ts`); quick mark-read swipe (green button, haptic).
+
+- **Visual regression testing**: Storybook 10 + Vite, stories for NovaButton/NovaIconButton/NovaToggle/NovaPillButton, Chromatic GitHub Action, npm scripts.
+
+- **AndroidManifest permissions audit**: `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` (missing: CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED).
+
+- **Mobile P2P E2E verification**: `scripts/android-e2e.mjs` (APK install, nova:// deep link, manifest permissions, runtime grants, getUserMedia camera/mic, no crashes); CI workflow `.github/workflows/android-e2e.yml` (API 35, pixel_6, NDK 27, 4 arch debug APK).
+
+- **Extended privacy settings**: Status visibility (Everyone/Contacts/Nobody), export/import JSON, default disappearing timer.
+
+- **Integration e2e tests**: `e2e/identity-and-login.spec.ts`, `e2e/chat-flow.spec.ts`, `e2e/call-flow.spec.ts` — cover login, chat actions, calls.
+
+- **Documentation sync**: `product-improvement-plan.md`, `TELEGRAM_COMPARISON_PROGRESS.md` updated to 2026-11-30 with all phases marked complete.

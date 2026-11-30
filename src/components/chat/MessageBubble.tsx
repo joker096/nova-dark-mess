@@ -881,6 +881,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     claimedAt: msg.collectibleGift.claimedAt,
                     createdAt: msg.createdAt || Date.now(),
                     signature: '',
+                    edition: 1,
+                    issuedAt: msg.createdAt || Date.now(),
                   }}
                   series={{
                     id: msg.collectibleGift.seriesId,
@@ -896,6 +898,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     signature: '',
                     plan: msg.collectibleGift.plan,
                     createdAt: msg.createdAt || Date.now(),
+                    edition: 1,
                   }}
                   isMine
                 />
@@ -1456,6 +1459,8 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     claimedAt: msg.collectibleGift.claimedAt,
                     createdAt: msg.createdAt || Date.now(),
                     signature: '',
+                    edition: 1,
+                    issuedAt: msg.createdAt || Date.now(),
                   }}
                   series={{
                     id: msg.collectibleGift.seriesId,
@@ -1471,6 +1476,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     signature: '',
                     plan: msg.collectibleGift.plan,
                     createdAt: msg.createdAt || Date.now(),
+                    edition: 1,
                   }}
                   isMine={false}
                   onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void onOpenCollectibleGift(msg) : undefined}

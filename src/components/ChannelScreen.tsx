@@ -13,6 +13,7 @@ import type {
 import type { AdCampaign } from '../lib/ads/types';
 import { DoodleBackground } from './DoodleBackground';
 import { useLanguage } from '../context/LanguageContext';
+import { useSettings } from '../context/SettingsContext';
 import { usePremium } from '../hooks/usePremium';
 import { useChannelAccess } from '../hooks/useChannelAccess';
 import { useChannelFeed } from '../hooks/useChannelFeed';
@@ -356,6 +357,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onSetDiscussionGroup,
 }) => {
   const { t, language } = useLanguage();
+  const { state: settingsState } = useSettings();
   const { checkout, canUse } = usePremium();
   const fallbackChannels = useMemo(() => [createDefaultChannel()], []);
   const availableChannels = channels ?? fallbackChannels;
@@ -1164,7 +1166,10 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   if (!channel) {
     return (
       <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
-        <DoodleBackground />
+        <DoodleBackground
+          wallpaperId={settingsState?.app.wallpaperId ?? 'neon-nebula'}
+          intensity={settingsState?.app.wallpaperIntensity ?? 70}
+        />
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
             <Radio className="h-5 w-5" />

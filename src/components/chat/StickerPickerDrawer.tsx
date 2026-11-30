@@ -29,6 +29,7 @@ import {
   toggleStickerFavorite} from '../../lib/stickers';
 import { getCustomEmojiAsStickers, getCustomEmoji, addCustomEmoji, removeCustomEmoji, type CustomEmoji } from '../../lib/customEmoji';
 import type { StickerEntry } from '../../lib/stickers';
+import { CustomEmojiUploader } from './CustomEmojiUploader';
 import { StickerMedia } from './StickerMedia';
 import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult } from '../../lib/gif/gifSearch';
 import { StickerCatalog } from './StickerCatalog';
@@ -949,44 +950,44 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
               >
                 {customEmojiStickers.map((entry) => (
                   <button
-                    key={entry.sticker.id}
+                    key={entry.id}
                     type="button"
                     role="listitem"
                     onClick={() => {
                       if (insertMode) {
-                        onSelectStickerText?.(entry.sticker);
+                        onSelectStickerText?.(entry);
                       } else {
-                        onSendSticker(entry.sticker);
+                        onSendSticker(entry);
                       }
                     }}
                     onContextMenu={(e) => {
                       e.preventDefault();
-                      actionsTargetIdRef.current = entry.sticker.id;
-                      setActionsForId(entry.sticker.id);
+                      actionsTargetIdRef.current = entry.id;
+                      setActionsForId(entry.id);
                       actionsTimerRef.current = window.setTimeout(() => {
                         setActionsForId(null);
                       }, 8000);
                     }}
-                    className={`relative flex flex-col items-center justify-center p-2 rounded-xl transition cursor-pointer group ${actionsTargetIdRef.current === entry.sticker.id ? 'bg-white/10 ring-2 ring-[var(--nova-accent-color)]' : 'hover:bg-white/5'}`}
-                    aria-label={entry.sticker.name}
-                    title={entry.sticker.name}
+                    className={`relative flex flex-col items-center justify-center p-2 rounded-xl transition cursor-pointer group ${actionsTargetIdRef.current === entry.id ? 'bg-white/10 ring-2 ring-[var(--nova-accent-color)]' : 'hover:bg-white/5'}`}
+                    aria-label={entry.name}
+                    title={entry.name}
                   >
                     <LazyMedia
-                      src={entry.sticker.imageUrl || ''}
-                      alt={entry.sticker.name}
+                      src={entry.imageUrl || ''}
+                      alt={entry.name}
                       className="w-10 h-10 rounded-lg object-cover mb-1"
                     />
                     <span className="text-[10px] text-white/70 truncate text-center leading-tight">
-                      :{entry.sticker.name}:
+                      :{entry.name}:
                     </span>
-                    {actionsTargetIdRef.current === entry.sticker.id && (
+                    {actionsTargetIdRef.current === entry.id && (
                       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 flex gap-1 bg-[#10111a] border border-white/10 rounded-xl p-1.5 shadow-2xl z-10">
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             if (confirm(t('stickers.deleteCustomConfirm', 'Delete this custom emoji?'))) {
-                              removeCustomEmoji(entry.sticker.id);
+                              removeCustomEmoji(entry.id);
                               window.dispatchEvent(new CustomEvent('custom-emoji-updated'));
                             }
                           }}

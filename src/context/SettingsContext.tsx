@@ -18,6 +18,7 @@ import { getSocialPrivacy, setSocialPrivacy, DEFAULT_SOCIAL_PRIVACY } from '../l
 import { getNotificationPrefs, setNotificationPref, DEFAULT_NOTIFICATION_PREFS } from '../lib/notifications/notificationPrefs';
 import { loadAdPreferences, saveAdPreferences, DEFAULT_AD_PREFS } from '../lib/ads/localAds';
 import { loadPrivacyPrefs, savePrivacyPrefs, DEFAULT_PRIVACY_PREFS } from '../lib/network/privacyMode';
+import { WALLPAPER_STORAGE_KEY, WALLPAPER_INTENSITY_KEY, type WallpaperId } from '../data/wallpapers';
 
 export interface AppSettings {
   fontSize: FontSize;
@@ -30,6 +31,8 @@ export interface AppSettings {
   pushEnabled: boolean;
   autoDownload: boolean;
   soundId: SoundId;
+  wallpaperId: WallpaperId;
+  wallpaperIntensity: number;
 }
 
 export interface SettingsState {
@@ -53,6 +56,8 @@ const DEFAULT_APP_SETTINGS: AppSettings = {
   pushEnabled: true,
   autoDownload: true,
   soundId: 'nova',
+  wallpaperId: 'neon-nebula',
+  wallpaperIntensity: 70,
 };
 
 const SETTINGS_STORAGE_KEY = 'nova_messenger_settings';
@@ -116,6 +121,8 @@ export function SettingsProvider({ children, initialState }: SettingsProviderPro
     const savedChatColor = loadFromStorage(CHAT_THEME_KEY, 'default') as AppSettings['chatColorTheme'];
     const savedFabSide = loadFromStorage(FAB_SIDE_KEY, 'right') as AppSettings['fabSide'];
     const savedSoundId = loadFromStorage(SOUND_ID_KEY, 'nova') as SoundId;
+    const savedWallpaperId = loadFromStorage(WALLPAPER_STORAGE_KEY, DEFAULT_APP_SETTINGS.wallpaperId);
+    const savedWallpaperIntensity = loadFromStorage(WALLPAPER_INTENSITY_KEY, DEFAULT_APP_SETTINGS.wallpaperIntensity);
 
     return {
       app: {
@@ -125,6 +132,8 @@ export function SettingsProvider({ children, initialState }: SettingsProviderPro
         chatColorTheme: savedChatColor,
         fabSide: savedFabSide,
         soundId: savedSoundId,
+        wallpaperId: savedWallpaperId,
+        wallpaperIntensity: savedWallpaperIntensity,
       },
       privacy: loadPrivacyPrefs(),
       socialPrivacy: getSocialPrivacy(),
@@ -161,6 +170,8 @@ export function SettingsProvider({ children, initialState }: SettingsProviderPro
       if (key === 'chatColorTheme') saveToStorage(CHAT_THEME_KEY, newValue);
       if (key === 'fabSide') saveToStorage(FAB_SIDE_KEY, newValue);
       if (key === 'soundId') saveToStorage(SOUND_ID_KEY, newValue);
+      if (key === 'wallpaperId') saveToStorage(WALLPAPER_STORAGE_KEY, newValue);
+      if (key === 'wallpaperIntensity') saveToStorage(WALLPAPER_INTENSITY_KEY, newValue);
 
       saveToStorage(SETTINGS_STORAGE_KEY, nextApp);
 
@@ -223,6 +234,8 @@ export function SettingsProvider({ children, initialState }: SettingsProviderPro
     localStorage.removeItem(CHAT_THEME_KEY);
     localStorage.removeItem(FAB_SIDE_KEY);
     localStorage.removeItem(SOUND_ID_KEY);
+    localStorage.removeItem(WALLPAPER_STORAGE_KEY);
+    localStorage.removeItem(WALLPAPER_INTENSITY_KEY);
   }, []);
 
   const subscribe = useCallback((listener: (state: SettingsState) => void) => {

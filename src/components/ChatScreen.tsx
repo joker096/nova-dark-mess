@@ -19,6 +19,7 @@ import { LinkPreview, extractUrls } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId, CollectibleGiftData } from '../types/messenger';
 import { GiftBubble } from './chat/GiftBubble';
 import { VoiceBubble } from './chat/VoiceBubble';
+import { DoodleBackground } from './DoodleBackground';
 import { GiftPickerModal } from './chat/GiftPickerModal';
 import { CollectibleGiftPicker } from './chat/CollectibleGiftPicker';
 import { OccasionEffect, getOccasionEffect } from './chat/OccasionEffect';
@@ -256,7 +257,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
   const { checkout, canUse, refresh: refreshPremium } = usePremium();
   const { account } = useAccount();
-  const { state: settingsState } = useSettings();
+  const { state: settingsState, updateAppSetting } = useSettings();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
   const groupMembersKey = (isGroupChat ? chatItem?.members ?? [] : []).join('|');
@@ -1588,30 +1589,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [searchFilterMode, setSearchFilterMode] = useState<'context' | 'filtered'>('context');
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Wallpaper theme state persisting to localStorage
-  const [wallpaperId, setWallpaperId] = useState<WallpaperId>(() => {
-    try {
-      const saved = localStorage.getItem(WALLPAPER_STORAGE_KEY) as WallpaperId;
-      if (saved && WALLPAPER_OPTIONS.some((o) => o.id === saved)) {
-        return saved;
-      }
-    } catch {
-      void 0;
-    }
-    return 'neon-nebula';
-  });
-  const [wallpaperIntensity, setWallpaperIntensity] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem(WALLPAPER_INTENSITY_KEY);
-      if (saved) {
-        const val = parseInt(saved, 10);
-        if (!isNaN(val) && val >= 20 && val <= 100) return val;
-      }
-    } catch {
-      void 0;
-    }
-    return 70;
-  });
+  // Wallpaper theme state from SettingsContext
+  const wallpaperId = settingsState?.app?.wallpaperId ?? 'neon-nebula';
+  const wallpaperIntensity = settingsState?.app?.wallpaperIntensity ?? 70;
   const [isWallpaperModalOpen, setIsWallpaperModalOpen] = useState(false);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isReportBotOpen, setIsReportBotOpen] = useState(false);
@@ -2232,23 +2212,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Wallpaper Handlers
   const handleSelectWallpaper = (id: WallpaperId) => {
-    setWallpaperId(id);
-    try {
-      localStorage.setItem(WALLPAPER_STORAGE_KEY, id);
-    } catch {
-      void 0;
-    }
+    updateAppSetting('wallpaperId', id);
     const item = WALLPAPER_OPTIONS.find((o) => o.id === id);
     triggerPinnedToast(`Wallpaper: ${item?.name || id}`);
   };
 
   const handleIntensityChange = (intensity: number) => {
-    setWallpaperIntensity(intensity);
-    try {
-      localStorage.setItem(WALLPAPER_INTENSITY_KEY, intensity.toString());
-    } catch {
-      void 0;
-    }
+    updateAppSetting('wallpaperIntensity', intensity);
   };
 
   const handleCycleWallpaper = () => {
@@ -4254,6 +4224,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       }}
       className="nova-chat-surface flex flex-col h-full bg-transparent text-[var(--nova-text-primary)] relative overflow-hidden"
     >
+      <DoodleBackground wallpaperId={wallpaperId} intensity={wallpaperIntensity} />
+
       {/* Edge Swipe Back Gesture Indicator for One-Handed Operation */}
       {edgeSwipeOffset > 10 && (
         <div

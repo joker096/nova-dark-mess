@@ -1,6 +1,8 @@
 import { STICKER_PACKS, StickerPack } from '../data/stickers';
 import { StickerData } from '../types/messenger';
 
+export type { StickerPack };
+
 export interface StickerEntry {
   sticker: StickerData;
   pack: StickerPack;
