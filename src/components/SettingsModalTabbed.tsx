@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography } from '../lib/ui';
-import { IconX as X, IconBell as Bell, IconLock as Lock, IconDatabase as Database, IconPalette as Palette, IconInfoCircle as Info, IconLanguage as Language, IconDownload as Download, IconUpload as Upload, IconFileText as FileText, IconMoon as Moon, IconDeviceDesktop as Monitor, IconSun as Sun, IconCopy as Copy, IconAlertTriangle as AlertTriangle, IconSparkles as Sparkles, IconCurrencyDollar as DollarSign, IconSend as Send, IconChevronRight as ChevronRight, IconSpeakerphone as Megaphone, IconSettings as Settings, IconHandClick as Hand, IconMapPin as MapPin, IconRobot as Bot, IconCloud as Cloud, IconGlobe as Globe, IconUsers as Users, IconPhone as Phone, IconClock as Clock, IconShieldCheck as ShieldCheck, IconVolumeOff as VolumeX, IconStar as Star, IconKey as Key, IconBug as Bug, IconChecks as CheckCheck2, IconChartBar as BarChart3, IconMessageCircle as MessageSquare, IconRotate as RotateCcw, IconShieldExclamation as ShieldExclamation, IconTrash as TrashX, IconUserCircle as UserCircle, IconSearch as Search } from '@tabler/icons-react';
+import { IconX as X, IconBell as Bell, IconLock as Lock, IconDatabase as Database, IconPalette as Palette, IconInfoCircle as Info, IconLanguage as Language, IconDownload as Download, IconUpload as Upload, IconFileText as FileText, IconMoon as Moon, IconDeviceDesktop as Monitor, IconSun as Sun, IconCopy as Copy, IconAlertTriangle as AlertTriangle, IconSparkles as Sparkles, IconCurrencyDollar as DollarSign, IconSend as Send, IconChevronRight as ChevronRight, IconSpeakerphone as Megaphone, IconSettings as Settings, IconHandClick as Hand, IconMapPin as MapPin, IconRobot as Bot, IconCloud as Cloud, IconGlobe as Globe, IconUsers as Users, IconPhone as Phone, IconClock as Clock, IconShieldCheck as ShieldCheck, IconVolumeOff as VolumeX, IconStar as Star, IconKey as Key, IconBug as Bug, IconChecks as CheckCheck2, IconChartBar as BarChart3, IconMessageCircle as MessageSquare, IconRotate as RotateCcw, IconShieldExclamation as ShieldExclamation, IconTrash as TrashX, IconUserCircle as UserCircle, IconSearch as Search, IconPhoto as Photo } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 
@@ -28,6 +28,8 @@ import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import { CloudMediaSettings } from './settings/CloudMediaSettings';
 import { SettingsSheet } from './settings/settingsPrimitives';
 import { ACCENT_COLORS, APP_THEME_KEY, FontSize, applyAppTheme, applyAccentColor, applyFontSize, readFabSide, saveFabSide, isFabSide, FAB_SIDE_EVENT, type FabSide } from '../lib/ui/appearance';
+import { DoodleBackground } from '../components/DoodleBackground';
+import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
 import type { BotSession } from '../lib/bots/session';
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
@@ -39,6 +41,18 @@ const _AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   novafatherManifest,
   echoBotManifest,
 ];
+
+const SearchFilter: React.FC<{ children: React.ReactNode; searchKey: string; query: string }> = ({
+  children,
+  searchKey,
+  query,
+}) => {
+  if (!query.trim()) return <>{children}</>;
+  const keys = searchKey.toLowerCase().split(' ');
+  const q = query.toLowerCase().trim();
+  const match = keys.some((k) => k.includes(q) || q.includes(k));
+  return match ? <>{children}</> : null;
+};
 
 type SettingsTab = 'general' | 'notifications' | 'privacy' | 'data' | 'advanced' | 'about' | 'cloud';
 
@@ -236,6 +250,8 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(() => { try { return (localStorage.getItem(APP_THEME_KEY) as 'light' | 'dark' | 'system') ?? 'system'; } catch { return 'system'; } });
   const [chatColorTheme, setChatColorTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => { try { return (localStorage.getItem(CHAT_THEME_KEY) as any) ?? 'default'; } catch { return 'default'; } });
+  const [wallpaperId, setWallpaperId] = useState<string>(() => { try { return localStorage.getItem('nova_wallpaper_id') ?? 'neon-nebula'; } catch { return 'neon-nebula'; } });
+  const [wallpaperIntensity, setWallpaperIntensity] = useState<number>(() => { try { return Number(localStorage.getItem('nova_wallpaper_intensity') ?? '70'); } catch { return 70; } });
   const [soundId, setSoundId] = useState<SoundId>(() => loadSoundId());
   const [fabSide, setFabSideState] = useState<FabSide>(() => readFabSide());
   const [privacyPrefs, setPrivacyPrefs] = useState<PrivacyPrefs>(loadPrivacyPrefs);
@@ -290,129 +306,230 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
     switch (tab) {
       case 'general': return (
         <>
-          <SectionHeader icon={<Language className="w-3.5 h-3.5" />} title={t('settings.language')} />
-          <LanguageSwitcher />
-          <SectionHeader icon={<Palette className="w-3.5 h-3.5" />} title={t('settings.appearance')} />
-          <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.theme')}</div>
-            <div className="flex gap-1">{THEME_OPTIONS.map((opt) => (<button key={opt.value} onClick={() => setAppTheme(opt.value)} className={`flex-1 flex items-center gap-2 py-2 px-2.5 rounded-xl border transition cursor-pointer ${appTheme === opt.value ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}><span className="text-[12px] font-medium">{opt.value === 'light' ? t('settings.themeLight') : opt.value === 'dark' ? t('settings.themeDark') : t('settings.themeSystem')}</span></button>))}</div></div>
-          <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.fontSize')}</div>
-            <div className="flex gap-1.5">{fontSizeOptions.map((opt) => (<button key={opt.value} onClick={() => updatePref('fontSize', opt.value)} className={`flex-1 flex flex-col items-center py-2 rounded-xl border transition cursor-pointer ${prefs.fontSize === opt.value ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}><span className={opt.value === 'small' ? 'text-[11px] font-bold' : opt.value === 'medium' ? 'text-[14px] font-bold' : 'text-[18px] font-bold'}>A</span><span className="text-[9px] uppercase tracking-wider mt-0.5">{opt.label}</span></button>))}</div></div>
-          <div className="py-1"><div className="flex items-center justify-between mb-1.5 px-1"><div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fabSide', { defaultValue: 'One-handed button' })}</div><span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}</span></div>
-            <div className="flex gap-1.5" role="radiogroup" aria-label={t('settings.fabSide', { defaultValue: 'One-handed button' })}>{fabSideOptions.map((opt) => (<button key={opt.value} type="button" role="radio" aria-checked={fabSide === opt.value} onClick={() => updateFabSide(opt.value)} className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border transition cursor-pointer text-[12px] ${fabSide === opt.value ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}><Hand className={`w-3.5 h-3.5 ${opt.value === 'left' ? '-scale-x-100' : ''}`} /><span>{opt.label}</span></button>))}</div></div>
-          <div className="py-1"><div className="flex items-center justify-between mb-1.5 px-1"><div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</div><span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span></div>
-            <div className="flex gap-1">{CHAT_COLOR_OPTIONS.map((opt) => (
-              <ChatColorOption
-                key={opt.value}
-                opt={opt}
-                chatColorTheme={chatColorTheme}
-                premium={premium}
-                checkout={checkout}
-                t={t}
-                setChatColorTheme={setChatColorTheme}
-                CHAT_THEME_KEY={CHAT_THEME_KEY}
+          <SearchFilter searchKey="language" query={settingsSearchQuery}>
+            <SectionHeader icon={<Language className="w-3.5 h-3.5" />} title={t('settings.language')} />
+            <LanguageSwitcher />
+          </SearchFilter>
+          <SearchFilter searchKey="appearance theme font size" query={settingsSearchQuery}>
+            <SectionHeader icon={<Palette className="w-3.5 h-3.5" />} title={t('settings.appearance')} />
+            <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.theme')}</div>
+              <div className="flex gap-1">{THEME_OPTIONS.map((opt) => (<button key={opt.value} onClick={() => setAppTheme(opt.value)} className={`flex-1 flex items-center gap-2 py-2 px-2.5 rounded-xl border transition cursor-pointer ${appTheme === opt.value ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}><span className="text-[12px] font-medium">{opt.value === 'light' ? t('settings.themeLight') : opt.value === 'dark' ? t('settings.themeDark') : t('settings.themeSystem')}</span></button>))}</div></div>
+            <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.fontSize')}</div>
+              <div className="flex gap-1.5">{fontSizeOptions.map((opt) => (<button key={opt.value} onClick={() => updatePref('fontSize', opt.value)} className={`flex-1 flex flex-col items-center py-2 rounded-xl border transition cursor-pointer ${prefs.fontSize === opt.value ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}><span className={opt.value === 'small' ? 'text-[11px] font-bold' : opt.value === 'medium' ? 'text-[14px] font-bold' : 'text-[18px] font-bold'}>A</span><span className="text-[9px] uppercase tracking-wider mt-0.5">{opt.label}</span></button>))}</div></div>
+          </SearchFilter>
+          <SearchFilter searchKey="fab side one handed button" query={settingsSearchQuery}>
+            <div className="py-1"><div className="flex items-center justify-between mb-1.5 px-1"><div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.fabSide', { defaultValue: 'One-handed button' })}</div><span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.fabSideDesc', { defaultValue: 'Side of the New Action button' })}</span></div>
+              <div className="flex gap-1.5" role="radiogroup" aria-label={t('settings.fabSide', { defaultValue: 'One-handed button' })}>{fabSideOptions.map((opt) => (<button key={opt.value} type="button" role="radio" aria-checked={fabSide === opt.value} onClick={() => updateFabSide(opt.value)} className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl border transition cursor-pointer text-[12px] ${fabSide === opt.value ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/60 text-[var(--nova-accent-color)] font-semibold shadow-sm' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}><Hand className={`w-3.5 h-3.5 ${opt.value === 'left' ? '-scale-x-100' : ''}`} /><span>{opt.label}</span></button>))}</div></div>
+          </SearchFilter>
+          <SearchFilter searchKey="chat colors accent" query={settingsSearchQuery}>
+            <div className="py-1"><div className="flex items-center justify-between mb-1.5 px-1"><div className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.chatColors')}</div><span className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.chatColorsDesc')}</span></div>
+              <div className="flex gap-1">{CHAT_COLOR_OPTIONS.map((opt) => (
+                <ChatColorOption
+                  key={opt.value}
+                  opt={opt}
+                  chatColorTheme={chatColorTheme}
+                  premium={premium}
+                  checkout={checkout}
+                  t={t}
+                  setChatColorTheme={setChatColorTheme}
+                  CHAT_THEME_KEY={CHAT_THEME_KEY}
+                />
+              ))}</div></div>
+          </SearchFilter>
+          <SearchFilter searchKey="wallpaper background chat background" query={settingsSearchQuery}>
+            <SectionHeader icon={<Photo className="w-3.5 h-3.5" />} title={t('settings.chatWallpaper')} />
+            <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.wallpaper')} </div>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('settings.wallpaper')}>
+                {WALLPAPER_OPTIONS.map((item) => {
+                  const isSelected = wallpaperId === item.id;
+                  const isLocked = item.premium === true && !premium;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      aria-disabled={isLocked}
+                      disabled={isLocked}
+                      onClick={() => { if (isLocked) { checkout(); return; } const newId = item.id as any; if (newId) { try { localStorage.setItem('nova_wallpaper_id', String(newId)); setWallpaperId(String(newId)); } catch {} } } }
+                      className={`relative rounded-xl overflow-hidden border p-1 cursor-pointer transition-all duration-200 group ${isSelected
+                        ? 'border-[var(--nova-accent-color)] ring-2 ring-[var(--nova-accent-color)]/40 shadow-lg shadow-[var(--nova-accent-color)]/15'
+                        : 'border-[var(--nova-border-subtle)] hover:border-[var(--nova-border-color)]'
+                      } ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    >
+                      <div className="relative h-20 rounded-lg overflow-hidden">
+                        <DoodleBackground wallpaperId={item.id as any} intensity={50} className="h-full w-full" />
+                        <div className="absolute inset-0 bg-black/20" />
+                      </div>
+                      <div className="absolute top-1 right-1 flex items-center gap-1">
+                        {isLocked && (
+                          <span className="px-1 py-0.5 rounded-full bg-black/50 text-amber-300 text-[9px] border border-amber-400/40">
+                            <Lock className="w-2.5 h-2.5" /> Premium
+                          </span>
+                        )}
+                        {isSelected && (
+                          <span className="w-3 h-3 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-on-accent)] shadow-md">
+                            <Check className="w-2 h-2 stroke-[2]" />
+                          </span>
+                        )}
+                      </div>
+                      <Typography.Caption className="absolute bottom-1 left-1 z-10 bg-black/40 backdrop-blur text-xs text-white px-1.5 py-0.5 rounded">
+                        {item.name}
+                      </Typography.Caption>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="py-2">
+              <div className="flex items-center justify-between mb-1.5 px-1">
+                <Typography.Label as="label">{t('settings.wallpaperIntensity')}</Typography.Label>
+                <Typography.Caption className="text-[var(--nova-text-muted)]">{wallpaperIntensity}%</Typography.Caption>
+              </div>
+              <input
+                type="range"
+                min="20"
+                max="100"
+                step="5"
+                value={wallpaperIntensity}
+                onChange={(e) => { const v = Number(e.target.value); try { localStorage.setItem('nova_wallpaper_intensity', String(v)); } catch {} setWallpaperIntensity(v); }}
+                className="w-full h-1.5 bg-[var(--nova-overlay-medium)] rounded-lg appearance-none cursor-pointer accent-[var(--nova-accent-color)]"
               />
-            ))}</div></div>
-          <SectionHeader icon={<Sparkles className="w-3.5 h-3.5" />} title={t('settings.premium')} />
-          <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.premiumDesc')}</div>
-            {freeDaysRemaining() > 0 && (<div className="mb-2 px-1 py-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-xs text-[var(--nova-accent-color)]">{t('settings.premiumFreeTrial', { days: freeDaysRemaining() })}</div>)}
-            <button onClick={async () => { const r = await checkout(); if (!r.ok && r.error) alert(r.error); }} className={`w-full py-2.5 px-4 rounded-xl border transition cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-md ${premium ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/25' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:border-[var(--nova-accent-color)]/30'}`} disabled={loading || premium}><Sparkles className="w-4 h-4" /> <span>{premium ? t('settings.premiumActive') : `${t('settings.premiumUpgrade')} • ${minSubscriptionCost / 100} ${t('settings.premiumCurrency')}`}</span></button>
-            <button type="button" onClick={() => setCryptoModalOpen(true)} disabled={premium} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><DollarSign className="w-3.5 h-3.5 mr-1.5" />{t('premium.cryptoTitle')}</button></div>
+              <div className="flex justify-between px-1 text-[9px] text-[var(--nova-text-muted)] mt-0.5">
+                <span>{t('settings.wallpaperSubtle', { defaultValue: 'Subtle' })}</span>
+                <span>{t('settings.wallpaperVivid', { defaultValue: 'Vivid' })}</span>
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)]">
+              <DoodleBackground
+                wallpaperId={wallpaperId as any}
+                intensity={wallpaperIntensity}
+                className="h-24 rounded-xl overflow-hidden relative"
+              />
+              <div className="absolute inset-0 bg-black/30 backdrop-blur-md flex items-center justify-center">
+                <Typography.Caption className="text-white font-medium">
+                  {t('settings.livePreview', { defaultValue: 'Live Preview' })}
+                </Typography.Caption>
+              </div>
+            </div>
+          </SearchFilter>
+          <SearchFilter searchKey="premium subscription crypto" query={settingsSearchQuery}>
+            <SectionHeader icon={<Sparkles className="w-3.5 h-3.5" />} title={t('settings.premium')} />
+            <div className="py-1"><div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">{t('settings.premiumDesc')}</div>
+              {freeDaysRemaining() > 0 && (<div className="mb-2 px-1 py-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-xs text-[var(--nova-accent-color)]">{t('settings.premiumFreeTrial', { days: freeDaysRemaining() })}</div>)}
+              <button onClick={async () => { const r = await checkout(); if (!r.ok && r.error) alert(r.error); }} className={`w-full py-2.5 px-4 rounded-xl border transition cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-md ${premium ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/25' : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:border-[var(--nova-accent-color)]/30'}`} disabled={loading || premium}><Sparkles className="w-4 h-4" /> <span>{premium ? t('settings.premiumActive') : `${t('settings.premiumUpgrade')} • ${minSubscriptionCost / 100} ${t('settings.premiumCurrency')}`}</span></button>
+              <button type="button" onClick={() => setCryptoModalOpen(true)} disabled={premium} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><DollarSign className="w-3.5 h-3.5 mr-1.5" />{t('premium.cryptoTitle')}</button></div>
+          </SearchFilter>
         </>
       );
       case 'notifications': return (
         <>
-          <SectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notifications')} />
-          <ToggleRow label={t('settings.notificationSound')} enabled={prefs.notificationSound} onToggle={() => updatePref('notificationSound', !prefs.notificationSound)} />
-          {prefs.notificationSound && (<div className="flex flex-wrap gap-1.5 px-1 py-1">{SOUND_IDS.map((id) => (<button key={id} onClick={() => { saveSoundId(id); setSoundId(id); if (id !== 'silent') playSound('notification', id); }} className={`px-3 py-2 rounded-full text-[11px] border transition cursor-pointer min-h-[44px] flex items-center ${soundId === id ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/45 text-[var(--nova-text-primary)]' : 'border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}>{id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}</button>))}</div>)}
-          <ToggleRow label={t('settings.vibration')} enabled={prefs.vibration} onToggle={() => updatePref('vibration', !prefs.vibration)} />
-          <ToggleRow label={t('settings.previewMessages')} enabled={prefs.previewMessages} onToggle={() => updatePref('previewMessages', !prefs.previewMessages)} />
-          <ToggleRow label={t('settings.pushNotifications')} enabled={prefs.pushEnabled} onToggle={() => updatePref('pushEnabled', !prefs.pushEnabled)} />
-          {prefs.pushEnabled && (<div className="px-1 py-2 space-y-2"><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{t('settings.pushNotificationsDesc')}</p><div className="flex items-center gap-2 flex-wrap"><button onClick={async () => { const { registerForPush, unregisterFromPush: _unregisterFromPush, getPushToken: _getPushToken } = await import('../lib/notifications/push'); if (prefs.pushEnabled) { const token = await registerForPush(); if (token) { /* noop */ } }}} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 border border-[var(--nova-accent-color)]/30 rounded-xl transition">{t('settings.registerPush')}</button><button onClick={async () => { const { unregisterFromPush } = await import('../lib/notifications/push'); await unregisterFromPush(); }} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] rounded-xl transition">{t('settings.unregisterPush')}</button></div></div>)}
-          <SectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notificationSettings')} />
-          <div className="px-1 pb-2 space-y-2"><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{t('settings.notificationSettingsDesc')}</p>
-            <div className="space-y-2"><p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.defaultNotifications')}</p>
-              {[{ key: 'privateChats', label: t('settings.privateChats'), icon: <MessageSquare className="w-3.5 h-3.5" /> }, { key: 'groups', label: t('settings.groups'), icon: <Users className="w-3.5 h-3.5" /> }, { key: 'channels', label: t('settings.channels'), icon: <Megaphone className="w-3.5 h-3.5" /> }, { key: 'bots', label: t('settings.bots'), icon: <Bot className="w-3.5 h-3.5" /> }].map((item) => (<div key={item.key} className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">{item.icon}</div><span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span></div><NotificationLevelSelector value={notificationPrefs[item.key as keyof NotificationPrefs] as NotificationLevel} onChange={(v) => { setNotificationPref(item.key as keyof NotificationPrefs, v); setNotificationPrefsState(getNotificationPrefs()); }} /></div>))}</div>
-            <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><div className="flex items-center justify-between py-2 px-1"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400"><VolumeX className="w-3.5 h-3.5" /></div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.mutedContacts')}</span></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div>
-            <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><div className="flex items-center justify-between py-2 px-1"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400"><Star className="w-3.5 h-3.5" /></div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.priorityContacts')}</span></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div></div>
+          <SearchFilter searchKey="notifications sound vibration preview push" query={settingsSearchQuery}>
+            <SectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notifications')} />
+            <ToggleRow label={t('settings.notificationSound')} enabled={prefs.notificationSound} onToggle={() => updatePref('notificationSound', !prefs.notificationSound)} />
+            {prefs.notificationSound && (<div className="flex flex-wrap gap-1.5 px-1 py-1">{SOUND_IDS.map((id) => (<button key={id} onClick={() => { saveSoundId(id); setSoundId(id); if (id !== 'silent') playSound('notification', id); }} className={`px-3 py-2 rounded-full text-[11px] border transition cursor-pointer min-h-[44px] flex items-center ${soundId === id ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/45 text-[var(--nova-text-primary)]' : 'border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`}>{id === 'silent' ? t('settings.soundSilent') : SOUNDS[id].label}</button>))}</div>)}
+            <ToggleRow label={t('settings.vibration')} enabled={prefs.vibration} onToggle={() => updatePref('vibration', !prefs.vibration)} />
+            <ToggleRow label={t('settings.previewMessages')} enabled={prefs.previewMessages} onToggle={() => updatePref('previewMessages', !prefs.previewMessages)} />
+            <ToggleRow label={t('settings.pushNotifications')} enabled={prefs.pushEnabled} onToggle={() => updatePref('pushEnabled', !prefs.pushEnabled)} />
+            {prefs.pushEnabled && (<div className="px-1 py-2 space-y-2"><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{t('settings.pushNotificationsDesc')}</p><div className="flex items-center gap-2 flex-wrap"><button onClick={async () => { const { registerForPush, unregisterFromPush: _unregisterFromPush, getPushToken: _getPushToken } = await import('../lib/notifications/push'); if (prefs.pushEnabled) { const token = await registerForPush(); if (token) { /* noop */ } }}} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-accent-color)] hover:text-[var(--nova-accent-color)]/80 border border-[var(--nova-accent-color)]/30 rounded-xl transition">{t('settings.registerPush')}</button><button onClick={async () => { const { unregisterFromPush } = await import('../lib/notifications/push'); await unregisterFromPush(); }} className="px-3 py-1.5 text-sm font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] rounded-xl transition">{t('settings.unregisterPush')}</button></div></div>)}
+          </SearchFilter>
+          <SearchFilter searchKey="notification settings private chats groups channels bots muted priority contacts" query={settingsSearchQuery}>
+            <SectionHeader icon={<Bell className="w-3.5 h-3.5" />} title={t('settings.notificationSettings')} />
+            <div className="px-1 pb-2 space-y-2"><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{t('settings.notificationSettingsDesc')}</p>
+              <div className="space-y-2"><p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('settings.defaultNotifications')}</p>
+                {[{ key: 'privateChats', label: t('settings.privateChats'), icon: <MessageSquare className="w-3.5 h-3.5" /> }, { key: 'groups', label: t('settings.groups'), icon: <Users className="w-3.5 h-3.5" /> }, { key: 'channels', label: t('settings.channels'), icon: <Megaphone className="w-3.5 h-3.5" /> }, { key: 'bots', label: t('settings.bots'), icon: <Bot className="w-3.5 h-3.5" /> }].map((item) => (<div key={item.key} className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">{item.icon}</div><span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span></div><NotificationLevelSelector value={notificationPrefs[item.key as keyof NotificationPrefs] as NotificationLevel} onChange={(v) => { setNotificationPref(item.key as keyof NotificationPrefs, v); setNotificationPrefsState(getNotificationPrefs()); }} /></div>))}</div>
+              <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><div className="flex items-center justify-between py-2 px-1"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400"><VolumeX className="w-3.5 h-3.5" /></div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.mutedContacts')}</span></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div>
+              <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><div className="flex items-center justify-between py-2 px-1"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400"><Star className="w-3.5 h-3.5" /></div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.priorityContacts')}</span></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div></div>
+          </SearchFilter>
         </>
       );
       case 'privacy': return (
         <>
-          <SectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.privacy')} />
-          <ToggleRow label={t('settings.metadataMinimization')} enabled={privacyPrefs.metadataMinimization} onToggle={() => updatePrivacyPref(!privacyPrefs.metadataMinimization)} />
-          <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1">{t('settings.metadataMinimizationDesc')}</p>
-          <div className="space-y-2"><p className="text-[11px] font-medium text-[var(--nova-text-secondary)] px-1">{t('settings.presenceSharing')}</p>
-            <ToggleRow label={t('settings.presenceShare')} enabled={privacyPrefs.presenceSharing} onToggle={() => updatePresencePref({ presenceSharing: !privacyPrefs.presenceSharing })} />
-            {privacyPrefs.presenceSharing && (<div className="px-1 py-1 space-y-2"><ToggleRow label={t('settings.presenceHashing')} enabled={privacyPrefs.presenceHashing} onToggle={() => updatePresencePref({ presenceHashing: !privacyPrefs.presenceHashing })} /><p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceHashingDesc')}</p><ToggleRow label={t('settings.presenceTtl')} enabled={privacyPrefs.presenceTtl === 'short'} onToggle={() => updatePresencePref({ presenceTtl: privacyPrefs.presenceTtl === 'short' ? 'normal' : 'short' })} /><p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceTtlDesc')}</p></div>)}
-          </div>
-          <SectionHeader icon={<ShieldCheck className="w-3.5 h-3.5" />} title={t('settings.socialPrivacy')} />
-          <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1 mb-2">{t('settings.socialPrivacyDesc')}</p>
-          <div className="space-y-2">{[
-            { key: 'phoneNumber', label: t('settings.phoneNumber'), icon: <Phone className="w-3.5 h-3.5" /> },
-            { key: 'lastSeen', label: t('settings.lastSeen'), icon: <Clock className="w-3.5 h-3.5" /> },
-            { key: 'profilePhoto', label: t('settings.profilePhoto'), icon: <UserCircle className="w-3.5 h-3.5" /> },
-            { key: 'about', label: t('settings.about'), icon: <Info className="w-3.5 h-3.5" /> },
-            { key: 'groups', label: t('settings.groups'), icon: <Users className="w-3.5 h-3.5" /> },
-            { key: 'calls', label: t('settings.calls'), icon: <Phone className="w-3.5 h-3.5" /> },
-            { key: 'readReceipts', label: t('settings.readReceipts'), icon: <CheckCheck2 className="w-3.5 h-3.5" /> },
-          ].map((item) => {
-            if (item.key === 'phoneNumber') {
-              const grantedCount = getPhoneAccessContacts().filter(c => c.hasAccess).length;
+          <SearchFilter searchKey="privacy metadata minimization presence sharing hashing ttl" query={settingsSearchQuery}>
+            <SectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.privacy')} />
+            <ToggleRow label={t('settings.metadataMinimization')} enabled={privacyPrefs.metadataMinimization} onToggle={() => updatePrivacyPref(!privacyPrefs.metadataMinimization)} />
+            <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1">{t('settings.metadataMinimizationDesc')}</p>
+            <div className="space-y-2"><p className="text-[11px] font-medium text-[var(--nova-text-secondary)] px-1">{t('settings.presenceSharing')}</p>
+              <ToggleRow label={t('settings.presenceShare')} enabled={privacyPrefs.presenceSharing} onToggle={() => updatePresencePref({ presenceSharing: !privacyPrefs.presenceSharing })} />
+              {privacyPrefs.presenceSharing && (<div className="px-1 py-1 space-y-2"><ToggleRow label={t('settings.presenceHashing')} enabled={privacyPrefs.presenceHashing} onToggle={() => updatePresencePref({ presenceHashing: !privacyPrefs.presenceHashing })} /><p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceHashingDesc')}</p><ToggleRow label={t('settings.presenceTtl')} enabled={privacyPrefs.presenceTtl === 'short'} onToggle={() => updatePresencePref({ presenceTtl: privacyPrefs.presenceTtl === 'short' ? 'normal' : 'short' })} /><p className="text-[10px] text-[var(--nova-text-muted)] px-1">{t('settings.presenceTtlDesc')}</p></div>)}
+            </div>
+          </SearchFilter>
+          <SearchFilter searchKey="social privacy phone number last seen profile photo about groups calls read receipts" query={settingsSearchQuery}>
+            <SectionHeader icon={<ShieldCheck className="w-3.5 h-3.5" />} title={t('settings.socialPrivacy')} />
+            <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1 mb-2">{t('settings.socialPrivacyDesc')}</p>
+            <div className="space-y-2">{[
+              { key: 'phoneNumber', label: t('settings.phoneNumber'), icon: <Phone className="w-3.5 h-3.5" /> },
+              { key: 'lastSeen', label: t('settings.lastSeen'), icon: <Clock className="w-3.5 h-3.5" /> },
+              { key: 'profilePhoto', label: t('settings.profilePhoto'), icon: <UserCircle className="w-3.5 h-3.5" /> },
+              { key: 'about', label: t('settings.about'), icon: <Info className="w-3.5 h-3.5" /> },
+              { key: 'groups', label: t('settings.groups'), icon: <Users className="w-3.5 h-3.5" /> },
+              { key: 'calls', label: t('settings.calls'), icon: <Phone className="w-3.5 h-3.5" /> },
+              { key: 'readReceipts', label: t('settings.readReceipts'), icon: <CheckCheck2 className="w-3.5 h-3.5" /> },
+            ].map((item) => {
+              if (item.key === 'phoneNumber') {
+                const grantedCount = getPhoneAccessContacts().filter(c => c.hasAccess).length;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setPhoneAccessSheetOpen(true)}
+                    className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
+                    data-testid="settings-who-sees-phoneNumber"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+                        {item.icon}
+                      </div>
+                      <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-[var(--nova-text-muted)]">{t('settings.phoneAccessCount', { count: grantedCount })}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[10px] font-medium text-[var(--nova-accent-color)]">{grantedCount}</span>
+                    </div>
+                  </button>
+                );
+              }
               return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setPhoneAccessSheetOpen(true)}
-                  className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
-                  data-testid="settings-who-sees-phoneNumber"
-                >
+                <div key={item.key} className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
                       {item.icon}
                     </div>
                     <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-[var(--nova-text-muted)]">{t('settings.phoneAccessCount', { count: grantedCount })}</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[10px] font-medium text-[var(--nova-accent-color)]">{grantedCount}</span>
-                  </div>
-                </button>
-              );
-            }
-            return (
-              <div key={item.key} className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
-                    {item.icon}
-                  </div>
-                  <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{item.label}</span>
+                  <PrivacyScopeSelector value={socialPrivacy[item.key as keyof SocialPrivacySettings] as PrivacyScope} onChange={(v) => { setSocialPrivacy(item.key as keyof SocialPrivacySettings, v); setSocialPrivacyState(getSocialPrivacy()); }} />
                 </div>
-                <PrivacyScopeSelector value={socialPrivacy[item.key as keyof SocialPrivacySettings] as PrivacyScope} onChange={(v) => { setSocialPrivacy(item.key as keyof SocialPrivacySettings, v); setSocialPrivacyState(getSocialPrivacy()); }} />
-              </div>
-            );
-          })}
-          </div>
-          <SectionHeader icon={<ShieldExclamation className="w-3.5 h-3.5" />} title={t('settings.blockedContacts')} />
-          <div className="px-1 py-2 space-y-2">{/* Blocked contacts list - placeholder */}<p className="text-[11px] text-[var(--nova-text-muted)]">Blocked contacts management coming soon</p></div>
-          <SectionHeader icon={<MapPin className="w-3.5 h-3.5" />} title={t('settings.torRouting')} />
-          <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1 mb-2">{t('settings.torRoutingDesc')}</p>
-          <ToggleRow label={t('settings.torEnabled')} enabled={privacyPrefs.torEnabled} onToggle={() => updatePresencePref({ torEnabled: !privacyPrefs.torEnabled })} />
-          {privacyPrefs.torEnabled && (<div className="px-1 py-1 space-y-2"><button onClick={async () => { const result = await probeTor(privacyPrefs.torSocksPort); setAboutMsg(result.ok ? 'Tor reachable' : 'Tor not reachable'); }} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer">{t('settings.torTest')}</button><p className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.torTestDesc')}</p></div>)}
-          <SectionHeader icon={<RotateCcw className="w-3.5 h-3.5" />} title="TURN Servers for IP-Privacy Calls" />
-          <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1 mb-2">Configure TURN servers for WebRTC IP masking during calls.</p>
-          <div className="px-1 py-1 space-y-2">{/* TURN config placeholder */}<p className="text-[11px] text-[var(--nova-text-muted)]">TURN server configuration coming soon</p></div>
+              );
+            })}
+            </div>
+          </SearchFilter>
+          <SearchFilter searchKey="blocked contacts tor routing turn servers" query={settingsSearchQuery}>
+            <SectionHeader icon={<ShieldExclamation className="w-3.5 h-3.5" />} title={t('settings.blockedContacts')} />
+            <div className="px-1 py-2 space-y-2">{/* Blocked contacts list - placeholder */}<p className="text-[11px] text-[var(--nova-text-muted)]">Blocked contacts management coming soon</p></div>
+            <SectionHeader icon={<MapPin className="w-3.5 h-3.5" />} title={t('settings.torRouting')} />
+            <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1 mb-2">{t('settings.torRoutingDesc')}</p>
+            <ToggleRow label={t('settings.torEnabled')} enabled={privacyPrefs.torEnabled} onToggle={() => updatePresencePref({ torEnabled: !privacyPrefs.torEnabled })} />
+            {privacyPrefs.torEnabled && (<div className="px-1 py-1 space-y-2"><button onClick={async () => { const result = await probeTor(privacyPrefs.torSocksPort); setAboutMsg(result.ok ? 'Tor reachable' : 'Tor not reachable'); }} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer">{t('settings.torTest')}</button><p className="text-[10px] text-[var(--nova-text-muted)]">{t('settings.torTestDesc')}</p></div>)}
+            <SectionHeader icon={<RotateCcw className="w-3.5 h-3.5" />} title="TURN Servers for IP-Privacy Calls" />
+            <p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1 mb-2">Configure TURN servers for WebRTC IP masking during calls.</p>
+            <div className="px-1 py-1 space-y-2">{/* TURN config placeholder */}<p className="text-[11px] text-[var(--nova-text-muted)]">TURN server configuration coming soon</p></div>
+          </SearchFilter>
         </>
       );
       case 'data': return (
         <>
-          <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataExport')} />
-          <div className="px-1 py-2 space-y-2"><button onClick={handleExportMyData} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><FileText className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.exportMyData')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.exportMyDataDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
-          <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
-          <div className="px-1 py-2 space-y-2"><button onClick={() => setAboutMsg('Cloud backup is not configured yet')} disabled={!identity} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer disabled:opacity-50"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Upload className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.backupNow')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.backupNowDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button><button onClick={() => setAboutMsg('Cloud backup is not configured yet')} disabled={!identity} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer disabled:opacity-50"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Download className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.restoreBackup')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.restoreBackupDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
-          <SectionHeader icon={<Cloud className="w-3.5 h-3.5" />} title="Google Drive" />
-          <div className="px-1 py-2 space-y-2"><div className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Cloud className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">Google Drive Sync</span><span className="text-[10px] text-[var(--nova-text-muted)] block">Sync settings & backups to Google Drive</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div>
-          <SectionHeader icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
-          <div className="px-1 py-2 space-y-2"><button onClick={handleClearAllData} disabled={clearDataConfirm} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-red-500/10 border border-red-500/20 transition cursor-pointer disabled:opacity-50"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-400"><TrashX className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-red-400">{t('settings.clearAllData')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.clearAllDataDesc')}</span></div></div></button>{clearDataConfirm && (<div className="space-y-2 p-3 rounded-xl border border-red-500/30 bg-red-500/5"><input type="password" placeholder="Enter PIN to confirm" value={clearDataPin} onChange={(e) => setClearDataPin(e.target.value.replace(/\D/g, ''))} className="w-full px-3 py-2 rounded-xl border border-red-500/30 bg-[var(--nova-surface)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:border-red-500/60 focus:outline-none" maxLength={6} /><button onClick={handleClearAllData} disabled={pinEnabled && clearDataPin.length < 4} className="w-full py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition cursor-pointer disabled:opacity-50">{t('settings.confirmClearAll')}</button><button type="button" onClick={() => { setClearDataConfirm(false); setClearDataPin(''); }} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] text-xs font-medium transition cursor-pointer">{t('common.cancel')}</button></div>)}</div>
+          <SearchFilter searchKey="data export backup google drive" query={settingsSearchQuery}>
+            <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataExport')} />
+            <div className="px-1 py-2 space-y-2"><button onClick={handleExportMyData} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><FileText className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.exportMyData')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.exportMyDataDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+            <SectionHeader icon={<Database className="w-3.5 h-3.5" />} title={t('settings.dataBackup')} />
+            <div className="px-1 py-2 space-y-2"><button onClick={() => setAboutMsg('Cloud backup is not configured yet')} disabled={!identity} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer disabled:opacity-50"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Upload className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.backupNow')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.backupNowDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button><button onClick={() => setAboutMsg('Cloud backup is not configured yet')} disabled={!identity} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer disabled:opacity-50"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Download className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.restoreBackup')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.restoreBackupDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+            <SectionHeader icon={<Cloud className="w-3.5 h-3.5" />} title="Google Drive" />
+            <div className="px-1 py-2 space-y-2"><div className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Cloud className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">Google Drive Sync</span><span className="text-[10px] text-[var(--nova-text-muted)] block">Sync settings & backups to Google Drive</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div>
+          </SearchFilter>
+          <SearchFilter searchKey="danger zone clear all data" query={settingsSearchQuery}>
+            <SectionHeader icon={<AlertTriangle className="w-3.5 h-3.5" />} title={t('settings.dangerZone')} />
+            <div className="px-1 py-2 space-y-2"><button onClick={handleClearAllData} disabled={clearDataConfirm} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-red-500/10 border border-red-500/20 transition cursor-pointer disabled:opacity-50"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-red-500/15 border border-red-500/25 flex items-center justify-center text-red-400"><TrashX className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-red-400">{t('settings.clearAllData')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.clearAllDataDesc')}</span></div></div></button>{clearDataConfirm && (<div className="space-y-2 p-3 rounded-xl border border-red-500/30 bg-red-500/5"><input type="password" placeholder="Enter PIN to confirm" value={clearDataPin} onChange={(e) => setClearDataPin(e.target.value.replace(/\D/g, ''))} className="w-full px-3 py-2 rounded-xl border border-red-500/30 bg-[var(--nova-surface)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:border-red-500/60 focus:outline-none" maxLength={6} /><button onClick={handleClearAllData} disabled={pinEnabled && clearDataPin.length < 4} className="w-full py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold transition cursor-pointer disabled:opacity-50">{t('settings.confirmClearAll')}</button><button type="button" onClick={() => { setClearDataConfirm(false); setClearDataPin(''); }} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] text-xs font-medium transition cursor-pointer">{t('common.cancel')}</button></div>)}</div>
+          </SearchFilter>
         </>
       );
       case 'cloud': return (
@@ -420,34 +537,38 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
       );
       case 'advanced': return (
         <>
-          <SectionHeader icon={<Megaphone className="w-3.5 h-3.5" />} title={t('settings.advertising')} />
-          <div className="px-1 py-2 space-y-2"><div className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400"><Megaphone className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.adPreferences')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.adPreferencesDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div>
-          <SectionHeader icon={<Send className="w-3.5 h-3.5" />} title={t('settings.joinOutbox')} />
-          <div className="px-1 py-2 space-y-2">{joinOutbox.length === 0 ? <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-4">{t('settings.joinOutboxEmpty')}</p> : joinOutbox.map((item) => (<div key={item.id} className="flex items-center justify-between p-2 rounded-xl bg-[var(--nova-overlay-weak)]"><div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]"><Send className="w-3 h-3" /></div><div><span className="text-[12px] font-medium text-[var(--nova-text-primary)]">{item.groupName}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">Retry: {item.retryCount}/{item.maxRetries}</span></div></div><span className="text-[10px] text-[var(--nova-text-muted)]">Next: {new Date(item.nextRetryAt).toLocaleTimeString()}</span></div>))}<button onClick={retryJoinOutboxNow} disabled={isRetryingJoin} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] text-xs font-medium transition cursor-pointer disabled:opacity-50">{isRetryingJoin ? t('settings.retrying') : t('settings.retryAll')}</button></div>
-          <SectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.security')} />
-          <div className="px-1 py-2 space-y-2"><ToggleRow label={t('settings.pinEnabled')} enabled={pinEnabled} onToggle={async () => { if (pinEnabled) { await removePin(); return; } const pin = window.prompt('Set a 4-digit PIN'); if (pin && /^\d{4}$/.test(pin)) await setPin(pin); }} /><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1">{t('settings.pinDesc')}</p>
-            <button onClick={handleCopySeedPhrase} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Key className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{seedPhraseCopied ? t('settings.copied') : t('settings.showSeedPhraseDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
-          <SectionHeader icon={<ShieldExclamation className="w-3.5 h-3.5" />} title={t('bot.title')} />
-          <div className="px-1 py-2 space-y-2">{/* Bot management placeholder */}<p className="text-[11px] text-[var(--nova-text-muted)]">Bot management UI coming soon</p></div>
-          <SectionHeader icon={<BarChart3 className="w-3.5 h-3.5" />} title={t('analytics.title')} />
-          <div className="px-1 py-2 space-y-2"><button onClick={onOpenAnalytics} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><BarChart3 className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('analytics.title')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('analytics.openDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
-          <SectionHeader icon={<Globe className="w-3.5 h-3.5" />} title={t('sites.title')} />
-          <div className="px-1 py-2 space-y-2"><button onClick={onOpenSites} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Globe className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('sites.title')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('sites.openDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
-          <SectionHeader icon={<MapPin className="w-3.5 h-3.5" />} title={t('meshMap.title')} />
-          <div className="px-1 py-2 space-y-2"><button onClick={onOpenMeshMap} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><MapPin className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('meshMap.title')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('meshMap.openDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+          <SearchFilter searchKey="advertising ad preferences join outbox security pin seed phrase bot analytics sites mesh map" query={settingsSearchQuery}>
+            <SectionHeader icon={<Megaphone className="w-3.5 h-3.5" />} title={t('settings.advertising')} />
+            <div className="px-1 py-2 space-y-2"><div className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400"><Megaphone className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.adPreferences')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.adPreferencesDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></div></div>
+            <SectionHeader icon={<Send className="w-3.5 h-3.5" />} title={t('settings.joinOutbox')} />
+            <div className="px-1 py-2 space-y-2">{joinOutbox.length === 0 ? <p className="text-[11px] text-[var(--nova-text-muted)] text-center py-4">{t('settings.joinOutboxEmpty')}</p> : joinOutbox.map((item) => (<div key={item.id} className="flex items-center justify-between p-2 rounded-xl bg-[var(--nova-overlay-weak)]"><div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]"><Send className="w-3 h-3" /></div><div><span className="text-[12px] font-medium text-[var(--nova-text-primary)]">{item.groupName}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">Retry: {item.retryCount}/{item.maxRetries}</span></div></div><span className="text-[10px] text-[var(--nova-text-muted)]">Next: {new Date(item.nextRetryAt).toLocaleTimeString()}</span></div>))}<button onClick={retryJoinOutboxNow} disabled={isRetryingJoin} className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] text-xs font-medium transition cursor-pointer disabled:opacity-50">{isRetryingJoin ? t('settings.retrying') : t('settings.retryAll')}</button></div>
+            <SectionHeader icon={<Lock className="w-3.5 h-3.5" />} title={t('settings.security')} />
+            <div className="px-1 py-2 space-y-2"><ToggleRow label={t('settings.pinEnabled')} enabled={pinEnabled} onToggle={async () => { if (pinEnabled) { await removePin(); return; } const pin = window.prompt('Set a 4-digit PIN'); if (pin && /^\d{4}$/.test(pin)) await setPin(pin); }} /><p className="text-[11px] leading-relaxed text-[var(--nova-text-muted)] px-1">{t('settings.pinDesc')}</p>
+              <button onClick={handleCopySeedPhrase} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Key className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{seedPhraseCopied ? t('settings.copied') : t('settings.showSeedPhraseDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+            <SectionHeader icon={<ShieldExclamation className="w-3.5 h-3.5" />} title={t('bot.title')} />
+            <div className="px-1 py-2 space-y-2">{/* Bot management placeholder */}<p className="text-[11px] text-[var(--nova-text-muted)]">Bot management UI coming soon</p></div>
+            <SectionHeader icon={<BarChart3 className="w-3.5 h-3.5" />} title={t('analytics.title')} />
+            <div className="px-1 py-2 space-y-2"><button onClick={onOpenAnalytics} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><BarChart3 className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('analytics.title')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('analytics.openDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+            <SectionHeader icon={<Globe className="w-3.5 h-3.5" />} title={t('sites.title')} />
+            <div className="px-1 py-2 space-y-2"><button onClick={onOpenSites} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Globe className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('sites.title')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('sites.openDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+            <SectionHeader icon={<MapPin className="w-3.5 h-3.5" />} title={t('meshMap.title')} />
+            <div className="px-1 py-2 space-y-2"><button onClick={onOpenMeshMap} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><MapPin className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('meshMap.title')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('meshMap.openDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+          </SearchFilter>
         </>
       );
       case 'about': return (
         <>
-          <SectionHeader icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
-          <div className="px-1 py-2 space-y-2"><div className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Info className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.version')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">v1.0.59</span></div></div></div>
-            <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); setAboutMsg('Link copied'); } catch { /* noop */ } }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Copy className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyAppLink')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyAppLinkDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button>
-            <button onClick={() => setAboutMsg('Debug info copied')} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Bug className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyDebugInfo')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyDebugInfoDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button>
-            <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><button onClick={resetOnboarding} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400"><RotateCcw className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.resetOnboarding')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.resetOnboardingDesc')}</span></div></div></button></div>
-            <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><button onClick={() => { try { navigator.clipboard.writeText(JSON.stringify({ version: '1.0.59', fingerprint: identity?.fingerprint, premium, language })); setAboutMsg('Debug info copied'); } catch { /* noop */ } }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Bug className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyDebugInfo')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyDebugInfoDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
-            <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><p className="text-center text-[10px] text-[var(--nova-text-muted)]">Nova Dark Messenger • Open Source • Privacy First</p></div>
-            {aboutMsg && <p className="text-center text-[11px] text-[var(--nova-accent-color)] mt-2">{aboutMsg}</p>}
-          </div>
+          <SearchFilter searchKey="about version copy link debug info reset onboarding" query={settingsSearchQuery}>
+            <SectionHeader icon={<Info className="w-3.5 h-3.5" />} title={t('settings.about')} />
+            <div className="px-1 py-2 space-y-2"><div className="flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Info className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.version')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">v1.0.59</span></div></div></div>
+              <button onClick={() => { try { navigator.clipboard.writeText(window.location.href); setAboutMsg('Link copied'); } catch { /* noop */ } }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Copy className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyAppLink')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyAppLinkDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button>
+              <button onClick={() => setAboutMsg('Debug info copied')} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Bug className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyDebugInfo')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyDebugInfoDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button>
+              <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><button onClick={resetOnboarding} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-400"><RotateCcw className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.resetOnboarding')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.resetOnboardingDesc')}</span></div></div></button></div>
+              <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><button onClick={() => { try { navigator.clipboard.writeText(JSON.stringify({ version: '1.0.59', fingerprint: identity?.fingerprint, premium, language })); setAboutMsg('Debug info copied'); } catch { /* noop */ } }} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><Bug className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('settings.copyDebugInfo')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('settings.copyDebugInfoDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
+              <div className="pt-2 border-t border-[var(--nova-border-subtle)]"><p className="text-center text-[10px] text-[var(--nova-text-muted)]">Nova Dark Messenger • Open Source • Privacy First</p></div>
+              {aboutMsg && <p className="text-center text-[11px] text-[var(--nova-accent-color)] mt-2">{aboutMsg}</p>}
+            </div>
+          </SearchFilter>
         </>
       );
     }
