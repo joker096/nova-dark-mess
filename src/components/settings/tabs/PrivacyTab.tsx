@@ -9,7 +9,7 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon } from '@tabler/icons-react';
+import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon, IconFingerprint as FingerprintIcon } from '@tabler/icons-react';
 import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
 import { probeTor } from '../../../lib/network/privacyMode';
@@ -17,6 +17,15 @@ import { exportPrivacyPrefs, importPrivacyPrefs } from '../../../lib/network/pri
 import { exportSocialPrivacy, importSocialPrivacy } from '../../../lib/social/socialPrivacy';
 
 type SocialPrivacyScopeKey = 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber' | 'status';
+
+const LocalToggleRow: React.FC<{ label: string; enabled: boolean; onToggle: () => void }> = ({ label, enabled, onToggle }) => (
+  <button type="button" role="switch" aria-checked={enabled} onClick={onToggle} className="w-full flex items-center justify-between py-3 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer min-h-[44px]">
+    <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
+    <span className={`relative w-11 h-6 rounded-full transition-colors duration-200 flex items-center px-0.5 ${enabled ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'}`}>
+      <span className={`w-5 h-5 rounded-full bg-[var(--nova-on-accent)] shadow-md transition-transform duration-200 ${enabled ? 'translate-x-5' : 'translate-x-0'}`} />
+    </span>
+  </button>
+);
 
 const SOCIAL_PRIVACY_ITEMS: Array<{
   key: SocialPrivacyScopeKey;
@@ -40,7 +49,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
     { value: 'nobody', label: t('settings.socialPrivacyNobody'), icon: <Typography.Caption className="font-medium">{t('settings.socialPrivacyNobody')}</Typography.Caption> },
   ];
   const { state, updatePrivacySetting, updateSocialPrivacySetting } = useSettings();
-  const { pinEnabled, verifyPin, clearLocalEncryptedData } = useSecurity();
+  const { pinEnabled, verifyPin, clearLocalEncryptedData, biometricSupported, biometricEnabled, enableBiometric, disableBiometric } = useSecurity();
   const [_phoneAccessSheetOpen, setPhoneAccessSheetOpen] = useState(false);
   const [clearDataConfirm, setClearDataConfirm] = useState(false);
   const [clearDataPin, setClearDataPin] = useState('');
@@ -376,6 +385,27 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
               <span>{t('settings.importSocialPrivacy')}</span>
             </label>
           </div>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('settings.biometricUnlock')}
+        icon={<FingerprintIcon className="w-3.5 h-3.5" />}
+      >
+        <div className="space-y-2 px-1">
+          <LocalToggleRow
+            label={t('settings.biometricEnabled', { defaultValue: 'Biometric unlock' })}
+            enabled={biometricEnabled}
+            onToggle={async () => {
+              if (biometricEnabled) { disableBiometric(); return; }
+              if (!biometricSupported) return;
+              const ok = await enableBiometric();
+              if (!ok) alert(t('settings.biometricUnavailable'));
+            }}
+          />
+          <Typography.Body size="sm" className="text-[var(--nova-text-muted)]">
+            {t('settings.biometricHint')}
+          </Typography.Body>
         </div>
       </SettingsSection>
     </>
