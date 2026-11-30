@@ -2644,7 +2644,14 @@
       "gift": "Коллекционный подарок",
       "unknownSeries": "Неизвестная серия",
       "seriesNotLoaded": "Данные серии не загружены",
-      "claimedByOther": "Получен"
+      "claimedByOther": "Получен",
+      "occasion": {
+        "birthday": "День рождения",
+        "holiday": "Праздник",
+        "anniversary": "Годовщина",
+        "congrats": "Поздравления",
+        "justBecause": "Просто так"
+      }
     },
     "giftAdmin": {
       "adminTitle": "Администрирование коллекционных серий",

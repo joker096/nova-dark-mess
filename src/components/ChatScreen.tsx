@@ -21,6 +21,7 @@ import { GiftBubble } from './chat/GiftBubble';
 import { VoiceBubble } from './chat/VoiceBubble';
 import { GiftPickerModal } from './chat/GiftPickerModal';
 import { CollectibleGiftPicker } from './chat/CollectibleGiftPicker';
+import { OccasionEffect, getOccasionEffect } from './chat/OccasionEffect';
 import {
   encodeGiftMessage,
   markGiftMessage,
@@ -1207,6 +1208,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         // In-app toast notification for collectible gift (always shown)
         showToast(t('chat.collectibleGiftReceivedToast', '🎁 Collectible gift received'));
 
+        // Trigger occasion-specific effect
+        setOccasionEffect({ occasion: collectibleGiftPayload.occasion, messageId: collectibleGiftMessage.id });
+
         return;
       }
 
@@ -1745,6 +1749,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isGiftSending, setIsGiftSending] = useState(false);
   const [giftPurchaseError, setGiftPurchaseError] = useState<string | null>(null);
   const [openingGiftId, setOpeningGiftId] = useState<string | null>(null);
+  const [occasionEffect, setOccasionEffect] = useState<{ occasion: string; messageId: string } | null>(null);
 
   // Collectible gifts (G3): browse series, claim gifts, send collectibles
   const [isCollectibleGiftPickerOpen, setIsCollectibleGiftPickerOpen] = useState(false);
@@ -4096,6 +4101,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       ]);
 
       triggerPinnedToast(t('collectibleGift.claimed', { defaultValue: 'Collectible gift claimed!' }), 'success');
+
+      // Trigger occasion-specific effect on claim
+      if (collectibleGift.occasion) {
+        setOccasionEffect({ occasion: collectibleGift.occasion, messageId: message.id });
+      }
     } catch (err) {
       console.error('[ChatScreen] Failed to claim collectible gift', err);
       triggerPinnedToast(t('collectibleGift.claimFailed', { defaultValue: 'Failed to claim collectible gift' }), 'error');
@@ -5788,6 +5798,16 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     </div>
                   ))}
 
+                  {/* Occasion Effect Overlay for Collectible Gifts */}
+                  {occasionEffect && occasionEffect.messageId === msg.id && (
+                    <OccasionEffect
+                      key={occasionEffect.messageId}
+                      occasion={getOccasionEffect(occasionEffect.occasion)}
+                      onFinish={() => setOccasionEffect(null)}
+                      className="absolute inset-0 pointer-events-none z-50"
+                    />
+                  )}
+
                   {/* Selected Emoji Reactions Display at Bottom of Bubble */}
                   {msg.reactions && msg.reactions.length > 0 && (
                     <div
@@ -6836,6 +6856,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             plan: series.plan,
             status: 'unclaimed',
           }]);
+          // Trigger occasion effect for claimed gift
+          if (series.occasion) {
+            setOccasionEffect({ occasion: series.occasion, messageId: `picker-${gift.seriesId}-${gift.serialNumber}` });
+          }
         }}
         currentFingerprint={identity?.fingerprint || 'local'}
       />

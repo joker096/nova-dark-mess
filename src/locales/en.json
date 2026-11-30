@@ -2446,7 +2446,14 @@
       "gift": "Collectible Gift",
       "unknownSeries": "Unknown series",
       "seriesNotLoaded": "Series data not loaded",
-      "claimedByOther": "Claimed"
+      "claimedByOther": "Claimed",
+      "occasion": {
+        "birthday": "Birthday",
+        "holiday": "Holiday",
+        "anniversary": "Anniversary",
+        "congrats": "Congratulations",
+        "justBecause": "Just Because"
+      }
     },
     "giftAdmin": {
       "adminTitle": "Collectible Series Admin",

@@ -121,7 +121,7 @@ pub fn run() {
       tauri::webview::PermissionKind::Camera
       | tauri::webview::PermissionKind::Microphone
       | tauri::webview::PermissionKind::Geolocation => {
-        tauri::webview::PermissionResponse::Prompt
+        tauri::webview::PermissionResponse::Default
       }
       _ => tauri::webview::PermissionResponse::Default,
     })

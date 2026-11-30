@@ -17,6 +17,7 @@ export { NovaChatItem } from './NovaChatItem';
 export { MessageList } from './MessageList';
 export { MessageHoverActions } from './MessageHoverActions';
 export { MessageEffect } from './MessageEffect';
+export { OccasionEffect, getOccasionEffect } from './OccasionEffect';
 export { MediaLightbox } from './MediaLightbox';
 export { ChatChecklist } from './ChatChecklist';
 export { QuickRepliesPicker } from './QuickRepliesPicker';

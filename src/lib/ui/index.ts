@@ -47,9 +47,6 @@ export type { NovaListGroupProps, NovaListRowProps, NovaListSectionHeaderProps }
 export { NovaSearchField } from './NovaSearchField';
 export type { NovaSearchFieldProps } from './NovaSearchField';
 
-export { NovaMessage } from './NovaMessage';
-export type { NovaMessageProps, MessageReaction, MessageReply, MessageForward, MessageLinkPreview, MessageFile, MessageImage, MessageVideo } from './NovaMessage';
-
 export { NovaReactionChips } from './NovaReactionChips';
 export type { NovaReactionChipsProps } from './NovaReactionChips';
 

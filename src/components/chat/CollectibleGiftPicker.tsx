@@ -361,7 +361,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                             </span>
                             <span className="flex items-center gap-1">
                               <Sparkles className="h-3 w-3" />
-                              {getOccasionLabel(series.occasion)}
+                              {t(`collectibleGift.occasion.${series.occasion === 'just-because' ? 'justBecause' : series.occasion}`, { defaultValue: getOccasionLabel(series.occasion) })}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 mt-1 text-[10px]">
@@ -415,7 +415,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                       </span>
                       <span className="flex items-center gap-1">
                         <Sparkles className="h-3 w-3" />
-                        {getOccasionLabel(selectedSeries.occasion)}
+                        {t(`collectibleGift.occasion.${selectedSeries.occasion === 'just-because' ? 'justBecause' : selectedSeries.occasion}`, { defaultValue: getOccasionLabel(selectedSeries.occasion) })}
                       </span>
                       {availableCount > 0 && (
                         <span className="flex items-center gap-1 text-emerald-400">

@@ -62,7 +62,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
 
   const rarityGradient = getRarityColor(series.rarity);
   const rarityLabel = getRarityLabel(series.rarity);
-  const occasionLabel = getOccasionLabel(series.occasion);
+  const occasionLabel = t(`collectibleGift.occasion.${series.occasion === 'just-because' ? 'justBecause' : series.occasion}`, { defaultValue: getOccasionLabel(series.occasion) });
 
   const canClaim = !isMine && !isClaimed && onOpen;
 
