@@ -6,6 +6,7 @@ import {
   IconDatabase as DatabaseIcon,
   IconShieldExclamation as ShieldExclamationIcon,
   IconInfoCircle as InfoIcon,
+  IconCloud as CloudIcon,
 } from '@tabler/icons-react';
 import { createTabConfig } from './types';
 import type { TabConfig, SettingsTabId } from './types';
@@ -105,6 +106,20 @@ registerSettingsTab(
     order: 60,
     shortcut: '⌘6',
     testId: 'settings-tab-about',
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'cloud',
+    label: 'Cloud',
+    translationKey: 'settings.tabCloud',
+    icon: <CloudIcon className="w-4 h-4" />,
+    component: lazy(() => import('./CloudMediaSettings').then((m) => ({ default: m.CloudMediaSettings }))),
+    order: 70,
+    shortcut: '⌘7',
+    testId: 'settings-tab-cloud',
+    enabled: () => false, // Premium-only tab, CloudMediaSettings handles gating
   })
 );
 

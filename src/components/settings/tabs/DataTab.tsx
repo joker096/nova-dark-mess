@@ -314,9 +314,9 @@ export const DataTab = React.memo(function DataTab() {
         <div className="px-1 py-2 space-y-2">
           <SettingsTile
             icon={<CloudIcon className="w-4 h-4" />}
-            label="Google Drive Sync"
-            description="Sync settings & backups to Google Drive"
-            onClick={() => { /* TODO */ }}
+            label={t('settings.googleDrive', { defaultValue: 'Google Drive' })}
+            description={t('settings.googleDriveDesc', { defaultValue: 'Sync settings & backups to Google Drive' })}
+            onClick={() => window.alert(t('settings.comingSoon', { defaultValue: 'Coming soon' }))}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-google-drive"
           />

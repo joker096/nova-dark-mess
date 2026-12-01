@@ -49,6 +49,7 @@ function mapAd(serverAd: AdServerAd): AdCampaign {
     destinationUrl: serverAd.click_url,
     category: DEFAULT_CATEGORY,
     accent: DEFAULT_ACCENT,
+    erid: serverAd.erid || undefined,
   };
 }
 
@@ -93,6 +94,35 @@ export async function recordImpression(campaignId: string, creativeId: string, c
     });
   } catch {
     /* impression recording is best-effort */
+  }
+}
+
+/**
+ * Fetch promoted channels for the catalog/search.
+ * Returns promoted channel cards with CTA to subscribe.
+ */
+export interface PromotedChannel {
+  channelId: string;
+  name: string;
+  description: string;
+  avatar?: string;
+  subscribers: number;
+  ctaLabel: string;
+  destinationUrl: string;
+  accent: string;
+}
+
+export async function fetchPromotedChannels(limit: number = 3): Promise<PromotedChannel[]> {
+  try {
+    const res = await fetch(`${AD_SERVER_URL}/v1/ads/channels?limit=${limit}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) return [];
+    const data = await res.json() as { channels: PromotedChannel[] };
+    return data.channels || [];
+  } catch {
+    return [];
   }
 }
 

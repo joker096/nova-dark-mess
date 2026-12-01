@@ -345,7 +345,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                 </div>
               )}
               {p.isCameraOff && <span className="text-[10px] mt-2 text-[var(--nova-text-muted)]">{t('a11y.call.cameraOff')}</span>}
-              {p.isMuted && <span className="text-[10px] mt-1 text-amber-400">Muted</span>}
+              {p.isMuted && <span className="text-[10px] mt-1 text-amber-400">{t('call.muted')}</span>}
             </div>
           ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
@@ -355,7 +355,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         {isScreenSharing && (
           <div className="absolute top-2 left-2 z-10 bg-amber-500/90 text-black px-2 py-0.5 rounded text-[9px] font-bold flex items-center gap-1">
             <Monitor className="w-3 h-3" />
-            Sharing
+            {t('call.sharing')}
           </div>
         )}
 
@@ -469,9 +469,9 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             {callStatus === 'failed' ? (
               <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-red-500" /><span className="text-xs font-medium text-red-300">{t('a11y.call.connectionFailed')}</span></div>
             ) : callStatus === 'connecting' ? (
-              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" /><span className="text-xs font-medium text-amber-200">Connecting...</span></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" /><span className="text-xs font-medium text-amber-200">{t('call.connecting')}</span></div>
             ) : callStatus === 'requesting-media' ? (
-              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-blue-400 animate-ping" /><span className="text-xs font-medium text-blue-200">{t('a11y.call.requestingMedia')}</span></div>
+              <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-blue-400 animate-ping" /><span className="text-xs font-medium text-blue-200">{t('call.requestingMedia')}</span></div>
             ) : (
               <div className="flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wide text-white">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -498,7 +498,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         {activeFilter !== 'none' && (
           <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full text-[10px] font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
             <Sparkles className="w-3 h-3" />
-            <span>Filter: {activeFilter.toUpperCase()}</span>
+            <span>{t('call.filter')}: {activeFilter.toUpperCase()}</span>
           </div>
         )}
       </div>
@@ -508,11 +508,11 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         {/* Call info */}
         <div className="text-center w-full max-w-2xl px-4">
           <Typography.Title size="lg" as="h2" className="text-white drop-shadow-md truncate">
-            {mainParticipant?.name || (callStatus === 'connecting' ? 'Connecting...' : 'Group Call')}
+            {mainParticipant?.name || (callStatus === 'connecting' ? t('call.connecting') : 'Group Call')}
           </Typography.Title>
           <p className="text-xs text-white/70 font-medium drop-shadow-sm flex items-center justify-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{participants.size} participant{participants.size !== 1 ? 's' : ''}</span>
+            <span>{participants.size} {t(participants.size === 1 ? 'call.participant' : 'call.participants')}</span>
             {mainParticipant?.isScreenSharing && <span className="text-amber-400 flex items-center gap-1"><Monitor className="w-3 h-3" /> {t('a11y.call.screenSharing')}</span>}
           </p>
         </div>
@@ -595,7 +595,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-white truncate flex items-center gap-1.5">
                     {p.name}
-                    {p.isLocal && <span className="text-[10px] text-emerald-400 bg-emerald-400/20 px-1.5 py-0.5 rounded">You</span>}
+                    {p.isLocal && <span className="text-[10px] text-emerald-400 bg-emerald-400/20 px-1.5 py-0.5 rounded">{t('call.you')}</span>}
                   </p>
                   <p className="text-[11px] text-white/50 flex items-center gap-1">
                     {p.isMuted && <MicOff className="w-3 h-3 text-amber-400" />}

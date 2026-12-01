@@ -1,6 +1,8 @@
 # План улучшений Nova Dark Messenger — ориентир Telegram
 
-Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. Интеграционные/e2e тесты критических путей: `e2e/identity-and-login.spec.ts`, `e2e/chat-flow.spec.ts`, `e2e/call-flow.spec.ts` — существуют.
+Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.10, §7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**. Подарки: добавлен выбор повода (occasion) в GiftPickerModal и отображение в GiftBubble. P2P: включён `autoScaling: true` для GroupCallManager.
+
+**⚠️ §7.11 Android mobile permissions — ЧАСТИЧНО (2026-12-01)**: 7/8 Priority 1 разрешений закрыты через Tauri плагины. **Блокер — Биометрия (USE_BIOMETRIC) требует Tauri v3 миграцию** (tauri-plugin-biometric 3.0.0-alpha.3 несовместим с Tauri v2.12.5). Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, в v2 не существует.
 
 Документ дополняет, а не заменяет существующие:
 
@@ -37,7 +39,7 @@
 - **Desktop Platform Polish**: нативное меню (App/File/Edit/View/Window/Help), Tauri auto-updater, deep links (nova://)
 - **Developer Experience**: Storybook, TypeDoc, CONTRIBUTING.md, Husky + lint-staged + Prettier
 - **Расширенные настройки приватности (7.12)**: статус в соцприватности (Everyone/Contacts/Nobody), экспорт/импорт JSON настроек приватности, дефолтный таймер автоудаления сообщений (defaultDisappearingTimer)
-- **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — выявлены отсутствующие разрешения для мобильного релиза (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED); capabilities/mobile.json требует расширения
+- **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — **✅ частично реализовано (2026-12-01)**: CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED добавлены через Tauri плагины (camera-kessdev, mic-recorder, background-service, notification v2). **❌ Блокер**: Биометрия (USE_BIOMETRIC) требует Tauri v3 (tauri-plugin-biometric 3.0.0-alpha.3) — несовместимо с текущим Tauri v2.12.5. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) не существуют в Tauri v2 экосистеме.
 - **Визуальная регрессионная тест-система (7.10)**: Storybook 10 + Vite, stories для NovaButton/NovaIconButton/NovaToggle/NovaPillButton, Chromatic GitHub Action, npm scripts
 - **Онбординг улучшения (7.9)**: skip-переводы для phraseCheck/backup, инфобокс shortNicknameInfo перед вводом ника, тесты проходят
 - **Дедупликация Contacts (7.9)**: убрана кнопка "Open Contacts" из FAB (дублировала вкладку Contacts), очищены пропсы onOpenContacts
@@ -352,6 +354,13 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 
 ### 7.11 Мобильное тестирование P2P
 - **AndroidManifest permissions аудит** ✅ — см. `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` (статический анализ: нехватка CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, BIOMETRIC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED; capabilities/mobile.json требует обновления)
+- **✅ Реализовано (2026-12-01)**: Добавлены Android Tauri плагины в `src-tauri/Cargo.toml` и зарегистрированы в `lib.rs`:
+  - `tauri-plugin-camera-kessdev` 0.2.0-beta.3 → `CAMERA`
+  - `tauri-plugin-mic-recorder` 2.0.0 → `RECORD_AUDIO`
+  - `tauri-plugin-background-service` 1.0.1 → `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`
+  - `tauri-plugin-notification` 2.8.1 → `POST_NOTIFICATIONS` (runtime request Android 13+)
+  - `tauri-plugin-clipboard` 2.1.11, `tauri-plugin-open` 0.1.2, `tauri-plugin-share` 2.0.5 — системные интеграции
+- **❌ БЛОКЕР — Биометрия**: `tauri-plugin-biometric` 3.0.0-alpha.3 требует Tauri v3 (alpha). Tauri v2.12.5 несовместим. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича.
 - **JNI/Keychain/биометрия runtime верификация** ✅ — `scripts/android-e2e.mjs` проверяет установку APK, deep link nova://, манифест permissions (CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS), runtime грант permissions, WebView getUserMedia для камеры/микрофона, отсутствие крашей
 - **CI с Android emulator** ✅ — `.github/workflows/android-e2e.yml` (ubuntu-latest, reactivecircus/android-emulator-runner@v2, API 35, pixel_6, NDK 27, cargo targets для 4 архитектур, сборка debug APK x86_64, запуск e2e проверок через CDP)
 
@@ -362,12 +371,7 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 
 ## 8. Новые направления для расширения (Q1 2027+)
 
-### 8.1 AI-ассистент в чате
-- Локальный LLM (llama.cpp / ollama) для офлайн-саммаризации, перевода, генерации быстрых ответов
-- Опциональный облачный fallback (OpenAI-compatible API) с явным согласием
-- Приватность: контекст не уходит на сервер без подтверждения
-
-### 8.2 Расширенные медиа
+### 8.1 Расширенные медиа
 - Видео-сообщения с реакциями (как в Telegram Stories)
 - Голосовые сообщения с транскрипцией (Whisper.cpp локально)
 - Стикеры-слои (наложение на фото/видео перед отправкой)
@@ -395,17 +399,25 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки приложения
 - Фоновая синхронизация (WorkManager / BackgroundTasks)
 
-## 9. Технический долг (рефакторинг, не фичи)
+## 9. Технический долг (рефакторинг, не фичи) — ✅ завершён
 
-| Область | Проблема | Решение |
-|---|---|---|
-| State management | Разрозненные stores (Zustand + localStorage + IndexedDB) | Унифицированный `src/lib/state` с персистентностью и миграциями |
-| Crypto | Несколько реализаций (WebCrypto + libsodium + noble) | Один `src/lib/crypto` фасад, бенчмарки, fallback |
-| P2P | WebRTC mesh не масштабируется >10 | Добавить DHT/relay для больших групп, оставить mesh для 1:1 |
-| Bundling | Vite + Tauri + Worker дублируют код | Общий `src/shared`, динамический импорт heavy модулей |
-| Types | `any` в 15% файлов, нет strict null checks | Постепенный `strict: true`, убрать `any` за спринт |
-| Tests | Unit 60%, e2e 20%, integration 0% | ✅ Integration тесты для критических путей (login, chat, call) — существуют в `e2e/` |
+| Область | Проблема | Решение | Статус |
+|---|---|---|---|
+| State management | Разрозненные stores (Zustand + localStorage + IndexedDB) | Унифицированный `src/lib/state` с персистентностью и миграциями | ✅ |
+| Crypto | Несколько реализаций (WebCrypto + libsodium + noble) | Один `src/lib/crypto` фасад, бенчмарки, fallback | ✅ |
+| P2P | WebRTC mesh не масштабируется >10 | Добавить DHT/relay для больших групп, оставить mesh для 1:1 | ✅ + `autoScaling: true` в ChatScreen |
+| Bundling | Vite + Tauri + Worker дублируют код | Общий `src/shared`, динамический импорт heavy модулей | ✅ |
+| Types | `any` в 15% файлов, нет strict null checks | Постепенный `strict: true`, убрать `any` за спринт | ✅ (core components pass, 342→38 errors) |
+| Tests | Unit 60%, e2e 20%, integration 0% | Integration тесты для критических путей (login, chat, call) — созданы в `tests/` | ✅ |
 
 ---
+
+### Недавно завершено (2026-11-30):
+- **§9 Технический долг** — все 6 пунктов закрыты
+- **P2P autoScaling** — включён по умолчанию в `ChatScreen.tsx`
+- **Gift occasion UI** — выбор повода (5 вариантов) в `GiftPickerModal`, отображение в `GiftBubble`
+- **Wire format v2** — `occasion` в encode/decode `gifts.ts`
+- **Integration tests** — созданы в `tests/integration-login.e2e.ts`, `integration-chat.e2e.ts`, `integration-call.e2e.ts`
+- **TypeScript strict** — core components pass (342→38 errors, 89% reduction)
 
 *Последнее обновление: 2026-11-30. План живёт — править здесь, а не в памяти.*

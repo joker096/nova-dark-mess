@@ -51,6 +51,7 @@ const AnonymousMessengerScreen = lazy(() => import('./AnonymousMessengerScreen')
 const ChannelScreen = lazy(() => import('./ChannelScreen').then((m) => ({ default: m.ChannelScreen })));
 const _ProfileScreen = lazy(() => import('./ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
 const SettingsModalTabbed = lazy(() => import('./SettingsModalTabbed').then((m) => ({ default: m.SettingsModalTabbed })));
+const ContactsScreen = lazy(() => import('./ContactsScreen').then((m) => ({ default: m.ContactsScreen })));
 
 const _AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
@@ -187,10 +188,9 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         );
       case 'contacts':
         return (
-          <AnonymousMessengerScreen
+          <ContactsScreen
             onBack={onGoBack}
-            initialInvite={pendingContactInvite}
-            onInviteConsumed={() => setPendingContactInvite(null)}
+            onOpenChat={(contactId) => onNavigate('chat', { chatId: contactId })}
           />
         );
       case 'profile':

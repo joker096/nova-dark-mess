@@ -8,13 +8,14 @@ import {
   IconSegmented,
   type IconSegmentOption,
 } from '../settingsPrimitives';
-import { Typography } from '../../../lib/ui';
-import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon, IconFingerprint as FingerprintIcon } from '@tabler/icons-react';
+import { Typography, NovaTextarea } from '../../../lib/ui';
+import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon, IconFingerprint as FingerprintIcon, IconDeviceMobile as DeviceMobileIcon, IconGlobe as GlobeIcon, IconShield as ShieldIcon, IconRoute as RouteIcon, IconSnowflake as SnowflakeIcon, IconSettings as SettingsIcon } from '@tabler/icons-react';
 import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
 import { probeTor } from '../../../lib/network/privacyMode';
 import { exportPrivacyPrefs, importPrivacyPrefs } from '../../../lib/network/privacyMode';
 import { exportSocialPrivacy, importSocialPrivacy } from '../../../lib/social/socialPrivacy';
+import type { TransportMode } from '../../../lib/network/privacyMode';
 
 type SocialPrivacyScopeKey = 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber' | 'status';
 
@@ -39,6 +40,35 @@ const SOCIAL_PRIVACY_ITEMS: Array<{
   { key: 'calls', translationKey: 'settings.socialPrivacyCalls', icon: <PhoneIcon className="w-3.5 h-3.5" /> },
   { key: 'status', translationKey: 'settings.socialPrivacyStatus', icon: <MapPinIcon className="w-3.5 h-3.5" /> },
 ];
+
+const TRANSPORT_OPTIONS: Array<{
+  value: TransportMode;
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+}> = [
+  { value: 'direct', label: 'settings.transportMode.direct', description: 'settings.transportMode.directDesc', icon: <GlobeIcon className="w-5 h-5" /> },
+  { value: 'tor', label: 'settings.transportMode.tor', description: 'settings.transportMode.torDesc', icon: <RouteIcon className="w-5 h-5" /> },
+  { value: 'relay', label: 'settings.transportMode.relay', description: 'settings.transportMode.relayDesc', icon: <DeviceMobileIcon className="w-5 h-5" /> },
+  { value: 'snowflake', label: 'settings.transportMode.snowflake', description: 'settings.transportMode.snowflakeDesc', icon: <SnowflakeIcon className="w-5 h-5" /> },
+  { value: 'custom', label: 'settings.transportMode.custom', description: 'settings.transportMode.customDesc', icon: <SettingsIcon className="w-5 h-5" /> },
+];
+
+function getTransportStatusColor(mode: TransportMode, torEnabled: boolean): string {
+  switch (mode) {
+    case 'tor':
+      return torEnabled ? 'bg-green-400' : 'bg-amber-400';
+    case 'relay':
+      return 'bg-blue-400';
+    case 'snowflake':
+      return 'bg-cyan-400';
+    case 'custom':
+      return 'bg-purple-400';
+    case 'direct':
+    default:
+      return 'bg-gray-400';
+  }
+}
 
 export const PrivacyTab = React.memo(function PrivacyTab() {
   const { t } = useLanguage();
@@ -276,6 +306,104 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
               <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.torTestDesc')}</Typography.Caption>
             </div>
           )}
+        </div>
+      </SettingsSection>
+
+      {/* Transport Selector — Anti-Censorship Routing */}
+      <SettingsSection
+        title={t('settings.transportSelector')}
+        icon={<RouteIcon className="w-3.5 h-3.5" />}
+        description={t('settings.transportSelectorDesc')}
+      >
+        <div className="space-y-3 px-1">
+          {TRANSPORT_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                updatePrivacySetting('transportMode', option.value as TransportMode);
+                if (option.value === 'tor') {
+                  updatePrivacySetting('torEnabled', true);
+                }
+              }}
+              className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl border transition cursor-pointer min-h-[44px] ${
+                state.privacy.transportMode === option.value
+                  ? 'bg-[var(--nova-accent-color)]/10 border-[var(--nova-accent-color)]/40'
+                  : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)]'
+              }`}
+              data-testid={`settings-transport-${option.value}`}
+            >
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                state.privacy.transportMode === option.value
+                  ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)]'
+                  : 'bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]'
+              }">
+                {option.icon}
+              </div>
+              <div className="flex-1 min-w-0">
+                <Typography.Title size="sm" className="text-[var(--nova-text-primary)]">
+                  {t(option.label)}
+                </Typography.Title>
+                <Typography.Caption className="text-[var(--nova-text-muted)] truncate">
+                  {t(option.description)}
+                </Typography.Caption>
+              </div>
+              {state.privacy.transportMode === option.value && (
+                <CheckIcon className="w-5 h-5 text-[var(--nova-accent-color)] shrink-0" />
+              )}
+            </button>
+          ))}
+
+          {/* Custom Transport Config */}
+          {state.privacy.transportMode === 'custom' && (
+            <div className="space-y-2 pt-2 border-t border-[var(--nova-border-subtle)]">
+              <Typography.Label as="p" className="px-1">{t('settings.customTransportConfig')}</Typography.Label>
+              <NovaTextarea
+                value={JSON.stringify(state.privacy.customTransportConfig || {}, null, 2)}
+                onChange={(e) => {
+                  try {
+                    const config = JSON.parse(e.target.value);
+                    updatePrivacySetting('customTransportConfig', config);
+                  } catch { /* invalid JSON, ignore */ }
+                }}
+                rows={6}
+                placeholder='{"proxyType": "shadowsocks", "server": "...", "port": 8388, "password": "...", "method": "aes-256-gcm"}'
+                className="font-mono text-xs"
+              />
+              <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.customTransportConfigDesc')}</Typography.Caption>
+            </div>
+          )}
+
+          {/* Snowflake Config */}
+          {state.privacy.transportMode === 'snowflake' && (
+            <div className="space-y-2 pt-2 border-t border-[var(--nova-border-subtle)]">
+              <Typography.Label as="p" className="px-1">{t('settings.snowflakeConfig')}</Typography.Label>
+              <NovaTextarea
+                value={JSON.stringify(state.privacy.customTransportConfig || {}, null, 2)}
+                onChange={(e) => {
+                  try {
+                    const config = JSON.parse(e.target.value);
+                    updatePrivacySetting('customTransportConfig', config);
+                  } catch { /* invalid JSON, ignore */ }
+                }}
+                rows={4}
+                placeholder='{"bridges": [{"url": "wss://..."}], "front": "cdn.example.com"}'
+                className="font-mono text-xs"
+              />
+              <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.snowflakeConfigDesc')}</Typography.Caption>
+            </div>
+          )}
+
+          {/* Status indicator */}
+          <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
+            <div className="flex items-center gap-2 px-1">
+              <span className={`w-2 h-2 rounded-full ${getTransportStatusColor(state.privacy.transportMode, state.privacy.torEnabled)}`} />
+              <Typography.Caption className="text-[var(--nova-text-secondary)]">
+                {t('settings.transportStatus', { mode: t(`settings.transportMode.${state.privacy.transportMode}`) })}
+              </Typography.Caption>
+            </div>
+            <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.transportStatusDesc')}</Typography.Caption>
+          </div>
         </div>
       </SettingsSection>
 

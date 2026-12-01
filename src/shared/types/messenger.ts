@@ -161,6 +161,20 @@ export interface VideoNoteData {
   isRound?: boolean;
 }
 
+export interface VideoMessageData {
+  duration: string;
+  durationSeconds: number;
+  url: string;
+  thumbnail?: string;
+  width?: number;
+  height?: number;
+  reactions?: {
+    emoji: string;
+    count: number;
+    fromMe?: boolean;
+  }[];
+}
+
 export interface ChecklistItem {
   id: string;
   text: string;
@@ -252,6 +266,7 @@ export interface ChatMessage {
   document?: DocumentAttachment;
   voiceNote?: VoiceNoteData;
   videoNote?: VideoNoteData;
+  videoMessage?: VideoMessageData;
   checklist?: ChecklistData;
   poll?: PollData;
   sticker?: StickerData;

@@ -15,8 +15,8 @@ import {
   loadActiveFolderId,
   loadFolders,
   notifyFoldersChanged,
-  publishFolderUnreadCounts,
-  selectFolder} from "../lib/chat/folders";
+  publishFolderUnreadCounts} from "../lib/chat/folders";
+import { useChatFoldersStore } from "../hooks/useChatFoldersStore";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
 import { NovaIconButton, NovaMenu, Typography } from "../lib/ui";
 import { useAccount } from "../hooks/useAccount";
@@ -49,13 +49,20 @@ import {
   ChannelInfo,
   StoryDraft} from "../types/messenger";
 import { parseVCF, ParsedContact } from "../lib/contacts/vcfParser";
+import {
+  addImportedContacts,
+  IMPORTED_CONTACTS_CHANGED_EVENT,
+  loadImportedContacts} from "../lib/contacts/importedContacts";
+import { ContactsListModal } from "./ContactsListModal";
 import { FolderModal } from "./FolderModal";
 import { GroupModal } from "./GroupModal";
 import { CommunitiesPanel } from "./CommunitiesPanel";
 import { StoryComposerModal } from "./StoryComposerModal";
 import { StoryViewer } from "./StoryViewer";
+import { StoryFeedWithAds } from "./StoryFeedWithAds";
 import { NovaChatItem } from "./chat/NovaChatItem";
 import { getStoryFeed, isStoryScheduled } from "../lib/social/store";
+import type { AdCampaign } from "../lib/ads/types";
 import {
   getGroupMembership,
   getPendingJoinRequests,
@@ -157,10 +164,10 @@ export const ChatsScreen = forwardRef<
     });
   }, []);
 
-  // Folders State with localStorage persistence
-  const [folders, setFolders] = useState<ChatFolder[]>(loadFolders);
-
-  const [activeFolderId, setActiveFolderId] = useState<string>(loadActiveFolderId);
+  // Folders State with unified store persistence
+  const { state: foldersState, saveFolder, deleteFolder, selectFolder, notifyFoldersChanged } = useChatFoldersStore();
+  const folders = foldersState.folders;
+  const activeFolderId = foldersState.activeFolderId;
   const [archivedChatIds, setArchivedChatIds] = useState<Set<string>>(
     new Set(),
   );
@@ -168,8 +175,21 @@ export const ChatsScreen = forwardRef<
     return new Set(MOCK_CHATS.filter((c) => c.isPinned).map((c) => c.id));
   });
 
-  // User-imported contacts (VCF import)
-  const [importedContacts, setImportedContacts] = useState<ParsedContact[]>([]);
+  // User-imported contacts (VCF import), persisted on this device.
+  const [importedContacts, setImportedContacts] = useState<ParsedContact[]>(() =>
+    loadImportedContacts(),
+  );
+  const [contactsModalOpen, setContactsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const syncContacts = () => setImportedContacts(loadImportedContacts());
+    window.addEventListener(IMPORTED_CONTACTS_CHANGED_EVENT, syncContacts);
+    window.addEventListener('storage', syncContacts);
+    return () => {
+      window.removeEventListener(IMPORTED_CONTACTS_CHANGED_EVENT, syncContacts);
+      window.removeEventListener('storage', syncContacts);
+    };
+  }, []);
   const [isFolderModalOpen, setIsFolderModalOpen] = useState(false);
   const [editingFolder, setEditingFolder] = useState<ChatFolder | null>(null);
 
@@ -184,7 +204,7 @@ export const ChatsScreen = forwardRef<
   useEffect(() => {
     const onSelect = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
-      if (typeof id === 'string') setActiveFolderId(id);
+      if (typeof id === 'string') selectFolder(id);
     };
     const onOpenManager = () => {
       setEditingFolder(null);
@@ -329,8 +349,27 @@ export const ChatsScreen = forwardRef<
   >("all");
   const [storyViewerIndex, setStoryViewerIndex] = useState<number | null>(null);
   const [isStoryComposerOpen, setIsStoryComposerOpen] = useState(false);
+  const [storyAdCampaigns, setStoryAdCampaigns] = useState<AdCampaign[]>([]);
   const storyFeed = useMemo(() => getStoryFeed(stories, now), [stories, now]);
   const [newChatModalOpen, setNewChatModalOpen] = useState(false);
+
+  // Fetch story ad campaigns
+  useEffect(() => {
+    const fetchCampaigns = async () => {
+      try {
+        const res = await fetch('/v1/ads?format=story', {
+          headers: { 'Accept': 'application/json' },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setStoryAdCampaigns(data.campaigns || []);
+        }
+      } catch {
+        // Ignore - story ads are optional
+      }
+    };
+    fetchCampaigns();
+  }, []);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const quickSearchChipsRef = useWheelScroll();
   const storiesRef = useWheelScroll();
@@ -354,34 +393,13 @@ export const ChatsScreen = forwardRef<
   };
 
   const handleSaveFolder = (folderToSave: ChatFolder) => {
-    setFolders((prev) => {
-      const exists = prev.some((f) => f.id === folderToSave.id);
-      const updated = exists
-        ? prev.map((f) => (f.id === folderToSave.id ? folderToSave : f))
-        : [...prev, folderToSave];
-      try {
-        localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        void 0;
-      }
-      return updated;
-    });
-    notifyFoldersChanged();
+    saveFolder(folderToSave);
     selectFolder(folderToSave.id);
     triggerFolderToast(`Folder "${folderToSave.name}" saved`);
   };
 
   const handleDeleteFolder = (folderId: string) => {
-    setFolders((prev) => {
-      const updated = prev.filter((f) => f.id !== folderId);
-      try {
-        localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        void 0;
-      }
-      return updated;
-    });
-    notifyFoldersChanged();
+    deleteFolder(folderId);
     if (activeFolderId === folderId) {
       selectFolder("all");
     }
@@ -640,7 +658,7 @@ export const ChatsScreen = forwardRef<
       if (next.has(chatId)) {
         next.delete(chatId);
         // If viewing archive folder, switch back to 'all'
-        if (activeFolderId === "archive") setActiveFolderId("all");
+        if (activeFolderId === "archive") selectFolder("all");
       } else {
         next.add(chatId);
       }
@@ -773,13 +791,7 @@ export const ChatsScreen = forwardRef<
       const text = event.target?.result as string;
       const { contacts, errors } = parseVCF(text);
       if (contacts.length > 0) {
-        setImportedContacts((prev) => {
-          const existingNames = new Set(prev.map((c) => c.name));
-          const newContacts = contacts.filter(
-            (c) => !existingNames.has(c.name),
-          );
-          return [...prev, ...newContacts];
-        });
+        setImportedContacts(addImportedContacts(contacts));
       }
       if (errors.length > 0) {
         triggerFolderToast(`VCF: ${errors.length} error(s) skipped`);
@@ -946,6 +958,12 @@ export const ChatsScreen = forwardRef<
                     setEditingFolder(null);
                     setIsFolderModalOpen(true);
                   },
+                },
+                {
+                  key: 'my-contacts',
+                  label: t('chats.myContacts', { defaultValue: 'My contacts' }),
+                  icon: <Users />,
+                  onSelect: () => setContactsModalOpen(true),
                 },
                 ...(onOpenAnonymous
                   ? [
@@ -1491,10 +1509,11 @@ export const ChatsScreen = forwardRef<
       )}
 
 
-      {/* Story Viewer Modal */}
+      {/* Story Viewer Modal with Ads */}
       {storyViewerIndex !== null && storyFeed.length > 0 && (
-        <StoryViewer
+        <StoryFeedWithAds
           stories={storyFeed}
+          campaigns={storyAdCampaigns}
           initialIndex={storyViewerIndex}
           now={now}
           onClose={() => setStoryViewerIndex(null)}
@@ -1597,6 +1616,23 @@ export const ChatsScreen = forwardRef<
               </Typography.Overline>
               <span>{t('chats.importContactsVcfTitle')}</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setNewChatModalOpen(false);
+                setContactsModalOpen(true);
+              }}
+              className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
+              aria-label={t('chats.myContacts', { defaultValue: 'My contacts' })}
+            >
+              <Typography.Overline className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+                <Users className="w-3.5 h-3.5" />
+              </Typography.Overline>
+              <span>
+                {t('chats.myContacts', { defaultValue: 'My contacts' })}
+                {importedContacts.length > 0 ? ` (${importedContacts.length})` : ''}
+              </span>
+            </button>
             <input
               id="vcf-file-input"
               type="file"
@@ -1626,6 +1662,13 @@ export const ChatsScreen = forwardRef<
         onGroupCreated={(_groupId) => {
           setGroupVersion((value) => value + 1);
         }}
+      />
+
+      {/* IMPORTED (VCF) CONTACTS */}
+      <ContactsListModal
+        isOpen={contactsModalOpen}
+        onClose={() => setContactsModalOpen(false)}
+        contacts={importedContacts}
       />
 
       {/* FOLDERS MANAGEMENT / CREATION MODAL */}

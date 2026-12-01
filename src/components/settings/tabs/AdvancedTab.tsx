@@ -7,7 +7,7 @@ import { SettingsSection, SettingsTile } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
 import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon, IconMoodPlus as SmilePlus } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
-import { clearLocalAdPrefs, loadAdPreferences } from '../../../lib/ads/localAds';
+import { clearLocalAdPrefs, loadAdPreferences, type LocalAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
 import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
@@ -21,26 +21,11 @@ import {
   IconX as X,
   IconSparkles as Sparkles,
   IconKey as KeyIcon,
+  IconRotate as RotateCcw,
+  IconBan as Ban,
+  IconX as XIcon2,
 } from '@tabler/icons-react';
-const PERMISSION_LABELS: Record<BotPermission, string> = {
-  read_messages: 'Read messages',
-  send_messages: 'Send messages',
-  inline_keyboard: 'Inline keyboards',
-  media: 'Media',
-  mention_only: 'Mentions only',
-  manage_bots: 'Manage bots',
-};
 
-const _PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
-  read_messages: 'Read messages in chats the bot participates in',
-  send_messages: 'Send messages on behalf of the bot',
-  inline_keyboard: 'Attach inline keyboards to its own messages',
-  media: 'Send media attachments',
-  mention_only: 'Only receive commands and mentions in groups',
-  manage_bots: 'Install and manage other bots',
-};
-
-// Mock logs for debug section
 const mockLogs = [
   { level: 'info' as const, time: '14:32:15', msg: 'App initialized' },
   { level: 'debug' as const, time: '14:32:16', msg: 'Loading settings from IndexedDB' },
@@ -73,7 +58,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const { state: _state } = useSettings();
   const { pinEnabled, identity, setPin, removePin } = useSecurity();
   const { session, listBots: _listBots, installBot: _installBot, uninstallBot, setBotEnabled, setBotBlocked, setPeerFingerprint, setGatewayUrl } = useBotSession();
-  
+
   const [joinOutbox, setJoinOutbox] = useState(loadJoinOutbox());
   const [isRetryingJoin, setIsRetryingJoin] = useState(false);
   const [_adPrefs, setAdPrefs] = useState(loadAdPreferences());
@@ -87,10 +72,28 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [showCustomEmojiManager, setShowCustomEmojiManager] = useState(false);
   const [showGiftShelf, setShowGiftShelf] = useState(false);
   const [showCollectibleAdmin, setShowCollectibleAdmin] = useState(false);
+  const [showAdPreferences, setShowAdPreferences] = useState(false);
 
-  // Debug section state
   const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
   const [logLevelFilter, setLogLevelFilter] = useState<'all' | 'debug' | 'info' | 'warn' | 'error'>('all');
+
+  const PERMISSION_LABELS: Record<BotPermission, string> = {
+    read_messages: t('bot.permission.readMessages'),
+    send_messages: t('bot.permission.sendMessages'),
+    inline_keyboard: t('bot.permission.inlineKeyboard'),
+    media: t('bot.permission.media'),
+    mention_only: t('bot.permission.mentionOnly'),
+    manage_bots: t('bot.permission.manageBots'),
+  };
+
+  const _PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
+    read_messages: t('bot.permissionDesc.readMessages'),
+    send_messages: t('bot.permissionDesc.sendMessages'),
+    inline_keyboard: t('bot.permissionDesc.inlineKeyboard'),
+    media: t('bot.permissionDesc.media'),
+    mention_only: t('bot.permissionDesc.mentionOnly'),
+    manage_bots: t('bot.permissionDesc.manageBots'),
+  };
 
   const retryAll = useCallback(async () => {
     setIsRetryingJoin(true);
@@ -102,7 +105,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const _handleClearAdPrefs = useCallback(async () => {
     await clearLocalAdPrefs();
     setAdPrefs(loadAdPreferences());
-    setAboutMsg('Ad preferences cleared');
+    setAboutMsg(t('settings.adPrefsCleared', { defaultValue: 'Ad preferences cleared' }));
   }, []);
 
   const handleTogglePin = useCallback(async () => {
@@ -113,7 +116,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
     const pin = window.prompt(t('settings.setPinPrompt'));
     if (!pin) return;
     if (!/^\d{4}$/.test(pin)) {
-      setAboutMsg('PIN must be 4 digits');
+      setAboutMsg(t('settings.pinMustBe4Digits', { defaultValue: 'PIN must be 4 digits' }));
       return;
     }
     await setPin(pin);
@@ -216,7 +219,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<MegaphoneIcon className="w-4 h-4" />}
             label={t('settings.adPreferences')}
             description={t('settings.adPreferencesDesc')}
-            onClick={() => { /* TODO */ }}
+            onClick={() => setShowAdPreferences(true)}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-ad-preferences"
           />
@@ -305,7 +308,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             </div>
           )}
 
-          {/* Bot detail panel */}
           {selectedBotData && (
             <div className="mt-4 p-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 animate-in slide-in-from-bottom-2">
               <div className="flex items-center justify-between mb-3">
@@ -342,7 +344,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                   <Typography.Body size="sm" className="mt-1">{selectedBotData.manifest.description || t('bot.noDescription')}</Typography.Body>
                 </div>
 
-                {/* Permissions */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('bot.permissions', { count: selectedBotData.grantedPermissions.length })}</Typography.Caption>
@@ -356,7 +357,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                   </div>
                 </div>
 
-                {/* Commands */}
                 {selectedBotData.manifest.commands?.length > 0 && (
                   <div>
                     <Typography.Caption className="text-[var(--nova-text-secondary)]">{t('bot.commands', { count: selectedBotData.manifest.commands.length })}</Typography.Caption>
@@ -370,7 +370,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                   </div>
                 )}
 
-                {/* Peer Fingerprint */}
                 <div className="pt-2 border-t border-[var(--nova-border-subtle)]">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-[var(--nova-text-secondary)]">
@@ -428,7 +427,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                   )}
                 </div>
 
-                {/* Actions */}
                 <div className="pt-2 border-t border-[var(--nova-border-subtle)] flex gap-2">
                   <button
                     onClick={() => setShowBotAnalytics(selectedBotData.manifest.id)}
@@ -473,7 +471,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         </div>
       </SettingsSection>
 
-      {/* Custom Emoji Packs Section */}
       <SettingsSection
         title={t('settings.customEmoji', { defaultValue: 'Custom Emoji' })}
         icon={<SmilePlus className="w-3.5 h-3.5" />}
@@ -490,7 +487,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         </div>
       </SettingsSection>
 
-      {/* Collectible Gift Series Section */}
       <SettingsSection
         title={t('gift.giftSeriesTitle', { defaultValue: 'Collectible Gift Series' })}
         icon={<Gift className="w-3.5 h-3.5" />}
@@ -592,7 +588,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         icon={<BugIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
-          {/* Collapsible debug sections */}
           <div className="space-y-2">
             {[
               { id: 'performance', label: t('settings.debugPerformance'), icon: <BarChart3Icon className="w-4 h-4" /> },
@@ -645,7 +640,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             })}
           </div>
 
-          {/* Log viewer with level filter */}
           <div className="border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
             <div className="flex items-center justify-between p-3 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]">
               <div className="flex items-center gap-2.5">
@@ -716,7 +710,6 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         />
       )}
 
-      {/* CustomEmojiManager component not yet implemented */}
       {showCustomEmojiManager && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
           <div className="bg-[var(--nova-surface)] rounded-2xl p-6 max-w-md text-center">
@@ -739,6 +732,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         <CollectibleSeriesAdmin
           isOpen={showCollectibleAdmin}
           onClose={() => setShowCollectibleAdmin(false)}
+        />
+      )}
+
+      {showAdPreferences && (
+        <AdPreferencesSheet
+          isOpen={showAdPreferences}
+          onClose={() => setShowAdPreferences(false)}
         />
       )}
     </>
@@ -845,6 +845,141 @@ function BotListItem({
             <TrashXIcon className="w-3.5 h-3.5" />
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function AdPreferencesSheet({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const [adPrefs, setAdPrefs] = useState<LocalAdPreferences>(() => loadAdPreferences());
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setAdPrefs(loadAdPreferences());
+      setMsg(null);
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const readableAdId = (id: string) => {
+    try {
+      const parts = id.split('_');
+      if (parts.length >= 2) return parts.slice(0, 2).join('_');
+      return id;
+    } catch {
+      return id;
+    }
+  };
+
+  const handleRestoreAd = (campaignId: string) => {
+    setAdPrefs({ ...adPrefs, hiddenAds: adPrefs.hiddenAds.filter((id) => id !== campaignId) });
+  };
+
+  const handleUnblockAdvertiser = (advertiserId: string) => {
+    setAdPrefs({ ...adPrefs, blockedAdvertisers: adPrefs.blockedAdvertisers.filter((id) => id !== advertiserId) });
+  };
+
+  const handleReset = () => {
+    clearLocalAdPrefs();
+    setAdPrefs({ hiddenAds: [], blockedAdvertisers: [] });
+    setMsg(t('settings.adsResetDone', { defaultValue: 'Ad settings reset on this device.' }));
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+      <div className="bg-[var(--nova-surface)] rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-4">
+          <Typography.Title size="lg" as="h2">{t('settings.adPreferences')}</Typography.Title>
+          <button onClick={onClose} className="p-2 rounded-xl text-[var(--nova-text-muted)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition">
+            <XIcon2 className="w-5 h-5" />
+          </button>
+        </div>
+
+        <p className="text-[var(--nova-text-secondary)] text-sm mb-4">{t('settings.adsPrivacyHint')}</p>
+
+        <div className="space-y-4">
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <Typography.Label>{t('settings.adsHidden', { defaultValue: 'Hidden ads' })}</Typography.Label>
+              <Typography.Caption color="muted">{adPrefs.hiddenAds.length}</Typography.Caption>
+            </div>
+            {adPrefs.hiddenAds.length > 0 ? (
+              <div className="space-y-1 max-h-48 overflow-y-auto">
+                {adPrefs.hiddenAds.map((id) => (
+                  <div key={id} className="flex items-center justify-between gap-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-1">
+                    <span className="truncate text-sm text-[var(--nova-text-secondary)]" title={id}>{readableAdId(id)}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleRestoreAd(id)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl px-2 py-1 text-xs font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:bg-[var(--nova-overlay-medium)]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      {t('settings.adsRestore', { defaultValue: 'Show again' })}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Typography.Caption color="muted" className="text-center py-4">{t('settings.noData', { defaultValue: 'Nothing stored yet' })}</Typography.Caption>
+            )}
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <Typography.Label>{t('settings.adsBlocked', { defaultValue: 'Blocked advertisers' })}</Typography.Label>
+              <Typography.Caption color="muted">{adPrefs.blockedAdvertisers.length}</Typography.Caption>
+            </div>
+            {adPrefs.blockedAdvertisers.length > 0 ? (
+              <div className="space-y-1 max-h-48 overflow-y-auto">
+                {adPrefs.blockedAdvertisers.map((id) => (
+                  <div key={id} className="flex items-center justify-between gap-2 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-1">
+                    <span className="truncate text-sm text-[var(--nova-text-secondary)]" title={id}>{readableAdId(id)}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleUnblockAdvertiser(id)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-xl px-2 py-1 text-xs font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:bg-[var(--nova-overlay-medium)]"
+                    >
+                      <Ban className="h-3.5 w-3.5" />
+                      {t('settings.adsUnblock', { defaultValue: 'Unblock' })}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Typography.Caption color="muted" className="text-center py-4">{t('settings.noData', { defaultValue: 'Nothing stored yet' })}</Typography.Caption>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={adPrefs.hiddenAds.length === 0 && adPrefs.blockedAdvertisers.length === 0}
+            className="w-full py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-sm font-medium text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer disabled:opacity-35"
+          >
+            {t('settings.adsReset', { defaultValue: 'Reset ad settings' })}
+          </button>
+        </div>
+
+        {msg && (
+          <p className="mt-3 text-sm text-[var(--nova-accent-color)] text-center" role="status">{msg}</p>
+        )}
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-4 w-full py-2 rounded-xl bg-[var(--nova-accent-color)] text-white font-medium hover:brightness-110 transition"
+        >
+          {t('common.close')}
+        </button>
       </div>
     </div>
   );

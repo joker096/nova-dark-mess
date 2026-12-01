@@ -1,5 +1,7 @@
 import { getGiftPlan } from './gifts';
 import type { GiftPlanId } from '../types/messenger';
+import { usePremiumStore } from '@/hooks/usePremiumStore';
+import { getStore, type PremiumState } from '@/lib/state';
 
 const PREMIUM_KEY = 'nova_premium_active';
 const PREMIUM_EXPIRY_KEY = 'nova_premium_expiry';
@@ -145,6 +147,44 @@ export function isPremium(): boolean {
   return false;
 }
 
+/** Sync localStorage premium state to unified store (called from hooks) */
+export function syncPremiumToUnifiedStore(): void {
+  try {
+    const store = getStore<PremiumState>('premium');
+    if (!store) return;
+    const { isPremium: currentIsPremium, expiresAt: currentExpiresAt } = store.getState();
+    
+    // Check if localStorage has a more recent state
+    const freeUntil = localStorage.getItem(PREMIUM_FREE_UNTIL_KEY);
+    const flag = localStorage.getItem(PREMIUM_KEY);
+    const expiry = localStorage.getItem(PREMIUM_EXPIRY_KEY);
+    
+    let hasActivePremium = false;
+    let syncedExpiresAt: number | null = null;
+    
+    if (freeUntil) {
+      const exp = parseInt(freeUntil, 10);
+      if (!isNaN(exp) && Date.now() <= exp) {
+        hasActivePremium = true;
+        syncedExpiresAt = exp;
+      }
+    }
+    
+    if (flag === 'true' && expiry) {
+      const exp = parseInt(expiry || '', 10);
+      if (!isNaN(exp) && Date.now() <= exp) {
+        hasActivePremium = true;
+        syncedExpiresAt = exp;
+      }
+}
+      
+      // Update unified store if different
+      if (hasActivePremium !== currentIsPremium || syncedExpiresAt !== currentExpiresAt) {
+        store.setState({ isPremium: hasActivePremium, expiresAt: syncedExpiresAt });
+      }
+    } catch { /* ignore */ }
+  }
+
 export function setPremium(active: boolean, expiryMs?: number) {
   try {
     if (active) {
@@ -156,9 +196,19 @@ export function setPremium(active: boolean, expiryMs?: number) {
       }
       localStorage.setItem(PREMIUM_KEY, 'true');
       localStorage.setItem(PREMIUM_EXPIRY_KEY, String(expiryMs));
+      // Sync to unified store
+      try {
+        const store = getStore<PremiumState>('premium');
+        if (store) store.setState({ isPremium: true, expiresAt: expiryMs });
+      } catch { /* ignore */ }
     } else {
       localStorage.removeItem(PREMIUM_KEY);
       localStorage.removeItem(PREMIUM_EXPIRY_KEY);
+      // Sync to unified store
+      try {
+        const store = getStore<PremiumState>('premium');
+        if (store) store.setState({ isPremium: false, expiresAt: null });
+      } catch { /* ignore */ }
     }
   } catch { /* ignore */ }
 }
@@ -168,8 +218,14 @@ export function ensureFirstMonthFree() {
     const already = localStorage.getItem(FIRST_INSTALL_KEY);
     if (already) return;
     const now = Date.now();
+    const freeUntil = now + FREE_TRIAL_DAYS * DAY_MS;
     localStorage.setItem(FIRST_INSTALL_KEY, String(now));
-    localStorage.setItem(PREMIUM_FREE_UNTIL_KEY, String(now + FREE_TRIAL_DAYS * DAY_MS));
+    localStorage.setItem(PREMIUM_FREE_UNTIL_KEY, String(freeUntil));
+    // Sync to unified store
+    try {
+      const store = getStore<PremiumState>('premium');
+      if (store) store.setState({ isPremium: true, expiresAt: freeUntil });
+    } catch { /* ignore */ }
   } catch { /* ignore */ }
 }
 

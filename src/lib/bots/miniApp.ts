@@ -102,14 +102,16 @@ export function verifyInitData(
 export type ToMiniAppMessage =
   | { type: 'mini_app.ready'; initData: string; themeParams: ThemeParams }
   | { type: 'mini_app.main_button'; action: 'show' | 'hide'; text?: string }
-  | { type: 'mini_app.close' };
+  | { type: 'mini_app.close' }
+  | { type: 'mini_app.rewarded_ad_completed'; rewardStars: number; rewardUsd: number };
 
 /** Message sent from the Mini App iframe TO the host. */
 export type FromMiniAppMessage =
   | { type: 'mini_app.ready'; version: string }
   | { type: 'mini_app.close_requested' }
   | { type: 'mini_app.main_button_clicked' }
-  | { type: 'mini_app.inline_query'; query: string };
+  | { type: 'mini_app.inline_query'; query: string }
+  | { type: 'mini_app.request_rewarded_ad'; config?: { type?: 'video' | 'playable' | 'survey' | 'offerwall'; rewardStars?: number; durationSec?: number; creativeUrl?: string } };
 
 /** Theme params passed to the Mini App (Telegram-compatible subset). */
 export interface ThemeParams {

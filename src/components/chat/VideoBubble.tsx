@@ -178,7 +178,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
             title={t('common.reply')}
           >
             <Reply className="w-2 h-2" />
-            <span className="text-[9px]">Reply</span>
+            <span className="text-[9px]">{t('message.reply')}</span>
           </button>
           <div className="flex items-center gap-1.5">
             <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
@@ -199,7 +199,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
               title={t('chat.replyToMessage')}
             >
               <Reply className="w-3 h-3" />
-              <span className="text-[10px] font-semibold">Reply</span>
+              <span className="text-[10px] font-semibold">{t('message.reply')}</span>
             </button>
             {setActiveReactionMsgId && (
               <button

@@ -2,14 +2,14 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
-import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX } from '@tabler/icons-react';
+import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconCheck as Check } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 
 
 interface ComposerProps {
   draft: string;
   onDraftChange: (draft: string) => void;
-  onSend: () => void;
+  onSend: (options?: { silent?: boolean; viewOnce?: boolean; disappearAfter?: number; scheduleAt?: number }) => void;
   onAttach: () => void;
   onVoiceStart: () => void;
   onVoiceEnd: () => void;
@@ -38,6 +38,9 @@ export const Composer: React.FC<ComposerProps> = ({
   const sendButtonRef = useRef<HTMLButtonElement>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showSendOptions, setShowSendOptions] = useState(false);
+  const [sendSilently, setSendSilently] = useState(false);
+  const [viewOnceMode, setViewOnceMode] = useState(false);
+  const [disappearAfter, setDisappearAfter] = useState(0);
 
   const hasContent = draft.trim().length > 0 || hasAttachment;
 
@@ -85,9 +88,9 @@ export const Composer: React.FC<ComposerProps> = ({
   // Haptic feedback on send
   const handleSend = useCallback(() => {
     if (disabled || !hasContent) return;
-    onSend();
+    onSend({ silent: sendSilently, viewOnce: viewOnceMode, disappearAfter: disappearAfter || undefined });
     hapticLight();
-  }, [disabled, hasContent, onSend]);
+  }, [disabled, hasContent, onSend, sendSilently, viewOnceMode, disappearAfter]);
 
   // Handle long press / right click on send button for send options
   const handleSendContextMenu = useCallback((e: React.MouseEvent) => {
@@ -107,47 +110,53 @@ export const Composer: React.FC<ComposerProps> = ({
 
   // Send options menu portal
   const sendOptionsMenu = showSendOptions && sendButtonRef.current && createPortal(
-    <div
+<div
       className="fixed z-[80] bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-2xl px-1 py-1.5 shadow-xl shadow-black/80 animate-in fade-in-10 zoom-in-95 duration-150 min-w-[180px]"
       style={{
         bottom: sendButtonRef.current.getBoundingClientRect().bottom + 8,
         left: sendButtonRef.current.getBoundingClientRect().left - 160,
       }}
       role="menu"
-      aria-label={t('chat.sendOptions')}
+      aria-label={t('chat.sendOptions.title')}
     >
       <button
         role="menuitem"
-        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer ${sendSilently ? 'bg-[var(--nova-accent-color)]/10' : ''}`}
         onClick={() => {
+          setSendSilently((prev) => !prev);
           setShowSendOptions(false);
-          // TODO: Implement silent send
         }}
       >
-        <VolumeX className="w-5 h-5 text-[var(--nova-text-secondary)]" />
-        <span>{t('chat.sendSilent')}</span>
+        <span className="flex items-center gap-2">
+          <VolumeX className="w-5 h-5 text-[var(--nova-accent-color)]" />
+          <span>{t('chat.sendOptions.silent')}</span>
+        </span>
+        {sendSilently && <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />}
       </button>
       <button
         role="menuitem"
         className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
         onClick={() => {
           setShowSendOptions(false);
-          // TODO: Implement schedule send
+          // TODO: Implement schedule send - open ScheduleMessageModal
         }}
       >
-        <Clock className="w-5 h-5 text-[var(--nova-text-secondary)]" />
-        <span>{t('chat.scheduleSend')}</span>
+        <Clock className="w-5 h-5 text-[var(--nova-accent-color)]" />
+        <span>{t('chat.sendOptions.schedule')}</span>
       </button>
       <button
         role="menuitem"
-        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer ${viewOnceMode ? 'bg-[var(--nova-accent-color)]/10' : ''}`}
         onClick={() => {
+          setViewOnceMode((prev) => !prev);
           setShowSendOptions(false);
-          // TODO: Implement view once
         }}
       >
-        <Eye className="w-5 h-5 text-[var(--nova-text-secondary)]" />
-        <span>{t('chat.viewOnce')}</span>
+        <span className="flex items-center gap-2">
+          <Eye className="w-5 h-5 text-[var(--nova-accent-color)]" />
+          <span>{t('chat.sendOptions.viewOnce')}</span>
+        </span>
+        {viewOnceMode && <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />}
       </button>
     </div>,
     document.body,

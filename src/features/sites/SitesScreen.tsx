@@ -6,8 +6,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  useLanguage } from '../../context/LanguageContext';
+  useLanguage, SUPPORTED_LANGUAGES } from '../../context/LanguageContext';
 import { useAccount } from '../../hooks/useAccount';
+import { useSitePrefsStore } from '../../hooks/useSitePrefsStore';
 import { IconArrowLeft as ArrowLeft, IconPlus as Plus, IconLock as Lock, IconChecks as CheckCheck2, IconClock as Clock, IconX as X, IconBan as Ban, IconBell as Bell, IconRobot as Bot, IconChartBar as BarChart3, IconLink as Link2, IconMessageCircle as MessageSquare, IconDotsVertical as MoreVertical, IconShieldExclamation as ShieldExclamation } from '@tabler/icons-react';
 import {
   fetchSites, createSite, fetchThreads, fetchMessages, sendMessage, closeThread, blockGuest,
@@ -73,8 +74,9 @@ const wizardModal = (
               <div>
                 <Typography.Label className="text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.language')}</Typography.Label>
                 <select value={wizardForm.language} onChange={(e) => setWizardForm({ ...wizardForm, language: e.target.value })} className="w-full px-3 py-2 rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border-color)] text-[var(--nova-text-primary)] focus:outline-none focus:border-[var(--nova-accent-color,#ff4e18)] text-sm">
-                  <option value="en">English</option>
-                  <option value="ru">Русский</option>
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>{lang.nativeName}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -231,16 +233,18 @@ export default function SitesScreen({
   }, [selectedSite]);
 
   /* ───── crypto ───── */
+  const { getSiteKey, setSiteKey } = useSitePrefsStore();
+
   async function ensureSiteKey(site: Site): Promise<Uint8Array> {
     if (sitePrivKeyRef.current) return sitePrivKeyRef.current;
-    const stored = localStorage.getItem('mwa_site_priv_' + site.id);
+    const stored = getSiteKey(site.id);
     if (stored) {
       sitePrivKeyRef.current = fromB64u(stored);
       return sitePrivKeyRef.current;
     }
     const pair = x25519.utils.randomSecretKey();
     sitePrivKeyRef.current = pair;
-    try { localStorage.setItem('mwa_site_priv_' + site.id, b64u(pair)); } catch { /* ignore */ }
+    try { setSiteKey(site.id, b64u(pair)); } catch { /* ignore */ }
     return pair;
   }
 
@@ -288,7 +292,7 @@ export default function SitesScreen({
           decrypted.push(dm);
         }
         if (!cancelled) setMessages(decrypted);
-        const stored = localStorage.getItem('mwa_site_priv_' + selectedSite!.id);
+        const stored = getSiteKey(selectedSite!.id);
         if (stored && !sitePrivKeyRef.current) sitePrivKeyRef.current = fromB64u(stored);
       } catch { /* ignore */ }
     };

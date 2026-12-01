@@ -513,6 +513,20 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const [focusDate, setFocusDate] = useState<number>(dayKey(startOfDay(now)));
   const [isMonthPickerOpen, setIsMonthPickerOpen] = useState(false);
   const dateScrubberRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = dateScrubberRef.current;
+    if (!el) return;
+    const handler = (e: WheelEvent) => {
+      if (e.deltaX === 0 && e.deltaY !== 0) {
+        e.preventDefault();
+        el.scrollBy({ left: e.deltaY, behavior: 'smooth' });
+      }
+    };
+    el.addEventListener('wheel', handler, { passive: false });
+    return () => el.removeEventListener('wheel', handler);
+  }, []);
+
   const [localSoundEnabled, setLocalSoundEnabled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -1560,12 +1574,6 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               role="grid"
               aria-label={monthLabel}
               className="w-full flex items-center gap-x-1 px-1 overflow-x-scroll no-scrollbar flex-nowrap pb-2 touch-none"
-              onWheel={(e) => {
-                if (e.deltaX === 0 && e.deltaY !== 0) {
-                  e.preventDefault();
-                  dateScrubberRef.current?.scrollBy({ left: e.deltaY, behavior: 'smooth' });
-                }
-              }}
             >
               {weekDays.map((date, _index) => {
                 const key = dayKey(date);

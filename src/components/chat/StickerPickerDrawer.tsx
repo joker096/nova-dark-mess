@@ -27,6 +27,9 @@ import {
   removeImportedStickerPack,
   sortStickerPacks,
   toggleStickerFavorite} from '../../lib/stickers';
+import { Typography } from '../../lib/ui';
+import { getSponsoredStickerPacks, isSubscribedToPack, hasClaimedReward, subscribeToSponsoredPack, initDemoSponsoredPacks, type SponsoredStickerPack } from '../../lib/stickers/sponsoredStickers';
+import { earnStars } from '../../lib/rewards/stars';
 import { getCustomEmojiAsStickers, getCustomEmoji, addCustomEmoji, removeCustomEmoji, type CustomEmoji } from '../../lib/customEmoji';
 import type { StickerEntry } from '../../lib/stickers';
 import { CustomEmojiUploader } from './CustomEmojiUploader';
@@ -75,7 +78,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   const { t } = useLanguage();
   const { premium, checkout } = usePremium();
   const [localPrefs, setLocalPrefs] = useState(loadMediaPreferences);
-  const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs' | 'catalog' | 'custom'>('stickers');
+  const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs' | 'catalog' | 'custom' | 'sponsored'>('stickers');
   const [activePackId, setActivePackId] = useState<string>(STICKER_PACKS[0]?.id || 'cyber');
   const [filter, setFilter] = useState<string>('all');
   const [stickerSearch, setStickerSearch] = useState('');
@@ -93,6 +96,10 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   const [importError, setImportError] = useState<string | null>(null);
   const [isImporting, setIsImporting] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Sponsored stickers state
+  const [sponsoredPacks, setSponsoredPacks] = useState<SponsoredStickerPack[]>(() => getSponsoredStickerPacks());
+  const [refreshSponsored, setRefreshSponsored] = useState(0);
 
   // Custom emoji state
   const [customEmojiStickers, setCustomEmojiStickers] = useState(() => getCustomEmojiAsStickers());
@@ -471,6 +478,24 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           >
             <Crown className="w-3.5 h-3.5" />
             <span>{t('stickers.custom', 'Custom')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { initDemoSponsoredPacks(); setRefreshSponsored(p => p + 1); setActiveTab('sponsored'); }}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold transition cursor-pointer ${
+              activeTab === 'sponsored'
+                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                : 'text-white/60 hover:text-white'
+            }`}
+          >
+            <Crown className="w-3.5 h-3.5" />
+            <span>{t('stickers.sponsored', 'Sponsored')}</span>
+            {sponsoredPacks.some(p => !isSubscribedToPack(p.id)) && (
+              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[9px] font-bold">
+                {sponsoredPacks.filter(p => !isSubscribedToPack(p.id)).length}
+              </span>
+            )}
           </button>
         </div>
 
@@ -1001,6 +1026,102 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                     )}
                   </button>
                 ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* SPONSORED STICKERS TAB */}
+      {activeTab === 'sponsored' && (
+        <div className="flex flex-col h-full overflow-hidden">
+          <div className="p-3 bg-[#10111a]/80 border border-white/10 rounded-2xl mb-3">
+            <div className="flex items-center gap-2 mb-3">
+              <Crown className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
+              <h3 className="text-sm font-semibold text-white">{t('stickers.sponsoredPacks', 'Sponsored Packs')}</h3>
+            </div>
+            <p className="text-xs text-white/50">{t('stickers.sponsoredDesc', 'Subscribe to brand channels to unlock free sticker packs and earn Stars!')}</p>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-3">
+            {sponsoredPacks.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-white/40 text-sm">
+                <Crown className="w-10 h-10 mb-2 text-white/20" />
+                <p>{t('stickers.noSponsored', 'No sponsored packs available. Check back later!')}</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {sponsoredPacks.map((pack) => {
+                  const subscribed = isSubscribedToPack(pack.id);
+                  const claimed = hasClaimedReward(pack.id);
+                  const rewardStars = pack.subscribeRewardStars;
+
+                  return (
+                    <div
+                      key={pack.id}
+                      className="p-3 bg-[#10111a]/80 border border-white/10 rounded-2xl"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-12 h-12 rounded-xl bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center flex-shrink-0">
+                          <Crown className="w-6 h-6 text-[var(--nova-accent-color,#ff4e18)]" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Typography.Title size="sm" className="text-white truncate">{pack.name}</Typography.Title>
+                            {pack.active && <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-semibold">{t('common.active', 'Active')}</span>}
+                          </div>
+                          <Typography.Caption className="text-white/60 truncate mb-1">{pack.description}</Typography.Caption>
+                          <div className="flex items-center gap-2 text-xs text-white/50">
+                            <span>{t('stickers.sponsor', 'Sponsor')}: {pack.brandName}</span>
+                            <span>•</span>
+                            <span className="text-[var(--nova-accent-color,#ff4e18)]">+{rewardStars} ⭐</span>
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          {subscribed ? (
+                            claimed ? (
+                              <button
+                                type="button"
+                                className="w-full px-3 py-1.5 rounded-xl border border-white/20 bg-white/5 text-white/50 text-xs font-medium cursor-not-allowed"
+                                disabled
+                              >
+                                {t('stickers.rewardClaimed', 'Reward Claimed')}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const result = subscribeToSponsoredPack(pack.id, pack.brandChannelId);
+                                  if (result.success) {
+                                    setRefreshSponsored(p => p + 1);
+                                    setSponsoredPacks(getSponsoredStickerPacks());
+                                  }
+                                }}
+                                className="w-full px-3 py-1.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-medium hover:bg-[var(--nova-accent-color,#ff4e18)]/90 active:scale-[0.98] transition cursor-pointer"
+                              >
+                                {t('stickers.claimReward', 'Claim {stars} ⭐', { stars: rewardStars })}
+                              </button>
+                            )
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const result = subscribeToSponsoredPack(pack.id, pack.brandChannelId);
+                                if (result.success) {
+                                  setRefreshSponsored(p => p + 1);
+                                  setSponsoredPacks(getSponsoredStickerPacks());
+                                }
+                              }}
+                              className="w-full px-3 py-1.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-medium hover:bg-[var(--nova-accent-color,#ff4e18)]/90 active:scale-[0.98] transition cursor-pointer"
+                            >
+                              {t('stickers.subscribeAndGet', 'Subscribe & Get {stars} ⭐', { stars: rewardStars })}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -45,12 +45,13 @@ import { renderMarkdown } from '../../lib/markdown';
 import { analyzeMessageForPhishing } from '../../lib/security/socialEngineering';
 import { PhishingWarning } from '../FirstContactWarning';
 import { LinkPreview, extractUrls } from '../LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, CollectibleGiftData, ChecklistData, VideoNoteData } from '../../types/messenger';
+import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, CollectibleGiftData, ChecklistData, VideoNoteData, VideoMessageData } from '../../types/messenger';
 import { GiftBubble } from './GiftBubble';
 import { CollectibleGiftBubble } from './CollectibleGiftBubble';
 import { VoiceBubble } from './VoiceBubble';
 import { VideoBubble } from './VideoBubble';
 import { VideoNoteBubble } from './VideoNoteBubble';
+import { VideoMessageBubble } from './VideoMessageBubble';
 import { ChatMediaGrid } from './ChatMediaGrid';
 import { PollBubble } from './PollBubble';
 import { LocationBubble } from './LocationBubble';
@@ -113,6 +114,7 @@ interface MessageBubbleProps {
   onCancelEdit: () => void;
   onSaveEdit: () => void;
   onDeleteMessage: (msgId: string, forEveryone: boolean) => void;
+  onUpdateChecklist: (messageId: string, checklist: ChecklistData) => void;
   onSelectReaction: (msgId: string, emoji: string) => void;
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
@@ -122,6 +124,7 @@ interface MessageBubbleProps {
   onJumpToMessage: (msgId: string) => void;
   onOpenThread?: (msgId: string) => void;
   onRetrySend: (messageId: string) => void;
+  onAddReaction: (messageId: string, emoji: string) => void;
   onDownloadDocument: (docName: string) => void;
   onSendVoiceNote: (note?: VoiceNoteData) => void;
   onCreatePoll: (poll: PollData) => void;
@@ -189,6 +192,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onCancelEdit,
   onSaveEdit,
   onDeleteMessage,
+  onUpdateChecklist,
   onSelectReaction,
   onToggleForwardSelect,
   onOpenGift,
@@ -198,6 +202,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onJumpToMessage,
   onOpenThread,
   onRetrySend,
+  onAddReaction,
   onDownloadDocument,
   onSendVoiceNote,
   onCreatePoll,
@@ -831,6 +836,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             onSave={() => {
               triggerPinnedToast('Message saved');
             }}
+            onReport={() => triggerPinnedToast('Message reported')}
             hasThread={false}
             onOpenThread={() => onOpenThread?.(msg.id)}
             triggerRef={getHoverActionsTriggerRef(msg.id)}
@@ -1027,8 +1033,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   checklist={msg.checklist}
                   editable={msg.senderId === 'me'}
                   onToggle={(itemId, checked) => {
-                    // TODO: send checklist item toggle to server/peer
-                    console.log('Checklist item toggle:', itemId, checked);
+                    if (msg.checklist) {
+                      const updatedChecklist = {
+                        ...msg.checklist,
+                        items: msg.checklist.items.map((item) =>
+                          item.id === itemId ? { ...item, checked } : item,
+                        ),
+                      };
+                      onUpdateChecklist?.(msg.id, updatedChecklist);
+                    }
                   }}
                 />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
@@ -1071,6 +1084,17 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 onRetrySend={onRetrySend}
                 t={t}
                 theme={theme}
+              />
+            ) : msg.videoMessage ? (
+              <VideoMessageBubble
+                msg={msg}
+                isMe={true}
+                onReplyMessage={onReplyMessage}
+                onJumpToMessage={onJumpToMessage}
+                onRetrySend={onRetrySend}
+                t={t}
+                theme={theme}
+                onAddReaction={onAddReaction}
               />
             ) : msg.document ? (
               <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-3.5 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
@@ -1621,6 +1645,19 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     setActiveReactionMsgId={setActiveReactionMsgId}
                     t={t}
                     theme={theme}
+                  />
+                )}
+                {msg.videoMessage && (
+                  <VideoMessageBubble
+                    msg={msg}
+                    isMe={false}
+                    onReplyMessage={onReplyMessage}
+                    onJumpToMessage={onJumpToMessage}
+                    activeReactionMsgId={activeReactionMsgId}
+                    setActiveReactionMsgId={setActiveReactionMsgId}
+                    t={t}
+                    theme={theme}
+                    onAddReaction={onAddReaction}
                   />
                 )}
                 {(() => {

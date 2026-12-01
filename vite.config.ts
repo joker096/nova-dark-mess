@@ -143,7 +143,7 @@ export default defineConfig(({ mode, command }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-          globIgnores: ['**/stats.html'],
+          globIgnores: ['**/stats.html', '**/admin/**', '**/advertiser/**'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           runtimeCaching: [
             {
@@ -202,6 +202,11 @@ export default defineConfig(({ mode, command }) => {
         polyfill: true,
       },
       rollupOptions: {
+        input: {
+          main: path.resolve(import.meta.dirname, 'index.html'),
+          admin: path.resolve(import.meta.dirname, 'admin.html'),
+          advertiser: path.resolve(import.meta.dirname, 'advertiser.html'),
+        },
         output: {
           // Stable chunk names for long-term caching
           chunkFileNames: 'assets/[name]-[hash].js',

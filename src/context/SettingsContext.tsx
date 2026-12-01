@@ -108,6 +108,8 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
         turnServers: [],
         torEnabled: false,
         torSocksPort: 9050,
+        transportMode: 'direct',
+        customTransportConfig: {},
         analyticsConsent: false,
         crashReports: false,
         defaultDisappearingTimer: 0,

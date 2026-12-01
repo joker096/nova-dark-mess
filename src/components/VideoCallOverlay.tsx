@@ -62,9 +62,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const name = contactName || 'Contact';
   const avatar = contactAvatar || '';
   const isVoiceCall = mode === 'voice';
-  // Call state
+  // Call state - use only real connection status from P2PMediaCall
   const [callDuration, setCallDuration] = useState<number>(0);
-  const [simulatedStatus, setSimulatedStatus] = useState<'connecting' | 'connected'>('connecting');
   const [internalCameraOn, setInternalCameraOn] = useState<boolean>(true);
   const [internalMicOn, setInternalMicOn] = useState<boolean>(true);
   const [isSpeakerOn, setIsSpeakerOn] = useState<boolean>(true);
@@ -82,7 +81,8 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
   const isCameraOn = controlledCameraOn ?? internalCameraOn;
   const isMicOn = controlledMicOn ?? internalMicOn;
-  const callStatus = connectionStatus ?? simulatedStatus;
+  // Use real connection status from P2PMediaCall; default to 'connecting' when call is open but no status yet
+  const callStatus = connectionStatus ?? (isOpen ? 'connecting' : 'ended');
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -133,18 +133,6 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     }
   }, [localStream, remoteStream, isMinimized, isOpen, isCameraOn]);
 
-  // Connection delay simulation used only when no real call status is supplied.
-  useEffect(() => {
-    if (!isOpen || connectionStatus) return;
-    setSimulatedStatus('connecting');
-    setCallDuration(0);
-    const connectTimer = setTimeout(() => {
-      setSimulatedStatus('connected');
-    }, 1200);
-
-    return () => clearTimeout(connectTimer);
-  }, [isOpen, connectionStatus]);
-
   // Reset duration when a new call opens.
   useEffect(() => {
     if (isOpen) {
@@ -152,7 +140,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     }
   }, [isOpen]);
 
-  // Duration timer
+  // Duration timer - only runs when actually connected via real P2P
   useEffect(() => {
     if (isOpen && callStatus === 'connected') {
       timerRef.current = setInterval(() => {
@@ -167,17 +155,37 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     };
   }, [isOpen, callStatus]);
 
-  // Simulated remote speaking / audio waveform fluctuation
+  // Real remote audio level from actual media stream (if available)
   useEffect(() => {
-    if (!isOpen || callStatus !== 'connected') return;
+    if (!isOpen || callStatus !== 'connected' || !remoteStream) return;
 
-    const audioInterval = setInterval(() => {
-      // Random audio level between 1 and 5
-      setRemoteAudioLevel(Math.floor(Math.random() * 5) + 1);
-    }, 450);
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const source = audioContext.createMediaStreamSource(remoteStream);
+    const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+    source.connect(analyser);
 
-    return () => clearInterval(audioInterval);
-  }, [isOpen, callStatus]);
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    let animationFrameId: number;
+
+    const checkAudioLevel = () => {
+      if (!isOpen || callStatus !== 'connected') {
+        audioContext.close();
+        return;
+      }
+      analyser.getByteFrequencyData(dataArray);
+      const average = dataArray.reduce((sum, val) => sum + val, 0) / dataArray.length;
+      // Map 0-255 to 1-5 scale
+      setRemoteAudioLevel(Math.max(1, Math.min(5, Math.round((average / 255) * 5))));
+      animationFrameId = requestAnimationFrame(checkAudioLevel);
+    };
+
+    checkAudioLevel();
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      audioContext.close();
+    };
+  }, [isOpen, callStatus, remoteStream]);
 
   // Auto-hide controls on inactivity
   const resetControlsTimeout = () => {

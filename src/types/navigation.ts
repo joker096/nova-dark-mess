@@ -21,7 +21,8 @@ export type ScreenId =
   | 'sites'
   | 'mesh-map'
   | 'premium'
-  | 'saved';
+  | 'saved'
+  | 'rewards';
 
 /** Tabs of the mobile bottom navigation; must stay in sync with BottomNav. */
 export type BottomTab = 'chats' | 'contacts' | 'channels' | 'profile' | 'saved';

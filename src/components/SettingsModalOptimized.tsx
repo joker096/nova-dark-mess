@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect, Suspense } from 'react';
 import { createPortal } from 'react-dom';
-import { SettingsProvider, useSettings } from '../context/SettingsContext';
+import { useSettings } from '../context/SettingsContext';
 import { getSettingsTabs } from './settings/SettingsRegistry';
 import { SettingsTabs } from './settings/settingsPrimitives';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -241,16 +241,14 @@ export const SettingsModalOptimized: React.FC<SettingsModalOptimizedProps> = ({
   navigate,
 }) => {
   return (
-    <SettingsProvider>
-      <SettingsModalInner
-        isOpen={isOpen}
-        onClose={onClose}
-        onOpenAnalytics={onOpenAnalytics}
-        onOpenSites={onOpenSites}
-        onOpenMeshMap={onOpenMeshMap}
-        getBotSession={getBotSession}
-        navigate={navigate}
-      />
-    </SettingsProvider>
+    <SettingsModalInner
+      isOpen={isOpen}
+      onClose={onClose}
+      onOpenAnalytics={onOpenAnalytics}
+      onOpenSites={onOpenSites}
+      onOpenMeshMap={onOpenMeshMap}
+      getBotSession={getBotSession}
+      navigate={navigate}
+    />
   );
 };

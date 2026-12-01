@@ -27,7 +27,15 @@ const localeLoaders: Record<string, () => Promise<{ default: Record<string, unkn
   hi: () => import('./locales/hi.json'),
 };
 
-const savedLanguage = localStorage.getItem('appLanguage') || 'en';
+// Initialize from unified store if available, otherwise localStorage fallback
+let savedLanguage = 'en';
+if (typeof window !== 'undefined') {
+  try {
+    savedLanguage = localStorage.getItem('appLanguage') || 'en';
+  } catch {
+    savedLanguage = 'en';
+  }
+}
 
 i18n
   .use(initReactI18next)
@@ -52,5 +60,14 @@ export async function loadLanguage(code: string): Promise<void> {
   const module = await loader();
   i18n.addResourceBundle(code, 'translation', module.default, true, true);
 }
+
+// Sync language changes to localStorage for persistence (also synced via unified store in LanguageProvider)
+i18n.on('languageChanged', (lng) => {
+  try {
+    localStorage.setItem('appLanguage', lng);
+  } catch {
+    // Ignore storage errors
+  }
+});
 
 export default i18n;

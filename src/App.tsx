@@ -68,6 +68,9 @@ const SitesScreen = lazy(() =>
 const SavedMessagesScreen = lazy(() =>
   import('./components/SavedMessagesScreen').then((m) => ({ default: m.SavedMessagesScreen })),
 );
+const RewardsScreen = lazy(() =>
+  import('./components/RewardsScreen').then((m) => ({ default: m.RewardsScreen })),
+);
 const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
@@ -755,6 +758,20 @@ return () => {
     (target: DeepLinkTarget, link: string) => {
       if (!target || target.type === 'device-link') return;
 
+      // Handle referral deep link - store referrer code for later use
+      if (target.type === 'referral') {
+        try {
+          localStorage.setItem('nova_referrer_code', target.code);
+          // Track referral in analytics if consented
+          const consent = localStorage.getItem('nova_analytics_consent');
+          if (consent === 'true') {
+            console.log('[Analytics] Referral received:', target.code);
+          }
+        } catch { /* ignore */ }
+        // Don't navigate - just store the referrer
+        return;
+      }
+
       if (target.type === 'site-handoff') {
         navigate('sites');
         return;
@@ -975,6 +992,14 @@ return () => {
             onInviteConsumed={() => setPendingContactInvite(null)}
           />
         );
+      case 'contacts':
+        return (
+          <AnonymousMessengerScreen
+            onBack={goBack}
+            initialInvite={pendingContactInvite}
+            onInviteConsumed={() => setPendingContactInvite(null)}
+          />
+        );
       case 'saved':
         return (
           <SavedMessagesScreen
@@ -983,6 +1008,12 @@ return () => {
               goBack();
               navigate('chat', { chatId });
             }}
+          />
+        );
+      case 'rewards':
+        return (
+          <RewardsScreen
+            onBack={goBack}
           />
         );
       case 'chat':
@@ -1166,9 +1197,11 @@ return () => {
     }
   };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat' || currentScreen === 'anonymous';
    const isDesktopChannelActive = currentScreen === 'channel';
+   const isDesktopContactsActive = currentScreen === 'contacts';
    const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
    const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
-   const totalUnread = totalUnreadChats + totalUnreadChannels;
+   const totalUnreadContacts = 0; // contacts don't have unread counts in current mock data
+   const totalUnread = totalUnreadChats + totalUnreadChannels + totalUnreadContacts;
 
    // Tauri tray integration for unread badge and native notifications
    useTauriTray(() => totalUnread);
@@ -1267,7 +1300,29 @@ return () => {
           >
             <Folder className="w-5 h-5" />
           </button>
-      </div>
+        </div>
+
+          {/* Contacts tab */}
+          <NovaTooltip label={t('common.contacts')}>
+          <button
+            onClick={() => navigate('contacts')}
+            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              isDesktopContactsActive
+                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
+            }`}
+            title={t('common.contacts')}
+            aria-label={t('common.contacts')}
+          >
+            <Users className={`w-5 h-5 ${isDesktopContactsActive ? 'fill-[var(--nova-text-on-accent)]' : ''}`} />
+            {totalUnreadContacts > 0 && (
+              <NovaBadge value={totalUnreadContacts} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
+            )}
+            {isDesktopContactsActive && (
+              <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
+            )}
+          </button>
+          </NovaTooltip>
         <div className="flex flex-col items-center gap-2">
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
@@ -1529,7 +1584,7 @@ return () => {
 
       {/* App Settings Modal (language switch lives here) */}
       <PanelErrorBoundary name="settings">
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/65" />}>
           <SettingsModalOptimized
             isOpen={isSettingsOpen}
             onClose={() => setIsSettingsOpen(false)}

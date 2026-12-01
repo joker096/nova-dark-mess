@@ -1,6 +1,8 @@
 export { ScrollableRow } from './ScrollableRow';
 export { NovaButton } from './NovaButton';
 export { NovaInput } from './NovaInput';
+export { NovaSelect } from './NovaSelect';
+export { NovaTextarea } from './NovaTextarea';
 export { NovaToggle } from './NovaToggle';
 export { NovaCard } from './NovaCard';
 export { NovaModal } from './NovaModal';
@@ -9,6 +11,8 @@ export { Avatar } from './Avatar';
 export { NovaSelectableButton } from './NovaSelectableButton';
 export type { NovaButtonProps } from './NovaButton';
 export type { NovaInputProps } from './NovaInput';
+export type { NovaSelectProps } from './NovaSelect';
+export type { NovaTextareaProps } from './NovaTextarea';
 export type { NovaToggleProps } from './NovaToggle';
 export type { NovaCardProps } from './NovaCard';
 export type { NovaModalProps } from './NovaModal';
@@ -76,6 +80,9 @@ export type { NovaSegmentedTabsProps, TabItem as NovaSegmentedTabItem } from './
 
 export { Typography } from './Typography';
 export type { DisplayProps, HeadingProps, TitleProps, SubtitleProps, BodyProps, CaptionProps, LabelProps, OverlineProps, CodeProps, LinkProps, ListProps } from './Typography';
+
+export { Text } from './Text';
+export type { TextBaseProps, DisplayProps as TextDisplayProps, HeadingProps as TextHeadingProps, TitleProps as TextTitleProps, BodyProps as TextBodyProps, CaptionProps as TextCaptionProps, LabelProps as TextLabelProps, OverlineProps as TextOverlineProps, CodeProps as TextCodeProps, LinkProps as TextLinkProps, TimestampProps, HintProps, ButtonTextProps, BadgeTextProps, MonoProps, HighlightProps, LeadProps } from './Text';
 
 export {
   DEFAULT_MEDIA_PREFERENCES,

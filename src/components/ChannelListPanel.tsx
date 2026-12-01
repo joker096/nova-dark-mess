@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   IconPlus as Plus,
   IconRadio as Radio,
@@ -9,12 +9,14 @@ import {
   IconArrowLeft as ArrowLeft,
   IconTrashX as TrashX,
   IconDotsVertical as MoreVertical,
+  IconExternalLink as ExternalLink,
 } from '@tabler/icons-react';
 import type { ChannelDraft, ChannelInfo } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { Avatar } from '../lib/ui';
 import { ChannelCreateModal } from './ChannelCreateModal';
 import { NovaBadge, NovaIconButton, NovaMenu, Typography } from '../lib/ui';
+import { fetchPromotedChannels, type PromotedChannel } from '../lib/ads/adClient';
 
 interface ChannelListPanelProps {
   channels: ChannelInfo[];
@@ -41,6 +43,24 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [promotedChannels, setPromotedChannels] = useState<PromotedChannel[]>([]);
+  const [promotedLoading, setPromotedLoading] = useState(false);
+
+  // Fetch promoted channels on mount
+  useEffect(() => {
+    const loadPromoted = async () => {
+      setPromotedLoading(true);
+      try {
+        const channels = await fetchPromotedChannels(3);
+        setPromotedChannels(channels);
+      } catch {
+        // Ignore errors - promoted channels are optional
+      } finally {
+        setPromotedLoading(false);
+      }
+    };
+    loadPromoted();
+  }, []);
 
   const ownedChannels = useMemo(
     () => channels.filter((channel) => channel.isOwned),
@@ -351,7 +371,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                 const isActive = channel.id === activeChannelId;
                 const previewTime = formatPreviewTime(channel.lastPostAt);
                 return (
-                  <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items-center gap-2 rounded-xl border p-1.5 text-left transition active:scale-[0.99] ${isActive ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/10' : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] hover:border-[var(--nova-border-color)] hover:bg-[var(--nova-surface-high)]'}`}>
+                  <button key={channel.id} type="button" onClick={() => onSelectChannel(channel.id)} aria-current={isActive ? 'page' : undefined} className={`flex w-full items_center gap-2 rounded-xl border p-1.5 text-left transition active:scale-[0.99] ${isActive ? 'border-[var(--nova-accent-color)]/50 bg-[var(--nova-accent-color)]/10' : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] hover:border-[var(--nova-border-color)] hover:bg-[var(--nova-surface-high)]'}`}>
                     <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1">
@@ -374,6 +394,59 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                   </button>
                 );
               })}
+            </div>
+          </section>
+        )}
+        {/* Promoted Channels */}
+        {promotedChannels.length > 0 && (
+          <section className="mb-2">
+            <Typography.Title size="sm" className="px-2 mb-1.5 flex items-center gap-1.5">
+              {t('channel.promoted', { defaultValue: 'Promoted' })}
+              <span className="rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] text-[10px] font-semibold px-1.5 py-0.5 uppercase tracking-wider">
+                {t('common.ad', { defaultValue: 'Ad' })}
+              </span>
+            </Typography.Title>
+            <div className="space-y-0.5">
+              {promotedChannels.map((channel) => (
+                <button
+                  key={channel.channelId}
+                  type="button"
+                  onClick={() => {
+                    window.open(channel.destinationUrl, '_blank', 'noopener,noreferrer');
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl border p-1.5 text-left transition active:scale-[0.99] hover:border-[var(--nova-accent-color)]/50 hover:bg-[var(--nova-accent-color)]/5"
+                  style={{ borderColor: `${channel.accent}40`, backgroundColor: `${channel.accent}08` }}
+                >
+                  <Avatar src={channel.avatar} name={channel.name} size="md" channelType="default" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <Typography.Title size="sm" className="truncate text-[var(--nova-text-primary)]" style={{ color: channel.accent }}>
+                        {channel.name}
+                      </Typography.Title>
+                      <Typography.Overline className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: `${channel.accent}20`, color: channel.accent, borderColor: `${channel.accent}40` }}>
+                        {t('channel.promoted', { defaultValue: 'Promoted' })}
+                      </Typography.Overline>
+                    </div>
+                    <Typography.Caption className="truncate text-[var(--nova-text-muted)]">{channel.description}</Typography.Caption>
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <Typography.Caption className="tabular-nums text-[var(--nova-text-muted)]">
+                        {t('channel.subscribersCompact', { value: formatSubscribers(channel.subscribers), count: channel.subscribers })}
+                      </Typography.Caption>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.open(channel.destinationUrl, '_blank', 'noopener,noreferrer');
+                    }}
+                    className="shrink-0 rounded-xl px-3 py-1 text-xs font-semibold transition active:scale-95"
+                    style={{ backgroundColor: channel.accent, color: '#fff' }}
+                  >
+                    {channel.ctaLabel}
+                  </button>
+                </button>
+              ))}
             </div>
           </section>
         )}

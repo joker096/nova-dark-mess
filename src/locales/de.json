@@ -1911,6 +1911,18 @@
     "storyFrom": "Story from {{name}}",
     "searchPlaceholderMobile": "Search chats..."
   },
+  "contacts": {
+    "title": "Kontakte",
+    "searchPlaceholder": "Kontakte suchen...",
+    "addContact": "Kontakt hinzufügen",
+    "importTitle": "Kontakte importieren",
+    "importDesc": "Fügen Sie den Inhalt einer VCF-Datei unten ein, um Kontakte zu importieren.",
+    "importBtn": "Importieren",
+    "emptyTitle": "Noch keine Kontakte",
+    "emptyDesc": "Importieren Sie Kontakte aus einer VCF-Datei oder fügen Sie sie manuell hinzu.",
+    "noResults": "Keine Kontakte gefunden",
+    "noResultsDesc": "Versuchen Sie einen anderen Suchbegriff."
+  },
   "common": {
     "unlockWithBiometric": "Mit Fingerabdruck entsperren",
     "biometricFailed": "Fingerabdruck nicht erkannt",

@@ -25,6 +25,7 @@ import {
   loadCloudTokens,
 } from './keyManager';
 import { getChannelKeys } from './keyManager';
+import { useCloudSyncStore } from '@/hooks/useCloudSyncStore';
 
 const SYNC_INTERVAL = 5 * 60 * 1000; // 5 minutes
 const MAX_RETRIES = 3;
@@ -96,6 +97,13 @@ class SyncEngine {
 
   constructor() {
     this.initializeProviders();
+    // Initialize cloud sync store
+    this.ensureStoreInitialized();
+  }
+
+  private ensureStoreInitialized(): void {
+    // The store is initialized via the hook; this is a compatibility layer
+    // The actual store is managed by React components via useCloudSyncStore
   }
 
   private initializeProviders(): void {

@@ -9,6 +9,10 @@ export interface AdCampaign {
   category: string;
   /** Accent used by the native card's built-in artwork. */
   accent: string;
+  /** Optional image URL for story ads and rich media. */
+  imageUrl?: string;
+  /** ERID (ЕРИД) - Unified Register ID for advertising data (Russian law compliance). */
+  erid?: string;
 }
 
 export type AdEventType = 'impression' | 'click' | 'dismiss' | 'report';

@@ -16,6 +16,7 @@ import { useLanguage } from '../context/LanguageContext';
 import type { FromMiniAppMessage, ToMiniAppMessage } from '../lib/bots/miniApp';
 import { createInitData, DEFAULT_THEME_PARAMS, iframeOrigin, serializeInitData } from '../lib/bots/miniApp';
 import { isAllowedMiniAppUrl } from '../lib/bots/miniAppOrigins';
+import { handleRewardedAdRequest } from '../lib/ads/rewardedAds';
 
 interface MiniAppIframeProps {
   /** Bot id (used in initData). */
@@ -106,6 +107,9 @@ export const MiniAppIframe: React.FC<MiniAppIframeProps> = ({
           break;
         case 'mini_app.inline_query':
           onInlineQuery?.(data.query);
+          break;
+        case 'mini_app.request_rewarded_ad':
+          handleRewardedAdRequest(post, data.config);
           break;
       }
     },

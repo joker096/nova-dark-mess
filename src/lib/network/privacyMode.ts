@@ -46,6 +46,9 @@ async function verifyProfileSignature(profile: NetworkProfile, signature: string
 
 export type PresenceTtl = 'short' | 'normal' | 'long';
 
+/** Transport mode for anti-censorship routing */
+export type TransportMode = 'direct' | 'tor' | 'relay' | 'snowflake' | 'custom';
+
 export interface PrivacyPrefs {
   metadataMinimization: boolean;
   /** Share presence with the relay at all (opt-in, off by default). */
@@ -63,6 +66,10 @@ export interface PrivacyPrefs {
   /** Tor: route relay traffic through local SOCKS proxy (stage 6.4). */
   torEnabled: boolean;
   torSocksPort: number;
+  /** Transport selector for anti-censorship routing */
+  transportMode: TransportMode;
+  /** Custom transport config (for snowflake, custom proxies) */
+  customTransportConfig?: Record<string, unknown>;
   /** Analytics consent: off by default — no trackers without consent (stage 8.4). */
   analyticsConsent: boolean;
   /** Crash reports consent: off by default (stage 8.4). */
@@ -155,6 +162,8 @@ export const DEFAULT_PRIVACY_PREFS: PrivacyPrefs = {
   turnServers: DEFAULT_TURN_SERVERS,
   torEnabled: false,
   torSocksPort: 9050,
+  transportMode: 'direct',
+  customTransportConfig: {},
   analyticsConsent: false,
   crashReports: false,
   defaultDisappearingTimer: 0,
@@ -218,6 +227,14 @@ export function loadPrivacyPrefs(): PrivacyPrefs {
         typeof parsed.torSocksPort === 'number' && parsed.torSocksPort > 0
           ? parsed.torSocksPort
           : DEFAULT_PRIVACY_PREFS.torSocksPort,
+      transportMode:
+        typeof parsed.transportMode === 'string' && ['direct', 'tor', 'relay', 'snowflake', 'custom'].includes(parsed.transportMode)
+          ? parsed.transportMode
+          : DEFAULT_PRIVACY_PREFS.transportMode,
+      customTransportConfig:
+        typeof parsed.customTransportConfig === 'object' && parsed.customTransportConfig !== null
+          ? parsed.customTransportConfig
+          : DEFAULT_PRIVACY_PREFS.customTransportConfig,
       analyticsConsent:
         typeof parsed.analyticsConsent === 'boolean'
           ? parsed.analyticsConsent

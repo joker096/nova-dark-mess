@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconPaperclip as Paperclip, IconPhone as Phone, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash as Trash2, IconVideo as Video} from '@tabler/icons-react';
+import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconLink as LinkIcon, IconPaperclip as Paperclip, IconPhone as Phone, IconSearch as SearchIcon, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash as Trash2, IconVideo as Video} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 
 // Lazy load qrcode - only needed when generating invite QR codes
@@ -369,6 +369,8 @@ export const AnonymousMessengerScreen: React.FC<{
   const stateRef = useRef(state);
   const [settingsForm, setSettingsForm] = useState<RelaySettings>(EMPTY_SETTINGS);
   const [inviteInput, setInviteInput] = useState('');
+  const [inviteError, setInviteError] = useState('');
+  const [contactSearch, setContactSearch] = useState('');
   const [inviteQr, setInviteQr] = useState('');
   const [qrError, setQrError] = useState('');
   const [reportCategory, setReportCategory] = useState<AbuseCategory>('spam');
@@ -386,7 +388,22 @@ export const AnonymousMessengerScreen: React.FC<{
   const [rateLimitedKeys, setRateLimitedKeys] = useState<string[]>([]);
   const [relayCheck, setRelayCheck] = useState<{ ok: boolean; message: string } | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [localContactsOpen, setLocalContactsOpen] = useState(false);
+  // Open contacts panel by default when there are local contacts or pending invites
+  const [localContactsOpen, setLocalContactsOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('anonymous_local_contacts_open');
+      if (saved !== null) return saved === 'true';
+    }
+    return false;
+  });
+
+  // Persist the open/closed state
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('anonymous_local_contacts_open', String(localContactsOpen));
+    }
+  }, [localContactsOpen]);
+
   const [contactPendingDeleteId, setContactPendingDeleteId] = useState<string | null>(null);
   const incomingCallRef = useFocusTrap<HTMLDivElement>(anonCall?.phase === 'incoming', () => setAnonCall(null));
   const [inviteClock, setInviteClock] = useState(() => Date.now());
@@ -517,6 +534,17 @@ export const AnonymousMessengerScreen: React.FC<{
     return built;
   };
   const selectedContact = state.contacts.find((entry) => entry.id === selectedContactId) ?? null;
+  const normalizedContactQuery = contactSearch.trim().toLowerCase();
+  const visibleContacts = normalizedContactQuery
+    ? state.contacts.filter((entry) => {
+        const name =
+          entry.contact.peerInvite.displayName?.trim() || `Contact ${entry.id.slice(-6)}`;
+        return (
+          name.toLowerCase().includes(normalizedContactQuery) ||
+          entry.id.toLowerCase().includes(normalizedContactQuery)
+        );
+      })
+    : state.contacts;
   const contactPendingDelete =
     state.contacts.find((entry) => entry.id === contactPendingDeleteId) ?? null;
   const deleteContactRef = useFocusTrap<HTMLDivElement>(!!contactPendingDelete, () => setContactPendingDeleteId(null));
@@ -563,6 +591,13 @@ export const AnonymousMessengerScreen: React.FC<{
     state.pendingInbox.relayUrl === LOCAL_RELAY_URL
       ? 1
       : 0;
+
+  // Open the local contacts panel by default when there is something in it.
+  useEffect(() => {
+    if (usesLocalMode && (localOnlyContacts.length > 0 || localPendingInvitesCount > 0)) {
+      setLocalContactsOpen(true);
+    }
+  }, [usesLocalMode, localOnlyContacts.length, localPendingInvitesCount]);
 
   // Re-render exactly when the pending invitation expires so the badge count
   // and the "waiting" indicators drop to zero without a manual refresh.
@@ -763,6 +798,7 @@ export const AnonymousMessengerScreen: React.FC<{
 
   const acceptInvite = async () => {
     setIsBusy(true);
+    setInviteError('');
     setError('');
     setStatus('');
     try {
@@ -842,7 +878,7 @@ export const AnonymousMessengerScreen: React.FC<{
       }
       setStatus(offerSent ? t('anonymous.saved') : t('anonymous.offerNotSent'));
     } catch (acceptError) {
-      setError(friendlyError(acceptError));
+      setInviteError(friendlyError(acceptError));
     } finally {
       setIsBusy(false);
     }
@@ -2014,9 +2050,9 @@ export const AnonymousMessengerScreen: React.FC<{
           type="button"
           onClick={onBack}
           aria-label={t('common.back')}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white transition active:scale-95"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white transition active:scale-95 touch-manipulation"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-6 w-6" />
         </button>
         <ShieldCheck className="h-5 w-5 text-[var(--nova-accent-color)]" />
         <div className="min-w-0">
@@ -2101,8 +2137,8 @@ export const AnonymousMessengerScreen: React.FC<{
         </section>
       )}
 
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 xl:grid-cols-[minmax(280px,360px)_1fr]">
-        <section className="space-y-3">
+      <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 xl:grid-cols-[minmax(280px,360px)_1fr]">
+        <section className="order-2 space-y-3 xl:order-1">
           <div className="space-y-1 rounded-2xl border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/[0.06] p-3">
             <h2 className="text-xs font-semibold text-white">{t('anonymous.setupTitle')}</h2>
             <p className="text-xs leading-relaxed text-white/60">{t('anonymous.pairingGuide')}</p>
@@ -2223,23 +2259,6 @@ export const AnonymousMessengerScreen: React.FC<{
                 {t('anonymous.pending')}
               </p>
             )}
-            <label className="block space-y-1 text-xs text-white/60">
-              <span>{t('anonymous.importInvite')}</span>
-              <textarea
-                value={inviteInput}
-                onChange={(event) => setInviteInput(event.target.value)}
-                rows={2}
-                className="w-full resize-none bg-black/30 rounded-xl px-3 py-2.5 text-sm text-white placeholder-white/40 transition-all duration-200 focus:outline-none"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => void acceptInvite()}
-              disabled={isBusy || !inviteInput.trim()}
-              className="w-full rounded-xl bg-white/10 px-3 py-2 text-sm hover:bg-white/15 disabled:opacity-50"
-            >
-              {t('anonymous.acceptInvite')}
-            </button>
             {(state.pendingInbox || state.contacts.length > 0) && (
               <button
                 type="button"
@@ -2368,31 +2387,109 @@ export const AnonymousMessengerScreen: React.FC<{
           {error && <p role="alert" className="break-words text-xs text-red-300">{error}</p>}
         </section>
 
-        <section className="flex min-h-[360px] min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11131a]">
-          <div className="border-b border-white/10 px-3 py-2 text-xs font-semibold text-white/70">
-            {t('anonymous.contacts')}
+        <section className={`anon-contacts-panel order-1 flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-white/10 bg-[#11131a] xl:order-2 ${state.contacts.length > 0 ? 'min-h-[360px]' : ''}`}>
+          <div className="space-y-2 border-b border-white/10 p-2.5">
+            <div className="flex items-center justify-between px-0.5">
+              <h2 className="text-xs font-semibold text-white/70">{t('anonymous.contactListTitle')}</h2>
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/60">
+                {state.contacts.length}
+              </span>
+            </div>
+            <label className="relative block">
+              <SearchIcon
+                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={contactSearch}
+                onChange={(event) => setContactSearch(event.target.value)}
+                aria-label={t('anonymous.searchContacts')}
+                placeholder={t('anonymous.searchContacts')}
+                style={{ paddingLeft: '2rem' }}
+                className="w-full rounded-xl border border-white/10 bg-black/30 py-2 pl-8 pr-3 text-sm text-white placeholder-white/35 outline-none transition focus:border-[var(--nova-accent-color)]/60"
+              />
+            </label>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void acceptInvite();
+              }}
+              className="flex items-start gap-1.5"
+            >
+              <label className="relative min-w-0 flex-1">
+                <LinkIcon
+                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35"
+                  aria-hidden="true"
+                />
+                <input
+                  value={inviteInput}
+                  onChange={(event) => {
+                    setInviteInput(event.target.value);
+                    if (inviteError) setInviteError('');
+                  }}
+                  aria-label={t('anonymous.addByLink')}
+                  placeholder={t('anonymous.addByLinkPlaceholder')}
+                  autoComplete="off"
+                  spellCheck={false}
+                  style={{ paddingLeft: '2rem' }}
+                  className="w-full rounded-xl border border-white/10 bg-black/30 py-2 pl-8 pr-3 text-sm text-white placeholder-white/35 outline-none transition focus:border-[var(--nova-accent-color)]/60"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={isBusy || !inviteInput.trim()}
+                className="shrink-0 rounded-xl bg-[var(--nova-accent-color)] px-3 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+              >
+                {t('common.add')}
+              </button>
+            </form>
+            {inviteError && (
+              <p role="alert" className="break-words px-0.5 text-[11px] text-red-300">
+                {inviteError}
+              </p>
+            )}
           </div>
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-            <div className="max-h-36 shrink-0 overflow-y-auto border-b border-white/10 md:max-h-none md:w-56 md:border-b-0 md:border-r">
-              {state.contacts.map((entry) => {
+            <div className="max-h-60 shrink-0 overflow-y-auto border-b border-white/10 md:max-h-none md:w-56 md:border-b-0 md:border-r">
+              {visibleContacts.map((entry) => {
                 const name =
                   entry.contact.peerInvite.displayName?.trim() ||
                   `Contact ${entry.id.slice(-6)}`;
+                const isSelected = selectedContactId === entry.id;
+                const parts = name.split(/\s+/).filter(Boolean);
+                const initials = parts.length > 1
+                  ? `${parts[0][0]}${parts[parts.length - 1][0]}`
+                  : name.slice(0, 2);
                 return (
                   <SwipeableListItem
                     key={entry.id}
                     itemId={entry.id}
-                    isSelected={selectedContactId === entry.id}
+                    isSelected={isSelected}
                     onPress={() => setSelectedContactId(entry.id)}
                     onDelete={() => setContactPendingDeleteId(entry.id)}
                     className="mb-1"
-                    rowClassName="min-w-0 flex-1 truncate px-3 py-3 text-left text-sm"
+                    rowClassName="min-w-0 flex-1 px-2.5 py-2 text-left"
+                    leading={
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold uppercase ${
+                          isSelected
+                            ? 'bg-[var(--nova-accent-color)]/25 text-[var(--nova-accent-color)]'
+                            : 'bg-white/10 text-white/55'
+                        }`}
+                      >
+                        {initials}
+                      </span>
+                    }
+                    trailing={
+                      <span className="shrink-0 text-[10px] text-white/35">
+                        {entry.id.slice(-6)}
+                      </span>
+                    }
                   >
-                    <span className={selectedContactId === entry.id ? 'text-white' : 'text-white/60 hover:text-white'}>
+                    <span className={`block truncate text-sm ${isSelected ? 'text-white' : 'text-white/70'}`}>
                       {name}
-                    </span>
-                    <span className="text-[10px] text-white/40 shrink-0">
-                      {entry.id.slice(-6)}
                     </span>
                   </SwipeableListItem>
                 );
@@ -2401,9 +2498,21 @@ export const AnonymousMessengerScreen: React.FC<{
                 <div className="px-3 py-3 text-xs text-amber-200/70">{t('anonymous.pending')}</div>
               )}
               {state.contacts.length === 0 && !state.pendingInbox && (
-                <p className="p-3 text-xs leading-relaxed text-white/40">{t('anonymous.emptyContacts')}</p>
+                <div className="flex flex-col items-center gap-1.5 px-4 py-6 text-center">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-white/35">
+                    <LinkIcon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <p className="text-xs font-medium text-white/55">{t('anonymous.emptyContacts')}</p>
+                  <p className="text-[11px] leading-relaxed text-white/35">
+                    {t('anonymous.emptyContactsHint')}
+                  </p>
+                </div>
+              )}
+              {state.contacts.length > 0 && visibleContacts.length === 0 && (
+                <p className="p-4 text-center text-xs text-white/40">{t('anonymous.noSearchResults')}</p>
               )}
             </div>
+            {selectedContact && (
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {selectedContact && (
                 <div className="space-y-2 border-b border-white/10 p-2">
@@ -2512,8 +2621,8 @@ export const AnonymousMessengerScreen: React.FC<{
                     </Typography.Caption>
                   </div>
                 ))}
-                {!selectedContact && (
-                  <p className="pt-4 text-center text-xs text-white/35">{t('anonymous.emptyContacts')}</p>
+                {!selectedContact && state.contacts.length > 0 && (
+                  <p className="pt-4 text-center text-xs text-white/35">{t('anonymous.selectContact')}</p>
                 )}
               </div>
               {selectedContactRateLimited && (
@@ -2533,6 +2642,7 @@ export const AnonymousMessengerScreen: React.FC<{
                   </Typography.Label>
                 </Typography.Label>
               )}
+              {selectedContact && (
               <form onSubmit={sendMessage} className="flex gap-2 border-t border-white/10 p-2">
                 <input
                   ref={fileInputRef}
@@ -2566,7 +2676,9 @@ export const AnonymousMessengerScreen: React.FC<{
                   <Send className="h-4 w-4" />
                 </button>
               </form>
+              )}
             </div>
+            )}
           </div>
         </section>
       </div>

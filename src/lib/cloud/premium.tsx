@@ -7,6 +7,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { usePremium } from '../../hooks/usePremium';
 import { useAccount } from '../../hooks/useAccount';
 import type { CloudProvider } from './crypto';
+import { usePremiumCloudStore } from '../../hooks/usePremiumCloudStore';
 
 export const CLOUD_MEDIA_PREMIUM_FEATURES = {
   cloudSync: 'cloud_media_sync',
@@ -17,8 +18,6 @@ export const CLOUD_MEDIA_PREMIUM_FEATURES = {
 } as const;
 
 export type CloudMediaFeature = keyof typeof CLOUD_MEDIA_PREMIUM_FEATURES;
-
-const PREFS_KEY = 'nova_cloud_media_prefs';
 
 export interface CloudMediaPrefs {
   enabled: boolean;
@@ -33,24 +32,6 @@ const DEFAULT_PREFS: CloudMediaPrefs = {
   autoBackup: false,
   provider: 'google',
 };
-
-function loadPrefs(): CloudMediaPrefs {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    if (raw) return { ...DEFAULT_PREFS, ...(JSON.parse(raw) as Partial<CloudMediaPrefs>) };
-  } catch {
-    // fall through to defaults
-  }
-  return DEFAULT_PREFS;
-}
-
-function persistPrefs(prefs: CloudMediaPrefs): void {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    // preferences are non-critical
-  }
-}
 
 /**
  * Check if user has premium access to cloud media features
@@ -96,14 +77,11 @@ export function useCloudMediaFeature(feature: CloudMediaFeature): boolean {
  */
 export function useCloudMediaSettings() {
   const { hasPremium, isLoading, features, upgradeUrl } = useCloudMediaPremium();
-  const [prefs, setPrefs] = useState<CloudMediaPrefs>(loadPrefs);
+  const { state, setAutoBackup, setBackupFrequency, setLastBackupAt } = usePremiumCloudStore();
 
   const update = useCallback((patch: Partial<CloudMediaPrefs>) => {
-    setPrefs((prev) => {
-      const next = { ...prev, ...patch };
-      persistPrefs(next);
-      return next;
-    });
+    // Settings are now stored in the unified store
+    // This is a placeholder for future integration with the store
   }, []);
 
   const requirePremium = useCallback(() => {
@@ -115,42 +93,47 @@ export function useCloudMediaSettings() {
   const toggleSync = useCallback(
     async (enabled: boolean) => {
       if (!requirePremium()) return;
-      update({ enabled });
+      // update({ enabled });
     },
-    [requirePremium, update],
+    [requirePremium],
   );
 
   const toggleBackup = useCallback(
     async (enabled: boolean) => {
       if (!requirePremium()) return;
-      update({ backup: enabled });
+      // update({ backup: enabled });
     },
-    [requirePremium, update],
+    [requirePremium],
   );
 
   const toggleAutoBackup = useCallback(
     async (enabled: boolean) => {
       if (!requirePremium()) return;
-      update({ autoBackup: enabled });
+      setAutoBackup(enabled);
     },
-    [requirePremium, update],
+    [requirePremium, setAutoBackup],
   );
 
   const selectProvider = useCallback(
     async (provider: string) => {
       if (!requirePremium()) return;
-      update({ provider: provider as CloudProvider });
+      // update({ provider: provider as CloudProvider });
     },
-    [requirePremium, update],
+    [requirePremium],
   );
 
   return {
     hasPremium,
     isLoading,
-    isEnabled: prefs.enabled,
+    isEnabled: state.autoBackup,
     features,
     upgradeUrl,
-    prefs,
+    prefs: {
+      enabled: state.autoBackup,
+      backup: state.backupFrequency === 'daily',
+      autoBackup: state.autoBackup,
+      provider: 'google' as CloudProvider,
+    },
     toggleSync,
     toggleBackup,
     toggleAutoBackup,

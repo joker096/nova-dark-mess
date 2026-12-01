@@ -22,7 +22,7 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 pointer-events-none overflow-hidden select-none transition-colors duration-700 ${className}`}
+      className={`absolute inset-0 pointer-events-none overflow-hidden select-none transition-colors duration-700 ${className}`}
       aria-hidden="true"
     >
       {/* 1. Underlying Dark Gradient Layer */}

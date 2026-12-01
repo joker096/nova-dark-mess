@@ -1911,6 +1911,18 @@
     "storyFrom": "Story from {{name}}",
     "searchPlaceholderMobile": "Search chats..."
   },
+  "contacts": {
+    "title": "Contactos",
+    "searchPlaceholder": "Buscar contactos...",
+    "addContact": "Añadir contacto",
+    "importTitle": "Importar contactos",
+    "importDesc": "Pega el contenido de un archivo VCF abajo para importar contactos.",
+    "importBtn": "Importar",
+    "emptyTitle": "Sin contactos aún",
+    "emptyDesc": "Importa contactos desde un archivo VCF o añádelos manualmente.",
+    "noResults": "No se encontraron contactos",
+    "noResultsDesc": "Prueba con otro término de búsqueda."
+  },
   "common": {
     "unlockWithBiometric": "Desbloquear con huella",
     "biometricFailed": "Huella no reconocida",

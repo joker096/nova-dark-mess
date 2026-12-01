@@ -348,6 +348,8 @@ export interface SettingsState extends Record<string, unknown> {
     turnServers: Array<{ urls: string | string[]; username?: string; credential?: string }>;
     torEnabled: boolean;
     torSocksPort: number;
+    transportMode: 'direct' | 'tor' | 'relay' | 'snowflake' | 'custom';
+    customTransportConfig: Record<string, unknown>;
     analyticsConsent: boolean;
     crashReports: boolean;
     defaultDisappearingTimer: number;
@@ -499,6 +501,8 @@ export const createSettingsStore = () => createStateStore<SettingsState>({
       turnServers: [],
       torEnabled: false,
       torSocksPort: 9050,
+      transportMode: 'direct',
+      customTransportConfig: {},
       analyticsConsent: false,
       crashReports: false,
       defaultDisappearingTimer: 0,
@@ -598,10 +602,10 @@ export const createChatFoldersStore = () => createStateStore<ChatFoldersState>({
   initialState: {
     folders: [
       { id: 'all', name: 'All', filterType: 'all', chatIds: [], isDefault: true },
-      { id: 'personal', name: 'Personal', filterType: 'direct', chatIds: [], isDefault: true },
-      { id: 'work', name: 'Work', filterType: 'custom', chatIds: [], isDefault: true },
-      { id: 'favorites', name: 'Favorites', filterType: 'custom', chatIds: [], isDefault: true },
-      { id: 'archive', name: 'Archive', filterType: 'custom', chatIds: [], isDefault: true },
+      { id: 'personal', name: 'Personal', filterType: 'direct', chatIds: ['katie', 'kurt', 'stacy', 'daniel'], icon: 'user', isDefault: true },
+      { id: 'work', name: 'Work', filterType: 'custom', chatIds: ['kurt', 'daniel'], icon: 'briefcase', isDefault: true },
+      { id: 'favorites', name: 'Favorites', filterType: 'custom', chatIds: ['katie', 'thailand'], icon: 'star', isDefault: true },
+      { id: 'archive', name: 'Archive', filterType: 'custom', chatIds: [], icon: 'archive', isDefault: true },
     ],
     activeFolderId: 'all',
   },
@@ -982,10 +986,12 @@ export const createSitePrefsStore = () => createStateStore<SitePrefsState>({
 export interface ChannelAccessState extends Record<string, unknown> {
   entitlements: Record<string, {
     channelId: string;
-    subscribedAt: number;
+    status: 'pending_grant' | 'active' | 'expired' | 'revoked';
     expiresAt: number;
-    epoch: number;
-    status: 'pending' | 'active' | 'expired' | 'revoked';
+    epoch: number | null;
+    token: string;
+    plan?: string;
+    updatedAt: number;
   }>;
   feedCache: Record<string, {
     posts: Array<{
@@ -1004,6 +1010,25 @@ export const createChannelAccessStore = () => createStateStore<ChannelAccessStat
   initialState: {
     entitlements: {},
     feedCache: {},
+  },
+  version: 1,
+  backend: 'localStorage',
+  persist: true,
+});
+
+/** Channel UI state (per channel) */
+export interface ChannelUIState extends Record<string, unknown> {
+  headerCollapsed: Record<string, boolean>;
+  lastViewedMessageId: Record<string, string>;
+  scrollPosition: Record<string, number>;
+}
+
+export const createChannelUIStore = () => createStateStore<ChannelUIState>({
+  name: 'channelUI',
+  initialState: {
+    headerCollapsed: {},
+    lastViewedMessageId: {},
+    scrollPosition: {},
   },
   version: 1,
   backend: 'localStorage',
@@ -1065,6 +1090,7 @@ export function initializeStandardStores(): {
   premiumCloud: StateStoreApi<any>;
   sitePrefs: StateStoreApi<any>;
   channelAccess: StateStoreApi<any>;
+  channelUI: StateStoreApi<any>;
 } {
   const chatHistory = createChatHistoryStore();
   const contacts = createContactsStore();
@@ -1090,6 +1116,7 @@ export function initializeStandardStores(): {
   const premiumCloud = createPremiumCloudStore();
   const sitePrefs = createSitePrefsStore();
   const channelAccess = createChannelAccessStore();
+  const channelUI = createChannelUIStore();
 
   registerStore('chatHistory', chatHistory);
   registerStore('contacts', contacts);
@@ -1115,8 +1142,9 @@ export function initializeStandardStores(): {
   registerStore('premiumCloud', premiumCloud);
   registerStore('sitePrefs', sitePrefs);
   registerStore('channelAccess', channelAccess);
+  registerStore('channelUI', channelUI);
 
-  return { chatHistory, contacts, settings, premium, identity, language, security, chatFolders, readChats, groupRoles, groupJoin, groupAdminLog, communities, giftLog, groupTopics, groupInvites, channelSubscriptions, channelJoinRequests, notificationPrefs, adPrefs, cloudSync, premiumCloud, sitePrefs, channelAccess };
+  return { chatHistory, contacts, settings, premium, identity, language, security, chatFolders, readChats, groupRoles, groupJoin, groupAdminLog, communities, giftLog, groupTopics, groupInvites, channelSubscriptions, channelJoinRequests, notificationPrefs, adPrefs, cloudSync, premiumCloud, sitePrefs, channelAccess, channelUI };
 }
 
 /** Hydrate all registered stores */

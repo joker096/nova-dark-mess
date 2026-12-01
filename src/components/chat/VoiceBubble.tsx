@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   IconArrowBackUp as Reply,
@@ -7,12 +7,14 @@ import {
   IconClock as Clock,
   IconRefresh as Refresh,
   IconHeart as Heart,
+  IconMessage2 as Message2,
 } from '@tabler/icons-react';
 import { AudioWaveformPlayer } from '../AudioWaveformPlayer';
 import { ChatMessage } from '../../types/messenger';
 import { PREMIUM_THEMES } from './constants';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
 import type { TFunction } from 'i18next';
+import { VoiceTranscription } from '../VoiceTranscription';
 
 interface VoiceBubbleProps {
   msg: ChatMessage;
@@ -44,6 +46,8 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   embedded = false,
 }) => {
   const { t: tLocal } = useLanguage();
+  const [showTranscription, setShowTranscription] = useState(false);
+  const [transcriptionText, setTranscriptionText] = useState<string | null>(null);
 
   const formatMsgTime = (msg: ChatMessage): string => {
     if (msg.createdAt) {
@@ -167,6 +171,19 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             <Reply className="w-2 h-2" />
             <span className="text-[9px]">{t('common.reply')}</span>
           </button>
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowTranscription(!showTranscription);
+            }}
+            className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center gap-1 px-1 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+            title={t('voiceTranscription.title')}
+          >
+            <Message2 className="w-2 h-2" />
+            <span className="text-[9px]">{t('voiceTranscription.title')}</span>
+          </button>
           <div className="flex items-center gap-1.5">
             <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
             {renderMessageStatus()}
@@ -188,6 +205,19 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               <Reply className="w-3 h-3" />
               <span className="text-[10px] font-semibold">{t('common.reply')}</span>
             </button>
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowTranscription(!showTranscription);
+              }}
+              className="min-h-6 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
+              title={t('voiceTranscription.title')}
+            >
+              <Message2 className="w-3 h-3" />
+              <span className="text-[10px] font-semibold">{t('voiceTranscription.title')}</span>
+            </button>
             {setActiveReactionMsgId && (
               <button
                 type="button"
@@ -204,6 +234,38 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             )}
           </div>
           <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
+        </div>
+      )}
+
+      {showTranscription && voiceNote.audioUrl && (
+        <VoiceTranscription
+          audioUrl={voiceNote.audioUrl}
+          onTranscriptionComplete={(result) => {
+            setTranscriptionText(result.text);
+            setShowTranscription(false);
+          }}
+          onClose={() => setShowTranscription(false)}
+          autoTranscribe
+        />
+      )}
+
+      {transcriptionText && (
+        <div className="mt-2 p-3 bg-[var(--nova-surface-raised)]/50 rounded-xl border border-[var(--nova-border-subtle)] animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <span className="text-[11px] font-medium text-[var(--nova-accent-color)]">{t('voiceTranscription.transcription')}</span>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(transcriptionText);
+                setTranscriptionText(null);
+              }}
+              className="p-1 rounded hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition"
+              title={t('voiceTranscription.copied')}
+            >
+              <Message2 className="w-4 h-4" />
+            </button>
+          </div>
+          <p className="text-[var(--nova-text-primary)] text-sm">{transcriptionText}</p>
         </div>
       )}
     </div>

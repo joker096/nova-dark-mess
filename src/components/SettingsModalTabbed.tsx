@@ -401,15 +401,17 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
               </div>
             </div>
             <div className="p-3 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)]">
-              <DoodleBackground
-                wallpaperId={wallpaperId as any}
-                intensity={wallpaperIntensity}
-                className="h-24 rounded-xl overflow-hidden relative"
-              />
-              <div className="absolute inset-0 bg-black/30 backdrop-blur-md flex items-center justify-center">
-                <Typography.Caption className="text-white font-medium">
-                  {t('settings.livePreview', { defaultValue: 'Live Preview' })}
-                </Typography.Caption>
+              <div className="relative h-24">
+                <DoodleBackground
+                  wallpaperId={wallpaperId as any}
+                  intensity={wallpaperIntensity}
+                  className="h-full w-full rounded-xl overflow-hidden"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-black/30 backdrop-blur-md flex items-center justify-center rounded-xl">
+                  <Typography.Caption className="text-white font-medium">
+                    {t('settings.livePreview', { defaultValue: 'Live Preview' })}
+                  </Typography.Caption>
+                </div>
               </div>
             </div>
           </SearchFilter>
