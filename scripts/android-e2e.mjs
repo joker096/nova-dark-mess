@@ -264,12 +264,14 @@ async function main() {
       const resumed = dump
         .split(/\r?\n/)
         .find((line) => line.includes('topResumedActivity') || line.includes('mResumedActivity'));
-      if (resumed?.includes(PACKAGE)) {
+      // Check both debug package and base package
+      const basePackage = 'com.messanger.e2e';
+      if (resumed?.includes(PACKAGE) || resumed?.includes(basePackage)) {
         return dump;
       }
       // Debug log every ~30s
       if (Math.random() < 0.02) {
-        log(`waiting for resume... found: ${resumed?.includes(PACKAGE) ?? false}`);
+        log(`waiting for resume... debugPkg=${resumed?.includes(PACKAGE) ?? false} basePkg=${resumed?.includes(basePackage) ?? false} resumedLine=${resumed?.trim() ?? 'none'}`);
       }
       return '';
     },
