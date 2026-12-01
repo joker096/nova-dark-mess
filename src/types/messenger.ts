@@ -433,3 +433,55 @@ export interface MessageSearchResult {
   senderName: string;
 }
 
+/* ========================================================================
+ * 8.3 Collaborative notes / documents (CRDT-based, E2EE)
+ * ======================================================================== */
+
+/** A single character in the CRDT document with a unique position. */
+export interface DocChar {
+  /** Unique id: `<deviceId>.<seq>`, determines ordering together with position. */
+  id: string;
+  char: string;
+  deleted: boolean;
+  lamport: number;
+  deviceId: string;
+  /** Dot-separated position (e.g. "0", "0.5", "0.5.1") for total ordering. */
+  position: string;
+}
+
+/** A single CRDT operation (insert or delete) on a document. */
+export interface DocumentOp {
+  id: string;
+  type: 'insert' | 'delete';
+  /** Id of the character to insert after (insert), or the character id to delete. */
+  targetId: string;
+  char?: string;
+  lamport: number;
+  deviceId: string;
+  seq: number;
+  /** Position of the inserted character (insert) or of the deleted char (delete). */
+  position: string;
+}
+
+/** A shared document (note), E2EE-encrypted per device. */
+export interface SharedDocument {
+  id: string;
+  title: string;
+  /** Encrypted JSON of the DocChar list (see lib/collab/documentCrypto). */
+  enc: { iv: string; ct: string };
+  /** Key epoch the payload was encrypted with (for rotation). */
+  keyEpoch: number;
+  /** Lamport clock of the document (highest seen). */
+  lamport: number;
+  /** Devices participating in the document (currently the user's own devices). */
+  devices: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Draft for creating a new document. */
+export interface SharedDocumentDraft {
+  title: string;
+  content?: string;
+}
+

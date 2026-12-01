@@ -5,6 +5,8 @@ const LOCALES_DIR = join(process.cwd(), 'src', 'locales');
 const SRC_DIR = join(process.cwd(), 'src');
 const LANGUAGES = ['en', 'ru', 'uk', 'de', 'es', 'tr', 'id', 'vi', 'ar', 'th', 'fr', 'pt', 'it', 'pl', 'nl', 'sv', 'zh', 'ja', 'ko', 'hi'] as const;
 
+const FAIL_ON_MISSING = process.argv.includes('--fail-on-missing');
+
 type Locale = Record<string, unknown>;
 
 function loadLocale(lang: string): Locale {
@@ -144,11 +146,15 @@ function audit(): boolean {
 
   if (hasErrors) {
     console.error('\ni18n audit: FAILED');
-    process.exit(1);
+    if (FAIL_ON_MISSING) {
+      process.exit(1);
+    }
   }
 
-  console.log('\ni18n audit: PASSED');
-  process.exit(0);
+  if (FAIL_ON_MISSING && !hasErrors) {
+    console.log('\ni18n audit: PASSED');
+  }
+  process.exit(hasErrors && !FAIL_ON_MISSING ? 1 : 0);
 }
 
 audit();

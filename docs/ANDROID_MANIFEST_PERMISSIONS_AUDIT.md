@@ -77,7 +77,7 @@ Based on static analysis of Rust and TypeScript code:
 | `FOREGROUND_SERVICE_DATA_SYNC` (Android 14+) | Background sync service type | ✅ **Added via `tauri-plugin-background-service`** |
 | `RECEIVE_BOOT_COMPLETED` | Restart background services on boot | ✅ **Added via `tauri-plugin-background-service`** |
 | `POST_NOTIFICATIONS` (Android 13+) | Local notifications, push | ✅ **Added via `tauri-plugin-notification` v2 (runtime request)** |
-| `USE_BIOMETRIC` | Biometric authentication (if plugin added) | ❌ **BLOCKED** — requires Tauri v3 |
+| `USE_BIOMETRIC` | Biometric authentication (if plugin added) | ❌ **BLOCKED** — requires Tauri v3 (see `TAURI_V3_MIGRATION_PLAN.md`) |
 | `USE_FINGERPRINT` (deprecated) | Legacy fingerprint | Not needed |
 | `READ_EXTERNAL_STORAGE` | File attachments, media export | **NOT declared** — may need for file picker |
 | `WRITE_EXTERNAL_STORAGE` | File downloads, media export | **NOT declared** — may need for file picker |

@@ -2,7 +2,7 @@
 
 Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.10, §7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**. Подарки: добавлен выбор повода (occasion) в GiftPickerModal и отображение в GiftBubble. P2P: включён `autoScaling: true` для GroupCallManager.
 
-**⚠️ §7.11 Android mobile permissions — ЧАСТИЧНО (2026-12-01)**: 7/8 Priority 1 разрешений закрыты через Tauri плагины. **Блокер — Биометрия (USE_BIOMETRIC) требует Tauri v3 миграцию** (tauri-plugin-biometric 3.0.0-alpha.3 несовместим с Tauri v2.12.5). Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, в v2 не существует.
+**⚠️ §7.11 Android mobile permissions — ЧАСТИЧНО (2026-12-01)**: 7/8 Priority 1 разрешений закрыты через Tauri плагины. **Блокер — Биометрия (USE_BIOMETRIC) требует Tauri v3 миграцию** (tauri-plugin-biometric 3.0.0-alpha.3 несовместим с Tauri v2.12.5). Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, в v2 не существует. **План миграции:** см. `docs/TAURI_V3_MIGRATION_PLAN.md`.
 
 Документ дополняет, а не заменяет существующие:
 

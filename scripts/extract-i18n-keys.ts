@@ -71,6 +71,9 @@ function unflatten(flat: Record<string, string>): Record<string, unknown> {
     for (let i = 0; i < parts.length - 1; i++) {
       if (!(parts[i] in current)) {
         current[parts[i]] = {};
+      } else if (typeof current[parts[i]] === 'string') {
+        // Parent is already a string (TODO value), convert to object
+        current[parts[i]] = {};
       }
       current = current[parts[i]] as Record<string, unknown>;
     }
