@@ -6,7 +6,7 @@ authors = ["you"]
 license = ""
 repository = ""
 edition = "2024"
-rust-version = "1.90"
+rust-version = "1.95"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -15,17 +15,22 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.4", features = [] }
+tauri-build = { version = "3.0.0-alpha.4", features = [] }
 
 [dependencies]
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
-tauri = { version = "2.12.5", features = ["tray-icon"] }
-tauri-plugin-log = "2"
-tauri-plugin-deep-link = "2.6.3"
-tauri-plugin-notification = "2"
-tauri-plugin-updater = "2"
+tauri = { version = "3.0.0-alpha.6", features = ["tray-icon"] }
+tauri-runtime = "3.0.0-alpha.5"
+tauri-runtime-wry = "3.0.0-alpha.6"
+tauri-plugin-log = "3.0.0-alpha.3"
+tauri-plugin-deep-link = "3.0.0-alpha.3"
+tauri-plugin-notification = "3.0.0-alpha.3"
+tauri-plugin-clipboard-manager = "3.0.0-alpha.3"
+tauri-plugin-opener = "3.0.0-alpha.3"
+tauri-plugin-biometric = "3.0.0-alpha.3"
+tauri-plugin-updater = "3.0.0-alpha.3"
 tokio = { version = "1", features = ["full"] }
 
 # OS credential store for the vault key and PIN material (see src/keychain.rs).
@@ -45,9 +50,6 @@ security-framework = "2.9"
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"
-tauri-plugin-share = "2.0.5"
-tauri-plugin-mic-recorder = "2.0.0"
-tauri-plugin-background-service = "1.0.1"
 async-trait = "0.1"
 
 

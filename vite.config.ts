@@ -201,6 +201,9 @@ export default defineConfig(({ mode, command }) => {
       modulePreload: {
         polyfill: true,
       },
+      // Prevent externalization of @tauri-apps/api and its submodules
+      // They should be bundled, not externalized
+      noExternal: ['@tauri-apps/api'],
       rollupOptions: {
         input: {
           main: path.resolve(import.meta.dirname, 'index.html'),
