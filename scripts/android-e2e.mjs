@@ -269,9 +269,19 @@ async function main() {
       if (resumed?.includes(PACKAGE) || resumed?.includes(basePackage)) {
         return dump;
       }
+      // Also check if our activity is in the task stack (not necessarily top)
+      const hasOurActivity = dump.includes('com.messanger.e2e.MainActivity') || dump.includes(`${PACKAGE}/.MainActivity`);
+      if (hasOurActivity) {
+        log(`activity found in task stack, checking if process alive...`);
+        const pid = adbQuiet(['shell', 'pidof', PACKAGE]).trim();
+        if (pid) {
+          log(`process alive (pid=${pid}), assuming resumed`);
+          return dump;
+        }
+      }
       // Debug log every ~30s
       if (Math.random() < 0.02) {
-        log(`waiting for resume... debugPkg=${resumed?.includes(PACKAGE) ?? false} basePkg=${resumed?.includes(basePackage) ?? false} resumedLine=${resumed?.trim() ?? 'none'}`);
+        log(`waiting for resume... debugPkg=${resumed?.includes(PACKAGE) ?? false} basePkg=${resumed?.includes(basePackage) ?? false} hasActivity=${hasOurActivity} resumedLine=${resumed?.trim() ?? 'none'}`);
       }
       return '';
     },
