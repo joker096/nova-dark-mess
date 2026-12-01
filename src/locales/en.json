@@ -248,10 +248,10 @@
     "voiceButton": "Record voice message"
   },
   "actions": {
-    "archive": "TODO: actions.archive",
-    "delete": "TODO: actions.delete",
-    "markRead": "TODO: actions.markRead",
-    "unarchive": "TODO: actions.unarchive"
+    "archive": "Archive",
+    "delete": "Delete",
+    "markRead": "Mark as read",
+    "unarchive": "Unarchive"
   },
   "admin": {
     "blogger": {

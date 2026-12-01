@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-        "archive": "TODO: TODO: actions.archive",
-        "delete": "TODO: TODO: actions.delete",
-        "markRead": "TODO: TODO: actions.markRead",
-        "unarchive": "TODO: TODO: actions.unarchive"
+"archive": "归档",
+    "delete": "删除",
+    "markRead": "标记为已读",
+    "unarchive": "取消归档"
     },
     "activate": "Activate",
     "admin": {
