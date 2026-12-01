@@ -383,7 +383,7 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - ⚠️ Экранная трансляция в группах — есть screen share в 1:1 (`VideoCallOverlay`), нет broadcast в группах
 
 ### 8.4 Продвинутая приватность
-- ❌ Отправка «как в Snapchat» — сообщения с таймером просмотра (viewOnceMode проп есть в `ChatMessageList`, но логики нет)
+- ✅ Отправка «как в Snapchat» — сообщения с таймером просмотра (viewOnce): реализовано в `ChatScreen.tsx` + `MessageBubble.tsx` + `messageLifecycle.ts` — blur overlay, tap to view, auto-wipe via `markMessageViewed`
 - ❌ Скрытые чаты (PIN/биометрия, не в списке, не в поиске) — есть `useBiometricAuth` хук, но не интегрирован для скрытых чатов
 - ✅ Portable identity — экспорт ключей/профиля для переноса на другое устройство без фразы (`encodePrivateKeyBundle`/`decodePrivateKeyBundle` в `identity.ts`)
 
@@ -427,5 +427,10 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - **Biometric Auth Hook** — готов, нужен Tauri v3 для production плагина
 - **Portable Identity** — encode/decode private key bundle работает
 - **Sticker Layers** — реализованы поверх PhotoEditor
+
+### Реализовано 2026-12-01 (view-once messages):
+- **View-once messages** — blur overlay + tap to view + auto-wipe в `ChatScreen.tsx`, `MessageBubble.tsx`, `messageLifecycle.ts`
+- **Send options** — "View Once" toggle в `Composer.tsx` + `ChatComposer.tsx`
+- **Translations** — EN/RU ключи `chat.viewOnce.tapToView`, `chat.viewOnce.disappearsAfterView`
 
 *Последнее обновление: 2026-12-01. План живёт — править здесь, а не в памяти.*

@@ -72,6 +72,7 @@ dependencies = [
  "jni 0.21.1",
  "keyring",
  "log",
+ "rustls",
  "security-framework 2.11.1",
  "serde",
  "serde_json",

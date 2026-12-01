@@ -37,7 +37,10 @@ import {
   IconBellOff as BellOff,
   IconDotsVertical as MoreVertical,
   IconEdit as EditIcon,
-  IconChevronDown as ArrowDown} from "@tabler/icons-react";
+  IconChevronDown as ArrowDown,
+  IconLock as Lock,
+  IconLockOpen as Unlock,
+  IconFingerprint as Fingerprint} from "@tabler/icons-react";
 import { getAllDrafts, subscribeDraftChanges } from "../lib/messaging/drafts";
 
 import { MOCK_STORIES, MOCK_CHATS, CONVERSATION_HISTORIES, registerCreatedGroups } from "../data/mockMessengerData";
@@ -82,6 +85,7 @@ import {
   loadReadChats,
   markChatRead} from "../lib/messaging/unread";
 import { triggerHaptic, hapticLight } from "../lib/ui/haptics";
+import { useHiddenChats } from "../hooks/useHiddenChats";
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -174,6 +178,24 @@ export const ChatsScreen = forwardRef<
   const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() => {
     return new Set(MOCK_CHATS.filter((c) => c.isPinned).map((c) => c.id));
   });
+
+  // Hidden chats with biometric lock
+  const {
+    isChatHidden,
+    getVisibleChats: _getVisibleChats,
+    hiddenChatsUnlocked,
+    hasHiddenChats,
+    pinEnabled: hiddenChatsPinEnabled,
+    isAuthenticating: isBiometricAuthenticating,
+    hideChat,
+    unhideChat,
+    unlockHiddenChats,
+    unlockHiddenChatsWithPin,
+  } = useHiddenChats();
+  const [hiddenPinInput, setHiddenPinInput] = useState("");
+  const [hiddenPinError, setHiddenPinError] = useState(false);
+  const [hiddenUnlockBusy, setHiddenUnlockBusy] = useState(false);
+  const [showHiddenPinPrompt, setShowHiddenPinPrompt] = useState(false);
 
   // User-imported contacts (VCF import), persisted on this device.
   const [importedContacts, setImportedContacts] = useState<ParsedContact[]>(() =>
@@ -507,6 +529,11 @@ export const ChatsScreen = forwardRef<
       result = [...result, ...contactChats];
     }
 
+    // Filter out hidden chats if not unlocked
+    if (!hiddenChatsUnlocked) {
+      result = result.filter((chat) => !isChatHidden(chat.id));
+    }
+
     // Sort pinned chats to the top
     return result.sort((a, b) => {
       const aPinned = pinnedChatIds.has(a.id);
@@ -521,6 +548,8 @@ export const ChatsScreen = forwardRef<
     archivedChatIds,
     pinnedChatIds,
     importedContacts,
+    hiddenChatsUnlocked,
+    isChatHidden,
   ]);
 
   // Per-folder unread totals feed the folder chips in the bottom navigation.
@@ -554,6 +583,8 @@ export const ChatsScreen = forwardRef<
     if (!searchQuery.trim()) return [];
     const query = searchQuery.toLowerCase().trim();
     const chatMatches = MOCK_CHATS.filter((chat) => {
+      // Hidden chats never leak into search results while locked.
+      if (!hiddenChatsUnlocked && isChatHidden(chat.id)) return false;
       // 1. Matches contact / channel / group name
       const nameMatch = chat.name.toLowerCase().includes(query);
       // 2. Matches message preview snippet
@@ -596,6 +627,8 @@ export const ChatsScreen = forwardRef<
     userContactsProp,
     importedContacts,
     groupVersion,
+    hiddenChatsUnlocked,
+    isChatHidden,
   ]);
 
   // Local search index across all conversation history (text, documents,
@@ -603,10 +636,16 @@ export const ChatsScreen = forwardRef<
   const searchIndex = useMemo(
     () =>
       buildGlobalSearchIndex({
-        chats: MOCK_CHATS,
-        histories: CONVERSATION_HISTORIES,
+        chats: MOCK_CHATS.filter(
+          (chat) => hiddenChatsUnlocked || !isChatHidden(chat.id),
+        ),
+        histories: Object.fromEntries(
+          Object.entries(CONVERSATION_HISTORIES).filter(
+            ([chatId]) => hiddenChatsUnlocked || !isChatHidden(chatId),
+          ),
+        ),
       }),
-    [groupVersion],
+    [groupVersion, hiddenChatsUnlocked, isChatHidden],
   );
 
   // Search through deep conversation history across all chats
@@ -1391,6 +1430,98 @@ export const ChatsScreen = forwardRef<
                 onOpenChat={onSelectChat}
               />
             )}
+
+            {/* Hidden Chats Section */}
+            {!hiddenChatsUnlocked && hasHiddenChats && (
+              <div className="px-4 py-2 border-b border-[var(--nova-border)] bg-[var(--nova-surface-raised)]">
+                <div className="flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-[var(--nova-text-muted)]" />
+                  <Typography.Label className="text-[var(--nova-text-secondary)]">
+                    {t('chats.hiddenChatsLocked', { defaultValue: 'Hidden chats are locked' })}
+                  </Typography.Label>
+                  <button
+                    onClick={async () => {
+                      if (hiddenUnlockBusy) return;
+                      setHiddenUnlockBusy(true);
+                      setHiddenPinError(false);
+                      try {
+                        const ok = await unlockHiddenChats();
+                        if (!ok && hiddenChatsPinEnabled) {
+                          setShowHiddenPinPrompt(true);
+                        }
+                      } finally {
+                        setHiddenUnlockBusy(false);
+                      }
+                    }}
+                    className="ml-auto px-3 py-1 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                    disabled={isBiometricAuthenticating || hiddenUnlockBusy}
+                  >
+                    {isBiometricAuthenticating || hiddenUnlockBusy ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Fingerprint className="w-3.5 h-3.5" />
+                    )}
+                    {t('chats.unlockHidden', { defaultValue: 'Unlock' })}
+                  </button>
+                </div>
+                {showHiddenPinPrompt && (
+                  <form
+                    className="mt-2 flex items-center gap-2"
+                    onSubmit={async (event) => {
+                      event.preventDefault();
+                      if (hiddenUnlockBusy) return;
+                      setHiddenUnlockBusy(true);
+                      setHiddenPinError(false);
+                      try {
+                        const ok = await unlockHiddenChatsWithPin(hiddenPinInput);
+                        if (ok) {
+                          setHiddenPinInput("");
+                          setShowHiddenPinPrompt(false);
+                        } else {
+                          setHiddenPinError(true);
+                          setHiddenPinInput("");
+                        }
+                      } finally {
+                        setHiddenUnlockBusy(false);
+                      }
+                    }}
+                  >
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      autoFocus
+                      value={hiddenPinInput}
+                      onChange={(event) => {
+                        setHiddenPinInput(event.target.value.replace(/\D/g, '').slice(0, 6));
+                        setHiddenPinError(false);
+                      }}
+                      placeholder={t('chats.enterPinToUnlock', { defaultValue: 'Enter passcode' })}
+                      className={`flex-1 px-3 py-1.5 rounded-xl border bg-[var(--nova-surface)] text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none ${
+                        hiddenPinError
+                          ? 'border-red-500/70'
+                          : 'border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)]'
+                      }`}
+                      maxLength={6}
+                      aria-label={t('chats.enterPinToUnlock', { defaultValue: 'Enter passcode' })}
+                      aria-invalid={hiddenPinError}
+                    />
+                    <button
+                      type="submit"
+                      className="px-3 py-1.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold cursor-pointer disabled:opacity-50"
+                      disabled={hiddenUnlockBusy || hiddenPinInput.length < 4}
+                    >
+                      {t('common.confirm', { defaultValue: 'Confirm' })}
+                    </button>
+                  </form>
+                )}
+                {hiddenPinError && (
+                  <p className="mt-1 text-[11px] text-red-400">
+                    {t('chats.wrongPin', { defaultValue: 'Wrong passcode' })}
+                  </p>
+                )}
+              </div>
+            )}
             {categoryChats.length === 0 ? (
               /* Empty Folder State */
               <div className="flex flex-col items-center justify-center py-16 px-4 text-center animate-in fade-in">
@@ -1693,6 +1824,7 @@ export const ChatsScreen = forwardRef<
           if (!chat) return null;
           const isPinned = pinnedChatIds.has(chat.id);
           const isArchived = archivedChatIds.has(chat.id);
+          const isHidden = isChatHidden(chat.id);
           const items = [
             {
               key: "pin",
@@ -1718,6 +1850,21 @@ export const ChatsScreen = forwardRef<
               icon: <VolumeX className="w-5 h-5" />,
               onClick: () => {
                 handleMuteToggle(chat.id);
+                closeContextMenu();
+              },
+            },
+            {
+              key: "hide",
+              label: isHidden
+                ? t("chats.unhideChat", { defaultValue: "Unhide chat" })
+                : t("chats.hideChat", { defaultValue: "Hide chat" }),
+              icon: isHidden ? <Unlock className="w-5 h-5" /> : <Lock className="w-5 h-5" />,
+              onClick: () => {
+                if (isHidden) {
+                  void unhideChat(chat.id);
+                } else {
+                  void hideChat(chat.id);
+                }
                 closeContextMenu();
               },
             },

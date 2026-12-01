@@ -99,6 +99,12 @@ async fn channel_rotate_epoch(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  // Tauri's mobile dev proxy and the updater share a reqwest built with
+  // `rustls-no-provider`, so any client construction panics unless a
+  // process-wide crypto provider is installed first. Without this, mobile dev
+  // loads `tauri.localhost` as chrome-error. Installing is idempotent.
+  let _ = rustls::crypto::ring::default_provider().install_default();
+
   let builder = {
     let b = tauri::Builder::default()
       .invoke_handler(tauri::generate_handler![

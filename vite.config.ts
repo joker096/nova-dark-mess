@@ -318,9 +318,23 @@ if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
       chunkSizeWarningLimit: 300,
     },
     server: {
-      host: '127.0.0.1',
-      port: 3001,
-      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: '127.0.0.1', port: 3001 } : false,
+      host: '0.0.0.0',
+      port: 3000,
+      // Fail loudly if 3000 is taken instead of drifting to another port: Tauri's
+      // devUrl, Playwright and e2e.config.ts all hardcode 3000.
+      strictPort: true,
+      hmr:
+        process.env.DISABLE_HMR === 'true'
+          ? false
+          : process.env.TAURI_DEV_HOST
+            // Mobile dev (`tauri android dev`): the WebView page comes from
+            // http://tauri.localhost via Tauri's dev proxy, so the HMR client
+            // cannot derive a reachable socket from the page origin. Connect
+            // straight to the host Tauri picked (LAN IP, or 127.0.0.1 when the
+            // port is forwarded with `adb reverse`).
+            ? { protocol: 'ws', host: process.env.TAURI_DEV_HOST, port: 3000 }
+            // Browser/desktop: no fixed host/port, reuse the served origin.
+            : { protocol: 'ws' },
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': { target: 'http://127.0.0.1:8080', changeOrigin: true },

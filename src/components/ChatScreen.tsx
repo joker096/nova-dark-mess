@@ -95,6 +95,7 @@ import {
   unsaveMessage,
   isSaved,
 } from '../lib/messaging/savedMessages';
+import { markMessageViewed } from '../lib/messaging/messageLifecycle';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
 import { useSettings } from '../context/SettingsContext';
 import { Avatar } from '../lib/ui';
@@ -372,6 +373,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const errorOptimisticMessage = useCallback((messageId: string, error?: Error) => {
     addOptimisticMessage({ type: 'error', messageId, error: error ?? new Error('Send failed') });
   }, [addOptimisticMessage]);
+
+  // Track which view-once messages have been viewed locally
+  const [viewedViewOnceIds, setViewedViewOnceIds] = useState<Set<string>>(new Set());
+
+  // Mark a view-once message as viewed (triggers wipe)
+  const handleMarkViewed = useCallback((messageId: string) => {
+    setMessages((prev) => markMessageViewed(prev, messageId));
+    setViewedViewOnceIds((prev) => new Set(prev).add(messageId));
+  }, []);
 
   // Base merged messages (without reactions) for early useEffects
   const baseMergedMessages = useMemo(() => optimisticMessages, [optimisticMessages]);
@@ -4919,6 +4929,26 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     src={isMine ? account.avatar : profile.avatar}
                     size="sm"
                   />
+                </div>
+              )}
+
+              {/* View-once overlay */}
+              {msg.viewOnce && !msg.viewed && !viewedViewOnceIds.has(msg.id) && (
+                <div
+                  onClick={() => handleMarkViewed(msg.id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleMarkViewed(msg.id); }}}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}
+                  className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] rounded-br-[4px] bg-black/50 backdrop-blur-sm cursor-pointer transition-opacity duration-300"
+                  style={{ pointerEvents: 'auto' }}
+                >
+                  <div className="text-center p-4">
+                    <Eye className="w-10 h-10 text-white/80 mx-auto mb-2" />
+                    <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
+                    <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
+                  </div>
+                  <div className="absolute inset-0 filter blur-[20px] pointer-events-none" aria-hidden="true" />
                 </div>
               )}
 

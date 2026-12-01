@@ -32,6 +32,8 @@ tauri-plugin-opener = "3.0.0-alpha.3"
 tauri-plugin-biometric = "3.0.0-alpha.3"
 tauri-plugin-updater = "3.0.0-alpha.3"
 tokio = { version = "1", features = ["full"] }
+# Provider for the rustls build reqwest uses (see run() in lib.rs).
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 
 # OS credential store for the vault key and PIN material (see src/keychain.rs).
 # Each desktop platform pulls only its native backend; mobile targets get an

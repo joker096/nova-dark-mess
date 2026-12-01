@@ -1478,7 +1478,10 @@
     "videoMessage": "TODO: chat.videoMessage",
     "videoNote": "TODO: chat.videoNote",
     "viewInChat": "TODO: chat.viewInChat",
-    "viewOnce": "TODO: chat.viewOnce",
+    "viewOnce": {
+      "tapToView": "Tap to view once",
+      "disappearsAfterView": "Disappears after viewing"
+    },
     "viewThread": "View thread",
     "voice": "Voice",
     "voiceCall": "Voice Call",

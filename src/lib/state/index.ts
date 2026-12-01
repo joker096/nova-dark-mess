@@ -311,6 +311,8 @@ export interface ChatHistoryState extends Record<string, unknown> {
   unreadCounts: Map<string, number>;
   pinnedMessages: Map<string, string[]>;
   lastReadTimestamp: Map<string, number>;
+  /** Hidden chats - only visible after biometric authentication */
+  hiddenChatIds: Set<string>;
 }
 
 /** Contacts state */
@@ -454,6 +456,7 @@ export const createChatHistoryStore = () => createStateStore<ChatHistoryState>({
     unreadCounts: new Map(),
     pinnedMessages: new Map(),
     lastReadTimestamp: new Map(),
+    hiddenChatIds: new Set(),
   },
   version: 1,
   backend: 'indexedDB',
