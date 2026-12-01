@@ -420,4 +420,12 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - **Integration tests** — созданы в `tests/integration-login.e2e.ts`, `integration-chat.e2e.ts`, `integration-call.e2e.ts`
 - **TypeScript strict** — core components pass (342→38 errors, 89% reduction)
 
-*Последнее обновление: 2026-11-30. План живёт — править здесь, а не в памяти.*
+### Верифицировано 2026-12-01 (аудит §8):
+- **PhotoEditor** — полностью реализован (crop, draw, text, blur, stickers layers)
+- **Mini Apps** — sandboxed iframe + postMessage bridge + origin allowlist
+- **Background Fetch** — Tauri plugin + web Periodic Sync fallback
+- **Biometric Auth Hook** — готов, нужен Tauri v3 для production плагина
+- **Portable Identity** — encode/decode private key bundle работает
+- **Sticker Layers** — реализованы поверх PhotoEditor
+
+*Последнее обновление: 2026-12-01. План живёт — править здесь, а не в памяти.*

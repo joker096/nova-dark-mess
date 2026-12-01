@@ -5,10 +5,15 @@
  * app UI: a platform authenticator (fingerprint / face / device PIN) credential
  * is registered once, and a successful assertion unlocks the session. Nothing
  * leaves the device and no key material is derived from the biometric result.
+ *
+ * On native (Tauri v3): uses tauri-plugin-biometric via invoke
+ * On web: uses WebAuthn API (fallback)
  */
 
 import { getCachedItem, setCachedItem } from '../storage/localStorageCache';
 import { dbInstance } from '../storage/db';
+import { isTauri } from '../utils/platform';
+import { invoke } from '@tauri-apps/api/core';
 
 const CREDENTIAL_ID_KEY = 'nova_biometric_credential_id';
 
@@ -31,7 +36,7 @@ function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-export function isBiometricPlatformAvailable(): boolean {
+function isBiometricPlatformAvailable(): boolean {
   try {
     return (
       typeof window !== 'undefined' &&
@@ -46,6 +51,13 @@ export function isBiometricPlatformAvailable(): boolean {
 }
 
 export async function isBiometricSupported(): Promise<boolean> {
+  if (isTauri()) {
+    try {
+      return await invoke<boolean>('plugin:biometric|is_available');
+    } catch {
+      return false;
+    }
+  }
   if (!isBiometricPlatformAvailable()) return false;
   try {
     const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
@@ -105,6 +117,22 @@ export async function clearBiometricCredential(): Promise<void> {
 /** Registers a platform credential. Returns the stored credential id, if any. */
 export async function registerBiometricCredential(): Promise<string | null> {
   if (!(await isBiometricSupported())) return null;
+
+  if (isTauri()) {
+    try {
+      await invoke('plugin:biometric|authenticate', { reason: 'Register biometric for app unlock' });
+      // On native, the plugin handles credential registration internally
+      // We just need to store a marker that biometric is enabled
+      const id = 'tauri-biometric-enabled';
+      await setCredentialIdInDB(id);
+      setCachedItem(CREDENTIAL_ID_KEY, id);
+      return id;
+    } catch {
+      return null;
+    }
+  }
+
+  // Web: WebAuthn
   try {
     const credential = (await navigator.credentials.create({
       publicKey: {
@@ -140,6 +168,18 @@ export async function registerBiometricCredential(): Promise<string | null> {
 
 /** Asks the platform authenticator to verify the person holding the device. */
 export async function verifyBiometricCredential(): Promise<boolean> {
+  if (isTauri()) {
+    try {
+      const result = await invoke<{ authenticated: boolean }>('plugin:biometric|authenticate', {
+        reason: 'Unlock Nova Messenger',
+      });
+      return result.authenticated;
+    } catch {
+      return false;
+    }
+  }
+
+  // Web: WebAuthn
   const id = await getBiometricCredentialId();
   if (!id || !isBiometricPlatformAvailable()) return false;
   try {

@@ -61,6 +61,7 @@ import { MessageHoverActions } from './MessageHoverActions';
 import { Avatar } from '../../lib/ui';
 import { translateText, getUserPreferredLanguage } from '../../lib/translation/translate';
 import { secureWipeMessage } from '../../lib/security/secureWipe';
+import { markMessageViewed } from '../../lib/messaging/messageLifecycle';
 import { dbInstance } from '../../lib/storage/db';
 import { PREMIUM_THEMES, EMOJI_OPTIONS } from './constants';
 
@@ -145,6 +146,7 @@ interface MessageBubbleProps {
   playSound: (type: string) => void;
   vibrate: () => void;
   announce: (text: string, priority: 'polite' | 'assertive') => void;
+  onMarkViewed: (messageId: string) => void;
   t: TFunction;
 }
 
@@ -223,6 +225,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   playSound,
   vibrate,
   announce,
+  onMarkViewed,
   t,
 }) => {
   const { t: tLocal } = useLanguage();
@@ -252,6 +255,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [swipingMsgId, setSwipingMsgId] = useState<string | null>(null);
+  const [viewOnceViewed, setViewOnceViewed] = useState(false);
   const swipeOffsetRef = useRef(0);
   const isDraggingRef = useRef(false);
   const swipeTriggeredRef = useRef(false);
@@ -394,6 +398,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       swipingMsgIdRef.current = null;
       setSwipingMsgId(null);
       isDraggingRef.current = false;
+    }
+  };
+
+  const handleViewOnceTap = () => {
+    if (msg.viewOnce && !msg.viewed && !viewOnceViewed) {
+      setViewOnceViewed(true);
+      onMarkViewed?.(msg.id);
     }
   };
 
