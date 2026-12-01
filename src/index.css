@@ -2794,3 +2794,14 @@ select:disabled {
     font-size: 10.5px;
   }
 }
+
+/* The anonymous contacts panel always sits on the dark pairing surface, so its
+   fields must not inherit the light-theme input styling. */
+.anon-contacts-panel input:not([type='checkbox']):not([type='radio']):not([type='range']) {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.anon-contacts-panel input:not([type='checkbox']):not([type='radio'])::placeholder {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
