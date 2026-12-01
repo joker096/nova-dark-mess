@@ -132,7 +132,6 @@ pub fn run() {
     #[cfg(target_os = "android")]
     {
       b = b
-        .plugin(tauri_plugin_clipboard::init())
         .plugin(tauri_plugin_share::init())
         .plugin(tauri_plugin_camera::init())
         .plugin(tauri_plugin_mic_recorder::init())
