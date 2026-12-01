@@ -372,32 +372,32 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 ## 8. Новые направления для расширения (Q1 2027+)
 
 ### 8.1 Расширенные медиа
-- Видео-сообщения с реакциями (как в Telegram Stories)
-- Голосовые сообщения с транскрипцией (Whisper.cpp локально)
-- Стикеры-слои (наложение на фото/видео перед отправкой)
-- Редактор фото встроенный (обрезка, рисование, текст, размытие)
+- ❌ Видео-сообщения с реакциями (как в Telegram Stories)
+- ❌ Голосовые сообщения с транскрипцией (Whisper.cpp локально) — есть `VoiceTranscription` компонент, но без Whisper.cpp интеграции
+- ✅ Стикеры-слои (наложение на фото/видео перед отправкой) — `PhotoEditor.tsx` + `StickerLayer.tsx`
+- ✅ Редактор фото встроенный (обрезка, рисование, текст, размытие, стикеры) — `PhotoEditor.tsx` полностью реализован
 
 ### 8.3 Совместная работа
-- Совместные заметки/документы (CRDT-based, E2EE)
-- Голосовые чаты с подъёмом руки, модерацией, записью
-- Экранная трансляция в группах (screen share broadcast)
+- ❌ Совместные заметки/документы (CRDT-based, E2EE)
+- ❌ Голосовые чаты с подъёмом руки, модерацией, записью
+- ⚠️ Экранная трансляция в группах — есть screen share в 1:1 (`VideoCallOverlay`), нет broadcast в группах
 
 ### 8.4 Продвинутая приватность
-- Отправка «как в Snapchat» — сообщения с таймером просмотра (один раз, потом уничтожить)
-- Скрытые чаты (PIN/биометрия, не в списке, не в поиске)
-- Portable identity — экспорт ключей/профиля для переноса на другое устройство без фразы
+- ❌ Отправка «как в Snapchat» — сообщения с таймером просмотра (viewOnceMode проп есть в `ChatMessageList`, но логики нет)
+- ❌ Скрытые чаты (PIN/биометрия, не в списке, не в поиске) — есть `useBiometricAuth` хук, но не интегрирован для скрытых чатов
+- ✅ Portable identity — экспорт ключей/профиля для переноса на другое устройство без фразы (`encodePrivateKeyBundle`/`decodePrivateKeyBundle` в `identity.ts`)
 
 ### 8.5 Экосистема ботов
-- Bot Store (локальный каталог, без сервера)
-- Web App платформа (Mini Apps в WebView, с правами и sandbox)
-- Платежи в ботах (через существующий Premium billing flow)
+- ❌ Bot Store (локальный каталог, без сервера)
+- ✅ Web App платформа (Mini Apps в WebView, с правами и sandbox) — `MiniAppIframe.tsx` с sandboxed iframe, postMessage bridge, origin allowlist
+- ⚠️ Платежи в ботах — есть rewarded ads со Stars (`rewardedAds.ts`), нет полных платежей в ботах
 
 ### 8.6 Мобильный релиз
-- Полная сборка Android (APK/AAB) и iOS (IPA) в CI
-- Play Store / App Store конфигурация
-- Push-уведомления через FCM/APNs (опционально, пользователь включает)
-- Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки приложения
-- Фоновая синхронизация (WorkManager / BackgroundTasks)
+- ❌ Полная сборка Android (APK/AAB) и iOS (IPA) в CI — есть Android e2e CI (`.github/workflows/android-e2e.yml`), но нет release сборок
+- ❌ Play Store / App Store конфигурация
+- ❌ Push-уведомления через FCM/APNs — есть нативные уведомления (`useNativeNotifications`), нет FCM/APNs интеграции
+- ✅ Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки — `useBiometricAuth.ts` хук с Tauri plugin invoke (блокер: Tauri v3 нужен для production)
+- ✅ Фоновая синхронизация (WorkManager / BackgroundTasks) — `backgroundFetch.ts` с Tauri plugin + web fallback (Periodic Sync API)
 
 ## 9. Технический долг (рефакторинг, не фичи) — ✅ завершён
 

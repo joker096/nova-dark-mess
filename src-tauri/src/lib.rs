@@ -100,7 +100,7 @@ async fn channel_rotate_epoch(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let builder = {
-    let mut b = tauri::Builder::default()
+    let b = tauri::Builder::default()
       .invoke_handler(tauri::generate_handler![
           anon_net::anon_socks_request,
           anon_net::anon_tor_check,
