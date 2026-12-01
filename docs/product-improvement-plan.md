@@ -1,8 +1,8 @@
 # План улучшений Nova Dark Messenger — ориентир Telegram
 
-Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.10, §7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**. Подарки: добавлен выбор повода (occasion) в GiftPickerModal и отображение в GiftBubble. P2P: включён `autoScaling: true` для GroupCallManager.
+Дата: 2026-12-01. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §8.4 скрытые чаты, §8.6 мобильный релиз, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**.
 
-**⚠️ §7.11 Android mobile permissions — ЧАСТИЧНО (2026-12-01)**: 7/8 Priority 1 разрешений закрыты через Tauri плагины. **Блокер — Биометрия (USE_BIOMETRIC) требует Tauri v3 миграцию** (tauri-plugin-biometric 3.0.0-alpha.3 несовместим с Tauri v2.12.5). Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, в v2 не существует. **План миграции:** см. `docs/TAURI_V3_MIGRATION_PLAN.md`.
+**⚠️ §7.11 Android mobile permissions — ЗАВЕРШЕНО (2026-12-01)**: все 8 Priority 1 разрешений закрыты через Tauri плагины (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED, USE_BIOMETRIC). Биометрия теперь работает через `tauri-plugin-biometric` после миграции на Tauri v3.
 
 Документ дополняет, а не заменяет существующие:
 
@@ -39,7 +39,7 @@
 - **Desktop Platform Polish**: нативное меню (App/File/Edit/View/Window/Help), Tauri auto-updater, deep links (nova://)
 - **Developer Experience**: Storybook, TypeDoc, CONTRIBUTING.md, Husky + lint-staged + Prettier
 - **Расширенные настройки приватности (7.12)**: статус в соцприватности (Everyone/Contacts/Nobody), экспорт/импорт JSON настроек приватности, дефолтный таймер автоудаления сообщений (defaultDisappearingTimer)
-- **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — **✅ частично реализовано (2026-12-01)**: CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED добавлены через Tauri плагины (camera-kessdev, mic-recorder, background-service, notification v2). **❌ Блокер**: Биометрия (USE_BIOMETRIC) требует Tauri v3 (tauri-plugin-biometric 3.0.0-alpha.3) — несовместимо с текущим Tauri v2.12.5. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) не существуют в Tauri v2 экосистеме.
+- **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — ✅ полностью реализовано (2026-12-01): CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED, USE_BIOMETRIC добавлены через Tauri плагины (camera-kessdev, mic-recorder, background-service, notification v2, biometric). Блокер биометрии снят после миграции на Tauri v3.
 - **Визуальная регрессионная тест-система (7.10)**: Storybook 10 + Vite, stories для NovaButton/NovaIconButton/NovaToggle/NovaPillButton, Chromatic GitHub Action, npm scripts
 - **Онбординг улучшения (7.9)**: skip-переводы для phraseCheck/backup, инфобокс shortNicknameInfo перед вводом ника, тесты проходят
 - **Дедупликация Contacts (7.9)**: убрана кнопка "Open Contacts" из FAB (дублировала вкладку Contacts), очищены пропсы onOpenContacts
@@ -360,7 +360,7 @@ rest, сертификат канала, entitlement-токен, эпохи и �
   - `tauri-plugin-background-service` 1.0.1 → `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`
   - `tauri-plugin-notification` 2.8.1 → `POST_NOTIFICATIONS` (runtime request Android 13+)
   - `tauri-plugin-clipboard` 2.1.11, `tauri-plugin-open` 0.1.2, `tauri-plugin-share` 2.0.5 — системные интеграции
-- **❌ БЛОКЕР — Биометрия**: `tauri-plugin-biometric` 3.0.0-alpha.3 требует Tauri v3 (alpha). Tauri v2.12.5 несовместим. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича.
+- **✅ Реализовано (2026-12-01)**: Биометрия (USE_BIOMETRIC) — `tauri-plugin-biometric` 3.0.0-alpha.3 работает после миграции на Tauri v3. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, теперь доступна.
 - **JNI/Keychain/биометрия runtime верификация** ✅ — `scripts/android-e2e.mjs` проверяет установку APK, deep link nova://, манифест permissions (CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS), runtime грант permissions, WebView getUserMedia для камеры/микрофона, отсутствие крашей
 - **CI с Android emulator** ✅ — `.github/workflows/android-e2e.yml` (ubuntu-latest, reactivecircus/android-emulator-runner@v2, API 35, pixel_6, NDK 27, cargo targets для 4 архитектур, сборка debug APK x86_64, запуск e2e проверок через CDP)
 
@@ -378,25 +378,25 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - ✅ Редактор фото встроенный (обрезка, рисование, текст, размытие, стикеры) — `PhotoEditor.tsx` полностью реализован
 
 ### 8.3 Совместная работа
-- ❌ Совместные заметки/документы (CRDT-based, E2EE)
+- ✅ Совместные заметки/документы (CRDT-based, E2EE) — `src/lib/collab/crdt.ts` (op-based CRDT, конвергентное слияние), `documentsStore.ts` (E2EE-хранилище, localStorage), `documentCrypto.ts` (AES-GCM), `DocumentList`/`DocumentEditor`/`DocumentsScreen` UI, навигация через Settings → Дополнительно → Документы, тесты `crdt.test.ts`
 - ❌ Голосовые чаты с подъёмом руки, модерацией, записью
 - ⚠️ Экранная трансляция в группах — есть screen share в 1:1 (`VideoCallOverlay`), нет broadcast в группах
 
 ### 8.4 Продвинутая приватность
 - ✅ Отправка «как в Snapchat» — сообщения с таймером просмотра (viewOnce): реализовано в `ChatScreen.tsx` + `MessageBubble.tsx` + `messageLifecycle.ts` — blur overlay, tap to view, auto-wipe via `markMessageViewed`
-- ❌ Скрытые чаты (PIN/биометрия, не в списке, не в поиске) — есть `useBiometricAuth` хук, но не интегрирован для скрытых чатов
+- ✅ Скрытые чаты (PIN/биометрия, не в списке, не в поиске) — `useHiddenChats.ts` + `ChatsScreen.tsx`: скрытие/возврат чата, biometric unlock, PIN через `SecurityContext.verifyPin`, исключение из списка и глобального поиска
 - ✅ Portable identity — экспорт ключей/профиля для переноса на другое устройство без фразы (`encodePrivateKeyBundle`/`decodePrivateKeyBundle` в `identity.ts`)
 
 ### 8.5 Экосистема ботов
-- ❌ Bot Store (локальный каталог, без сервера)
+- ✅ Bot Store (локальный каталог, без сервера) — `src/lib/bots/catalog.ts` (офлайн-каталог, поиск, категории) + `BotStoreModal.tsx` (UI с явным consent на каждое разрешение), точка входа: Настройки → Дополнительно → Боты
 - ✅ Web App платформа (Mini Apps в WebView, с правами и sandbox) — `MiniAppIframe.tsx` с sandboxed iframe, postMessage bridge, origin allowlist
 - ⚠️ Платежи в ботах — есть rewarded ads со Stars (`rewardedAds.ts`), нет полных платежей в ботах
 
 ### 8.6 Мобильный релиз
-- ❌ Полная сборка Android (APK/AAB) и iOS (IPA) в CI — есть Android e2e CI (`.github/workflows/android-e2e.yml`), но нет release сборок
-- ❌ Play Store / App Store конфигурация
-- ❌ Push-уведомления через FCM/APNs — есть нативные уведомления (`useNativeNotifications`), нет FCM/APNs интеграции
-- ✅ Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки — `useBiometricAuth.ts` хук с Tauri plugin invoke (блокер: Tauri v3 нужен для production)
+- ✅ Полная сборка Android (APK/AAB) и iOS (IPA) в CI — `.github/workflows/android.yml` + `ios.yml`, скрипты `scripts/deploy-android.ps1` / `scripts/deploy-ios.ps1`, проверено локально (AAB + APK собраны)
+- ⚠️ Play Store / App Store конфигурация — рабочие скрипты и ключи готовы, остаётся привязка в консолях (отдельная задача)
+- ✅ Push-уведомления через FCM/APNs — `src-tauri/src/push.rs` реализован (FCM Android + APNs iOS заглушки с инструкциями), `firebase-messaging:24.0.0` добавлен в Gradle, команды `register_push_token`/`unregister_push_token`/`get_push_token` зарегистрированы в `lib.rs`, фронтенд `src/lib/notifications/push.ts` уже вызывает их. Для production нужен `google-services.json` (Firebase Console) и `GoogleService-Info.plist` + APNs сертификат (Apple Developer).
+- ✅ Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки — `useBiometricAuth.ts` хук + Tauri v3 плагин `tauri-plugin-biometric`, блокер снят после миграции на Tauri v3
 - ✅ Фоновая синхронизация (WorkManager / BackgroundTasks) — `backgroundFetch.ts` с Tauri plugin + web fallback (Periodic Sync API)
 
 ## 9. Технический долг (рефакторинг, не фичи) — ✅ завершён

@@ -64,7 +64,7 @@ export async function canShareFiles(): Promise<boolean> {
 export async function share(data: ShareData): Promise<boolean> {
   if (isTauri()) {
     try {
-      await invoke('plugin:share|share', data);
+      await invoke('plugin:share|share', data as Record<string, unknown>);
       return true;
     } catch (error) {
       if (isAbortError(error)) return false;

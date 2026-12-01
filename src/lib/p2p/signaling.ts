@@ -26,7 +26,9 @@ export type SignalingMessageType =
   | 'group-call-hand'
   | 'group-call-mute'
   | 'group-call-kick'
-  | 'group-call-hands-lowered';
+  | 'group-call-hands-lowered'
+  | 'group-call-recording-started'
+  | 'group-call-recording-stopped';
 
 export interface SignalingMessage {
   type: SignalingMessageType;

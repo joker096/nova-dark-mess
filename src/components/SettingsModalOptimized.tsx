@@ -27,7 +27,8 @@ interface SettingsModalOptimizedProps {
   onOpenAnalytics?: () => void;
   onOpenSites?: () => void;
   onOpenMeshMap?: () => void;
-  getBotSession?: () => any;
+  onOpenDocuments?: () => void;
+  getBotSession?: () => BotSession;
   pendingBotInstall?: { id: string; startPayload?: string } | null;
   onBotInstallHandled?: () => void;
   onOpenBotChat?: (botId: string) => void;
@@ -39,12 +40,14 @@ const TabContent = React.memo(function TabContent({
   onOpenAnalytics,
   onOpenSites,
   onOpenMeshMap,
+  onOpenDocuments,
   navigate,
 }: {
   activeTab: string;
   onOpenAnalytics?: () => void;
   onOpenSites?: () => void;
   onOpenMeshMap?: () => void;
+  onOpenDocuments?: () => void;
   navigate?: (screen: ScreenId, params?: any) => void;
 }) {
   const tabs = getSettingsTabs();
@@ -66,6 +69,7 @@ const TabContent = React.memo(function TabContent({
           onOpenAnalytics={onOpenAnalytics}
           onOpenSites={onOpenSites}
           onOpenMeshMap={onOpenMeshMap}
+          onOpenDocuments={onOpenDocuments}
           navigate={navigate}
         />
       </Suspense>
@@ -79,6 +83,7 @@ function SettingsModalInner({
   onOpenAnalytics,
   onOpenSites,
   onOpenMeshMap,
+  onOpenDocuments,
   getBotSession,
   navigate,
 }: SettingsModalOptimizedProps) {
@@ -217,6 +222,7 @@ function SettingsModalInner({
               onOpenAnalytics={onOpenAnalytics}
               onOpenSites={onOpenSites}
               onOpenMeshMap={onOpenMeshMap}
+              onOpenDocuments={onOpenDocuments}
               navigate={navigate}
             />
           </SearchFilter>
@@ -234,6 +240,7 @@ export const SettingsModalOptimized: React.FC<SettingsModalOptimizedProps> = ({
   onOpenAnalytics,
   onOpenSites,
   onOpenMeshMap,
+  onOpenDocuments,
   getBotSession,
   pendingBotInstall: _pendingBotInstall,
   onBotInstallHandled: _onBotInstallHandled,
@@ -247,6 +254,7 @@ export const SettingsModalOptimized: React.FC<SettingsModalOptimizedProps> = ({
       onOpenAnalytics={onOpenAnalytics}
       onOpenSites={onOpenSites}
       onOpenMeshMap={onOpenMeshMap}
+      onOpenDocuments={onOpenDocuments}
       getBotSession={getBotSession}
       navigate={navigate}
     />

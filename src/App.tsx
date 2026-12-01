@@ -71,6 +71,9 @@ const SavedMessagesScreen = lazy(() =>
 const RewardsScreen = lazy(() =>
   import('./components/RewardsScreen').then((m) => ({ default: m.RewardsScreen })),
 );
+const DocumentsScreen = lazy(() =>
+  import('./components/collab/DocumentsScreen').then((m) => ({ default: m.DocumentsScreen })),
+);
 const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
@@ -568,6 +571,7 @@ export default function App() {
       else if (screen === 'anonymous' || screen === 'contacts') setActiveBottomTab('contacts');
       else if (screen === 'profile') setActiveBottomTab('profile');
       else if (screen === 'saved') setActiveBottomTab('saved');
+      else if (screen === 'documents') setActiveBottomTab('saved');
       else if (screen === 'sites' || screen === 'analytics' || screen === 'mesh-map') {
         // These open as modals/full screens, keep current tab
       }
@@ -1013,6 +1017,12 @@ return () => {
       case 'rewards':
         return (
           <RewardsScreen
+            onBack={goBack}
+          />
+        );
+      case 'documents':
+        return (
+          <DocumentsScreen
             onBack={goBack}
           />
         );
@@ -1477,6 +1487,7 @@ return () => {
                     navigate('chat', { chatId: botId });
                   }}
                   onOpenMeshMap={() => navigate('mesh-map')}
+                  onOpenDocuments={() => navigate('documents')}
                   navigate={navigate}
                 />
               )}
@@ -1598,6 +1609,7 @@ return () => {
               navigate('chat', { chatId: botId });
             }}
             onOpenMeshMap={() => navigate('mesh-map')}
+            onOpenDocuments={() => navigate('documents')}
             navigate={navigate}
           />
         </Suspense>

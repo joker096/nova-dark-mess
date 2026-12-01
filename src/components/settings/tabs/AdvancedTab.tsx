@@ -12,9 +12,11 @@ import { useBotSession } from '../../../hooks/useBotSession';
 import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
 import { BotAnalyticsScreen } from '../BotAnalyticsScreen';
+import { BotStoreModal } from '../BotStoreModal';
 import { GiftShelf } from '../../chat/GiftShelf';
 import { CollectibleSeriesAdmin } from '../CollectibleSeriesAdmin';
 import { IconGift as Gift } from '@tabler/icons-react';
+import { IconBuildingStore as StoreIcon } from '@tabler/icons-react';
 import {
   IconChevronRight as ChevronRightIcon,
   IconCheck as Check,
@@ -47,11 +49,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   onOpenAnalytics,
   onOpenSites,
   onOpenMeshMap,
+  onOpenDocuments,
   navigate: _navigate,
 }: {
   onOpenAnalytics?: () => void;
   onOpenSites?: () => void;
   onOpenMeshMap?: () => void;
+  onOpenDocuments?: () => void;
   navigate?: (screen: ScreenId, params?: any) => void;
 }) {
   const { t } = useLanguage();
@@ -69,6 +73,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [peerFingerprintInput, setPeerFingerprintInput] = useState('');
   const [gatewayUrlInput, setGatewayUrlInput] = useState('');
   const [showBotAnalytics, setShowBotAnalytics] = useState<string | null>(null);
+  const [showBotStore, setShowBotStore] = useState(false);
   const [showCustomEmojiManager, setShowCustomEmojiManager] = useState(false);
   const [showGiftShelf, setShowGiftShelf] = useState(false);
   const [showCollectibleAdmin, setShowCollectibleAdmin] = useState(false);
@@ -275,6 +280,14 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         icon={<BugIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
+          <SettingsTile
+            icon={<StoreIcon className="w-4 h-4" />}
+            label={t('bot.store', { defaultValue: 'Bot Store' })}
+            description={t('bot.storeOpenDesc', { defaultValue: 'Browse curated bots that run locally on your device' })}
+            onClick={() => setShowBotStore(true)}
+            badge={<StoreIcon className="w-4 h-4" />}
+            testId="settings-bot-store"
+          />
           {loadingBots ? (
             <div className="flex items-center justify-center py-4">
               <div className="w-6 h-6 border-2 border-[var(--nova-accent-color)] border-t-transparent rounded-full animate-spin" />
@@ -584,6 +597,22 @@ export const AdvancedTab = React.memo(function AdvancedTab({
       </SettingsSection>
 
       <SettingsSection
+        title={t('documents.title')}
+        icon={<Document className="w-3.5 h-3.5" />}
+      >
+        <div className="px-1 py-2 space-y-2">
+          <SettingsTile
+            icon={<Document className="w-4 h-4" />}
+            label={t('documents.title')}
+            description={t('documents.openDesc')}
+            onClick={onOpenDocuments ?? (() => {})}
+            badge={<ChevronRightIcon className="w-4 h-4" />}
+            testId="settings-documents"
+          />
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
         title={t('settings.debug')}
         icon={<BugIcon className="w-3.5 h-3.5" />}
       >
@@ -741,6 +770,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
           onClose={() => setShowAdPreferences(false)}
         />
       )}
+
+      <BotStoreModal
+        isOpen={showBotStore}
+        onClose={() => setShowBotStore(false)}
+        getBotSession={() => session}
+        onInstalled={loadBots}
+      />
     </>
   );
 });

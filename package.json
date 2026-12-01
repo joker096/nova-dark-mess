@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "dev:preflight": "node scripts/dev-preflight.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "pretauri:dev:android": "node scripts/dev-preflight.mjs",
     "tauri:dev:android": "tauri android dev",
     "tauri:build:android": "tauri android build",
     "posttauri:build:android": "node scripts/copy-android-bundle.mjs",
