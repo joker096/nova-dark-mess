@@ -2,6 +2,33 @@ mod anon_net;
 mod keychain;
 mod push;
 
+#[cfg(target_os = "android")]
+mod background_service {
+    use tauri_plugin_background_service::{BackgroundService, ServiceContext, ServiceError, ServiceFactory};
+    use tauri::Runtime;
+    use async_trait::async_trait;
+
+    /// Minimal background service that does nothing but keeps the foreground service alive.
+    pub struct NoopBackgroundService;
+
+    #[async_trait]
+    impl<R: Runtime> BackgroundService<R> for NoopBackgroundService {
+        async fn init(&mut self, _ctx: &ServiceContext<R>) -> Result<(), ServiceError> {
+            Ok(())
+        }
+
+        async fn run(&mut self, ctx: &ServiceContext<R>) -> Result<(), ServiceError> {
+            // Just wait for shutdown signal
+            ctx.shutdown.cancelled().await;
+            Ok(())
+        }
+    }
+
+    pub fn background_service_factory() -> impl Fn() -> NoopBackgroundService + Send + Sync {
+        || NoopBackgroundService
+    }
+}
+
 
 
 /// Bring the hidden main window back from the tray.
@@ -132,12 +159,10 @@ pub fn run() {
     #[cfg(target_os = "android")]
     {
       b = b
-        .plugin(tauri_plugin_clipboard::init())
-        .plugin(tauri_plugin_open::init())
         .plugin(tauri_plugin_share::init())
         .plugin(tauri_plugin_camera::init())
         .plugin(tauri_plugin_mic_recorder::init())
-        .plugin(tauri_plugin_background_service::init());
+        .plugin(tauri_plugin_background_service::init_with_service(background_service::background_service_factory()));
     }
 
     b

@@ -8,6 +8,9 @@ import { Typography } from '../../../lib/ui';
 import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon, IconMoodPlus as SmilePlus } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences, type LocalAdPreferences } from '../../../lib/ads/localAds';
+import { encryptPortableIdentity, decryptPortableIdentity } from '../../../lib/collab/portableIdentity';
+import type { PortableIdentity } from '../../../types/messenger';
+import { saveStoredIdentity } from '../../../lib/storage/identityStore';
 import { useBotSession } from '../../../hooks/useBotSession';
 import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
@@ -24,6 +27,8 @@ import {
   IconRotate as RotateCcw,
   IconBan as Ban,
   IconX as XIcon2,
+  IconDownload as DownloadIcon,
+  IconUpload as UploadIcon,
 } from '@tabler/icons-react';
 
 const mockLogs = [
@@ -130,6 +135,53 @@ export const AdvancedTab = React.memo(function AdvancedTab({
       setAboutMsg('Seed phrase copied to clipboard');
     } catch { /* noop */ }
   }, [identity]);
+
+  const [exportPortable, setExportPortable] = useState<string | null>(null);
+  const [importPortable, setImportPortable] = useState<File | null>(null);
+  const [exportPassphrase, setExportPassphrase] = useState('');
+  const [importPassphrase, setImportPassphrase] = useState('');
+
+  const handleExportPortableIdentity = async () => {
+    if (!identity) return;
+    const pass = window.prompt(t('settings.portableIdentitySetPassphrase', { defaultValue: 'Set a passphrase to protect your exported identity' }));
+    if (!pass) return;
+    try {
+      const portable = await encryptPortableIdentity(identity, pass);
+      const blob = new Blob([JSON.stringify(portable, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nova_identity_${identity.fingerprint.slice(0, 12)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setAboutMsg(t('settings.portableIdentityExported', { defaultValue: 'Identity exported' }));
+    } catch (e) {
+      setAboutMsg(t('settings.portableIdentityError', { defaultValue: 'Export failed: ' }) + String(e));
+    }
+  };
+
+  const handleImportPortableIdentity = async () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    const promise = new Promise<File | null>((resolve) => {
+      input.onchange = () => resolve(input.files?.[0] ?? null);
+    });
+    input.click();
+    const file = await promise;
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const portable = JSON.parse(text) as PortableIdentity;
+      const restored = await decryptPortableIdentity(portable, importPassphrase);
+      await saveStoredIdentity(restored);
+      setAboutMsg(t('settings.portableIdentityImported', { defaultValue: 'Identity imported. Restart the app to switch.' }));
+    } catch (e) {
+      setAboutMsg(t('settings.portableIdentityError', { defaultValue: 'Import failed: ' }) + String(e));
+    }
+  };
 
   const loadBots = useCallback(async () => {
     try {
@@ -531,6 +583,22 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             onClick={handleCopySeedPhrase}
             badge={<CopyIcon className="w-4 h-4" />}
             testId="settings-show-seed-phrase"
+          />
+          <SettingsTile
+            icon={<DownloadIcon className="w-4 h-4" />}
+            label={t('settings.portableIdentityExport')}
+            description={t('settings.portableIdentityExportDesc')}
+            onClick={handleExportPortableIdentity}
+            badge={<ChevronRightIcon className="w-4 h-4" />}
+            testId="settings-portable-identity-export"
+          />
+          <SettingsTile
+            icon={<UploadIcon className="w-4 h-4" />}
+            label={t('settings.portableIdentityImport')}
+            description={t('settings.portableIdentityImportDesc')}
+            onClick={handleImportPortableIdentity}
+            badge={<ChevronRightIcon className="w-4 h-4" />}
+            testId="settings-portable-identity-import"
           />
         </div>
       </SettingsSection>

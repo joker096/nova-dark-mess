@@ -174,6 +174,10 @@ export const ChatsScreen = forwardRef<
   const [pinnedChatIds, setPinnedChatIds] = useState<Set<string>>(() => {
     return new Set(MOCK_CHATS.filter((c) => c.isPinned).map((c) => c.id));
   });
+  const [hiddenChatIds, setHiddenChatIds] = useState<Set<string>>(
+    new Set(),
+  );
+  const [hiddenUnlocked, setHiddenUnlocked] = useState(false);
 
   // User-imported contacts (VCF import), persisted on this device.
   const [importedContacts, setImportedContacts] = useState<ParsedContact[]>(() =>
@@ -476,7 +480,9 @@ export const ChatsScreen = forwardRef<
     if (!currentFolder) return MOCK_CHATS;
     let result: ChatItem[];
     if (currentFolder.id === "all" || currentFolder.filterType === "all") {
-      result = MOCK_CHATS.filter((c) => !archivedChatIds.has(c.id));
+      result = MOCK_CHATS.filter(
+        (c) => !archivedChatIds.has(c.id) && !hiddenChatIds.has(c.id),
+      );
     } else if (currentFolder.id === "archive") {
       result = MOCK_CHATS.filter((c) => archivedChatIds.has(c.id));
     } else if (currentFolder.filterType === "direct") {
@@ -554,6 +560,8 @@ export const ChatsScreen = forwardRef<
     if (!searchQuery.trim()) return [];
     const query = searchQuery.toLowerCase().trim();
     const chatMatches = MOCK_CHATS.filter((chat) => {
+      // Hidden chats are excluded from search until unlocked
+      if (hiddenChatIds.has(chat.id)) return false;
       // 1. Matches contact / channel / group name
       const nameMatch = chat.name.toLowerCase().includes(query);
       // 2. Matches message preview snippet
@@ -668,6 +676,15 @@ export const ChatsScreen = forwardRef<
 
   const handlePinToggle = (chatId: string) => {
     setPinnedChatIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(chatId)) next.delete(chatId);
+      else next.add(chatId);
+      return next;
+    });
+  };
+
+  const handleHiddenToggle = (chatId: string) => {
+    setHiddenChatIds((prev) => {
       const next = new Set(prev);
       if (next.has(chatId)) next.delete(chatId);
       else next.add(chatId);
@@ -1182,6 +1199,8 @@ export const ChatsScreen = forwardRef<
                             }}
                             onPinToggle={() => handlePinToggle(chat.id)}
                             onArchiveToggle={() => handleArchiveToggle(chat.id)}
+                            onHiddenToggle={() => handleHiddenToggle(chat.id)}
+                            isHidden={hiddenChatIds.has(chat.id)}
                             onMuteToggle={() => handleMuteToggle(chat.id)}
                             onDelete={() => handleDeleteChat(chat.id)}
                             onApproveJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, true)}

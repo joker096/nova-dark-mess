@@ -2539,6 +2539,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       localFingerprint: identity?.fingerprint || '',
       localName: account.displayName,
       localAvatar: account.avatar,
+      hostFingerprint: identity?.fingerprint || '',
       mode,
       signalingUrl: resolveSignalingUrl(),
       signaling: callSignalingRef.current ?? undefined,

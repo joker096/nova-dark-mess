@@ -23,17 +23,25 @@ export interface GroupCallParticipant {
   isMuted: boolean;
   isCameraOff: boolean;
   isScreenSharing: boolean;
+  /** Hand is raised (request to speak). */
+  isHandRaised: boolean;
+  /** Timestamp when the hand was raised. */
+  handRaisedAt?: number;
   stream?: MediaStream;
   screenStream?: MediaStream;
   connectionStatus: 'connecting' | 'connected' | 'failed' | 'disconnected';
   /** Transport mode for this participant's connection */
   transportMode?: GroupCallTransportMode;
+  /** Role in the call. Only the host can moderate. */
+  role: 'host' | 'member';
 }
 
 export interface GroupCallOptions {
   localFingerprint: string;
   localName: string;
   localAvatar?: string;
+  /** Fingerprint of the call host (the only peer allowed to moderate). */
+  hostFingerprint: string;
   mode: MediaCallMode;
   signalingUrl?: string;
   signaling?: P2PSignalingClient;
@@ -61,6 +69,12 @@ export interface GroupCallOptions {
   onLocalScreenStream?: (stream: MediaStream) => void;
   /** Called when error occurs */
   onError?: (error: Error) => void;
+  /** Called when a participant raises or lowers their hand. */
+  onHandChange?: (fingerprint: string, raised: boolean) => void;
+  /** Host-only: mute a remote participant's microphone. */
+  onMuteParticipant?: (fingerprint: string) => void;
+  /** Host-only: remove a participant from the call. */
+  onKickParticipant?: (fingerprint: string) => void;
 }
 
 type ParticipantMap = Map<string, GroupCallParticipant>;
@@ -89,6 +103,9 @@ export class GroupCallManager {
   private readonly participantsListeners = new Set<
     (participants: Map<string, GroupCallParticipant>) => void
   >();
+  private readonly handChangeListeners = new Set<(fingerprint: string, raised: boolean) => void>();
+  private readonly muteParticipantListeners = new Set<(fingerprint: string) => void>();
+  private readonly kickParticipantListeners = new Set<(fingerprint: string) => void>();
   private readonly localStreamListeners = new Set<(stream: MediaStream) => void>();
   private readonly localScreenStreamListeners = new Set<(stream: MediaStream) => void>();
 
@@ -102,6 +119,15 @@ export class GroupCallManager {
     this.options = options;
     this.initializeLocalParticipant();
     this.initializeScaling();
+
+    // Forward constructor callbacks to the public listener sets so both
+    // styles (options callbacks and .onX subscriptions) work.
+    this.options.onHandChange &&
+      this.handChangeListeners.add(this.options.onHandChange);
+    this.options.onMuteParticipant &&
+      this.muteParticipantListeners.add(this.options.onMuteParticipant);
+    this.options.onKickParticipant &&
+      this.kickParticipantListeners.add(this.options.onKickParticipant);
   }
 
   private async initializeScaling(): Promise<void> {
@@ -252,8 +278,10 @@ export class GroupCallManager {
       isLocal: true,
       isMuted: false,
       isCameraOff: this.options.mode === 'voice',
+      isHandRaised: false,
       isScreenSharing: false,
       connectionStatus: 'connected',
+      role: this.options.localFingerprint === this.options.hostFingerprint ? 'host' : 'member',
     });
   }
 
@@ -280,8 +308,10 @@ export class GroupCallManager {
         isLocal: false,
         isMuted: false,
         isCameraOff: true,
+        isHandRaised: false,
         isScreenSharing: false,
         connectionStatus: 'connecting',
+        role: 'member',
       };
       this.participants.set(fingerprint, participant);
       // Evaluate scaling when new participant joins
@@ -386,18 +416,23 @@ export class GroupCallManager {
     const _channel = this.getOrCreateChannel(peerFingerprint);
 
     try {
-      if (msg.type === 'group-call-invite') {
+        if (msg.type === 'group-call-invite') {
         // Someone is inviting us to a group call
         const payload = msg.payload as {
           callId: string;
           mode: MediaCallMode;
           transportMode?: GroupCallTransportMode;
-          participants: Array<{ fingerprint: string; name: string; avatar?: string }>;
+          hostFingerprint?: string;
+          participants: Array<{ fingerprint: string; name: string; avatar?: string; role?: 'host' | 'member' }>;
         };
 
         // Update transport mode if provided
         if (payload.transportMode) {
           this.currentTransportMode = payload.transportMode;
+        }
+        if (payload.hostFingerprint) {
+          // Cast is safe: options is mutable during setup
+          (this.options as GroupCallOptions).hostFingerprint = payload.hostFingerprint;
         }
 
         if (this.status === 'idle') {
@@ -406,7 +441,17 @@ export class GroupCallManager {
           for (const p of payload.participants) {
             if (p.fingerprint !== this.options.localFingerprint) {
               this.getOrCreateParticipant(p.fingerprint, p.name, p.avatar);
+              if (p.role) {
+                const participant = this.participants.get(p.fingerprint);
+                if (participant) participant.role = p.role;
+              }
             }
+          }
+          // Set local role based on host fingerprint
+          const local = this.participants.get(this.options.localFingerprint);
+          if (local) {
+            local.role =
+              this.options.localFingerprint === this.options.hostFingerprint ? 'host' : 'member';
           }
           this.emitParticipantsChange();
         }
@@ -428,6 +473,36 @@ export class GroupCallManager {
       } else if (msg.type === 'group-call-end') {
         // Call ended by host
         this.end();
+      } else if (msg.type === 'group-call-hand') {
+        const payload = msg.payload as { raised: boolean; handRaisedAt?: number };
+        this.updateParticipant(peerFingerprint, {
+          isHandRaised: !!payload.raised,
+          handRaisedAt: payload.handRaisedAt,
+        });
+        this.options.onHandChange?.(peerFingerprint, !!payload.raised);
+      } else if (msg.type === 'group-call-mute') {
+        // Host asked us to mute
+        const isHost = msg.senderFingerprint === this.options.hostFingerprint;
+        if (isHost && peerFingerprint === this.options.localFingerprint) {
+          this.setMicrophoneEnabled(false);
+        }
+      } else if (msg.type === 'group-call-kick') {
+        // Host kicked us
+        const isHost = msg.senderFingerprint === this.options.hostFingerprint;
+        if (isHost && peerFingerprint === this.options.localFingerprint) {
+          this.end();
+        }
+      } else if (msg.type === 'group-call-hands-lowered') {
+        const isHost = msg.senderFingerprint === this.options.hostFingerprint;
+        if (isHost && peerFingerprint === this.options.localFingerprint) {
+          const participant = this.participants.get(this.options.localFingerprint);
+          if (participant?.isHandRaised) {
+            participant.isHandRaised = false;
+            participant.handRaisedAt = undefined;
+            this.emitParticipantsChange();
+            this.options.onHandChange?.(this.options.localFingerprint, false);
+          }
+        }
       }
     } catch (error) {
       console.error('[GroupCall] Signaling error:', error);
@@ -491,6 +566,19 @@ export class GroupCallManager {
       targetFingerprint,
       payload,
     });
+  }
+
+  private async sendSignalingToAll(type: string, payload: any): Promise<void> {
+    const signaling = this.ensureSignaling();
+    for (const fingerprint of this.participants.keys()) {
+      if (fingerprint === this.options.localFingerprint) continue;
+      await signaling.sendSignal({
+        type: type as any,
+        senderFingerprint: this.options.localFingerprint,
+        targetFingerprint: fingerprint,
+        payload,
+      });
+    }
   }
 
   private closePeerConnection(peerFingerprint: string): void {
@@ -557,9 +645,10 @@ export class GroupCallManager {
         callId: `call_${Date.now()}`,
         mode: this.options.mode,
         transportMode: this.currentTransportMode,
+        hostFingerprint: this.options.hostFingerprint,
         participants: [
-          { fingerprint: this.options.localFingerprint, name: this.options.localName, avatar: this.options.localAvatar },
-          ...participantInfos,
+          { fingerprint: this.options.localFingerprint, name: this.options.localName, avatar: this.options.localAvatar, role: 'host' },
+          ...participantInfos.map(p => ({ ...p, role: 'member' as const })),
         ],
       });
     }
@@ -697,6 +786,59 @@ export class GroupCallManager {
     }
   }
 
+  /** Raise or lower the local hand. */
+  public setHandRaised(raised: boolean): void {
+    const local = this.participants.get(this.options.localFingerprint);
+    if (!local) return;
+    local.isHandRaised = raised;
+    local.handRaisedAt = raised ? Date.now() : undefined;
+    this.emitParticipantsChange();
+    this.options.onHandChange?.(this.options.localFingerprint, raised);
+    // Signal to other peers
+    void this.sendSignalingToAll(
+      'group-call-hand',
+      { raised, handRaisedAt: local.handRaisedAt },
+    );
+  }
+
+  /** Host only: mute a participant's microphone (signals the peer to mute). */
+  public muteParticipant(fingerprint: string): void {
+    const participant = this.participants.get(fingerprint);
+    if (!participant || participant.role !== 'member') return;
+    const isHost = this.options.localFingerprint === this.options.hostFingerprint;
+    if (!isHost) return;
+    participant.isMuted = true;
+    this.emitParticipantsChange();
+    this.options.onMuteParticipant?.(fingerprint);
+    void this.sendSignaling(fingerprint, 'group-call-mute', {});
+  }
+
+  /** Host only: kick a participant from the call. */
+  public kickParticipant(fingerprint: string): void {
+    const participant = this.participants.get(fingerprint);
+    if (!participant || participant.role !== 'member') return;
+    const isHost = this.options.localFingerprint === this.options.hostFingerprint;
+    if (!isHost) return;
+    this.removeParticipant(fingerprint);
+    this.options.onKickParticipant?.(fingerprint);
+    void this.sendSignaling(fingerprint, 'group-call-kick', {});
+  }
+
+  /** Lower all hands (host only). */
+  public lowerAllHands(): void {
+    const isHost = this.options.localFingerprint === this.options.hostFingerprint;
+    if (!isHost) return;
+    for (const [fingerprint, participant] of this.participants) {
+      if (fingerprint === this.options.localFingerprint) continue;
+      if (participant.isHandRaised) {
+        participant.isHandRaised = false;
+        participant.handRaisedAt = undefined;
+      }
+    }
+    this.emitParticipantsChange();
+    void this.sendSignalingToAll('group-call-hands-lowered', {});
+  }
+
   /** End the group call */
   public end(): void {
     if (this.status === 'ended') return;
@@ -795,6 +937,21 @@ export class GroupCallManager {
   ): () => void {
     this.participantsListeners.add(listener);
     return () => this.participantsListeners.delete(listener);
+  }
+
+  public onHandChange(listener: (fingerprint: string, raised: boolean) => void): () => void {
+    this.handChangeListeners.add(listener);
+    return () => this.handChangeListeners.delete(listener);
+  }
+
+  public onMuteParticipant(listener: (fingerprint: string) => void): () => void {
+    this.muteParticipantListeners.add(listener);
+    return () => this.muteParticipantListeners.delete(listener);
+  }
+
+  public onKickParticipant(listener: (fingerprint: string) => void): () => void {
+    this.kickParticipantListeners.add(listener);
+    return () => this.kickParticipantListeners.delete(listener);
   }
 
   public onLocalStream(listener: (stream: MediaStream) => void): () => void {

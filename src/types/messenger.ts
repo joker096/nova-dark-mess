@@ -148,6 +148,8 @@ export interface ChatItem {
   isPinned?: boolean;
   isChannel?: boolean;
   isBot?: boolean;
+  /** Hidden chat: excluded from chat list and search until PIN/biometric unlock. */
+  isHidden?: boolean;
   type: 'direct' | 'group' | 'channel';
   category?: string;
   members?: string[];
@@ -483,5 +485,14 @@ export interface SharedDocument {
 export interface SharedDocumentDraft {
   title: string;
   content?: string;
+}
+
+/** Portable identity package for moving to another device without a phrase. */
+export interface PortableIdentity {
+  version: 1;
+  exportedAt: number;
+  fingerprint: string;
+  /** Encrypted JSON of the full UserIdentity (AES-GCM, key derived from export passphrase). */
+  enc: { iv: string; ct: string; salt: string };
 }
 

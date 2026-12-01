@@ -3688,6 +3688,8 @@
     "restore": "Восстановить",
     "restoreBackup": "Восстановить бэкап",
     "restoreBackupDesc": "Восстановить из зашифрованного бэкапа Google Drive",
+    "testRestoreBackup": "Тест восстановления бэкапа",
+    "testRestoreBackupDesc": "Проверить, что .nova-backup файл расшифровывается вашим паролем, без восстановления",
     "retry": "Повторить",
     "retryAll": "Повторить все",
     "retrying": "Повторная попытка...",
