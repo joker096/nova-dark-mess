@@ -125,6 +125,134 @@ const impressions = new EntityStore('impressions');
 
 export { campaigns, creatives, impressions, EntityStore, randomToken, nowMs, nowIso };
 
+const promotedChannels = new EntityStore('promoted_channels');
+
+export function createPromotedChannel(data) {
+  return promotedChannels.create({
+    ...data,
+    status: data.status || 'active',
+    created_at: data.created_at || nowIso(),
+  });
+}
+
+export function getPromotedChannel(id) {
+  return promotedChannels.get(id);
+}
+
+export function listPromotedChannels(limit = 10, offset = 0) {
+  const all = promotedChannels.list()
+    .filter((c) => c.status === 'active')
+    .sort((a, b) => (b.priority || 0) - (a.priority || 0))
+    .slice(offset, offset + limit);
+  return all;
+}
+
+export function getPromotedChannelsStats(channelId, from, to) {
+  // Could track clicks/conversions for promoted channels
+  return { clicks: 0, conversions: 0 };
+}
+
+const payoutAccounts = new EntityStore('payout_accounts');
+const payouts = new EntityStore('payouts');
+
+export function createPayoutAccount(data) {
+  return payoutAccounts.create({
+    ...data,
+    status: data.status || 'pending_verification',
+    created_at: data.created_at || nowIso(),
+  });
+}
+
+export function getPayoutAccount(id) {
+  return payoutAccounts.get(id);
+}
+
+export function getPayoutAccountByChannel(channelId) {
+  return payoutAccounts.list().find((a) => a.channel_id === channelId);
+}
+
+export function createPayout(data) {
+  return payouts.create({
+    ...data,
+    status: data.status || 'pending',
+    created_at: data.created_at || nowIso(),
+  });
+}
+
+export function getPayout(id) {
+  return payouts.get(id);
+}
+
+export function listPayoutsByChannel(channelId) {
+  return payouts.list().filter((p) => p.channel_id === channelId);
+}
+
+export function updatePayoutStatus(id, status, txid = null) {
+  const patch = { status, updated_at: nowIso() };
+  if (txid) patch.txid = txid;
+  return payouts.set(id, patch);
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// 3% Advertising Tax (Рекламный сбор) — Government Decree No. 1224
+// ──────────────────────────────────────────────────────────────────────
+
+const AD_TAX_RATE = 0.03; // 3%
+
+export function calculateAdTax(revenueCents) {
+  // Tax is 3% of revenue, rounded to kopecks
+  return Math.round((revenueCents / 100) * AD_TAX_RATE * 100);
+}
+
+export function calculateNetRevenue(revenueCents) {
+  const tax = calculateAdTax(revenueCents);
+  return revenueCents - tax;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Blogger Registry (Реестр блогеров РКН) — for channels 10,000+
+// ──────────────────────────────────────────────────────────────────────
+
+const BLOGGER_REGISTRY_KEY = 'blogger_registry';
+const bloggerRegistry = new EntityStore(BLOGGER_REGISTRY_KEY);
+
+export function checkBloggerRegistry(channelId, channelName, subscribers) {
+  const existing = bloggerRegistry.get(channelId);
+  if (existing) {
+    return { ...existing, checked_at: nowIso() };
+  }
+
+  const requiresRegistration = subscribers >= 10000;
+  const entry = {
+    id: channelId,
+    channel_id: channelId,
+    channel_name: channelName,
+    subscribers,
+    registered_at: nowIso(),
+    status: requiresRegistration ? 'pending' : 'not_required',
+    checked_at: nowIso(),
+  };
+
+  bloggerRegistry.create(entry);
+  return entry;
+}
+
+export function updateBloggerRegistryStatus(channelId, status, registryNumber) {
+  const existing = bloggerRegistry.get(channelId);
+  if (!existing) return null;
+  const updated = { ...existing, status, registry_number: registryNumber, checked_at: nowIso() };
+  bloggerRegistry.set(channelId, updated);
+  return updated;
+}
+
+export function getBloggerRegistryStatus(channelId) {
+  return bloggerRegistry.get(channelId) || null;
+}
+
+export function listBloggerRegistry() {
+  return bloggerRegistry.list();
+}
+
 export function createCampaign(data) {
   return campaigns.create({
     ...data,

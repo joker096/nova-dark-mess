@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ChatTextInput, type ChatTextInputHandle } from './ChatTextInput';
 import { VoiceMemoInput, VoiceMemoInputHandle } from '../VoiceMemoInput';
 import { VideoMemoInput, VideoMemoInputHandle } from '../VideoMemoInput';
+import { VideoMessageInput, VideoMessageInputHandle } from '../VideoMessageInput';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { FileSelectionModal } from '../FileSelectionModal';
 import { PollCreateModal } from '../PollCreateModal';
@@ -14,7 +15,7 @@ import { ScheduleMessageModal } from '../ScheduleMessageModal';
 import { GiftPickerModal } from './GiftPickerModal';
 import { ChecklistCreateModal } from './ChecklistCreateModal';
 import { QuickRepliesPicker } from './QuickRepliesPicker';
-import { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, ChecklistData } from '../../types/messenger';
+import { ChatMessage, VoiceNoteData, VideoNoteData, VideoMessageData, DocumentAttachment, PollData, StickerData, LocationData, ChecklistData } from '../../types/messenger';
 import { translateText, getUserPreferredLanguage } from '../../lib/translation/translate';
 import { suggestSmartReplies } from '../../lib/chat/smartReplies';
 import { MediaPreferences, loadMediaPreferences, resolveStickerSize, MEDIA_PREFERENCES_EVENT } from '../../lib/ui/mediaPreferences';
@@ -60,10 +61,13 @@ interface ChatComposerProps {
   setRecordedVoiceNote: React.Dispatch<React.SetStateAction<VoiceNoteData | null>>;
   recordedVideoNote: VideoNoteData | null;
   setRecordedVideoNote: React.Dispatch<React.SetStateAction<VideoNoteData | null>>;
+  recordedVideoMessage: VideoMessageData | null;
+  setRecordedVideoMessage: React.Dispatch<React.SetStateAction<VideoMessageData | null>>;
   smartReplySuggestions: string[];
   handleSendSmartReply: (reply: string) => void;
   voiceMemoRef: React.RefObject<VoiceMemoInputHandle>;
   videoMemoRef: React.RefObject<VideoMemoInputHandle>;
+  videoMessageInputRef: React.RefObject<VideoMessageInputHandle>;
   mainInputRef: React.RefObject<ChatTextInputHandle>;
   sendSilently: boolean;
   setSendSilently: React.Dispatch<React.SetStateAction<boolean>>;
@@ -77,6 +81,7 @@ interface ChatComposerProps {
   setScheduledMessages: React.Dispatch<React.SetStateAction<Array<{ id: string; text?: string; voiceNote?: VoiceNoteData; targetTimestamp: number; formattedTime: string }>>>;
   handleScheduleMessage: (targetDate: Date, formattedTime: string) => void;
   onCreateChecklist: (checklist: ChecklistData) => void;
+  onSendVideoMessage: (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => void;
   openSendOptions: (anchor: HTMLElement | null) => void;
   isSendOptionsOpen: boolean;
   setIsSendOptionsOpen: (open: boolean) => void;
@@ -134,10 +139,13 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   setRecordedVoiceNote,
   recordedVideoNote,
   setRecordedVideoNote,
+  recordedVideoMessage,
+  setRecordedVideoMessage,
   smartReplySuggestions,
   handleSendSmartReply,
   voiceMemoRef,
   videoMemoRef,
+  videoMessageInputRef,
   mainInputRef,
   sendSilently,
   setSendSilently,
@@ -151,6 +159,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   setScheduledMessages,
   handleScheduleMessage,
   onCreateChecklist,
+  onSendVideoMessage,
   openSendOptions,
   isSendOptionsOpen,
   setIsSendOptionsOpen,
@@ -174,6 +183,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showSendOptions, setShowSendOptions] = useState(false);
   const [showVideoMemo, setShowVideoMemo] = useState(false);
+const [showVideoMessage, setShowVideoMessage] = useState(false);
   const [isChecklistModalOpen, setIsChecklistModalOpen] = useState(false);
   const [isQuickRepliesOpen, setIsQuickRepliesOpen] = useState(false);
   const [mediaPreferences, setMediaPreferences] = useState<MediaPreferences>(loadMediaPreferences);
@@ -422,7 +432,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
 
       {isEmojiPickerOpen && (
         <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
-          <span className="text-[10px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">Insert:</span>
+          <span className="text-[10px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('message.insert')}</span>
           {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
             <button
               key={emoji}
@@ -497,9 +507,9 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
-                  {stagedAttachment.images.length} {stagedAttachment.images.length === 1 ? 'photo attached' : 'photos attached'}
+                  {stagedAttachment.images.length} {t(stagedAttachment.images.length === 1 ? 'message.photoAttached' : 'message.photosAttached')}
                 </span>
-                <span className="text-[10.5px] text-[var(--nova-text-muted)]">Ready to send with your message</span>
+                <span className="text-[10.5px] text-[var(--nova-text-muted)]">{t('message.readyToSend')}</span>
               </div>
             </div>
           )}
@@ -513,7 +523,7 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                   {stagedAttachment.document.name}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">{stagedAttachment.document.size}</span>
+                <span className="text-[10px] text-[var(--nova-text-muted)]">{t('common.fileSize', { size: stagedAttachment.document.size } as any)}</span>
               </div>
             </div>
           )}
@@ -670,6 +680,21 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
                 disabled={false}
               />
             )}
+            {showVideoMessage && (
+              <VideoMessageInput
+                ref={videoMessageInputRef}
+                onSendVideoMessage={(videoMessage) => {
+                  onSendVideoMessage(videoMessage);
+                  setShowVideoMessage(false);
+                }}
+                onScheduleVideoMessage={(videoMessage) => {
+                  setRecordedVideoMessage(videoMessage);
+                  setIsScheduleModalOpen(true);
+                  setShowVideoMessage(false);
+                }}
+                disabled={false}
+              />
+            )}
           </>
         )}
 
@@ -810,6 +835,36 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
               >
                 <ListCheck className="h-3.5 w-3.5" />
                 <span>{t('chat.sendOptions.createChecklist', { defaultValue: 'Create Checklist' })}</span>
+              </button>
+            </div>
+
+            <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
+            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+              {t('chat.sendOptions.media', { defaultValue: 'Media' })}
+            </div>
+            <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowVideoMessage(true);
+                  setIsSendOptionsOpen(false);
+                }}
+                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              >
+                <VideoIcon className="h-3.5 w-3.5" />
+                <span>{t('chat.sendOptions.videoMessage', { defaultValue: 'Video Message' })}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  // Open AI Assistant via parent ChatScreen
+                  window.dispatchEvent(new CustomEvent('open-ai-assistant'));
+                  setIsSendOptionsOpen(false);
+                }}
+                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>{t('aiAssistant.title')}</span>
               </button>
             </div>
 

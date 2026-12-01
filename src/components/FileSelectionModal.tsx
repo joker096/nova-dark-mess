@@ -7,6 +7,7 @@ import {
   IconPaperclip as Paperclip,
   IconSend as Send,
   IconPhoto as ImageIcon,
+  IconEdit as Edit,
 } from '@tabler/icons-react';
 import { ModalOverlay } from './ModalOverlay';
 import { Typography } from '../lib/ui';
@@ -16,6 +17,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { mediaCache } from '../lib/media/mediaCache';
 import { createThumbnail } from '../lib/media/imageThumbnail';
 import { compressVideo } from '../lib/media/videoCompress';
+import { PhotoEditor, PhotoEditorHandle } from './PhotoEditor';
 
 interface FileSelectionModalProps {
   isOpen: boolean;
@@ -29,6 +31,7 @@ interface FileSelectionModalProps {
     images?: string[];
     document?: DocumentAttachment;
   }) => void;
+  onEditImage?: (imageUrl: string) => void;
 }
 
 interface SimulatedImage {
@@ -135,15 +138,26 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   onClose,
   onSendAttachment,
   onStageAttachment,
+  onEditImage,
 }) => {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'images' | 'documents'>('images');
   const [selectedImageIds, setSelectedImageIds] = useState<string[]>(['img1']);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
+  const [editingImageId, setEditingImageId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photoEditorRef = useRef<PhotoEditorHandle>(null);
   // Generated thumbnails keyed by image URL, cached in mediaCache for reuse.
   const thumbnailsRef = useRef<Map<string, string>>(new Map());
+
+  const handleEditImage = useCallback((imageId: string) => {
+    const img = SIMULATED_IMAGES.find((i) => i.id === imageId);
+    if (img && onEditImage) {
+      setEditingImageId(imageId);
+      onEditImage(img.url);
+    }
+  }, [onEditImage]);
 
   const toggleImageSelect = (id: string) => {
     setSelectedDocId(null);
@@ -307,18 +321,18 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
     onClose();
   };
 
-  const getDocTypeBadge = (type: string) => {
+  const getDocTypeBadge = (type: string, t: (key: string) => string) => {
     switch (type) {
       case 'pdf':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">PDF</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">{t('fileTypes.pdf')}</span>;
       case 'doc':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">DOC</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">{t('fileTypes.doc')}</span>;
       case 'sheet':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">XLS</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">{t('fileTypes.xls')}</span>;
       case 'zip':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30">ZIP</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30">{t('fileTypes.zip')}</span>;
       default:
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-zinc-500/20 text-zinc-300 border border-zinc-500/30">FILE</span>;
+        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-zinc-500/20 text-zinc-300 border border-zinc-500/30">{t('fileTypes.file')}</span>;
     }
   };
 
@@ -416,7 +430,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 flex flex-col justify-between">
-                      <div className="flex items-center justify-end">
+                      <div className="flex items-center justify-between">
                         <div
                           className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
                             isSelected
@@ -426,6 +440,18 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                         >
                           <Check className="w-3 h-3 stroke-[3]" />
                         </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditImage(img.id);
+                          }}
+                          className="w-7 h-7 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition cursor-pointer group-hover:opacity-100 opacity-0"
+                          aria-label={t('photoEditor.tools.draw')}
+                          title={t('photoEditor.tools.draw')}
+                        >
+                          <Edit className="w-3.5 h-3.5" />
+                        </button>
                       </div>
 
                       <div>
@@ -464,7 +490,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                           <p className="text-xs font-semibold text-white truncate">
                             {doc.name}
                           </p>
-                          {getDocTypeBadge(doc.type)}
+                          {getDocTypeBadge(doc.type, t)}
                         </div>
                         <p className="text-[10.5px] text-[#868b98] mt-0.5">
                           {doc.size} • Modified {doc.date}
@@ -536,6 +562,29 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           </div>
         </div>
       </div>
+
+      <PhotoEditor
+        ref={photoEditorRef}
+        onSave={(blob) => {
+          if (editingImageId) {
+            const objectUrl = URL.createObjectURL(blob);
+            const imgIndex = SIMULATED_IMAGES.findIndex((i) => i.id === editingImageId);
+            if (imgIndex >= 0) {
+              SIMULATED_IMAGES[imgIndex] = {
+                ...SIMULATED_IMAGES[imgIndex],
+                url: objectUrl,
+                size: `${(blob.size / (1024 * 1024)).toFixed(1)} MB`,
+              };
+            }
+            onStageAttachment({ images: [objectUrl] });
+            onClose();
+          }
+          setEditingImageId(null);
+        }}
+        onCancel={() => {
+          setEditingImageId(null);
+        }}
+      />
     </ModalOverlay>
   );
 };

@@ -45,12 +45,13 @@ import { renderMarkdown } from '../../lib/markdown';
 import { analyzeMessageForPhishing } from '../../lib/security/socialEngineering';
 import { PhishingWarning } from '../FirstContactWarning';
 import { LinkPreview, extractUrls } from '../LinkPreview';
-import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, CollectibleGiftData, ChecklistData, VideoNoteData } from '../../types/messenger';
+import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, CollectibleGiftData, ChecklistData, VideoNoteData, VideoMessageData } from '../../types/messenger';
 import { GiftBubble } from './GiftBubble';
 import { CollectibleGiftBubble } from './CollectibleGiftBubble';
 import { VoiceBubble } from './VoiceBubble';
 import { VideoBubble } from './VideoBubble';
 import { VideoNoteBubble } from './VideoNoteBubble';
+import { VideoMessageBubble } from './VideoMessageBubble';
 import { ChatMediaGrid } from './ChatMediaGrid';
 import { PollBubble } from './PollBubble';
 import { LocationBubble } from './LocationBubble';
@@ -122,6 +123,7 @@ interface MessageBubbleProps {
   onJumpToMessage: (msgId: string) => void;
   onOpenThread?: (msgId: string) => void;
   onRetrySend: (messageId: string) => void;
+  onAddReaction: (messageId: string, emoji: string) => void;
   onDownloadDocument: (docName: string) => void;
   onSendVoiceNote: (note?: VoiceNoteData) => void;
   onCreatePoll: (poll: PollData) => void;
@@ -198,6 +200,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onJumpToMessage,
   onOpenThread,
   onRetrySend,
+  onAddReaction,
   onDownloadDocument,
   onSendVoiceNote,
   onCreatePoll,
@@ -1072,6 +1075,17 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 t={t}
                 theme={theme}
               />
+            ) : msg.videoMessage ? (
+              <VideoMessageBubble
+                msg={msg}
+                isMe={true}
+                onReplyMessage={onReplyMessage}
+                onJumpToMessage={onJumpToMessage}
+                onRetrySend={onRetrySend}
+                t={t}
+                theme={theme}
+                onAddReaction={onAddReaction}
+              />
             ) : msg.document ? (
               <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-3.5 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
                 {msg.forwardedFrom && (
@@ -1621,6 +1635,19 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     setActiveReactionMsgId={setActiveReactionMsgId}
                     t={t}
                     theme={theme}
+                  />
+                )}
+                {msg.videoMessage && (
+                  <VideoMessageBubble
+                    msg={msg}
+                    isMe={false}
+                    onReplyMessage={onReplyMessage}
+                    onJumpToMessage={onJumpToMessage}
+                    activeReactionMsgId={activeReactionMsgId}
+                    setActiveReactionMsgId={setActiveReactionMsgId}
+                    t={t}
+                    theme={theme}
+                    onAddReaction={onAddReaction}
                   />
                 )}
                 {(() => {

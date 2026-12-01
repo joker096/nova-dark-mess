@@ -1910,6 +1910,18 @@
     "storyFrom": "Histoire de {{name}}",
     "searchPlaceholderMobile": "Search chats..."
   },
+  "contacts": {
+    "title": "Contacts",
+    "searchPlaceholder": "Rechercher des contacts...",
+    "addContact": "Ajouter un contact",
+    "importTitle": "Importer des contacts",
+    "importDesc": "Collez le contenu d'un fichier VCF ci-dessous pour importer des contacts.",
+    "importBtn": "Importer",
+    "emptyTitle": "Aucun contact pour l'instant",
+    "emptyDesc": "Importez des contacts depuis un fichier VCF ou ajoutez-les manuellement.",
+    "noResults": "Aucun contact trouvé",
+    "noResultsDesc": "Essayez un autre terme de recherche."
+  },
   "channels": "Canaux",
   "common": {
     "unlockWithBiometric": "Déverrouiller par empreinte",

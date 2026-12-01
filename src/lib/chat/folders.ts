@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ChatFolder } from '../../types/messenger';
+import { useChatFoldersStore } from '@/hooks/useChatFoldersStore';
 
 export const FOLDERS_STORAGE_KEY = 'nova_messenger_chat_folders';
 export const ACTIVE_FOLDER_KEY = 'nova_active_folder_v1';
@@ -63,6 +64,7 @@ export const DEFAULT_FOLDERS: ChatFolder[] = [
   },
 ];
 
+/** @deprecated Use useChatFoldersStore instead */
 export function loadFolders(): ChatFolder[] {
   try {
     const saved = localStorage.getItem(FOLDERS_STORAGE_KEY);
@@ -76,6 +78,7 @@ export function loadFolders(): ChatFolder[] {
   return DEFAULT_FOLDERS;
 }
 
+/** @deprecated Use useChatFoldersStore instead */
 export function loadActiveFolderId(): string {
   try {
     return localStorage.getItem(ACTIVE_FOLDER_KEY) || 'all';
@@ -84,6 +87,7 @@ export function loadActiveFolderId(): string {
   }
 }
 
+/** @deprecated Use useChatFoldersStore instead */
 export function selectFolder(id: string) {
   try {
     localStorage.setItem(ACTIVE_FOLDER_KEY, id);
@@ -104,10 +108,12 @@ export function requestFolderManager() {
 /**
  * Folder list + active folder, kept in sync across the chat list and the
  * bottom navigation (they are separate mounted trees).
+ * @deprecated Use useChatFoldersStore from '@/hooks/useChatFoldersStore' instead
  */
 export function useChatFolders() {
-  const [folders, setFolders] = useState<ChatFolder[]>(loadFolders);
-  const [activeFolderId, setActiveFolderId] = useState<string>(loadActiveFolderId);
+  const { state, saveFolder, selectFolder, notifyFoldersChanged } = useChatFoldersStore();
+  const [folders, setFolders] = useState<ChatFolder[]>(state.folders);
+  const [activeFolderId, setActiveFolderId] = useState<string>(state.activeFolderId);
   const [unreadByFolder, setUnreadByFolder] = useState<FolderUnreadCounts>({});
 
   useEffect(() => {

@@ -758,6 +758,20 @@ return () => {
     (target: DeepLinkTarget, link: string) => {
       if (!target || target.type === 'device-link') return;
 
+      // Handle referral deep link - store referrer code for later use
+      if (target.type === 'referral') {
+        try {
+          localStorage.setItem('nova_referrer_code', target.code);
+          // Track referral in analytics if consented
+          const consent = localStorage.getItem('nova_analytics_consent');
+          if (consent === 'true') {
+            console.log('[Analytics] Referral received:', target.code);
+          }
+        } catch { /* ignore */ }
+        // Don't navigate - just store the referrer
+        return;
+      }
+
       if (target.type === 'site-handoff') {
         navigate('sites');
         return;

@@ -8,7 +8,7 @@ import React, {
 import { createPortal } from 'react-dom';
 import { IconInfoCircle as Info, IconX as X } from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
-import { Typography } from '../../lib/ui/Typography';
+import { Typography, Text } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 
 /* --------------------------------------------------------------------------

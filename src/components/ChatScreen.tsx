@@ -56,8 +56,11 @@ import { VirtualizedList } from './VirtualizedList';
 import { LazyMedia } from './LazyMedia';
 import { VoiceMemoInput, VoiceMemoInputHandle } from './VoiceMemoInput';
 import { VideoMemoInput, VideoMemoInputHandle } from './VideoMemoInput';
+import { VideoMessageInput, VideoMessageInputHandle } from './VideoMessageInput';
 import { SharedMediaSection } from './SharedMediaSection';
 import { FileSelectionModal } from './FileSelectionModal';
+import { PhotoEditor, PhotoEditorHandle } from './PhotoEditor';
+import { AIAssistant, AIAssistantHandle } from './AIAssistant';
 import { PollCreateModal } from './PollCreateModal';
 import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { MiniAppIframe } from './MiniAppIframe';
@@ -218,7 +221,6 @@ const PREMIUM_THEMES: Record<
   amethyst: { label: 'Amethyst', grad: 'from-[var(--nova-chat-theme-amethyst-from)] to-[var(--nova-chat-theme-amethyst-to)]', shadow: 'shadow-[var(--nova-chat-theme-amethyst-to)]/25', border: 'border-[var(--nova-chat-theme-amethyst-to)]/60', text: 'text-[var(--nova-chat-theme-amethyst-text)]', textMuted: 'text-[var(--nova-chat-theme-amethyst-text)]/80', textHover: 'hover:text-[var(--nova-chat-theme-amethyst-text)]' },
   emerald: { label: 'Emerald', grad: 'from-[var(--nova-chat-theme-emerald-from)] to-[var(--nova-chat-theme-emerald-to)]', shadow: 'shadow-[var(--nova-chat-theme-emerald-to)]/25', border: 'border-[var(--nova-chat-theme-emerald-to)]/60', text: 'text-[var(--nova-chat-theme-emerald-text)]', textMuted: 'text-[var(--nova-chat-theme-emerald-text)]/80', textHover: 'hover:text-[var(--nova-chat-theme-emerald-text)]' },
 };
-const CHAT_THEME_KEY = 'nova_chat_theme';
 
 /** Wire format for everything that travels over the chat's DataChannel. */
 type RoomEnvelope =
@@ -293,6 +295,18 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     window.addEventListener('open-reaction-notifications', handleOpen);
     return () => window.removeEventListener('open-reaction-notifications', handleOpen);
   }, []);
+
+  // Listen for open-ai-assistant event
+  useEffect(() => {
+    const handleOpen = () => {
+      setShowAIAssistant(true);
+      // Update chat context for AI
+      const messages = (CONVERSATION_HISTORIES[chatId] || []).slice(-20);
+      setAiChatContext(messages.map(m => `${m.senderId === 'me' ? 'You' : 'Other'}: ${m.text || m.voiceNote ? '[voice]' : m.videoNote ? '[video]' : ''}`).join('\n'));
+    };
+    window.addEventListener('open-ai-assistant', handleOpen);
+    return () => window.removeEventListener('open-ai-assistant', handleOpen);
+  }, [chatId]);
 
   // Track if this chat is the active one
   useEffect(() => {
@@ -1366,7 +1380,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       );
       const expiredIdSet = new Set(expiredIds);
       setMessages((current) => current.filter((message) => !expiredIdSet.has(message.id)));
-      addOptimisticMessage({ type: 'remove', messageIds: Array.from(expiredIdSet) });
+      startTransition(() => {
+        addOptimisticMessage({ type: 'remove', messageIds: Array.from(expiredIdSet) });
+      });
     }, 1000);
     return () => {
       active = false;
@@ -1563,16 +1579,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   }, [activeReactionMsgId]);
 
   // Premium chat theme (persisted). 'default' keeps the existing design exactly as-is.
-  const [chatTheme, setChatTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => {
-    try {
-      const saved = localStorage.getItem(CHAT_THEME_KEY) as
-        | 'default' | 'sapphire' | 'amethyst' | 'emerald'
-        | undefined;
-      return saved && Object.prototype.hasOwnProperty.call(PREMIUM_THEMES, saved) ? saved : 'default';
-    } catch {
-      return 'default';
-    }
-  });
+  const chatTheme = (settingsState?.app?.chatColorTheme as 'default' | 'sapphire' | 'amethyst' | 'emerald') ?? 'default';
+  const setChatTheme = (next: 'default' | 'sapphire' | 'amethyst' | 'emerald') => {
+    updateAppSetting('chatColorTheme', next);
+  };
 
   const theme = PREMIUM_THEMES[chatTheme];
 
@@ -1709,6 +1719,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   } | null>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
   const [showVideoMemo, setShowVideoMemo] = useState(false);
+  const [showVideoMessage, setShowVideoMessage] = useState(false);
 
   // Forward / Multi-select state
   const [isForwardSelecting, setIsForwardSelecting] = useState(false);
@@ -1755,7 +1766,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   // Video recording staging state
   const videoMemoRef = useRef<VideoMemoInputHandle>(null);
+  const videoMessageInputRef = useRef<VideoMessageInputHandle>(null);
   const [recordedVideoNote, setRecordedVideoNote] = useState<VideoNoteData | null>(null);
+
+  // Photo Editor
+  const photoEditorRef = useRef<PhotoEditorHandle>(null);
+  const handleEditImage = useCallback((imageUrl: string) => {
+    photoEditorRef.current?.open(imageUrl);
+  }, []);
+
+  // AI Assistant
+  const aiAssistantRef = useRef<AIAssistantHandle>(null);
+  const [showAIAssistant, setShowAIAssistant] = useState(false);
+  const [aiChatContext, setAiChatContext] = useState('');
 
   // Text selection state for message bubbles
   const [textSelection, setTextSelection] = useState<{
@@ -2808,7 +2831,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     // Optimistic update for voice note
-    addOptimisticMessage({ type: 'add', message: newMessage });
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
@@ -2845,7 +2870,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     // Optimistic update for video note
-    addOptimisticMessage({ type: 'add', message: newMessage });
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
     setRecordedVideoNote(null);
     setShowVideoMemo(false);
     setReplyingTo(null);
@@ -2853,6 +2880,47 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     appendConversationHistory(chatId, [newMessage]);
 
     // Confirm after a short delay (video notes are sent via P2P)
+    setTimeout(() => {
+      confirmOptimisticMessage(messageId);
+    }, 600);
+  };
+
+  // Video Message Handlers (full video messages with reactions)
+  const handleSendVideoMessage = (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => {
+    const messageId = 'm-' + Date.now();
+    const newMessage: ChatMessage = {
+      id: messageId,
+      senderId: 'me',
+      videoMessage: {
+        url: videoMessage.url,
+        thumbnail: videoMessage.thumbnail,
+        duration: videoMessage.duration,
+        durationSeconds: videoMessage.durationSeconds,
+        width: videoMessage.width,
+        height: videoMessage.height,
+        reactions: [],
+      },
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      isRead: false,
+      deliveryStatus: 'queued',
+      expiresAt: disappearAfter ? Date.now() + disappearAfter * 1000 : viewOnceMode ? Date.now() + 5000 : undefined,
+      viewOnce: viewOnceMode || undefined,
+      replyTo: replyingTo
+        ? {
+            id: replyingTo.id,
+            text: replyingTo.text || t('chat.videoMessage'),
+            senderName: replyingTo.senderId === 'me' ? t('common.you') : profile.name,
+          }
+        : undefined,
+    };
+
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
+    setReplyingTo(null);
+
+    appendConversationHistory(chatId, [newMessage]);
+
     setTimeout(() => {
       confirmOptimisticMessage(messageId);
     }, 600);
@@ -2876,12 +2944,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       checkout();
       return;
     }
-    setChatTheme(next);
-    try {
-      localStorage.setItem(CHAT_THEME_KEY, next);
-    } catch {
-      void 0;
-    }
+    updateAppSetting('chatColorTheme', next);
   };
 
   // Pointer, Swipe-to-Reply & Double-tap Handlers
@@ -3096,7 +3159,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const currentMsg = optimisticReactions.find((m) => m.id === msgId) ?? messages.find((m) => m.id === msgId);
     const existingReaction = currentMsg?.reactions?.find((r) => r.emoji === emoji);
     
-    updateReactionOptimistic({ type: 'reaction', msgId, emoji });
+    startTransition(() => {
+      updateReactionOptimistic({ type: 'reaction', msgId, emoji });
+    });
 
     if (existingReaction && existingReaction.fromMe) {
       triggerPinnedToast(`Removed reaction ${emoji}`);
@@ -3381,7 +3446,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setForwardSelectedIds(new Set());
   };
 
-  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video') => {
+  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video' | 'ai') => {
     setIsAttachmentMenuOpen(false);
     if (type === 'voice') {
       voiceMemoRef.current?.startRecording();
@@ -3406,6 +3471,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
     if (type === 'location') {
       setIsLocationModalOpen(true);
+      return;
+    }
+    if (type === 'ai') {
+      setShowAIAssistant(true);
       return;
     }
 
@@ -3582,7 +3651,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
     // Optimistic update for sticker
-    addOptimisticMessage({ type: 'add', message: newMsg });
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMsg });
+    });
     setReplyingTo(null);
 
     if (isGroupChat) {
@@ -3620,7 +3691,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
     // Optimistic update for GIF
-    addOptimisticMessage({ type: 'add', message: newMsg });
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMsg });
+    });
     setReplyingTo(null);
 
     setTimeout(() => {
@@ -3649,7 +3722,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
     // Optimistic update for location
-    addOptimisticMessage({ type: 'add', message: newMsg });
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMsg });
+    });
     setReplyingTo(null);
     triggerPinnedToast(location.isLive ? 'Live location shared' : 'Location sent');
 
@@ -3714,7 +3789,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     // Optimistic update for attachment
-    addOptimisticMessage({ type: 'add', message: newMessage });
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
     setReplyingTo(null);
     setStagedAttachment(null);
     triggerPinnedToast(
@@ -3792,7 +3869,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
 
     // Optimistic update: add message immediately with 'queued' status
-    addOptimisticMessage({ type: 'add', message: newMessage });
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
     // Announce sent message assertively for screen readers
     if (text) {
       announce(`${t('common.you')}: ${text}`, 'assertive');
@@ -4341,7 +4420,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           {/* QUICK SEARCH KEYWORD CHIPS (when search is open) */}
       {isSearchOpen && (
         <div className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 animate-in slide-in-from-top-1 fade-in" data-testid="quick-search-chips">
-          <span className="text-[10px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">Suggested:</span>
+          <span className="text-[10px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">{t('message.suggested')}</span>
           <div ref={quickSearchChipsRef} className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
             {QUICK_SEARCH_CHIPS.map((chip) => (
               <button
@@ -6120,6 +6199,25 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </button>
             <button
               type="button"
+              onClick={() => {
+                setShowVideoMessage(true);
+                setIsAttachmentMenuOpen(false);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
+            >
+              <Video className="w-3.5 h-3.5 text-blue-400" />
+              <span>{t('chat.sendOptions.videoMessage', { defaultValue: 'Video Message' })}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAttachItem('ai')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+              <span>{t('aiAssistant.title')}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setIsAttachmentMenuOpen(false)}
               className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
               aria-label={t('common.close')}
@@ -6407,7 +6505,17 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             </div>
           ) : (
-            showVideoMemo ? (
+            showVideoMessage ? (
+              <VideoMessageInput
+                ref={videoMessageInputRef}
+                onSendVideoMessage={handleSendVideoMessage}
+                onScheduleVideoMessage={(videoMessage) => {
+                  // Handle scheduling video message
+                  setShowVideoMessage(false);
+                }}
+                disabled={isSearchOpen}
+              />
+            ) : showVideoMemo ? (
               <VideoMemoInput
                 ref={videoMemoRef}
                 onSendVideoMemo={(note) => {
@@ -7054,6 +7162,30 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               : 'Attachment added'
           );
         }}
+        onEditImage={handleEditImage}
+      />
+
+      {/* PHOTO EDITOR */}
+      <PhotoEditor
+        ref={photoEditorRef}
+        onSave={(blob) => {
+          const objectUrl = URL.createObjectURL(blob);
+          setStagedAttachment({ images: [objectUrl] });
+          triggerPinnedToast('Edited photo attached');
+        }}
+        onCancel={() => {}}
+      />
+
+      {/* AI ASSISTANT */}
+      <AIAssistant
+        ref={aiAssistantRef}
+        onResult={(action, result) => {
+          if (action === 'reply' && result) {
+            setInputText(result);
+            setHasInputText(true);
+          }
+        }}
+        chatContext={aiChatContext}
       />
 
       {/* POLL CREATE MODAL */}

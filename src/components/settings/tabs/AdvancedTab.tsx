@@ -22,23 +22,6 @@ import {
   IconSparkles as Sparkles,
   IconKey as KeyIcon,
 } from '@tabler/icons-react';
-const PERMISSION_LABELS: Record<BotPermission, string> = {
-  read_messages: 'Read messages',
-  send_messages: 'Send messages',
-  inline_keyboard: 'Inline keyboards',
-  media: 'Media',
-  mention_only: 'Mentions only',
-  manage_bots: 'Manage bots',
-};
-
-const _PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
-  read_messages: 'Read messages in chats the bot participates in',
-  send_messages: 'Send messages on behalf of the bot',
-  inline_keyboard: 'Attach inline keyboards to its own messages',
-  media: 'Send media attachments',
-  mention_only: 'Only receive commands and mentions in groups',
-  manage_bots: 'Install and manage other bots',
-};
 
 // Mock logs for debug section
 const mockLogs = [
@@ -87,10 +70,29 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const [showCustomEmojiManager, setShowCustomEmojiManager] = useState(false);
   const [showGiftShelf, setShowGiftShelf] = useState(false);
   const [showCollectibleAdmin, setShowCollectibleAdmin] = useState(false);
+  const [showAdPreferences, setShowAdPreferences] = useState(false);
 
   // Debug section state
   const [debugExpanded, setDebugExpanded] = useState<Record<string, boolean>>({});
   const [logLevelFilter, setLogLevelFilter] = useState<'all' | 'debug' | 'info' | 'warn' | 'error'>('all');
+
+  const PERMISSION_LABELS: Record<BotPermission, string> = {
+    read_messages: t('bot.permission.readMessages'),
+    send_messages: t('bot.permission.sendMessages'),
+    inline_keyboard: t('bot.permission.inlineKeyboard'),
+    media: t('bot.permission.media'),
+    mention_only: t('bot.permission.mentionOnly'),
+    manage_bots: t('bot.permission.manageBots'),
+  };
+
+  const _PERMISSION_DESCRIPTIONS: Record<BotPermission, string> = {
+    read_messages: t('bot.permissionDesc.readMessages'),
+    send_messages: t('bot.permissionDesc.sendMessages'),
+    inline_keyboard: t('bot.permissionDesc.inlineKeyboard'),
+    media: t('bot.permissionDesc.media'),
+    mention_only: t('bot.permissionDesc.mentionOnly'),
+    manage_bots: t('bot.permissionDesc.manageBots'),
+  };
 
   const retryAll = useCallback(async () => {
     setIsRetryingJoin(true);
@@ -102,7 +104,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const _handleClearAdPrefs = useCallback(async () => {
     await clearLocalAdPrefs();
     setAdPrefs(loadAdPreferences());
-    setAboutMsg('Ad preferences cleared');
+    setAboutMsg(t('settings.adPrefsCleared', { defaultValue: 'Ad preferences cleared' }));
   }, []);
 
   const handleTogglePin = useCallback(async () => {
@@ -113,7 +115,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
     const pin = window.prompt(t('settings.setPinPrompt'));
     if (!pin) return;
     if (!/^\d{4}$/.test(pin)) {
-      setAboutMsg('PIN must be 4 digits');
+      setAboutMsg(t('settings.pinMustBe4Digits', { defaultValue: 'PIN must be 4 digits' }));
       return;
     }
     await setPin(pin);
@@ -216,7 +218,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             icon={<MegaphoneIcon className="w-4 h-4" />}
             label={t('settings.adPreferences')}
             description={t('settings.adPreferencesDesc')}
-            onClick={() => { /* TODO */ }}
+            onClick={() => setShowAdPreferences(true)}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-ad-preferences"
           />
@@ -739,6 +741,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
         <CollectibleSeriesAdmin
           isOpen={showCollectibleAdmin}
           onClose={() => setShowCollectibleAdmin(false)}
+        />
+      )}
+
+      {showAdPreferences && (
+        <AdPreferencesSheet
+          isOpen={showAdPreferences}
+          onClose={() => setShowAdPreferences(false)}
         />
       )}
     </>

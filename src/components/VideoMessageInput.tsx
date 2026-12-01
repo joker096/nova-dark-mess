@@ -1,0 +1,598 @@
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useImperativeHandle,
+  forwardRef,
+} from 'react';
+import { IconVideo as Video, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconRotate as Rotate, IconFlipHorizontal as FlipH, IconFlipVertical as FlipV, IconScissors as Scissors } from '@tabler/icons-react';
+import { useLanguage } from '../context/LanguageContext';
+import { VideoMessageData } from '../types/messenger';
+
+export interface VideoMessageInputHandle {
+  startRecording: () => void;
+  stopAndPreview: () => void;
+  sendRecordingDirectly: () => void;
+  cancelRecording: () => void;
+}
+
+export interface VideoMessageInputProps {
+  onSendVideoMessage: (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => void;
+  onScheduleVideoMessage?: (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => void;
+  disabled?: boolean;
+}
+
+export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessageInputProps>(
+  ({ onSendVideoMessage, onScheduleVideoMessage, disabled = false }, ref) => {
+    const [isRecording, setIsRecording] = useState(false);
+    const [isStarting, setIsStarting] = useState(false);
+    const [isLocked, setIsLocked] = useState(false);
+    const [isCanceling, setIsCanceling] = useState(false);
+    const [recordingSeconds, setRecordingSeconds] = useState(0);
+    const [recordingError, setRecordingError] = useState(false);
+    const [stagedVideo, setStagedVideo] = useState<{
+      url: string;
+      thumbnail?: string;
+      duration: string;
+      durationSeconds: number;
+      width?: number;
+      height?: number;
+    } | null>(null);
+    const { t } = useLanguage();
+
+    const micStreamRef = useRef<MediaStream | null>(null);
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const videoUrlRef = useRef<string | null>(null);
+    const videoChunksRef = useRef<Blob[]>([]);
+    const videoElementRef = useRef<HTMLVideoElement | null>(null);
+
+    const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+    const recordingRequestRef = useRef(0);
+    const isRecordingRef = useRef(false);
+    const isStartingRef = useRef(false);
+    const isLockedRef = useRef(false);
+
+    const CANCEL_DRAG_THRESHOLD = 80;
+    const LOCK_DRAG_THRESHOLD = 50;
+
+    const formatTime = (secs: number) => {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    };
+
+    const cleanupMedia = useCallback(() => {
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+        timerIntervalRef.current = null;
+      }
+
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        try {
+          mediaRecorderRef.current.stop();
+        } catch { /* ignore */ }
+      }
+
+      if (micStreamRef.current) {
+        micStreamRef.current.getTracks().forEach((track) => track.stop());
+        micStreamRef.current = null;
+      }
+      if (videoUrlRef.current) {
+        URL.revokeObjectURL(videoUrlRef.current);
+        videoUrlRef.current = null;
+      }
+      videoChunksRef.current = [];
+    }, []);
+
+    useEffect(() => {
+      return () => {
+        recordingRequestRef.current += 1;
+        cleanupMedia();
+      };
+    }, [cleanupMedia]);
+
+    const startRecording = useCallback(async () => {
+      cleanupMedia();
+      setStagedVideo(null);
+      setRecordingError(false);
+      setIsStarting(true);
+      isStartingRef.current = true;
+      setRecordingSeconds(0);
+      setIsCanceling(false);
+      setIsRecording(false);
+      isRecordingRef.current = false;
+      const requestId = ++recordingRequestRef.current;
+
+      try {
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+          throw new Error(t('settings.videoMemo.recordingNotSupported'));
+        }
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: 1280, height: 720 },
+          audio: true,
+        });
+        if (requestId !== recordingRequestRef.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+
+        micStreamRef.current = stream;
+        const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus' });
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) videoChunksRef.current.push(event.data);
+        };
+        mediaRecorderRef.current = mediaRecorder;
+        mediaRecorder.start(100);
+
+        setIsRecording(true);
+        isRecordingRef.current = true;
+        timerIntervalRef.current = setInterval(() => {
+          setRecordingSeconds((prev) => prev + 1);
+        }, 1000);
+
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(40);
+        }
+      } catch {
+        if (requestId === recordingRequestRef.current) {
+          cleanupMedia();
+          setIsRecording(false);
+          isRecordingRef.current = false;
+          setRecordingSeconds(0);
+          setRecordingError(true);
+        }
+      } finally {
+        if (requestId === recordingRequestRef.current) {
+          setIsStarting(false);
+          isStartingRef.current = false;
+        }
+      }
+    }, [cleanupMedia]);
+
+    const finalizeVideoData = useCallback(
+      (durationSecs: number) => {
+        const formattedDuration = formatTime(durationSecs);
+        let width = 0;
+        let height = 0;
+        let thumbnail: string | undefined;
+
+        if (videoChunksRef.current.length > 0) {
+          const mime = mediaRecorderRef.current?.mimeType || 'video/webm';
+          const blob = new Blob(videoChunksRef.current, { type: mime });
+          if (blob.size === 0) throw new Error(t('settings.videoMemo.recordingEmpty'));
+          try {
+            if (blob.size > 0) videoUrlRef.current = URL.createObjectURL(blob);
+          } catch {
+            videoUrlRef.current = null;
+          }
+
+          if (videoElementRef.current) {
+            width = videoElementRef.current.videoWidth;
+            height = videoElementRef.current.videoHeight;
+          }
+
+          try {
+            const canvas = document.createElement('canvas');
+            const video = videoElementRef.current;
+            if (video) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              const ctx = canvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                thumbnail = canvas.toDataURL('image/jpeg', 0.8);
+              }
+            }
+          } catch {
+            thumbnail = undefined;
+          }
+        }
+
+        return {
+          duration: formattedDuration,
+          durationSeconds: durationSecs,
+          url: videoUrlRef.current || '',
+          thumbnail,
+          width,
+          height,
+        };
+      },
+      []
+    );
+
+    const stopMediaRecorder = useCallback(async () => {
+      const recorder = mediaRecorderRef.current;
+      if (!recorder) throw new Error(t('settings.videoMemo.noActiveRecorder'));
+      if (recorder.state !== 'inactive') {
+        await new Promise<void>((resolve, reject) => {
+          const onStop = () => {
+            recorder.removeEventListener('error', onError);
+            resolve();
+          };
+          const onError = () => {
+            recorder.removeEventListener('stop', onError);
+            reject(new Error('Video recording failed'));
+          };
+          recorder.addEventListener('stop', onStop, { once: true });
+          recorder.addEventListener('error', onError, { once: true });
+          try {
+            recorder.stop();
+          } catch (error) {
+            recorder.removeEventListener('stop', onStop);
+            recorder.removeEventListener('error', onError);
+            reject(error);
+          }
+        });
+      }
+      if (!videoChunksRef.current.some((chunk) => chunk.size > 0)) {
+        throw new Error(t('settings.videoMemo.recordingEmpty'));
+      }
+      cleanupMedia();
+    }, [cleanupMedia]);
+
+    const stopAndPreview = useCallback(async () => {
+      try {
+        await stopMediaRecorder();
+        const videoMessage = finalizeVideoData(Math.max(1, recordingSeconds));
+        setIsRecording(false);
+        isRecordingRef.current = false;
+        setStagedVideo(videoMessage);
+
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(30);
+        }
+      } catch {
+        cleanupMedia();
+        setIsRecording(false);
+        isRecordingRef.current = false;
+        setRecordingError(true);
+      }
+    }, [cleanupMedia, finalizeVideoData, stopMediaRecorder, recordingSeconds]);
+
+    const sendRecordingDirectly = useCallback(async () => {
+      try {
+        await stopMediaRecorder();
+        const videoMessage = finalizeVideoData(Math.max(1, recordingSeconds));
+        setIsRecording(false);
+        isRecordingRef.current = false;
+        onSendVideoMessage(videoMessage);
+
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(50);
+        }
+      } catch {
+        cleanupMedia();
+        setIsRecording(false);
+        isRecordingRef.current = false;
+        setRecordingError(true);
+      }
+    }, [cleanupMedia, finalizeVideoData, onSendVideoMessage, stopMediaRecorder]);
+
+    const cancelRecording = useCallback(() => {
+      recordingRequestRef.current += 1;
+      cleanupMedia();
+      setIsStarting(false);
+      isStartingRef.current = false;
+      setIsRecording(false);
+      isRecordingRef.current = false;
+      isLockedRef.current = false;
+      setIsLocked(false);
+      setRecordingSeconds(0);
+      setStagedVideo(null);
+      setIsCanceling(false);
+
+      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate([30, 50, 30]);
+      }
+    }, [cleanupMedia]);
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        startRecording: () => startRecording(),
+        stopAndPreview: () => stopAndPreview(),
+        sendRecordingDirectly: () => sendRecordingDirectly(),
+        cancelRecording: () => cancelRecording(),
+      }),
+      [startRecording, stopAndPreview, sendRecordingDirectly, cancelRecording]
+    );
+
+    const pointerStartPosRef = useRef<{ x: number; y: number } | null>(null);
+    const holdTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const isHeldRef = useRef(false);
+    // const isPushToTalkRef = useRef(false);
+
+    useEffect(() => () => detachGestureListeners(), []);
+
+    function onWindowPointerMove(e: PointerEvent) {
+      if (!pointerStartPosRef.current) return;
+      const deltaX = e.clientX - pointerStartPosRef.current.x;
+      const deltaY = pointerStartPosRef.current.y - e.clientY;
+
+      if (!isRecordingRef.current) {
+        if (Math.abs(deltaX) > 14 || Math.abs(deltaY) > 14) {
+          if (holdTimeoutRef.current) {
+            clearTimeout(holdTimeoutRef.current);
+            holdTimeoutRef.current = null;
+          }
+          pointerStartPosRef.current = null;
+          detachGestureListeners();
+        }
+        return;
+      }
+
+      if (isLockedRef.current) return;
+
+      if (deltaX < 0) {
+        const offset = Math.abs(deltaX);
+        const shouldCancel = offset >= CANCEL_DRAG_THRESHOLD;
+        setIsCanceling(shouldCancel);
+      }
+
+      const shouldShowLockHint = deltaY >= 12 && !isCanceling;
+      if (deltaY >= LOCK_DRAG_THRESHOLD && !isCanceling) {
+        isLockedRef.current = true;
+        setIsLocked(true);
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate([15, 30, 15]);
+        }
+      }
+    }
+
+    function onWindowPointerUp() {
+      holdTimeoutRef.current && clearTimeout(holdTimeoutRef.current);
+      holdTimeoutRef.current = null;
+      detachGestureListeners();
+
+      const wasHeld = isHeldRef.current;
+      isHeldRef.current = false;
+      pointerStartPosRef.current = null;
+
+      if (isLockedRef.current) return;
+
+      if (isStartingRef.current) {
+        return;
+      }
+      if (isRecordingRef.current) {
+        if (isCanceling) {
+          cancelRecording();
+        } else {
+          void sendRecordingDirectly();
+        }
+        return;
+      }
+
+      if (!wasHeld && !isRecordingRef.current && !isStartingRef.current) {
+        void startRecording();
+      }
+    }
+
+    function onWindowPointerCancel() {
+      holdTimeoutRef.current && clearTimeout(holdTimeoutRef.current);
+      holdTimeoutRef.current = null;
+      detachGestureListeners();
+      pointerStartPosRef.current = null;
+      isHeldRef.current = false;
+
+      if (isLockedRef.current) return;
+      if (isStartingRef.current) {
+        return;
+      }
+      if (isRecordingRef.current) {
+        cancelRecording();
+      }
+    }
+
+    const detachGestureListeners = () => {
+      window.removeEventListener('pointermove', onWindowPointerMove);
+      window.removeEventListener('pointerup', onWindowPointerUp);
+      window.removeEventListener('pointercancel', onWindowPointerCancel);
+    };
+
+    const beginPointerGesture = (e: React.PointerEvent) => {
+      if (disabled || isRecordingRef.current || isStartingRef.current || isLockedRef.current) return;
+
+      pointerStartPosRef.current = { x: e.clientX, y: e.clientY };
+      isHeldRef.current = false;
+
+      const begin = () => {
+        isHeldRef.current = true;
+        void startRecording();
+      };
+      begin();
+    };
+
+    if (stagedVideo) {
+      return (
+        <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
+          <button
+            type="button"
+            onClick={() => setStagedVideo(null)}
+            className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+            title={t('settings.videoMemo.discardRecording')}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+
+          <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-[#1a1b24] border border-[var(--nova-accent-color)]/45 shadow-lg shadow-black/50 shrink-0">
+            {stagedVideo.url && (
+              <video
+                ref={videoElementRef}
+                src={stagedVideo.url}
+                autoPlay
+                muted
+                playsInline
+                loop
+                className="w-full h-full object-cover"
+                aria-label={t('settings.videoMemo.videoPreview')}
+              />
+            )}
+            {stagedVideo.thumbnail && !stagedVideo.url && (
+              <img
+                src={stagedVideo.thumbnail}
+                alt={t('chat.videoMessage')}
+                className="w-full h-full object-cover"
+              />
+            )}
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+              <div className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)]">
+                <Video className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <span className="text-[10px] font-mono font-semibold text-[var(--nova-text-secondary)] block">
+              {stagedVideo.duration} • {stagedVideo.width ? `${stagedVideo.width}×${stagedVideo.height}` : 'Video'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => startRecording()}
+            className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+            title={t('settings.videoMemo.rerecordVideoNote')}
+          >
+            <Refresh className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            aria-label={t('videoMemo.send')}
+            onClick={() => {
+              onSendVideoMessage(stagedVideo);
+              setStagedVideo(null);
+            }}
+            onPointerDown={() => {
+              holdTimeoutRef.current = setTimeout(() => {
+                if (onScheduleVideoMessage) {
+                  onScheduleVideoMessage(stagedVideo);
+                  setStagedVideo(null);
+                }
+              }, 550);
+            }}
+            onPointerUp={() => {
+              if (holdTimeoutRef.current) {
+                clearTimeout(holdTimeoutRef.current);
+                holdTimeoutRef.current = null;
+              }
+            }}
+            onPointerLeave={() => {
+              if (holdTimeoutRef.current) {
+                clearTimeout(holdTimeoutRef.current);
+                holdTimeoutRef.current = null;
+              }
+            }}
+            onContextMenu={(e) => {
+              if (onScheduleVideoMessage) {
+                e.preventDefault();
+                onScheduleVideoMessage(stagedVideo);
+                setStagedVideo(null);
+              }
+            }}
+            className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
+            title={t('settings.videoMemo.sendVideoNote')}
+          >
+            <Send className="w-4 h-4 ml-0.5" />
+          </button>
+        </div>
+      );
+    }
+
+    if (isRecording) {
+      return (
+        <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
+          <button
+            type="button"
+            onClick={cancelRecording}
+            className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+              isCanceling
+                ? 'bg-red-500 text-[var(--nova-on-accent)] border-red-500 scale-110'
+                : 'bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400'
+            }`}
+            title={t('videoMemo.cancel', 'Cancel')}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+
+          <div
+            className={`flex-1 bg-[#181920]/95 border rounded-full px-4 py-2 flex items-center justify-between shadow-lg shadow-black/50 transition-colors min-w-0 ${
+              isCanceling
+                ? 'border-red-500/70 bg-red-950/30'
+                : isLocked
+                ? 'border-emerald-400/50'
+                : 'border-[var(--nova-accent-color)]/50 focus-within:border-[var(--nova-accent-color)]'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="relative flex items-center justify-center">
+                <span className={`w-2.5 h-2.5 rounded-full relative nova-rec-pulse ${isLocked ? 'bg-emerald-400' : 'bg-[var(--nova-accent-color)]'}`} />
+              </div>
+              <span className="text-xs font-mono font-semibold text-[var(--nova-text-primary)] tracking-wider">
+                {formatTime(recordingSeconds)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className={`text-[10px] font-medium flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
+                {isLocked && <Rotate className="w-3 h-3" />}
+                {isLocked ? t('videoMemo.locked', 'Locked') : t('videoMemo.recording')}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={stopAndPreview}
+              className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
+              title={t('videoMemo.stopAndPreview', 'Stop and preview')}
+            >
+              <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
+            </button>
+
+            <button
+              type="button"
+              aria-label={t('videoMemo.send')}
+              onClick={sendRecordingDirectly}
+              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
+              title={t('videoMemo.sendNow', 'Send now')}
+            >
+              <Send className="w-4 h-4 ml-0.5" />
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="relative shrink-0">
+        <button
+          type="button"
+          aria-label={t('videoMemo.tapToRecord')}
+          aria-busy={isStarting}
+          onPointerDown={beginPointerGesture}
+          disabled={disabled || isStarting}
+          className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait"
+          title={t('videoMemo.oneHandHint', 'Hold to record video · slide up to lock · slide left to cancel')}
+        >
+          <Video className="w-4 h-4 text-[var(--nova-text-secondary)] group-hover:text-[var(--nova-accent-color)] transition-colors" />
+        </button>
+        {recordingError && (
+          <span
+            role="alert"
+            className="absolute bottom-full right-0 z-50 mb-2 w-64 rounded-lg border border-red-400/25 bg-red-950/95 px-3 py-2 text-xs leading-relaxed text-red-100 shadow-xl"
+          >
+            {t('videoMemo.cameraUnavailable')}
+          </span>
+        )}
+      </div>
+    );
+  }
+);
+
+VideoMessageInput.displayName = 'VideoMessageInput';
+
+export default VideoMessageInput;

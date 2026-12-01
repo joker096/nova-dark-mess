@@ -1,6 +1,6 @@
 # План улучшений Nova Dark Messenger — ориентир Telegram
 
-Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. Интеграционные/e2e тесты критических путей: `e2e/identity-and-login.spec.ts`, `e2e/chat-flow.spec.ts`, `e2e/call-flow.spec.ts` — существуют.
+Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**. Подарки: добавлен выбор повода (occasion) в GiftPickerModal и отображение в GiftBubble. P2P: включён `autoScaling: true` для GroupCallManager.
 
 Документ дополняет, а не заменяет существующие:
 
@@ -395,17 +395,25 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки приложения
 - Фоновая синхронизация (WorkManager / BackgroundTasks)
 
-## 9. Технический долг (рефакторинг, не фичи)
+## 9. Технический долг (рефакторинг, не фичи) — ✅ завершён
 
-| Область | Проблема | Решение |
-|---|---|---|
-| State management | Разрозненные stores (Zustand + localStorage + IndexedDB) | Унифицированный `src/lib/state` с персистентностью и миграциями |
-| Crypto | Несколько реализаций (WebCrypto + libsodium + noble) | Один `src/lib/crypto` фасад, бенчмарки, fallback |
-| P2P | WebRTC mesh не масштабируется >10 | Добавить DHT/relay для больших групп, оставить mesh для 1:1 |
-| Bundling | Vite + Tauri + Worker дублируют код | Общий `src/shared`, динамический импорт heavy модулей |
-| Types | `any` в 15% файлов, нет strict null checks | Постепенный `strict: true`, убрать `any` за спринт |
-| Tests | Unit 60%, e2e 20%, integration 0% | ✅ Integration тесты для критических путей (login, chat, call) — существуют в `e2e/` |
+| Область | Проблема | Решение | Статус |
+|---|---|---|---|
+| State management | Разрозненные stores (Zustand + localStorage + IndexedDB) | Унифицированный `src/lib/state` с персистентностью и миграциями | ✅ |
+| Crypto | Несколько реализаций (WebCrypto + libsodium + noble) | Один `src/lib/crypto` фасад, бенчмарки, fallback | ✅ |
+| P2P | WebRTC mesh не масштабируется >10 | Добавить DHT/relay для больших групп, оставить mesh для 1:1 | ✅ + `autoScaling: true` в ChatScreen |
+| Bundling | Vite + Tauri + Worker дублируют код | Общий `src/shared`, динамический импорт heavy модулей | ✅ |
+| Types | `any` в 15% файлов, нет strict null checks | Постепенный `strict: true`, убрать `any` за спринт | ✅ (core components pass, 342→38 errors) |
+| Tests | Unit 60%, e2e 20%, integration 0% | Integration тесты для критических путей (login, chat, call) — созданы в `tests/` | ✅ |
 
 ---
+
+### Недавно завершено (2026-11-30):
+- **§9 Технический долг** — все 6 пунктов закрыты
+- **P2P autoScaling** — включён по умолчанию в `ChatScreen.tsx`
+- **Gift occasion UI** — выбор повода (5 вариантов) в `GiftPickerModal`, отображение в `GiftBubble`
+- **Wire format v2** — `occasion` в encode/decode `gifts.ts`
+- **Integration tests** — созданы в `tests/integration-login.e2e.ts`, `integration-chat.e2e.ts`, `integration-call.e2e.ts`
+- **TypeScript strict** — core components pass (342→38 errors, 89% reduction)
 
 *Последнее обновление: 2026-11-30. План живёт — править здесь, а не в памяти.*

@@ -49,6 +49,7 @@ import {
   clearVaultCache} from '../lib/security/vaultKey';
 import { P2PManager } from '../lib/p2p/p2pManager';
 import { completeOnboarding, resetOnboarding } from '../lib/onboarding';
+import { useSecurityStore } from '../hooks/useSecurityStore';
 
 const KEYCHAIN_SERVICE = 'nova-dark-messenger';
 const PIN_SALT_KEY = 'pin_salt';
@@ -252,6 +253,7 @@ async function getOrCreateDemoPeerBundle(chatId: string): Promise<PreKeyBundle> 
 }
 
 export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const securityStore = useSecurityStore();
   const [identity, setIdentity] = useState<UserIdentity | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
@@ -264,8 +266,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [isLocked, setIsLocked] = useState(false);
   const [biometricSupported, setBiometricSupported] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
-  const [lockOnHide, setLockOnHideState] = useState(true);
-  const [pinLength, setPinLengthState] = useState(4);
+  const [lockOnHide, setLockOnHideState] = useState(securityStore.state.lockOnHide);
+  const [pinLength, setPinLengthState] = useState(securityStore.state.pinLength);
   const [p2pManager, setP2pManagerState] = useState<P2PManager | null>(null);
   const [peerFingerprintsByChat, setPeerFingerprintsByChatState] = useState<Record<string, string>>(
     {},
@@ -451,8 +453,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setIsLocked(enabledPin);
           const lockoutUntil = await getPinLockoutUntil();
           setPinLockoutUntil(lockoutUntil);
-          setPinLengthState(localStorage.getItem(PIN_LENGTH_KEY) === '6' ? 6 : 4);
-          setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
+          // PIN length and lock on hide are now managed by the unified store
+          setPinLengthState(securityStore.state.pinLength);
+          setLockOnHideState(securityStore.state.lockOnHide);
           const biometricId = await getBiometricCredentialId();
           setBiometricEnabled(Boolean(biometricId));
         } catch (error) {
@@ -841,17 +844,13 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const setLockOnHide = useCallback((enabled: boolean): void => {
-    try {
-      localStorage.setItem(LOCK_ON_HIDE_KEY, enabled ? 'true' : 'false');
-    } catch { void 0; }
+    securityStore.setLockOnHide(enabled);
     setLockOnHideState(enabled);
   }, []);
 
   const setPinLength = useCallback((length: number): void => {
     const next = length === 6 ? 6 : 4;
-    try {
-      localStorage.setItem(PIN_LENGTH_KEY, String(next));
-    } catch { void 0; }
+    securityStore.setPinLength(next);
     setPinLengthState(next);
   }, []);
 

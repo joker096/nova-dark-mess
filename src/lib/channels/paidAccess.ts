@@ -5,6 +5,8 @@
  * bearer credential for the envelope endpoint but reveals no content: opening
  * an envelope still needs the subscriber's identity X25519 secret.
  */
+import { getStore } from '@/lib/state';
+
 export const CHANNEL_ACCESS_STORAGE_KEY = 'nova_channel_access_v1';
 export const CHANNEL_ACCESS_EVENT = 'nova-channel-access-changed';
 
@@ -21,39 +23,50 @@ export interface ChannelAccessRecord {
   updatedAt: number;
 }
 
-type ChannelAccessMap = Record<string, ChannelAccessRecord>;
-
-function readMap(): ChannelAccessMap {
-  try {
-    if (typeof localStorage === 'undefined') return {};
-    const raw = localStorage.getItem(CHANNEL_ACCESS_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as ChannelAccessMap) : {};
-  } catch {
-    return {};
-  }
+function getChannelAccessStore(): ReturnType<typeof getStore> {
+  return getStore('channelAccess');
 }
 
-function writeMap(map: ChannelAccessMap): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(CHANNEL_ACCESS_STORAGE_KEY, JSON.stringify(map));
-  } catch {
-    // Quota or private mode: the in-memory access state still works this session.
+function readMap(): Record<string, any> {
+  const store = getChannelAccessStore();
+  if (!store) {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      const raw = localStorage.getItem('nova_channel_access_v1');
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, any>) : {};
+    } catch {
+      return {};
+    }
   }
+  return store.getState()?.entitlements || {};
+}
+
+function writeMap(map: Record<string, any>): void {
+  const store = getChannelAccessStore();
+  if (!store) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem('nova_channel_access_v1', JSON.stringify(map));
+    } catch {
+      // Quota or private mode: the in-memory access state still works this session.
+    }
+    return;
+  }
+  store.setState((prev: any) => ({ ...prev, entitlements: map }));
 }
 
 function emit(channelId: string): void {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(CHANNEL_ACCESS_EVENT, { detail: { channelId } }));
+  window.dispatchEvent(new CustomEvent('nova-channel-access-changed', { detail: { channelId } }));
 }
 
 /** Applies expiry locally so UI states do not depend on a server round trip. */
 export function resolveChannelAccessStatus(
-  record: ChannelAccessRecord,
+  record: any,
   now = Date.now(),
-): ChannelAccessStatus {
+): any {
   if (record.status === 'revoked') return 'revoked';
   if (record.expiresAt <= now) return 'expired';
   return record.status;
@@ -62,13 +75,13 @@ export function resolveChannelAccessStatus(
 export function getChannelAccess(
   channelId: string,
   now = Date.now(),
-): ChannelAccessRecord | null {
+): any {
   const record = readMap()[channelId];
   if (!record) return null;
   return { ...record, status: resolveChannelAccessStatus(record, now) };
 }
 
-export function setChannelAccess(record: Omit<ChannelAccessRecord, 'updatedAt'>): void {
+export function setChannelAccess(record: Omit<any, 'updatedAt'>): void {
   const map = readMap();
   map[record.channelId] = { ...record, updatedAt: Date.now() };
   writeMap(map);
@@ -96,6 +109,6 @@ export function onChannelAccessChange(
     const detail = (event as CustomEvent<{ channelId?: string }>).detail;
     listener(detail?.channelId ?? '');
   };
-  window.addEventListener(CHANNEL_ACCESS_EVENT, handler);
-  return () => window.removeEventListener(CHANNEL_ACCESS_EVENT, handler);
+  window.addEventListener('nova-channel-access-changed', handler);
+  return () => window.removeEventListener('nova-channel-access-changed', handler);
 }

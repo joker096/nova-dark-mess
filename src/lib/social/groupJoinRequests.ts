@@ -19,20 +19,87 @@ export interface GroupJoinRequest {
   createdAt: number;
 }
 
-const REQUESTS_KEY_PREFIX = 'nova_group_join_requests_';
-const MEMBERSHIP_KEY_PREFIX = 'nova_group_membership_';
+import { getStore } from '@/lib/state';
 
-function requestsKey(chatId: string): string {
-  return `${REQUESTS_KEY_PREFIX}${chatId}`;
+function getGroupJoinStore() {
+  const store = getStore('groupJoin');
+  if (!store) {
+    // Fallback to localStorage if store not initialized
+    return null;
+  }
+  return store;
 }
 
-function membershipKey(chatId: string): string {
-  return `${MEMBERSHIP_KEY_PREFIX}${chatId}`;
+function getRequestsFromStore(chatId: string): Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> {
+  const store = getGroupJoinStore();
+  if (!store) {
+    // Fallback to localStorage
+    const REQUESTS_KEY_PREFIX = 'nova_group_join_requests_';
+    try {
+      const raw = localStorage.getItem(`nova_group_join_requests_${chatId}`);
+      if (!raw) return [];
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+  const state = store.getState();
+  return state.requests[chatId] || [];
 }
 
-function sanitize(value: unknown): GroupJoinRequest[] {
+function saveRequestsToStore(chatId: string, requests: Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }>) {
+  const store = getGroupJoinStore();
+  if (!store) {
+    const REQUESTS_KEY_PREFIX = 'nova_group_join_requests_';
+    try {
+      localStorage.setItem(`nova_group_join_requests_${chatId}`, JSON.stringify(requests));
+    } catch {}
+    return;
+  }
+  store.setState((prev) => ({
+    ...prev,
+    requests: {
+      ...prev.requests,
+      [chatId]: requests,
+    },
+  }));
+}
+
+function getMembershipFromStore(chatId: string): 'pending' | 'member' | 'rejected' | null {
+  const store = getGroupJoinStore();
+  if (!store) {
+    const MEMBERSHIP_KEY_PREFIX = 'nova_group_membership_';
+    try {
+      const value = localStorage.getItem(`nova_group_membership_${chatId}`);
+      return value === 'pending' || value === 'member' || value === 'rejected' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  const state = store.getState();
+  return state.membership[chatId] || null;
+}
+
+function setMembershipInStore(chatId: string, membership: 'pending' | 'member' | 'rejected') {
+  const store = getGroupJoinStore();
+  if (!store) {
+    try {
+      localStorage.setItem(`nova_group_membership_${chatId}`, membership);
+    } catch {}
+    return;
+  }
+  store.setState((prev) => ({
+    ...prev,
+    membership: {
+      ...prev.membership,
+      [chatId]: membership,
+    },
+  }));
+}
+
+function sanitize(value: unknown): Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> {
   if (!Array.isArray(value)) return [];
-  const requests: GroupJoinRequest[] = [];
+  const requests: Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> = [];
   for (const entry of value) {
     if (typeof entry !== 'object' || entry === null) continue;
     const { fingerprint, name, status, createdAt } = entry as Record<string, unknown>;
@@ -48,36 +115,36 @@ function sanitize(value: unknown): GroupJoinRequest[] {
   return requests;
 }
 
-export function loadJoinRequests(chatId: string): GroupJoinRequest[] {
-  try {
-    const raw = localStorage.getItem(requestsKey(chatId));
-    if (!raw) return [];
-    return sanitize(JSON.parse(raw));
-  } catch {
-    return [];
-  }
+export function loadJoinRequests(chatId: string): Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> {
+  const requests = getRequestsFromStore(chatId);
+  return requests.filter((r) => r.status === 'pending' || r.status === 'approved' || r.status === 'rejected');
 }
 
-export function saveJoinRequests(chatId: string, requests: GroupJoinRequest[]): void {
-  try {
-    localStorage.setItem(requestsKey(chatId), JSON.stringify(requests));
-  } catch {
-    /* storage unavailable: requests stay in memory for this session */
+export function saveJoinRequests(chatId: string, requests: Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }>): void {
+  const store = getGroupJoinStore();
+  if (!store) {
+    try {
+      localStorage.setItem(`nova_group_join_requests_${chatId}`, JSON.stringify(requests));
+    } catch {}
+    return;
   }
+  store.setState((prev) => ({
+    ...prev,
+    requests: {
+      ...prev.requests,
+      [chatId]: requests,
+    },
+  }));
 }
 
-/**
- * Records an incoming request. A fingerprint keeps its first `createdAt`, and
- * re-asking after a decline flips the record back to pending.
- */
 export function upsertJoinRequest(
   chatId: string,
-  request: { fingerprint: string; name?: string; status?: JoinRequestStatus },
-): GroupJoinRequest[] {
+  request: { fingerprint: string; name?: string; status?: 'pending' | 'approved' | 'rejected' },
+): Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> {
   if (!request.fingerprint) return loadJoinRequests(chatId);
   const requests = loadJoinRequests(chatId);
   const existing = requests.find((entry) => entry.fingerprint === request.fingerprint);
-  const next: GroupJoinRequest = {
+  const next: { fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number } = {
     fingerprint: request.fingerprint,
     ...(request.name ?? existing?.name ? { name: request.name ?? existing?.name } : {}),
     status: request.status ?? 'pending',
@@ -93,8 +160,8 @@ export function upsertJoinRequest(
 export function setJoinRequestStatus(
   chatId: string,
   fingerprint: string,
-  status: JoinRequestStatus,
-): GroupJoinRequest[] {
+  status: 'pending' | 'approved' | 'rejected',
+): Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> {
   const requests = loadJoinRequests(chatId);
   if (!requests.some((entry) => entry.fingerprint === fingerprint)) return requests;
   const next = requests.map((entry) =>
@@ -104,28 +171,18 @@ export function setJoinRequestStatus(
   return next;
 }
 
-export function getPendingJoinRequests(chatId: string): GroupJoinRequest[] {
+export function getPendingJoinRequests(chatId: string): Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> {
   return loadJoinRequests(chatId).filter((entry) => entry.status === 'pending');
 }
 
-export function getGroupMembership(chatId: string): GroupMembership | null {
-  try {
-    const value = localStorage.getItem(membershipKey(chatId));
-    return value === 'pending' || value === 'member' || value === 'rejected' ? value : null;
-  } catch {
-    return null;
-  }
+export function getGroupMembership(chatId: string): 'pending' | 'member' | 'rejected' | null {
+  return getMembershipFromStore(chatId);
 }
 
-export function setGroupMembership(chatId: string, membership: GroupMembership): void {
-  try {
-    localStorage.setItem(membershipKey(chatId), membership);
-  } catch {
-    /* storage unavailable: membership stays in memory for this session */
-  }
+export function setGroupMembership(chatId: string, membership: 'pending' | 'member' | 'rejected'): void {
+  setMembershipInStore(chatId, membership);
 }
 
-/** Called when an invite link is accepted, before the group screen opens. */
 export function markJoinPending(chatId: string): void {
   setGroupMembership(chatId, 'pending');
 }

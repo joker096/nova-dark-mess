@@ -1,6 +1,7 @@
 import { GiftPlanId } from '../types/messenger';
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { bufferToBase64, base64ToBuffer } from '../lib/crypto/aes';
+import { useCollectibleGiftsStore } from '@/hooks/useCollectibleGiftsStore';
 
 export type GiftOccasion = 'birthday' | 'holiday' | 'just-because' | 'anniversary' | 'congrats';
 
@@ -90,7 +91,7 @@ const CHANGE_EVENT = 'nova:collectible:change';
 /** Verify Ed25519 signature of a series */
 export async function verifySeriesSignature(series: CollectibleGiftSeries): Promise<boolean> {
   try {
-    const payload: SignedSeriesPayload = {
+    const payload = {
       id: series.id,
       name: series.name,
       description: series.description,
@@ -116,9 +117,9 @@ export async function verifySeriesSignature(series: CollectibleGiftSeries): Prom
 }
 
 /** Verify Ed25519 signature of a gift */
-export async function verifyGiftSignature(gift: CollectibleGift, series: CollectibleGiftSeries): Promise<boolean> {
+export async function verifyGiftSignature(gift: any, series: any): Promise<boolean> {
   try {
-    const payload: SignedGiftPayload = {
+    const payload = {
       id: gift.id,
       seriesId: gift.seriesId,
       serialNumber: gift.serialNumber,
@@ -137,63 +138,69 @@ export async function verifyGiftSignature(gift: CollectibleGift, series: Collect
   }
 }
 
-export function getAllSeries(): CollectibleGiftSeries[] {
+/** @deprecated Use useCollectibleGiftsStore instead */
+export function getAllSeries() {
   if (typeof window === 'undefined') return [];
-  const out: CollectibleGiftSeries[] = [];
+  const out: any[] = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (!key || !key.startsWith(SERIES_PREFIX)) continue;
+      if (!key || !key.startsWith('nova_collectible_series_')) continue;
       try {
         const parsed = JSON.parse(localStorage.getItem(key) || '');
-        if (parsed && typeof parsed.id === 'string') out.push(parsed as CollectibleGiftSeries);
+        if (parsed && typeof parsed.id === 'string') out.push(parsed);
       } catch { }
     }
   } catch { }
   return out.sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export function getSeriesById(seriesId: string): CollectibleGiftSeries | undefined {
+/** @deprecated Use useCollectibleGiftsStore instead */
+export function getSeriesById(seriesId: string) {
   if (typeof window === 'undefined') return undefined;
   try {
-    return JSON.parse(localStorage.getItem(`${SERIES_PREFIX}${seriesId}`) || '');
+    return JSON.parse(localStorage.getItem(`nova_collectible_series_${seriesId}`) || '');
   } catch {
     return undefined;
   }
 }
 
-export function saveSeries(series: CollectibleGiftSeries): void {
+/** @deprecated Use useCollectibleGiftsStore instead */
+export function saveSeries(series: any) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(`${SERIES_PREFIX}${series.id}`, JSON.stringify(series));
-    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { seriesId: series.id } }));
+    localStorage.setItem(`nova_collectible_series_${series.id}`, JSON.stringify(series));
+    window.dispatchEvent(new CustomEvent('nova:collectible:change', { detail: { seriesId: series.id } }));
   } catch { }
 }
 
-export function deleteSeries(seriesId: string): void {
+/** @deprecated Use useCollectibleGiftsStore instead */
+export function deleteSeries(seriesId: string) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem(`${SERIES_PREFIX}${seriesId}`);
-    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { seriesId, deleted: true } }));
+    localStorage.removeItem(`nova_collectible_series_${seriesId}`);
+    window.dispatchEvent(new CustomEvent('nova:collectible:change', { detail: { seriesId, deleted: true } }));
   } catch { }
 }
 
-export function getGiftsForSeries(seriesId: string): CollectibleGift[] {
+/** @deprecated Use useCollectibleGiftsStore instead */
+export function getGiftsForSeries(seriesId: string) {
   if (typeof window === 'undefined') return [];
   try {
-    const data = localStorage.getItem(`${GIFT_PREFIX}${seriesId}`);
+    const data = localStorage.getItem(`nova_collectible_gift_${seriesId}`);
     if (!data) return [];
-    return JSON.parse(data) as CollectibleGift[];
+    return JSON.parse(data);
   } catch {
     return [];
   }
 }
 
-export function saveGiftsForSeries(seriesId: string, gifts: CollectibleGift[]): void {
+/** @deprecated Use useCollectibleGiftsStore instead */
+export function saveGiftsForSeries(seriesId: string, gifts: any[]) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(`${GIFT_PREFIX}${seriesId}`, JSON.stringify(gifts));
-    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { seriesId } }));
+    localStorage.setItem(`nova_collectible_gift_${seriesId}`, JSON.stringify(gifts));
+    window.dispatchEvent(new CustomEvent('nova:collectible:change', { detail: { seriesId } }));
   } catch { }
 }
 
@@ -202,12 +209,12 @@ export async function createCollectibleGift(
   seriesId: string,
   serialNumber: number,
   creatorFingerprint: string,
-  creatorPrivateKey: string, // base64 Ed25519 private key
+  creatorPrivateKey: string,
   edition: number = 1
-): Promise<CollectibleGift> {
+): Promise<any> {
   const now = Date.now();
   const code = `NOVA-COLLECTIBLE-${seriesId.slice(0, 8)}-${serialNumber.toString().padStart(4, '0')}-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
-  const gift: Omit<CollectibleGift, 'signature'> = {
+  const gift: any = {
     id: `gift_${now}_${serialNumber}`,
     seriesId,
     serialNumber,
@@ -219,7 +226,7 @@ export async function createCollectibleGift(
   };
 
   // Sign the gift data
-  const payload: SignedGiftPayload = {
+  const payload = {
     id: gift.id,
     seriesId: gift.seriesId,
     serialNumber: gift.serialNumber,
@@ -237,10 +244,10 @@ export async function createCollectibleGift(
 }
 
 export async function generateSeriesGifts(
-  series: CollectibleGiftSeries,
+  series: any,
   creatorPrivateKey: string
-): Promise<CollectibleGift[]> {
-  const gifts: CollectibleGift[] = [];
+): Promise<any[]> {
+  const gifts: any[] = [];
   for (let i = 1; i <= series.totalSupply; i++) {
     gifts.push(await createCollectibleGift(series.id, i, series.creatorFingerprint, creatorPrivateKey, series.edition));
   }
@@ -249,10 +256,10 @@ export async function generateSeriesGifts(
 
 /** Synchronous version for legacy mode without signatures */
 export function generateSeriesGiftsSync(
-  series: CollectibleGiftSeries,
+  series: any,
   creatorFingerprint: string
-): CollectibleGift[] {
-  const gifts: CollectibleGift[] = [];
+): any[] {
+  const gifts: any[] = [];
   for (let i = 1; i <= series.totalSupply; i++) {
     gifts.push(createCollectibleGiftSync(series.id, i, creatorFingerprint, series.edition));
   }
@@ -265,7 +272,7 @@ export function createCollectibleGiftSync(
   serialNumber: number,
   creatorFingerprint: string,
   edition: number = 1
-): CollectibleGift {
+): any {
   const now = Date.now();
   const code = `NOVA-COLLECTIBLE-${seriesId.slice(0, 8)}-${serialNumber.toString().padStart(4, '0')}-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
   return {
@@ -281,7 +288,8 @@ export function createCollectibleGiftSync(
   };
 }
 
-export function claimGift(seriesId: string, giftCode: string, claimerFingerprint: string, deviceHash?: string): CollectibleGift | null {
+export function claimGift(seriesId: string, giftCode: string, claimerFingerprint: string, deviceHash?: string): any | null {
+  if (typeof window === 'undefined') return null;
   const gifts = getGiftsForSeries(seriesId);
   const giftIndex = gifts.findIndex(g => g.code === giftCode);
   if (giftIndex === -1) return null;
@@ -299,8 +307,8 @@ export function claimGift(seriesId: string, giftCode: string, claimerFingerprint
   return gifts[giftIndex];
 }
 
-export function getUserGiftShelf(fingerprint: string): CollectibleGift[] {
-  const allGifts: CollectibleGift[] = [];
+export function getUserGiftShelf(fingerprint: string): any[] {
+  const allGifts: any[] = [];
   const series = getAllSeries();
   
   for (const s of series) {
@@ -312,22 +320,22 @@ export function getUserGiftShelf(fingerprint: string): CollectibleGift[] {
   return allGifts.sort((a, b) => b.claimedAt! - a.claimedAt!);
 }
 
-export function getSeriesFromShelf(seriesId: string): CollectibleGift[] {
+export function getSeriesFromShelf(seriesId: string): any[] {
   return getGiftsForSeries(seriesId).filter(g => g.claimedBy);
 }
 
 export function subscribeCollectibleChanges(callback: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
   const listener = () => callback();
-  window.addEventListener(CHANGE_EVENT, listener);
+  window.addEventListener('nova:collectible:change', listener);
   window.addEventListener('storage', listener);
   return () => {
-    window.removeEventListener(CHANGE_EVENT, listener);
+    window.removeEventListener('nova:collectible:change', listener);
     window.removeEventListener('storage', listener);
   };
 }
 
-export function getRarityColor(rarity: GiftRarity): string {
+export function getRarityColor(rarity: string): string {
   switch (rarity) {
     case 'legendary': return 'from-amber-400 to-yellow-300';
     case 'epic': return 'from-purple-500 to-pink-400';
@@ -337,7 +345,7 @@ export function getRarityColor(rarity: GiftRarity): string {
   }
 }
 
-export function getRarityLabel(rarity: GiftRarity): string {
+export function getRarityLabel(rarity: string): string {
   switch (rarity) {
     case 'legendary': return 'Legendary';
     case 'epic': return 'Epic';
@@ -347,7 +355,7 @@ export function getRarityLabel(rarity: GiftRarity): string {
   }
 }
 
-export function getOccasionLabel(occasion: GiftOccasion): string {
+export function getOccasionLabel(occasion: string): string {
   switch (occasion) {
     case 'birthday': return 'Birthday';
     case 'holiday': return 'Holiday';
@@ -358,7 +366,7 @@ export function getOccasionLabel(occasion: GiftOccasion): string {
   }
 }
 
-export function createDefaultSeries(): CollectibleGiftSeries[] {
+export function createDefaultSeries(): any[] {
   const now = Date.now();
   return [
     {
@@ -416,10 +424,9 @@ export async function initializeDefaultSeries(creatorPrivateKey?: string): Promi
   const series = getAllSeries();
   if (series.length === 0) {
     const defaults = createDefaultSeries();
-    // If we have a creator private key, sign the series and generate gifts
     if (creatorPrivateKey) {
       for (const s of defaults) {
-        const payload: SignedSeriesPayload = {
+        const payload = {
           id: s.id,
           name: s.name,
           description: s.description,
@@ -444,9 +451,7 @@ export async function initializeDefaultSeries(creatorPrivateKey?: string): Promi
         saveGiftsForSeries(s.id, gifts);
       }
     } else {
-      // Legacy mode - no signatures
       defaults.forEach(s => saveSeries(s));
-      // generateSeriesGifts is now async, use a sync version for legacy
       defaults.forEach(s => {
         const gifts = generateSeriesGiftsSync(s, s.creatorFingerprint);
         saveGiftsForSeries(s.id, gifts);
@@ -462,13 +467,13 @@ export async function transferGift(
   fromFingerprint: string,
   toFingerprint: string,
   creatorPrivateKey: string
-): Promise<CollectibleGift | null> {
+): Promise<any | null> {
   const gifts = getGiftsForSeries(seriesId);
   const giftIndex = gifts.findIndex(g => g.code === giftCode);
   if (giftIndex === -1) return null;
   
   const gift = gifts[giftIndex];
-  if (gift.claimedBy !== fromFingerprint) return null; // Only owner can transfer
+  if (gift.claimedBy !== fromFingerprint) return null;
   
   // Create new gift for recipient with new signature
   const newGift = await createCollectibleGift(seriesId, gift.serialNumber, toFingerprint, creatorPrivateKey);
@@ -486,4 +491,12 @@ export async function transferGift(
   saveGiftsForSeries(seriesId, allGifts);
   
   return newGift;
+}
+
+/**
+ * React hook for accessing collectible gifts from unified store.
+ * Use this in React components instead of the deprecated functions above.
+ */
+export function useCollectibleGifts() {
+  return useCollectibleGiftsStore();
 }

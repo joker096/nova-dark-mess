@@ -31,7 +31,8 @@ export type DeepLinkTarget =
   | { type: 'bot'; id: string; /** Start payload carried with /start, if any. */ startPayload?: string }
   | { type: 'contact-invite'; code: string }
   | { type: 'site-handoff'; token: string; key?: string }
-  | { type: 'device-link'; url: string };
+  | { type: 'device-link'; url: string }
+  | { type: 'referral'; code: string };
 
 export const DEEP_LINK_SCHEME = 'nova';
 const getPublicAppHostname = (): string => {
@@ -77,6 +78,16 @@ function readChannelContext(parsed: URL): { postId?: string; comments?: boolean 
   return comments ? { postId: post, comments } : { postId: post };
 }
 
+const REF_CODE_PATTERN = /^NOVA-[A-Z0-9]{8,}$/;
+
+function parseReferralParam(url: URL): DeepLinkTarget | null {
+  const ref = url.searchParams.get('ref')?.trim().toUpperCase() ?? '';
+  if (ref && REF_CODE_PATTERN.test(ref)) {
+    return { type: 'referral', code: ref };
+  }
+  return null;
+}
+
 /** Parses a deep link into a navigation target, or null if it is not one. */
 export function parseDeepLink(input: string): DeepLinkTarget | null {
   const trimmed = input.trim();
@@ -88,6 +99,10 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
   } catch {
     return null;
   }
+
+  // Check for referral param on any URL first
+  const referral = parseReferralParam(parsed);
+  if (referral) return referral;
 
   if (parsed.protocol === `${DEEP_LINK_SCHEME}:`) {
     if (parsed.hostname === 'device-link') {

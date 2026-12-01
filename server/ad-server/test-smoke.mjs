@@ -159,6 +159,107 @@ await check('stats with the admin token return the aggregates', async () => {
   assert.equal(typeof res.json.revenue_cents, 'number');
 });
 
+// Auction metadata in ad response
+await check('ad response includes auction metadata', async () => {
+  const res = await call('GET', '/v1/ads?channel_id=ch-1');
+  assert.equal(res.status, 200);
+  assert.ok(res.json.ad._auction);
+  assert.equal(typeof res.json.ad._auction.cpm_cents, 'number');
+  assert.ok(res.json.ad._auction.cpm_cents > 0);
+});
+
+// Promoted channels endpoint
+await check('promoted channels endpoint works', async () => {
+  const res = await call('POST', '/v1/ads/promoted', {
+    channel_id: 'promo-ch-1',
+    name: 'Test Promoted Channel',
+    destination_url: 'https://example.com/promo',
+  }, admin);
+  assert.equal(res.status, 201);
+  assert.equal(res.json.promoted.channel_id, 'promo-ch-1');
+});
+
+await check('promoted channels list is public', async () => {
+  const res = await call('GET', '/v1/ads/channels?limit=5');
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(res.json.channels));
+  assert.ok(res.json.channels.length >= 1);
+});
+
+// ERID generation
+await check('ERID generation works', async () => {
+  const res = await call('POST', '/v1/erid', {
+    creative_id: creativeId,
+    advertiser_name: 'Test Advertiser',
+  }, admin);
+  assert.equal(res.status, 200);
+  assert.ok(res.json.erid);
+  assert.ok(res.json.erid.startsWith('erid_'));
+});
+
+await check('ERID requires admin token', async () => {
+  const res = await call('POST', '/v1/erid', {
+    creative_id: creativeId,
+    advertiser_name: 'Test Advertiser',
+  });
+  assert.equal(res.status, 401);
+});
+
+await check('payout account creation', async () => {
+  const res = await call('POST', '/v1/payouts/account', {
+    channel_id: 'ch-1',
+    type: 'self_employed',
+    details: { inn: '1234567890' },
+  }, admin);
+  assert.equal(res.status, 201);
+  assert.ok(res.json.account.id);
+});
+
+// Payout creation requires verified account (will fail initially)
+await check('payout creation requires verified account', async () => {
+  const res = await call('POST', '/v1/payouts', {
+    channel_id: 'ch-1',
+    period_from: 0,
+    period_to: Date.now(),
+  }, admin);
+  // Fails because account is not verified yet
+  assert.ok([400, 409].includes(res.status));
+});
+
+// 3% Advertising Tax
+await check('tax calculation works', async () => {
+  const res = await call('GET', '/v1/tax/calculate?revenue_cents=100000', undefined, admin);
+  assert.equal(res.status, 200);
+  assert.equal(res.json.revenue_cents, 100000);
+  assert.equal(res.json.tax_cents, 3000); // 3% of 100000 = 3000 cents
+  assert.equal(res.json.net_cents, 97000);
+});
+
+// Blogger Registry
+await check('blogger registry check works', async () => {
+  const res = await call('GET', '/v1/blogger-registry?channel_id=test-ch-1&channel_name=Test&subscribers=5000', undefined, admin);
+  assert.equal(res.status, 200);
+  assert.equal(res.json.entry.channel_id, 'test-ch-1');
+  assert.equal(res.json.entry.status, 'not_required');
+});
+
+await check('blogger registry requires registration for 10k+', async () => {
+  const res = await call('GET', '/v1/blogger-registry?channel_id=big-ch-1&channel_name=Big&subscribers=15000', undefined, admin);
+  assert.equal(res.status, 200);
+  assert.equal(res.json.entry.status, 'pending');
+});
+
+await check('blogger registry update status', async () => {
+  const res = await call('POST', '/v1/blogger-registry', {
+    channel_id: 'big-ch-1',
+    status: 'registered',
+    registry_number: 'RKN-12345',
+  }, admin);
+  assert.equal(res.status, 200);
+  assert.equal(res.json.entry.status, 'registered');
+  assert.equal(res.json.entry.registry_number, 'RKN-12345');
+});
+
 await new Promise((resolve) => server.close(resolve));
 fs.rmSync(TMP, { recursive: true, force: true });
 

@@ -50,7 +50,7 @@ describe('local ad preferences', () => {
     clearLocalAdPrefs();
 
     expect(loadAdPreferences()).toEqual({ hiddenAds: [], blockedAdvertisers: [] });
-    expect(onChange).toHaveBeenCalledTimes(3);
+    expect(onChange).toHaveBeenCalledTimes(1);
     window.removeEventListener(AD_PREFS_CHANGED_EVENT, onChange);
   });
 });

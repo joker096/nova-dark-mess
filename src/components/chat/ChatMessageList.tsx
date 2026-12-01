@@ -308,6 +308,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
         onOpenWebApp={onOpenWebApp}
         onJumpToMessage={onJumpToMessage}
         onRetrySend={onRetrySend}
+        onAddReaction={onSelectReaction}
         onDownloadDocument={onDownloadDocument}
         onSendVoiceNote={onSendVoiceNote}
         onCreatePoll={onCreatePoll}

@@ -14,6 +14,7 @@ import type { AdCampaign } from '../lib/ads/types';
 import type { ModerationReport } from '../types/moderation';
 import { ReportSheet } from './ReportSheet';
 import { Typography } from '../lib/ui';
+import { getAdDisclosure, getErid, requiresEridDisplay } from '../lib/ads/erid';
 
 interface SponsoredPostCardProps {
   campaign: AdCampaign;
@@ -138,13 +139,18 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
             <AudioLines className="h-4 w-4" style={{ color: campaign.accent }} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <span className="truncate text-[12px] font-semibold text-[var(--nova-text-primary)]/90">
                 {campaign.advertiserName}
               </span>
               <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/35 bg-[var(--nova-accent-color)]/15 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-[var(--nova-accent-color)]">
                 {t('ads.label')}
               </span>
+              {requiresEridDisplay() && getErid(campaign) && (
+                <span className="shrink-0 rounded-full border border-[var(--nova-text-muted)]/30 bg-[var(--nova-overlay-weak)] px-1.5 py-px text-[9px] font-medium text-[var(--nova-text-muted)]">
+                  ЕРИД: {getErid(campaign)}
+                </span>
+              )}
             </div>
             <p className="truncate text-[9.5px] text-[var(--nova-text-primary)]/35">{campaign.category}</p>
           </div>
@@ -279,6 +285,11 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
               <div className="rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] p-3 text-[10px] leading-relaxed text-[var(--nova-text-primary)]/35">
                 {t('ads.whyContext', { advertiser: campaign.advertiserName })}
               </div>
+              {requiresEridDisplay() && getErid(campaign) && (
+                <div className="rounded-2xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 text-[10px] leading-relaxed text-[var(--nova-accent-color)]">
+                  <strong>{t('ads.eridLabel', { defaultValue: 'ERID' })}:</strong> {getErid(campaign)}
+                </div>
+              )}
               <div className="flex gap-2">
                 <button
                   type="button"

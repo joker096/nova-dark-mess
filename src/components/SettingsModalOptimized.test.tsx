@@ -3,6 +3,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SettingsModalOptimized } from './SettingsModalOptimized';
+import { SettingsProvider } from '../context/SettingsContext';
 import { usePremium } from '../hooks/usePremium';
 import React from 'react';
 
@@ -140,7 +141,9 @@ const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
     minSubscriptionCost: 390,
   });
   const utils = render(
-    <SettingsModalOptimized isOpen onClose={onClose} onOpenAnalytics={onOpenAnalytics} />,
+    <SettingsProvider>
+      <SettingsModalOptimized isOpen onClose={onClose} onOpenAnalytics={onOpenAnalytics} />
+    </SettingsProvider>,
   );
   return { ...utils, onClose };
 };

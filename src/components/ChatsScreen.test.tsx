@@ -6,6 +6,7 @@ import { ChatsScreen } from './ChatsScreen';
 import { FolderModal } from './FolderModal';
 import type { ParsedContact } from '../lib/contacts/vcfParser';
 import { selectFolder } from '../lib/chat/folders';
+import { chatFoldersStore } from '../hooks/useChatFoldersStore';
 import { invalidateCachedItem } from '../lib/storage/localStorageCache';
 
 vi.mock('../context/LanguageContext', () => ({
@@ -108,7 +109,11 @@ describe('ChatsScreen - forwardRef openFolderModal', () => {
 
 describe('ChatsScreen - folder selection follows the bottom navigation', () => {
   beforeEach(() => {
+    chatFoldersStore.reset();
     localStorage.removeItem('nova_read_chats_v1');
+    localStorage.removeItem('nova_active_folder_v1');
+    localStorage.removeItem('nova_group_membership_thailand');
+    localStorage.removeItem('nova_group_join_requests_thailand');
     invalidateCachedItem('nova_read_chats_v1');
   });
 
@@ -133,7 +138,7 @@ describe('ChatsScreen - folder selection follows the bottom navigation', () => {
     localStorage.removeItem('nova_active_folder_v1');
   });
 
-  it('switches to the next folder on a left swipe and back on a right swipe', () => {
+it('switches to the next folder on a left swipe and back on a right swipe', () => {
     selectFolder('all');
     renderChats();
     const list = screen.getByTestId('chats-list');
@@ -142,14 +147,18 @@ describe('ChatsScreen - folder selection follows the bottom navigation', () => {
     fireEvent.touchMove(list, { touches: [{ clientX: 200, clientY: 404 }] });
     fireEvent.touchEnd(list, { changedTouches: [{ clientX: 200, clientY: 404 }] });
 
-    expect(localStorage.getItem('nova_active_folder_v1')).toBe('personal');
     expect(screen.getByText('Personal')).toBeTruthy();
+    // Check store state directly
+    const state = chatFoldersStore.getState();
+    expect(state.activeFolderId).toBe('personal');
 
     fireEvent.touchStart(list, { touches: [{ clientX: 120, clientY: 400 }] });
     fireEvent.touchMove(list, { touches: [{ clientX: 240, clientY: 402 }] });
     fireEvent.touchEnd(list, { changedTouches: [{ clientX: 240, clientY: 402 }] });
 
-    expect(localStorage.getItem('nova_active_folder_v1')).toBe('all');
+    const state2 = chatFoldersStore.getState();
+    expect(state2.activeFolderId).toBe('all');
+    expect(screen.getByText('All')).toBeTruthy();
   });
 
   it('keeps the folder when the gesture is mostly vertical or too short', () => {
