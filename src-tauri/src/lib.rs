@@ -160,7 +160,6 @@ pub fn run() {
     {
       b = b
         .plugin(tauri_plugin_share::init())
-        .plugin(tauri_plugin_camera::init())
         .plugin(tauri_plugin_mic_recorder::init())
         .plugin(tauri_plugin_background_service::init_with_service(background_service::background_service_factory()));
     }

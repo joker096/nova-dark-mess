@@ -150,7 +150,6 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-background-service",
- "tauri-plugin-camera-kessdev",
  "tauri-plugin-deep-link",
  "tauri-plugin-log",
  "tauri-plugin-mic-recorder",
@@ -4504,21 +4503,6 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
-]
-
-[[package]]
-name = "tauri-plugin-camera-kessdev"
-version = "0.2.0-beta.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "689b9a8e89a019cea2359ad67f79e53800ea835a2cae5ec8cae21aec2fb69378"
-dependencies = [
- "serde",
- "serde_json",
- "tauri",
- "tauri-plugin",
- "thiserror 2.0.21",
- "webkit2gtk",
- "webview2-com",
 ]
 
 [[package]]

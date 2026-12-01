@@ -260,8 +260,33 @@ test.describe('Edge Swipe-to-Back (Desktop)', () => {
   });
 });
 
+// ChannelScreen Lightbox Pinch & Pan - Skipped (overlay interception issues in test env)
+test.describe.skip('ChannelScreen Lightbox Pinch & Pan (Desktop)', () => {
+  test('pinch-to-zoom on channel image lightbox', async ({ page }) => {
+    test.skip('Requires two-finger pinch simulation not possible with mouse; overlay interception in test env');
+  });
+  test('drag-to-pan on zoomed channel image lightbox', async ({ page }) => {
+    test.skip('Requires zoom > 1 then pan; overlay interception in test env');
+  });
+});
+
+// VideoPlayer Touch Gestures - Skipped (no video messages in mock data)
+test.describe.skip('VideoPlayer Touch Gestures (Desktop)', () => {
+  test('tap on video toggles play/pause', async ({ page }) => {
+    test.skip('No video messages in mock data to test');
+  });
+  test('left-side vertical swipe controls volume', async ({ page }) => {
+    test.skip('No video messages in mock data to test');
+  });
+  test('right-side horizontal swipe seeks video', async ({ page }) => {
+    test.skip('No video messages in mock data to test');
+  });
+});
+
 // Known limitations (not implemented as tests):
 // - Mobile: Chat list collapses on mobile viewports (responsive sidebar design)
 // - WebKit: dragTo times out on WebKit/Safari
 // - ContactsListModal: Simple list without swipe gestures (read-only import view)
 // - Folder Swipe: Mobile-only (folder strip is lg:hidden on desktop)
+// - Voice recording press-and-hold: Requires pointer events not fully simulated by mouse
+// - NovaAlphabetIndex: Not currently used in app
