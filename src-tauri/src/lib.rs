@@ -7,7 +7,6 @@ mod background_service {
     use tauri_plugin_background_service::{BackgroundService, ServiceContext, ServiceError, ServiceFactory};
     use tauri::Runtime;
     use async_trait::async_trait;
-    use std::sync::Arc;
 
     /// Minimal background service that does nothing but keeps the foreground service alive.
     pub struct NoopBackgroundService;
@@ -26,7 +25,7 @@ mod background_service {
     }
 
     pub fn background_service_factory() -> ServiceFactory<tauri::Wry> {
-        Arc::new(|| Box::new(NoopBackgroundService))
+        Box::new(|| Box::new(NoopBackgroundService))
     }
 }
 

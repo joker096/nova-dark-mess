@@ -49,6 +49,7 @@ tauri-plugin-share = "2.0.5"
 tauri-plugin-camera = { package = "tauri-plugin-camera-kessdev", version = "0.2.0-beta.3" }
 tauri-plugin-mic-recorder = "2.0.0"
 tauri-plugin-background-service = "1.0.1"
+async-trait = "0.1"
 
 
 
