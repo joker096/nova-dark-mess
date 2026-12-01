@@ -24,8 +24,8 @@ mod background_service {
         }
     }
 
-    pub fn background_service_factory() -> ServiceFactory<tauri::Wry> {
-        Box::new(|| Box::new(NoopBackgroundService))
+    pub fn background_service_factory() -> impl Fn() -> NoopBackgroundService + Send + Sync {
+        || NoopBackgroundService
     }
 }
 
