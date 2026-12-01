@@ -257,7 +257,7 @@ async function main() {
   }
   log('main activity launched, waiting for resume...');
 
-  // Wait for the app to fully cold start and resume (CI emulator cold start ~3min)
+  // Wait for the app to fully cold start and resume (CI emulator cold start ~4-5min)
   await waitFor(
     () => {
       const dump = adbQuiet(['shell', 'dumpsys', 'activity', 'activities']);
@@ -267,10 +267,14 @@ async function main() {
       if (resumed?.includes(PACKAGE)) {
         return dump;
       }
+      // Debug log every ~30s
+      if (Math.random() < 0.02) {
+        log(`waiting for resume... found: ${resumed?.includes(PACKAGE) ?? false}`);
+      }
       return '';
     },
     `${PACKAGE} main activity resumed`,
-    240000,
+    300000,
   );
   log('cold start complete, app is running');
 
