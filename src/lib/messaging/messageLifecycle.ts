@@ -2,7 +2,7 @@
  * Pure helpers for message edit/delete/view-once lifecycle operations.
  */
 
-import { ChatMessage } from '../../types/messenger';
+import { ChatMessage, ChecklistData } from '../../types/messenger';
 import { secureWipeMessage } from '../security/secureWipe';
 
 export function editMessage(
@@ -52,4 +52,14 @@ export function markMessageViewed(messages: ChatMessage[], messageId: string): C
     secureWipeMessage(message);
     return { ...message, viewed: true, wiped: true, text: undefined, images: undefined };
   });
+}
+
+export function updateMessageChecklist(
+  messages: ChatMessage[],
+  messageId: string,
+  checklist: ChecklistData
+): ChatMessage[] {
+  return messages.map((message) =>
+    message.id === messageId ? { ...message, checklist } : message,
+  );
 }

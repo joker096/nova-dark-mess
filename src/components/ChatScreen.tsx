@@ -125,6 +125,7 @@ import { wrapGroupPayload } from '../lib/p2p/groupWire';
 import { RoomDataChannel, isRoomChannelSupported } from '../lib/p2p/roomChannel';
 import type { FileTransferMessage } from '../lib/p2p/fileTransfer';
 import { getOrCreateGroupInvite, regenerateGroupInviteToken, buildGroupInviteLink } from '../lib/social/groupInvites';
+import { setContactBlocked } from '../lib/social/socialPrivacy';
 import {
   getGroupMembership,
   loadJoinRequests,
@@ -2538,6 +2539,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       localFingerprint: identity?.fingerprint || '',
       localName: account.displayName,
       localAvatar: account.avatar,
+      hostFingerprint: identity?.fingerprint || '',
       mode,
       signalingUrl: resolveSignalingUrl(),
       signaling: callSignalingRef.current ?? undefined,
@@ -3310,6 +3312,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setMessages((prev) =>
       prev.map((m) => (m.id === msgId ? { ...m, isPinned: !m.isPinned } : m))
     );
+  };
+
+  const handleReportMessage = (msgId: string) => {
+    // Open report modal - for now just show a toast
+    // In a full implementation, this would open a modal with report reasons
+    triggerPinnedToast(t('chat.messageReported', { defaultValue: 'Message reported' }));
   };
 
   // Duration of the bubble-collapse animation (must match .msg-deleting in
@@ -5223,8 +5231,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     onBlock={() => {
                       // Block user from message hover actions
                       if (!isMine) {
-                        // TODO: Integrate with socialPrivacy blocking system
-                        triggerPinnedToast('User blocked');
+                        setContactBlocked(chatId, true);
+                        triggerPinnedToast(t('chat.userBlocked', { defaultValue: 'User blocked' }));
                       }
                     }}
                     onSave={() => {
@@ -5244,6 +5252,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         triggerPinnedToast(t('chat.messageActions.save'));
                       }
                     }}
+                    onReport={handleReportMessage}
                     hasThread={mergedMessages.some((m) => m.replyTo?.id === msg.id)}
                     onOpenThread={() => setActiveThreadRootId(msg.id)}
                     triggerRef={getHoverActionsTriggerRef(msg.id)}

@@ -37,7 +37,7 @@ export const StoryFeedWithAds: React.FC<StoryFeedWithAdsProps> = ({
   const [feedItems, setFeedItems] = useState<import('../lib/ads/storyAds').StoryFeedItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [statusesViewedThisSession, setStatusesViewedThisSession] = useState(0);
-  const [adsViewedToday, setAdsViewedToday] = useState(() => {
+  const [adsViewedToday, setAdsViewedToday] = useState<number>(() => {
     try {
       const today = new Date().toDateString();
       const raw = localStorage.getItem('nova_story_ads_session');

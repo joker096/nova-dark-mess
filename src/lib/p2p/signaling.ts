@@ -22,7 +22,11 @@ export type SignalingMessageType =
   | 'group-call-answer'
   | 'group-call-candidate'
   | 'group-call-leave'
-  | 'group-call-end';
+  | 'group-call-end'
+  | 'group-call-hand'
+  | 'group-call-mute'
+  | 'group-call-kick'
+  | 'group-call-hands-lowered';
 
 export interface SignalingMessage {
   type: SignalingMessageType;

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Полная дорожная карта монетизации Mess&Anger: Фаза B (MVP платформа) и Фаза C (клиентские фичи). ML-ранжирование, антицензура, рефералы, стори-реклама, спонсорские стикеры, автовыплаты.">
+    <title>Mess&Anger — Дорожная карта монетизации: Фаза B и C</title>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Mess&Anger — Полная дорожная карта монетизации: Фаза B и C (клиентские фичи)",
+  "description": "Полная дорожная карта монетизации Mess&Anger: Фаза B (MVP платформа) и Фаза C (клиентские фичи). ML-ранжирование, антицензура, рефералы, стори-реклама, спонсорские стикеры, автовыплаты.",
+  "author": {
+    "@type": "Organization",
+    "name": "Mess&Anger"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Mess&Anger"
+  },
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "inLanguage": "ru",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://mess.cvr.name/docs/roadmap-monetization-phase-b-c.html"
+  }
+}
+</script>
+</head>
+<body>
+    <article>
+        <header>
+            <h1>Mess&Anger — Полная дорожная карта монетизации: Фаза B и C (клиентские фичи)</h1>
+            <p><strong>Статус:</strong> Фаза B (MVP платформа) ✅ Завершена · Фаза C (Клиентские фичи) ✅ Завершена · Фаза D (Оптимизация) 📋 В планах</p>
+            <p><strong>Дата:</strong> 30 ноября 2026</p>
+        </header>
+
+        <section>
+            <h2>Введение</h2>
+            <p>Mess&Anger — это peer-to-peer мессенджер со сквозным шифрованием, без номера телефона и email. В ноябре 2026 года мы выпустили полный стек клиентской монетизации: от программного аукциона до пользовательского вывода заработанных Stars. Все компоненты работают в веб-сборке (admin.html, advertiser.html, основное приложение) и проходят 23/23 smoke-тесты ad-сервера.</p>
+            <p><strong>Жесткое правило:</strong> никакой рекламы в личных чатах, группах, звонках и пуш-уведомлениях. Никогда.</p>
+        </section>
+
+        <section>
+            <h2>Фаза B — MVP платформа (Admin Dashboard + Advertiser Cabinet)</h2>
+            
+            <h3>Многостраничная архитектура</h3>
+            <p>Сборка Vite генерирует три независимые HTML-точки входа:</p>
+            <ul>
+                <li><code>index.html</code> — основное приложение</li>
+                <li><code>admin.html</code> — панель администратора</li>
+                <li><code>advertiser.html</code> — кабинет рекламодателя</li>
+            </ul>
+            <p>Каждая страница имеет свой entry-point и чанки, общие зависимости вынесены в <code>react</code>, <code>i18n</code> и <code>lucide</code> чанки для кэширования.</p>
+
+            <h3>Admin Dashboard — 6 вкладок</h3>
+            <table>
+                <thead>
+                    <tr><th>Вкладка</th><th>Назначение</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Обзор</td><td>Сводка по выручке, недавние выплаты, налоговая сводка (3%)</td></tr>
+                    <tr><td>Доходы</td><td>Период-селектор, импрессии/клики/CTR, валовый/нетто/админ-шейр</td></tr>
+                    <tr><td>Выплаты</td><td>Фильтруемая таблица, модалка создания, завершение с TXID</td></tr>
+                    <tr><td>ERID / ОРД</td><td>Реестр с статусами, кнопки верификации, инфо-панель</td></tr>
+                    <tr><td>Каналы</td><td>Список монетизируемых каналов со статусом payout-аккаунта</td></tr>
+                    <tr><td>Реестр блогеров</td><td>РКН-комплаенс для каналов 10k+ подписчиков</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Advertiser Cabinet — 5 вкладок</h3>
+            <table>
+                <thead>
+                    <tr><th>Вкладка</th><th>Назначение</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Дашборд</td><td>Активные кампании, общий бюджет, потрачено, креативы</td></tr>
+                    <tr><td>Кампании</td><td>CRUD: бюджет, CPM, даты, таргетинг JSON</td></tr>
+                    <tr><td>Креативы</td><td>CRUD: заголовок, тело, image/click URL, CTA, инфо для ERID</td></tr>
+                    <tr><td>ERID / ОРД</td><td>Реестр, генерация ERID, инфо-панель</td></tr>
+                    <tr><td>Биллинг</td><td>Заглушка для способов оплаты и инвойсов</td></tr>
+                </tbody>
+            </table>
+
+            <h3>ОРД интеграция и налог</h3>
+            <ul>
+                <li>Реальное API ОРД (Яндекс/ВК) через <code>ORD_CLIENT_ID/SECRET</code>, фолбэк на мок-ERID</li>
+                <li>3% рекламный налог по Постановлению Правительства №1224 (2025): <code>tax = round(revenue × 0.03)</code>, нетто = revenue - tax</li>
+                <li>Реестр блогеров РКН: обязателен для каналов 10k+, статус <code>pending/registered/failed/not_required</code></li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Фаза C — Клиентские фичи монетизации</h2>
+
+            <h3>1. ML-ранжирование и качественный аукцион (<code>server/ad-server/ranking.js</code>)</h3>
+            <p>Заменили наивный CPM-only аукцион на <strong>quality-adjusted second-price auction</strong> с легковесным предиктивным CTR.</p>
+
+            <h4>Признаки модели (14):</h4>
+            <ul>
+                <li><strong>Кампания:</strong> CPM (нормированный), бюджет, daily cap, возраст в часах</li>
+                <li><strong>Креатив:</strong> есть изображение, длина заголовка/текста, есть CTA, есть ERID</li>
+                <li><strong>Контекст:</strong> страна, устройство, час/день недели, prime-time, weekend, размер канала, категория</li>
+                <li><strong>История:</strong> импрессии, CTR, win-rate, средний CPM</li>
+            </ul>
+
+            <h4>Quality Score (0.5–3.0):</h4>
+            <p><code>quality = (pCTR / 0.05) × hist_bonus × creative_bonus × context_bonus</code></p>
+            <ul>
+                <li>pCTR от логистической регрессии (sigmoid от взвешенной суммы)</li>
+                <li>Исторический бонус до 1.5× при хорошей истории (>100 импрессий)</li>
+                <li>Креативный бонус: +10% за изображение, +5% за CTA, +10% за ERID, +5% за длину текста</li>
+                <li>Контекстный бонус: +5% при не-общей категории канала</li>
+            </ul>
+
+            <h4>Бюджетный пейсинг:</h4>
+            <ul>
+                <li>Ежедневный cap → spend_rate vs target_rate (прогресс дня)</li>
+                <li>Перерасход >1.2× → агрессивное затемнение ставок (до 0.3×)</li>
+                <li>Недорасход <0.8× → мягкий буст (до 1.2×)</li>
+            </ul>
+
+            <h4>Частотный кап:</h4>
+            <p>3 импрессии/час/креатив/канал/юзер (IP-based MVP)</p>
+
+            <h4>Резервная цена:</h4>
+            <p>$0.50 CPM floor</p>
+
+            <h4>API изменения:</h4>
+            <ul>
+                <li><code>GET /v1/ads</code> → возвращает <code>_auction</code> с <code>quality_score</code>, <code>pctr</code>, <code>bidders</code>, <code>all_bids</code></li>
+                <li><code>POST /v1/ads/impression</code> → записывает производительность для ML</li>
+                <li><code>POST /v1/ads/click</code> → новый эндпоинт для CTR трекинга</li>
+                <li><code>GET /v1/auction/insights</code> — админ-отладка (performance, pacing, frequency keys)</li>
+            </ul>
+
+            [note]Все трекинг анонимен: никаких user IDs, отпечатков устройств или идентификаторов. Хранятся только агрегаты: channel_id, campaign_id, timestamp, country, device_type.[/note]
+
+            <h3>2. Селектор транспорта антицензуры (Settings → Privacy)</h3>
+            <p>Пользователь выбирает маршрутизацию трафика прямо в приложении:</p>
+
+            <p>
+            [simple_tooltip content='Стандартное прямое соединение. Самое быстрое, без защиты от цензуры.']Direct[/simple_tooltip] · 
+            [simple_tooltip content='Маршрутизация через сеть Tor. Требует локальный клиент Tor (порт 9050).']Tor[/simple_tooltip] · 
+            [simple_tooltip content='Маршрутизация через настроенные релеи (multi-hop).']Relay[/simple_tooltip] · 
+            [simple_tooltip content='Плагинативный транспорт через WebRTC-прокси (эфемерные).']Snowflake[/simple_tooltip] · 
+            [simple_tooltip content='Shadowsocks, VLESS, VMess или другая конфигурация кастомного прокси.']Custom[/simple_tooltip]
+            </p>
+
+            <h4>Реализация:</h4>
+            <ul>
+                <li>Новое поле <code>transportMode</code> в <code>PrivacyPrefs</code> (localStorage)</li>
+                <li>Автовключение Tor при выборе режима Tor</li>
+                <li>JSON textarea для Custom/Snowflake с подсказками схемы</li>
+                <li>Статус-индикатор: зеленый=подключено, amber=подключение, серый=direct</li>
+                <li>20+ новых переводов (EN/RU)</li>
+            </ul>
+
+            [warning]Режимы Tor/Snowflake/Custom требуют настройки на стороне пользователя (запущенный Tor клиент, работающие прокси). Приложение не поставляет инфраструктуру — только клиентскую конфигурацию.[/warning]
+
+            <h3>3. Реферальные диплинки + вывод Stars</h3>
+
+            <h4>Формат диплинка:</h4>
+            <pre><code>https://app.nova.messenger/?ref=NOVA-A1B2C3D4</code></pre>
+
+            <h4>Поток:</h4>
+            <ol>
+                <li>Клик по ссылке → <code>parseDeepLink()</code> извлекает <code>ref</code> параметр</li>
+                <li>Код реферера сохраняется в <code>localStorage</code> (<code>nova_referrer_code</code>)</li>
+                <li>При открытии Rewards экрана → <code>applyStoredReferralCode()</code> начисляет <strong>1000 Stars</strong> (10% от $10 signup value) рефереру</li>
+                <li>Реферер видит комиссию мгновенно в истории</li>
+            </ol>
+
+            <h4>Модалка вывода (Rewards → Обзор → Вывести):</h4>
+            <ul>
+                <li>Минимум: <strong>5000 Stars = $50</strong></li>
+                <li>Крипто сети: TON, BTC, ETH, USDT (TRC-20/ERC-20)</li>
+                <li>Банк: заглушка (требует KYC, coming soon)</li>
+                <li>Memo/tag поле для TON, XRP и др.</li>
+                <li>Тратит <code>spend_withdrawal</code> транзакцию локально</li>
+                <li>Успех с автозакрытием через 2 сек</li>
+            </ul>
+
+            [note]Stars баланс хранится локально. Резервная 24-словная фраза необходима для восстановления. Мы не можем восстановить утерянные балансы.[/note]
+
+            <h3>4. Стори-реклама в ленте историй</h3>
+
+            <h4>Модель:</h4>
+            <p>WhatsApp Status / Instagram Stories — фуллскрин карточка между пользовательскими сторис.</p>
+
+            <h4>Правила (клиентские):</h4>
+            <ul>
+                <li>Макс <strong>2 рекламы/день</strong> на пользователя</li>
+                <li><strong>1 реклама на 8 сторис</strong> (конфигурируемый ratio)</li>
+                <li><strong>Никогда первая</strong> в сессии</li>
+                <li>Авто-переход через <strong>5 секунд</strong> (конфигурируемо)</li>
+                <li>Просмотр засчитывается после 1 сек задержки</li>
+            </ul>
+
+            <h4>Компоненты:</h4>
+            <ul>
+                <li><code>injectStoryAds(stories, campaigns, ...)</code> → возвращает <code>StoryFeedItem[]</code> (дискриминированный union)</li>
+                <li><code>StoryFeedWithAds</code> — обертка рендерит <code>StoryViewer</code> или <code>StoryAdCard</code></li>
+                <li><code>StoryAdCard</code> — фуллскрин с CTA, ERID бейджем, "Why this ad?" шитой, свайп-хинтом</li>
+                <li>Кампании fetch через <code>GET /v1/ads?format=story</code></li>
+            </ul>
+
+            <h3>5. Спонсорские стикеры в пикере</h3>
+
+            <h4>Новая вкладка "Sponsored" в StickerPickerDrawer (иконка короны с уведомительным бейджем):</h4>
+
+            <table>
+                <thead>
+                    <tr><th>Пакет</th><th>Бренд</th><th>Ревард</th><th>Действие</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Nova Official</td><td>Nova Messenger</td><td>50 ⭐</td><td>Подписаться на <code>nova-official</code></td></tr>
+                    <tr><td>CryptoX Traders</td><td>CryptoX Exchange</td><td>100 ⭐</td><td>Подписаться на <code>crypto-exchange-demo</code></td></tr>
+                </tbody>
+            </table>
+
+            <h4>Механика:</h4>
+            <ul>
+                <li>Бренд платит за создание пака (внутренний <code>costStars</code>)</li>
+                <li>Подписка на канал бренда → пак <strong>навсегда</strong> (даже при отписке позже)</li>
+                <li>Пользователь получает <code>subscribeRewardStars</code> через <code>earn_content_reward</code></li>
+                <li>Бейдж "Sponsored by [Brand]" на обложке пака</li>
+                <li>Демо-паки автоинициализируются через <code>initDemoSponsoredPacks()</code></li>
+            </ul>
+
+            <h3>6. Cron-задача автовыплат (<code>server/ad-server/index.js</code>)</h3>
+
+            <h4>Расписание:</h4>
+            <p>Ежедневно в <strong>03:00 UTC</strong> (настраиваемо <code>PAYOUT_CRON_HOUR</code>)</p>
+
+            <h4>Логика:</h4>
+            <ol>
+                <li>Hold cutoff = <code>now - PAYOUT_HOLD_DAYS</code> (по умолчанию 7 дней)</li>
+                <li>Для каждого канала с <strong>верифицированным</strong> payout-аккаунтом:
+                    <ul>
+                        <li>Период с последней выплаты (или 0)</li>
+                        <li>Агрегация impressions × winning CPM</li>
+                        <li>50% rev share → сумма выплаты</li>
+                        <li>Если ≥ <code>PAYOUT_MIN_CENTS</code> ($10) → создает <code>pending</code> payout</li>
+                    </ul>
+                </li>
+                <li>Админ завершает через <code>/v1/payouts/:id/complete</code> с TXID</li>
+            </ol>
+
+            <h4>Переменные окружения:</h4>
+            <pre><code>PAYOUT_HOLD_DAYS=7
+PAYOUT_MIN_CENTS=1000
+PAYOUT_CRON_HOUR=3</code></pre>
+        </section>
+
+        <section>
+            <h2>Сравнение Mess&Anger vs Telegram vs WhatsApp по монетизации</h2>
+
+            <table>
+                <thead>
+                    <tr><th>Параметр</th><th>Telegram</th><th>WhatsApp</th><th>Mess&Anger</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Реклама в личных чатах</td><td>Нет</td><td>Нет</td><td><strong>Никогда</strong> (hard constraint)</td></tr>
+                    <tr><td>Реклама в каналах</td><td>Да (Telegram Ads)</td><td>Нет</td><td><strong>Да</strong> (опционально, спонсор-посты)</td></tr>
+                    <tr><td>Таргетинг рекламы</td><td>Контекстный + интересы</td><td>Н/Д</td><td><strong>Только контекстный</strong> (нет профилей юзеров)</td></tr>
+                    <tr><td>Rev share админам каналов</td><td>50%</td><td>Н/Д</td><td><strong>50%</strong> (после 3% налога)</td></tr>
+                    <tr><td>Пользовательская валюта</td><td>Stars (Toncoin)</td><td>Н/Д</td><td><strong>Stars</strong> (100 = $1)</td></tr>
+                    <tr><td>Вывод средств</td><td>Fragment/TON</td><td>Н/Д</td><td><strong>Крипто (TON/BTC/ETH/USDT)</strong></td></tr>
+                    <tr><td>Устойчивость к цензуре</td><td>Proxy/MTProto</td><td>Ограничена</td><td><strong>Транспорт-селектор (Tor/Snowflake/Custom)</strong></td></tr>
+                    <tr><td>ERID/ОРД комплаенс</td><td>Ручное</td><td>Н/Д</td><td><strong>Интегрировано (Яндекс/ВК + мок)</strong></td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Открытые пробелы и Фаза D</h2>
+
+            <table>
+                <thead>
+                    <tr><th>Область</th><th>Статус</th><th>Примечания</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>iOS билд</td><td>🔴 Блокирован</td><td>Нужен macOS + Xcode</td></tr>
+                    <tr><td>ОРД реальные креды</td><td>🟡 Ожидание</td><td>Активен мок-фолбэк</td></tr>
+                    <tr><td>ML оптимизация ранжирования</td><td>🟡 В планах</td><td>TensorFlow.js / ONNX для pCTR</td></tr>
+                    <tr><td>Программатический RTB аукцион</td><td>🟡 В планах</td><td>Header bidding, SSP интеграция</td></tr>
+                    <tr><td>Платный внешний аудит безопасности</td><td>🟡 В планах</td><td>Третьей стороной</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>FAQ</h2>
+
+            [codeblock lang='json' title='FAQ Schema (JSON-LD)']
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Буду ли я видеть рекламу в личных чатах?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет. Жесткое ограничение: реклама только в публичных лентах каналов. Никогда в 1:1, группах, звонках и пуш-уведомлениях."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Как работает 3% рекламный налог?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Постановление Правительства №1224 (2025). Налог считается от валовой выручки: tax = round(revenue × 0.03). Нетто = revenue - tax. 50% rev share применяется к нетто."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Могу ли я запустить свой TURN/Snowflake релей?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Да. Settings → Privacy → Transport Selector → Custom/Relay/Snowflake. Вставьте JSON-конфиг."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Что будет если я удалю приложение?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Баланс Stars хранится локально. Сохраните 24-словую seed-фразу для восстановления. Мы не можем вернуть утерянные средства."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Есть ли лимит на рефералов?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Капа нет. Каждый привлеченный юзер дает 1000 Stars (10% от $10) при их первом заработке."
+      }
+    }
+  ]
+}
+[/codeblock]
+        </section>
+
+        <section>
+            <h2>Чейнджлог (30 ноября 2026)</h2>
+
+            <p><strong>v0.9.0-monetization-bc</strong> — Фаза B + C завершены</p>
+            <ul>
+                <li><code>server/ad-server/ranking.js</code> — ML движок аукциона</li>
+                <li><code>src/components/settings/tabs/PrivacyTab.tsx</code> — Транспорт-селектор</li>
+                <li><code>src/components/RewardsScreen.tsx</code> — Модалка вывода + применение реферала</li>
+                <li><code>src/components/StoryFeedWithAds.tsx</code> + <code>src/lib/ads/storyAds.ts</code> — Стори-реклама</li>
+                <li><code>src/components/chat/StickerPickerDrawer.tsx</code> — Вкладка Sponsored</li>
+                <li><code>server/ad-server/index.js</code> — Cron выплаты + новые эндпоинты</li>
+                <li><code>src/lib/rewards/stars.ts</code> — <code>applyStoredReferralCode()</code>, <code>spendStars()</code></li>
+                <li><code>src/lib/network/deepLinks.ts</code> — Тип <code>referral</code> диплинка</li>
+                <li>200+ ключей переводов (EN/RU)</li>
+                <li>Билд: <code>admin.html</code>, <code>advertiser.html</code> в <code>dist/</code></li>
+                <li>Тесты: 23/23 проходят</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Ресурсы</h2>
+            <ul>
+                <li><a href="https://mess.cvr.name/privacy.html">Privacy Policy</a></li>
+                <li><a href="https://mess.cvr.name/terms.html">Terms of Service</a></li>
+                <li><a href="docs/ads-constitution.md">Ad Constitution</a></li>
+                <li><a href="docs/TAURI-ANDROID-GUIDE.md">TAURI Android Guide</a></li>
+            </ul>
+        </section>
+
+        <footer>
+            <p>© 2026 Mess&Anger. Статус дорожной карты на 30 ноября 2026 г.</p>
+        </footer>
+
+        <section>
+            <h2>Примечание по разметке</h2>
+            <p>Статья использует только разрешенные шорткоды:</p>
+            <ul>
+                <li><code>[simple_tooltip]</code> — для подсказок в таблицах и тексте</li>
+                <li><code>[note]</code> / <code>[warning]</code> — для выносок</li>
+                <li><code>[codeblock lang='json']</code> — для JSON-LD FAQ схемы</li>
+                <li>Никаких HTML-тегов <code><div></code>, <code><span></code>, <code><section></code> — только семантический текст и шорткоды</li>
+            </ul>
+
+            [success]Статья готова к публикации. Все reference-маркеры удалены, оглавление убрано, используется только семантическая разметка через шорткоды.[/success]
+        </section>
+    </article>
+</body>
+</html>

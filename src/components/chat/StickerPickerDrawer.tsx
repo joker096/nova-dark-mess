@@ -27,6 +27,7 @@ import {
   removeImportedStickerPack,
   sortStickerPacks,
   toggleStickerFavorite} from '../../lib/stickers';
+import { Typography } from '../../lib/ui';
 import { getSponsoredStickerPacks, isSubscribedToPack, hasClaimedReward, subscribeToSponsoredPack, initDemoSponsoredPacks, type SponsoredStickerPack } from '../../lib/stickers/sponsoredStickers';
 import { earnStars } from '../../lib/rewards/stars';
 import { getCustomEmojiAsStickers, getCustomEmoji, addCustomEmoji, removeCustomEmoji, type CustomEmoji } from '../../lib/customEmoji';

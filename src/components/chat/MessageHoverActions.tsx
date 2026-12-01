@@ -24,6 +24,7 @@ interface MessageHoverActionsProps {
   onReaction: () => void;
   onBlock: () => void;
   onSave: () => void;
+  onReport: (msgId: string) => void;
   hasThread: boolean;
   onOpenThread?: () => void;
   triggerRef: React.RefObject<HTMLElement | null>;
@@ -43,6 +44,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
   onReaction,
   onBlock,
   onSave,
+  onReport,
   hasThread,
   onOpenThread,
   triggerRef,
@@ -182,7 +184,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
             danger: true,
             onSelect: () => {
               onClose();
-              // TODO: Open report modal
+              onReport(msg.id);
             },
           },
         ]),

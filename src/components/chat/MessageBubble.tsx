@@ -114,6 +114,7 @@ interface MessageBubbleProps {
   onCancelEdit: () => void;
   onSaveEdit: () => void;
   onDeleteMessage: (msgId: string, forEveryone: boolean) => void;
+  onUpdateChecklist: (messageId: string, checklist: ChecklistData) => void;
   onSelectReaction: (msgId: string, emoji: string) => void;
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
@@ -191,6 +192,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onCancelEdit,
   onSaveEdit,
   onDeleteMessage,
+  onUpdateChecklist,
   onSelectReaction,
   onToggleForwardSelect,
   onOpenGift,
@@ -834,6 +836,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             onSave={() => {
               triggerPinnedToast('Message saved');
             }}
+            onReport={() => triggerPinnedToast('Message reported')}
             hasThread={false}
             onOpenThread={() => onOpenThread?.(msg.id)}
             triggerRef={getHoverActionsTriggerRef(msg.id)}
@@ -1030,8 +1033,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   checklist={msg.checklist}
                   editable={msg.senderId === 'me'}
                   onToggle={(itemId, checked) => {
-                    // TODO: send checklist item toggle to server/peer
-                    console.log('Checklist item toggle:', itemId, checked);
+                    if (msg.checklist) {
+                      const updatedChecklist = {
+                        ...msg.checklist,
+                        items: msg.checklist.items.map((item) =>
+                          item.id === itemId ? { ...item, checked } : item,
+                        ),
+                      };
+                      onUpdateChecklist?.(msg.id, updatedChecklist);
+                    }
                   }}
                 />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">

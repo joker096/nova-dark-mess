@@ -101,34 +101,51 @@ async fn channel_rotate_epoch(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![
-        anon_net::anon_socks_request,
-        anon_net::anon_tor_check,
-        keychain::keychain_available,
-        keychain::keychain_get,
-        keychain::keychain_set,
-        keychain::keychain_remove,
-        push::register_push_token,
-        push::unregister_push_token,
-        push::get_push_token,
-        set_unread_count,
-        send_native_notification,
-        channel_revoke_subscriber,
-        channel_rotate_epoch,
-    ])
-    .on_permission_request(|_, kind| match kind {
-      tauri::webview::PermissionKind::Camera
-      | tauri::webview::PermissionKind::Microphone
-      | tauri::webview::PermissionKind::Geolocation => {
-        tauri::webview::PermissionResponse::Default
-      }
-      _ => tauri::webview::PermissionResponse::Default,
-    })
-    .plugin(tauri_plugin_deep_link::init())
-    .plugin(tauri_plugin_notification::init())
-    // Closing the window must not stop the grant daemon. Keep the webview
-    // alive and hide it; the tray icon restores it or exits the app.
+  let builder = {
+    let mut b = tauri::Builder::default()
+      .invoke_handler(tauri::generate_handler![
+          anon_net::anon_socks_request,
+          anon_net::anon_tor_check,
+          keychain::keychain_available,
+          keychain::keychain_get,
+          keychain::keychain_set,
+          keychain::keychain_remove,
+          push::register_push_token,
+          push::unregister_push_token,
+          push::get_push_token,
+          set_unread_count,
+          send_native_notification,
+          channel_revoke_subscriber,
+          channel_rotate_epoch,
+      ])
+      .on_permission_request(|_, kind| match kind {
+        tauri::webview::PermissionKind::Camera
+        | tauri::webview::PermissionKind::Microphone
+        | tauri::webview::PermissionKind::Geolocation => {
+          tauri::webview::PermissionResponse::Default
+        }
+        _ => tauri::webview::PermissionResponse::Default,
+      })
+      .plugin(tauri_plugin_deep_link::init())
+      .plugin(tauri_plugin_notification::init());
+
+    #[cfg(target_os = "android")]
+    {
+      b = b
+        .plugin(tauri_plugin_clipboard::init())
+        .plugin(tauri_plugin_open::init())
+        .plugin(tauri_plugin_share::init())
+        .plugin(tauri_plugin_camera::init())
+        .plugin(tauri_plugin_mic_recorder::init())
+        .plugin(tauri_plugin_background_service::init());
+    }
+
+    b
+  };
+
+  // Closing the window must not stop the grant daemon. Keep the webview
+  // alive and hide it; the tray icon restores it or exits the app.
+  builder
     .on_window_event(|window, event| {
       #[cfg(desktop)]
       {

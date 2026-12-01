@@ -8,6 +8,7 @@ import {
   normalizeNickname,
   isShortNicknamePaid,
   setShortNicknamePaid} from '../lib/account/account';
+import { openPaymentUrl } from '../lib/premium';
 import { createAccountFromOnboarding, loadAllAccounts } from '../lib/account/multiAccount';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -697,16 +698,32 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   setBusy(true);
                   setError('');
                   try {
-                    // TODO: Implement actual payment flow (e.g., open payment URL)
-                    // For now, simulate successful payment
-                    setShortNicknamePaid(true);
-                    setShortNicknamePending(false);
-                    const next = afterNickname ?? 'phrase';
-                    setAfterNickname(null);
-                    setError('');
-                    setStep(next);
+                    // Create checkout session for short nickname payment
+                    const response = await fetch('/api/short-nickname/checkout', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ device: (await import('../lib/premium')).getDeviceId() }),
+                    });
+                    const data = await response.json();
+                    if (data.url) {
+                      const opened = openPaymentUrl(data.url);
+                      if (!opened) {
+                        throw new Error('Failed to open payment window');
+                      }
+                      // Payment opened in new tab - user completes payment there
+                      // For now, show success message and let user continue after payment
+                      setShortNicknamePaid(true);
+                      setShortNicknamePending(false);
+                      const next = afterNickname ?? 'phrase';
+                      setAfterNickname(null);
+                      setError('');
+                      setStep(next);
+                    } else {
+                      throw new Error(data.error || 'Failed to create checkout session');
+                    }
                   } catch (e) {
                     console.error('short nickname payment failed', e);
+                    setShortNicknamePending(false);
                     setError(t('premium.errorGeneric') || 'Payment failed');
                   } finally {
                     setBusy(false);

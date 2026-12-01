@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect, useState, useCallback } from 'react';
 import { VirtualizedList } from '../VirtualizedList';
 import { MessageBubble } from './MessageBubble';
-import { ChatMessage } from '../../types/messenger';
+import { ChatMessage, ChecklistData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 import type { TFunction } from 'i18next';
 import { formatDateSeparator, ChatRenderItem } from './constants';
@@ -53,6 +53,7 @@ interface ChatMessageListProps {
   onCancelEdit: () => void;
   onSaveEdit: () => void;
   onDeleteMessage: (msgId: string, forEveryone: boolean) => void;
+  onUpdateChecklist: (messageId: string, checklist: ChecklistData) => void;
   onSelectReaction: (msgId: string, emoji: string) => void;
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
@@ -131,6 +132,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   onCancelEdit,
   onSaveEdit,
   onDeleteMessage,
+  onUpdateChecklist,
   onSelectReaction,
   onToggleForwardSelect,
   onOpenGift,
@@ -300,6 +302,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
         onCancelEdit={onCancelEdit}
         onSaveEdit={onSaveEdit}
         onDeleteMessage={onDeleteMessage}
+        onUpdateChecklist={onUpdateChecklist}
         onSelectReaction={onSelectReaction}
         onToggleForwardSelect={onToggleForwardSelect}
         onOpenGift={onOpenGift}

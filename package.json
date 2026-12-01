@@ -20,6 +20,8 @@
     "lint:eslint": "eslint src/ --ext .ts,.tsx",
     "test:security": "tsx scripts/security-selftest.ts",
     "audit:i18n": "tsx scripts/audit-i18n.ts",
+    "i18n:check": "tsx scripts/audit-i18n.ts --fail-on-missing",
+    "i18n:extract": "tsx scripts/extract-i18n-keys.ts",
     "icons:android": "node scripts/generate-android-icons.mjs",
     "check:android-icons": "node scripts/check-android-icons.mjs",
     "audit:buttons": "tsx scripts/audit-buttons.ts",

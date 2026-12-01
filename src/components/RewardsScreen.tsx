@@ -507,9 +507,27 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ onBack, onOpenMini
                 setWithdrawStatus('submitting');
                 setWithdrawError(null);
                 try {
-                  // TODO: Call server API for withdrawal
-                  // For now, simulate success with local spend
                   const usdAmount = starsToUsd(balance.balance);
+                  // Try server API first
+                  let serverSuccess = false;
+                  try {
+                    const response = await fetch('/api/rewards/withdraw', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        amount: balance.balance,
+                        method: withdrawForm.method,
+                        network: withdrawForm.network,
+                        address: withdrawForm.address,
+                        memo: withdrawForm.memo,
+                        usdAmount,
+                      }),
+                    });
+                    const data = await response.json();
+                    serverSuccess = data.ok === true;
+                  } catch {
+                    // Server unavailable, fall back to local spend
+                  }
                   const result = spendStars('spend_withdrawal', balance.balance, `Withdrawal to ${withdrawForm.network}: ${withdrawForm.address}`, {
                     method: withdrawForm.method,
                     network: withdrawForm.network,

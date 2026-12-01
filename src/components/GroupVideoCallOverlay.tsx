@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings, IconBlur as Blur, IconBlurOff as BlurOff } from '@tabler/icons-react';
+import { IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings, IconBlur as Blur, IconBlurOff as BlurOff, IconHandClick as Hand, IconBan as Ban } from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
@@ -58,6 +58,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const [layout, setLayout] = useState<'grid' | 'speaker'>('speaker');
   const [expandedParticipant, setExpandedParticipant] = useState<string | null>(null);
   const [screenSharePreview, setScreenSharePreview] = useState<MediaStream | null>(null);
+  const [myHandRaised, setMyHandRaised] = useState<boolean>(false);
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const expandedVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -66,6 +67,18 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const audioLevelIntervalsRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
   const [audioLevels, setAudioLevels] = useState<Map<string, number>>(new Map());
 
+  const localFingerprint = callManager
+    ? Array.from(callManager.getParticipants().entries()).find(
+        ([_, p]) => p.isLocal,
+      )?.[0] ?? null
+    : null;
+  const isHost =
+    localFingerprint && callManager
+      ? callManager
+          ?.getParticipants()
+          .get(localFingerprint)?.role === 'host'
+      : false;
+
   // Sync with callManager
   useEffect(() => {
     if (!callManager) return;
@@ -73,9 +86,15 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     // Initial sync
     setCallStatus(callManager.getStatus());
     setParticipants(new Map(callManager.getParticipants()));
+    if (localFingerprint) {
+      setMyHandRaised(callManager.getParticipants().get(localFingerprint)?.isHandRaised ?? false);
+    }
 
     const unsubStatus = callManager.onStatusChange(setCallStatus);
     const unsubParticipants = callManager.onParticipantsChange(setParticipants);
+    const unsubHand = callManager.onHandChange?.((fp, raised) => {
+      if (fp === localFingerprint) setMyHandRaised(raised);
+    });
     const unsubLocalStream = callManager.onLocalStream((stream) => {
       if (localVideoRef.current) localVideoRef.current.srcObject = stream;
     });
@@ -86,10 +105,11 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     return () => {
       unsubStatus();
       unsubParticipants();
+      unsubHand?.();
       unsubLocalStream();
       unsubScreenStream();
     };
-  }, [callManager]);
+  }, [callManager, localFingerprint]);
 
   // Duration timer
   useEffect(() => {
@@ -265,6 +285,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     resetControlsTimeout();
   };
 
+  const handleToggleHand = () => {
+    const next = !myHandRaised;
+    setMyHandRaised(next);
+    callManager?.setHandRaised(next);
+    resetControlsTimeout();
+  };
+
   const handleToggleSpeaker = () => {
     setIsSpeakerOn(prev => !prev);
     resetControlsTimeout();
@@ -375,6 +402,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           </div>
         )}
 
+        {/* Raised hand badge */}
+        {p.isHandRaised && (
+          <div className="absolute top-2 left-2 z-20 bg-amber-500 text-black px-2 py-0.5 rounded text-[9px] font-bold flex items-center gap-1">
+            <Hand className="w-3 h-3" />
+            {t('call.handRaised', { defaultValue: 'Hand raised' })}
+          </div>
+        )}
         {/* Name overlay */}
         <div className="absolute bottom-2 right-2 left-2 z-10 flex items-center justify-between px-2">
           <span className="text-[11px] font-medium text-white truncate bg-black/50 px-2 py-0.5 rounded backdrop-blur-sm">
@@ -531,6 +565,11 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             {internalMicOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
           </button>
 
+          {/* Raise hand */}
+          <button onClick={(e) => { e.stopPropagation(); handleToggleHand(); }} className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${myHandRaised ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`} title={myHandRaised ? 'Lower hand' : 'Raise hand'}>
+            {myHandRaised ? <Hand className="w-5 h-5" /> : <Hand className="w-5 h-5 text-white/50" />}
+          </button>
+
           {/* Flip Camera */}
           {!isVoiceCall && (
             <button onClick={(e) => { e.stopPropagation(); handleFlipCamera(); }} disabled={!internalCameraOn} className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${internalCameraOn ? 'bg-white/15 hover:bg-white/25 text-white' : 'bg-white/5 text-white/30 cursor-not-allowed'}`} title={t('a11y.call.switchCamera')}>
@@ -605,6 +644,26 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
+                  {!p.isLocal && isHost && (
+                    <>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); callManager?.muteParticipant(p.fingerprint); }}
+                        className="w-6 h-6 rounded-full bg-red-500/90 text-white flex items-center justify-center"
+                        title={t('call.muteParticipant', { defaultValue: 'Mute participant' })}
+                        aria-label={t('call.muteParticipant', { defaultValue: 'Mute participant' })}
+                      >
+                        <MicOff className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); callManager?.kickParticipant(p.fingerprint); }}
+                        className="w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center"
+                        title={t('call.kickParticipant', { defaultValue: 'Kick participant' })}
+                        aria-label={t('call.kickParticipant', { defaultValue: 'Kick participant' })}
+                      >
+                        <Ban className="w-3 h-3" />
+                      </button>
+                    </>
+                  )}
                   <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 </div>
               </div>

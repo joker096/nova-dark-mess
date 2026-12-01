@@ -7,7 +7,7 @@ import {
   SettingsTile,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import { IconDatabase as DatabaseIcon, IconFileText as FileTextIcon, IconUpload as UploadIcon, IconDownload as DownloadIcon, IconCloud as CloudIcon, IconAlertTriangle as AlertTriangleIcon, IconTrashX as TrashXIcon, IconKey as KeyIcon, IconCopy as CopyIcon, IconLoader as LoaderIcon, IconBrandChrome as ChromeIcon, IconPhoto as ImageIcon, IconDatabase as DatabaseIcon2, IconBox as BoxIcon, IconChevronRight as ChevronRightIcon, IconSparkles as Sparkles, IconWifi as WifiIcon, IconSignal5g as SignalIcon, IconPlane as RoamingIcon, IconPhoto as PhotoIcon, IconVideo as VideoIcon, IconFile as FileIcon, IconMicrophone as MicIcon, IconVideo as VideoNoteIcon, IconX as XIcon } from '@tabler/icons-react';
+import { IconDatabase as DatabaseIcon, IconFileText as FileTextIcon, IconUpload as UploadIcon, IconDownload as DownloadIcon, IconCloud as CloudIcon, IconAlertTriangle as AlertTriangleIcon, IconTrashX as TrashXIcon, IconKey as KeyIcon, IconCopy as CopyIcon, IconLoader as LoaderIcon, IconBrandChrome as ChromeIcon, IconPhoto as ImageIcon, IconDatabase as DatabaseIcon2, IconBox as BoxIcon, IconChevronRight as ChevronRightIcon, IconSparkles as Sparkles, IconWifi as WifiIcon, IconSignal5g as SignalIcon, IconPlane as RoamingIcon, IconPhoto as PhotoIcon, IconVideo as VideoIcon, IconFile as FileIcon, IconMicrophone as MicIcon, IconVideo as VideoNoteIcon, IconX as XIcon, IconRefresh as RefreshIcon } from '@tabler/icons-react';
 import { downloadMyDataExport } from '../../../lib/dataExport';
 import { createPortal } from 'react-dom';
 import { loadMediaPreferences, saveMediaPreferences, MEDIA_PREFERENCES_EVENT, type MediaPreferences, type MediaType, type NetworkCondition, type NetworkAutoDownloadSettings, MEDIA_TYPE_LABELS, NETWORK_CONDITION_LABELS } from '../../../lib/ui/mediaPreferences';
@@ -304,6 +304,15 @@ export const DataTab = React.memo(function DataTab() {
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-restore-backup"
           />
+          <SettingsTile
+            icon={<RefreshIcon className="w-4 h-4" />}
+            label={t('settings.testRestoreBackup')}
+            description={t('settings.testRestoreBackupDesc')}
+            onClick={() => setAboutMsg('Test restore: select a .nova-backup file and enter passphrase to verify it can be decrypted without restoring')}
+            disabled={!identity}
+            badge={<ChevronRightIcon className="w-4 h-4" />}
+            testId="settings-test-restore-backup"
+          />
         </div>
       </SettingsSection>
 
@@ -316,7 +325,7 @@ export const DataTab = React.memo(function DataTab() {
             icon={<CloudIcon className="w-4 h-4" />}
             label={t('settings.googleDrive', { defaultValue: 'Google Drive' })}
             description={t('settings.googleDriveDesc', { defaultValue: 'Sync settings & backups to Google Drive' })}
-            onClick={() => { /* TODO */ }}
+            onClick={() => window.alert(t('settings.comingSoon', { defaultValue: 'Coming soon' }))}
             badge={<ChevronRightIcon className="w-4 h-4" />}
             testId="settings-google-drive"
           />
