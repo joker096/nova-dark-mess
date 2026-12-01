@@ -770,6 +770,24 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               : ''
           }`}
         >
+          {msg.viewOnce && !msg.viewed && !viewOnceViewed && (
+            <div
+              onClick={handleViewOnceTap}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleViewOnceTap(); }}}
+              tabIndex={0}
+              role="button"
+              aria-label={t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}
+              className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] rounded-br-[4px] bg-black/50 backdrop-blur-sm cursor-pointer transition-opacity duration-300"
+              style={{ pointerEvents: 'auto' }}
+            >
+              <div className="text-center p-4">
+                <Eye className="w-10 h-10 text-white/80 mx-auto mb-2" />
+                <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
+                <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
+              </div>
+              <div className="absolute inset-0 filter blur-[20px] pointer-events-none" aria-hidden="true" />
+            </div>
+          )}
           <div
             className={`absolute -top-3 ${isMine ? 'left-2' : 'right-2'} z-20 hidden sm:flex items-center gap-0.5 rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/95 px-1 py-0.5 shadow-md backdrop-blur-sm opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity`}
             onPointerDown={(e) => e.stopPropagation()}
