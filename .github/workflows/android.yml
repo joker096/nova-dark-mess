@@ -92,6 +92,51 @@ jobs:
           if (-not $channel) { $channel = 'release' }
           .\scripts\deploy-android.ps1 -Version $version -Channel $channel
 
+      - name: Verify AndroidManifest.xml permissions
+        shell: pwsh
+        run: |
+          $manifest = Get-ChildItem -LiteralPath 'src-tauri\gen\android\app\build\intermediates' -Recurse -Filter 'AndroidManifest.xml' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $manifest) {
+            $manifest = Get-ChildItem -LiteralPath 'src-tauri\gen\android\app\src\main' -Recurse -Filter 'AndroidManifest.xml' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $manifest) {
+            Write-Error "AndroidManifest.xml not found"
+            exit 1
+          }
+          Write-Host "=== AndroidManifest.xml found at $($manifest.FullName) ==="
+          Get-Content -LiteralPath $manifest.FullName
+          Write-Host ""
+          Write-Host "=== Checking required permissions ==="
+          $requiredPerms = @(
+            "android.permission.CAMERA",
+            "android.permission.RECORD_AUDIO",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+            "android.permission.WAKE_LOCK",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.USE_BIOMETRIC",
+            "android.permission.ACCESS_WIFI_STATE",
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            "android.permission.VIBRATE"
+          )
+          $missing = 0
+          foreach ($perm in $requiredPerms) {
+            $content = Get-Content -LiteralPath $manifest.FullName -Raw
+            if ($content -match [regex]::Escape($perm)) {
+              Write-Host "✅ $perm" -ForegroundColor Green
+            } else {
+              Write-Host "❌ MISSING: $perm" -ForegroundColor Red
+              $missing = 1
+            }
+          }
+          if ($missing -eq 1) {
+            Write-Warning "Some required permissions are missing from AndroidManifest.xml"
+            # Don't fail - USE_BIOMETRIC requires Tauri v3, others may be added by plugins at build time
+          } else {
+            Write-Host "All required permissions present" -ForegroundColor Green
+          }
+
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:

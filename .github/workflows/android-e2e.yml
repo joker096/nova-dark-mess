@@ -88,6 +88,49 @@ jobs:
           rm -rf src-tauri/gen/android/.gradle src-tauri/gen/android/build src-tauri/gen/android/app/build
           npx tauri android build --apk --debug --target x86_64
 
+      - name: Verify AndroidManifest.xml permissions
+        run: |
+          MANIFEST=$(find src-tauri/gen/android/app/build/intermediates -name "AndroidManifest.xml" | head -n 1)
+          if [ -z "$MANIFEST" ]; then
+            MANIFEST=$(find src-tauri/gen/android/app/src/main -name "AndroidManifest.xml" | head -n 1)
+          fi
+          if [ -z "$MANIFEST" ]; then
+            echo "AndroidManifest.xml not found"
+            exit 1
+          fi
+          echo "=== AndroidManifest.xml found at $MANIFEST ==="
+          cat "$MANIFEST"
+          echo ""
+          echo "=== Checking required permissions ==="
+          REQUIRED_PERMS=(
+            "android.permission.CAMERA"
+            "android.permission.RECORD_AUDIO"
+            "android.permission.FOREGROUND_SERVICE"
+            "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+            "android.permission.WAKE_LOCK"
+            "android.permission.RECEIVE_BOOT_COMPLETED"
+            "android.permission.POST_NOTIFICATIONS"
+            "android.permission.USE_BIOMETRIC"
+            "android.permission.ACCESS_WIFI_STATE"
+            "android.permission.MODIFY_AUDIO_SETTINGS"
+            "android.permission.VIBRATE"
+          )
+          MISSING=0
+          for perm in "${REQUIRED_PERMS[@]}"; do
+            if grep -q "$perm" "$MANIFEST"; then
+              echo "✅ $perm"
+            else
+              echo "❌ MISSING: $perm"
+              MISSING=1
+            fi
+          done
+          if [ $MISSING -eq 1 ]; then
+            echo "::warning::Some required permissions are missing from AndroidManifest.xml"
+            # Don't fail - USE_BIOMETRIC requires Tauri v3, others may be added by plugins at build time
+          else
+            echo "All required permissions present"
+          fi
+
       - name: Locate APK
         # Depending on the Tauri/Gradle version the debug build lands either in
         # apk/x86_64/debug/ or as a single apk/universal/debug/ APK. Both run
