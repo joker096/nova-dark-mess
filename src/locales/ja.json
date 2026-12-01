@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-        "archive": "TODO: TODO: actions.archive",
-        "delete": "TODO: TODO: actions.delete",
-        "markRead": "TODO: TODO: actions.markRead",
-        "unarchive": "TODO: TODO: actions.unarchive"
+"archive": "アーカイブ",
+    "delete": "削除",
+    "markRead": "既読にする",
+    "unarchive": "アーカイブ解除"
     },
     "activate": "Activate",
     "admin": {
