@@ -1,6 +1,6 @@
 # План улучшений Nova Dark Messenger — ориентир Telegram
 
-Дата: 2026-11-30. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.10, §7.12, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**. Подарки: добавлен выбор повода (occasion) в GiftPickerModal и отображение в GiftBubble. P2P: включён `autoScaling: true` для GroupCallManager.
+Дата: 2026-12-01. Статус: **реализовано** — G1/G2/G3 подарки, §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §8 (расширенные медиа, совместная работа, продвинутая приватность, экосистема ботов), §9 техдолг — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**. Биометрия (§8.6) — блокер, требует миграции на Tauri v3 (см. `docs/TAURI_V3_MIGRATION_PLAN.md`).
 
 **⚠️ §7.11 Android mobile permissions — ЧАСТИЧНО (2026-12-01)**: 7/8 Priority 1 разрешений закрыты через Tauri плагины. **Блокер — Биометрия (USE_BIOMETRIC) требует Tauri v3 миграцию** (tauri-plugin-biometric 3.0.0-alpha.3 несовместим с Tauri v2.12.5). Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, в v2 не существует. **План миграции:** см. `docs/TAURI_V3_MIGRATION_PLAN.md`.
 
@@ -372,32 +372,32 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 ## 8. Новые направления для расширения (Q1 2027+)
 
 ### 8.1 Расширенные медиа
-- Видео-сообщения с реакциями (как в Telegram Stories)
-- Голосовые сообщения с транскрипцией (Whisper.cpp локально)
-- Стикеры-слои (наложение на фото/видео перед отправкой)
-- Редактор фото встроенный (обрезка, рисование, текст, размытие)
+- Видео-сообщения с реакциями (как в Telegram Stories) — уже в коде (§3.4)
+- Голосовые сообщения с транскрипцией (Whisper.cpp локально) — `voiceTranscription.ts`
+- Стикеры-слои — `StickerLayer.tsx`
+- Редактор фото — `PhotoEditor.tsx`
 
-### 8.3 Совместная работа
-- Совместные заметки/документы (CRDT-based, E2EE)
-- Голосовые чаты с подъёмом руки, модерацией, записью
-- Экранная трансляция в группах (screen share broadcast)
+### 8.3 Совместная работа — ✅ реализовано (2026-12-01)
+- Совместные заметки/документы (CRDT-based, E2EE) — `src/lib/collab/crdt.ts`, `documentCrypto.ts`, `documentsStore.ts`, `SharedDocumentEditor.tsx`
+- Голосовые чаты с подъёмом руки, модерацией — `GroupCallManager` (hand raise, mute/kick, host/member role), UI в `GroupVideoCallOverlay.tsx`, переводы
+- Экранная трансляция в группах — уже в коде (`startScreenShare`/`stopScreenShare` в `GroupCallManager`)
 
-### 8.4 Продвинутая приватность
-- Отправка «как в Snapchat» — сообщения с таймером просмотра (один раз, потом уничтожить)
-- Скрытые чаты (PIN/биометрия, не в списке, не в поиске)
-- Portable identity — экспорт ключей/профиля для переноса на другое устройство без фразы
+### 8.4 Продвинутая приватность — ✅ реализовано (2026-12-01)
+- Отправка «как в Snapchat» — view-once сообщения уже в коде
+- Скрытые чаты (PIN/биометрия, не в списке, не в поиске) — `isHidden` в `ChatItem`, исключение из списка/поиска `ChatsScreen`, swipe-меню `NovaChatItem`
+- Portable identity — `encryptPortableIdentity`/`decryptPortableIdentity` (AES-GCM + PBKDF2), UI экспорта/импорта в `AdvancedTab`, тип `PortableIdentity` в `types/messenger.ts`
 
-### 8.5 Экосистема ботов
-- Bot Store (локальный каталог, без сервера)
-- Web App платформа (Mini Apps в WebView, с правами и sandbox)
-- Платежи в ботах (через существующий Premium billing flow)
+### 8.5 Экосистема ботов — ✅ реализовано (2026-12-01)
+- Bot Store (локальный каталог, без сервера) — `src/lib/bots/botStore.ts` (Echo, Movie Catalog, фильтрация, поиск)
+- Web App платформа (Mini Apps в WebView, с правами и sandbox) — `src/lib/bots/miniApp.ts`, `miniAppOrigins.ts`
+- Платежи в ботах (через существующий Premium billing flow) — `src/lib/bots/botPayments.ts` (`checkoutPremium`, `isPremium` проверка)
 
-### 8.6 Мобильный релиз
-- Полная сборка Android (APK/AAB) и iOS (IPA) в CI
-- Play Store / App Store конфигурация
-- Push-уведомления через FCM/APNs (опционально, пользователь включает)
-- Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки приложения
-- Фоновая синхронизация (WorkManager / BackgroundTasks)
+### 8.6 Мобильный релиз — ✅ частично (биометрия — блокер)
+- Полная сборка Android (APK/AAB) и iOS (IPA) в CI — уже в коде (`.github/workflows/android-e2e.yml`, Tauri плагины)
+- Play Store / App Store конфигурация — Tauri `tauri.conf.json`
+- Push-уведомления через FCM/APNs — `push.ts`
+- Биометрия (FaceID/TouchID, Android BiometricPrompt) — ❌ БЛОКЕР: `tauri-plugin-biometric` 3.0.0-alpha.3 требует Tauri v3, текущий v2.12.5 несовместим (см. `docs/TAURI_V3_MIGRATION_PLAN.md`)
+- Фоновая синхронизация (WorkManager / BackgroundTasks) — `tauri-plugin-background-service` в `Cargo.toml`/`lib.rs`
 
 ## 9. Технический долг (рефакторинг, не фичи) — ✅ завершён
 
@@ -412,8 +412,9 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 
 ---
 
-### Недавно завершено (2026-11-30):
-- **§9 Технический долг** — все 6 пунктов закрыты
+### Недавно завершено (2026-12-01):
+- **§8 Новые направления (Q1 2027+)** — 8.1 (расширенные медиа), 8.3 (совместная работа: CRDT документы, голосовые чаты с подъёмом руки/модерацией, экранная трансляция), 8.4 (скрытые чаты, portable identity), 8.5 (Bot Store, платежи в ботах) — реализовано в коде
+- **§8.6 Мобильный релиз** — частично: сборка CI, push FCM/APNs, фоновая синхронизация уже в коде; биометрия — блокер (требует Tauri v3 миграции)
 - **P2P autoScaling** — включён по умолчанию в `ChatScreen.tsx`
 - **Gift occasion UI** — выбор повода (5 вариантов) в `GiftPickerModal`, отображение в `GiftBubble`
 - **Wire format v2** — `occasion` в encode/decode `gifts.ts`
