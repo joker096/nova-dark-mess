@@ -1,0 +1,344 @@
+/**
+ * RTL (Right-to-Left) Support Styles
+ * 
+ * Handles layout mirroring for Arabic, Hebrew, Persian and other RTL languages.
+ * Applied when <html dir="rtl"> is set.
+ */
+
+/* ============================================================================
+   Base RTL Reset
+   ============================================================================ */
+
+[dir="rtl"] {
+  /* Ensure proper text alignment */
+  text-align: right;
+  
+  /* Flip flexbox and grid directions */
+  direction: rtl;
+}
+
+/* ============================================================================
+   Flexbox & Grid Mirroring
+   ============================================================================ */
+
+[dir="rtl"] .flex-row-reverse-rtl {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .flex-row-rtl {
+  flex-direction: row;
+}
+
+[dir="rtl"] .space-x-reverse > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 1;
+}
+
+/* Mirror margin/padding utilities */
+[dir="rtl"] .ml-auto { margin-right: auto; margin-left: 0; }
+[dir="rtl"] .mr-auto { margin-left: auto; margin-right: 0; }
+[dir="rtl"] .pl-4 { padding-right: 1rem; padding-left: 0; }
+[dir="rtl"] .pr-4 { padding-left: 1rem; padding-right: 0; }
+[dir="rtl"] .ml-2 { margin-right: 0.5rem; margin-left: 0; }
+[dir="rtl"] .mr-2 { margin-left: 0.5rem; margin-right: 0; }
+[dir="rtl"] .ml-2\.5 { margin-right: 0.625rem; margin-left: 0; }
+[dir="rtl"] .mr-2\.5 { margin-left: 0.625rem; margin-right: 0; }
+[dir="rtl"] .ml-3 { margin-right: 0.75rem; margin-left: 0; }
+[dir="rtl"] .mr-3 { margin-left: 0.75rem; margin-right: 0; }
+
+/* ============================================================================
+   Position Mirroring
+   ============================================================================ */
+
+[dir="rtl"] .left-0 { right: 0; left: auto; }
+[dir="rtl"] .right-0 { left: 0; right: auto; }
+[dir="rtl"] .left-4 { right: 1rem; left: auto; }
+[dir="rtl"] .right-4 { left: 1rem; right: auto; }
+[dir="rtl"] .absolute-left { right: 0; left: auto; }
+[dir="rtl"] .absolute-right { left: 0; right: auto; }
+
+/* ============================================================================
+   Transform Mirroring
+   ============================================================================ */
+
+[dir="rtl"] .rotate-180-rtl {
+  transform: rotate(180deg);
+}
+
+[dir="rtl"] .scale-x-neg-1 {
+  transform: scaleX(-1);
+}
+
+/* ============================================================================
+   Icon Mirroring (icons that should flip in RTL)
+   ============================================================================ */
+
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Icons that should NOT flip (universal symbols) */
+[dir="rtl"] .rtl-no-flip {
+  transform: scaleX(1);
+}
+
+/* ============================================================================
+   Text Alignment
+   ============================================================================ */
+
+[dir="rtl"] .text-left-rtl { text-align: right; }
+[dir="rtl"] .text-right-rtl { text-align: left; }
+[dir="rtl"] .text-center-rtl { text-align: center; }
+
+/* ============================================================================
+   Border Radius Mirroring (for asymmetric radii)
+   ============================================================================ */
+
+[dir="rtl"] .rounded-l-rtl { border-radius: 0 0.5rem 0.5rem 0; }
+[dir="rtl"] .rounded-r-rtl { border-radius: 0.5rem 0 0 0.5rem; }
+[dir="rtl"] .rounded-tl-rtl { border-radius: 0 0.5rem 0 0; }
+[dir="rtl"] .rounded-tr-rtl { border-radius: 0.5rem 0 0 0; }
+[dir="rtl"] .rounded-bl-rtl { border-radius: 0 0 0.5rem 0; }
+[dir="rtl"] .rounded-br-rtl { border-radius: 0 0 0 0.5rem; }
+
+/* ============================================================================
+   Shadow Mirroring (for directional shadows)
+   ============================================================================ */
+
+[dir="rtl"] .shadow-l-rtl { box-shadow: 4px 0 6px -1px rgb(0 0 0 / 0.1); }
+[dir="rtl"] .shadow-r-rtl { box-shadow: -4px 0 6px -1px rgb(0 0 0 / 0.1); }
+
+/* ============================================================================
+   Component-Specific RTL Adjustments
+   ============================================================================ */
+
+/* Chat bubbles - align to right in RTL */
+[dir="rtl"] .chat-bubble {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* Message input - ensure proper icon placement */
+[dir="rtl"] .message-input-icon {
+  margin-right: 0.5rem;
+  margin-left: 0;
+}
+
+/* Dropdown menus - open to the left */
+[dir="rtl"] .dropdown-menu {
+  right: 0;
+  left: auto;
+}
+
+/* Tooltips - position correctly */
+[dir="rtl"] .tooltip {
+  left: auto;
+  right: 0;
+}
+
+/* Avatars with status badges */
+[dir="rtl"] .avatar-badge {
+  right: auto;
+  left: -0.25rem;
+}
+
+/* Sidebar navigation */
+[dir="rtl"] .sidebar-nav {
+  padding-right: 1rem;
+  padding-left: 0;
+}
+
+/* Settings tiles */
+[dir="rtl"] .settings-tile {
+  padding-right: 1rem;
+  padding-left: 0;
+}
+
+/* Modal close button */
+[dir="rtl"] .modal-close {
+  right: auto;
+  left: 1rem;
+}
+
+/* Search input */
+[dir="rtl"] .search-input {
+  padding-right: 2.5rem;
+  padding-left: 1rem;
+}
+
+[dir="rtl"] .search-icon {
+  right: 0.75rem;
+  left: auto;
+}
+
+/* ============================================================================
+   Scrollbar (Webkit)
+   ============================================================================ */
+
+[dir="rtl"] ::-webkit-scrollbar {
+  /* Scrollbar stays on the right in RTL too for consistency */
+}
+
+/* ============================================================================
+   Animation Direction
+   ============================================================================ */
+
+[dir="rtl"] .slide-in-left {
+  animation-name: slideInRight;
+}
+
+[dir="rtl"] .slide-in-right {
+  animation-name: slideInLeft;
+}
+
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* ============================================================================
+   Complex Script Support (Arabic, Hebrew, Persian, etc.)
+   ============================================================================ */
+
+/* Ensure proper font rendering for complex scripts */
+[dir="rtl"] .complex-script {
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Arabic-specific */
+:lang(ar) {
+  font-family: var(--font-arabic, "Noto Sans Arabic", system-ui, sans-serif);
+  line-height: 1.6;
+}
+
+/* Hebrew-specific */
+:lang(he) {
+  font-family: var(--font-hebrew, "Noto Sans Hebrew", system-ui, sans-serif);
+  line-height: 1.5;
+}
+
+/* Persian/Farsi-specific */
+:lang(fa) {
+  font-family: var(--font-persian, "Noto Sans Persian", system-ui, sans-serif);
+  line-height: 1.6;
+}
+
+/* ============================================================================
+   Number Display (use localized numbers)
+   ============================================================================ */
+
+[dir="rtl"] .use-local-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Arabic-Indic numbers for Arabic */
+:lang(ar) .use-local-numbers {
+  font-variant-numeric: tabular-nums;
+  /* Unicode range for Arabic-Indic digits */
+}
+
+/* Persian numbers */
+:lang(fa) .use-local-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   Form Elements
+   ============================================================================ */
+
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: right;
+}
+
+[dir="rtl"] input::placeholder,
+[dir="rtl"] textarea::placeholder {
+  text-align: right;
+}
+
+/* Checkbox/radio label alignment */
+[dir="rtl"] .form-check {
+  padding-right: 1.5rem;
+  padding-left: 0;
+}
+
+[dir="rtl"] .form-check-input {
+  right: 0;
+  left: auto;
+  margin-right: -1.5rem;
+  margin-left: 0;
+}
+
+/* ============================================================================
+   Table Layout
+   ============================================================================ */
+
+[dir="rtl"] table {
+  text-align: right;
+}
+
+[dir="rtl"] th,
+[dir="rtl"] td {
+  text-align: right;
+}
+
+/* ============================================================================
+   Media Queries for Print
+   ============================================================================ */
+
+@media print {
+  [dir="rtl"] {
+    direction: rtl;
+  }
+}
+
+/* ============================================================================
+   Utility Classes for RTL-Aware Components
+   ============================================================================ */
+
+/* Use these classes in components that need RTL awareness */
+.rtl-aware {
+  /* Component will handle RTL internally */
+}
+
+.rtl-mirror {
+  /* Component should mirror horizontally */
+  transform: scaleX(-1);
+}
+
+.rtl-no-mirror {
+  /* Component should NOT mirror */
+  transform: scaleX(1);
+}
+
+/* ============================================================================
+   Focus Ring (ensure visible in RTL)
+   ============================================================================ */
+
+[dir="rtl"] *:focus-visible {
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   Transition Overrides for RTL
+   ============================================================================ */
+
+[dir="rtl"] .transition-transform {
+  transition-property: transform;
+}
+
+/* ============================================================================
+   Print Styles
+   ============================================================================ */
+
+@media print {
+  [dir="rtl"] .no-print-rtl {
+    display: none;
+  }
+}

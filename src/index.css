@@ -5,6 +5,7 @@
 @source "../src";
 
 @import "./lib/accessibility/a11y.css";
+@import "./styles/rtl.css";
 
 /* OpenMono — SIL OFL 1.1, bundled locally in public/fonts (see
    public/fonts/OpenMono-OFL.txt). Self-hosted so the Tauri WebView and

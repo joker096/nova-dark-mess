@@ -14,6 +14,66 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
  * Dev: keeps 'unsafe-inline' + 'unsafe-eval' for HMR
  * Tauri: adds its own CSP header with nonce for bootstrap script.
  */
+/**
+ * Tailwind v4 upgrades every translucent palette color to `color-mix(in oklab, …)`
+ * inside an `@supports` block, while the plain rule already carries an equivalent
+ * hex-with-alpha fallback. In this app that enhancement is ~75 KB of duplicate
+ * declarations (480 blocks); dropping the blocks keeps the exact colors that
+ * every browser without color-mix support already renders.
+ */
+function stripColorMixSupports(): Plugin {
+  return {
+    name: 'strip-colormix-supports',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      for (const item of Object.values(bundle)) {
+        if (item.type !== 'asset' || !item.fileName.endsWith('.css')) continue;
+        const css = typeof item.source === 'string' ? item.source : new TextDecoder().decode(item.source);
+        let out = '';
+        let cursor = 0;
+        for (;;) {
+          const start = css.indexOf('@supports', cursor);
+          if (start === -1) {
+            out += css.slice(cursor);
+            break;
+          }
+          out += css.slice(cursor, start);
+          // Find the block body end, skipping braces inside strings and comments.
+          let depth = 0;
+          let end = -1;
+          let quote = '';
+          for (let i = start; i < css.length; i++) {
+            const ch = css[i];
+            if (quote) {
+              if (ch === '\\') i++;
+              else if (ch === quote) quote = '';
+              continue;
+            }
+            if (ch === '"' || ch === "'") quote = ch;
+            else if (ch === '/' && css[i + 1] === '*') {
+              const close = css.indexOf('*/', i + 2);
+              if (close !== -1) i = close + 1;
+            } else if (ch === '{') depth++;
+            else if (ch === '}' && --depth === 0) {
+              end = i;
+              break;
+            }
+          }
+          if (end === -1) {
+            out += css.slice(start);
+            break;
+          }
+          const block = css.slice(start, end + 1);
+          if (!block.includes('color-mix(')) out += block;
+          cursor = end + 1;
+        }
+        if (out !== css) item.source = out;
+      }
+    },
+  };
+}
+
 /** Mini App hosts are an operator allowlist, never an arbitrary per-bot host. */
 function miniAppFrameOrigins(raw: string | undefined): string[] {
   return (raw ?? '')
@@ -137,6 +197,7 @@ export default defineConfig(({ mode, command }) => {
     plugins: [
       react(),
       tailwindcss(),
+      stripColorMixSupports(),
       cspPlugin(prodCsp, devCsp),
       // Service Worker for offline caching and faster loads (production only)
       isBuild && VitePWA({

@@ -9,11 +9,13 @@ export interface LanguageItem {
   name: string;
   nativeName: string;
   flag: string;
+  rtl?: boolean;
 }
 
 export type { Language } from '@/lib/state';
 
-const RTL_LANGUAGES: Language[] = ['ar'];
+// RTL languages: Arabic, Hebrew, Persian (Farsi)
+const RTL_LANGUAGES: Language[] = ['ar', 'he', 'fa'];
 
 export const SUPPORTED_LANGUAGES: LanguageItem[] = [
   { code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧' },
@@ -23,8 +25,9 @@ export const SUPPORTED_LANGUAGES: LanguageItem[] = [
   { code: 'es', name: 'Spanish', nativeName: 'Español', flag: '🇪🇸' },
   { code: 'tr', name: 'Turkish', nativeName: 'Türkçe', flag: '🇹🇷' },
   { code: 'id', name: 'Indonesian', nativeName: 'Bahasa Indonesia', flag: '🇮🇩' },
-  { code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', flag: '🇻🇳' },
-  { code: 'ar', name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦' },
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦', rtl: true },
+  { code: 'he', name: 'Hebrew', nativeName: 'עברית', flag: '🇮🇱', rtl: true },
+  { code: 'fa', name: 'Persian', nativeName: 'فارسی', flag: '🇮🇷', rtl: true },
   { code: 'th', name: 'Thai', nativeName: 'ไทย', flag: '🇹🇭' },
   { code: 'fr', name: 'French', nativeName: 'Français', flag: '🇫🇷' },
   { code: 'pt', name: 'Portuguese', nativeName: 'Português', flag: '🇧🇷' },
