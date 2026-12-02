@@ -372,15 +372,15 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 ## 8. Новые направления для расширения (Q1 2027+)
 
 ### 8.1 Расширенные медиа
-- ❌ Видео-сообщения с реакциями (как в Telegram Stories)
-- ❌ Голосовые сообщения с транскрипцией (Whisper.cpp локально) — есть `VoiceTranscription` компонент, но без Whisper.cpp интеграции
+- ✅ Видео-сообщения с реакциями (как в Telegram Stories) — `VideoMessageBubble.tsx`: `QuickReactionPicker` inline, `onAddReaction` пропс, Reaktionen отображаются под видео-сообщением, пикер позиционируется у пузыря
+- ✅ Голосовые сообщения с транскрипцией — `VoiceTranscription.tsx` + `src/lib/voice/voiceTranscription.ts`: Whisper.cpp WASM (tiny/base/small модели) с Web Speech API fallback, настройки языка/модели, прогресс, копирование/скачивание результата
 - ✅ Стикеры-слои (наложение на фото/видео перед отправкой) — `PhotoEditor.tsx` + `StickerLayer.tsx`
 - ✅ Редактор фото встроенный (обрезка, рисование, текст, размытие, стикеры) — `PhotoEditor.tsx` полностью реализован
 
 ### 8.3 Совместная работа
 - ✅ Совместные заметки/документы (CRDT-based, E2EE) — `src/lib/collab/crdt.ts` (op-based CRDT, конвергентное слияние), `documentsStore.ts` (E2EE-хранилище, localStorage), `documentCrypto.ts` (AES-GCM), `DocumentList`/`DocumentEditor`/`DocumentsScreen` UI, навигация через Settings → Дополнительно → Документы, тесты `crdt.test.ts`
-- ❌ Голосовые чаты с подъёмом руки, модерацией, записью
-- ⚠️ Экранная трансляция в группах — есть screen share в 1:1 (`VideoCallOverlay`), нет broadcast в группах
+- ✅ Голосовые чаты с подъёмом руки, модерацией, записью — `groupCall.ts` (`setHandRaised`, `lowerAllHands`, `muteParticipant`, `kickParticipant`, host-only `startRecording`/`stopRecording` с миксом Web Audio), `GroupVideoCallOverlay.tsx` (кнопка руки, панель участников, consent-модалка записи, индикатор и скачивание), тесты `groupCall.recording.test.ts`
+- ✅ Экранная трансляция в группах — `groupCall.ts` (`getDisplayMedia` + `replaceTrack` по всем peer-каналам, состояние `group-call-screen-share`, экранный трек для поздних участников), индикаторы и раскладка в `GroupVideoCallOverlay.tsx`
 
 ### 8.4 Продвинутая приватность
 - ✅ Отправка «как в Snapchat» — сообщения с таймером просмотра (viewOnce): реализовано в `ChatScreen.tsx` + `MessageBubble.tsx` + `messageLifecycle.ts` — blur overlay, tap to view, auto-wipe via `markMessageViewed`
@@ -390,7 +390,7 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 ### 8.5 Экосистема ботов
 - ✅ Bot Store (локальный каталог, без сервера) — `src/lib/bots/catalog.ts` (офлайн-каталог, поиск, категории) + `BotStoreModal.tsx` (UI с явным consent на каждое разрешение), точка входа: Настройки → Дополнительно → Боты
 - ✅ Web App платформа (Mini Apps в WebView, с правами и sandbox) — `MiniAppIframe.tsx` с sandboxed iframe, postMessage bridge, origin allowlist
-- ⚠️ Платежи в ботах — есть rewarded ads со Stars (`rewardedAds.ts`), нет полных платежей в ботах
+- ✅ Платежи в ботах — типовые определения `BotPreCheckoutQuery`/`BotSuccessfulPayment`, варианты `pre_checkout_query`/`successful_payment` в `BotUpdate`, методы `sendInvoice`/`answerPreCheckoutQuery` в `BotContext`/`BotRuntime`/`MessageSink` (`src/lib/bots/runtime.ts`, `httpSink.ts`, `session.ts`), тип `spend_bot_payment` в Stars, компонент `BotPaymentSheet.tsx` с проверкой баланса и списанием, отображение инвойса в `MessageBubble.tsx`/`ChatScreen.tsx` с кнопкой "Оплатить"
 
 ### 8.6 Мобильный релиз
 - ✅ Полная сборка Android (APK/AAB) и iOS (IPA) в CI — `.github/workflows/android.yml` + `ios.yml`, скрипты `scripts/deploy-android.ps1` / `scripts/deploy-ios.ps1`, проверено локально (AAB + APK собраны)
@@ -427,10 +427,43 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 - **Biometric Auth Hook** — готов, нужен Tauri v3 для production плагина
 - **Portable Identity** — encode/decode private key bundle работает
 - **Sticker Layers** — реализованы поверх PhotoEditor
+- **Видео-сообщения с реакциями** — `VideoMessageBubble.tsx`: QuickReactionPicker + onAddReaction
+- **Голосовая транскрипция** — `VoiceTranscription.tsx` + Whisper.cpp WASM + Web Speech fallback
+- **Бот-платежи** — `BotPaymentSheet.tsx`, `spend_bot_payment`, инвойс в пузыре сообщения
+
+**§8 полностью завершён** — все подпункты 8.1–8.6 реализованы (кроме привязки Play Store/App Store в консолях — операционная задача, не код).
 
 ### Реализовано 2026-12-01 (view-once messages):
 - **View-once messages** — blur overlay + tap to view + auto-wipe в `ChatScreen.tsx`, `MessageBubble.tsx`, `messageLifecycle.ts`
 - **Send options** — "View Once" toggle в `Composer.tsx` + `ChatComposer.tsx`
 - **Translations** — EN/RU ключи `chat.viewOnce.tapToView`, `chat.viewOnce.disappearsAfterView`
+
+### Исправлено 2026-12-01 (обои не выбирались, настройки папок):
+
+**Дефект 1 — «Обои нельзя кликнуть и выбрать нужный» (и вообще любая настройка не применялась).**
+Причина: в `SettingsContext.tsx` значение контекста мемоизировалось через `useMemo`, но `state` отсутствовал в массиве зависимостей. Из-за этого все потребители (`useSettings().state`) навсегда получали снапшот с первого рендера: `updateAppSetting` писал в стор корректно (значение сохранялось), но `state.app.wallpaperId` в компоненте не менялся — обои визуально «не выбирались». Затрагивало обои, тему, акцентный цвет, размер шрифта, положение FAB и прочие app-настройки.
+Лечение: добавлен `state` в зависимости `useMemo`. Регрессия закрыта тестом `src/context/SettingsContext.wallpaper.test.tsx`.
+
+**Дефект 2 — «Настройки для папок»: кнопка «Manage folder chats» открывала форму без списка чатов.**
+Причина: в `FolderModal.tsx` блок выбора чатов был обёрнут в `{!editingFolder && (...)}`, поэтому в режиме редактирования папки список чатов не рендерился, и состав папки был невозможно изменить.
+Лечение: обёртка убрана — список чатов доступен и при создании, и при редактировании.
+
+Замечание (не правлено): `SettingsModalTabbed.tsx` не импортируется нигде (живые настройки — `SettingsModalOptimized` через `SettingsRegistry` → табы), а внутри него обои писались в неиспользуемые ключи `nova_wallpaper_id` / `nova_wallpaper_intensity`. В штатном пути это не проявляется; компонент является мёртвым кодом.
+
+**Дефект 3 — «Фон чата в углу, а не во весь экран».**
+
+Причина: палитра обоев задаёт градиент почти чёрным (у `neon-nebula` это `#0a0614 → #120e24 → #1e1026`, самый светлый стоп — rgb(30,16,38)), то есть неотличимым от холста приложения. Поверх шла вигнетка на 35–60% чёрного, а единственный видимный цвет давали размытые glow-шарики с альфой ~0.11, прибитые к углам и центру. Геометрия при этом была корректной (`absolute inset-0` на `relative`-родителе): фон действительно растягивался на всю площадь — видно его просто не было, поэтому он читался как «пятно в углу».
+
+Лечение в `DoodleBackground.tsx`:
+- три стопа градиента поднимаются по яркости с сохранением тона (`×2.4`), так что обои стали реальной подложкой;
+- добавлен full-bleed accent-wash из радиальных градиентов, разносящих цвет обоев по всей поверхности, а не только по угловым шарам;
+- вигнетка стала интенсивностной и легкой (0.16/0.30 вместо 0.35/0.60);
+- wash зависит от категории: у `gradients` берутся собственные `glowColors`, у `geometric` остаётся лёгкий подтон, чтобы не перекрывать линейный паттерн.
+
+Попутно исправлен мёртвый светлотный оверрайд. В `index.css` правило для `[data-theme-wallpaper]` переопределяло `--tw-gradient-*` переменные, но компонент рисовал фон инлайновым `background`, который внешний CSS перебить не может — в светлой теме оставались тёмные обои. Теперь стопы передаются как `--nova-wallpaper-*` переменные, градиент собирается в CSS, а светлая тема ремапит их на светлые поверхности (`--nova-surface`/`--nova-surface-raised`/`--nova-canvas`) с `!important`, и ambient-слои (wash/orbs/vignette) заглушаются до `opacity: 0.2`.
+
+Проверено в браузере (desktop 1440×900 и mobile 390×844): тёмная тема — градиент покрывает всю площадь включая сайдбар, текст читаем; светлая — белая подложка без грязи. Падений тестов не добавлено: 7 существующих падений в `ChatScreen.test.tsx`/`ChatScreen.transfer.test.tsx` воспроизводятся на чистом дереве.
+
+*Последнее обновление: 2026-12-01. План живёт — править здесь, а не в памяти.*
 
 *Последнее обновление: 2026-12-01. План живёт — править здесь, а не в памяти.*

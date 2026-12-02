@@ -50,6 +50,60 @@ fn send_native_notification(app: tauri::AppHandle, title: String, body: String) 
   send_notification(&app, &title, &body);
 }
 
+/// Window state for persistence
+#[derive(serde::Serialize, serde::Deserialize, Default)]
+struct WindowState {
+  x: Option<f64>,
+  y: Option<f64>,
+  width: Option<f64>,
+  height: Option<f64>,
+  maximized: bool,
+}
+
+/// Save window state to store
+#[cfg(desktop)]
+fn save_window_state(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
+  use tauri_plugin_store::StoreExt;
+  let store = app.store("window-state.json").expect("failed to get store");
+  
+  let pos = window.outer_position().unwrap_or(tauri::PhysicalPosition { x: 0, y: 0 });
+  let size = window.outer_size().unwrap_or(tauri::PhysicalSize { width: 800, height: 600 });
+  let maximized = window.is_maximized().unwrap_or(false);
+  
+  let state = WindowState {
+    x: Some(pos.x as f64),
+    y: Some(pos.y as f64),
+    width: Some(size.width as f64),
+    height: Some(size.height as f64),
+    maximized,
+  };
+  
+  store.set("main", serde_json::to_value(state).unwrap());
+  let _ = store.save();
+}
+
+/// Load and apply window state from store
+#[cfg(desktop)]
+fn load_window_state(app: &tauri::AppHandle, window: &tauri::WebviewWindow) {
+  use tauri_plugin_store::StoreExt;
+  let store = app.store("window-state.json").expect("failed to get store");
+  let _ = store.reload();
+  
+  if let Some(value) = store.get("main") {
+    if let Ok(state) = serde_json::from_value::<WindowState>(value.clone()) {
+      if let (Some(x), Some(y)) = (state.x, state.y) {
+        let _ = window.set_position(tauri::Position::Physical(tauri::PhysicalPosition { x: x as i32, y: y as i32 }));
+      }
+      if let (Some(width), Some(height)) = (state.width, state.height) {
+        let _ = window.set_size(tauri::Size::Physical(tauri::PhysicalSize { width: width as u32, height: height as u32 }));
+      }
+      if state.maximized {
+        let _ = window.maximize();
+      }
+    }
+  }
+}
+
 /// Mobile stubs - no-op on non-desktop platforms
 #[cfg(not(desktop))]
 #[tauri::command]
@@ -97,6 +151,105 @@ async fn channel_rotate_epoch(
   Ok(())
 }
 
+/// Show native context menu for chat list item
+#[cfg(desktop)]
+#[tauri::command]
+fn show_chat_context_menu(app: tauri::AppHandle, chat_id: String, chat_name: String) {
+  use tauri::{Emitter, Manager, menu::{Menu, MenuItem}};
+  
+  if let Some(window) = app.get_webview_window("main") {
+    let menu = Menu::new(&app).unwrap();
+    
+    let open_chat = MenuItem::with_id(&app, format!("open_chat_{}", chat_id), "Open Chat", true, None::<&str>).unwrap();
+    let mark_read = MenuItem::with_id(&app, format!("mark_read_{}", chat_id), "Mark as Read", true, None::<&str>).unwrap();
+    let mute = MenuItem::with_id(&app, format!("mute_{}", chat_id), "Mute", true, None::<&str>).unwrap();
+    let archive = MenuItem::with_id(&app, format!("archive_{}", chat_id), "Archive", true, None::<&str>).unwrap();
+    let delete = MenuItem::with_id(&app, format!("delete_{}", chat_id), "Delete", true, None::<&str>).unwrap();
+    
+    menu.append(&open_chat).unwrap();
+    menu.append(&mark_read).unwrap();
+    menu.append(&mute).unwrap();
+    menu.append(&archive).unwrap();
+    menu.append(&delete).unwrap();
+    
+    let _ = window.emit("context-menu:chat", serde_json::json!({
+      "chatId": chat_id,
+      "chatName": chat_name,
+    }));
+    
+    // Note: Native context menu popup requires Window type, not WebviewWindow.
+    // The frontend will handle displaying a custom context menu using this data.
+    // This command provides the menu structure for the frontend to render.
+  }
+}
+
+/// Show native context menu for message
+#[cfg(desktop)]
+#[tauri::command]
+fn show_message_context_menu(app: tauri::AppHandle, message_id: String, sender_id: String, is_own: bool) {
+  use tauri::{Emitter, Manager, menu::{Menu, MenuItem}};
+  
+  if let Some(window) = app.get_webview_window("main") {
+    let menu = Menu::new(&app).unwrap();
+    
+    let reply = MenuItem::with_id(&app, format!("reply_{}", message_id), "Reply", true, None::<&str>).unwrap();
+    let forward = MenuItem::with_id(&app, format!("forward_{}", message_id), "Forward", true, None::<&str>).unwrap();
+    let copy = MenuItem::with_id(&app, format!("copy_{}", message_id), "Copy", true, None::<&str>).unwrap();
+    let edit = MenuItem::with_id(&app, format!("edit_{}", message_id), "Edit", true, None::<&str>).unwrap();
+    let delete = MenuItem::with_id(&app, format!("delete_{}", message_id), "Delete", true, None::<&str>).unwrap();
+    let pin = MenuItem::with_id(&app, format!("pin_{}", message_id), "Pin", true, None::<&str>).unwrap();
+    
+    menu.append(&reply).unwrap();
+    menu.append(&forward).unwrap();
+    menu.append(&copy).unwrap();
+    
+    if is_own {
+      menu.append(&edit).unwrap();
+      menu.append(&delete).unwrap();
+    }
+    
+    menu.append(&pin).unwrap();
+    
+    let _ = window.emit("context-menu:message", serde_json::json!({
+      "messageId": message_id,
+      "senderId": sender_id,
+      "isOwn": is_own,
+    }));
+  }
+}
+
+/// Show native context menu for general app
+#[cfg(desktop)]
+#[tauri::command]
+fn show_app_context_menu(app: tauri::AppHandle) {
+  use tauri::{Manager, menu::{Menu, MenuItem}};
+  
+  if let Some(window) = app.get_webview_window("main") {
+    let menu = Menu::new(&app).unwrap();
+    
+    let new_chat = MenuItem::with_id(&app, "new_chat", "New Chat", true, Some("CmdOrCtrl+N")).unwrap();
+    let settings = MenuItem::with_id(&app, "settings", "Settings", true, Some("CmdOrCtrl+,")).unwrap();
+    let minimize = MenuItem::with_id(&app, "minimize", "Minimize", true, Some("CmdOrCtrl+M")).unwrap();
+    
+    menu.append(&new_chat).unwrap();
+    menu.append(&settings).unwrap();
+    menu.append(&minimize).unwrap();
+  }
+}
+
+// Mobile stubs for context menus
+#[cfg(not(desktop))]
+#[tauri::command]
+fn show_chat_context_menu(_app: tauri::AppHandle, _chat_id: String, _chat_name: String) {}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+fn show_message_context_menu(_app: tauri::AppHandle, _message_id: String, _sender_id: String, _is_own: bool) {}
+
+#[cfg(not(desktop))]
+#[tauri::command]
+fn show_app_context_menu(_app: tauri::AppHandle) {}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   // Tauri's mobile dev proxy and the updater share a reqwest built with
@@ -121,6 +274,9 @@ pub fn run() {
           send_native_notification,
           channel_revoke_subscriber,
           channel_rotate_epoch,
+          show_chat_context_menu,
+          show_message_context_menu,
+          show_app_context_menu,
       ])
       .on_permission_request(|_, kind| match kind {
         tauri::webview::PermissionKind::Camera
@@ -135,6 +291,7 @@ pub fn run() {
       .plugin(tauri_plugin_clipboard_manager::init())
       .plugin(tauri_plugin_opener::init())
       .plugin(tauri_plugin_biometric::init())
+      .plugin(tauri_plugin_store::Builder::new().build())
       .runtime(tauri_runtime_wry::Wry::default());
 
     b
@@ -146,10 +303,21 @@ pub fn run() {
     .on_window_event(|window, event| {
       #[cfg(desktop)]
       {
+        use tauri::Manager;
         if window.label() == "main" {
           if let tauri::WindowEvent::CloseRequested { api, .. } = event {
             api.prevent_close();
             let _ = window.hide();
+          }
+          // Save window state on move and resize
+          if matches!(
+            event,
+            tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_)
+          ) {
+            let app_handle = window.app_handle();
+            if let Some(webview_window) = app_handle.get_webview_window("main") {
+              save_window_state(&app_handle, &webview_window);
+            }
           }
         }
       }
@@ -207,6 +375,11 @@ pub fn run() {
         }
 
         tray.build(app)?;
+
+        // Load and apply window state
+        if let Some(window) = app.get_webview_window("main") {
+          load_window_state(&app.handle(), &window);
+        }
       }
 
       // Native menu bar (desktop)
@@ -398,10 +571,23 @@ pub fn run() {
         app.handle().runtime_handle().run_on_android_context(|env, context, _webview| {
           match env.get_java_vm() {
             Ok(vm) => {
-              // Keep a global ref to the app Context so the keychain can
-              // reach getFilesDir() for its encrypted blob storage.
+              // Keep global refs to the app Context: one for the keychain
+              // (getFilesDir) and one for Firebase Messaging.
               match env.new_global_ref(&context) {
-                Ok(ctx_ref) => crate::keychain::init_android(vm, ctx_ref),
+                Ok(ctx_ref) => {
+                  let push_context = env.new_global_ref(&context).ok();
+                  #[cfg(target_os = "android")]
+                  if let Some(push_ctx) = push_context {
+                    // `JavaVM` is a lightweight, non-`Clone` wrapper around the
+                    // raw JNI pointer, so request a fresh handle from JNI for
+                    // the push bridge instead of duplicating the keychain's one.
+                    match env.get_java_vm() {
+                      Ok(push_vm) => crate::push::init_android(push_vm, push_ctx),
+                      Err(err) => log::warn!("android push: JavaVM unavailable: {err}"),
+                    }
+                  }
+                  crate::keychain::init_android(vm, ctx_ref);
+                }
                 Err(ref_err) => {
                   log::warn!("android keystore: context ref failed: {ref_err}")
                 }
