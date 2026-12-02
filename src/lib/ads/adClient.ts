@@ -7,6 +7,7 @@
  */
 import type { AdCampaign } from './types';
 import { cachedFetch } from '../../lib/api';
+import { ADS_ENABLED } from '../features';
 
 const AD_SERVER_URL = (import.meta.env.VITE_AD_SERVER_URL || 'http://localhost:8082').replace(/\/+$/, '');
 // Ad revenue aggregates are staff-only on the server. Set this only in trusted
@@ -59,6 +60,7 @@ function mapAd(serverAd: AdServerAd): AdCampaign {
  * Results are cached for 60 seconds with stale-while-revalidate.
  */
 export async function fetchAd(channelId: string): Promise<AdCampaign | null> {
+  if (!ADS_ENABLED) return null;
   const key = `ad:${channelId}`;
   return cachedFetch<AdCampaign | null>(
     key,
@@ -85,6 +87,7 @@ export async function fetchAd(channelId: string): Promise<AdCampaign | null> {
  * are ignored so a broken ad server never blocks the feed.
  */
 export async function recordImpression(campaignId: string, creativeId: string, channelId: string): Promise<void> {
+  if (!ADS_ENABLED) return;
   try {
     await fetch(`${AD_SERVER_URL}/v1/ads/impression`, {
       method: 'POST',
@@ -113,6 +116,7 @@ export interface PromotedChannel {
 }
 
 export async function fetchPromotedChannels(limit: number = 3): Promise<PromotedChannel[]> {
+  if (!ADS_ENABLED) return [];
   try {
     const res = await fetch(`${AD_SERVER_URL}/v1/ads/channels?limit=${limit}`, {
       headers: { Accept: 'application/json' },
@@ -141,7 +145,7 @@ export interface AdStats {
 }
 
 export async function fetchAdStats(channelId: string, fromMs?: number, toMs?: number): Promise<AdStats | null> {
-  if (!AD_STATS_TOKEN) return null;
+  if (!ADS_ENABLED || !AD_STATS_TOKEN) return null;
   try {
     const params = new URLSearchParams({ channel_id: channelId });
     if (fromMs) params.append('from', String(fromMs));
