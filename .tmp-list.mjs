@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright';
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+const page = await ctx.newPage();
+const js = [];
+page.on('response', (r) => { if (r.url().endsWith('.js')) js.push(new URL(r.url()).pathname.split('/').pop()); });
+await page.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
+await page.waitForTimeout(6000);
+const sizes = js.map((f) => [f, (fs.existsSync('dist/assets/' + f) ? fs.statSync('dist/assets/' + f).size : fs.statSync('dist/' + f).size)]);
+sizes.sort((a, b) => b[1] - a[1]);
+console.log('total', js.length, 'files', (sizes.reduce((a, s) => a + s[1], 0) / 1024).toFixed(0), 'KB');
+console.log(sizes.map(([f, s]) => (s / 1024).toFixed(0).padStart(6) + 'KB ' + f).join('\n'));
+await browser.close();
