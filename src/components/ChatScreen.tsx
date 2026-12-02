@@ -17,13 +17,6 @@ import {
   saveCreatedGroups} from '../data/mockMessengerData';
 import { LinkPreview, extractUrls } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId, CollectibleGiftData } from '../types/messenger';
-import { GiftBubble } from './chat/GiftBubble';
-import { VoiceBubble } from './chat/VoiceBubble';
-import { BotPaymentSheet } from './bots/BotPaymentSheet';
-import { DoodleBackground } from './DoodleBackground';
-import { GiftPickerModal } from './chat/GiftPickerModal';
-import { CollectibleGiftPicker } from './chat/CollectibleGiftPicker';
-import { OccasionEffect, getOccasionEffect } from './chat/OccasionEffect';
 import {
   encodeGiftMessage,
   markGiftMessage,
@@ -55,16 +48,7 @@ import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../li
 
 import { VirtualizedList } from './VirtualizedList';
 import { LazyMedia } from './LazyMedia';
-import { VoiceMemoInput, VoiceMemoInputHandle } from './VoiceMemoInput';
-import { VideoMemoInput, VideoMemoInputHandle } from './VideoMemoInput';
-import { VideoMessageInput, VideoMessageInputHandle } from './VideoMessageInput';
-import { SharedMediaSection } from './SharedMediaSection';
-import { FileSelectionModal } from './FileSelectionModal';
-import { PhotoEditor, PhotoEditorHandle } from './PhotoEditor';
-import { AIAssistant, AIAssistantHandle } from './AIAssistant';
-import { PollCreateModal } from './PollCreateModal';
 import { MessageInlineKeyboard } from './MessageInlineKeyboard';
-import { MiniAppIframe } from './MiniAppIframe';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatTextInput, type ChatTextInputHandle } from './chat/ChatTextInput';
 import { ChatHeader } from './chat/ChatHeader';
@@ -79,6 +63,34 @@ import ReactionPicker from './chat/ReactionPicker';
 import { ReactionNotificationsPanel } from './notifications';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
+import { getOccasionEffect } from './chat/OccasionEffect';
+
+// Heavy components - lazy loaded to reduce ChatScreen chunk size
+const VoiceMemoInput = React.lazy(() => import('./VoiceMemoInput').then(m => ({ default: m.VoiceMemoInput })));
+const VideoMemoInput = React.lazy(() => import('./VideoMemoInput').then(m => ({ default: m.VideoMemoInput })));
+const VideoMessageInput = React.lazy(() => import('./VideoMessageInput').then(m => ({ default: m.VideoMessageInput })));
+const PhotoEditor = React.lazy(() => import('./PhotoEditor').then(m => ({ default: m.PhotoEditor })));
+const AIAssistant = React.lazy(() => import('./AIAssistant').then(m => ({ default: m.AIAssistant })));
+const FileSelectionModal = React.lazy(() => import('./FileSelectionModal').then(m => ({ default: m.FileSelectionModal })));
+const PollCreateModal = React.lazy(() => import('./PollCreateModal').then(m => ({ default: m.PollCreateModal })));
+const MiniAppIframe = React.lazy(() => import('./MiniAppIframe').then(m => ({ default: m.MiniAppIframe })));
+const StickerPickerDrawer = React.lazy(() => import('./chat/StickerPickerDrawer').then(m => ({ default: m.StickerPickerDrawer })));
+const GiftPickerModal = React.lazy(() => import('./chat/GiftPickerModal').then(m => ({ default: m.GiftPickerModal })));
+const CollectibleGiftPicker = React.lazy(() => import('./chat/CollectibleGiftPicker').then(m => ({ default: m.CollectibleGiftPicker })));
+const OccasionEffect = React.lazy(() => import('./chat/OccasionEffect').then(m => ({ default: m.OccasionEffect })));
+const LocationPickerModal = React.lazy(() => import('./LocationPickerModal').then(m => ({ default: m.LocationPickerModal })));
+const SharedMediaSection = React.lazy(() => import('./SharedMediaSection').then(m => ({ default: m.SharedMediaSection })));
+const ChatMediaGrid = React.lazy(() => import('./chat/ChatMediaGrid').then(m => ({ default: m.ChatMediaGrid })));
+const VoiceBubble = React.lazy(() => import('./chat/VoiceBubble').then(m => ({ default: m.VoiceBubble })));
+const GiftBubble = React.lazy(() => import('./chat/GiftBubble').then(m => ({ default: m.GiftBubble })));
+const BotPaymentSheet = React.lazy(() => import('./bots/BotPaymentSheet').then(m => ({ default: m.BotPaymentSheet })));
+const DoodleBackground = React.lazy(() => import('./DoodleBackground').then(m => ({ default: m.DoodleBackground })));
+const PollBubble = React.lazy(() => import('./chat/PollBubble').then(m => ({ default: m.PollBubble })));
+const StickerMedia = React.lazy(() => import('./chat/StickerMedia').then(m => ({ default: m.StickerMedia })));
+const CollectibleGiftBubble = React.lazy(() => import('./chat/CollectibleGiftBubble').then(m => ({ default: m.CollectibleGiftBubble })));
+const ReactionPicker = React.lazy(() => import('./chat/ReactionPicker').then(m => ({ default: m.ReactionPicker })));
+const ReactionNotificationsPanel = React.lazy(() => import('./notifications').then(m => ({ default: m.ReactionNotificationsPanel })));
+const MessageHoverActions = React.lazy(() => import('./chat/MessageHoverActions').then(m => ({ default: m.MessageHoverActions })));
 
 // Lazy-loaded modals/overlays - only loaded when needed (heaviest components)
 const VideoCallOverlay = React.lazy(() => import('./VideoCallOverlay').then(m => ({ default: m.VideoCallOverlay })));
