@@ -46,7 +46,17 @@
         "https://api.github.com/repos/joker096/nova-dark-mess/releases"
       ],
       "dialog": true,
-      "pubkey": ""
+      "pubkey": "minisign:REPLACE_WITH_ACTUAL_PUBLIC_KEY_AFTER_GENERATION",
+      "windows": {
+        "installMode": "passive",
+        "allowDowngrade": false
+      },
+      "macOS": {
+        "allowDowngrade": false
+      },
+      "linux": {
+        "allowDowngrade": false
+      }
     }
   },
   "bundle": {

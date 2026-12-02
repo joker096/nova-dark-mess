@@ -78,33 +78,6 @@ const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
 
-/**
- * True on devices where speculative work costs more than it saves: data-saver
- * mode, a 2G link, or a phone with little RAM (Android WebView reports it).
- */
-const isConstrainedDevice = () => {
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
-  if (nav.connection?.saveData) return true;
-  if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') {
-    return true;
-  }
-  return typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4;
-};
-
-// Only the tab the user lands on after onboarding is worth warming up. The
-// other lazy screens are far heavier (ChatScreen ~570 KB, AnonymousMessenger
-// ~670 KB, MeshMap, Settings) and most sessions never open them, so fetching
-// them all up front burned startup CPU and memory for nothing on phones.
-const preloadScreenChunks = () => {
-  if (isConstrainedDevice()) return;
-  void import('./components/ChatsScreen').catch(() => {
-    /* prefetch is best-effort */
-  });
-};
-
 const ScreenFallback: React.FC = () => (
       <div className="flex h-full w-full items-center justify-center bg-[var(--nova-canvas)]">
         <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--nova-border-strong)] border-t-[var(--nova-accent-color)]" />
@@ -492,12 +465,6 @@ export default function App() {
       relay.stop();
     };
   }, [identity?.fingerprint]);
-
-  useEffect(() => {
-    // Idle-time prefetch: never competes with the first paint or user input.
-    const timer = window.setTimeout(preloadScreenChunks, 2_500);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     applyAppTheme(readAppTheme());
