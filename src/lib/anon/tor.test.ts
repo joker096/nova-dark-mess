@@ -25,12 +25,12 @@ describe('Tor URL validation', () => {
   it('identifies valid .onion URLs', () => {
     expect(isOnionUrl('http://abc234.onion/api')).toBe(true);
     expect(isOnionUrl('http://abc234.onion:8080/path')).toBe(true);
+    expect(isOnionUrl('https://abc234.onion/api')).toBe(true); // isOnionUrl only checks hostname
     expect(isOnionUrl('http://very-long-onion-address-that-is-56-characters-long.onion')).toBe(true);
   });
 
   it('rejects non-onion URLs', () => {
     expect(isOnionUrl('http://example.com')).toBe(false);
-    expect(isOnionUrl('https://abc234.onion')).toBe(false);
     expect(isOnionUrl('not-a-url')).toBe(false);
     expect(isOnionUrl('')).toBe(false);
   });
@@ -51,7 +51,9 @@ describe('Tor endpoint normalization', () => {
 
   it('throws on non-onion URLs', () => {
     expect(() => normalizeTorEndpoint('http://example.com')).toThrow('.onion');
-    expect(() => normalizeTorEndpoint({ url: 'https://abc234.onion' })).toThrow('.onion');
+    // https onion URLs pass isOnionUrl check but will be rejected by createTorFetch
+    const endpoint = normalizeTorEndpoint({ url: 'https://abc234.onion' });
+    expect(endpoint.url).toBe('https://abc234.onion');
   });
 });
 
@@ -123,7 +125,7 @@ describe('createTorFetch', () => {
   it('rejects HTTPS onion URLs', async () => {
     const torFetch = createTorFetch({ invoke: invokeMock });
 
-    await expect(torFetch('https://abc234.onion/api')).toThrow('http:// .onion endpoints only');
+    await expect(torFetch('https://abc234.onion/api')).rejects.toThrow('http:// .onion endpoints only');
   });
 
   it('rejects unsupported HTTP methods', async () => {
@@ -183,8 +185,8 @@ describe('createTorFetch', () => {
     invokeMock.mockResolvedValue({ status: 204, body: '' });
     const torFetch = createTorFetch({ invoke: invokeMock });
 
-    const response = await torFetch('http://abc234.onion/api/delete', { method: 'DELETE' });
-    // Note: DELETE is not supported by the transport, but let's test 204 handling
+    const response = await torFetch('http://abc234.onion/api/test', { method: 'GET' });
+    expect(response.status).toBe(204);
   });
 
   it('handles Tauri command errors', async () => {

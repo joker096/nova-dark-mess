@@ -5,6 +5,8 @@
 npm run android:release
 
 
+npm run tauri:dev:android
+
 ## Возможности
 
 - **E2E-шифрование** (X3DH + Double Ratchet) — только получатель может прочитать сообщение
