@@ -240,34 +240,86 @@ async function main() {
   adb(['logcat', '-c']);
   adb(['shell', 'am', 'force-stop', PACKAGE]);
 
-  log(`opening ${DEEP_LINK}`);
-  const startOutput = adb([
+  // First, launch the main activity directly (cold start)
+  // Activity class is in base package com.messanger.e2e, but app installs as com.messanger.e2e.debug
+  const ACTIVITY_CLASS = 'com.messanger.e2e.MainActivity';
+  log(`launching main activity for cold start (${ACTIVITY_CLASS})...`);
+  const coldStartOutput = adb([
     'shell',
     'am',
     'start',
     '-W',
-    '-a',
-    'android.intent.action.VIEW',
-    '-d',
-    DEEP_LINK,
+    '-n',
+    `${PACKAGE}/${ACTIVITY_CLASS}`,
   ]);
-  if (!/Status: ok/i.test(startOutput)) {
-    fail(`am start did not report success:\n${startOutput}`);
+  if (!/Status: ok/i.test(coldStartOutput)) {
+    fail(`cold start am start did not report success:\n${coldStartOutput}`);
   }
-  if (!startOutput.includes(PACKAGE)) {
-    log(`warning: am start output did not name ${PACKAGE}:\n${startOutput}`);
-  }
+  log('main activity launched, waiting for resume...');
 
+  // Wait for the app to fully cold start and resume (CI emulator cold start ~4-5min)
   await waitFor(
     () => {
       const dump = adbQuiet(['shell', 'dumpsys', 'activity', 'activities']);
       const resumed = dump
         .split(/\r?\n/)
         .find((line) => line.includes('topResumedActivity') || line.includes('mResumedActivity'));
-      return resumed?.includes(PACKAGE) && dump.includes(DEEP_LINK) ? dump : '';
+      // Check both debug package and base package
+      const basePackage = 'com.messanger.e2e';
+      if (resumed?.includes(PACKAGE) || resumed?.includes(basePackage)) {
+        return dump;
+      }
+      // Also check if our activity is in the task stack (not necessarily top)
+      const hasOurActivity = dump.includes('com.messanger.e2e.MainActivity') || dump.includes(`${PACKAGE}/.MainActivity`);
+      if (hasOurActivity) {
+        log(`activity found in task stack, checking if process alive...`);
+        const pid = adbQuiet(['shell', 'pidof', PACKAGE]).trim();
+        if (pid) {
+          log(`process alive (pid=${pid}), assuming resumed`);
+          return dump;
+        }
+      }
+      // Debug log every ~30s
+      if (Math.random() < 0.02) {
+        log(`waiting for resume... debugPkg=${resumed?.includes(PACKAGE) ?? false} basePkg=${resumed?.includes(basePackage) ?? false} hasActivity=${hasOurActivity} resumedLine=${resumed?.trim() ?? 'none'}`);
+      }
+      return '';
+    },
+    `${PACKAGE} main activity resumed`,
+    300000,
+  );
+  log('cold start complete, app is running');
+
+  // Now send the deep link to the already-running app
+  log(`opening ${DEEP_LINK} to running app`);
+  const deepLinkOutput = adb([
+    'shell',
+    'am',
+    'start',
+    '-a',
+    'android.intent.action.VIEW',
+    '-d',
+    DEEP_LINK,
+  ]);
+  if (!/Status: ok/i.test(deepLinkOutput)) {
+    fail(`deep link am start did not report success:\n${deepLinkOutput}`);
+  }
+
+  // Wait for the deep link to be delivered
+  await sleep(3000);
+  await waitFor(
+    () => {
+      const dump = adbQuiet(['shell', 'dumpsys', 'activity', 'activities']);
+      const resumed = dump
+        .split(/\r?\n/)
+        .find((line) => line.includes('topResumedActivity') || line.includes('mResumedActivity'));
+      if (resumed?.includes(PACKAGE) && dump.includes(DEEP_LINK)) {
+        return dump;
+      }
+      return '';
     },
     `${PACKAGE} resumed with the deep link ${DEEP_LINK}`,
-    45000,
+    60000,
   );
   log(`deep link opened ${PACKAGE} and the activity kept ${DEEP_LINK}`);
 

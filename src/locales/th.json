@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-"archive": "เก็บถาวร",
-    "delete": "ลบ",
-    "markRead": "ทำเครื่องหมายว่าอ่านแล้ว",
-    "unarchive": "ยกเลิกการเก็บถาวร"
+        "archive": "TODO: TODO: actions.archive",
+        "delete": "TODO: TODO: actions.delete",
+        "markRead": "TODO: TODO: actions.markRead",
+        "unarchive": "TODO: TODO: actions.unarchive"
     },
     "activate": "Activate",
     "admin": {
@@ -1886,7 +1886,7 @@
         "unread": "ยังไม่ได้อ่าน",
         "upload": "อัปโหลด",
         "video": "วิดีโอ",
-        "videoMemo": "บันทึกวิดีโอ",
+        "videoMemo": "TODO: TODO: common.videoMemo",
         "viewAll": "TODO: TODO: common.viewAll",
         "voice": "เสียง",
         "voiceMemo": {

@@ -1,7 +1,7 @@
 ﻿import React, { useState, useRef, useCallback } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
 import { triggerHaptic } from '../../lib/ui/haptics';
-import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical, IconCheck as Check, IconEyeCancel as EyeOff } from '@tabler/icons-react';
+import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical, IconCheck as Check } from '@tabler/icons-react';
 import { NovaTooltip } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ChatItem } from '../../types/messenger';
@@ -17,8 +17,6 @@ interface NovaChatItemProps {
   time?: string;
   isPinned?: boolean;
   isArchived?: boolean;
-  /** Hidden chat — excluded from the chat list and search until unlocked. */
-  isHidden?: boolean;
   isMuted?: boolean;
   isChannel?: boolean;
   groupAvatars?: string[];
@@ -29,8 +27,6 @@ interface NovaChatItemProps {
   onLongPress?: (x: number, y: number) => void;
   onPinToggle?: () => void;
   onArchiveToggle?: () => void;
-  /** Toggles hidden state of the chat. */
-  onHiddenToggle?: () => void;
   onMuteToggle?: () => void;
   onDelete?: () => void;
   onMarkRead?: () => void;
@@ -57,7 +53,6 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   time,
   isPinned = false,
   isArchived = false,
-  isHidden = false,
   isMuted = false,
   isChannel = false,
   groupAvatars,
@@ -68,7 +63,6 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
   onLongPress,
   onPinToggle,
   onArchiveToggle,
-  onHiddenToggle,
   onMuteToggle,
   onDelete,
   onMarkRead,
@@ -240,7 +234,7 @@ longPressTimerRef.current = window.setTimeout(() => {
     setTouchStart(null);
   }, []);
 
-  const handleSwipeActionClick = useCallback((action: 'pin' | 'archive' | 'hidden' | 'mute' | 'delete' | 'markRead') => {
+  const handleSwipeActionClick = useCallback((action: 'pin' | 'archive' | 'mute' | 'delete' | 'markRead') => {
     setSwipeOffset(0);
     setShowSwipeActions(false);
     setShowMarkRead(false);
@@ -250,9 +244,6 @@ longPressTimerRef.current = window.setTimeout(() => {
         break;
       case 'archive':
         onArchiveToggle?.();
-        break;
-      case 'hidden':
-        onHiddenToggle?.();
         break;
       case 'mute':
         onMuteToggle?.();
@@ -265,7 +256,7 @@ longPressTimerRef.current = window.setTimeout(() => {
         break;
     }
     triggerHaptic('light');
-  }, [onPinToggle, onArchiveToggle, onHiddenToggle, onMuteToggle, onDelete, onMarkRead]);
+  }, [onPinToggle, onArchiveToggle, onMuteToggle, onDelete, onMarkRead]);
 
   const handleJoinApprove = useCallback((fingerprint: string) => {
     onApproveJoin?.(fingerprint);
@@ -607,14 +598,6 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
             aria-label={isArchived ? t('actions.unarchive') : t('actions.archive')}
           >
             <Archive className={`w-4 h-4 ${isArchived ? 'rotate-180' : ''}`} />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSwipeActionClick('hidden')}
-            className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
-            aria-label={isHidden ? t('common.unhide') : t('common.hide')}
-          >
-            <EyeOff className="w-4 h-4" />
           </button>
           <button
             type="button"

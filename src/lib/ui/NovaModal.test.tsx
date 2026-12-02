@@ -26,6 +26,13 @@ describe('NovaModal', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
   });
 
+  it('portals the dialog to document.body so ancestor stacking contexts cannot cover it', () => {
+    const { container } = renderWithLanguage(<NovaModal isOpen onClose={vi.fn()}>Content</NovaModal>);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.parentElement).toBe(document.body);
+    expect(container.contains(dialog)).toBe(false);
+  });
+
   it('renders title when provided', () => {
     renderWithLanguage(<NovaModal isOpen onClose={vi.fn()} title="My Title">Content</NovaModal>);
     expect(screen.getByText('My Title')).toBeInTheDocument();

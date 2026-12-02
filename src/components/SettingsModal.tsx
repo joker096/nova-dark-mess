@@ -188,6 +188,8 @@ interface SettingsModalProps {
   onOpenBotChat?: (botId: string) => void;
   /** Opens the Mesh Map screen. */
   onOpenMeshMap?: () => void;
+  /** Opens the Collaborative Documents screen. */
+  onOpenDocuments?: () => void;
 }
 
 const SETTINGS_STORAGE_KEY = 'nova_messenger_settings';
@@ -360,6 +362,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onBotInstallHandled,
   onOpenBotChat,
   onOpenMeshMap,
+  onOpenDocuments,
 }) => {
   const { t, language, changeLanguage } = useLanguage();
   const { state, updateAppSetting } = useSettings();
@@ -1637,6 +1640,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onOpenAnalytics={onOpenAnalytics}
                 onOpenSites={onOpenSites}
                 onOpenMeshMap={onOpenMeshMap}
+                onOpenDocuments={onOpenDocuments}
               />
             </div>
           )}

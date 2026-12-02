@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-"archive": "Arkivera",
-    "delete": "Radera",
-    "markRead": "Markera som läst",
-    "unarchive": "Ta bort från arkiv"
+        "archive": "TODO: TODO: actions.archive",
+        "delete": "TODO: TODO: actions.delete",
+        "markRead": "TODO: TODO: actions.markRead",
+        "unarchive": "TODO: TODO: actions.unarchive"
     },
     "activate": "Activate",
     "admin": {
@@ -1886,7 +1886,7 @@
         "unread": "Oläst",
         "upload": "Ladda upp",
         "video": "Video",
-        "videoMemo": "Videomemo",
+        "videoMemo": "TODO: TODO: common.videoMemo",
         "viewAll": "TODO: TODO: common.viewAll",
         "voice": "Röst",
         "voiceMemo": {

@@ -19,6 +19,7 @@ import { LinkPreview, extractUrls } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId, CollectibleGiftData } from '../types/messenger';
 import { GiftBubble } from './chat/GiftBubble';
 import { VoiceBubble } from './chat/VoiceBubble';
+import { BotPaymentSheet } from './bots/BotPaymentSheet';
 import { DoodleBackground } from './DoodleBackground';
 import { GiftPickerModal } from './chat/GiftPickerModal';
 import { CollectibleGiftPicker } from './chat/CollectibleGiftPicker';
@@ -95,6 +96,7 @@ import {
   unsaveMessage,
   isSaved,
 } from '../lib/messaging/savedMessages';
+import { markMessageViewed } from '../lib/messaging/messageLifecycle';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
 import { useSettings } from '../context/SettingsContext';
 import { Avatar } from '../lib/ui';
@@ -373,6 +375,15 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     addOptimisticMessage({ type: 'error', messageId, error: error ?? new Error('Send failed') });
   }, [addOptimisticMessage]);
 
+  // Track which view-once messages have been viewed locally
+  const [viewedViewOnceIds, setViewedViewOnceIds] = useState<Set<string>>(new Set());
+
+  // Mark a view-once message as viewed (triggers wipe)
+  const handleMarkViewed = useCallback((messageId: string) => {
+    setMessages((prev) => markMessageViewed(prev, messageId));
+    setViewedViewOnceIds((prev) => new Set(prev).add(messageId));
+  }, []);
+
   // Base merged messages (without reactions) for early useEffects
   const baseMergedMessages = useMemo(() => optimisticMessages, [optimisticMessages]);
   const [_botTyping, setBotTyping] = useState(false);
@@ -410,6 +421,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             return true;
           },
           answerCallback: async () => {},
+          sendInvoice: async () => {},
+          answerPreCheckoutQuery: async () => {},
         };
     session.setMessageSink(sink);
      
@@ -540,6 +553,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   /** Mini App currently opened from a `web_app` button (Phase B7). */
   const [openMiniApp, setOpenMiniApp] = useState<{ botId: string; webAppUrl: string; secret: string } | null>(null);
+
+  /** Bot payment sheet state. */
+  const [payInvoiceOpen, setPayInvoiceOpen] = useState(false);
+  const [pendingInvoiceMsgId, setPendingInvoiceMsgId] = useState<string | null>(null);
 
   /** Open a bot's Mini App from an inline `web_app` button. */
   const handleOpenWebApp = useCallback(async (bId: string, webAppUrl: string) => {
@@ -4922,6 +4939,26 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 </div>
               )}
 
+              {/* View-once overlay */}
+              {msg.viewOnce && !msg.viewed && !viewedViewOnceIds.has(msg.id) && (
+                <div
+                  onClick={() => handleMarkViewed(msg.id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleMarkViewed(msg.id); }}}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}
+                  className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] rounded-br-[4px] bg-black/50 backdrop-blur-sm cursor-pointer transition-opacity duration-300"
+                  style={{ pointerEvents: 'auto' }}
+                >
+                  <div className="text-center p-4">
+                    <Eye className="w-10 h-10 text-white/80 mx-auto mb-2" />
+                    <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
+                    <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
+                  </div>
+                  <div className="absolute inset-0 filter blur-[20px] pointer-events-none" aria-hidden="true" />
+                </div>
+              )}
+
               {/* Swipe-to-reply background indicator icon */}
               {isThisSwiping && currentOffset > 4 && (
                 <div
@@ -4964,8 +5001,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 </div>
               )}
 
-              {/* Context Floating Reaction & Actions Picker Capsule */}
-              {isPickerOpen && (
+              {/* Context Floating Reaction & Actions Picker Capsule.
+                  Portalled: rendered inline it would be trapped by the message
+                  list's own stacking context and slide under the header. */}
+              {isPickerOpen && createPortal(
                 <>
                   {/* Invisible backdrop to dismiss reaction picker when clicking outside */}
                   <div
@@ -4973,13 +5012,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       e.stopPropagation();
                       setActiveReactionMsgId(null);
                     }}
-                    className="fixed inset-0 z-30"
+                    className="fixed inset-0 z-[45]"
                   />
 
                   <div
                     ref={reactionPickerRef}
                     onClick={(e) => e.stopPropagation()}
-                    className={`fixed z-40 flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-in zoom-in-90 fade-in duration-150`}
+                    className={`fixed z-[60] flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-in zoom-in-90 fade-in duration-150`}
                     style={pickerPosition ? { ...pickerPosition, touchAction: 'pan-x' } : { touchAction: 'pan-x' }}
                   >
                     {EMOJI_OPTIONS.map((emoji) => {
@@ -5101,7 +5140,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </button>
                     </div>
                   </div>
-                </>
+                </>,
+                document.body,
               )}
 
               {/* Active Search Match Indicator Badge */}
@@ -5341,6 +5381,39 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           busy={openingGiftId === msg.id}
                         />
                         <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                          <span>{msg.time}</span>
+                          {renderMessageStatus(msg)}
+                        </div>
+                      </div>
+                    ) : msg.invoice ? (
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                            <Lock className="w-5 h-5 text-orange-400" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
+                            <div className="text-xs text-[var(--nova-text-tertiary)]">{msg.invoice.description}</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between p-2 bg-[var(--nova-overlay-weak)] rounded-lg border border-[var(--nova-border-subtle)]/50 mb-3">
+                          <span className="text-xs text-[var(--nova-text-secondary)]">Сумма</span>
+                          <span className="text-sm font-bold text-[var(--nova-text-primary)]">
+                            {(msg.invoice.totalAmount / 100).toFixed(2)} {msg.invoice.currency}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPendingInvoiceMsgId(msg.id);
+                            setPayInvoiceOpen(true);
+                          }}
+                          disabled={!msg.botId}
+                          className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                        >
+                          Оплатить
+                        </button>
+                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                           {renderMessageStatus(msg)}
                         </div>
@@ -5690,6 +5763,38 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           busy={openingGiftId === msg.id}
                           onOpen={() => void handleOpenGift(msg)}
                         />
+                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                          <span>{msg.time}</span>
+                        </div>
+                      </div>
+                    ) : msg.invoice ? (
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[92%] shadow-xl shadow-black/40">
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                            <Lock className="w-5 h-5 text-orange-400" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
+                            <div className="text-xs text-[var(--nova-text-tertiary)]">{msg.invoice.description}</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between p-2 bg-[var(--nova-overlay-weak)] rounded-lg border border-[var(--nova-border-subtle)]/50 mb-3">
+                          <span className="text-xs text-[var(--nova-text-secondary)]">Сумма</span>
+                          <span className="text-sm font-bold text-[var(--nova-text-primary)]">
+                            {(msg.invoice.totalAmount / 100).toFixed(2)} {msg.invoice.currency}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPendingInvoiceMsgId(msg.id);
+                            setPayInvoiceOpen(true);
+                          }}
+                          disabled={!msg.botId}
+                          className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                        >
+                          Оплатить
+                        </button>
                         <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                         </div>
@@ -7629,7 +7734,37 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             anchorRef={reactionPickerRef}
           />
         )}
-    </div>
+        {/* Bot payment sheet overlay. */}
+        {payInvoiceOpen && pendingInvoiceMsgId && (
+          <>
+            {(() => {
+              const invMsg = messages.find(m => m.id === pendingInvoiceMsgId);
+              if (!invMsg?.invoice) return null;
+              return (
+                <BotPaymentSheet
+                  isOpen={payInvoiceOpen}
+                  onClose={() => {
+                    setPayInvoiceOpen(false);
+                    setPendingInvoiceMsgId(null);
+                  }}
+                  onPaymentComplete={(amount, currency) => {
+                    setPayInvoiceOpen(false);
+                    setPendingInvoiceMsgId(null);
+                  }}
+                  invoice={{
+                    title: invMsg.invoice.title,
+                    description: invMsg.invoice.description,
+                    currency: invMsg.invoice.currency,
+                    totalAmount: invMsg.invoice.totalAmount,
+                    payload: invMsg.invoice.payload,
+                    botName: invMsg.senderName ?? '',
+                  }}
+                />
+              );
+            })()}
+          </>
+        )}
+      </div>
   );
 };
 

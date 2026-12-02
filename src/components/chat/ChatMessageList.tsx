@@ -58,6 +58,7 @@ interface ChatMessageListProps {
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
   onOpenCollectibleGift: (message: ChatMessage) => void;
+  onPayInvoice: (message: ChatMessage) => void;
   onBotCallback: (botId: string, messageId: string, callbackData: string) => boolean;
   onOpenWebApp: (bId: string, webAppUrl: string) => void;
   onJumpToMessage: (msgId: string) => void;
@@ -137,6 +138,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   onToggleForwardSelect,
   onOpenGift,
   onOpenCollectibleGift,
+  onPayInvoice,
   onBotCallback,
   onOpenWebApp,
   onJumpToMessage,
@@ -307,6 +309,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
         onToggleForwardSelect={onToggleForwardSelect}
         onOpenGift={onOpenGift}
         onOpenCollectibleGift={onOpenCollectibleGift}
+        onPayInvoice={onPayInvoice}
         onBotCallback={onBotCallback}
         onOpenWebApp={onOpenWebApp}
         onJumpToMessage={onJumpToMessage}

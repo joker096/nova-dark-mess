@@ -148,8 +148,6 @@ export interface ChatItem {
   isPinned?: boolean;
   isChannel?: boolean;
   isBot?: boolean;
-  /** Hidden chat: excluded from chat list and search until PIN/biometric unlock. */
-  isHidden?: boolean;
   type: 'direct' | 'group' | 'channel';
   category?: string;
   members?: string[];
@@ -340,6 +338,16 @@ export interface ChatMessage {
   botKeyboard?: { text: string; callbackData: string }[][];
   /** Bot identifier that sent this message. */
   botId?: string;
+  /** Invoice attached to a bot message (payment request). */
+  invoice?: {
+    title: string;
+    description: string;
+    currency: string;
+    totalAmount: number;
+    payload: string;
+    providerToken?: string;
+    startParameter?: string;
+  };
 }
 
 export interface ChannelComment {
@@ -485,14 +493,5 @@ export interface SharedDocument {
 export interface SharedDocumentDraft {
   title: string;
   content?: string;
-}
-
-/** Portable identity package for moving to another device without a phrase. */
-export interface PortableIdentity {
-  version: 1;
-  exportedAt: number;
-  fingerprint: string;
-  /** Encrypted JSON of the full UserIdentity (AES-GCM, key derived from export passphrase). */
-  enc: { iv: string; ct: string; salt: string };
 }
 

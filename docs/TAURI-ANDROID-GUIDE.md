@@ -106,6 +106,106 @@ cargo check --target aarch64-linux-android
 `adb devices` (эмулятор или телефон) и `npm run tauri:dev:android`. Не пиши в
 отчёте «работает на Android», если был только `cargo check`.
 
+## 2.5. Dev-сервер и HMR на Android
+
+`tauri android dev` берёт `build.devUrl` (`http://localhost:3000`) и запускает
+`beforeDevCommand` (`npm run dev`). Важная деталь: на мобильных Tauri **не**
+грузит страницу с devUrl напрямую, а открывает её с origin
+`http://tauri.localhost` и проксирует запросы на devUrl
+(`PROXY_DEV_SERVER = cfg!(all(dev, any(mobile)))`). Поэтому Vite не может сам
+вычислить адрес HMR-сокета из `window.location` — ему нужен явный хост.
+
+Что уже настроено:
+
+- `vite.config.ts`: `host: '0.0.0.0'`, `port: 3000`, `strictPort: true` — порт
+  обязан совпадать с `devUrl`/Playwright, поэтому при занятом 3000 Vite падает,
+  а не уезжает на 3001 (раньше HMR был прибит к `ws://127.0.0.1:3001` и не
+  соединялся никогда).
+- `vite.config.ts`: если задан `TAURI_DEV_HOST` (его выставляет CLI для
+  мобильной сборки), HMR идёт на `ws://$TAURI_DEV_HOST:3000`; в браузере — на
+  origin страницы.
+- `src-tauri/tauri.conf.json` → `app.security.devCsp`: в `connect-src` добавлены
+  `ws:`/`wss:` (только dev), иначе WebView режет сокет на LAN-адрес.
+
+Для физического устройства CLI сам подменяет `localhost` в devUrl на LAN-IP
+машины (на Windows берёт public network address) и выставляет `TAURI_DEV_HOST`.
+
+### Вариант A — Wi-Fi (по умолчанию)
+
+1. Телефон и ПК в одной сети, `adb devices` видит устройство.
+2. Разрешить входящие подключения на TCP 3000 для `node.exe` в брандмауэре
+   Windows (частная сеть).
+3. `npm run tauri:dev:android`.
+4. Быстрая проверка связности: открыть на телефоне `http://<LAN-IP>:3000` —
+   должна открыться та же страница.
+
+### Вариант B — USB + adb reverse (если Wi-Fi изолирует клиентов)
+
+`adb reverse` пробрасывает порт с телефона на хост, тогда всё общение идёт
+через loopback устройства. Чтобы Tauri не подставил LAN-IP, хост задаётся
+явно:
+
+```bash
+# adb на этой машине не в PATH:
+ADB="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
+"$ADB" reverse tcp:3000 tcp:3000
+"$ADB" reverse --list          # должно появиться tcp:3000 tcp:3000
+npm run tauri:dev:android -- --host 127.0.0.1
+```
+
+`--host 127.0.0.1` делает `devUrl = http://127.0.0.1:3000` и
+`TAURI_DEV_HOST=127.0.0.1`; проброс превращает этот адрес на телефоне в
+3000-й порт хоста. Проброс живёт до переподключения устройства — после
+отключения/перезагрузки `adb reverse` нужно выполнить снова. Порт 8080
+пробрасывать не нужно: `/api` проксирует сам Vite на хосте.
+
+### Как убедиться, что HMR действительно работает
+
+Поменять строку в `src/`, в консоли WebView должно появиться
+`[vite] connected.` и страница обновиться. Консоль устройства:
+
+```bash
+PID=$("$ADB" shell pidof com.messanger.e2e | tr -d '\r')
+"$ADB" forward tcp:9222 localabstract:webview_devtools_remote_$PID
+# затем chrome://inspect в Chrome на ПК
+```
+
+### Грабли: dev-прокси и rustls
+
+Если на Android dev-сборка показывает `chrome-error://chromewebdata/`, а в
+logcat есть:
+
+```
+thread 'tokio-rt-worker' panicked: No rustls crypto provider is configured
+custom protocol timed out: channel is empty and sending half is closed
+```
+
+это не сеть и не adb. `tauri-plugin-updater` тянет `reqwest` с фичей
+`rustls-no-provider`, а dev-прокси на мобильных создаёт клиент `reqwest` при
+старте — без установленного process-wide провайдера конструктор падает, и
+`tauri.localhost` не может загрузить devUrl. Провайдер ставится первым делом в
+`run()` (`src-tauri/src/lib.rs`), зависимость — `rustls` с фичей `ring` в
+`Cargo.toml`.
+
+### Статус проверки
+
+Проверено на эмуляторе Pixel_10_Pro_XL (x86_64, Android 37): dev-APK +
+`adb reverse tcp:3000 tcp:3000`, WebView открыт на `http://127.0.0.1:3000/`.
+В logcat:
+
+```
+D Tauri/Console: File: http://127.0.0.1:3000/@vite/client - Msg: [vite] connecting...
+D Tauri/Console: File: http://127.0.0.1:3000/@vite/client - Msg: [vite] connected.
+```
+
+То есть HMR-сокет с Android WebView через `adb reverse` действительно
+соединяется. **Не** проверено: путь через `tauri.localhost` с
+`TAURI_DEV_HOST` — собранный с фиксом rustls APK (345 МБ debug) не
+установился на эмулятор: `INSTALL_FAILED_INSUFFICIENT_STORAGE` при ~690 МБ
+свободных (у AVD 5.8 ГБ userdata). Для полной проверки нужен телефон или AVD
+с большим диском. Физическое устройство в этой сессии не подключалось
+(`adb devices` пуст).
+
 ## 3. Как устроен keychain на Android
 
 `src-tauri/src/keychain.rs`:

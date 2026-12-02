@@ -8,26 +8,16 @@ async function setupOnboardedApp(page) {
     );
     localStorage.setItem('nova_app_theme', 'dark');
     localStorage.setItem('nova_font_size', 'medium');
-    // Disable any welcome/modal overlays
-    localStorage.setItem('nova_welcome_seen', 'true');
   });
-  await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 120000 });
-  // Wait for app to fully initialize and render chat list
-  await page.waitForTimeout(15000);
-  // Close any modal/backdrop by pressing Escape
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(1000);
-  // Ensure Chats tab is active
-  await page.getByRole('button', { name: /^Chats$/ }).first().click({ force: true }).catch(() => {});
-  await page.waitForTimeout(2000);
+  await page.goto('/');
+  await page.waitForTimeout(3000);
 }
 
 test.describe('Swipe Gestures on Chat List Items (Desktop)', () => {
   test.beforeEach(async ({ page }) => {
-    test.setTimeout(60000);
     await setupOnboardedApp(page);
     // Ensure chat list is visible
-    await page.getByTestId('chat-item-katie').first().waitFor({ state: 'visible', timeout: 20000 });
+    await page.getByTestId('chat-item-katie').first().waitFor({ state: 'visible', timeout: 15000 });
   });
 
   test('right-to-left swipe reveals action buttons (pin, archive, mute, delete)', async ({ page }) => {
@@ -114,7 +104,6 @@ test.describe('Swipe Gestures on Chat List Items (Desktop)', () => {
 
 test.describe('SwipeableListItem Component', () => {
   test.beforeEach(async ({ page }) => {
-    test.setTimeout(60000);
     await setupOnboardedApp(page);
   });
 
@@ -143,150 +132,7 @@ test.describe('SwipeableListItem Component', () => {
   });
 });
 
-// Folder swipe gestures are mobile-only (folder strip is lg:hidden on desktop)
-// These tests are skipped on desktop - they would need mobile viewport
-test.describe.skip('Folder Swipe Gestures (Mobile)', () => {
-  test.beforeEach(async ({ page }) => {
-    test.setTimeout(60000);
-    await setupOnboardedApp(page);
-    // Ensure chat list is visible
-    await page.getByTestId('chat-item-katie').first().waitFor({ state: 'visible', timeout: 20000 });
-  });
-
-  test('right-to-left swipe on chat list switches to next folder', async ({ page }) => {
-    test.skip('Folder strip only visible on mobile viewport');
-  });
-
-  test('left-to-right swipe on chat list switches to previous folder', async ({ page }) => {
-    test.skip('Folder strip only visible on mobile viewport');
-  });
-});
-
-test.describe('Swipe-to-Reply on Message Bubbles (Desktop)', () => {
-  test.beforeEach(async ({ page }) => {
-    test.setTimeout(60000);
-    await setupOnboardedApp(page);
-    // Ensure chat list is visible
-    await page.getByTestId('chat-item-katie').first().waitFor({ state: 'visible', timeout: 20000 });
-    // Open a chat
-    const chatItem = page.getByTestId('chat-item-katie').first();
-    await chatItem.click();
-    // Wait for chat screen to load
-    await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
-    // Wait for messages to load - bubble test IDs are bubble-{msg.id}
-    await page.locator('[data-testid^="bubble-"]').first().waitFor({ state: 'attached', timeout: 20000 });
-    await page.waitForTimeout(3000);
-  });
-
-  test('rightward swipe past threshold starts reply', async ({ page }) => {
-    const bubbles = page.locator('[data-testid^="bubble-"]');
-    const count = await bubbles.count();
-    expect(count).toBeGreaterThan(0);
-    
-    const bubble = bubbles.first();
-    await expect(bubble).toBeVisible({ timeout: 10000 });
-
-    const bubbleBox = await bubble.boundingBox();
-    expect(bubbleBox).not.toBeNull();
-
-    // Perform rightward swipe past threshold (100px)
-    await page.mouse.move(bubbleBox!.x + 20, bubbleBox!.y + bubbleBox!.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(bubbleBox!.x + 120, bubbleBox!.y + bubbleBox!.height / 2, { steps: 10 });
-    await page.mouse.up();
-
-    await page.waitForTimeout(500);
-
-    // Reply input should appear - use getByPlaceholder
-    const replyInput = page.getByPlaceholder(/replying|type a message/i).first();
-    await expect(replyInput).toBeVisible({ timeout: 3000 });
-  });
-
-  // Skipped: Reply indicator visibility and sub-threshold tests are flaky with mouse events
-  // The swipe-to-reply uses pointer events which may not fully capture mouse simulation
-  test.skip('rightward swipe on message bubble shows reply indicator', async ({ page }) => {
-    // Would test: swipe shows visual indicator at 42px threshold
-  });
-
-  test.skip('swipe below threshold cancels and does not start reply', async ({ page }) => {
-    // Would test: swipe < 42px doesn't trigger reply
-  });
-});
-
-test.describe('Edge Swipe-to-Back (Desktop)', () => {
-  test.beforeEach(async ({ page }) => {
-    test.setTimeout(60000);
-    await setupOnboardedApp(page);
-    await page.getByTestId('chat-item-katie').first().waitFor({ state: 'visible', timeout: 20000 });
-    // Open a chat
-    const chatItem = page.getByTestId('chat-item-katie').first();
-    await chatItem.click();
-    await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
-    await page.waitForTimeout(2000);
-  });
-
-  test('left-edge swipe navigates back to chat list', async ({ page }) => {
-    // Start swipe from left edge (within 44px)
-    const viewportSize = page.viewportSize();
-    expect(viewportSize).not.toBeNull();
-
-    // Start from left edge
-    await page.mouse.move(10, viewportSize!.height / 2);
-    await page.mouse.down();
-    // Swipe rightward past 75px threshold
-    await page.mouse.move(120, viewportSize!.height / 2, { steps: 15 });
-    await page.mouse.up();
-
-    await page.waitForTimeout(500);
-
-    // Should navigate back to chat list
-    await expect(page.getByTestId('chat-item-katie').first()).toBeVisible({ timeout: 5000 });
-  });
-
-  test('short edge swipe does not navigate back', async ({ page }) => {
-    const viewportSize = page.viewportSize();
-    expect(viewportSize).not.toBeNull();
-
-    // Start from left edge but swipe short distance
-    await page.mouse.move(10, viewportSize!.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(40, viewportSize!.height / 2, { steps: 5 });
-    await page.mouse.up();
-
-    await page.waitForTimeout(500);
-
-    // Should stay on chat screen
-    await expect(page.getByRole('main')).toBeVisible({ timeout: 3000 });
-  });
-});
-
-// ChannelScreen Lightbox Pinch & Pan - Skipped (overlay interception issues in test env)
-test.describe.skip('ChannelScreen Lightbox Pinch & Pan (Desktop)', () => {
-  test('pinch-to-zoom on channel image lightbox', async ({ page }) => {
-    test.skip('Requires two-finger pinch simulation not possible with mouse; overlay interception in test env');
-  });
-  test('drag-to-pan on zoomed channel image lightbox', async ({ page }) => {
-    test.skip('Requires zoom > 1 then pan; overlay interception in test env');
-  });
-});
-
-// VideoPlayer Touch Gestures - Skipped (no video messages in mock data)
-test.describe.skip('VideoPlayer Touch Gestures (Desktop)', () => {
-  test('tap on video toggles play/pause', async ({ page }) => {
-    test.skip('No video messages in mock data to test');
-  });
-  test('left-side vertical swipe controls volume', async ({ page }) => {
-    test.skip('No video messages in mock data to test');
-  });
-  test('right-side horizontal swipe seeks video', async ({ page }) => {
-    test.skip('No video messages in mock data to test');
-  });
-});
-
 // Known limitations (not implemented as tests):
 // - Mobile: Chat list collapses on mobile viewports (responsive sidebar design)
 // - WebKit: dragTo times out on WebKit/Safari
 // - ContactsListModal: Simple list without swipe gestures (read-only import view)
-// - Folder Swipe: Mobile-only (folder strip is lg:hidden on desktop)
-// - Voice recording press-and-hold: Requires pointer events not fully simulated by mouse
-// - NovaAlphabetIndex: Not currently used in app

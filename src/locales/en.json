@@ -248,10 +248,10 @@
     "voiceButton": "Record voice message"
   },
   "actions": {
-    "archive": "Archive",
-    "delete": "Delete",
-    "markRead": "Mark as read",
-    "unarchive": "Unarchive"
+    "archive": "TODO: actions.archive",
+    "delete": "TODO: actions.delete",
+    "markRead": "TODO: actions.markRead",
+    "unarchive": "TODO: actions.unarchive"
   },
   "admin": {
     "blogger": {
@@ -846,6 +846,29 @@
     "analyticsSent": "Sent",
     "analyticsStatus": "Status",
     "analyticsTitle": "Bot Analytics",
+    "category": {
+      "all": "All",
+      "fun": "Fun",
+      "media": "Media",
+      "productivity": "Productivity",
+      "system": "System",
+      "tools": "Tools"
+    },
+    "installed": "Installed",
+    "store": "Bot Store",
+    "storeDesc": "Curated bots that run locally on your device.",
+    "storeInstallFailed": "Failed to install bot.",
+    "storeInstalledNotice": "{{name}} installed",
+    "storeInstalling": "Installing…",
+    "storeLocalNote": "This bot is installed on this device. Permissions can be revoked later in Settings → Advanced.",
+    "storeNoResults": "No bots match your search.",
+    "storeNoResultsHint": "Try a different term or category.",
+    "storeOfflineNote": "Local catalog — no store server, no tracking, no remote ranking. Bots run with the permissions you grant.",
+    "storeOfficial": "Official",
+    "storeOpenDesc": "Browse curated bots that run locally on your device",
+    "storeReview": "Review permissions",
+    "storeSearch": "Search bots and commands",
+    "storeUnavailable": "Bot service is not available.",
     "availableTitle": "TODO: bot.availableTitle",
     "badge": "Bot",
     "block": "TODO: bot.block",
@@ -950,7 +973,16 @@
     "you": "TODO: call.you",
     "handRaised": "Hand raised",
     "muteParticipant": "Mute participant",
-    "kickParticipant": "Kick participant"
+    "kickParticipant": "Kick participant",
+    "record": "Record",
+    "recording": "Call recording",
+    "recordingConsentCheck": "I confirm that every participant has consented",
+    "recordingConsentDescription": "The recording is mixed on the host device and downloaded only after recording stops. Everyone on the call must consent.",
+    "recordingConsentTitle": "Record this call?",
+    "recordingFailed": "Call recording failed",
+    "recordingNoMedia": "Call audio is not available yet",
+    "recordingUnsupported": "Call recording is not supported on this device",
+    "stopRecording": "Stop recording"
   },
   "channel": {
     "addAdmin": "Add",
@@ -1478,7 +1510,10 @@
     "videoMessage": "TODO: chat.videoMessage",
     "videoNote": "TODO: chat.videoNote",
     "viewInChat": "TODO: chat.viewInChat",
-    "viewOnce": "TODO: chat.viewOnce",
+    "viewOnce": {
+      "tapToView": "Tap to view once",
+      "disappearsAfterView": "Disappears after viewing"
+    },
     "viewThread": "View thread",
     "voice": "Voice",
     "voiceCall": "Voice Call",
@@ -1786,7 +1821,7 @@
     "unread": "Unread",
     "upload": "Upload",
     "video": "Video",
-    "videoMemo": "Video memo",
+    "videoMemo": "TODO: common.videoMemo",
     "viewAll": "TODO: common.viewAll",
     "voice": "Voice",
     "voiceMemo": {
@@ -3357,15 +3392,7 @@
     "showAdvanced": "Show advanced",
     "showList": "Show list",
     "showSeedPhrase": "Show Recovery Phrase",
-    "showSeedPhraseDesc": "Your recovery phrase can restore your identity on another device.",
-    "portableIdentityExport": "Export Identity (no phrase)",
-    "portableIdentityExportDesc": "Encrypt your keys with a passphrase and move them to another device.",
-    "portableIdentityImport": "Import Identity (no phrase)",
-    "portableIdentityImportDesc": "Import your keys from another device with the same passphrase.",
-    "portableIdentitySetPassphrase": "Set a passphrase to protect your exported identity",
-    "portableIdentityExported": "Identity exported",
-    "portableIdentityImported": "Identity imported. Restart the app to switch.",
-    "portableIdentityError": "Portable identity error: ",
+    "showSeedPhraseDesc": "TODO: settings.showSeedPhraseDesc",
     "snowflakeConfig": "Snowflake Configuration (JSON)",
     "snowflakeConfigDesc": "Enter Snowflake bridge URLs and front domain. Leave empty for built-in defaults.",
     "socialEngineering": "Social Engineering Protection",
@@ -3850,6 +3877,7 @@
   },
   "documents": {
     "title": "Documents",
+    "openDesc": "Collaborative notes and documents, E2EE-encrypted per device",
     "document": "Document",
     "loading": "Loading...",
     "emptyTitle": "No documents yet",
@@ -3892,5 +3920,14 @@
     "subtle": "Subtle",
     "title": "Chat Wallpaper",
     "vivid": "Vivid"
+  },
+  "botPayment": {
+    "payTitle": "Оплата",
+    "amount": "Сумма",
+    "fromBot": "Бот",
+    "balance": "Баланс Stars",
+    "processing": "Оплата...",
+    "payNow": "Оплатить Stars",
+    "insufficientFunds": "Недостаточно Stars"
   }
 }

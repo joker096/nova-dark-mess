@@ -329,6 +329,20 @@ export interface MessageSink {
   answerCallback(queryId: string, options?: AnswerCallbackQueryOptions): Promise<void>;
   /** Send a typing indicator for the bot in a chat. */
   sendTyping(chatId: string, isTyping: boolean): Promise<void>;
+  /** Bot sends an invoice to a user. */
+  sendInvoice(invoice: {
+    chatId: string;
+    messageId: string;
+    title: string;
+    description: string;
+    payload: string;
+    currency: string;
+    totalAmount: number;
+    providerToken: string;
+    startParameter: string;
+  }): Promise<void>;
+  /** Bot responds to a pre-checkout query. */
+  answerPreCheckoutQuery(preCheckoutQueryId: string, ok: boolean, errorMessage: string): Promise<void>;
 }
 
 export interface BotModule {
@@ -386,6 +400,23 @@ export interface BotContext {
   editMessage(chatId: string, messageId: string, text: string, options?: BotSendMessageOptions): Promise<boolean>;
   deleteMessage(chatId: string, messageId: string): Promise<boolean>;
   answerCallbackQuery(queryId: string, options?: AnswerCallbackQueryOptions): Promise<void>;
+  /** Bot sends an invoice to a user (requires 'send_messages' + 'media' permissions). */
+  sendInvoice(
+    chatId: string,
+    title: string,
+    description: string,
+    payload: string,
+    currency: string,
+    totalAmount: number,
+    providerToken?: string,
+    startParameter?: string,
+  ): Promise<{ ok: boolean; messageId: string }>;
+  /** Bot confirms or denies a pre-checkout query (requires 'send_messages'). */
+  answerPreCheckoutQuery(
+    preCheckoutQueryId: string,
+    ok: boolean,
+    errorMessage?: string,
+  ): Promise<void>;
   setCommands(commands: BotCommand[]): Promise<void>;
   /** Send a typing indicator for the bot in a chat. */
   sendTyping(chatId: string, isTyping: boolean): Promise<void>;
@@ -642,6 +673,61 @@ export class BotRuntime {
         await this.sink.answerCallback(queryId, options);
         await this.trackCallbackAnswered();
       },
+      sendInvoice: async (chatId, title, description, payload, currency, totalAmount, providerToken, startParameter) => {
+        require('send_messages');
+        require('media');
+        if (typeof title !== 'string' || title.length === 0 || title.length > 128) {
+          throw new PermissionDeniedError('sendInvoice: title must be 1..128 chars');
+        }
+        if (typeof description !== 'string' || description.length === 0 || description.length > 512) {
+          throw new PermissionDeniedError('sendInvoice: description must be 1..512 chars');
+        }
+        if (typeof payload !== 'string' || payload.length === 0 || payload.length > 128) {
+          throw new PermissionDeniedError('sendInvoice: payload must be 1..128 chars');
+        }
+        if (!currency || currency.length < 1 || currency.length > 3) {
+          throw new PermissionDeniedError('sendInvoice: currency must be 1-3 chars');
+        }
+        if (typeof totalAmount !== 'number' || totalAmount <= 0) {
+          throw new PermissionDeniedError('sendInvoice: totalAmount must be positive');
+        }
+        const message: BotOutgoingMessage = {
+          messageId: `bot_${manifest.id}_invoice_${Date.now()}_${randomHex(3)}`,
+          chat: { id: chatId, kind: 'direct' },
+          text: `🧾 ${title}\n${description}\n\n${formatCurrency(totalAmount, currency)}`,
+          keyboard: undefined,
+          timestamp: Date.now(),
+        };
+        const now = Date.now();
+        if (now - this.rateWindowStart >= 1000) {
+          this.rateWindowStart = now;
+          this.rateWindowCount = 0;
+        }
+        this.rateWindowCount += 1;
+        if (this.rateWindowCount > this.RATE_LIMIT) {
+          throw new PermissionDeniedError('sendInvoice: rate limit exceeded');
+        }
+        await this.sink.sendInvoice({
+          chatId,
+          messageId: message.messageId,
+          title,
+          description,
+          payload,
+          currency,
+          totalAmount,
+          providerToken: providerToken ?? '',
+          startParameter: startParameter ?? '',
+        });
+        await this.trackMessageSent();
+        return { ok: true, messageId: message.messageId };
+      },
+      answerPreCheckoutQuery: async (preCheckoutQueryId, ok, errorMessage) => {
+        require('send_messages');
+        if (typeof preCheckoutQueryId !== 'string' || preCheckoutQueryId.length === 0) {
+          throw new PermissionDeniedError('answerPreCheckoutQuery: query id required');
+        }
+        await this.sink.answerPreCheckoutQuery(preCheckoutQueryId, ok, errorMessage ?? '');
+      },
       sendTyping: async (chatId, isTyping) => {
         require('send_messages');
         await this.sink.sendTyping(chatId, isTyping);
@@ -785,4 +871,9 @@ function randomHex(len: number): string {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
     .slice(0, len);
+}
+
+function formatCurrency(amount: number, currency: string): string {
+  const units = currency === 'XTR' ? amount / 100 : amount / 100;
+  return `${units.toFixed(2)} ${currency}`;
 }

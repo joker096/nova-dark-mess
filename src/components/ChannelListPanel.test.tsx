@@ -180,4 +180,39 @@ describe('ChannelListPanel', () => {
     expect(screen.getByText('Secret Club')).toBeInTheDocument();
     expect(screen.queryByText('channel.inviteCode')).toBeInTheDocument();
   });
+
+  it('opens the create-channel dialog in a portal, not inside the panel stacking context', () => {
+    // Mirrors the desktop App layout that caused the bug: the panel lives in an
+    // `absolute inset-0 z-20` wrapper and a sibling column renders the channel
+    // header at `z-20` later in the DOM. While the dialog was rendered inline
+    // it inherited the wrapper's stacking context and the header painted over it.
+    render(
+      <div className="flex">
+        <section className="relative overflow-hidden">
+          <div className="absolute inset-0 z-20 flex flex-col" data-testid="channel-panel-overlay">
+            <ChannelListPanel
+              channels={CHANNELS}
+              activeChannelId="my-channel"
+              onSelectChannel={vi.fn()}
+            />
+          </div>
+        </section>
+        <main className="relative">
+          <header className="relative z-20" data-testid="channel-header">
+            Real Kyiv Life
+          </header>
+        </main>
+      </div>,
+    );
+
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'channel.createChannel' })[0],
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.parentElement).toBe(document.body);
+    expect(screen.getByTestId('channel-panel-overlay')).not.toContainElement(dialog);
+    expect(dialog.className).toContain('fixed');
+    expect(dialog.className).toContain('z-50');
+  });
 });

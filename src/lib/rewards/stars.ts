@@ -22,6 +22,7 @@ export type StarsTransactionType =
   | 'spend_stickers'
   | 'spend_gifting'
   | 'spend_miniapp'
+  | 'spend_bot_payment'
   | 'spend_withdrawal'
   | 'adjustment';
 
@@ -140,7 +141,7 @@ export function earnStars(
 
 /** Spend Stars (positive amount, stored as negative). */
 export function spendStars(
-  type: 'spend_premium' | 'spend_stickers' | 'spend_gifting' | 'spend_miniapp' | 'spend_withdrawal',
+  type: 'spend_premium' | 'spend_stickers' | 'spend_gifting' | 'spend_miniapp' | 'spend_bot_payment' | 'spend_withdrawal',
   amount: number,
   description: string,
   metadata?: Record<string, unknown>
@@ -153,7 +154,7 @@ export function spendStars(
 
 /** Spend Stars, throwing if insufficient. */
 export function spendStarsOrThrow(
-  type: 'spend_premium' | 'spend_stickers' | 'spend_gifting' | 'spend_miniapp' | 'spend_withdrawal',
+  type: 'spend_premium' | 'spend_stickers' | 'spend_gifting' | 'spend_miniapp' | 'spend_bot_payment' | 'spend_withdrawal',
   amount: number,
   description: string,
   metadata?: Record<string, unknown>

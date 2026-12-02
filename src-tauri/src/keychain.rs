@@ -577,3 +577,162 @@ pub fn keychain_remove(service: String, account: String) -> Result<(), String> {
     let _ = service;
     imp::remove(&account)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_keychain_available_on_desktop() {
+        #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+        assert!(keychain_available());
+        
+        #[cfg(target_os = "android")]
+        {
+            // On Android, keychain_available depends on initialization
+            assert!(!keychain_available()); // Not initialized in test environment
+        }
+        
+        #[cfg(target_os = "ios")]
+        assert!(keychain_available());
+    }
+
+    #[test]
+    fn test_keychain_unavailable_on_unsupported_platforms() {
+        #[cfg(not(any(
+            target_os = "windows",
+            target_os = "macos",
+            target_os = "linux",
+            target_os = "ios",
+            target_os = "android",
+        )))]
+        assert!(!keychain_available());
+    }
+}
+
+#[cfg(target_os = "android")]
+#[cfg(test)]
+mod android_keychain_tests {
+    use super::imp::{init_android, is_initialized, get, set, remove, HANDLES, build_blob, parse_blob, BLOB_MAGIC};
+    use jni::{JavaVM, objects::GlobalRef};
+
+    #[test]
+    fn test_keychain_initialization_state() {
+        // Verify initial state is uninitialized
+        assert!(!is_initialized());
+        assert!(!keychain_available());
+        
+        // Note: Actual JNI initialization requires Android runtime with WebView
+        // This test documents the expected behavior:
+        // init_android(vm, context);
+        // assert!(is_initialized());
+        // assert!(keychain_available());
+    }
+
+    #[test]
+    fn test_keychain_operations_require_initialization() {
+        // All keychain operations should return error if not initialized
+        assert!(!is_initialized());
+        
+        let result = get("test_account");
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains("Android JVM not initialized"));
+        
+        let result = set("test_account", "test_value");
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains("Android JVM not initialized"));
+        
+        let result = remove("test_account");
+        assert!(result.is_err());
+        assert!(result.unwrap_err().contains("Android JVM not initialized"));
+    }
+
+    #[test]
+    fn test_blob_magic_and_parsing() {
+        let iv = vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        let ct = vec![100, 101, 102, 103];
+        let blob = build_blob(&iv, &ct);
+        
+        assert_eq!(&blob[0..4], BLOB_MAGIC);
+        assert_eq!(&blob[4..8], &12u32.to_be_bytes());
+        assert_eq!(&blob[8..20], &iv[..]);
+        assert_eq!(&blob[20..], &ct[..]);
+        
+        let parsed = parse_blob(&blob).unwrap();
+        assert_eq!(parsed.0, iv);
+        assert_eq!(parsed.1, ct);
+    }
+
+    #[test]
+    fn test_parse_blob_rejects_invalid_magic() {
+        let invalid_blob = b"INVALID_MAGIC";
+        assert!(parse_blob(invalid_blob).is_none());
+    }
+
+    #[test]
+    fn test_parse_blob_rejects_invalid_iv_length() {
+        let iv = vec![1, 2, 3]; // Too short (< 12)
+        let ct = vec![100, 101];
+        let blob = build_blob(&iv, &ct);
+        assert!(parse_blob(&blob).is_none());
+        
+        let iv = vec![1; 40]; // Too long (> 32)
+        let blob = build_blob(&iv, &ct);
+        assert!(parse_blob(&blob).is_none());
+    }
+
+    #[test]
+    fn test_parse_blob_rejects_truncated_blob() {
+        let mut blob = build_blob(&vec![1; 12], &vec![2; 16]);
+        blob.truncate(10); // Truncate to less than minimum
+        assert!(parse_blob(&blob).is_none());
+    }
+
+    #[test]
+    fn test_blob_path_hex_encoding() {
+        // Test that account names are safely hex-encoded for filesystem paths
+        use super::imp::blob_path;
+        // Note: blob_path requires JNI env, so we test the hex encoding logic separately
+        let account = "test@domain.com";
+        let safe: String = account
+            .bytes()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(safe, "7465737440646f6d61696e2e636f6d");
+        
+        let account = "simple_account";
+        let safe: String = account
+            .bytes()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(safe, "73696d706c655f6163636f756e74");
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+#[cfg(test)]
+mod non_android_keychain_tests {
+    use super::imp::{get, set, remove};
+
+    #[test]
+    fn test_keychain_operations_on_desktop() {
+        // On desktop, keychain uses the keyring crate
+        // These tests verify the API contracts
+        
+        // set and get should work (may use actual OS keyring)
+        let result = set("test_account", "test_value");
+        // Result depends on OS keyring availability
+        if result.is_ok() {
+            let get_result = get("test_account");
+            assert!(get_result.is_ok());
+            assert_eq!(get_result.unwrap(), Some("test_value".to_string()));
+            
+            let remove_result = remove("test_account");
+            assert!(remove_result.is_ok());
+            
+            let get_after_remove = get("test_account");
+            assert!(get_after_remove.is_ok());
+            assert_eq!(get_after_remove.unwrap(), None);
+        }
+    }
+}

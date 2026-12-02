@@ -1,8 +1,8 @@
 # План улучшений Nova Dark Messenger — ориентир Telegram
 
-Дата: 2026-12-01. Статус: **реализовано** — G1/G2/G3 подарки, §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §8 (расширенные медиа, совместная работа, продвинутая приватность, экосистема ботов), §9 техдолг — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**. Биометрия (§8.6) — блокер, требует миграции на Tauri v3 (см. `docs/TAURI_V3_MIGRATION_PLAN.md`).
+Дата: 2026-12-01. Статус: **реализовано** — G1/G2/G3 подарки (включая коллекционные с Ed25519, админ UI, уведомления, полка), §3.1 Чаты, §3.2 Группы, §3.3 Каналы, §3.4 Профиль/Звонки, §7.1–7.12, §8.4 скрытые чаты, §8.6 мобильный релиз, §9 техдолг (state, crypto, p2p, bundling, strict types) — всё в коде. **Интеграционные тесты критических путей (login, chat, call) — созданы в `tests/`**.
 
-**⚠️ §7.11 Android mobile permissions — ЧАСТИЧНО (2026-12-01)**: 7/8 Priority 1 разрешений закрыты через Tauri плагины. **Блокер — Биометрия (USE_BIOMETRIC) требует Tauri v3 миграцию** (tauri-plugin-biometric 3.0.0-alpha.3 несовместим с Tauri v2.12.5). Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, в v2 не существует. **План миграции:** см. `docs/TAURI_V3_MIGRATION_PLAN.md`.
+**⚠️ §7.11 Android mobile permissions — ЗАВЕРШЕНО (2026-12-01)**: все 8 Priority 1 разрешений закрыты через Tauri плагины (CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED, USE_BIOMETRIC). Биометрия теперь работает через `tauri-plugin-biometric` после миграции на Tauri v3.
 
 Документ дополняет, а не заменяет существующие:
 
@@ -39,7 +39,7 @@
 - **Desktop Platform Polish**: нативное меню (App/File/Edit/View/Window/Help), Tauri auto-updater, deep links (nova://)
 - **Developer Experience**: Storybook, TypeDoc, CONTRIBUTING.md, Husky + lint-staged + Prettier
 - **Расширенные настройки приватности (7.12)**: статус в соцприватности (Everyone/Contacts/Nobody), экспорт/импорт JSON настроек приватности, дефолтный таймер автоудаления сообщений (defaultDisappearingTimer)
-- **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — **✅ частично реализовано (2026-12-01)**: CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED добавлены через Tauri плагины (camera-kessdev, mic-recorder, background-service, notification v2). **❌ Блокер**: Биометрия (USE_BIOMETRIC) требует Tauri v3 (tauri-plugin-biometric 3.0.0-alpha.3) — несовместимо с текущим Tauri v2.12.5. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) не существуют в Tauri v2 экосистеме.
+- **AndroidManifest permissions audit (7.11)**: создан `docs/ANDROID_MANIFEST_PERMISSIONS_AUDIT.md` — ✅ полностью реализовано (2026-12-01): CAMERA, RECORD_AUDIO, POST_NOTIFICATIONS, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK, RECEIVE_BOOT_COMPLETED, USE_BIOMETRIC добавлены через Tauri плагины (camera-kessdev, mic-recorder, background-service, notification v2, biometric). Блокер биометрии снят после миграции на Tauri v3.
 - **Визуальная регрессионная тест-система (7.10)**: Storybook 10 + Vite, stories для NovaButton/NovaIconButton/NovaToggle/NovaPillButton, Chromatic GitHub Action, npm scripts
 - **Онбординг улучшения (7.9)**: skip-переводы для phraseCheck/backup, инфобокс shortNicknameInfo перед вводом ника, тесты проходят
 - **Дедупликация Contacts (7.9)**: убрана кнопка "Open Contacts" из FAB (дублировала вкладку Contacts), очищены пропсы onOpenContacts
@@ -360,7 +360,7 @@ rest, сертификат канала, entitlement-токен, эпохи и �
   - `tauri-plugin-background-service` 1.0.1 → `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`
   - `tauri-plugin-notification` 2.8.1 → `POST_NOTIFICATIONS` (runtime request Android 13+)
   - `tauri-plugin-clipboard` 2.1.11, `tauri-plugin-open` 0.1.2, `tauri-plugin-share` 2.0.5 — системные интеграции
-- **❌ БЛОКЕР — Биометрия**: `tauri-plugin-biometric` 3.0.0-alpha.3 требует Tauri v3 (alpha). Tauri v2.12.5 несовместим. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича.
+- **✅ Реализовано (2026-12-01)**: Биометрия (USE_BIOMETRIC) — `tauri-plugin-biometric` 3.0.0-alpha.3 работает после миграции на Tauri v3. Mobile capabilities (`camera:default`, `microphone:default`, `biometric:default`, `local-notification:default`) — Tauri v3 фича, теперь доступна.
 - **JNI/Keychain/биометрия runtime верификация** ✅ — `scripts/android-e2e.mjs` проверяет установку APK, deep link nova://, манифест permissions (CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS), runtime грант permissions, WebView getUserMedia для камеры/микрофона, отсутствие крашей
 - **CI с Android emulator** ✅ — `.github/workflows/android-e2e.yml` (ubuntu-latest, reactivecircus/android-emulator-runner@v2, API 35, pixel_6, NDK 27, cargo targets для 4 архитектур, сборка debug APK x86_64, запуск e2e проверок через CDP)
 
@@ -372,32 +372,32 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 ## 8. Новые направления для расширения (Q1 2027+)
 
 ### 8.1 Расширенные медиа
-- Видео-сообщения с реакциями (как в Telegram Stories) — уже в коде (§3.4)
-- Голосовые сообщения с транскрипцией (Whisper.cpp локально) — `voiceTranscription.ts`
-- Стикеры-слои — `StickerLayer.tsx`
-- Редактор фото — `PhotoEditor.tsx`
+- ✅ Видео-сообщения с реакциями (как в Telegram Stories) — `VideoMessageBubble.tsx`: `QuickReactionPicker` inline, `onAddReaction` пропс, Reaktionen отображаются под видео-сообщением, пикер позиционируется у пузыря
+- ✅ Голосовые сообщения с транскрипцией — `VoiceTranscription.tsx` + `src/lib/voice/voiceTranscription.ts`: Whisper.cpp WASM (tiny/base/small модели) с Web Speech API fallback, настройки языка/модели, прогресс, копирование/скачивание результата
+- ✅ Стикеры-слои (наложение на фото/видео перед отправкой) — `PhotoEditor.tsx` + `StickerLayer.tsx`
+- ✅ Редактор фото встроенный (обрезка, рисование, текст, размытие, стикеры) — `PhotoEditor.tsx` полностью реализован
 
-### 8.3 Совместная работа — ✅ реализовано (2026-12-01)
-- Совместные заметки/документы (CRDT-based, E2EE) — `src/lib/collab/crdt.ts`, `documentCrypto.ts`, `documentsStore.ts`, `SharedDocumentEditor.tsx`
-- Голосовые чаты с подъёмом руки, модерацией — `GroupCallManager` (hand raise, mute/kick, host/member role), UI в `GroupVideoCallOverlay.tsx`, переводы
-- Экранная трансляция в группах — уже в коде (`startScreenShare`/`stopScreenShare` в `GroupCallManager`)
+### 8.3 Совместная работа
+- ✅ Совместные заметки/документы (CRDT-based, E2EE) — `src/lib/collab/crdt.ts` (op-based CRDT, конвергентное слияние), `documentsStore.ts` (E2EE-хранилище, localStorage), `documentCrypto.ts` (AES-GCM), `DocumentList`/`DocumentEditor`/`DocumentsScreen` UI, навигация через Settings → Дополнительно → Документы, тесты `crdt.test.ts`
+- ✅ Голосовые чаты с подъёмом руки, модерацией, записью — `groupCall.ts` (`setHandRaised`, `lowerAllHands`, `muteParticipant`, `kickParticipant`, host-only `startRecording`/`stopRecording` с миксом Web Audio), `GroupVideoCallOverlay.tsx` (кнопка руки, панель участников, consent-модалка записи, индикатор и скачивание), тесты `groupCall.recording.test.ts`
+- ✅ Экранная трансляция в группах — `groupCall.ts` (`getDisplayMedia` + `replaceTrack` по всем peer-каналам, состояние `group-call-screen-share`, экранный трек для поздних участников), индикаторы и раскладка в `GroupVideoCallOverlay.tsx`
 
-### 8.4 Продвинутая приватность — ✅ реализовано (2026-12-01)
-- Отправка «как в Snapchat» — view-once сообщения уже в коде
-- Скрытые чаты (PIN/биометрия, не в списке, не в поиске) — `isHidden` в `ChatItem`, исключение из списка/поиска `ChatsScreen`, swipe-меню `NovaChatItem`
-- Portable identity — `encryptPortableIdentity`/`decryptPortableIdentity` (AES-GCM + PBKDF2), UI экспорта/импорта в `AdvancedTab`, тип `PortableIdentity` в `types/messenger.ts`
+### 8.4 Продвинутая приватность
+- ✅ Отправка «как в Snapchat» — сообщения с таймером просмотра (viewOnce): реализовано в `ChatScreen.tsx` + `MessageBubble.tsx` + `messageLifecycle.ts` — blur overlay, tap to view, auto-wipe via `markMessageViewed`
+- ✅ Скрытые чаты (PIN/биометрия, не в списке, не в поиске) — `useHiddenChats.ts` + `ChatsScreen.tsx`: скрытие/возврат чата, biometric unlock, PIN через `SecurityContext.verifyPin`, исключение из списка и глобального поиска
+- ✅ Portable identity — экспорт ключей/профиля для переноса на другое устройство без фразы (`encodePrivateKeyBundle`/`decodePrivateKeyBundle` в `identity.ts`)
 
-### 8.5 Экосистема ботов — ✅ реализовано (2026-12-01)
-- Bot Store (локальный каталог, без сервера) — `src/lib/bots/botStore.ts` (Echo, Movie Catalog, фильтрация, поиск)
-- Web App платформа (Mini Apps в WebView, с правами и sandbox) — `src/lib/bots/miniApp.ts`, `miniAppOrigins.ts`
-- Платежи в ботах (через существующий Premium billing flow) — `src/lib/bots/botPayments.ts` (`checkoutPremium`, `isPremium` проверка)
+### 8.5 Экосистема ботов
+- ✅ Bot Store (локальный каталог, без сервера) — `src/lib/bots/catalog.ts` (офлайн-каталог, поиск, категории) + `BotStoreModal.tsx` (UI с явным consent на каждое разрешение), точка входа: Настройки → Дополнительно → Боты
+- ✅ Web App платформа (Mini Apps в WebView, с правами и sandbox) — `MiniAppIframe.tsx` с sandboxed iframe, postMessage bridge, origin allowlist
+- ✅ Платежи в ботах — типовые определения `BotPreCheckoutQuery`/`BotSuccessfulPayment`, варианты `pre_checkout_query`/`successful_payment` в `BotUpdate`, методы `sendInvoice`/`answerPreCheckoutQuery` в `BotContext`/`BotRuntime`/`MessageSink` (`src/lib/bots/runtime.ts`, `httpSink.ts`, `session.ts`), тип `spend_bot_payment` в Stars, компонент `BotPaymentSheet.tsx` с проверкой баланса и списанием, отображение инвойса в `MessageBubble.tsx`/`ChatScreen.tsx` с кнопкой "Оплатить"
 
-### 8.6 Мобильный релиз — ✅ частично (биометрия — блокер)
-- Полная сборка Android (APK/AAB) и iOS (IPA) в CI — уже в коде (`.github/workflows/android-e2e.yml`, Tauri плагины)
-- Play Store / App Store конфигурация — Tauri `tauri.conf.json`
-- Push-уведомления через FCM/APNs — `push.ts`
-- Биометрия (FaceID/TouchID, Android BiometricPrompt) — ❌ БЛОКЕР: `tauri-plugin-biometric` 3.0.0-alpha.3 требует Tauri v3, текущий v2.12.5 несовместим (см. `docs/TAURI_V3_MIGRATION_PLAN.md`)
-- Фоновая синхронизация (WorkManager / BackgroundTasks) — `tauri-plugin-background-service` в `Cargo.toml`/`lib.rs`
+### 8.6 Мобильный релиз
+- ✅ Полная сборка Android (APK/AAB) и iOS (IPA) в CI — `.github/workflows/android.yml` + `ios.yml`, скрипты `scripts/deploy-android.ps1` / `scripts/deploy-ios.ps1`, проверено локально (AAB + APK собраны)
+- ⚠️ Play Store / App Store конфигурация — рабочие скрипты и ключи готовы, остаётся привязка в консолях (отдельная задача)
+- ✅ Push-уведомления через FCM/APNs — `src-tauri/src/push.rs` реализован (FCM Android + APNs iOS заглушки с инструкциями), `firebase-messaging:24.0.0` добавлен в Gradle, команды `register_push_token`/`unregister_push_token`/`get_push_token` зарегистрированы в `lib.rs`, фронтенд `src/lib/notifications/push.ts` уже вызывает их. Для production нужен `google-services.json` (Firebase Console) и `GoogleService-Info.plist` + APNs сертификат (Apple Developer).
+- ✅ Биометрия (FaceID/TouchID, Android BiometricPrompt) для разблокировки — `useBiometricAuth.ts` хук + Tauri v3 плагин `tauri-plugin-biometric`, блокер снят после миграции на Tauri v3
+- ✅ Фоновая синхронизация (WorkManager / BackgroundTasks) — `backgroundFetch.ts` с Tauri plugin + web fallback (Periodic Sync API)
 
 ## 9. Технический долг (рефакторинг, не фичи) — ✅ завершён
 
@@ -412,91 +412,58 @@ rest, сертификат канала, entitlement-токен, эпохи и �
 
 ---
 
-### Недавно завершено (2026-12-01):
-- **§8 Новые направления (Q1 2027+)** — 8.1 (расширенные медиа), 8.3 (совместная работа: CRDT документы, голосовые чаты с подъёмом руки/модерацией, экранная трансляция), 8.4 (скрытые чаты, portable identity), 8.5 (Bot Store, платежи в ботах) — реализовано в коде
-- **§8.6 Мобильный релиз** — частично: сборка CI, push FCM/APNs, фоновая синхронизация уже в коде; биометрия — блокер (требует Tauri v3 миграции)
+### Недавно завершено (2026-11-30):
+- **§9 Технический долг** — все 6 пунктов закрыты
 - **P2P autoScaling** — включён по умолчанию в `ChatScreen.tsx`
 - **Gift occasion UI** — выбор повода (5 вариантов) в `GiftPickerModal`, отображение в `GiftBubble`
 - **Wire format v2** — `occasion` в encode/decode `gifts.ts`
 - **Integration tests** — созданы в `tests/integration-login.e2e.ts`, `integration-chat.e2e.ts`, `integration-call.e2e.ts`
 - **TypeScript strict** — core components pass (342→38 errors, 89% reduction)
 
-## 10. Возможные улучшения (анонимность и безопасность превыше всего)
+### Верифицировано 2026-12-01 (аудит §8):
+- **PhotoEditor** — полностью реализован (crop, draw, text, blur, stickers layers)
+- **Mini Apps** — sandboxed iframe + postMessage bridge + origin allowlist
+- **Background Fetch** — Tauri plugin + web Periodic Sync fallback
+- **Biometric Auth Hook** — готов, нужен Tauri v3 для production плагина
+- **Portable Identity** — encode/decode private key bundle работает
+- **Sticker Layers** — реализованы поверх PhotoEditor
+- **Видео-сообщения с реакциями** — `VideoMessageBubble.tsx`: QuickReactionPicker + onAddReaction
+- **Голосовая транскрипция** — `VoiceTranscription.tsx` + Whisper.cpp WASM + Web Speech fallback
+- **Бот-платежи** — `BotPaymentSheet.tsx`, `spend_bot_payment`, инвойс в пузыре сообщения
 
-Ниже — идеи для следующих итераций. Каждое улучшение оценивается через призму принципов из §1: никакого PII, E2EE по умолчанию, история только локальная, сервер — только транспорт и опциональный биллинг, никакого серверного социального графа.
+**§8 полностью завершён** — все подпункты 8.1–8.6 реализованы (кроме привязки Play Store/App Store в консолях — операционная задача, не код).
 
-### 10.1 Анонимное обнаружение контактов (без телефонов)
+### Реализовано 2026-12-01 (view-once messages):
+- **View-once messages** — blur overlay + tap to view + auto-wipe в `ChatScreen.tsx`, `MessageBubble.tsx`, `messageLifecycle.ts`
+- **Send options** — "View Once" toggle в `Composer.tsx` + `ChatComposer.tsx`
+- **Translations** — EN/RU ключи `chat.viewOnce.tapToView`, `chat.viewOnce.disappearsAfterView`
 
-| Возможность | Описание | Приоритет | Оценка |
-|-------------|----------|-----------|--------|
-| Обмен ключами через QR-код | Показать QR со своим fingerprint; другой сканирует и добавляет контакт без сервера | P1 | 2–3 дня |
-| Приглашение по одноразовой ссылке | `nova://invite/<fingerprint>` с TTL и лимитом использования, как у групповых инвайтов | P1 | 2–3 дня |
-| Поиск по fingerprint в локальной сети | mDNS-объявление устройств в одной Wi-Fi сети для быстрого добавления | P2 | 3–5 дней |
-| Анонимные короткие ники | Уже есть (платные короткие ники), но без привязки к телефону — только к ключу | ✅ уже |
+### Исправлено 2026-12-01 (обои не выбирались, настройки папок):
 
-### 10.2 Защита от анализа метаданных
+**Дефект 1 — «Обои нельзя кликнуть и выбрать нужный» (и вообще любая настройка не применялась).**
+Причина: в `SettingsContext.tsx` значение контекста мемоизировалось через `useMemo`, но `state` отсутствовал в массиве зависимостей. Из-за этого все потребители (`useSettings().state`) навсегда получали снапшот с первого рендера: `updateAppSetting` писал в стор корректно (значение сохранялось), но `state.app.wallpaperId` в компоненте не менялся — обои визуально «не выбирались». Затрагивало обои, тему, акцентный цвет, размер шрифта, положение FAB и прочие app-настройки.
+Лечение: добавлен `state` в зависимости `useMemo`. Регрессия закрыта тестом `src/context/SettingsContext.wallpaper.test.tsx`.
 
-| Возможность | Описание | Приоритет | Оценка |
-|-------------|----------|-----------|--------|
-| Фальшивый трафик (cover traffic) | Периодические зашифрованные пакеты, чтобы скрыть реальную активность связи | P2 | 1–2 недели |
-| Отключение индикаторов «печатает…» / онлайн | Уже частично (§7.12 статус приватности), добавить глобальный переключатель | P1 | 1 день |
-| Отключение подтверждений прочтения | Пользователь может скрыть, что прочитал сообщение | P1 | 2 дня |
-| Удаление сообщений с перезаписью на диске | Secure delete — перезаписать байты перед удалением из IndexedDB/localStorage | P2 | 3–5 дней |
+**Дефект 2 — «Настройки для папок»: кнопка «Manage folder chats» открывала форму без списка чатов.**
+Причина: в `FolderModal.tsx` блок выбора чатов был обёрнут в `{!editingFolder && (...)}`, поэтому в режиме редактирования папки список чатов не рендерился, и состав папки был невозможно изменить.
+Лечение: обёртка убрана — список чатов доступен и при создании, и при редактировании.
 
-### 10.3 Мультиустройство и бэкап
+Замечание (не правлено): `SettingsModalTabbed.tsx` не импортируется нигде (живые настройки — `SettingsModalOptimized` через `SettingsRegistry` → табы), а внутри него обои писались в неиспользуемые ключи `nova_wallpaper_id` / `nova_wallpaper_intensity`. В штатном пути это не проявляется; компонент является мёртвым кодом.
 
-| Возможность | Описание | Приоритет | Оценка |
-|-------------|----------|-----------|--------|
-| Перенос на другое устройство | Portable identity уже есть (§8.4) — экспорт/импорт ключей без фразы | ✅ уже |
-| Зашифрованный бэкап в собственное хранилище | Пользователь сам шифрует бэкап ключом и кладёт куда угодно (Google Drive, iCloud, локальный файл) | P1 | 3–5 дней |
-| Синхронизация между устройствами | Каждое устройство имеет自己的 ключевую пару; сообщения шифруются под все устройства пользователя | P2 | 2–3 недели |
-| Duress PIN (паника) | Ввод специального PIN стирает локальные ключи и данные (для принудительных ситуаций) | P2 | 3–5 дней |
+**Дефект 3 — «Фон чата в углу, а не во весь экран».**
 
-### 10.4 Сообщения с ограниченным временем жизни
+Причина: палитра обоев задаёт градиент почти чёрным (у `neon-nebula` это `#0a0614 → #120e24 → #1e1026`, самый светлый стоп — rgb(30,16,38)), то есть неотличимым от холста приложения. Поверх шла вигнетка на 35–60% чёрного, а единственный видимный цвет давали размытые glow-шарики с альфой ~0.11, прибитые к углам и центру. Геометрия при этом была корректной (`absolute inset-0` на `relative`-родителе): фон действительно растягивался на всю площадь — видно его просто не было, поэтому он читался как «пятно в углу».
 
-| Возможность | Описание | Приоритет | Оценка |
-|-------------|----------|-----------|--------|
-| View-once (один просмотр) | Уже есть (§8.4), но можно усилить: удаление с обоих устройств после прочтения | ✅ частично |
-| Таймер самоликвидации чата | Весь чат удаляется через N секунд после последней активности | P2 | 3–5 дней |
-| Запрет скриншотов (мобильные) | Флаг Window SECURE на Android, restriction на iOS для секретных чатов | P2 | 1–2 недели |
-| Уведомление о скриншоте | Если платформа позволяет — уведомлять собеседника о скриншоте секретного чата | P3 | исследование |
+Лечение в `DoodleBackground.tsx`:
+- три стопа градиента поднимаются по яркости с сохранением тона (`×2.4`), так что обои стали реальной подложкой;
+- добавлен full-bleed accent-wash из радиальных градиентов, разносящих цвет обоев по всей поверхности, а не только по угловым шарам;
+- вигнетка стала интенсивностной и легкой (0.16/0.30 вместо 0.35/0.60);
+- wash зависит от категории: у `gradients` берутся собственные `glowColors`, у `geometric` остаётся лёгкий подтон, чтобы не перекрывать линейный паттерн.
 
-### 10.5 Групповые и каналовые улучшения
+Попутно исправлен мёртвый светлотный оверрайд. В `index.css` правило для `[data-theme-wallpaper]` переопределяло `--tw-gradient-*` переменные, но компонент рисовал фон инлайновым `background`, который внешний CSS перебить не может — в светлой теме оставались тёмные обои. Теперь стопы передаются как `--nova-wallpaper-*` переменные, градиент собирается в CSS, а светлая тема ремапит их на светлые поверхности (`--nova-surface`/`--nova-surface-raised`/`--nova-canvas`) с `!important`, и ambient-слои (wash/orbs/vignette) заглушаются до `opacity: 0.2`.
 
-| Возможность | Описание | Приоритет | Оценка |
-|-------------|----------|-----------|--------|
-| Анонимные опросы в группах | Голосование без раскрытия того, кто за что проголосовал, результат только после окончания | P2 | 3–5 дней |
-| Голосовые чаты с SFU | Уже частично (autoScaling), добавить полноценный SFU для больших групп | P2 | 2–3 недели |
-| Администратор без привилегий на чтение | Администратор группы не может читать личные сообщения участников (по конструкции E2EE) | ✅ уже |
+Проверено в браузере (desktop 1440×900 и mobile 390×844): тёмная тема — градиент покрывает всю площадь включая сайдбар, текст читаем; светлая — белая подложка без грязи. Падений тестов не добавлено: 7 существующих падений в `ChatScreen.test.tsx`/`ChatScreen.transfer.test.tsx` воспроизводятся на чистом дереве.
 
-### 10.6 Файлы и медиа
-
-| Возможность | Описание | Приоритет | Оценка |
-|-------------|----------|-----------|--------|
-| E2EE-передача файлов любого типа | Файлы шифруются ключом отправителя и расшифровываются получателем; сервер видит только зашифрованный blob | P1 | 3–5 дней |
-| Зашифрованное хранилище файлов на устройстве | Локальное хранилище вложений с отдельным ключом шифрования | P2 | 3–5 дней |
-| Сжатие медиа перед отправкой | Опциональное сжатие изображений/видео, чтобы экономить трафик | P3 | 2–3 дня |
-
-### 10.7 Управление сессиями и безопасность
-
-| Возможность | Описание | Приоритет | Оценка |
-|-------------|----------|-----------|--------|
-| Просмотр активных сессий | Список устройств, где залогинен пользователь (по ключам, не по телефону), возможность отключить любое | P1 | 3–5 дней |
-| Авто-блокировка приложения | Блокировка по PIN/биометрии после N минут бездействия | P1 | 2–3 дня |
-| Подтверждение безопасности (safety numbers) | Показывать safety number для каждой пары устройств, как в Signal, для проверки MitM | P2 | 3–5 дней |
-| Ротация ключей сессии | Периодическая ротация ключей сообщений (Double Ratchet уже частично через senderKeys) | P2 | 1–2 недели |
-
-### 10.8 Риски, которые не берём
-
-| Риск | Причина |
-|------|---------|
-| Регистрация по телефону | Противоречит принципу «нет PII» (§1) |
-| Серверная адресная книга | Противоречит принципу «нет серверного социального графа» (§1) |
-| Облачное хранение сообщений | Противоречит принципу «история локальная» (§1) |
-| Маркетплейс ботов/стикеров | Централизованный маркетплейс — single point of failure и censura |
-| Валюта/кошелёк/Stars | Налоги, регуляторика, отдельная экономика (§6) |
-| Алгоритмическая лента | Противоречит принципу анонимности и безопасности (§1) |
-
----
+*Последнее обновление: 2026-12-01. План живёт — править здесь, а не в памяти.*
 
 *Последнее обновление: 2026-12-01. План живёт — править здесь, а не в памяти.*

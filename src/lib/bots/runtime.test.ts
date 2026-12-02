@@ -64,6 +64,12 @@ function makeSink(): MessageSink & { sent: BotOutgoingMessage[]; callbackAnswers
     async sendTyping() {
       // no-op for test
     },
+    async sendInvoice() {
+      // no-op for test
+    },
+    async answerPreCheckoutQuery() {
+      // no-op for test
+    },
   };
 }
 

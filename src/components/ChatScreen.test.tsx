@@ -334,6 +334,22 @@ describe('ChatScreen - message rendering', () => {
     }
   });
 
+  it('renders the header actions menu in a top-level portal and toggles it from the trigger', () => {
+    renderChat();
+    const trigger = screen.getByRole('button', { name: 'chat.moreActions' });
+
+    fireEvent.click(trigger);
+    const menu = screen.getByRole('menu');
+    // Inline the menu was capped by the header's own stacking context, so a
+    // panel above the header could paint over the open menu.
+    expect(menu.parentElement).toBe(document.body);
+    expect(menu.className).toContain('fixed');
+    expect(menu.className).toContain('z-[60]');
+
+    fireEvent.click(trigger);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('renders chat action menu in a top-level portal and closes it from the menu', () => {
     // The full actions list is a group-chat affordance reachable from "...".
     renderChat({ chatId: 'thailand', onBack: vi.fn(), onOpenProfile: vi.fn() });
@@ -508,8 +524,18 @@ describe('ChatScreen - long press and double tap', () => {
       vi.advanceTimersByTime(420);
     });
 
-    expect(screen.getByTitle('React with ❤️')).toBeTruthy();
+    const emojiButton = screen.getByTitle('React with ❤️');
+    expect(emojiButton).toBeTruthy();
     expect(bubble.className).not.toContain('ring-2');
+
+    // The picker is portalled: rendered inline it sits inside the message
+    // list's stacking context and can be painted over by the header.
+    let top: HTMLElement = emojiButton;
+    while (top.parentElement && top.parentElement !== document.body) {
+      top = top.parentElement;
+    }
+    expect(top.parentElement).toBe(document.body);
+    expect(top.className).toContain('z-[60]');
   });
 
   it('cancels the long press when the pointer moves vertically', () => {

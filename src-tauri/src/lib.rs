@@ -2,35 +2,6 @@ mod anon_net;
 mod keychain;
 mod push;
 
-#[cfg(target_os = "android")]
-mod background_service {
-    use tauri_plugin_background_service::{BackgroundService, ServiceContext, ServiceError, ServiceFactory};
-    use tauri::Runtime;
-    use async_trait::async_trait;
-
-    /// Minimal background service that does nothing but keeps the foreground service alive.
-    pub struct NoopBackgroundService;
-
-    #[async_trait]
-    impl<R: Runtime> BackgroundService<R> for NoopBackgroundService {
-        async fn init(&mut self, _ctx: &ServiceContext<R>) -> Result<(), ServiceError> {
-            Ok(())
-        }
-
-        async fn run(&mut self, ctx: &ServiceContext<R>) -> Result<(), ServiceError> {
-            // Just wait for shutdown signal
-            ctx.shutdown.cancelled().await;
-            Ok(())
-        }
-    }
-
-    pub fn background_service_factory() -> impl Fn() -> NoopBackgroundService + Send + Sync {
-        || NoopBackgroundService
-    }
-}
-
-
-
 /// Bring the hidden main window back from the tray.
 #[cfg(desktop)]
 fn show_main_window(app: &tauri::AppHandle) {
@@ -128,8 +99,14 @@ async fn channel_rotate_epoch(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+  // Tauri's mobile dev proxy and the updater share a reqwest built with
+  // `rustls-no-provider`, so any client construction panics unless a
+  // process-wide crypto provider is installed first. Without this, mobile dev
+  // loads `tauri.localhost` as chrome-error. Installing is idempotent.
+  let _ = rustls::crypto::ring::default_provider().install_default();
+
   let builder = {
-    let mut b = tauri::Builder::default()
+    let b = tauri::Builder::default()
       .invoke_handler(tauri::generate_handler![
           anon_net::anon_socks_request,
           anon_net::anon_tor_check,
@@ -154,15 +131,11 @@ pub fn run() {
         _ => tauri::webview::PermissionResponse::Default,
       })
       .plugin(tauri_plugin_deep_link::init())
-      .plugin(tauri_plugin_notification::init());
-
-    #[cfg(target_os = "android")]
-    {
-      b = b
-        .plugin(tauri_plugin_share::init())
-        .plugin(tauri_plugin_mic_recorder::init())
-        .plugin(tauri_plugin_background_service::init_with_service(background_service::background_service_factory()));
-    }
+      .plugin(tauri_plugin_notification::init())
+      .plugin(tauri_plugin_clipboard_manager::init())
+      .plugin(tauri_plugin_opener::init())
+      .plugin(tauri_plugin_biometric::init())
+      .runtime(tauri_runtime_wry::Wry::default());
 
     b
   };
@@ -418,36 +391,38 @@ pub fn run() {
       }
 
       // Android: Keystore-backed keychain via JNI (AndroidKeyStore).
-      // Grab the JavaVM and app Context from the WebView's JNI handle. This is
-      // the supported way to reach the Android JVM in Tauri 2; there is no
-      // public `android::activity()`.
+      // Use runtime_handle.run_on_android_context() in Tauri v3.
       #[cfg(target_os = "android")]
       {
-        use tauri::Manager;
-        match app.get_webview_window("main") {
-          Some(window) => {
-            if let Err(err) = window.with_webview(|webview| {
-              webview.jni_handle().exec(|env, context, _webview| {
-                match env.get_java_vm() {
-                  Ok(vm) => {
-                    // Keep a global ref to the app Context so the keychain can
-                    // reach getFilesDir() for its encrypted blob storage.
-                    match env.new_global_ref(&context) {
-                      Ok(ctx_ref) => crate::keychain::init_android(vm, ctx_ref),
-                      Err(ref_err) => {
-                        log::warn!("android keystore: context ref failed: {ref_err}")
-                      }
+        use tauri_runtime::RuntimeHandle;
+        app.handle().runtime_handle().run_on_android_context(|env, context, _webview| {
+          match env.get_java_vm() {
+            Ok(vm) => {
+              // Keep global refs to the app Context: one for the keychain
+              // (getFilesDir) and one for Firebase Messaging.
+              match env.new_global_ref(&context) {
+                Ok(ctx_ref) => {
+                  let push_context = env.new_global_ref(&context).ok();
+                  #[cfg(target_os = "android")]
+                  if let Some(push_ctx) = push_context {
+                    // `JavaVM` is a lightweight, non-`Clone` wrapper around the
+                    // raw JNI pointer, so request a fresh handle from JNI for
+                    // the push bridge instead of duplicating the keychain's one.
+                    match env.get_java_vm() {
+                      Ok(push_vm) => crate::push::init_android(push_vm, push_ctx),
+                      Err(err) => log::warn!("android push: JavaVM unavailable: {err}"),
                     }
                   }
-                  Err(err) => log::warn!("android keystore: JavaVM unavailable: {err}"),
+                  crate::keychain::init_android(vm, ctx_ref);
                 }
-              });
-            }) {
-              log::warn!("android keystore: with_webview failed: {err}");
+                Err(ref_err) => {
+                  log::warn!("android keystore: context ref failed: {ref_err}")
+                }
+              }
             }
+            Err(err) => log::warn!("android keystore: JavaVM unavailable: {err}"),
           }
-          None => log::warn!("android keystore: main window not found"),
-        }
+        });
       }
 
       Ok(())

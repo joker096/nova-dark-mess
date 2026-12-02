@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-"archive": "보관",
-    "delete": "삭제",
-    "markRead": "읽음으로 표시",
-    "unarchive": "보관 해제"
+        "archive": "TODO: TODO: actions.archive",
+        "delete": "TODO: TODO: actions.delete",
+        "markRead": "TODO: TODO: actions.markRead",
+        "unarchive": "TODO: TODO: actions.unarchive"
     },
     "activate": "Activate",
     "admin": {
@@ -1886,7 +1886,7 @@
         "unread": "읽지 않음",
         "upload": "업로드",
         "video": "비디오",
-        "videoMemo": "비디오 메모",
+        "videoMemo": "TODO: TODO: common.videoMemo",
         "viewAll": "TODO: TODO: common.viewAll",
         "voice": "음성",
         "voiceMemo": {

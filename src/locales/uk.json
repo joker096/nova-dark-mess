@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-"archive": "Архів",
-    "delete": "Видалити",
-    "markRead": "Позначити як прочитане",
-    "unarchive": "Розархівувати"
+        "archive": "TODO: TODO: actions.archive",
+        "delete": "TODO: TODO: actions.delete",
+        "markRead": "TODO: TODO: actions.markRead",
+        "unarchive": "TODO: TODO: actions.unarchive"
     },
     "activate": "Activate",
     "admin": {
@@ -1890,7 +1890,7 @@
         "unread": "Непрочитані",
         "upload": "Завантажити",
         "video": "Відео",
-        "videoMemo": "Відео нотатка",
+        "videoMemo": "TODO: TODO: common.videoMemo",
         "viewAll": "TODO: TODO: common.viewAll",
         "voice": "Голосові",
         "voiceMemo": {

@@ -270,10 +270,10 @@
   },
   "accountsCount": "{{count}} account(s)",
   "actions": {
-    "archive": "Архив",
-    "delete": "Удалить",
-    "markRead": "Отметить как прочитанное",
-    "unarchive": "Разархивировать"
+    "archive": "TODO: TODO: actions.archive",
+    "delete": "TODO: TODO: actions.delete",
+    "markRead": "TODO: TODO: actions.markRead",
+    "unarchive": "TODO: TODO: actions.unarchive"
   },
   "activate": "Activate",
   "admin": {
@@ -880,6 +880,29 @@
     "analyticsSent": "Sent",
     "analyticsStatus": "Status",
     "analyticsTitle": "Bot Analytics",
+    "category": {
+      "all": "Все",
+      "fun": "Развлечения",
+      "media": "Медиа",
+      "productivity": "Продуктивность",
+      "system": "Системные",
+      "tools": "Инструменты"
+    },
+    "installed": "Установлен",
+    "store": "Магазин ботов",
+    "storeDesc": "Отобранные боты, которые работают локально на вашем устройстве.",
+    "storeInstallFailed": "Не удалось установить бота.",
+    "storeInstalledNotice": "{{name}} установлен",
+    "storeInstalling": "Установка…",
+    "storeLocalNote": "Бот устанавливается на это устройство. Разрешения можно отозвать позже в Настройки → Дополнительно.",
+    "storeNoResults": "Ничего не найдено.",
+    "storeNoResultsHint": "Попробуйте другой запрос или категорию.",
+    "storeOfflineNote": "Локальный каталог — без сервера магазина, слежки и удалённого ранжирования. Боты работают только с выданными вами разрешениями.",
+    "storeOfficial": "Официальный",
+    "storeOpenDesc": "Отобранные боты, работающие локально на устройстве",
+    "storeReview": "Проверьте разрешения",
+    "storeSearch": "Поиск ботов и команд",
+    "storeUnavailable": "Сервис ботов недоступен.",
     "availableTitle": "TODO: TODO: bot.availableTitle",
     "badge": "Бот",
     "block": "TODO: TODO: bot.block",
@@ -979,12 +1002,24 @@
   "botsCount": "{{count}} installed",
   "cacheCleared": "Cache cleared",
   "call": {
-    "connecting": "TODO: TODO: call.connecting",
-    "filter": "TODO: TODO: call.filter",
-    "muted": "TODO: TODO: call.muted",
-    "requestingMedia": "TODO: TODO: call.requestingMedia",
-    "sharing": "TODO: TODO: call.sharing",
-    "you": "TODO: TODO: call.you"
+    "connecting": "Подключение...",
+    "filter": "Фильтр",
+    "muted": "Микрофон выключен",
+    "requestingMedia": "Запрос доступа к медиа...",
+    "sharing": "Демонстрация экрана",
+    "you": "Вы",
+    "handRaised": "Рука поднята",
+    "muteParticipant": "Выключить микрофон участнику",
+    "kickParticipant": "Удалить участника",
+    "record": "Записать",
+    "recording": "Запись звонка",
+    "recordingConsentCheck": "Я подтверждаю, что все участники дали согласие",
+    "recordingConsentDescription": "Запись микшируется на устройстве ведущего и скачивается только после остановки. Все участники звонка должны дать согласие.",
+    "recordingConsentTitle": "Записать этот звонок?",
+    "recordingFailed": "Не удалось записать звонок",
+    "recordingNoMedia": "Звук звонка пока недоступен",
+    "recordingUnsupported": "Запись звонков не поддерживается на этом устройстве",
+    "stopRecording": "Остановить запись"
   },
   "changeLanguage": "Change Language",
   "changePin": "Change PIN",
@@ -1564,7 +1599,10 @@
     "videoMessage": "TODO: TODO: chat.videoMessage",
     "videoNote": "TODO: TODO: chat.videoNote",
     "viewInChat": "View in Chat",
-    "viewOnce": "TODO: TODO: chat.viewOnce",
+    "viewOnce": {
+      "tapToView": "Нажмите, чтобы просмотреть",
+      "disappearsAfterView": "Исчезает после просмотра"
+    },
     "viewThread": "View thread",
     "voice": "Голосовое",
     "voiceCall": "Голосовой звонок",
@@ -1886,7 +1924,7 @@
     "unread": "Непрочитанные",
     "upload": "Загрузить",
     "video": "Видео",
-    "videoMemo": "Видео заметка",
+    "videoMemo": "TODO: TODO: common.videoMemo",
     "viewAll": "TODO: TODO: common.viewAll",
     "voice": "Голосовые",
     "voiceMemo": {
@@ -3885,6 +3923,7 @@
     },
     "documents": {
       "title": "Документы",
+      "openDesc": "Совместные заметки и документы, сквозное шифрование на устройстве",
       "document": "Документ",
       "loading": "Загрузка…",
       "emptyTitle": "Документов пока нет",
@@ -4271,5 +4310,14 @@
   },
   "wallpaperIntensity": "Wallpaper Intensity",
   "whoSees": "Who can see",
-  "widgets": "Widgets"
+  "widgets": "Widgets",
+  "botPayment": {
+    "payTitle": "Оплата",
+    "amount": "Сумма",
+    "fromBot": "Бот",
+    "balance": "Баланс Stars",
+    "processing": "Оплата...",
+    "payNow": "Оплатить Stars",
+    "insufficientFunds": "Недостаточно Stars"
+  }
 }

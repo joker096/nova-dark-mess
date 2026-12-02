@@ -41,6 +41,8 @@ describe('BotSession — blocked and disabled bots', () => {
       del: async () => false,
       answerCallback: async () => undefined,
       sendTyping: async () => undefined,
+      sendInvoice: async () => undefined,
+      answerPreCheckoutQuery: async () => undefined,
     };
     const session = new BotSession(new InMemoryBotStorage(), sink);
     await session.ensureReady();

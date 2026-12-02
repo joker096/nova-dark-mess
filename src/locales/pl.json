@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-"archive": "Archiwizuj",
-    "delete": "Usuń",
-    "markRead": "Oznacz jako przeczytane",
-    "unarchive": "Wypakuj z archiwum"
+        "archive": "TODO: TODO: actions.archive",
+        "delete": "TODO: TODO: actions.delete",
+        "markRead": "TODO: TODO: actions.markRead",
+        "unarchive": "TODO: TODO: actions.unarchive"
     },
     "activate": "Activate",
     "admin": {
@@ -1890,7 +1890,7 @@
         "unread": "Nieprzeczytane",
         "upload": "Prześlij",
         "video": "Wideo",
-        "videoMemo": "Notatka wideo",
+        "videoMemo": "TODO: TODO: common.videoMemo",
         "viewAll": "TODO: TODO: common.viewAll",
         "voice": "Głos",
         "voiceMemo": {

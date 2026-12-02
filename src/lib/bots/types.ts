@@ -114,7 +114,27 @@ export type BotUpdate =
   | { type: 'edited_message'; payload: BotIncomingMessage }
   | { type: 'callback_query'; payload: BotCallbackQuery }
   | { type: 'inline_query'; payload: BotInlineQuery }
-  | { type: 'my_chat_member'; payload: { chat: BotChat; member: string; added: boolean } };
+  | { type: 'my_chat_member'; payload: { chat: BotChat; member: string; added: boolean } }
+  | { type: 'pre_checkout_query'; payload: BotPreCheckoutQuery }
+  | { type: 'successful_payment'; payload: BotSuccessfulPayment };
+
+export interface BotPreCheckoutQuery {
+  id: string;
+  from: string;
+  currency: string; // 'XTR' for Stars, 'TON', 'USDT', etc.
+  totalAmount: number; // in smallest currency unit
+  invoicePayload: string;
+  shippingOptionId?: string;
+  orderInfo?: { name?: string; phoneNumber?: string; email?: string };
+}
+
+export interface BotSuccessfulPayment {
+  currency: string;
+  totalAmount: number;
+  invoicePayload: string;
+  telegramPaymentChargeId?: string;
+  providerPaymentChargeId?: string;
+}
 
 export type BotUpdateType = BotUpdate['type'];
 

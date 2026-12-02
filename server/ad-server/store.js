@@ -123,7 +123,7 @@ const campaigns = new EntityStore('campaigns');
 const creatives = new EntityStore('creatives');
 const impressions = new EntityStore('impressions');
 
-export { campaigns, creatives, impressions, EntityStore, randomToken, nowMs, nowIso };
+export { campaigns, creatives, impressions, EntityStore, randomToken, nowMs, nowIso, payoutAccounts };
 
 const promotedChannels = new EntityStore('promoted_channels');
 

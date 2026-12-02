@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings, IconBlur as Blur, IconBlurOff as BlurOff, IconHandClick as Hand, IconBan as Ban } from '@tabler/icons-react';
+import { IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconRadio as Radio, IconDeviceDesktop as Monitor, IconDeviceDesktopOff as MonitorOff, IconUsers as Users, IconUserX as UserX, IconLayoutGrid as LayoutGrid, IconSettings as Settings, IconBlur as Blur, IconBlurOff as BlurOff, IconHandClick as Hand, IconBan as Ban, IconPlayerRecord as RecordIcon, IconSquare as StopIcon, IconX as Close } from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
 import { Typography } from '../lib/ui';
-import { GroupCallManager, GroupCallParticipant, GroupCallStatus } from '../lib/p2p/groupCall';
+import { GroupCallManager, GroupCallParticipant, GroupCallRecordingState, GroupCallStatus } from '../lib/p2p/groupCall';
 
 interface GroupVideoCallOverlayProps {
   isOpen: boolean;
@@ -59,6 +59,12 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   const [expandedParticipant, setExpandedParticipant] = useState<string | null>(null);
   const [screenSharePreview, setScreenSharePreview] = useState<MediaStream | null>(null);
   const [myHandRaised, setMyHandRaised] = useState<boolean>(false);
+  const [recording, setRecording] = useState<GroupCallRecordingState>({ isRecording: false });
+  const [recordingBusy, setRecordingBusy] = useState<boolean>(false);
+  const [recordingElapsed, setRecordingElapsed] = useState<number>(0);
+  const [showRecordingConsent, setShowRecordingConsent] = useState<boolean>(false);
+  const [recordingConsent, setRecordingConsent] = useState<boolean>(false);
+  const [recordingError, setRecordingError] = useState<string>('');
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const expandedVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -86,12 +92,14 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     // Initial sync
     setCallStatus(callManager.getStatus());
     setParticipants(new Map(callManager.getParticipants()));
+    setRecording(callManager.getRecordingState());
     if (localFingerprint) {
       setMyHandRaised(callManager.getParticipants().get(localFingerprint)?.isHandRaised ?? false);
     }
 
     const unsubStatus = callManager.onStatusChange(setCallStatus);
     const unsubParticipants = callManager.onParticipantsChange(setParticipants);
+    const unsubRecording = callManager.onRecordingChange(setRecording);
     const unsubHand = callManager.onHandChange?.((fp, raised) => {
       if (fp === localFingerprint) setMyHandRaised(raised);
     });
@@ -105,6 +113,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     return () => {
       unsubStatus();
       unsubParticipants();
+      unsubRecording();
       unsubHand?.();
       unsubLocalStream();
       unsubScreenStream();
@@ -120,6 +129,20 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     }
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [isOpen, callStatus]);
+
+  // Recording elapsed timer
+  useEffect(() => {
+    if (!recording.isRecording || !recording.startedAt) {
+      setRecordingElapsed(0);
+      return;
+    }
+    const tick = () => {
+      setRecordingElapsed(Math.max(0, Math.floor((Date.now() - (recording.startedAt ?? Date.now())) / 1000)));
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [recording.isRecording, recording.startedAt]);
 
   // Audio level simulation for participants
   useEffect(() => {
@@ -235,10 +258,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         className="fixed bottom-20 right-4 z-50 w-36 h-52 bg-[#12131c] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group animate-in slide-in-from-bottom-5 duration-300 select-none"
       >
         <div className="absolute inset-0">
-          {mp?.screenStream ? (
-            <video ref={expandedVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
-          ) : mp?.stream ? (
-            <video ref={expandedVideoRef} autoPlay playsInline className={`w-full h-full object-cover ${getFilterStyle(activeFilter)}`} />
+          {mp && (mp.screenStream || mp.stream) ? (
+            <video ref={expandedVideoRef} autoPlay playsInline className={`w-full h-full object-cover ${mp.isScreenSharing ? '' : getFilterStyle(activeFilter)}`} />
           ) : mp ? (
             <LazyMedia src={mp.avatar ?? ''} alt={mp.name} eager className={`w-full h-full object-cover ${getFilterStyle(activeFilter)}`} />
           ) : (
@@ -321,10 +342,71 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
     resetControlsTimeout();
   };
 
-  const handleHangUp = () => {
+  const downloadRecording = (blob: Blob) => {
+    const extension = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `nova-call-recording-${stamp}.${extension}`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const requestRecording = () => {
+    setRecordingError('');
+    if (typeof MediaRecorder === 'undefined' || typeof AudioContext === 'undefined') {
+      setRecordingError(t('call.recordingUnsupported'));
+      return;
+    }
+    setRecordingConsent(false);
+    setShowRecordingConsent(true);
+  };
+
+  const confirmStartRecording = async () => {
+    if (!callManager || !recordingConsent) return;
+    setRecordingBusy(true);
+    try {
+      const started = await callManager.startRecording();
+      if (started) {
+        setShowRecordingConsent(false);
+        setRecordingError('');
+      } else {
+        setRecordingError(t('call.recordingFailed'));
+      }
+    } finally {
+      setRecordingBusy(false);
+      resetControlsTimeout();
+    }
+  };
+
+  const handleToggleRecording = async () => {
+    if (!callManager || recordingBusy) return;
+    if (!recording.isRecording) {
+      requestRecording();
+      return;
+    }
+    setRecordingBusy(true);
+    try {
+      const blob = await callManager.stopRecording();
+      if (blob) downloadRecording(blob);
+    } finally {
+      setRecordingBusy(false);
+      resetControlsTimeout();
+    }
+  };
+
+  const handleHangUp = async () => {
+    let recordingBlob: Blob | null = null;
+    if (recording.isRecording) {
+      recordingBlob = await callManager?.stopRecording() ?? null;
+    }
     const formatted = formatTime(callDuration);
     onEndCall(formatted);
     callManager?.end();
+    if (recordingBlob) downloadRecording(recordingBlob);
   };
 
   const handleParticipantClick = (fp: string) => {
@@ -335,8 +417,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   // Render participant video
   const renderParticipantVideo = (p: GroupCallParticipant, isMain = false, size: 'main' | 'pip' | 'grid' = 'grid') => {
     const isLocal = p.isLocal;
-    const isScreenSharing = p.isScreenSharing && p.screenStream;
-    const stream = isScreenSharing ? p.screenStream : p.stream;
+    const isScreenSharing = p.isScreenSharing;
+    const stream = isScreenSharing ? (p.screenStream ?? p.stream) : p.stream;
 
     const dimensions = {
       main: 'w-full h-full',
@@ -496,6 +578,18 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
               <Users className="w-3.5 h-3.5 text-emerald-400" />
               <span>{participants.size}</span>
             </div>
+
+            {recording.isRecording && (
+              <div
+                data-testid="recording-indicator"
+                className="flex items-center gap-1.5 bg-red-500/20 backdrop-blur-md border border-red-500/50 px-2.5 py-1 rounded-full text-[11px] text-red-300 font-semibold"
+                title={t('call.recording')}
+              >
+                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                <span>{t('call.recording')}</span>
+                <span className="font-mono">{formatTime(recordingElapsed)}</span>
+              </div>
+            )}
           </div>
 
           {/* Center: Duration/Status */}
@@ -569,6 +663,20 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           <button onClick={(e) => { e.stopPropagation(); handleToggleHand(); }} className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${myHandRaised ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`} title={myHandRaised ? 'Lower hand' : 'Raise hand'}>
             {myHandRaised ? <Hand className="w-5 h-5" /> : <Hand className="w-5 h-5 text-white/50" />}
           </button>
+
+          {/* Record call (host only) */}
+          {isHost && (
+            <button
+              data-testid="record-call-button"
+              onClick={(e) => { e.stopPropagation(); void handleToggleRecording(); }}
+              disabled={recordingBusy || (!recording.isRecording && callStatus !== 'connected')}
+              className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 disabled:opacity-50 ${recording.isRecording ? 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35' : 'bg-white/15 hover:bg-white/25 text-white'}`}
+              title={recording.isRecording ? t('call.stopRecording') : t('call.record')}
+              aria-label={recording.isRecording ? t('call.stopRecording') : t('call.record')}
+            >
+              {recording.isRecording ? <StopIcon className="w-5 h-5" /> : <RecordIcon className="w-5 h-5" />}
+            </button>
+          )}
 
           {/* Flip Camera */}
           {!isVoiceCall && (
@@ -720,6 +828,71 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                   <span>{hidesIp ? 'IP hidden via TURN relay' : 'Direct P2P (IP visible)'}</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* RECORDING CONSENT */}
+      {showRecordingConsent && (
+        <div
+          className="absolute inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="group-recording-consent-title"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#12131c] p-5 shadow-2xl text-white">
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="group-recording-consent-title" className="text-lg font-bold">
+                {t('call.recordingConsentTitle')}
+              </h2>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowRecordingConsent(false);
+                  setRecordingConsent(false);
+                }}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                title={t('common.cancel')}
+                aria-label={t('common.cancel')}
+              >
+                <Close className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="mt-3 text-sm text-white/70">
+              {t('call.recordingConsentDescription')}
+            </p>
+            <label className="mt-4 flex items-start gap-3 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={recordingConsent}
+                onChange={(event) => setRecordingConsent(event.target.checked)}
+                className="mt-0.5"
+              />
+              <span>{t('call.recordingConsentCheck')}</span>
+            </label>
+            {recordingError && (
+              <p className="mt-3 text-xs text-red-400" role="alert">{recordingError}</p>
+            )}
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowRecordingConsent(false);
+                  setRecordingConsent(false);
+                }}
+                className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm transition"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); void confirmStartRecording(); }}
+                disabled={!recordingConsent || recordingBusy}
+                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm disabled:opacity-40 transition"
+              >
+                {t('call.record')}
+              </button>
             </div>
           </div>
         </div>

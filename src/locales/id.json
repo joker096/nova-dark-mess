@@ -270,10 +270,10 @@
     },
     "accountsCount": "{{count}} account(s)",
     "actions": {
-"archive": "Arsipkan",
-    "delete": "Hapus",
-    "markRead": "Tandai sebagai dibaca",
-    "unarchive": "Batal arsip"
+        "archive": "TODO: TODO: actions.archive",
+        "delete": "TODO: TODO: actions.delete",
+        "markRead": "TODO: TODO: actions.markRead",
+        "unarchive": "TODO: TODO: actions.unarchive"
     },
     "activate": "Activate",
     "admin": {
@@ -1886,7 +1886,7 @@
         "unread": "Belum dibaca",
         "upload": "Unggah",
         "video": "Video",
-        "videoMemo": "Catatan video",
+        "videoMemo": "TODO: TODO: common.videoMemo",
         "viewAll": "TODO: TODO: common.viewAll",
         "voice": "Suara",
         "voiceMemo": {

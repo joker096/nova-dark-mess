@@ -49,11 +49,26 @@ function buildCspBase(miniAppOrigins: string, isDev: boolean): string {
   ].join('; ');
 }
 
+/**
+ * Network access the renderer needs: Tauri IPC, the signaling socket (wss),
+ * Google Drive / cloud OAuth and translation APIs (https), plus data: for the
+ * asset cache.
+ *
+ * This must be part of the meta tag injected into index.html as well as the
+ * Tauri CSP header: Tauri enforces both policies and the intersection wins, so
+ * a meta tag without connect-src re-blocks everything the header allows.
+ */
+const PROD_CONNECT_SRC =
+  "connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:";
+const DEV_CONNECT_SRC =
+  "connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss: data:";
+
 function buildCsp(miniAppOrigins: string, nonce?: string, isDev?: boolean): string {
   const scriptSrc = nonce
     ? `script-src 'self' 'nonce-${nonce}' blob:`
     : "script-src 'self' 'unsafe-inline' blob:";
-  return `${buildCspBase(miniAppOrigins, isDev ?? !nonce)}; ${scriptSrc}`;
+  const connectSrc = isDev ?? !nonce ? DEV_CONNECT_SRC : PROD_CONNECT_SRC;
+  return `${buildCspBase(miniAppOrigins, isDev ?? !nonce)}; ${scriptSrc}; ${connectSrc}`;
 }
 
 function generateNonce(): string {
@@ -112,8 +127,8 @@ export default defineConfig(({ mode, command }) => {
     .join('');
   const sharedCsp = buildCspBase(frameOrigins, false);
   // Production CSP: no 'unsafe-inline' for scripts (uses nonce), dev CSP: allows inline/eval for HMR
-  const prodCsp = `${buildCspBase(frameOrigins, false)}; script-src 'self' 'unsafe-inline' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:`;
-  const devCsp = `${buildCspBase(frameOrigins, true)}; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss: data:`;
+  const prodCsp = `${buildCspBase(frameOrigins, false)}; script-src 'self' 'unsafe-inline' blob:; ${PROD_CONNECT_SRC}`;
+  const devCsp = `${buildCspBase(frameOrigins, true)}; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; ${DEV_CONNECT_SRC}`;
 
   const isBuild = command === 'build';
   const isAnalyze = process.env.ANALYZE === 'true';
@@ -201,6 +216,9 @@ export default defineConfig(({ mode, command }) => {
       modulePreload: {
         polyfill: true,
       },
+      // Prevent externalization of @tauri-apps/api and its submodules
+      // They should be bundled, not externalized
+      noExternal: ['@tauri-apps/api'],
       rollupOptions: {
         input: {
           main: path.resolve(import.meta.dirname, 'index.html'),
@@ -315,9 +333,23 @@ if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
       chunkSizeWarningLimit: 300,
     },
     server: {
-      host: '127.0.0.1',
-      port: 3001,
-      hmr: process.env.DISABLE_HMR !== 'true' ? { protocol: 'ws', host: '127.0.0.1', port: 3001 } : false,
+      host: '0.0.0.0',
+      port: 3000,
+      // Fail loudly if 3000 is taken instead of drifting to another port: Tauri's
+      // devUrl, Playwright and e2e.config.ts all hardcode 3000.
+      strictPort: true,
+      hmr:
+        process.env.DISABLE_HMR === 'true'
+          ? false
+          : process.env.TAURI_DEV_HOST
+            // Mobile dev (`tauri android dev`): the WebView page comes from
+            // http://tauri.localhost via Tauri's dev proxy, so the HMR client
+            // cannot derive a reachable socket from the page origin. Connect
+            // straight to the host Tauri picked (LAN IP, or 127.0.0.1 when the
+            // port is forwarded with `adb reverse`).
+            ? { protocol: 'ws', host: process.env.TAURI_DEV_HOST, port: 3000 }
+            // Browser/desktop: no fixed host/port, reuse the served origin.
+            : { protocol: 'ws' },
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': { target: 'http://127.0.0.1:8080', changeOrigin: true },

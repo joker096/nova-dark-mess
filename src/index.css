@@ -2046,10 +2046,33 @@ html[data-theme='light'] [class~='via-[#1a1620]'] {
   --tw-gradient-to: var(--nova-canvas);
 }
 
+/* Chat wallpaper base gradient. The stops arrive as CSS variables from
+   DoodleBackground (the palette is lifted there so the wallpaper reads as a
+   tinted surface instead of near-black). Driving it through variables is what
+   lets the light theme remap it: an inline background could not be
+   overridden. The variables are set inline, so the light-theme remap needs
+   !important to win. */
+[data-theme-wallpaper] {
+  background-image: linear-gradient(
+    155deg,
+    var(--nova-wallpaper-from, #241031),
+    var(--nova-wallpaper-via, #33154d),
+    var(--nova-wallpaper-to, #3d1b56)
+  );
+}
+
 html[data-theme='light'] [data-theme-wallpaper] {
-  --tw-gradient-from: var(--nova-surface) !important;
-  --tw-gradient-via: var(--nova-surface-raised) !important;
-  --tw-gradient-to: var(--nova-canvas) !important;
+  --nova-wallpaper-from: var(--nova-surface) !important;
+  --nova-wallpaper-via: var(--nova-surface-raised) !important;
+  --nova-wallpaper-to: var(--nova-canvas) !important;
+}
+
+/* Ambient wallpaper layers are tuned for the dark theme; on a light surface
+   they read as mud, so they are dialled back and left only as a faint tint. */
+html[data-theme='light'] [data-theme-wallpaper-wash],
+html[data-theme='light'] .nova-wallpaper-ambient,
+html[data-theme='light'] [data-theme-wallpaper-vignette] {
+  opacity: 0.2;
 }
 
 html[data-theme='light']
@@ -2417,10 +2440,13 @@ svg {
   height: 100%;
 }
 
-/* When Tailwind size classes are applied directly to SVG, respect them */
-svg[class*="w-"],
-svg[class*="h-"],
-svg[class*="size-"] {
+/* When Tailwind size classes are applied directly to SVG, respect them.
+   Full-surface artwork is excluded: chat wallpapers, map and radar layers use
+   w-full/h-full and a forced `auto` collapsed them to the default 300×150
+   replaced-element box, which painted the wallpaper pattern only in a corner. */
+svg[class*="w-"]:not([class*="w-full"]),
+svg[class*="h-"]:not([class*="h-full"]),
+svg[class*="size-"]:not([class*="size-full"]) {
   width: auto !important;
   height: auto !important;
 }
