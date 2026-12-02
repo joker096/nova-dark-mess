@@ -75,6 +75,18 @@ export function fingerprintFromSigningKey(signingPublicKey: Uint8Array | string)
   return `nova_pk_${bufferToHex(sha256(bytes))}`;
 }
 
+/** Get current identity fingerprint from localStorage */
+export function getIdentityFingerprint(): string | null {
+  try {
+    const raw = localStorage.getItem('nova_identity');
+    if (!raw) return null;
+    const identity = JSON.parse(raw) as { fingerprint?: string };
+    return identity.fingerprint ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function encodePrivateKeyBundle(keys: IdentityPrivateKeys): string {
   const combined = new Uint8Array(64);
   combined.set(keys.x25519Secret, 0);

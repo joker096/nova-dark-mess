@@ -232,11 +232,10 @@ export default defineConfig(({ mode, command }) => {
           chunkFileNames: 'assets/[name]-[hash].js',
           entryFileNames: 'assets/[name]-[hash].js',
           assetFileNames: 'assets/[name]-[hash].[ext]',
-          // Rolldown's default grouping produced the smallest startup payload;
-          // the only thing worth pinning is the tabler icon set, which otherwise
-          // fragments into dozens of single-icon chunks shared by lazy screens.
-          manualChunks: (id: string) =>
-            /node_modules[\\/]@tabler[\\/]icons-react[\\/]/.test(id) ? 'icons' : undefined,
+          // Chunk grouping is left to Rolldown. Pinning @tabler/icons-react into
+          // one shared chunk made the entry pull every icon used anywhere in the
+          // app: unpinned, the shell ships only its own icons (~95 KB less on
+          // startup) and lazy screens fetch theirs on navigation.
         },
       },
       // Enable minification
