@@ -26,8 +26,8 @@ export type NodeId = string; // base64
 export const KADEMLIA_K = 20;
 export const KADEMLIA_ALPHA = 3; // parallelism factor
 
-/** Node in the DHT */
-export interface DhtNode {
+/** Node in the DHT (lightweight info for routing table) */
+export interface DhtNodeInfo {
   id: NodeId;
   address: string; // WebSocket or WebRTC signaling address
   publicKey: string; // X25519 public key (base64)
@@ -40,9 +40,17 @@ export interface DhtNode {
   status?: 'active' | 'stale' | 'broken';
 }
 
+/** Full DHT node class with routing table and state - internal implementation */
+export interface DhtNodeInternal extends DhtNodeInfo {
+  routingTable: RoutingTable;
+  config: DhtConfig;
+  pendingRequests: Map<string, { resolve: Function; reject: Function; timestamp: number }>;
+  relaySessions: Map<string, RelaySession>;
+}
+
 /** Routing table bucket */
 export interface RoutingBucket {
-  nodes: DhtNode[];
+  nodes: DhtNodeInfo[];
   lastUpdated: number;
 }
 
@@ -85,7 +93,7 @@ export interface RelaySession {
 export interface DhtConfig {
   nodeId: NodeId;
   privateKey: string; // X25519 private key (base64)
-  bootstrapNodes: DhtNode[];
+  bootstrapNodes: DhtNodeInfo[];
   listenAddress: string; // WebSocket server address
   isRelay: boolean;
   relayCapacity?: number;
@@ -110,7 +118,7 @@ export class RoutingTable {
   }
 
   /** Add or update a node in the routing table */
-  addNode(node: DhtNode): boolean {
+  addNode(node: DhtNodeInfo): boolean {
     if (node.id === this.localId) return false;
     
     const bucketIndex = this.getBucketIndex(node.id);
@@ -146,37 +154,43 @@ export class RoutingTable {
   }
 
   /** Find closest nodes to a target ID */
-  findClosest(targetId: NodeId, count = KADEMLIA_K): DhtNode[] {
-    const allNodes: DhtNode[] = [];
+  findClosest(targetId: NodeId, count = KADEMLIA_K): DhtNodeInfo[] {
+    const allNodes: DhtNodeInfo[] = [];
     for (const bucket of this.buckets) {
       allNodes.push(...bucket.nodes);
     }
 
     return allNodes
       .filter(n => n.id !== targetId)
-      .sort((a, b) => this.xorDistance(a.id, targetId) - this.xorDistance(b.id, targetId))
+      .sort((a, b) => {
+        const distA = this.xorDistance(a.id, targetId);
+        const distB = this.xorDistance(b.id, targetId);
+        return distA < distB ? -1 : distA > distB ? 1 : 0;
+      })
       .slice(0, count);
   }
 
   /** Get bucket index for a node ID */
   private getBucketIndex(nodeId: NodeId): number {
     const distance = this.xorDistance(this.localId, nodeId);
-    // Find position of most significant bit
-    for (let i = 255; i >= 0; i--) {
-      if ((distance[i >>> 3] >>> (7 - (i & 7))) & 1) {
-        return 255 - i;
-      }
+    // Find position of most significant bit in bigint
+    if (distance === 0n) return 0;
+    let msb = 0;
+    let temp = distance;
+    while (temp > 0n) {
+      temp >>= 1n;
+      msb++;
     }
-    return 0;
+    return 256 - msb;
   }
 
-  /** XOR distance between two base64 node IDs */
-  private xorDistance(a: NodeId, b: NodeId): Uint8Array {
+  /** XOR distance between two base64 node IDs as bigint for comparison */
+  private xorDistance(a: NodeId, b: NodeId): bigint {
     const aa = base64ToBuffer(a);
     const bb = base64ToBuffer(b);
-    const result = new Uint8Array(32);
+    let result = 0n;
     for (let i = 0; i < 32; i++) {
-      result[i] = aa[i] ^ bb[i];
+      result = (result << 8n) | BigInt(aa[i] ^ bb[i]);
     }
     return result;
   }
@@ -187,8 +201,8 @@ export class RoutingTable {
   }
 
   /** Get all nodes in routing table */
-  getAllNodes(): DhtNode[] {
-    const nodes: DhtNode[] = [];
+  getAllNodes(): DhtNodeInfo[] {
+    const nodes: DhtNodeInfo[] = [];
     for (const bucket of this.buckets) {
       nodes.push(...bucket.nodes);
     }
@@ -238,7 +252,7 @@ export class DhtNode {
   }
 
   /** Find a node by ID */
-  async findNode(targetId: NodeId): Promise<DhtNode[]> {
+  async findNode(targetId: NodeId): Promise<DhtNodeInfo[]> {
     const requestId = this.generateRequestId();
     const closest = this.routingTable.findClosest(targetId);
     
@@ -333,7 +347,7 @@ export class DhtNode {
     if (!session || !session.isActive) return false;
 
     return this.sendMessage(
-      { id: session.relayNode } as DhtNode,
+      { id: session.relayNode } as DhtNodeInfo,
       'relay_data',
       { sessionId, data: bufferToBase64(data) },
       this.generateRequestId()
@@ -352,6 +366,11 @@ export class DhtNode {
   /** Get active relay sessions */
   getActiveRelaySessions(): RelaySession[] {
     return Array.from(this.relaySessions.values()).filter(s => s.isActive);
+  }
+
+  /** Get routing table for external access (e.g., SFU discovery) */
+  getRoutingTable(): RoutingTable {
+    return this.routingTable;
   }
 
   /** Get routing table statistics */
@@ -388,7 +407,7 @@ export class DhtNode {
     this.messageHandlers.set('relay_data', this.handleRelayData.bind(this));
   }
 
-  private async connectToNode(node: DhtNode): Promise<void> {
+  private async connectToNode(node: DhtNodeInfo): Promise<void> {
     try {
       // In a real implementation, this would establish a WebSocket or WebRTC connection
       // For now, we simulate connection by pinging
@@ -398,7 +417,7 @@ export class DhtNode {
     }
   }
 
-  private async ping(node: DhtNode): Promise<boolean> {
+  private async ping(node: DhtNodeInfo): Promise<boolean> {
     try {
       const requestId = this.generateRequestId();
       const response = await this.sendMessageWithResponse(
@@ -452,18 +471,19 @@ export class DhtNode {
   }
 
   private async sendMessage(
-    node: DhtNode,
+    node: DhtNodeInfo,
     type: DhtMessageType,
     payload: unknown,
     requestId: string
-  ): Promise<void> {
+  ): Promise<boolean> {
     // In a real implementation, this would send via WebSocket/WebRTC
     // For now, we simulate
     console.debug('[DHT] Sending', type, 'to', node.id);
+    return true;
   }
 
   private async sendMessageWithResponse(
-    node: DhtNode,
+    node: DhtNodeInfo,
     type: DhtMessageType,
     payload: unknown,
     requestId: string,
@@ -494,7 +514,7 @@ export class DhtNode {
   private async handlePing(msg: DhtMessage): Promise<void> {
     // Respond with pong
     await this.sendMessage(
-      { id: msg.from } as DhtNode,
+      { id: msg.from } as DhtNodeInfo,
       'pong',
       {},
       msg.requestId
@@ -514,7 +534,7 @@ export class DhtNode {
     const closest = this.routingTable.findClosest(targetId);
     
     await this.sendMessage(
-      { id: msg.from } as DhtNode,
+      { id: msg.from } as DhtNodeInfo,
       'nodes',
       { nodes: closest },
       msg.requestId
@@ -522,7 +542,7 @@ export class DhtNode {
   }
 
   private async handleNodes(msg: DhtMessage): Promise<void> {
-    const { nodes } = msg.payload as { nodes: DhtNode[] };
+    const { nodes } = msg.payload as { nodes: DhtNodeInfo[] };
     for (const node of nodes) {
       this.routingTable.addNode(node);
     }
@@ -535,7 +555,7 @@ export class DhtNode {
     
     if (value !== null) {
       await this.sendMessage(
-        { id: msg.from } as DhtNode,
+        { id: msg.from } as DhtNodeInfo,
         'value',
         { key, value },
         msg.requestId
@@ -544,7 +564,7 @@ export class DhtNode {
       // Return closest nodes
       const closest = this.routingTable.findClosest(key);
       await this.sendMessage(
-        { id: msg.from } as DhtNode,
+        { id: msg.from } as DhtNodeInfo,
         'nodes',
         { nodes: closest },
         msg.requestId
@@ -566,7 +586,7 @@ export class DhtNode {
     // await localStorage.setItem(`dht_${key}`, JSON.stringify(value));
     
     await this.sendMessage(
-      { id: msg.from } as DhtNode,
+      { id: msg.from } as DhtNodeInfo,
       'store_ok',
       { key },
       msg.requestId
@@ -600,14 +620,14 @@ export class DhtNode {
       this.relaySessions.set(sessionId, session);
       
       await this.sendMessage(
-        { id: msg.from } as DhtNode,
+        { id: msg.from } as DhtNodeInfo,
         'relay_response',
         { sessionId, success: true },
         msg.requestId
       );
     } else {
       await this.sendMessage(
-        { id: msg.from } as DhtNode,
+        { id: msg.from } as DhtNodeInfo,
         'relay_response',
         { sessionId, success: false, reason: 'destination not reachable' },
         msg.requestId
@@ -630,7 +650,7 @@ export class DhtNode {
     if (session && session.isActive) {
       // Forward to destination
       await this.sendMessage(
-        { id: session.destination } as DhtNode,
+        { id: session.destination } as DhtNodeInfo,
         'relay_data',
         { sessionId, data },
         msg.requestId
@@ -708,7 +728,7 @@ export class SfuClient {
 
   async join(roomId: string, localStream: MediaStream): Promise<void> {
     // Register with SFU via DHT
-    const sfuNodes = this.config.dhtNode.routingTable.getAllNodes()
+    const sfuNodes = this.config.dhtNode.getRoutingTable().getAllNodes()
       .filter(n => n.tags?.includes('sfu'));
     
     if (sfuNodes.length === 0) {
@@ -859,7 +879,7 @@ export function generateDhtKeyPair(): { privateKey: string; publicKey: string; n
 
 /** Create DHT node with bootstrap */
 export async function createDhtNode(
-  bootstrapNodes: DhtNode[] = [],
+  bootstrapNodes: DhtNodeInfo[] = [],
   isRelay = false
 ): Promise<DhtNode> {
   const keys = generateDhtKeyPair();

@@ -2,10 +2,13 @@
 
 Защищённый тёмный мессенджер с end-to-end шифрованием, каналами, историями и mesh-сетью.
 
-npm run android:release
+## Быстрый старт
 
-
-npm run tauri:dev:android
+```bash
+npm run android:aab        # release AAB для Google Play
+npm run android:release    # поднять версию и собрать release-сборку Android
+npm run tauri:dev:android  # запуск на устройстве/эмуляторе в dev-режиме
+```
 
 ## Возможности
 
@@ -24,6 +27,7 @@ npm run tauri:dev:android
 - i18next (10 языков: en, ru, uk, de, es, tr, id, vi, ar, th)
 - Tauri 2.x (обёртка под Android / iOS / десктоп)
 - @noble/curves, @noble/hashes, @scure/bip39 — криптография
+- OpenMono — локальный моноширинный шрифт интерфейса (`public/fonts`, без Google Fonts)
 
 ## Деплой мобильных версий
 
@@ -58,6 +62,10 @@ npm run tauri:dev:android
 ### Ченджлог
 
 При каждом деплоё скрипт `release-notes.ps1` автоматически дописывает запись в `RELEASE_NOTES.md` с версией, датой, платформой и каналом.
+
+### Release-сборка и R8
+
+В release включён R8, поэтому всё, что вызывается из Rust по JNI-имени, должно быть защищено keep-правилом в `src-tauri/gen/android/app/proguard-rules.pro`. Сейчас там `com.messanger.e2e.PushBridge`. При добавлении нового JNI-моста добавьте и keep-правило: иначе release-сборка падает с `ClassNotFoundException` в нативном потоке без сообщения в интерфейсе, а debug-сборка при этом работает.
 
 ### GitHub Actions
 
@@ -100,6 +108,18 @@ npm run tauri:dev:android
 - iPhone 15 Pro Max: 430×932
 - iPad Air: 820×1180
 - Pixel 7: 1080×2400 (Google Play)
+
+## Производительность
+
+Старт приложения оптимизирован под мобильные устройства:
+
+- Экраны (`ChatScreen`, `ChatsScreen`, `ChannelScreen`, `AnonymousMessenger`, `MeshMap`, настройки и т.д.) грузятся лениво и отдельными чанками — в `index.html` для них нет `modulepreload`.
+- Нет фоновой предзагрузки всех экранов после старта: чанк подгружается при переходе на экран.
+- Ручное разбиение чанков ограничено группировкой иконок `@tabler/icons-react`; остальное группирует Rolldown.
+
+Проверено на production-сборке (Chromium, 390×844, CPU throttle ×4): стартовый JS уменьшился с 2339 КБ до 1041 КБ (−55%), тяжёлые экранные чанки на старте больше не загружаются (было 6). First paint при этом не изменился в пределах погрешности — выигрыш в объёме и стоимости парсинга, а не в FCP.
+
+Размер и состав бандла: `ANALYZE=true npm run build` (отчёт в `dist/stats.html`).
 
 ## Разработка
 
