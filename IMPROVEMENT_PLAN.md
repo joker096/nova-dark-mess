@@ -63,11 +63,11 @@
 
 ---
 
-### 2. React 19 `useOptimistic` Integration ⏳
+### 2. React 19 `useOptimistic` Integration ✅
 - ✅ React 19 available and `useOptimistic` hook functional
-- ⏳ Apply to message sending (instant UI updates)
-- ⏳ Apply to sticker sending
-- ⏳ Apply to reaction toggles
+- ✅ Apply to message sending (instant UI updates) — `ChatScreen.tsx:338`, `2854`, `2893`, `2937`, `3898`
+- ✅ Apply to sticker sending — `ChatScreen.tsx:3680`
+- ✅ Apply to reaction toggles — `ChatScreen.tsx:3143`, `handleSelectReaction`
 
 **Effort**: 2-3 days | **Impact**: Faster perceived performance
 
@@ -75,11 +75,11 @@
 
 ## Medium Priority (Remaining)
 
-### 6. System Tray & Notifications (Desktop) ⏳
+### 6. System Tray & Notifications (Desktop) ✅
 - ✅ Native menu bar
-- ⏳ System tray icon with unread count
-- ⏳ Native notifications (OS-level)
-- ⏳ Tray menu: show/hide, quit, new chat
+- ✅ System tray icon with unread count — `src-tauri/src/lib.rs:19-27`, `hooks/useTauriTray.ts`
+- ✅ Native notifications (OS-level) — `src-tauri/src/lib.rs:31-37`, `tauri_plugin_notification`
+- ✅ Tray menu: show/hide, quit, new chat — `src-tauri/src/lib.rs:167-209`
 
 **Effort**: 2-3 days | **Impact**: Desktop app feel
 
@@ -107,7 +107,8 @@
 - ✅ Contributing guide
 - ✅ Husky + lint-staged + Prettier
 - ✅ Visual regression testing (Chromatic) — **Done 2026-11-29**
-- ⏳ API docs CI publishing
+- ✅ API docs CI publishing — `.github/workflows/api-docs.yml` (TypeDoc → GitHub Pages)
+- ✅ Storybook extended — 8 stories (NovaButton, NovaIconButton, NovaPillButton, NovaToggle, NovaModal, NovaToast, NovaInput, NovaCard)
 
 ---
 
