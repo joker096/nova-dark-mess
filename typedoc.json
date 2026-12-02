@@ -1,7 +1,8 @@
 {
   "entryPoints": ["src/lib", "src/hooks", "src/context"],
+  "entryPointStrategy": "expand",
   "out": "docs/api",
-  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/*.visual.test.tsx", "**/__visual__/**", "src/test/**", "src-tauri/**", "examples/**"],
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/*.visual.test.tsx", "**/__visual__/**", "src/test/**", "src-tauri/**", "examples/**", "server.js", "server/**"],
   "excludeExternals": true,
   "excludePrivate": true,
   "excludeProtected": true,
@@ -21,5 +22,6 @@
     "Hooks",
     "Context"
   ],
-  "tsconfig": "tsconfig.json"
+  "tsconfig": "tsconfig.docs.json",
+  "skipErrorChecking": true
 }
