@@ -8,6 +8,8 @@ import {
   IconSearch as SearchIcon,
   IconShieldCheck as ShieldCheckIcon,
   IconX as XIcon,
+  IconRefresh as RefreshIcon,
+  IconGlobe as GlobeIcon,
 } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
@@ -22,6 +24,7 @@ import {
   type BotCatalogCategory,
   type BotCatalogEntry,
 } from '../../lib/bots/catalog';
+import { useBotDiscovery, type DiscoveredBotEntry } from '../../hooks/useBotDiscovery';
 
 interface BotStoreModalProps {
   isOpen: boolean;
@@ -29,7 +32,11 @@ interface BotStoreModalProps {
   getBotSession: () => { listBots: () => readonly InstalledBot[]; installBot: (manifest: unknown, granted: readonly BotPermission[]) => Promise<unknown> } | undefined | null;
   onInstalled?: () => void;
   catalog?: readonly BotCatalogEntry[];
+  /** Optional discovery service for decentralized bot discovery */
+  discovery?: import('../../lib/bots/discovery').BotDiscovery | null;
 }
+
+type CatalogEntry = BotCatalogEntry | DiscoveredBotEntry;
 
 const PERMISSION_LABEL_KEYS: Record<BotPermission, string> = {
   read_messages: 'bot.permission.readMessages',
@@ -55,21 +62,35 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
   getBotSession,
   onInstalled,
   catalog = BOT_CATALOG,
+  discovery = null,
 }) => {
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<BotCatalogCategory>('all');
-  const [pending, setPending] = useState<BotCatalogEntry | null>(null);
+  const [pending, setPending] = useState<CatalogEntry | null>(null);
   const [granted, setGranted] = useState<BotPermission[]>([]);
   const [installing, setInstalling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
+  // Use decentralized discovery if available
+  const {
+    catalog: combinedCatalog,
+    discoveredEntries,
+    isLoading: discoveryLoading,
+    error: discoveryError,
+    refresh: refreshDiscovery,
+  } = useBotDiscovery({
+    localCatalog: catalog,
+    enabled: !!discovery,
+    getDiscovery: () => discovery,
+  });
+
   const categories = useMemo(() => availableCatalogCategories(catalog), [catalog]);
   const results = useMemo(
-    () => sortBotCatalog(filterBotCatalog(catalog, query, category)),
-    [catalog, query, category],
+    () => sortBotCatalog(filterBotCatalog(combinedCatalog, query, category)),
+    [combinedCatalog, query, category],
   );
 
   const installedIds = useMemo(() => {
@@ -182,6 +203,17 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
               )}
             </div>
           </div>
+          {!pending && discovery && (
+            <button
+              type="button"
+              onClick={refreshDiscovery}
+              disabled={discoveryLoading}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 disabled:opacity-50"
+              aria-label={t('bot.storeRefreshDiscovery', { defaultValue: 'Refresh decentralized discovery' })}
+            >
+              <RefreshIcon className={`w-4 h-4 ${discoveryLoading ? 'animate-spin' : ''}`} />
+            </button>
+          )}
           <button
             type="button"
             onClick={close}
@@ -361,9 +393,23 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                                   {t('bot.storeOfficial', { defaultValue: 'Official' })}
                                 </span>
                               )}
+                              {entry.source === 'discovered' && (
+                                <span className="shrink-0 rounded-full bg-blue-500/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-blue-400" title={t('bot.storeDiscovered', { defaultValue: 'Discovered via DHT' })}>
+                                  <GlobeIcon className="inline w-2.5 h-2.5 mr-0.5" />
+                                  {t('bot.storeDiscovered', { defaultValue: 'Discovered' })}
+                                </span>
+                              )}
                             </div>
                             <p className="truncate text-[9px] text-[var(--nova-text-muted)]">
                               @{entry.manifest.username} · {entry.publisher}
+                              {entry.source === 'discovered' && entry.discoveredManifest && (
+                                <>
+                                  <span> · </span>
+                                  <span className="font-mono">
+                                    {entry.discoveredManifest.publisherNodeId.slice(0, 12)}…
+                                  </span>
+                                </>
+                              )}
                             </p>
                             {entry.manifest.description && (
                               <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-[var(--nova-text-secondary)]">

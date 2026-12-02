@@ -92,11 +92,11 @@ export function getCatalogEntry(botId: string): BotCatalogEntry | undefined {
  * Case-insensitive search over name, username, description, tags and command
  * names. `all` keeps every category; any other category requires membership.
  */
-export function filterBotCatalog(
-  entries: readonly BotCatalogEntry[],
+export function filterBotCatalog<T extends BotCatalogEntry>(
+  entries: readonly T[],
   query: string,
   category: BotCatalogCategory = 'all',
-): BotCatalogEntry[] {
+): T[] {
   const needle = query.trim().toLowerCase().replace(/^@/, '');
   return entries.filter((entry) => {
     if (category !== 'all' && !entry.categories.includes(category)) return false;
@@ -118,7 +118,7 @@ export function filterBotCatalog(
 }
 
 /** Stable order: featured entries first, then the catalog order. */
-export function sortBotCatalog(entries: readonly BotCatalogEntry[]): BotCatalogEntry[] {
+export function sortBotCatalog<T extends BotCatalogEntry>(entries: readonly T[]): T[] {
   return entries
     .map((entry, index) => ({ entry, index }))
     .sort((a, b) => {
@@ -128,7 +128,7 @@ export function sortBotCatalog(entries: readonly BotCatalogEntry[]): BotCatalogE
     .map(({ entry }) => entry);
 }
 
-export function isBotInstalled(entry: BotCatalogEntry, installedBotIds: ReadonlySet<string>): boolean {
+export function isBotInstalled<T extends BotCatalogEntry>(entry: T, installedBotIds: ReadonlySet<string>): boolean {
   return installedBotIds.has(entry.manifest.id);
 }
 
