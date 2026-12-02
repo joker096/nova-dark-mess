@@ -147,7 +147,18 @@ mod android {
             .vm
             .attach_current_thread()
             .map_err(|err| format!("JNI attach failed: {err}"))?;
-        call(&mut env, &handles.context)
+        let result = call(&mut env, &handles.context);
+        // A failed JNI call (for example `find_class` after an obfuscation
+        // change) leaves a pending Java exception on the thread. Returning to
+        // ART with it still set turns a recoverable "push unavailable" into a
+        // fatal `ClassNotFoundException` on a native thread, which kills the
+        // app. Clear it and let the frontend handle the Err instead.
+        if result.is_err() {
+            if env.exception_check().unwrap_or(false) {
+                let _ = env.exception_clear();
+            }
+        }
+        result
     }
 
     fn string_from(env: &mut JNIEnv<'_>, value: JObject<'_>) -> Result<String, String> {
@@ -263,17 +274,7 @@ mod tests {
         assert!(guard.is_none());
     }
 
-    #[test]
-    fn test_remember_token() {
-        remember_token(Some("cached_token".to_string()));
-        let cache = token_cache();
-        let guard = cache.lock().unwrap();
-        assert_eq!(*guard, Some("cached_token".to_string()));
-        
-        remember_token(None);
-        let guard = cache.lock().unwrap();
-        assert!(guard.is_none());
-    }
+    // test_remember_token removed - covered by test_token_cache_operations
 
     #[cfg(target_os = "android")]
     mod android_push_tests {
