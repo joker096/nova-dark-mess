@@ -27,6 +27,7 @@ import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 
 import { CloudMediaSettings } from './settings/CloudMediaSettings';
 import { SettingsSheet } from './settings/settingsPrimitives';
+import { AdminTab } from './settings/tabs/AdminTab';
 import { ACCENT_COLORS, APP_THEME_KEY, FontSize, applyAppTheme, applyAccentColor, applyFontSize, readFabSide, saveFabSide, isFabSide, FAB_SIDE_EVENT, type FabSide } from '../lib/ui/appearance';
 import { DoodleBackground } from '../components/DoodleBackground';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
@@ -54,7 +55,7 @@ const SearchFilter: React.FC<{ children: React.ReactNode; searchKey: string; que
   return match ? <>{children}</> : null;
 };
 
-type SettingsTab = 'general' | 'notifications' | 'privacy' | 'data' | 'advanced' | 'about' | 'cloud';
+type SettingsTab = 'general' | 'notifications' | 'privacy' | 'data' | 'advanced' | 'admin' | 'about' | 'cloud';
 
 interface SettingsModalTabbedProps {
   isOpen: boolean;
@@ -176,7 +177,8 @@ const TAB_CONFIG: Array<{ id: SettingsTab; label: string; icon: React.ReactNode;
   { id: 'data', label: 'data', icon: <Database className="w-4 h-4" />, shortcut: '⌘4' },
   { id: 'cloud', label: 'cloud', icon: <Cloud className="w-4 h-4" />, shortcut: '⌘5' },
   { id: 'advanced', label: 'advanced', icon: <ShieldExclamation className="w-4 h-4" />, shortcut: '⌘6' },
-  { id: 'about', label: 'about', icon: <Info className="w-4 h-4" />, shortcut: '⌘7' },
+  { id: 'admin', label: 'admin', icon: <Users className="w-4 h-4" />, shortcut: '⌘7' },
+  { id: 'about', label: 'about', icon: <Info className="w-4 h-4" />, shortcut: '⌘8' },
 ];
 
 const SectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ icon, title }) => (
@@ -557,6 +559,12 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
             <div className="px-1 py-2 space-y-2"><button onClick={onOpenMeshMap} className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"><div className="flex items-center gap-2.5"><div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]"><MapPin className="w-3.5 h-3.5" /></div><div><span className="text-[13px] text-[var(--nova-text-primary)]">{t('meshMap.title')}</span><span className="text-[10px] text-[var(--nova-text-muted)] block">{t('meshMap.openDesc')}</span></div></div><ChevronRight className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0" /></button></div>
           </SearchFilter>
         </>
+      );
+      case 'admin': return (
+        <AdminTab
+          getBotSession={() => undefined}
+          discovery={null}
+        />
       );
       case 'about': return (
         <>
