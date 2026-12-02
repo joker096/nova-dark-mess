@@ -22,5 +22,6 @@
     "Hooks",
     "Context"
   ],
-  "tsconfig": "tsconfig.docs.json"
+  "tsconfig": "tsconfig.docs.json",
+  "skipErrorChecking": true
 }
