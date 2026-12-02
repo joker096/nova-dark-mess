@@ -26,6 +26,7 @@
     "i18n:extract": "tsx scripts/extract-i18n-keys.ts",
     "icons:android": "node scripts/generate-android-icons.mjs",
     "check:android-icons": "node scripts/check-android-icons.mjs",
+    "check:budget": "node scripts/check-startup-budget.mjs",
     "audit:buttons": "tsx scripts/audit-buttons.ts",
     "lint:colors": "tsx scripts/check-hardcoded-colors.ts",
     "test": "vitest run --testTimeout=30000",
