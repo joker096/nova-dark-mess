@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# PushBridge is called from Rust by its fully-qualified JNI name
+# (`com/messanger/e2e/PushBridge`), so R8 must not rename or strip it.
+# Without this rule the release build throws ClassNotFoundException on a
+# native thread and the whole process dies with no JS error.
+-keep class com.messanger.e2e.PushBridge { *; }

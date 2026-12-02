@@ -3920,5 +3920,14 @@
     "subtle": "Subtle",
     "title": "Chat Wallpaper",
     "vivid": "Vivid"
+  },
+  "botPayment": {
+    "payTitle": "Оплата",
+    "amount": "Сумма",
+    "fromBot": "Бот",
+    "balance": "Баланс Stars",
+    "processing": "Оплата...",
+    "payNow": "Оплатить Stars",
+    "insufficientFunds": "Недостаточно Stars"
   }
 }

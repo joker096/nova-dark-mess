@@ -63,6 +63,14 @@ class LocalMessageSink implements MessageSink {
   public async sendTyping(): Promise<void> {
     /* No-op for L1 local sink; ChatScreen handles typing via botTyping state. */
   }
+
+  public async sendInvoice(): Promise<void> {
+    /* Local bots emit invoice via ChatScreen's invoice UI. */
+  }
+
+  public async answerPreCheckoutQuery(): Promise<void> {
+    /* Local bots handle pre-checkout via ChatScreen. */
+  }
 }
 
 export class BotSession {

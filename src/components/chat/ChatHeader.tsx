@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   IconArrowLeft as ArrowLeft,
   IconChevronDown as ChevronDown,
@@ -135,10 +136,36 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const { t } = useLanguage();
   const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
   const actionsMenuRef = useRef<HTMLDivElement>(null);
+  const actionsMenuTriggerRef = useRef<HTMLDivElement>(null);
+  // The menu is portalled to <body>: inside the header (a z-indexed stacking
+  // context) it could only ever paint below panels that sit above the header.
+  const [actionsMenuPosition, setActionsMenuPosition] = useState<{
+    top: number;
+    right: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isActionsMenuOpen) return;
+    const place = () => {
+      const anchor = actionsMenuTriggerRef.current?.getBoundingClientRect();
+      if (!anchor) return;
+      setActionsMenuPosition({
+        top: anchor.bottom + 6,
+        right: Math.max(8, window.innerWidth - anchor.right),
+      });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [isActionsMenuOpen]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (actionsMenuRef.current && !actionsMenuRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      // The menu lives in a portal, so the trigger is no longer a DOM ancestor
+      // of it and has to be exempted explicitly or the toggle flickers shut/open.
+      if (actionsMenuTriggerRef.current?.contains(target)) return;
+      if (actionsMenuRef.current && !actionsMenuRef.current.contains(target)) {
         setIsActionsMenuOpen(false);
       }
     };
@@ -524,7 +551,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             {/* Vertical More Menu (⋮) */}
             {showActionsMenu && (
-              <div className="relative" ref={actionsMenuRef}>
+              <div className="relative" ref={actionsMenuTriggerRef}>
                 <NovaIconButton
                   ref={moreMenuAnchorRef}
                   label={t('chat.moreActions')}
@@ -539,9 +566,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   badgeTestId="join-request-badge"
                 />
 
-                {isActionsMenuOpen && (
+                {isActionsMenuOpen && actionsMenuPosition && createPortal(
                   <div
-                    className="absolute right-0 top-full mt-1.5 w-56 bg-[var(--nova-surface)]/[0.97] backdrop-blur-xl border border-[var(--nova-border-strong)] rounded-xl p-1.5 shadow-[var(--shadow-2)] overflow-hidden z-40 animate-in fade-in zoom-in-95 duration-100"
+                    ref={actionsMenuRef}
+                    style={{
+                      top: actionsMenuPosition.top,
+                      right: actionsMenuPosition.right,
+                    }}
+                    className="fixed w-56 bg-[var(--nova-surface)]/[0.97] backdrop-blur-xl border border-[var(--nova-border-strong)] rounded-xl p-1.5 shadow-[var(--shadow-2)] overflow-hidden z-[60] animate-in fade-in zoom-in-95 duration-100"
                     role="menu"
                   >
                     {/* Mobile-only call shortcuts (the header hides both below sm) */}
@@ -636,7 +668,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         </button>
                       </>
                     )}
-                  </div>
+                  </div>,
+                  document.body,
                 )}
               </div>
             )}

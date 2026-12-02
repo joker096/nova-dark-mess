@@ -49,11 +49,26 @@ function buildCspBase(miniAppOrigins: string, isDev: boolean): string {
   ].join('; ');
 }
 
+/**
+ * Network access the renderer needs: Tauri IPC, the signaling socket (wss),
+ * Google Drive / cloud OAuth and translation APIs (https), plus data: for the
+ * asset cache.
+ *
+ * This must be part of the meta tag injected into index.html as well as the
+ * Tauri CSP header: Tauri enforces both policies and the intersection wins, so
+ * a meta tag without connect-src re-blocks everything the header allows.
+ */
+const PROD_CONNECT_SRC =
+  "connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:";
+const DEV_CONNECT_SRC =
+  "connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss: data:";
+
 function buildCsp(miniAppOrigins: string, nonce?: string, isDev?: boolean): string {
   const scriptSrc = nonce
     ? `script-src 'self' 'nonce-${nonce}' blob:`
     : "script-src 'self' 'unsafe-inline' blob:";
-  return `${buildCspBase(miniAppOrigins, isDev ?? !nonce)}; ${scriptSrc}`;
+  const connectSrc = isDev ?? !nonce ? DEV_CONNECT_SRC : PROD_CONNECT_SRC;
+  return `${buildCspBase(miniAppOrigins, isDev ?? !nonce)}; ${scriptSrc}; ${connectSrc}`;
 }
 
 function generateNonce(): string {
@@ -112,8 +127,8 @@ export default defineConfig(({ mode, command }) => {
     .join('');
   const sharedCsp = buildCspBase(frameOrigins, false);
   // Production CSP: no 'unsafe-inline' for scripts (uses nonce), dev CSP: allows inline/eval for HMR
-  const prodCsp = `${buildCspBase(frameOrigins, false)}; script-src 'self' 'unsafe-inline' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: wss: data:`;
-  const devCsp = `${buildCspBase(frameOrigins, true)}; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost http: https: ws: wss: data:`;
+  const prodCsp = `${buildCspBase(frameOrigins, false)}; script-src 'self' 'unsafe-inline' blob:; ${PROD_CONNECT_SRC}`;
+  const devCsp = `${buildCspBase(frameOrigins, true)}; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; ${DEV_CONNECT_SRC}`;
 
   const isBuild = command === 'build';
   const isAnalyze = process.env.ANALYZE === 'true';
@@ -198,9 +213,11 @@ export default defineConfig(({ mode, command }) => {
     },
     build: {
       cssCodeSplit: true,
-      modulePreload: {
-        polyfill: true,
-      },
+      // Vite emits <link rel=modulepreload> for every dynamic import of the
+      // entry chunk, which made startup fetch all heavy screens (ChatScreen,
+      // AnonymousMessenger, MeshMap, ...). The screens are lazy on purpose;
+      // their chunks load on navigation instead of blocking first paint.
+      modulePreload: false,
       // Prevent externalization of @tauri-apps/api and its submodules
       // They should be bundled, not externalized
       noExternal: ['@tauri-apps/api'],
@@ -215,97 +232,11 @@ export default defineConfig(({ mode, command }) => {
           chunkFileNames: 'assets/[name]-[hash].js',
           entryFileNames: 'assets/[name]-[hash].js',
           assetFileNames: 'assets/[name]-[hash].[ext]',
-          manualChunks(id: string) {
-            // Core framework
-            if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
-            // I18n runtime
-            if (/node_modules[\\/](i18next|react-i18next)[\\/]/.test(id)) return 'i18n';
-            // Lucide icons (tree-shaken but group for caching)
-            if (/node_modules[\\/]lucide-react[\\/]/.test(id)) return 'lucide';
-            // Crypto libraries
-            if (/node_modules[\\/]@noble[\\/]/.test(id)) return 'crypto';
-            if (/node_modules[\\/]@scure[\\/]/.test(id)) return 'crypto';
-            // Leaflet maps (heavy, lazy loaded)
-            if (/node_modules[\\/]leaflet[\\/]/.test(id)) return 'leaflet';
-            if (/node_modules[\\/]react-leaflet[\\/]/.test(id)) return 'leaflet';
-            // Motion animations
-            if (/node_modules[\\/]motion[\\/]/.test(id)) return 'motion';
-            // AI SDK
-            if (/node_modules[\\/]ai[\\/]/.test(id)) return 'ai';
-            // QR code
-            if (/node_modules[\\/]qrcode[\\/]/.test(id)) return 'qrcode';
-            // Large internal modules - main screens
-            if (/\/components\/ChatScreen\.tsx/.test(id)) return 'ChatScreen';
-            if (/\/components\/ChatsScreen\.tsx/.test(id)) return 'ChatsScreen';
-            if (/\/components\/MeshMap\.tsx/.test(id)) return 'MeshMap';
-            if (/\/components\/SettingsModal\.tsx/.test(id)) return 'SettingsModal';
-            if (/\/components\/AnonymousMessengerScreen\.tsx/.test(id)) return 'AnonymousMessenger';
-            if (/\/features\/sites\/SitesScreen\.tsx/.test(id)) return 'SitesScreen';
-            if (/\/lib\/bots\/runtime\.ts/.test(id)) return 'bots-runtime';
-            if (/\/examples\/bots\/movie-catalog\//.test(id)) return 'movie-catalog';
-            if (/\/examples\/bots\/novafather\//.test(id)) return 'novafather';
-// ChatScreen sub-components (split for caching, not lazy loaded at runtime)
-            if (/\/components\/chat\/StickerPickerDrawer\.tsx/.test(id)) return 'StickerPickerDrawer';
-            if (/\/components\/FileSelectionModal\.tsx/.test(id)) return 'FileSelectionModal';
-            if (/\/components\/PollCreateModal\.tsx/.test(id)) return 'PollCreateModal';
-            if (/\/components\/LocationPickerModal\.tsx/.test(id)) return 'LocationPickerModal';
-if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
-            if (/\/components\/VoiceMemoInput\.tsx/.test(id)) return 'VoiceMemoInput';
-            if (/\/components\/DoodleBackground\.tsx/.test(id)) return 'DoodleBackground';
-            if (/\/components\/AudioWaveformPlayer\.tsx/.test(id)) return 'AudioWaveformPlayer';
-            if (/\/components\/VirtualizedList\.tsx/.test(id)) return 'VirtualizedList';
-            if (/\/components\/chat\/MessageHoverActions\.tsx/.test(id)) return 'MessageHoverActions';
-            if (/\/components\/FirstContactWarning\.tsx/.test(id)) return 'FirstContactWarning';
-            if (/\/components\/chat\/PollBubble\.tsx/.test(id)) return 'PollBubble';
-            if (/\/components\/chat\/LocationBubble\.tsx/.test(id)) return 'LocationBubble';
-            if (/\/components\/chat\/StickerMedia\.tsx/.test(id)) return 'StickerMedia';
-            if (/\/components\/chat\/ChatTextInput\.tsx/.test(id)) return 'ChatTextInput';
-            if (/\/components\/chat\/ChatHeader\.tsx/.test(id)) return 'ChatHeader';
-            if (/\/components\/MessageInlineKeyboard\.tsx/.test(id)) return 'MessageInlineKeyboard';
-            if (/\/components\/MiniAppIframe\.tsx/.test(id)) return 'MiniAppIframe';
-            if (/\/components\/chat\/MessageBubble\.tsx/.test(id)) return 'MessageBubble';
-            if (/\/components\/chat\/MessageContent\.tsx/.test(id)) return 'MessageContent';
-            if (/\/components\/chat\/ReplyPreview\.tsx/.test(id)) return 'ReplyPreview';
-            if (/\/components\/chat\/ForwardTag\.tsx/.test(id)) return 'ForwardTag';
-            if (/\/components\/chat\/ViaBotTag\.tsx/.test(id)) return 'ViaBotTag';
-            if (/\/components\/chat\/Reactions\.tsx/.test(id)) return 'Reactions';
-            if (/\/components\/chat\/MessageStatus\.tsx/.test(id)) return 'MessageStatus';
-            if (/\/components\/chat\/MediaPreview\.tsx/.test(id)) return 'MediaPreview';
-            if (/\/components\/chat\/VideoPlayer\.tsx/.test(id)) return 'VideoPlayer';
-            if (/\/components\/LazyMedia\.tsx/.test(id)) return 'LazyMedia';
-            if (/\/components\/WallpaperSettingsModal\.tsx/.test(id)) return 'WallpaperSettingsModal';
-            if (/\/components\/ScheduleMessageModal\.tsx/.test(id)) return 'ScheduleMessageModal';
-            if (/\/components\/VideoCallOverlay\.tsx/.test(id)) return 'VideoCallOverlay';
-            if (/\/components\/GroupVideoCallOverlay\.tsx/.test(id)) return 'GroupVideoCallOverlay';
-            if (/\/components\/OnboardingWizard\.tsx/.test(id)) return 'OnboardingWizard';
-            if (/\/components\/ProfileScreen\.tsx/.test(id)) return 'ProfileScreen';
-            if (/\/components\/SanctionScreen\.tsx/.test(id)) return 'SanctionScreen';
-            if (/\/components\/BottomNav\.tsx/.test(id)) return 'BottomNav';
-            if (/\/components\/Sidebar\.tsx/.test(id)) return 'Sidebar';
-            if (/\/components\/ChannelScreen\.tsx/.test(id)) return 'ChannelScreen';
-            if (/\/components\/ContactsScreen\.tsx/.test(id)) return 'ContactsScreen';
-            if (/\/components\/SettingsModal\.tsx/.test(id)) return 'SettingsModal';
-            if (/\/components\/SharedMediaSection\.tsx/.test(id)) return 'SharedMediaSection';
-            if (/\/lib\/p2p\/mediaCall\.ts/.test(id)) return 'mediaCall';
-            if (/\/lib\/p2p\/groupCall\.ts/.test(id)) return 'groupCall';
-            if (/\/lib\/p2p\/fileTransfer\.ts/.test(id)) return 'fileTransfer';
-            if (/\/lib\/p2p\/signaling\.ts/.test(id)) return 'signaling';
-            if (/\/lib\/p2p\/roomChannel\.ts/.test(id)) return 'roomChannel';
-            if (/\/lib\/crypto\//.test(id)) return 'crypto';
-            if (/\/lib\/anon\/signing\.(js|ts)$/.test(id)) return 'signing';
-            if (/\/lib\/anon\//.test(id)) return 'anon';
-            if (/\/lib\/media\//.test(id)) return 'media';
-            if (/\/lib\/notifications\//.test(id)) return 'notifications';
-            if (/\/lib\/social\//.test(id)) return 'social';
-            if (/\/hooks\//.test(id)) return 'hooks';
-            // Locales (loaded on demand)
-            if (/\/locales\//.test(id)) {
-              const match = id.match(/\/locales\/([^\/]+)\.json$/);
-              if (match) return `locale-${match[1]}`;
-              return 'locales';
-            }
-            return undefined;
-          },
+          // Rolldown's default grouping produced the smallest startup payload;
+          // the only thing worth pinning is the tabler icon set, which otherwise
+          // fragments into dozens of single-icon chunks shared by lazy screens.
+          manualChunks: (id: string) =>
+            /node_modules[\\/]@tabler[\\/]icons-react[\\/]/.test(id) ? 'icons' : undefined,
         },
       },
       // Enable minification

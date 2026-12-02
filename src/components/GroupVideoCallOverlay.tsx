@@ -258,10 +258,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         className="fixed bottom-20 right-4 z-50 w-36 h-52 bg-[#12131c] rounded-2xl border-2 border-[var(--nova-accent-color)] shadow-2xl shadow-black/80 overflow-hidden cursor-pointer group animate-in slide-in-from-bottom-5 duration-300 select-none"
       >
         <div className="absolute inset-0">
-          {mp?.screenStream ? (
-            <video ref={expandedVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
-          ) : mp?.stream ? (
-            <video ref={expandedVideoRef} autoPlay playsInline className={`w-full h-full object-cover ${getFilterStyle(activeFilter)}`} />
+          {mp && (mp.screenStream || mp.stream) ? (
+            <video ref={expandedVideoRef} autoPlay playsInline className={`w-full h-full object-cover ${mp.isScreenSharing ? '' : getFilterStyle(activeFilter)}`} />
           ) : mp ? (
             <LazyMedia src={mp.avatar ?? ''} alt={mp.name} eager className={`w-full h-full object-cover ${getFilterStyle(activeFilter)}`} />
           ) : (
@@ -419,8 +417,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
   // Render participant video
   const renderParticipantVideo = (p: GroupCallParticipant, isMain = false, size: 'main' | 'pip' | 'grid' = 'grid') => {
     const isLocal = p.isLocal;
-    const isScreenSharing = p.isScreenSharing && p.screenStream;
-    const stream = isScreenSharing ? p.screenStream : p.stream;
+    const isScreenSharing = p.isScreenSharing;
+    const stream = isScreenSharing ? (p.screenStream ?? p.stream) : p.stream;
 
     const dimensions = {
       main: 'w-full h-full',

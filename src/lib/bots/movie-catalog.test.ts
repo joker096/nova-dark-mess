@@ -23,6 +23,12 @@ function makeSink(): MessageSink & { sent: BotOutgoingMessage[]; edited: string[
     async sendTyping() {
       /* no-op */
     },
+    async sendInvoice() {
+      /* no-op */
+    },
+    async answerPreCheckoutQuery() {
+      /* no-op */
+    },
   };
 }
 

@@ -7,6 +7,59 @@ interface DoodleBackgroundProps {
   intensity?: number; // 20 to 100, default 70
 }
 
+/** Every colour stop declared in a wallpaper's Tailwind-style gradient string. */
+function parseGradientStops(gradientBg: string): string[] {
+  const matches = gradientBg.match(/#[0-9a-fA-F]{3,8}/g);
+  return matches && matches.length >= 2 ? matches : [];
+}
+
+/** Hue-preserving luminance lift, so a wallpaper reads as a tinted surface
+    instead of a shade indistinguishable from the app canvas. */
+function liftColor(stop: string, multiplier: number): string {
+  const hex = stop.trim();
+  const short = /^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/.exec(hex);
+  const long = /^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(hex);
+  let r: number;
+  let g: number;
+  let b: number;
+  if (short) {
+    r = parseInt(short[1] + short[1], 16);
+    g = parseInt(short[2] + short[2], 16);
+    b = parseInt(short[3] + short[3], 16);
+  } else if (long) {
+    r = parseInt(long[1], 16);
+    g = parseInt(long[2], 16);
+    b = parseInt(long[3], 16);
+  } else {
+    return stop;
+  }
+  const clamp = (value: number) =>
+    Math.max(0, Math.min(255, Math.round(value * multiplier)));
+  return `rgb(${clamp(r)}, ${clamp(g)}, ${clamp(b)})`;
+}
+
+/** rgba() with an alpha, for the full-surface accent wash. */
+function withAlpha(color: string, alpha: number): string {
+  const hex = color.trim();
+  const short = /^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/.exec(hex);
+  const long = /^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(hex);
+  let r: number;
+  let g: number;
+  let b: number;
+  if (short) {
+    r = parseInt(short[1] + short[1], 16);
+    g = parseInt(short[2] + short[2], 16);
+    b = parseInt(short[3] + short[3], 16);
+  } else if (long) {
+    r = parseInt(long[1], 16);
+    g = parseInt(long[2], 16);
+    b = parseInt(long[3], 16);
+  } else {
+    return color;
+  }
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
   className = '',
   wallpaperId = 'neon-nebula',
@@ -18,28 +71,74 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
   // Opacity factor based on intensity (0.2 to 1.0)
   const factor = Math.max(0.2, Math.min(1.0, intensity / 100));
   const svgPatternOpacity = (0.15 * factor).toFixed(3);
-  const glowOpacity = (0.16 * factor).toFixed(3);
+
+  // The base gradient is lifted well above black: the palette stops are very
+  // close to the app's own canvas colour, so on their own the wallpaper looked
+  // like flat black with the colour pooled in the corner orbs.
+  const stops = parseGradientStops(selectedConfig.gradientBg);
+  const liftedStops = stops.map((stop) => liftColor(stop, 2.4));
+
+  // One full-bleed accent wash so the wallpaper colour spans the entire
+  // surface rather than sitting in the corner blobs. A gradient wallpaper
+  // declares its own ambient palette; a geometric one only declares an accent
+  // meant for line art, so its wash stays a faint tint instead of repainting
+  // the pattern.
+  const glow = selectedConfig.glowColors;
+  const washColors = glow
+    ? [
+        withAlpha(glow.primary, 0.26 * factor),
+        withAlpha(glow.secondary ?? selectedConfig.accentColor, 0.2 * factor),
+        withAlpha(selectedConfig.accentColor, 0.1 * factor),
+      ]
+    : [
+        withAlpha(selectedConfig.accentColor, 0.1 * factor),
+        withAlpha(selectedConfig.accentColor, 0.08 * factor),
+        withAlpha(selectedConfig.accentColor, 0.05 * factor),
+      ];
+  const accentWash = [
+    `radial-gradient(125% 95% at 16% 10%, ${washColors[0]} 0%, rgba(0, 0, 0, 0) 62%)`,
+    `radial-gradient(115% 90% at 84% 90%, ${washColors[1]} 0%, rgba(0, 0, 0, 0) 64%)`,
+    `radial-gradient(95% 80% at 50% 46%, ${washColors[2]} 0%, rgba(0, 0, 0, 0) 72%)`,
+  ].join(', ');
+
+  const glowOpacity = (0.22 * factor).toFixed(3);
+  const vignetteTop = (0.16 * factor).toFixed(3);
+  const vignetteBottom = (0.3 * factor).toFixed(3);
 
   return (
     <div
       className={`absolute inset-0 pointer-events-none overflow-hidden select-none transition-colors duration-700 ${className}`}
       aria-hidden="true"
     >
-      {/* 1. Underlying Dark Gradient Layer */}
+      {/* 1. Underlying Lifted Gradient Layer — covers the whole surface.
+          The stops are handed over as CSS variables so the light theme can
+          remap them to light surfaces (index.css); an inline background could
+          not be overridden, which left the dark wallpaper in light mode. */}
       <div
         data-theme-wallpaper
         className="absolute inset-0 transition-all duration-700"
-        style={{
-          background: `linear-gradient(to bottom right, ${selectedConfig.gradientBg.replace('from-[', '').replace('via-[', ', ').replace('to-[', ', ').replace(/\]/g, '')})`,
-        }}
+        style={
+          {
+            '--nova-wallpaper-from': liftedStops[0],
+            '--nova-wallpaper-via': liftedStops[1] ?? liftedStops[0],
+            '--nova-wallpaper-to': liftedStops[2] ?? liftedStops[0],
+          } as React.CSSProperties
+        }
       />
 
-      {/* 2. Abstract Gradient Glow Orbs (Fluid Ambient Lighting) */}
+      {/* 2. Full-surface accent wash — carries the wallpaper colour edge to edge */}
+      <div
+        data-theme-wallpaper-wash
+        className="absolute inset-0 transition-opacity duration-700"
+        style={{ backgroundImage: accentWash }}
+      />
+
+      {/* 3. Abstract Gradient Glow Orbs (Fluid Ambient Lighting) */}
       {selectedConfig.category === 'gradients' && selectedConfig.glowColors && (
-        <div className="absolute inset-0 overflow-hidden transition-opacity duration-700">
+        <div className="nova-wallpaper-ambient absolute inset-0 overflow-hidden transition-opacity duration-700">
           {/* Primary Top-Left / Center Glow */}
           <div
-            className="absolute -top-20 -left-20 w-96 h-96 rounded-full blur-[95px] transition-all duration-700"
+            className="absolute -top-32 -left-32 w-[560px] h-[560px] rounded-full blur-[95px] transition-all duration-700"
             style={{
               backgroundColor: selectedConfig.glowColors.primary,
               opacity: glowOpacity,
@@ -49,20 +148,20 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
           {/* Secondary Bottom-Right Glow */}
           {selectedConfig.glowColors.secondary && (
             <div
-              className="absolute -bottom-24 -right-16 w-[420px] h-[420px] rounded-full blur-[110px] transition-all duration-700"
+              className="absolute -bottom-40 -right-24 w-[520px] h-[520px] rounded-full blur-[110px] transition-all duration-700"
               style={{
                 backgroundColor: selectedConfig.glowColors.secondary,
-                opacity: (parseFloat(glowOpacity) * 0.85).toFixed(3),
+                opacity: (parseFloat(glowOpacity) * 0.9).toFixed(3),
               }}
             />
           )}
 
           {/* Central Subtle Ambient Mesh */}
           <div
-            className="absolute top-1/3 left-1/4 w-80 h-80 rounded-full blur-[100px] transition-all duration-700"
+            className="absolute top-1/3 left-1/4 w-[480px] h-[480px] rounded-full blur-[100px] transition-all duration-700"
             style={{
               backgroundColor: selectedConfig.accentColor,
-              opacity: (parseFloat(glowOpacity) * 0.45).toFixed(3),
+              opacity: (parseFloat(glowOpacity) * 0.5).toFixed(3),
             }}
           />
 
@@ -550,7 +649,13 @@ export const DoodleBackground: React.FC<DoodleBackgroundProps> = ({
       )}
 
       {/* 4. Protective Edge Vignette & Top/Bottom Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0b0c10]/35 via-transparent to-[#0b0c10]/60 pointer-events-none" />
+      <div
+        data-theme-wallpaper-vignette
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: `linear-gradient(to bottom, rgba(11, 12, 16, ${vignetteTop}), rgba(11, 12, 16, 0) 42%, rgba(11, 12, 16, ${vignetteBottom}))`,
+        }}
+      />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useCallback, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {IconX as X, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMaximize as Maximize, IconMinimize as Minimize, IconDownload as Download} from '@tabler/icons-react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { LazyMedia } from './LazyMedia';
@@ -32,9 +33,9 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
     closeOnEscape ? onClose : undefined
   );
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       ref={overlayRef}
       tabIndex={-1}
@@ -62,7 +63,8 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

@@ -124,7 +124,9 @@ if (adbError) {
   console.log(`  ! ${adbError}`);
   console.log("    install Android SDK platform-tools or set ADB to the adb binary");
 } else if (ready.length === 0 && notReady.length === 0) {
-  console.log("  none attached — start an emulator or connect a phone with USB debugging enabled");
+  console.log("  ! warning: no device attached");
+  console.log("    start an emulator or connect a phone with USB debugging enabled");
+  console.log("    (not fatal — the port check still decides the exit code)");
 } else {
   for (const device of ready) {
     const details = [device.model, device.emulator ? "emulator" : "", "ready"]

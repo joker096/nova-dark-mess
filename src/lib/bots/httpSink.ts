@@ -120,6 +120,38 @@ export class HttpMessageSink implements MessageSink {
       throw new Error(`Gateway sendTyping failed: ${res.status} ${body}`);
     }
   }
+
+  public async sendInvoice(invoice: {
+    chatId: string;
+    messageId: string;
+    title: string;
+    description: string;
+    payload: string;
+    currency: string;
+    totalAmount: number;
+    providerToken: string;
+    startParameter: string;
+  }): Promise<void> {
+    const res = await this.request('/invoice', {
+      method: 'POST',
+      body: JSON.stringify(invoice),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`Gateway sendInvoice failed: ${res.status} ${body}`);
+    }
+  }
+
+  public async answerPreCheckoutQuery(preCheckoutQueryId: string, ok: boolean, errorMessage: string): Promise<void> {
+    const res = await this.request('/pre-checkout', {
+      method: 'POST',
+      body: JSON.stringify({ preCheckoutQueryId, ok, errorMessage }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`Gateway answerPreCheckoutQuery failed: ${res.status} ${body}`);
+    }
+  }
 }
 
 /**
@@ -142,5 +174,7 @@ export function makeBotSink(bot: {
     del: async () => false,
     answerCallback: async () => void 0,
     sendTyping: async () => void 0,
+    sendInvoice: async () => void 0,
+    answerPreCheckoutQuery: async () => void 0,
   };
 }

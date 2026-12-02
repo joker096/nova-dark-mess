@@ -169,6 +169,7 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
       setLoading,
     }),
     [
+      state,
       updateAppSetting,
       updatePrivacySetting,
       updateSocialPrivacySetting,

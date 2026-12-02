@@ -1,0 +1,42 @@
+{
+  "runs": [
+    {
+      "fcp": 1804,
+      "dcl": 454,
+      "jsFiles": 31,
+      "jsDecodedKB": 1231,
+      "heapMB": 9.5,
+      "longtasksMs": 1229
+    },
+    {
+      "fcp": 1300,
+      "dcl": 317,
+      "jsFiles": 31,
+      "jsDecodedKB": 1231,
+      "heapMB": 9.5,
+      "longtasksMs": 858
+    },
+    {
+      "fcp": 1196,
+      "dcl": 333,
+      "jsFiles": 31,
+      "jsDecodedKB": 1231,
+      "heapMB": 9.5,
+      "longtasksMs": 695
+    }
+  ],
+  "median": {
+    "fcp": 1300,
+    "dcl": 333,
+    "jsFiles": 31,
+    "jsDecodedKB": 1231,
+    "longtasksMs": 858
+  },
+  "screen": "Skip to main content English Welcome to Nova End-to-end enc",
+  "errors": [
+    "The source list for the Content Security Policy directive 'frame-src' contains an invalid source: 'blob:https://mess.cvr.name'. It will be ignored.",
+    "Unable to load PIN protection state: KeychainUnavailableError: Secure key storage is unavailable: Secure storage unavailable: no native keychain in production w",
+    "PAGEERROR KeychainUnavailableError: Secure key storage is unavailable: Secure storage unavailable: no native keychain in production web build"
+  ],
+  "failed": []
+}

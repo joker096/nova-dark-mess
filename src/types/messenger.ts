@@ -338,6 +338,16 @@ export interface ChatMessage {
   botKeyboard?: { text: string; callbackData: string }[][];
   /** Bot identifier that sent this message. */
   botId?: string;
+  /** Invoice attached to a bot message (payment request). */
+  invoice?: {
+    title: string;
+    description: string;
+    currency: string;
+    totalAmount: number;
+    payload: string;
+    providerToken?: string;
+    startParameter?: string;
+  };
 }
 
 export interface ChannelComment {

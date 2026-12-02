@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   IconArrowBackUp as Reply,
@@ -41,7 +42,9 @@ const QuickReactionPicker: React.FC<{
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [onClose]);
 
-  return (
+  // Portalled: inside the message list the picker would be capped by the
+  // list's own stacking context and end up under the header.
+  return createPortal(
     <div
       data-quick-reaction-picker
       style={{
@@ -66,7 +69,8 @@ const QuickReactionPicker: React.FC<{
           </button>
         ))}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

@@ -4310,5 +4310,14 @@
   },
   "wallpaperIntensity": "Wallpaper Intensity",
   "whoSees": "Who can see",
-  "widgets": "Widgets"
+  "widgets": "Widgets",
+  "botPayment": {
+    "payTitle": "Оплата",
+    "amount": "Сумма",
+    "fromBot": "Бот",
+    "balance": "Баланс Stars",
+    "processing": "Оплата...",
+    "payNow": "Оплатить Stars",
+    "insufficientFunds": "Недостаточно Stars"
+  }
 }

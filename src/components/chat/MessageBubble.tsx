@@ -58,6 +58,7 @@ import { LocationBubble } from './LocationBubble';
 import { StickerMedia } from './StickerMedia';
 import { ChatChecklist } from './ChatChecklist';
 import { MessageHoverActions } from './MessageHoverActions';
+import { BotPaymentSheet } from '../bots/BotPaymentSheet';
 import { Avatar } from '../../lib/ui';
 import { translateText, getUserPreferredLanguage } from '../../lib/translation/translate';
 import { secureWipeMessage } from '../../lib/security/secureWipe';
@@ -120,6 +121,7 @@ interface MessageBubbleProps {
   onToggleForwardSelect: (msgId: string) => void;
   onOpenGift: (message: ChatMessage) => void;
   onOpenCollectibleGift: (message: ChatMessage) => void;
+  onPayInvoice: (message: ChatMessage) => void;
   onBotCallback: (botId: string, messageId: string, callbackData: string) => boolean;
   onOpenWebApp: (bId: string, webAppUrl: string) => void;
   onJumpToMessage: (msgId: string) => void;
@@ -199,6 +201,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   onToggleForwardSelect,
   onOpenGift,
   onOpenCollectibleGift,
+  onPayInvoice,
   onBotCallback,
   onOpenWebApp,
   onJumpToMessage,
@@ -256,6 +259,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [swipingMsgId, setSwipingMsgId] = useState<string | null>(null);
   const [viewOnceViewed, setViewOnceViewed] = useState(false);
+  const [payInvoiceOpen, setPayInvoiceOpen] = useState(false);
+  const [pendingInvoiceMsgId, setPendingInvoiceMsgId] = useState<string | null>(null);
   const swipeOffsetRef = useRef(0);
   const isDraggingRef = useRef(false);
   const swipeTriggeredRef = useRef(false);
@@ -544,6 +549,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   }
 
   return (
+    <>
     <div
       id={`msg-${msg.id}`}
       className={`flex flex-col relative transition-all duration-300 ${groupStart ? 'mt-2' : 'mt-0'} ${
@@ -951,6 +957,39 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   busy={false}
                 />
                 <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
+                  {renderMessageStatus(msg)}
+                </div>
+              </div>
+            ) : msg.invoice ? (
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                    <Lock className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
+                    <div className="text-xs text-[var(--nova-text-tertiary)]">{msg.invoice.description}</div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between p-2 bg-[var(--nova-overlay-weak)] rounded-lg border border-[var(--nova-border-subtle)]/50 mb-3">
+                  <span className="text-xs text-[var(--nova-text-secondary)]">Сумма</span>
+                  <span className="text-sm font-bold text-[var(--nova-text-primary)]">
+                    {(msg.invoice.totalAmount / 100).toFixed(2)} {msg.invoice.currency}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingInvoiceMsgId(msg.id);
+                    setPayInvoiceOpen(true);
+                  }}
+                  disabled={!msg.botId}
+                  className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                >
+                  Оплатить
+                </button>
+                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
@@ -1559,6 +1598,38 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
+            ) : msg.invoice ? (
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[92%] shadow-xl shadow-black/40">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                    <Lock className="w-5 h-5 text-orange-400" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
+                    <div className="text-xs text-[var(--nova-text-tertiary)]">{msg.invoice.description}</div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between p-2 bg-[var(--nova-overlay-weak)] rounded-lg border border-[var(--nova-border-subtle)]/50 mb-3">
+                  <span className="text-xs text-[var(--nova-text-secondary)]">Сумма</span>
+                  <span className="text-sm font-bold text-[var(--nova-text-primary)]">
+                    {(msg.invoice.totalAmount / 100).toFixed(2)} {msg.invoice.currency}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingInvoiceMsgId(msg.id);
+                    setPayInvoiceOpen(true);
+                  }}
+                  disabled={!msg.botId}
+                  className="w-full py-2.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] font-semibold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                >
+                  Оплатить
+                </button>
+                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                  <span>{formatMsgTime(msg)}</span>
+                </div>
+              </div>
             ) : msg.sticker ? (
               <div className="relative group/sticker flex flex-col items-start my-1">
                 {msg.replyTo && (
@@ -1796,6 +1867,30 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
         </div>
       </div>
     </div>
+
+    {payInvoiceOpen && pendingInvoiceMsgId === msg.id && msg.invoice && msg.botId && (
+      <BotPaymentSheet
+        isOpen={payInvoiceOpen}
+        onClose={() => {
+          setPayInvoiceOpen(false);
+          setPendingInvoiceMsgId(null);
+        }}
+        onPaymentComplete={(amount, currency) => {
+          setPayInvoiceOpen(false);
+          setPendingInvoiceMsgId(null);
+          onPayInvoice(msg);
+        }}
+        invoice={{
+          title: msg.invoice.title,
+          description: msg.invoice.description,
+          currency: msg.invoice.currency,
+          totalAmount: msg.invoice.totalAmount,
+          payload: msg.invoice.payload,
+          botName: msg.senderName ?? '',
+        }}
+      />
+    )}
+    </>
   );
 };
 

@@ -27,6 +27,7 @@ import {
   creatives,
   calculateAdTax, calculateNetRevenue,
   checkBloggerRegistry, updateBloggerRegistryStatus, getBloggerRegistryStatus,
+  payoutAccounts,
 } from './store.js';
 import {
   runAuction,
@@ -91,13 +92,13 @@ async function runPayoutCron() {
     const cutoff = now - holdMs;
 
     // Get all channels with verified payout accounts
-    const accounts = require('./store.js').payoutAccounts.list().filter(a => a.status === 'verified');
+    const accounts = payoutAccounts.list().filter(a => a.status === 'verified');
 
     for (const account of accounts) {
       const channelId = account.channel_id;
 
       // Find last payout for this channel to determine period_from
-      const payouts = require('./store.js').listPayoutsByChannel(channelId);
+      const payouts = listPayoutsByChannel(channelId);
       const lastPayout = payouts.length > 0 ? payouts.reduce((latest, p) => p.period_to > latest.period_to ? p : latest) : null;
 
       const periodFrom = lastPayout ? lastPayout.period_to : 0;
@@ -106,8 +107,8 @@ async function runPayoutCron() {
       if (periodFrom >= periodTo) continue; // Already paid up to cutoff
 
       // Calculate revenue in this period
-      const stats = require('./store.js').getImpressionStats(channelId, periodFrom, periodTo);
-      const campaigns = require('./store.js').listCampaignsByChannel(channelId);
+      const stats = getImpressionStats(channelId, periodFrom, periodTo);
+      const campaigns = listCampaignsByChannel(channelId);
       const cpmByCampaign = new Map(campaigns.map(c => [c.id, c.winning_cpm_cents || c.cpm_cents || 0]));
 
       let revenueCents = 0;
@@ -120,7 +121,7 @@ async function runPayoutCron() {
 
       if (payoutCents >= PAYOUT_MIN_CENTS) {
         try {
-          const payout = require('./store.js').createPayout({
+          const payout = createPayout({
             channel_id: channelId,
             account_id: account.id,
             period_from: periodFrom,

@@ -209,74 +209,74 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         </div>
       </SettingsSection>
 
-      {!editingFolder && (
-        <SettingsSection
-          title={t('foldersObj.chatsLabel')}
-          description={t('foldersObj.chatsDesc')}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] text-[var(--nova-text-muted)]">
-              {t('foldersObj.includedChats', { selected: selectedChatIds.length, total: chats.length })}
-            </span>
-            <div className="flex gap-1" role="group" aria-label={t('foldersObj.filterChats')}>
-              <NovaIconButton
-                icon={<User className="w-3.5 h-3.5" />}
-                label={t('foldersObj.directChats')}
-                onClick={selectOnlyDirect}
-                size={32}
-              />
-              <NovaIconButton
-                icon={<Users className="w-3.5 h-3.5" />}
-                label={t('foldersObj.groups')}
-                onClick={selectOnlyGroups}
-                size={32}
-              />
-              <NovaIconButton
-                icon={<Radio className="w-3.5 h-3.5" />}
-                label={t('foldersObj.channels')}
-                onClick={selectOnlyChannels}
-                size={32}
-              />
-            </div>
+      {/* Chat membership is editable both on create and on edit — the
+          "Manage folder chats" entry point relies on it. */}
+      <SettingsSection
+        title={t('foldersObj.chatsLabel')}
+        description={t('foldersObj.chatsDesc')}
+      >
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[11px] text-[var(--nova-text-muted)]">
+            {t('foldersObj.includedChats', { selected: selectedChatIds.length, total: chats.length })}
+          </span>
+          <div className="flex gap-1" role="group" aria-label={t('foldersObj.filterChats')}>
+            <NovaIconButton
+              icon={<User className="w-3.5 h-3.5" />}
+              label={t('foldersObj.directChats')}
+              onClick={selectOnlyDirect}
+              size={32}
+            />
+            <NovaIconButton
+              icon={<Users className="w-3.5 h-3.5" />}
+              label={t('foldersObj.groups')}
+              onClick={selectOnlyGroups}
+              size={32}
+            />
+            <NovaIconButton
+              icon={<Radio className="w-3.5 h-3.5" />}
+              label={t('foldersObj.channels')}
+              onClick={selectOnlyChannels}
+              size={32}
+            />
           </div>
-          <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar">
-            {chats.map((chat) => {
-              const isChecked = selectedChatIds.includes(chat.id);
-              const ChatIconComp = getChatIcon(chat);
-              return (
-                <label
-                  key={chat.id}
-                  className="flex items-center gap-2 p-2 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30 cursor-pointer transition"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center shrink-0">
-                    <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
-                  </div>
-                  <div className="truncate flex-1 min-w-0">
-                    <p className="text-sm font-medium text-[var(--nova-text-primary)] truncate">{chat.name}</p>
-                    <p className="text-[11px] text-[var(--nova-text-muted)] truncate">
-                      {chat.type === 'channel'
-                        ? t('foldersObj.chatTypeChannel')
-                        : chat.type === 'group'
-                        ? t('foldersObj.chatTypeGroup')
-                        : t('foldersObj.chatTypeDirect')}
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={(e) => {
-                      e.stopPropagation();
-                      _toggleChatSelection(chat.id);
-                    }}
-                    className="w-4 h-4 rounded border-[var(--nova-border-color)] text-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/30 focus:ring-offset-2 focus:ring-offset-[var(--nova-surface)] cursor-pointer transition shrink-0"
-                    aria-label={t('foldersObj.includeChat', { name: chat.name })}
-                  />
-                </label>
-              );
-            })}
-          </div>
-        </SettingsSection>
-      )}
+        </div>
+        <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar">
+          {chats.map((chat) => {
+            const isChecked = selectedChatIds.includes(chat.id);
+            const ChatIconComp = getChatIcon(chat);
+            return (
+              <label
+                key={chat.id}
+                className="flex items-center gap-2 p-2 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color)]/30 cursor-pointer transition"
+              >
+                <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center shrink-0">
+                  <ChatIconComp className="w-4 h-4 text-[var(--nova-accent-color)]" />
+                </div>
+                <div className="truncate flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[var(--nova-text-primary)] truncate">{chat.name}</p>
+                  <p className="text-[11px] text-[var(--nova-text-muted)] truncate">
+                    {chat.type === 'channel'
+                      ? t('foldersObj.chatTypeChannel')
+                      : chat.type === 'group'
+                      ? t('foldersObj.chatTypeGroup')
+                      : t('foldersObj.chatTypeDirect')}
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={(e) => {
+                    e.stopPropagation();
+                    _toggleChatSelection(chat.id);
+                  }}
+                  className="w-4 h-4 rounded border-[var(--nova-border-color)] text-[var(--nova-accent-color)] focus:ring-2 focus:ring-[var(--nova-accent-color)]/30 focus:ring-offset-2 focus:ring-offset-[var(--nova-surface)] cursor-pointer transition shrink-0"
+                  aria-label={t('foldersObj.includeChat', { name: chat.name })}
+                />
+              </label>
+            );
+          })}
+        </div>
+      </SettingsSection>
 
       <div className="pt-2 flex gap-2">
         <button

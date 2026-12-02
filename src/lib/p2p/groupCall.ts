@@ -390,6 +390,30 @@ export class GroupCallManager {
     return channel;
   }
 
+  /**
+   * Attach the local camera/mic to a peer connection, swapping in the screen
+   * track when a broadcast is active. Used for both initial offers and late
+   * joiners so everybody sees the same active presentation.
+   */
+  private async attachLocalMediaToChannel(channel: P2PMessengerChannel): Promise<void> {
+    if (this.localStream) {
+      channel.attachLocalStream(this.localStream);
+    }
+
+    if (!this.isScreenSharing || !this.localScreenStream) return;
+
+    const pc = (channel as any).pc as RTCPeerConnection | null;
+    const videoTrack = this.localScreenStream.getVideoTracks()[0];
+    if (!pc || !videoTrack) return;
+
+    const sender = pc.getSenders().find((s: RTCRtpSender) => s.track?.kind === 'video');
+    if (sender) {
+      await sender.replaceTrack(videoTrack);
+    } else {
+      pc.addTrack(videoTrack, this.localScreenStream);
+    }
+  }
+
   private getOrCreatePeerConnection(peerFingerprint: string): RTCPeerConnection {
     const _channel = this.getOrCreateChannel(peerFingerprint);
     // Access the internal peer connection - we'll need to add a getter or use the channel's methods
@@ -405,11 +429,10 @@ export class GroupCallManager {
                       state.status === 'failed' ? 'failed' : 'connecting';
     this.updateParticipant(peerFingerprint, { connectionStatus: newStatus });
 
-    if (state.status === 'connected' && this.localStream) {
-      // Attach local stream to this peer connection
+    if (state.status === 'connected' && (this.localStream || this.localScreenStream)) {
       const channel = this.channels.get(peerFingerprint);
       if (channel) {
-        channel.attachLocalStream(this.localStream);
+        void this.attachLocalMediaToChannel(channel);
       }
     }
   }
@@ -545,6 +568,13 @@ export class GroupCallManager {
         if (isHost && this.isRecording && !this.mediaRecorder) {
           this.applyRecordingState(false);
         }
+      } else if (msg.type === 'group-call-screen-share') {
+        const payload = msg.payload as { sharing?: boolean };
+        const participant = this.participants.get(peerFingerprint);
+        if (participant) {
+          participant.isScreenSharing = !!payload.sharing;
+          this.emitParticipantsChange();
+        }
       }
     } catch (error) {
       console.error('[GroupCall] Signaling error:', error);
@@ -557,6 +587,7 @@ export class GroupCallManager {
     const pc = (channel as any).pc; // Access internal PC - we need to expose this
     if (!pc) return;
 
+    await this.attachLocalMediaToChannel(channel);
     await pc.setRemoteDescription(offer);
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
@@ -589,10 +620,8 @@ export class GroupCallManager {
     const pc = (channel as any).pc;
     if (!pc) return;
 
-    // Attach local stream if we have one
-    if (this.localStream) {
-      channel.attachLocalStream(this.localStream);
-    }
+    // Attach local stream (and the active screen track) if we have one
+    await this.attachLocalMediaToChannel(channel);
 
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
@@ -760,8 +789,15 @@ export class GroupCallManager {
         const sender = pc.getSenders().find((s: RTCRtpSender) => s.track?.kind === 'video');
         if (sender && videoTrack) {
           await sender.replaceTrack(videoTrack);
+        } else if (videoTrack) {
+          pc.addTrack(videoTrack, screenStream);
         }
       }
+
+      await this.sendSignalingToAll('group-call-screen-share', {
+        sharing: true,
+        fingerprint: this.options.localFingerprint,
+      });
 
       // Handle screen share end
       videoTrack?.addEventListener('ended', () => {
@@ -781,23 +817,25 @@ export class GroupCallManager {
     this.localScreenStream = null;
     this.isScreenSharing = false;
 
-    // Restore camera track
-    if (this.localStream) {
-      const videoTrack = this.localStream.getVideoTracks()[0];
-      for (const [_fingerprint, channel] of this.channels) {
-        const pc = (channel as any).pc;
-        if (!pc) continue;
+    // Restore camera track (or detach video when the call has no camera)
+    const videoTrack = this.localStream?.getVideoTracks()[0];
+    for (const [_fingerprint, channel] of this.channels) {
+      const pc = (channel as any).pc;
+      if (!pc) continue;
 
-        const sender = pc.getSenders().find((s: RTCRtpSender) => s.track?.kind === 'video');
-        if (sender && videoTrack) {
-          await sender.replaceTrack(videoTrack);
-        }
+      const sender = pc.getSenders().find((s: RTCRtpSender) => s.track?.kind === 'video');
+      if (sender) {
+        await sender.replaceTrack(videoTrack ?? null);
       }
     }
 
     this.updateParticipant(this.options.localFingerprint, {
       screenStream: undefined,
       isScreenSharing: false,
+    });
+    await this.sendSignalingToAll('group-call-screen-share', {
+      sharing: false,
+      fingerprint: this.options.localFingerprint,
     });
     if (this.isRecording) {
       this.connectRecordingSourcesFor(this.options.localFingerprint);

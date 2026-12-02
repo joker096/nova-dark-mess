@@ -24,6 +24,77 @@ vi.mock('./hooks/useSecurity', () => ({
     identity: { fingerprint: 'test-fingerprint' },
   }),
 }));
+vi.mock('./context/SettingsContext', () => ({
+  useSettings: () => ({
+    state: {
+      app: {
+        wallpaperId: 'neon-nebula',
+        wallpaperIntensity: 70,
+        accentColor: 'orange',
+        theme: 'dark',
+        fontSize: 'medium',
+        language: 'en',
+        reduceMotion: false,
+        showAvatars: true,
+        showStories: true,
+        compactMode: false,
+      },
+      privacy: {
+        metadataMinimization: false,
+        presenceSharing: false,
+        presenceHashing: true,
+        presenceTtl: 'normal',
+        webrtcRelayOnly: false,
+        relayEndpoints: [],
+        turnServers: [],
+        torEnabled: false,
+        torSocksPort: 9050,
+        analyticsConsent: false,
+        crashReports: false,
+        defaultDisappearingTimer: 0,
+      },
+      socialPrivacy: {
+        lastSeen: 'contacts',
+        profilePhoto: 'contacts',
+        calls: 'contacts',
+        groupsAndChannels: 'contacts',
+        phoneNumber: 'nobody',
+        status: 'contacts',
+      },
+      notifications: {
+        enabled: true,
+        sound: true,
+        vibration: true,
+        preview: true,
+        groupMentions: true,
+        keywords: [],
+      },
+      calls: {
+        hideIp: false,
+        videoQuality: 'high',
+        noiseCancellation: true,
+      },
+      data: {
+        autoDownloadMedia: 'wifi',
+        mediaQuality: 'high',
+        keepMedia: '30d',
+        clearCache: false,
+      },
+      advanced: {
+        debugMode: false,
+        experimentalFeatures: false,
+      },
+    },
+    updateAppSettings: vi.fn(),
+    updatePrivacySettings: vi.fn(),
+    updateSocialPrivacySettings: vi.fn(),
+    updateNotificationSettings: vi.fn(),
+    updateCallSettings: vi.fn(),
+    updateDataSettings: vi.fn(),
+    updateAdvancedSettings: vi.fn(),
+    resetSettings: vi.fn(),
+  }),
+}));
 
 const capturedRef: { current: { openFolderModal: () => void } | null } = { current: null };
 
@@ -213,8 +284,10 @@ describe('App - desktop navigation rail', () => {
     expect(maps.every((node) => node.closest('[data-keepalive="hidden"]'))).toBe(true);
   });
 
-  it('keeps the chat list mounted under the channel list on the Channels screen', () => {
+  it('keeps the chat list mounted under the channel list on the Channels screen', async () => {
     render(<App />);
+    // Wait for initial lazy chunks to mount
+    await screen.findAllByTestId('chats-screen');
     fireEvent.click(screen.getAllByRole('button', { name: 'common.channels' })[0]);
 
     expect(screen.getAllByTestId('chats-screen').length).toBeGreaterThan(0);
