@@ -293,10 +293,120 @@ export default defineConfig(({ mode, command }) => {
           chunkFileNames: 'assets/[name]-[hash].js',
           entryFileNames: 'assets/[name]-[hash].js',
           assetFileNames: 'assets/[name]-[hash].[ext]',
-          // Chunk grouping is left to Rolldown. Pinning @tabler/icons-react into
-          // one shared chunk made the entry pull every icon used anywhere in the
-          // app: unpinned, the shell ships only its own icons (~95 KB less on
-          // startup) and lazy screens fetch theirs on navigation.
+          // Manual chunk splitting for better caching and smaller initial payload
+          manualChunks: (id: string) => {
+            // Tabler icons - single chunk
+            if (/node_modules[\\/]@tabler[\\/]icons-react[\\/]/.test(id)) {
+              return 'icons';
+            }
+            // i18next - separate chunk
+            if (/node_modules[\\/]i18next[\\/]/.test(id) || /node_modules[\\/]react-i18next[\\/]/.test(id)) {
+              return 'i18n';
+            }
+            // React core - separate chunk
+            if (/node_modules[\\/]react[\\/]/.test(id) || /node_modules[\\/]react-dom[\\/]/.test(id)) {
+              return 'react-vendor';
+            }
+            // Tauri API - separate chunk
+            if (/node_modules[\\/]@tauri-apps[\\/]api[\\/]/.test(id)) {
+              return 'tauri';
+            }
+            // Crypto libraries (noble) - separate chunk
+            if (/node_modules[\\/]@noble[\\/]/.test(id)) {
+              return 'crypto';
+            }
+            // State management
+            if (/node_modules[\\/]zustand[\\/]/.test(id)) {
+              return 'state';
+            }
+            // UI libraries
+            if (/node_modules[\\/]@radix-ui[\\/]/.test(id)) {
+              return 'radix';
+            }
+            // Date/time
+            if (/node_modules[\\/]date-fns[\\/]/.test(id)) {
+              return 'date-fns';
+            }
+            // Heavy utility libraries
+            if (/node_modules[\\/]lodash[\\/]/.test(id)) {
+              return 'lodash';
+            }
+            // Screens - lazy load separately
+            if (/src[\\/]components[\\/]ChatScreen\.tsx/.test(id)) {
+              return 'screen-chat';
+            }
+            if (/src[\\/]components[\\/]AnonymousMessengerScreen\.tsx/.test(id)) {
+              return 'screen-anon';
+            }
+            if (/src[\\/]components[\\/]MeshMap\.tsx/.test(id)) {
+              return 'screen-meshmap';
+            }
+            if (/src[\\/]components[\\/]ChannelScreen\.tsx/.test(id)) {
+              return 'screen-channel';
+            }
+            if (/src[\\/]components[\\/]ChatsScreen\.tsx/.test(id)) {
+              return 'screen-chats';
+            }
+            if (/src[\\/]components[\\/]DocumentsScreen\.tsx/.test(id)) {
+              return 'screen-docs';
+            }
+            if (/src[\\/]components[\\/]SettingsModalTabbed\.tsx/.test(id)) {
+              return 'screen-settings';
+            }
+            if (/src[\\/]components[\\/]ProfileScreen\.tsx/.test(id)) {
+              return 'screen-profile';
+            }
+            if (/src[\\/]components[\\/]AnalyticsScreen\.tsx/.test(id)) {
+              return 'screen-analytics';
+            }
+            if (/src[\\/]components[\\/]RewardsScreen\.tsx/.test(id)) {
+              return 'screen-rewards';
+            }
+            if (/src[\\/]components[\\/]SitesScreen\.tsx/.test(id)) {
+              return 'screen-sites';
+            }
+            if (/src[\\/]components[\\/]OnboardingWizard\.tsx/.test(id)) {
+              return 'screen-onboarding';
+            }
+            // Crypto modules
+            if (/src[\\/]lib[\\/]crypto/.test(id)) {
+              return 'lib-crypto';
+            }
+            // P2P modules
+            if (/src[\\/]lib[\\/]p2p/.test(id)) {
+              return 'lib-p2p';
+            }
+            // Bots modules
+            if (/src[\\/]lib[\\/]bots/.test(id)) {
+              return 'lib-bots';
+            }
+            // Collab modules
+            if (/src[\\/]lib[\\/]collab/.test(id)) {
+              return 'lib-collab';
+            }
+            // Network/privacy modules
+            if (/src[\\/]lib[\\/]network/.test(id) || /src[\\/]lib[\\/]privacy/.test(id)) {
+              return 'lib-network';
+            }
+            // Storage modules
+            if (/src[\\/]lib[\\/]storage/.test(id)) {
+              return 'lib-storage';
+            }
+            // UI components
+            if (/src[\\/]lib[\\/]ui/.test(id)) {
+              return 'lib-ui';
+            }
+            // Hooks
+            if (/src[\\/]hooks/.test(id)) {
+              return 'hooks';
+            }
+            // Context
+            if (/src[\\/]context/.test(id)) {
+              return 'context';
+            }
+            // Default: let Rolldown decide
+            return undefined;
+          },
         },
       },
       // Enable minification
