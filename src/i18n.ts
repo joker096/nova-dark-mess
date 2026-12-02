@@ -27,6 +27,15 @@ const localeLoaders: Record<string, () => Promise<{ default: Record<string, unkn
   ja: () => import('./locales/ja.json'),
   ko: () => import('./locales/ko.json'),
   hi: () => import('./locales/hi.json'),
+  'zh-TW': () => import('./locales/zh-TW.json'),
+  bn: () => import('./locales/bn.json'),
+  hu: () => import('./locales/hu.json'),
+  cs: () => import('./locales/cs.json'),
+  sk: () => import('./locales/sk.json'),
+  ro: () => import('./locales/ro.json'),
+  el: () => import('./locales/el.json'),
+  bg: () => import('./locales/bg.json'),
+  sl: () => import('./locales/sl.json'),
 };
 
 // Initialize from unified store if available, otherwise localStorage fallback
