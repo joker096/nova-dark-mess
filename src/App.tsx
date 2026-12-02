@@ -78,36 +78,31 @@ const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
 
-// Chunks for the on-demand screens are fetched while the app is idle, so a tap
-// on Profile/Settings/Channels/Chat never waits on a network round trip before
-// the first frame of the new screen can render.
+/**
+ * True on devices where speculative work costs more than it saves: data-saver
+ * mode, a 2G link, or a phone with little RAM (Android WebView reports it).
+ */
+const isConstrainedDevice = () => {
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean; effectiveType?: string };
+  };
+  if (nav.connection?.saveData) return true;
+  if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') {
+    return true;
+  }
+  return typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4;
+};
+
+// Only the tab the user lands on after onboarding is worth warming up. The
+// other lazy screens are far heavier (ChatScreen ~570 KB, AnonymousMessenger
+// ~670 KB, MeshMap, Settings) and most sessions never open them, so fetching
+// them all up front burned startup CPU and memory for nothing on phones.
 const preloadScreenChunks = () => {
-  const loaders: Array<() => Promise<unknown>> = [
-    () => import('./components/ChatsScreen'),
-    () => import('./components/ChatScreen'),
-    () => import('./components/ChannelScreen'),
-    () => import('./components/ProfileScreen'),
-    () => import('./components/SettingsModalOptimized'),
-    () => import('./components/AnonymousMessengerScreen'),
-    () => import('./components/AnalyticsScreen'),
-    () => import('./features/sites/SitesScreen'),
-  ];
-  let next = 0;
-  const schedule = () => {
-    if (next >= loaders.length) return;
-    if (typeof window.requestIdleCallback === 'function') {
-      window.requestIdleCallback(step, { timeout: 2_000 });
-    } else {
-      window.setTimeout(step, 200);
-    }
-  };
-  const step = () => {
-    const loader = loaders[next++];
-    if (loader) {
-      void loader().finally(schedule);
-    }
-  };
-  schedule();
+  if (isConstrainedDevice()) return;
+  void import('./components/ChatsScreen').catch(() => {
+    /* prefetch is best-effort */
+  });
 };
 
 const ScreenFallback: React.FC = () => (

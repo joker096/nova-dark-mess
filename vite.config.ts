@@ -213,9 +213,11 @@ export default defineConfig(({ mode, command }) => {
     },
     build: {
       cssCodeSplit: true,
-      modulePreload: {
-        polyfill: true,
-      },
+      // Vite emits <link rel=modulepreload> for every dynamic import of the
+      // entry chunk, which made startup fetch all heavy screens (ChatScreen,
+      // AnonymousMessenger, MeshMap, ...). The screens are lazy on purpose;
+      // their chunks load on navigation instead of blocking first paint.
+      modulePreload: false,
       // Prevent externalization of @tauri-apps/api and its submodules
       // They should be bundled, not externalized
       noExternal: ['@tauri-apps/api'],
