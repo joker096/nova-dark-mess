@@ -65,6 +65,7 @@ import { secureWipeMessage } from '../../lib/security/secureWipe';
 import { markMessageViewed } from '../../lib/messaging/messageLifecycle';
 import { dbInstance } from '../../lib/storage/db';
 import { PREMIUM_THEMES, EMOJI_OPTIONS } from './constants';
+import { ReactionBurst } from '../../lib/ui/ReactionBurst';
 
 interface MessageBubbleProps {
   msg: ChatMessage;
