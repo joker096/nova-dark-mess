@@ -1021,6 +1021,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                           onOpenThread(msg.replyTo!.id);
                         }}
                         className="flex items-center gap-1 px-2 py-1 nova-caption font-medium text-[var(--nova-accent-color)] hover:text-white hover:bg-[var(--nova-accent-color)]/20 rounded-lg transition shrink-0"
+                        aria-label={t('chat.viewThread', { defaultValue: 'View thread' })}
                         title={t('chat.viewThread', { defaultValue: 'View thread' })}
                       >
                         <Reply className="w-3 h-3" />

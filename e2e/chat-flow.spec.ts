@@ -327,18 +327,31 @@ test.describe('Thread/Reply Flow', () => {
       await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
       await page.waitForTimeout(3000);
       
-      // Find a message with replies
-      const replyButton = page.getByRole('button', { name: /repl|thread/i }).first();
-      if (await replyButton.isVisible({ timeout: 5000 })) {
-        await replyButton.click();
+      // Find the "View thread" button on a message that has a reply
+      const viewThreadButton = page.getByRole('button', { name: 'View thread' }).first();
+      if (await viewThreadButton.isVisible({ timeout: 5000 })) {
+        console.log('View thread button found, clicking...');
+        await viewThreadButton.click();
+        console.log('View thread button clicked');
         
         // Thread sidebar should open - wait longer for animation
-        await page.waitForTimeout(500);
-        await expect(page.getByRole('dialog')).toBeVisible({ timeout: 5000 });
-        await expect(page.getByText(/thread|repl/i)).toBeVisible({ timeout: 3000 });
+        await page.waitForTimeout(1000);
+        const dialog = page.getByRole('dialog');
+        const isVisible = await dialog.isVisible({ timeout: 5000 }).catch(() => false);
+        console.log('Dialog visible:', isVisible);
         
-        // Close
-        await page.keyboard.press('Escape');
+        if (isVisible) {
+          await expect(dialog).toBeVisible({ timeout: 5000 });
+          await expect(page.getByText(/thread|repl/i)).toBeVisible({ timeout: 3000 });
+          
+          // Close
+          await page.keyboard.press('Escape');
+        } else {
+          // Debug: check what's on screen
+          const bodyText = await page.locator('body').textContent();
+          console.log('Body text:', bodyText?.slice(0, 500));
+          throw new Error('Thread dialog did not open');
+        }
       }
     }
   });
