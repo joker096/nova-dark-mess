@@ -106,7 +106,7 @@ function ToastCard({
   return (
     <div
       role="status"
-      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border ${tone} bg-[var(--nova-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--nova-text-primary)] shadow-[var(--nova-shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150`}
+      className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border ${tone} bg-[var(--nova-surface)]/[0.96] px-3.5 py-2.5 text-[13px] text-[var(--nova-text-primary)] shadow-[var(--nova-shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150 will-change-transform will-change-opacity`}
     >
       <span className="flex-1 min-w-0 break-words">{toast.message}</span>
       {toast.undo && (

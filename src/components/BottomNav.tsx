@@ -304,7 +304,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <div className="relative grid grid-cols-5 items-center h-[58px] px-1">
           {/* Animated active tab indicator */}
           <div
-            className="absolute bottom-0 left-0 h-[3px] w-1/5 rounded-t-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)]"
+            className="absolute bottom-0 left-0 h-[3px] w-1/5 rounded-t-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)] will-change-transform"
             style={{
               transform: `translateX(${tabs.findIndex(t => t.id === activeTab) * 100}%)`,
             }}
