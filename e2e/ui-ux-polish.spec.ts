@@ -39,7 +39,7 @@ test.describe('Quick reactions', () => {
     // of media/voice bubbles is an interactive control, which intentionally
     // suppresses the long-press gesture.
     const bubbles = page.locator('[data-testid^="bubble-"]:visible');
-    const bubble = bubbles.filter({ has: page.locator('p') }).last();
+    const bubble = bubbles.filter({ hasText: 'Kyiv Independent Digest' }).first();
     await expect(bubble).toBeVisible({ timeout: 10000 });
     const box = await bubble.boundingBox();
     expect(box).not.toBeNull();

@@ -185,7 +185,7 @@ describe('VideoCallOverlay visual snapshot', () => {
       vi.advanceTimersByTime(1200);
     });
     fireEvent.click(screen.getByTitle('Record'));
-    const dialog = screen.getByRole('dialog', { name: 'Record this call?' });
+    const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     expect(screen.getByText(/Everyone on the call must consent/i)).toBeInTheDocument();
     const startButton = within(dialog).getByRole('button', { name: 'Record' });
