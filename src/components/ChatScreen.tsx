@@ -77,6 +77,10 @@ const MiniAppIframe = React.lazy(() => import('./MiniAppIframe').then(m => ({ de
 const StickerPickerDrawer = React.lazy(() => import('./chat/StickerPickerDrawer').then(m => ({ default: m.StickerPickerDrawer })));
 const GiftPickerModal = React.lazy(() => import('./chat/GiftPickerModal').then(m => ({ default: m.GiftPickerModal })));
 const CollectibleGiftPicker = React.lazy(() => import('./chat/CollectibleGiftPicker').then(m => ({ default: m.CollectibleGiftPicker })));
+
+// Per-chat reading position kept for the session so returning to a chat (back
+// navigation, tab switch, deep link) restores the message the user was reading.
+const CHAT_SCROLL_STORAGE_KEY = (chatId: string) => `nova:chat-scroll:${chatId}`;
 const OccasionEffect = React.lazy(() => import('./chat/OccasionEffect').then(m => ({ default: m.OccasionEffect })));
 const LocationPickerModal = React.lazy(() => import('./LocationPickerModal').then(m => ({ default: m.LocationPickerModal })));
 const SharedMediaSection = React.lazy(() => import('./SharedMediaSection').then(m => ({ default: m.SharedMediaSection })));
