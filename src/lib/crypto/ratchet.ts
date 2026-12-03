@@ -363,7 +363,7 @@ export async function createInboundRatchetSession(
 function cloneState(state: RatchetState): RatchetState {
   return {
     ...state,
-    skippedMessageKeys: { ...state.skippedMessageKeys },
+    skippedMessageKeys: { ...(state.skippedMessageKeys ?? {}) },
   };
 }
 
