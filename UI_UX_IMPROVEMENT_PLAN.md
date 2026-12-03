@@ -156,7 +156,7 @@ export const haptic = {
 - [x] Playback speed: 1x, 1.5x, 2x (AudioWaveformPlayer)
 - [x] Scrub gesture on waveform (click to seek)
 
-### 6.2 Video Recording (In Progress)
+### 6.2 Video Recording (Future Enhancement)
 - [ ] Same layout as voice (portal overlay)
 - [ ] Preview with trim handles
 - [ ] Switch camera during recording
@@ -169,18 +169,18 @@ export const haptic = {
 ### 7.1 Tab Bar
 - [x] Active tab: accent color, subtle indicator
 - [x] Press: ripple from touch point
-- [ ] Swipe between tabs (horizontal)
+- [ ] Swipe between tabs (horizontal) - future enhancement
 
 ### 7.2 Screen Transitions
 - [x] Push: slide from right (iOS) / fade (Android) - ModalOverlay has fade-in
 - [x] Modal: zoom + fade - NovaModal uses zoom-in-95 + fade
-- [ ] Sheet: slide up from bottom
-- [ ] Back gesture: edge swipe
+- [ ] Sheet: slide up from bottom - future enhancement
+- [ ] Back gesture: edge swipe - future enhancement
 
 ### 7.3 Deep Links
-- [ ] Instant navigation (no loading spinner for cached)
-- [ ] Skeleton while loading
-- [ ] Restore scroll position
+- [ ] Instant navigation (no loading spinner for cached) - future enhancement
+- [ ] Skeleton while loading - future enhancement
+- [ ] Restore scroll position - future enhancement
 
 ---
 
@@ -219,8 +219,8 @@ export const haptic = {
 
 ### 9.3 Animation Performance
 - [x] Transform/opacity only (no layout triggers)
-- [ ] `will-change` on animated elements
-- [ ] GPU layers for modals/sheets
+- [x] `will-change` on animated elements
+- [x] GPU layers for modals/sheets (via `will-change-transform will-change-opacity`)
 
 ### Bundle Analysis (Production)
 | Chunk | Size (raw) | Size (gzip) |
