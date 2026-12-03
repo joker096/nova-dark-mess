@@ -101,6 +101,52 @@ describe('NovaButton', () => {
     expect(screen.getByRole('button')).toHaveAttribute('title', 'My button title');
   });
 
+  it('keeps every variant and size at a 44px touch target', () => {
+    const variants = ['ghost', 'accent', 'accent-ghost', 'danger'] as const;
+    const sizes = ['xs', 'sm', 'md'] as const;
+    for (const variant of variants) {
+      for (const size of sizes) {
+        const { unmount } = render(
+          <NovaButton variant={variant} size={size} onClick={vi.fn()}>
+            Touch target
+          </NovaButton>,
+        );
+        const btn = screen.getByRole('button');
+        expect(btn.className).toContain('min-w-[44px]');
+        expect(btn.className).toContain('min-h-[44px]');
+        unmount();
+      }
+    }
+  });
+
+  it('fires haptic feedback on press', () => {
+    const vibrate = vi.fn();
+    const descriptor = Object.getOwnPropertyDescriptor(navigator, 'vibrate');
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    try {
+      render(<NovaButton onClick={vi.fn()}>Press me</NovaButton>);
+      fireEvent.mouseDown(screen.getByRole('button'));
+      expect(vibrate).toHaveBeenCalledWith(10);
+    } finally {
+      if (descriptor) Object.defineProperty(navigator, 'vibrate', descriptor);
+      else delete (navigator as { vibrate?: unknown }).vibrate;
+    }
+  });
+
+  it('does not fire haptic feedback while disabled', () => {
+    const vibrate = vi.fn();
+    const descriptor = Object.getOwnPropertyDescriptor(navigator, 'vibrate');
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    try {
+      render(<NovaButton disabled onClick={vi.fn()}>Disabled</NovaButton>);
+      fireEvent.mouseDown(screen.getByRole('button'));
+      expect(vibrate).not.toHaveBeenCalled();
+    } finally {
+      if (descriptor) Object.defineProperty(navigator, 'vibrate', descriptor);
+      else delete (navigator as { vibrate?: unknown }).vibrate;
+    }
+  });
+
   it('is disabled properly', () => {
     render(<NovaButton disabled onClick={vi.fn()}>Disabled</NovaButton>);
     const btn = screen.getByRole('button');

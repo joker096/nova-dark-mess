@@ -206,7 +206,6 @@ export function NovaReactionPicker({
                     }`}
                     aria-label={emoji}
                     aria-pressed={reacted}
-                    title={emoji}
                   >
                     <span aria-hidden="true">{emoji}</span>
                   </button>

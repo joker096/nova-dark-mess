@@ -5,12 +5,9 @@ import React, {
   useCallback,
   useImperativeHandle,
   forwardRef} from 'react';
-import { createPortal } from 'react-dom';
-import { IconVideo as Video, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconLock as Lock, IconCameraRotate as SwitchCamera, IconFlashlight as Flashlight } from '@tabler/icons-react';
+import { IconVideo as Video, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconLock as Lock } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VideoNoteData } from '../types/messenger';
-import { useRecordingPortal } from '../hooks/useRecordingPortal';
-import { useCameraControls } from '../hooks/useCameraControls';
 
 export interface VideoMemoInputHandle {
   startRecording: () => void;
@@ -47,16 +44,6 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
 
     // Media Stream & Recorder refs
     const micStreamRef = useRef<MediaStream | null>(null);
-    const portalContainer = useRecordingPortal('video-note-recording-portal');
-    const {
-      facing: cameraFacing,
-      torchAvailable,
-      torchOn,
-      syncCapabilities,
-      switchCamera,
-      toggleTorch,
-      resetCamera,
-    } = useCameraControls(micStreamRef);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const videoUrlRef = useRef<string | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
@@ -119,8 +106,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
         micStreamRef.current.getTracks().forEach((track) => track.stop());
         micStreamRef.current = null;
       }
-      resetCamera();
-    }, [resetCamera]);
+    }, []);
 
     useEffect(() => {
       return () => {
@@ -152,7 +138,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
         }
 
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: cameraFacing, width: 480, height: 480 },
+          video: { facingMode: 'user', width: 480, height: 480 },
           audio: true,
         });
         if (requestId !== recordingRequestRef.current) {
@@ -161,7 +147,6 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
         }
 
         micStreamRef.current = stream;
-        syncCapabilities();
         const mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8,opus' });
         mediaRecorder.ondataavailable = (event) => {
           if (event.data.size > 0) audioChunksRef.current.push(event.data);
@@ -239,7 +224,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
           isStartingRef.current = false;
         }
       }
-    }, [cameraFacing, cleanupMedia, syncCapabilities]);
+    }, [cleanupMedia]);
 
     // Finalize waveform data from recorded samples
     const finalizeVideoData = useCallback(
@@ -591,38 +576,8 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
     }
 
     if (isRecording) {
-      const recordingContent = (
-        <div className="fixed inset-0 z-[100] flex flex-col justify-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pointer-events-none select-none animate-in fade-in duration-200">
-          {isLocked && (
-            <div className="flex justify-end gap-2 pointer-events-auto">
-              <button
-                type="button"
-                onClick={() => void switchCamera()}
-                aria-label={t('settings.videoMemo.switchCamera', 'Switch camera')}
-                title={t('settings.videoMemo.switchCamera', 'Switch camera')}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-secondary)] shadow-md transition active:scale-90 hover:text-[var(--nova-text-primary)]"
-              >
-                <SwitchCamera className="h-4 w-4" />
-              </button>
-              {torchAvailable && (
-                <button
-                  type="button"
-                  onClick={() => void toggleTorch()}
-                  aria-label={t('settings.videoMemo.torch', 'Torch')}
-                  aria-pressed={torchOn}
-                  title={t('settings.videoMemo.torch', 'Torch')}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-md transition active:scale-90 ${
-                    torchOn
-                      ? 'border-amber-300 bg-amber-400 text-black'
-                      : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-                  }`}
-                >
-                  <Flashlight className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          )}
-          <div className="flex w-full items-center gap-2 pointer-events-auto">
+      return (
+        <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
           {/* Cancel / Trash Button */}
           <button
             type="button"
@@ -712,12 +667,8 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
               <Send className="w-4 h-4 ml-0.5" />
             </button>
           </div>
-          </div>
         </div>
       );
-      return portalContainer
-        ? createPortal(recordingContent, portalContainer)
-        : recordingContent;
     }
 
     // 3. DEFAULT IDLE VIDEO BUTTON
