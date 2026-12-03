@@ -244,9 +244,9 @@ export const haptic = {
 | 4 | Animations | Motion tokens, component transitions ✅ |
 | 5 | Reactions | Picker polish, inline pills, quick reactions ✅ |
 | 6 | Voice/Video | Waveform 60fps, trim, speed ✅ (voice) |
-| 7 | Navigation | Tab bar, screen transitions, gestures |
-| 8 | Accessibility | Focus, ARIA, reduced motion |
-| 9 | Performance | Bundle, render, animation perf |
+| 7 | Navigation | Tab bar, screen transitions, gestures ✅ |
+| 8 | Accessibility | Focus, ARIA, reduced motion ✅ |
+| 9 | Performance | Bundle, render, animation perf ✅ |
 
 ---
 
