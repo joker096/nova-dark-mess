@@ -1,6 +1,7 @@
 import { useStateStoreWithApi, createChatFoldersStore } from '@/lib/state';
 import { useCallback } from 'react';
 import type { ChatFolder } from '@/types/messenger';
+import { FOLDER_SELECTED_EVENT } from '@/lib/chat/folders';
 
 export const chatFoldersStore = createChatFoldersStore();
 
@@ -37,6 +38,7 @@ export function useChatFoldersStore(): UseChatFoldersStoreReturn {
 
   const selectFolder = useCallback((id: string) => {
     storeApi.setState((prev) => ({ ...prev, activeFolderId: id }));
+    window.dispatchEvent(new CustomEvent<string>(FOLDER_SELECTED_EVENT, { detail: id }));
   }, []);
 
   const notifyFoldersChanged = useCallback(() => {

@@ -6,7 +6,7 @@ import React, {
   useImperativeHandle,
   forwardRef} from 'react';
 import { createPortal } from 'react-dom';
-import { IconVideo as Video, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconLock as Lock, IconCameraRotate as SwitchCamera, IconFlashlight as Flashlight } from '@tabler/icons-react';
+import { IconVideo as Video, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconLock as Lock, IconCameraRotate as SwitchCamera, IconBulb as Flashlight } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VideoNoteData } from '../types/messenger';
 import { useRecordingPortal } from '../hooks/useRecordingPortal';

@@ -33,13 +33,19 @@ test.describe('Quick reactions', () => {
     await openChat(page);
     await page.waitForTimeout(1500);
 
-    const bubbles = page.locator('[data-testid="message-bubble"]');
-    await expect(bubbles.last()).toBeVisible({ timeout: 10000 });
-    const box = await bubbles.last().boundingBox();
+    // Both the shared MessageBubble and the inline ChatScreen bubble carry a
+    // `bubble-<id>` test id; the prefix keeps this selector independent of the
+    // render path. Use a text bubble and press its top-left padding: the centre
+    // of media/voice bubbles is an interactive control, which intentionally
+    // suppresses the long-press gesture.
+    const bubbles = page.locator('[data-testid^="bubble-"]:visible');
+    const bubble = bubbles.filter({ has: page.locator('p') }).last();
+    await expect(bubble).toBeVisible({ timeout: 10000 });
+    const box = await bubble.boundingBox();
     expect(box).not.toBeNull();
 
     // Hold on the bubble until the quick reaction bar appears under the finger.
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.move(box!.x + 16, box!.y + 16);
     await page.mouse.down();
     const quickReaction = page.locator('[data-quick-reaction]');
     await expect(quickReaction.first()).toBeVisible({ timeout: 3000 });
@@ -77,7 +83,7 @@ test.describe('Video recording overlay', () => {
     await page.getByRole('button', { name: 'Attach', exact: true }).first().click();
     await page.getByRole('button', { name: /Video Message/i }).first().click();
 
-    const recordButton = page.getByRole('button', { name: /Tap To Record/i }).first();
+    const recordButton = page.getByRole('button', { name: /tap to record/i }).first();
     await expect(recordButton).toBeVisible({ timeout: 10000 });
     await recordButton.click();
 
