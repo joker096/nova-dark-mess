@@ -68,6 +68,8 @@ export interface RatchetState {
   skippedMessageKeys: Record<string, string>;
   peerIdentityKey: string | null;
   peerFingerprint: string | null;
+  /** Expected X3DH ephemeral key for header validation (set during session creation). */
+  expectedX3DHEphemeralKey?: string;
   /** Generation of the session keys, incremented by coordinated re-keying. */
   sessionGeneration?: number;
   /** Timestamp of last DH ratchet (ms) for rate limiting. */
@@ -304,6 +306,7 @@ export async function createOutboundRatchetSession(
     skippedMessageKeys: {},
     peerIdentityKey: bundle.identityKey,
     peerFingerprint: bundle.fingerprint,
+    expectedX3DHEphemeralKey: bufferToBase64(ephemeralPublic),
     sessionGeneration: options.generation ?? 0,
   };
 
@@ -356,6 +359,7 @@ export async function createInboundRatchetSession(
     skippedMessageKeys: {},
     peerIdentityKey: header.senderIdentityKey,
     peerFingerprint: header.senderFingerprint,
+    expectedX3DHEphemeralKey: header.ephemeralKey,
     sessionGeneration: header.generation ?? 0,
   };
 }
@@ -471,6 +475,17 @@ export async function ratchetDecryptMessage(
   payload: RatchetMessagePayload
 ): Promise<{ plaintext: string; updatedState: RatchetState }> {
   const nextState = cloneState(state);
+
+  if (payload.senderFingerprint !== nextState.peerFingerprint) {
+    throw new Error('Sender fingerprint mismatch');
+  }
+
+  if (payload.x3dh && nextState.expectedX3DHEphemeralKey) {
+    if (payload.x3dh.ephemeralKey !== nextState.expectedX3DHEphemeralKey) {
+      throw new Error('X3DH ephemeral key mismatch');
+    }
+  }
+
   const skippedKeyId = `${payload.ephemeralPublicKey}|${payload.sequenceNumber}`;
   const skippedKey = nextState.skippedMessageKeys[skippedKeyId];
 
