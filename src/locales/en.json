@@ -3546,7 +3546,13 @@
       "rerecordVideoNote": "Re-record video note",
       "sendVideoNote": "Send video note (hold to schedule)",
       "videoPreview": "Video preview",
-      "webAudioNotSupported": "Web Audio API is not supported"
+      "webAudioNotSupported": "Web Audio API is not supported",
+      "switchCamera": "Switch camera",
+      "torch": "Torch",
+      "trimming": "Trimming…",
+      "trimVideo": "Trim video",
+      "trimStart": "Trim start",
+      "trimEnd": "Trim end"
     },
     "videoPlayer": {
       "enterFullscreen": "Enter fullscreen",
