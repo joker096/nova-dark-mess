@@ -13,6 +13,13 @@ vi.mock('../context/LanguageContext', () => ({
   }),
 }));
 
+vi.mock('../lib/features', () => ({
+  ADS_ENABLED: true,
+  PAYMENTS_ENABLED: false,
+  SURVIVAL_MODE: true,
+  MONETIZATION_ENABLED: true,
+}));
+
 // Premium grants every sold feature, including `ads_free`, so the ads slot is
 // the only thing that changes between the two states below.
 const premiumState = vi.hoisted(() => ({ active: false }));

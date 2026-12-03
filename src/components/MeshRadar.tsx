@@ -221,7 +221,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale - SCALE_STEP, 400, 300)}
             disabled={view.scale <= MIN_SCALE}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className="w-11 h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
               view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
             }"
             title={t('common.zoomOut') || 'Zoom out'}
@@ -231,7 +231,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
           <button
             type="button"
             onClick={() => setView({ scale: 1, x: 0, y: 0 })}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20"
+            className="w-11 h-11 rounded-full flex items-center justify-center nova-caption font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20"
             title={t('common.zoomReset') || 'Reset zoom'}
           >
             {Math.round(view.scale * 100)}%
@@ -240,7 +240,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
             disabled={view.scale >= MAX_SCALE}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className="w-11 h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
               view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
             }"
             title={t('common.zoomIn') || 'Zoom in'}
@@ -248,7 +248,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             <Plus className="w-3 h-3" />
           </button>
         </div>
-        <div className="flex items-center gap-4 text-[11px] text-[#8c919d]">
+        <div className="flex items-center gap-4 nova-caption text-[#8c919d]">
           <div className="flex items-center gap-1">
             <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.online}]`} />{' '}
             <span data-testid="mesh-radar-online-count">{stats.online} {t('common.online')}</span>
@@ -392,7 +392,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                     )}
                     <foreignObject x={node.x - 60} y={node.y + 18} width="120" height="24">
                       <div
-                        className={`text-[10px] font-medium whitespace-nowrap ${
+                        className={`nova-caption font-medium whitespace-nowrap ${
                           node.status === 'offline' ? 'text-[#6b7280]' : 'text-white'
                         }`}
                         data-testid={node.isLocal ? 'mesh-radar-local-node' : node.id === 'node-1' ? 'mesh-radar-node-alpha' : undefined}
@@ -401,7 +401,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                       </div>
                     </foreignObject>
                     <foreignObject x={node.x - 40} y={node.y + 40} width="80" height="16">
-                      <div className="text-[9px] text-[#8c919d] whitespace-nowrap">
+                      <div className="nova-caption text-[#8c919d] whitespace-nowrap">
                         {node.hops} hops • {node.latency}ms
                       </div>
                     </foreignObject>
@@ -475,7 +475,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       </div>
 
       {/* Footer stats */}
-      <div className="absolute inset-x-0 bottom-0 z-30 px-6 py-3 bg-[#12131c]/80 backdrop-blur-md border-t border-white/10 flex items-center justify-between text-[11px] text-[#8c919d]">
+      <div className="absolute inset-x-0 bottom-0 z-30 px-6 py-3 bg-[#12131c]/80 backdrop-blur-md border-t border-white/10 flex items-center justify-between nova-caption text-[#8c919d]">
         <div className="flex items-center gap-1">
           <Activity className="w-3 h-3" />
           <span data-testid="mesh-radar-mesh-nodes">{nodes.length} {t('meshMap.meshNodes') || 'mesh nodes'}</span>
@@ -496,7 +496,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       </div>
 
       {/* Status badge */}
-      <div className="absolute top-4 right-4 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/10 border border-[#10b981]/20 text-[10px] text-[#10b981]" data-testid="mesh-radar-status-badge">
+      <div className="absolute top-4 right-4 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10b981]/10 border border-[#10b981]/20 nova-caption text-[#10b981]" data-testid="mesh-radar-status-badge">
         <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
         <span>{t('meshMap.meshOnline') || 'MESH ONLINE'}</span>
       </div>

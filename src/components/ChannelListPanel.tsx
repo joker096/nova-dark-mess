@@ -13,10 +13,9 @@ import {
 } from '@tabler/icons-react';
 import type { ChannelDraft, ChannelInfo } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
-import { Avatar } from '../lib/ui';
+import { Avatar, NovaBadge, NovaIconButton, NovaMenu, NovaSearchField, Typography } from '../lib/ui';
 import { ChannelCreateModal } from './ChannelCreateModal';
-import { NovaBadge, NovaIconButton, NovaMenu, Typography } from '../lib/ui';
-import { fetchPromotedChannels, type PromotedChannel } from '../lib/ads/adClient';
+import type { PromotedChannel } from '../lib/ads/adClient';
 
 interface ChannelListPanelProps {
   channels: ChannelInfo[];
@@ -48,18 +47,23 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
 
   // Fetch promoted channels on mount
   useEffect(() => {
+    let cancelled = false;
     const loadPromoted = async () => {
+      const { ADS_ENABLED } = await import('../lib/features');
+      if (!ADS_ENABLED) return;
       setPromotedLoading(true);
       try {
+        const { fetchPromotedChannels } = await import('../lib/ads/adClient');
         const channels = await fetchPromotedChannels(3);
-        setPromotedChannels(channels);
+        if (!cancelled) setPromotedChannels(channels);
       } catch {
         // Ignore errors - promoted channels are optional
       } finally {
-        setPromotedLoading(false);
+        if (!cancelled) setPromotedLoading(false);
       }
     };
     loadPromoted();
+    return () => { cancelled = true; };
   }, []);
 
   const ownedChannels = useMemo(
@@ -294,18 +298,13 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
       ) : (
         <>
       {/* Channel Search */}
-      <div className="px-3 pb-2">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--nova-text-muted)] pointer-events-none" />
-          <input
-            type="text"
-            placeholder={t('channel.searchChannels', 'Search channels...')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 pl-12 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none transition-all duration-200"
-            data-inline-focus
-          />
-        </div>
+      <div className="px-3 py-2 shrink-0">
+        <NovaSearchField
+          size="sm"
+          placeholder={t('channel.searchChannels', 'Search channels...')}
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
       </div>
 
       <div className="flex-1 space-y-1 overflow-y-auto px-3 pb-2 pt-1">
@@ -402,7 +401,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
           <section className="mb-2">
             <Typography.Title size="sm" className="px-2 mb-1.5 flex items-center gap-1.5">
               {t('channel.promoted', { defaultValue: 'Promoted' })}
-              <span className="rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] text-[10px] font-semibold px-1.5 py-0.5 uppercase tracking-wider">
+              <span className="rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] nova-caption font-semibold px-1.5 py-0.5 uppercase tracking-wider">
                 {t('common.ad', { defaultValue: 'Ad' })}
               </span>
             </Typography.Title>
@@ -423,7 +422,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
                       <Typography.Title size="sm" className="truncate text-[var(--nova-text-primary)]" style={{ color: channel.accent }}>
                         {channel.name}
                       </Typography.Title>
-                      <Typography.Overline className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: `${channel.accent}20`, color: channel.accent, borderColor: `${channel.accent}40` }}>
+                      <Typography.Overline className="shrink-0 rounded-full px-1.5 py-0.5 nova-caption font-semibold" style={{ backgroundColor: `${channel.accent}20`, color: channel.accent, borderColor: `${channel.accent}40` }}>
                         {t('channel.promoted', { defaultValue: 'Promoted' })}
                       </Typography.Overline>
                     </div>
@@ -460,7 +459,7 @@ export const ChannelListPanel: React.FC<ChannelListPanelProps> = ({
             <p className="text-sm font-semibold text-[var(--nova-text-secondary)]">
               {searchQuery ? t('channel.noSearchResults', 'No matching channels') : t('channel.noChannels')}
             </p>
-            <p className="mt-1 max-w-[220px] text-xs text-[var(--nova-text-muted)]">
+            <p className="mt-1 max-w-xs text-xs text-[var(--nova-text-muted)]">
               {searchQuery
                 ? t('channel.noSearchResultsSubtitle', 'Try a different search term.')
                 : t('channel.noChannelsSubtitle')}

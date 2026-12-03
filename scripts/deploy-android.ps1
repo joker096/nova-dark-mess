@@ -462,6 +462,24 @@ if ($Channel -eq 'release') {
   } else {
     Write-Warning "Release APK не найден; AAB готов."
   }
+
+  # ── Budget check: ловим рост бандла в CI ───────────────────────
+  $MAX_AAB_MB = 52
+  $aabSizeMB = [math]::Round($srcAab.Length / 1MB, 2)
+  if ($aabSizeMB -gt $MAX_AAB_MB) {
+    Write-Error "AAB size budget exceeded: $aabSizeMB MB > $MAX_AAB_MB MB. Обновляйте бюджет только с измеримой причиной."
+    exit 1
+  }
+  Write-Host "   AAB size budget OK: $aabSizeMB / $MAX_AAB_MB MB" -ForegroundColor Green
+  if ($srcApk) {
+    $MAX_APK_MB = 95
+    $apkSizeMB = [math]::Round($srcApk.Length / 1MB, 2)
+    if ($apkSizeMB -gt $MAX_APK_MB) {
+      Write-Error "APK size budget exceeded: $apkSizeMB MB > $MAX_APK_MB MB."
+      exit 1
+    }
+    Write-Host "   APK size budget OK: $apkSizeMB / $MAX_APK_MB MB" -ForegroundColor Green
+  }
 } else {
   $dstApk = Join-Path $ARTIFACTS "NovaDarkMessenger-$Version-debug.apk"
   if ($srcApk) {

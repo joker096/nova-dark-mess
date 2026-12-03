@@ -150,7 +150,7 @@ const MetricCard: React.FC<{
 }> = ({ label, value, icon }) => (
   <div className="p-4 rounded-xl bg-[var(--nova-surface)] border border-[var(--nova-border-color)]/50">
     <div className="flex items-center gap-3">
-      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center">
+      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center">
         {icon}
       </div>
       <div>
@@ -204,7 +204,7 @@ const DashboardTab: React.FC<{
             {campaigns.slice(0, 5).map(campaign => (
               <div key={campaign.id} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-surface)] border border-[var(--nova-border-color)]/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center">
                     <ChartIcon className="w-5 h-5 text-[var(--nova-accent-color)]" />
                   </div>
                   <div>
@@ -542,7 +542,7 @@ const CampaignModal: React.FC<{
           <Typography.Title size="lg">
             {campaign ? t('advertiser.campaigns.edit', { defaultValue: 'Edit Campaign' }) : t('advertiser.campaigns.create', { defaultValue: 'Create Campaign' })}
           </Typography.Title>
-          <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]">
+          <button onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]">
             <XIcon className="w-4 h-4" />
           </button>
         </div>
@@ -664,7 +664,7 @@ const CreativeModal: React.FC<{
           <Typography.Title size="lg">
             {creative ? t('advertiser.creatives.edit', { defaultValue: 'Edit Creative' }) : t('advertiser.creatives.create', { defaultValue: 'Create Creative' })}
           </Typography.Title>
-          <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]">
+          <button onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]">
             <XIcon className="w-4 h-4" />
           </button>
         </div>
@@ -897,7 +897,7 @@ export const AdvertiserCabinet: React.FC = () => {
     <div className="flex h-screen bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
       <aside className="w-64 flex flex-col border-r border-[var(--nova-border-color)] bg-[var(--nova-surface)] shrink-0">
         <div className="flex items-center gap-2 px-4 py-4 border-b border-[var(--nova-border-color)]">
-          <div className="w-8 h-8 rounded-xl bg-[var(--nova-accent-color)] flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)] flex items-center justify-center">
             <ChartIcon className="w-5 h-5 text-white" />
           </div>
           <Typography.Title size="lg" className="text-[var(--nova-text-primary)]">
@@ -973,7 +973,7 @@ export const AdvertiserCabinet: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-6">
           {loading ? (
             <div className="flex items-center justify-center h-full">
-              <div className="animate-spin rounded-full h-8 w-8 border-2 border-[var(--nova-accent-color)] border-t-transparent" />
+              <div className="animate-spin rounded-full h-11 w-11 border-2 border-[var(--nova-accent-color)] border-t-transparent" />
             </div>
           ) : (
             <>

@@ -216,10 +216,10 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
                       setConfirmId(channel.id);
                     }
                   }}
-                  className={`flex h-8 shrink-0 items-center justify-center rounded-full transition ${
+                  className={`flex h-11 shrink-0 items-center justify-center rounded-full transition ${
                     confirmId === channel.id
                       ? 'w-14 border border-red-500/40 bg-red-500/15 px-1 text-red-300'
-                      : 'w-8 border border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-muted)] hover:text-red-400'
+                      : 'w-11 border border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-muted)] hover:text-red-400'
                   }`}
                   aria-label={t('channel.deleteChannel')}
                   title={

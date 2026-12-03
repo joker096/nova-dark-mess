@@ -10,6 +10,7 @@
 
 import type { AdCampaign } from './types';
 import type { PromotedChannel } from './adClient';
+import { ADS_ENABLED } from '../features';
 
 /**
  * Extracts ERID from an ad campaign or promoted channel.
@@ -109,7 +110,9 @@ export function generateAdLabel(ad: AdCampaign | PromotedChannel): { label: stri
  * In production, this would check user geo/IP.
  */
 export function requiresEridDisplay(): boolean {
-  // For now, always show ERID if available (safer for compliance)
+  // ERID/ORC compliance only matters when ads are enabled. With ads off
+  // (default, survival mode) there is nothing to label.
+  if (!ADS_ENABLED) return false;
   // In production, check if user is in Russia/RU traffic
   return true;
 }

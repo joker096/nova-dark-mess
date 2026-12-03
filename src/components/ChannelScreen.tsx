@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconPlus as Plus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconBell as Bell, IconBellOff as BellOff, IconClock as Clock, IconCopy as Copy, IconCheck as Check, IconRadio as Radio, IconMoodPlus as SmilePlus, IconPencil as PenSquare, IconX as X, IconEye as Eye, IconEyeOff as EyeOff, IconLock as Lock, IconBookmark as Bookmark, IconLanguage as Language, IconFlag as Flag, IconCalendar as Calendar, IconPin as Pin, IconMapPinOff as PinOff, IconUsers as Users, IconHeart as Heart, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconDownload as Download, IconMessageShare as MessageShare, IconMessageCircle as MessageCircle, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconChartBar as BarChart3, IconSelector as ChevronsUpDown, IconDotsVertical as MoreVertical, IconClick as MousePointerClick, IconPlayerPlay as Play, IconTrash as TrashX, IconPhotoVideo as PhotoVideo, IconPhoto as Photo, IconVideo as Video, IconLayoutGrid as Grid, IconLayoutGrid as GridAlt } from '@tabler/icons-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
-import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, Avatar, Typography } from '../lib/ui';
+import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, NovaSearchField, Avatar, Typography } from '../lib/ui';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
 import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
@@ -120,7 +120,7 @@ const OwnerGrantPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
   return (
     <div
       data-testid="channel-grant-status"
-      className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span data-testid="channel-grant-pending" className="font-semibold">
@@ -161,7 +161,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
 
   if (!channelId) {
     return (
-      <div className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
         {t('channel.paid.channelIdRequired', 'Channel ID is required')}
       </div>
     );
@@ -201,7 +201,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
 
   if (loading && subscribers.length === 0) {
     return (
-      <div className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
         {t('channel.paid.loadingSubscribers', 'Loading subscribers...')}
       </div>
     );
@@ -210,7 +210,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
   // Show distinct auth error
   if (error === 'Authentication required') {
     return (
-      <div className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-warning)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-warning)]">
         {t('channel.paid.authRequired', 'Please authenticate to manage subscribers')}
       </div>
     );
@@ -219,7 +219,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
   return (
     <div
       data-testid="channel-subscriber-management"
-      className="mx-auto mb-3 w-full max-w-[840px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
         <span className="font-semibold">
@@ -232,7 +232,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
           type="button"
           onClick={handleRotateEpoch}
           disabled={rotating || loading}
-          className="ml-auto rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 px-3 py-1 text-[11px] font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 disabled:opacity-50 transition"
+          className="ml-auto rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 px-3 py-1 nova-caption font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 disabled:opacity-50 transition"
         >
           {rotating ? t('channel.paid.rotating', 'Rotating...') : t('channel.paid.rotateEpoch', 'Rotate Epoch')}
         </button>
@@ -240,7 +240,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
           type="button"
           onClick={refresh}
           disabled={loading}
-          className="rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] px-3 py-1 text-[11px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-strong)] disabled:opacity-50 transition"
+          className="rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] px-3 py-1 nova-caption font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-strong)] disabled:opacity-50 transition"
         >
           {t('common.refresh', 'Refresh')}
         </button>
@@ -257,7 +257,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
       )}
 
       <div className="max-h-[300px] overflow-y-auto">
-        <table className="w-full text-left text-[11px]">
+        <table className="w-full text-left nova-caption">
           <thead>
             <tr className="border-b border-[var(--nova-border-subtle)]">
               <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
@@ -280,12 +280,12 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
           <tbody>
             {subscribers.map((sub) => (
               <tr key={sub.fp} className="border-b border-[var(--nova-border-subtle)]/50 last:border-0">
-                <td className="py-1.5 pr-3 font-mono text-[10px] text-[var(--nova-text-primary)]">
+                <td className="py-1.5 pr-3 font-mono nova-caption text-[var(--nova-text-primary)]">
                   {sub.fp.slice(0, 12)}…
                 </td>
                 <td className="py-1.5 pr-3">
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full nova-caption font-medium ${
                       sub.status === 'active' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' :
                       sub.status === 'expired' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' :
                       sub.status === 'revoked' ? 'bg-red-500/15 text-red-400 border border-red-500/30' :
@@ -307,14 +307,14 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
                       type="button"
                       onClick={() => handleRevoke(sub.fp, true)}
                       disabled={revokingFp === sub.fp || loading}
-                      className="rounded-lg bg-red-600/20 border border-red-600/30 px-2 py-0.5 text-[10px] font-medium text-red-400 hover:bg-red-600/30 disabled:opacity-50 transition"
+                      className="rounded-lg bg-red-600/20 border border-red-600/30 px-2 py-0.5 nova-caption font-medium text-red-400 hover:bg-red-600/30 disabled:opacity-50 transition"
                       data-testid={`revoke-${sub.fp}`}
                     >
                       {revokingFp === sub.fp ? t('channel.paid.revoking', 'Revoking...') : t('channel.paid.revoke', 'Revoke')}
                     </button>
                   )}
                   {sub.status !== 'active' && (
-                    <span className="text-[10px] text-[var(--nova-text-muted)]">
+                    <span className="nova-caption text-[var(--nova-text-muted)]">
                       {t('channel.paid.noAction', '—')}
                     </span>
                   )}
@@ -1190,7 +1190,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             <Radio className="h-5 w-5" />
           </div>
           <p className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('channel.noChannels')}</p>
-          <p className="mt-1 max-w-[260px] text-xs text-[var(--nova-text-muted)]">
+          <p className="mt-1 max-w-xs text-xs text-[var(--nova-text-muted)]">
             {t('channel.noChannelsSubtitle')}
           </p>
           <button
@@ -1235,31 +1235,18 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {searchOpen ? (
               <>
-                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]/50 px-3 py-1.5 relative focus-within:border-[var(--nova-accent-color)] transition">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 shrink-0 text-[var(--nova-text-muted)] pointer-events-none" />
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') closeSearch();
-                    }}
-                    placeholder={t('channel.searchFeedPlaceholder')}
-                    aria-label={t('channel.searchFeedPlaceholder')}
-                    className="min-w-0 flex-1 bg-transparent text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none pl-10"
-                  />
-                  {searchQuery && (
-                    <NovaIconButton
-                      label={t('common.reset')}
-                      icon={<X />}
-                      size={32}
-                      variant="ghost"
-                      className="shrink-0"
-                      onClick={() => setSearchQuery('')}
-                    />
-                  )}
-                </div>
+                <NovaSearchField
+                  ref={searchInputRef}
+                  size="sm"
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') closeSearch();
+                  }}
+                  placeholder={t('channel.searchFeedPlaceholder')}
+                  aria-label={t('channel.searchFeedPlaceholder')}
+                  className="min-w-0 flex-1"
+                />
                 <NovaIconButton
                   label={t('common.close')}
                   icon={<X />}
@@ -1273,19 +1260,19 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setSwitcherOpen(true)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
                   aria-label={t('channel.switchChannel')}
                   title={t('channel.switchChannel')}
                 >
-                  <Avatar src={channel.avatar} name={channel.name} size="sm" channelType="default" />
+                  <Avatar src={channel.avatar} name={channel.name} size={38} channelType="default" />
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1 truncate text-[14px] font-bold tracking-tight text-[var(--nova-text-primary)]">
+                    <span className="flex items-center gap-1 truncate text-[0.9375rem] font-semibold tracking-tight text-[var(--nova-text-primary)]">
                       {channel.visibility === 'private' && (
                         <Lock className="h-3.5 w-3.5 shrink-0 text-[var(--nova-accent-color)]" />
                       )}
                       <span className="truncate">{channel.name}</span>
                     </span>
-                    <span className="block truncate text-[10.5px] text-[var(--nova-text-muted)]">
+                    <span className="block truncate text-xs text-[var(--nova-text-muted)]">
                       {channel.hideSubscriberCount
                         ? t('channel.subscribersHidden', 'Subscribers hidden')
                         : t('channel.subscribersCompact', {
@@ -1294,7 +1281,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           })}
                     </span>
                     {channel.description && (
-                      <span className="block truncate text-[10.5px] text-[var(--nova-text-muted)] mt-0.5">
+                      <span className="block truncate nova-caption text-[var(--nova-text-muted)] mt-0.5">
                         {channel.description}
                       </span>
                     )}
@@ -1487,7 +1474,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleJumpToMonth}
-                  className="flex min-h-10 items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)] px-2"
+                  className="flex min-h-11 items-center gap-1 nova-caption font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)] px-2"
                   aria-label={t('channel.jumpToMonth')}
                   disabled={!canUse('date_picker')}
                 >
@@ -1496,13 +1483,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     <ChevronDown className="h-3 w-3 text-[var(--nova-text-muted)]" />
                   )}
                   {!canUse('date_picker') && (
-                    <span className="text-[8px] opacity-70">(Premium)</span>
+                    <span className="nova-caption opacity-70">(Premium)</span>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={goToday}
-                  className={`min-h-10 rounded-2xl border px-3 py-1 text-[10px] font-semibold transition flex items-center justify-center ${
+                  className={`min-h-11 rounded-2xl border px-3 py-1 nova-caption font-semibold transition flex items-center justify-center ${
                     selectedDay !== dayKey(now)
                       ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-text-primary)]'
@@ -1531,7 +1518,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     variant="ghost"
                     onClick={() => setFocusYear(focusYear - 1)}
                   />
-                  <span className="text-[11px] font-semibold text-[var(--nova-text-primary)]">{focusYear}</span>
+                  <span className="nova-caption font-semibold text-[var(--nova-text-primary)]">{focusYear}</span>
                   <NovaIconButton
                     label={t('channel.nextYear', 'Next year')}
                     icon={<ChevronRight />}
@@ -1554,7 +1541,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           setSelectedDay(dayKey(new Date(focusYear, month.value, 1)));
                           setIsMonthPickerOpen(false);
                         }}
-                        className={`rounded-lg px-2 py-2 text-[10px] font-semibold transition hover:bg-[var(--nova-overlay-medium)] min-h-[44px] flex items-center justify-center ${
+                        className={`rounded-lg px-2 py-2 nova-caption font-semibold transition hover:bg-[var(--nova-overlay-medium)] min-h-[44px] flex items-center justify-center ${
                           focusMonth === month.value && focusYear === focus.getFullYear()
                             ? 'text-[var(--nova-text-primary)]'
                             : 'text-[var(--nova-text-secondary)]'
@@ -1608,14 +1595,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     } ${isSelected ? 'bg-[var(--nova-accent-color)]/20 ring-1 ring-[var(--nova-accent-color)]' : ''} ${isToday && !isSelected ? 'ring-1 ring-inset ring-[var(--nova-accent-color)]/50' : ''}`}
                   >
                     <span
-                      className={`text-[9px] font-semibold uppercase tracking-wide ${
+                      className={`nova-caption font-semibold uppercase tracking-wide ${
                         isSelected ? 'text-[var(--nova-text-secondary)]' : 'text-[var(--nova-text-muted)]'
                       }`}
                     >
                       {weekday}
                     </span>
                     <div
-                      className={`mt-0.5 rounded-lg border px-1.5 py-0.5 text-[11px] font-semibold transition ${
+                      className={`mt-0.5 rounded-lg border px-1.5 py-0.5 nova-caption font-semibold transition ${
                         isSelected
                           ? 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                           : 'border-transparent text-[var(--nova-text-muted)] group-hover:text-[var(--nova-text-secondary)]'
@@ -1653,12 +1640,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
             <div className="truncate flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
+                <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold nova-caption group-hover:underline">
                   {t('channel.replyingTo', { defaultValue: 'Replying to' })} {commentingPost.title || t('channel.post')}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
+                <span className="nova-caption text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
               </div>
-              <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
+              <p className="text-[var(--nova-text-muted)] truncate nova-caption mt-0.5 font-normal">
                 {commentDraft}
               </p>
             </div>
@@ -1668,7 +1655,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               setCommentingPostId(null);
               setCommentDraft('');
             }}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0 active:scale-95"
+            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 nova-caption font-semibold cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0 active:scale-95"
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
@@ -1686,7 +1673,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       >
         <div className="sticky top-0 z-10 mb-2 flex flex-col gap-1 bg-[var(--nova-canvas)]/80 px-1 py-1 backdrop-blur-sm">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
+            <span className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
               {query ? t('common.search') : dateLabel}
             </span>
           </div>
@@ -1697,7 +1684,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   key={filter}
                   type="button"
                   onClick={() => setSearchFilter(filter)}
-                  className={`rounded-2xl border px-2.5 py-0.5 text-[10px] font-semibold transition ${
+                  className={`rounded-2xl border px-2.5 py-0.5 nova-caption font-semibold transition ${
                     searchFilter === filter
                       ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1711,20 +1698,20 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 value={searchDateFrom}
                 onChange={(event) => setSearchDateFrom(event.target.value)}
                 aria-label={t('channel.searchDateFrom', 'From date')}
-                className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 text-[10px] text-[var(--nova-text-secondary)] outline-none"
+                className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 nova-caption text-[var(--nova-text-secondary)] outline-none"
               />
               <input
                 type="date"
                 value={searchDateTo}
                 onChange={(event) => setSearchDateTo(event.target.value)}
                 aria-label={t('channel.searchDateTo', 'To date')}
-                className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 text-[10px] text-[var(--nova-text-secondary)] outline-none"
+                className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 nova-caption text-[var(--nova-text-secondary)] outline-none"
               />
             </div>
           )}
         </div>
         {feedLocked && (
-          <div className="mx-auto mb-3 w-full max-w-[840px]">
+          <div className="mx-auto mb-3 w-full max-w-5xl">
             <PaidChannelPaywall
               plans={channel?.pricePlans ?? []}
               status={channelAccess.status}
@@ -1752,7 +1739,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           </>
         )}
         <div className="flex items-center justify-end px-1">
-          <span className="text-[10px] text-[var(--nova-text-muted)]">
+          <span className="nova-caption text-[var(--nova-text-muted)]">
             {t('channel.postsCount', { count: displayPosts.length })}
           </span>
         </div>
@@ -1766,7 +1753,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             <p className="text-sm font-semibold text-[var(--nova-text-secondary)]">
               {t('channel.couldNotLoadPosts', 'Could not load posts')}
             </p>
-            <p className="max-w-[260px] text-xs text-[var(--nova-text-muted)]">{channelFeed.error}</p>
+            <p className="max-w-xs text-xs text-[var(--nova-text-muted)]">{channelFeed.error}</p>
             <button
               type="button"
               onClick={() => channelFeed.refresh()}
@@ -1777,13 +1764,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           </div>
         ) : displayPosts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-<div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)]">
+<div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)]">
             <Radio className="h-4 w-4" />
             </div>
             <p className="text-sm font-semibold text-[var(--nova-text-secondary)]">
               {query ? t('channel.noSearchResults') : t('channel.noPosts')}
             </p>
-            <p className="mt-1 max-w-[230px] text-xs text-[var(--nova-text-muted)]">
+            <p className="mt-1 max-w-xs text-xs text-[var(--nova-text-muted)]">
               {query
                 ? t('channel.noSearchResultsSubtitle')
                 : channel.isOwned
@@ -1802,7 +1789,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             )}
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-[840px] space-y-4">
+          <div className="mx-auto w-full max-w-5xl space-y-4">
             {displayPosts.map((post, index) => {
               // Locked feed: the newest post stays as a free preview, the rest
               // render as placeholders so the payload never reaches the DOM.
@@ -1813,7 +1800,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     data-testid="locked-channel-post"
                     className="rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 p-3.5 shadow-md shadow-black/50"
                   >
-                    <div className="flex items-center justify-between text-[11px] font-medium text-[var(--nova-text-muted)]">
+                    <div className="flex items-center justify-between nova-caption font-medium text-[var(--nova-text-muted)]">
                       <span>{post.time}</span>
                       <Lock className="h-3.5 w-3.5" />
                     </div>
@@ -1852,7 +1839,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       data-day-key={dayKeyForPost}
                       className="sticky top-0 z-20 -mx-3 mb-2 border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/90 px-3 py-1.5 backdrop-blur-sm"
                     >
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-secondary)]">
+                      <span className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-secondary)]">
                         {new Intl.DateTimeFormat(language, {
                           weekday: 'long',
                           month: 'long',
@@ -1867,11 +1854,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     onDoubleClick={() => handlePostDoubleTap(post.id)}
                   >
                     {/* Time inside card at top */}
-                    <div className="text-right text-[11px] font-medium tabular-nums text-[var(--nova-text-muted)]">
+                    <div className="text-right nova-caption font-medium tabular-nums text-[var(--nova-text-muted)]">
                       {post.time}
                     </div>
                     {scheduled && (
-                      <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 px-2.5 py-1 text-[10px] font-semibold text-[var(--nova-accent-color)]">
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 px-2.5 py-1 nova-caption font-semibold text-[var(--nova-accent-color)]">
                         <Clock className="h-3 w-3" />
                         {t('channel.scheduledBadge')} ·{' '}
                         {new Intl.DateTimeFormat(language, {
@@ -1947,7 +1934,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                   />
                                 )}
                                 {media.type === 'video' && media.duration && (
-                                  <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-mono text-[var(--nova-on-accent)] backdrop-blur-sm">
+                                  <span className="absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-0.5 nova-caption font-mono text-[var(--nova-on-accent)] backdrop-blur-sm">
                                     {media.duration}
                                   </span>
                                 )}
@@ -1960,7 +1947,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                             );
                           })}
                           {post.imageBadge && mediaItems.length === 1 && (
-                            <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full border border-[var(--nova-border-subtle)] bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-[var(--nova-on-accent)] backdrop-blur-md">
+                            <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full border border-[var(--nova-border-subtle)] bg-black/60 px-2.5 py-1 nova-caption font-semibold text-[var(--nova-on-accent)] backdrop-blur-md">
                               {post.imageBadge}
                             </div>
                           )}
@@ -1975,7 +1962,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           {post.title}
                         </h3>
                         {(post.isPinned || post.editedAt || post.forwardedFrom) && (
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--nova-text-muted)]">
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5 nova-caption text-[var(--nova-text-muted)]">
                             {post.isPinned && (
                               <span className="inline-flex items-center gap-1 rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-2 py-0.5 font-semibold text-[var(--nova-text-secondary)]">
                                 <Pin className="h-3 w-3" />
@@ -2021,7 +2008,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 showToast(t('channel.linkCopied'));
                                 setPostMenuId(null);
                               }}
-                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                             >
                               <Copy className="h-4 h-4" />
                               {t('channel.copyLink', 'Copy link')}
@@ -2032,7 +2019,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 handleSharePost(post.id);
                                 setPostMenuId(null);
                               }}
-                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                             >
                               <Share2 className="h-4 w-4" />
                               {t('channel.sharePost')}
@@ -2043,7 +2030,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 showToast(t('channel.postSaved', 'Saved'));
                                 setPostMenuId(null);
                               }}
-                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                             >
                               <Bookmark className="h-4 w-4" />
                               {t('channel.savePost', 'Save')}
@@ -2055,7 +2042,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 showToast(t('channel.textCopied', 'Text copied'));
                                 setPostMenuId(null);
                               }}
-                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                             >
                               <Copy className="h-4 w-4" />
                               {t('channel.copyText', 'Copy text')}
@@ -2066,7 +2053,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 showToast(t('channel.translateUnavailable', 'Translation unavailable'));
                                 setPostMenuId(null);
                               }}
-                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                             >
                               <Language className="h-4 w-4" />
                               {t('channel.translate', 'Translate')}
@@ -2083,7 +2070,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 });
                                 setPostMenuId(null);
                               }}
-                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-red-400 transition hover:bg-red-500/10 min-h-[44px]"
+                              className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-red-400 transition hover:bg-red-500/10 min-h-[44px]"
                             >
                               <Flag className="h-4 w-4" />
                               {t('channel.report', 'Report')}
@@ -2095,7 +2082,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                   setEditingPost(post);
                                   setPostMenuId(null);
                                 }}
-                                className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                                className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                               >
                                 <PenSquare className="h-3.5 w-3.5" />
                                 {t('channel.editPost', 'Edit post')}
@@ -2109,7 +2096,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                   setPostMenuId(null);
                                   showToast(t('channel.postDeleted'));
                                 }}
-                                className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-red-400 transition hover:bg-red-500/10 min-h-[44px]"
+                                className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-red-400 transition hover:bg-red-500/10 min-h-[44px]"
                               >
                                 <TrashX className="h-4 w-4" />
                                 {t('channel.deletePost')}
@@ -2121,7 +2108,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handlePinPost(post.id)}
-                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                                   >
                                     <Pin className="h-4 w-4" />
                                     {t('channel.pinPost', 'Pin post')}
@@ -2131,7 +2118,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleUnpinPost(post.id)}
-                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-[11px] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
                                   >
                                     <PinOff className="h-4 w-4" />
                                     {t('channel.unpinPost', 'Unpin post')}
@@ -2165,7 +2152,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                                 return next;
                               })
                             }
-                            className="mt-1 text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline"
+                            className="mt-1 nova-caption font-semibold text-[var(--nova-accent-color)] hover:underline"
                           >
                             {expandedPostIds.has(post.id)
                               ? t('channel.showLess', 'Show less')
@@ -2233,7 +2220,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       )}
 
                       {post.reactions.some((reaction) => reaction.userReacted) && (
-                        <span className="flex items-center gap-1 text-[10px] font-medium text-[var(--nova-accent-color)]">
+                        <span className="flex items-center gap-1 nova-caption font-medium text-[var(--nova-accent-color)]">
                           <Check className="h-3 w-3" />
                           {t('channel.youReacted')}
                         </span>
@@ -2241,7 +2228,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                       <div className="ml-auto flex items-center gap-1.5">
                         {typeof post.views === 'number' && (
-                          <span className="flex items-center gap-1 px-1 text-[11px] tabular-nums text-[var(--nova-text-muted)]">
+                          <span className="flex items-center gap-1 px-1 nova-caption tabular-nums text-[var(--nova-text-muted)]">
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             {formatCount(post.views)}
                           </span>
@@ -2254,7 +2241,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           }}
                           aria-haspopup="dialog"
                           aria-expanded={commentingPostId === post.id}
-                          className="flex items-center gap-1.5 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-2.5 py-1 text-[11px] font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:scale-95"
+                          className="flex items-center gap-1.5 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-2.5 py-1 nova-caption font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:scale-95"
                         >
                           <MessageCircle className="h-3.5 w-3.5 text-[var(--nova-text-muted)]" />
                           <span>{t('channel.commentsCount', { count: post.commentsCount })}</span>
@@ -2274,7 +2261,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     className="relative flex items-start gap-2.5"
                     data-testid="channel-sponsored-slot"
                   >
-                    <div className="w-10 shrink-0 pt-3 text-right text-[9px] font-bold uppercase tracking-wider text-[var(--nova-accent-color)]/70">
+                    <div className="w-11 shrink-0 pt-3 text-right nova-caption font-bold uppercase tracking-wider text-[var(--nova-accent-color)]/70">
                       {t('ads.label')}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -2516,14 +2503,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+                <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
                   <PhotoVideo className="w-5 h-5" />
                 </div>
                 <div>
                   <Typography.Title size="lg" as="h2" id="media-gallery-title" className="tracking-tight">
                     {t('channel.mediaGallery', { defaultValue: 'Media Gallery' })}
                   </Typography.Title>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--nova-text-muted)]">
                     {t('channel.mediaGalleryDesc', { defaultValue: 'All photos and videos from this channel' })}
                   </p>
                 </div>
@@ -2622,7 +2609,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         )}
                         {item.type === 'video' && (
                           <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
-                            <Play className="w-10 h-10 text-white/90 drop-shadow-lg" />
+                            <Play className="w-11 h-11 text-white/90 drop-shadow-lg" />
                           </div>
                         )}
                       </button>
@@ -2647,7 +2634,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
         <button
           type="button"
           onClick={() => postsScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 transition hover:brightness-110 active:scale-95"
           aria-label={t('channel.jumpToLatest', 'Jump to latest')}
           title={t('channel.jumpToLatest', 'Jump to latest')}
         >
@@ -2727,11 +2714,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Time range selector */}
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-[var(--nova-text-tertiary)]">{t('channel.statsPeriod', 'Period:')}</span>
+              <span className="nova-caption text-[var(--nova-text-tertiary)]">{t('channel.statsPeriod', 'Period:')}</span>
               {(['7d', '30d', 'all'] as const).map((period) => (
                 <button
                   key={period}
-                  className={`px-4 py-2 rounded-lg text-[11px] font-medium transition min-h-[44px] flex items-center ${
+                  className={`px-4 py-2 rounded-lg nova-caption font-medium transition min-h-[44px] flex items-center ${
                     statsPeriod === period
                       ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                       : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
@@ -2755,7 +2742,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Growth Chart (mock) */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsGrowth', 'Growth')}</h3>
+              <h3 className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsGrowth', 'Growth')}</h3>
               <div className="h-32 flex items-end justify-between gap-1">
                 {growthData.map((day, i) => (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1">
@@ -2764,7 +2751,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       style={{ height: `${Math.max(20, day.value * 60)}%` }}
                       title={`${day.label}: ${formatCount(day.value)}`}
                     />
-                    <span className="text-[9px] text-[var(--nova-text-tertiary)]">{day.label}</span>
+                    <span className="nova-caption text-[var(--nova-text-tertiary)]">{day.label}</span>
                   </div>
                 ))}
               </div>
@@ -2772,23 +2759,23 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Top Posts */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsTopPosts', 'Top posts by engagement')}</h3>
+              <h3 className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsTopPosts', 'Top posts by engagement')}</h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {topPosts.slice(0, 5).map((post) => (
                   <div key={post.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                    <div className="w-10 h-10 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
+                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
                       <MessageCircle className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-[var(--nova-text-primary)] truncate">{post.title}</p>
-                      <p className="text-[11px] text-[var(--nova-text-tertiary)]">
+                      <p className="nova-caption text-[var(--nova-text-tertiary)]">
                         {formatCount(post.views ?? 0)} views · {formatCount(post.reactions?.reduce((acc, r) => acc + r.count, 0) ?? 0)} reactions
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setPostAnalyticsOpen(post)}
-                      className="px-3 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] text-[10px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition min-h-[44px] flex items-center"
+                      className="px-3 py-1.5 rounded-lg border border-[var(--nova-border-subtle)] nova-caption font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition min-h-[44px] flex items-center"
                     >
                       {t('channel.viewAnalytics', 'View analytics')}
                     </button>
@@ -2801,7 +2788,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             {!channel.isOwned ? null : (
               <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)] flex items-center gap-2">
+                  <h3 className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)] flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-amber-400" />
                     {t('channel.statsAdRevenue', 'Ad Revenue')}
                   </h3>
@@ -2827,13 +2814,13 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         {(adStats.estimatedPayoutCents / 100).toFixed(2)}
                       </span>
                     </div>
-                    <p className="text-[10px] text-[var(--nova-text-tertiary)] mt-1">{t('channel.statsPayoutNote', '50% revenue share. Actual payout may vary.')}</p>
+                    <p className="nova-caption text-[var(--nova-text-tertiary)] mt-1">{t('channel.statsPayoutNote', '50% revenue share. Actual payout may vary.')}</p>
                   </div>
                   </>
                 ) : (
                   <div className="text-center py-4 text-[var(--nova-text-tertiary)]">
                     <p className="text-sm">{t('channel.statsNoAdData', 'No ad data available for this period')}</p>
-                    <p className="text-[11px] mt-1">{t('channel.statsAdDataNote', 'Ad revenue appears when advertisers run campaigns in your channel.')}</p>
+                    <p className="nova-caption mt-1">{t('channel.statsAdDataNote', 'Ad revenue appears when advertisers run campaigns in your channel.')}</p>
                   </div>
                 )}
               </div>
@@ -2841,7 +2828,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             {/* Media Gallery Section */}
             <div className="border-t border-[var(--nova-border)] pt-4 space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsMedia', 'Media Gallery')}</h3>
+              <h3 className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.statsMedia', 'Media Gallery')}</h3>
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                 {mediaItems.slice(0, 12).map((item, idx) => (
                   <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] relative group cursor-pointer">
@@ -2860,11 +2847,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play className="w-8 h-8 text-[var(--nova-text-primary)]" />
+                          <Play className="w-11 h-11 text-[var(--nova-text-primary)]" />
                         </div>
                       </>
                     )}
-                    <div className="absolute bottom-1 right-1 p-1 bg-black/50 rounded text-[9px] text-[var(--nova-text-primary)]">
+                    <div className="absolute bottom-1 right-1 p-1 bg-black/50 rounded nova-caption text-[var(--nova-text-primary)]">
                       {item.type === 'video' ? '🎥' : '🖼️'}
                     </div>
                   </div>
@@ -2906,7 +2893,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </button>
             </div>
 
-            <p className="text-[13px] text-[var(--nova-text-secondary)]">{t('channel.adminsDesc', 'Add or remove channel administrators.')}</p>
+            <p className="text-[0.8125rem] text-[var(--nova-text-secondary)]">{t('channel.adminsDesc', 'Add or remove channel administrators.')}</p>
 
             <div className="space-y-2">
               {(channel?.admins ?? []).map((admin) => {
@@ -2915,12 +2902,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 return (
                 <div key={adminId} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold">
+                    <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold">
                       {adminId.slice(0, 2).toUpperCase()}
                     </div>
                     <div>
                       <p className="font-medium text-[var(--nova-text-primary)]">{adminId}</p>
-                      <p className="text-[11px] text-[var(--nova-text-tertiary)]">{t('channel.adminRole', 'Administrator')}</p>
+                      <p className="nova-caption text-[var(--nova-text-tertiary)]">{t('channel.adminRole', 'Administrator')}</p>
                     </div>
                   </div>
                   <button
@@ -2931,7 +2918,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       }
                     }}
                     disabled={isOwner || !onToggleAdmin}
-                    className="px-3 py-2.5 rounded-lg text-[11px] font-medium transition disabled:opacity-40 disabled:cursor-not-allowed bg-red-500/20 text-red-400 hover:bg-red-500/30 min-h-[44px] flex items-center"
+                    className="px-3 py-2.5 rounded-lg nova-caption font-medium transition disabled:opacity-40 disabled:cursor-not-allowed bg-red-500/20 text-red-400 hover:bg-red-500/30 min-h-[44px] flex items-center"
                   >
                     {t('channel.demote', 'Demote')}
                   </button>
@@ -2941,7 +2928,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
 
             <div className="pt-2 border-t border-[var(--nova-border)]">
-              <label className="block text-[11px] font-medium text-[var(--nova-text-tertiary)] mb-2">{t('channel.addAdmin', 'Add admin')}</label>
+              <label className="block nova-caption font-medium text-[var(--nova-text-tertiary)] mb-2">{t('channel.addAdmin', 'Add admin')}</label>
               <div className="flex gap-2">
                 <input
                   id="add-admin-input"
@@ -2985,12 +2972,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             <div className="space-y-3">
               <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                <div className="w-10 h-10 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)]">
+                <div className="w-11 h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)]">
                   <MessageCircle className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-[var(--nova-text-primary)] truncate">{postAnalyticsOpen.title}</p>
-                  <p className="text-[11px] text-[var(--nova-text-tertiary)]">
+                  <p className="nova-caption text-[var(--nova-text-tertiary)]">
                     {t('channel.postId', 'Post ID:')} <span className="font-mono">{postAnalyticsOpen.id}</span>
                   </p>
                 </div>
@@ -3004,7 +2991,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </div>
 
               <div className="border-t border-[var(--nova-border)] pt-3 space-y-2">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postReactionBreakdown', 'Reaction breakdown')}</h3>
+                <h3 className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postReactionBreakdown', 'Reaction breakdown')}</h3>
                 <div className="flex flex-wrap gap-2">
                   {postAnalyticsOpen.reactions?.map((reaction) => (
                     <div key={reaction.emoji} className="px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border)] text-sm">
@@ -3019,7 +3006,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               </div>
 
               <div className="border-t border-[var(--nova-border)] pt-3 space-y-2">
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postEngagementRate', 'Engagement rate')}</h3>
+                <h3 className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postEngagementRate', 'Engagement rate')}</h3>
                 <div className="flex items-center gap-4">
                   <div className="w-24 h-24 rounded-full border-4 border-[var(--nova-border)] flex items-center justify-center relative">
                     <svg className="w-24 h-24 transform -rotate-90">
@@ -3070,7 +3057,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
               {postAnalyticsOpen.image || (postAnalyticsOpen.images && postAnalyticsOpen.images.length > 0) ? (
                 <div className="border-t border-[var(--nova-border)] pt-3 space-y-2">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postMedia', 'Media')}</h3>
+                  <h3 className="nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">{t('channel.postMedia', 'Media')}</h3>
                   <div className="grid grid-cols-3 gap-2">
                     {postAnalyticsOpen.image && (
                       <div className="aspect-square rounded-lg overflow-hidden bg-[var(--nova-surface-raised)] border border-[var(--nova-border)]">
@@ -3108,7 +3095,7 @@ const StatCard: React.FC<{
   <div className="p-4 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
     <div className="flex items-center justify-between">
       <span className={color}>{icon}</span>
-      <span className="text-[11px] font-medium text-[var(--nova-text-tertiary)]">{label}</span>
+      <span className="nova-caption font-medium text-[var(--nova-text-tertiary)]">{label}</span>
     </div>
     <p className="mt-2 text-2xl font-bold text-[var(--nova-text-primary)] tabular-nums">{value}</p>
     {trend && (
@@ -3118,7 +3105,7 @@ const StatCard: React.FC<{
         ) : (
           <TrendingDown className="w-3 h-3 text-red-400" />
         )}
-        <span className={`text-[10px] font-medium ${trend.positive ? 'text-green-400' : 'text-red-400'}`}>
+        <span className={`nova-caption font-medium ${trend.positive ? 'text-green-400' : 'text-red-400'}`}>
           {trend.value}
         </span>
       </div>

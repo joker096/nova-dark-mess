@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconLink as LinkIcon, IconPaperclip as Paperclip, IconPhone as Phone, IconSearch as SearchIcon, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash as Trash2, IconVideo as Video} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
+import { NovaIconButton } from '../lib/ui';
 
 // Lazy load qrcode - only needed when generating invite QR codes
 const QRCode = React.lazy(() => import('qrcode').then(m => ({ default: m.toDataURL })));
@@ -1983,13 +1984,14 @@ export const AnonymousMessengerScreen: React.FC<{
   };
 
   const shareInvite = async () => {
-    if (!inviteLink) return;
+    const urlToShare = webInviteLink || inviteLink;
+    if (!urlToShare) return;
     if (!navigator.share) {
       await copyInvite();
       return;
     }
     try {
-      await navigator.share({ title: 'Nova contact invitation', url: inviteLink });
+      await navigator.share({ title: 'Nova contact invitation', url: urlToShare });
     } catch (shareError) {
       if (shareError instanceof Error && shareError.name === 'AbortError') return;
       setError(friendlyError(shareError));
@@ -2137,12 +2139,12 @@ export const AnonymousMessengerScreen: React.FC<{
         </section>
       )}
 
-      <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3 xl:grid-cols-[minmax(280px,360px)_1fr]">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 pb-36 xl:grid xl:grid-cols-[minmax(280px,360px)_1fr]">
         <section className="order-2 space-y-3 xl:order-1">
           <div className="space-y-1 rounded-2xl border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/[0.06] p-3">
-            <h2 className="text-xs font-semibold text-white">{t('anonymous.setupTitle')}</h2>
-            <p className="text-xs leading-relaxed text-white/60">{t('anonymous.pairingGuide')}</p>
-            <Typography.Caption className="pt-1 leading-relaxed text-amber-200/75">{t('anonymous.privacyNote')}</Typography.Caption>
+            <h2 className="text-xs font-semibold text-white break-words">{t('anonymous.setupTitle')}</h2>
+            <p className="text-xs leading-relaxed text-white/60 break-words">{t('anonymous.pairingGuide')}</p>
+            <Typography.Caption className="pt-1 leading-relaxed text-amber-200/75 break-words">{t('anonymous.privacyNote')}</Typography.Caption>
           </div>
           <div className="space-y-3 rounded-2xl border border-white/10 bg-[#11131a] p-3">
             {usesLocalMode ? (
@@ -2189,26 +2191,6 @@ export const AnonymousMessengerScreen: React.FC<{
             )}
             {inviteLink && !usesLocalMode && (
               <div className="space-y-2 rounded-xl border border-white/10 bg-black/20 p-3">
-                <label className="block space-y-1 text-xs text-white/60">
-                  <span>{t('anonymous.inviteLink')}</span>
-                  <textarea
-                    readOnly
-                    value={inviteLink}
-                    rows={2}
-                    className="w-full resize-none bg-black/30 rounded-xl px-3 py-2.5 text-sm text-white/80 font-mono placeholder-white/40"
-                  />
-                </label>
-                {webInviteLink && (
-                  <label className="block space-y-1 text-xs text-white/60">
-                    <span>{t('anonymous.inviteLinkWeb')}</span>
-                    <textarea
-                      readOnly
-                      value={webInviteLink}
-                      rows={2}
-                      className="w-full resize-none bg-black/30 rounded-xl px-3 py-2.5 text-sm text-white/80 font-mono placeholder-white/40"
-                    />
-                  </label>
-                )}
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -2283,7 +2265,7 @@ export const AnonymousMessengerScreen: React.FC<{
             >
               {t('anonymous.advanced')}
             </summary>
-            <form onSubmit={saveSettings} className="mt-3 space-y-2">
+            <form onSubmit={saveSettings} className="mt-3 space-y-2" hidden={!advancedOpen}>
               <p className="text-xs leading-relaxed text-white/50">{t('anonymous.advancedNote')}</p>
               <button
                 type="button"
@@ -2391,7 +2373,7 @@ export const AnonymousMessengerScreen: React.FC<{
           <div className="space-y-2 border-b border-white/10 p-2.5">
             <div className="flex items-center justify-between px-0.5">
               <h2 className="text-xs font-semibold text-white/70">{t('anonymous.contactListTitle')}</h2>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-white/60">
+              <span className="rounded-full bg-white/10 px-2 py-0.5 nova-caption font-medium text-white/60">
                 {state.contacts.length}
               </span>
             </div>
@@ -2445,7 +2427,7 @@ export const AnonymousMessengerScreen: React.FC<{
               </button>
             </form>
             {inviteError && (
-              <p role="alert" className="break-words px-0.5 text-[11px] text-red-300">
+              <p role="alert" className="break-words px-0.5 nova-caption text-red-300">
                 {inviteError}
               </p>
             )}
@@ -2473,7 +2455,7 @@ export const AnonymousMessengerScreen: React.FC<{
                     leading={
                       <span
                         aria-hidden="true"
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold uppercase ${
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full nova-caption font-semibold uppercase ${
                           isSelected
                             ? 'bg-[var(--nova-accent-color)]/25 text-[var(--nova-accent-color)]'
                             : 'bg-white/10 text-white/55'
@@ -2483,7 +2465,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       </span>
                     }
                     trailing={
-                      <span className="shrink-0 text-[10px] text-white/35">
+                      <span className="shrink-0 nova-caption text-white/35">
                         {entry.id.slice(-6)}
                       </span>
                     }
@@ -2499,11 +2481,11 @@ export const AnonymousMessengerScreen: React.FC<{
               )}
               {state.contacts.length === 0 && !state.pendingInbox && (
                 <div className="flex flex-col items-center gap-1.5 px-4 py-6 text-center">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-white/35">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5 text-white/35">
                     <LinkIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <p className="text-xs font-medium text-white/55">{t('anonymous.emptyContacts')}</p>
-                  <p className="text-[11px] leading-relaxed text-white/35">
+                  <p className="nova-caption leading-relaxed text-white/35">
                     {t('anonymous.emptyContactsHint')}
                   </p>
                 </div>
@@ -2523,7 +2505,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       disabled={isBusy || selectedContactBlocked || !isConfigured}
                       title={language === 'ru' ? 'Аудиозвонок' : 'Voice call'}
                       aria-label={language === 'ru' ? 'Аудиозвонок' : 'Voice call'}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-white/70 hover:bg-white/10 disabled:opacity-40"
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-white/70 hover:bg-white/10 disabled:opacity-40"
                     >
                       <Phone className="h-4 w-4" />
                     </button>
@@ -2533,7 +2515,7 @@ export const AnonymousMessengerScreen: React.FC<{
                       disabled={isBusy || selectedContactBlocked || !isConfigured}
                       title={language === 'ru' ? 'Видеозвонок' : 'Video call'}
                       aria-label={language === 'ru' ? 'Видеозвонок' : 'Video call'}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-white/70 hover:bg-white/10 disabled:opacity-40"
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-white/70 hover:bg-white/10 disabled:opacity-40"
                     >
                       <Video className="h-4 w-4" />
                     </button>

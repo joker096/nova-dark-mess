@@ -3,6 +3,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { IconSend as Send, IconX as X, IconSearch as Search, IconMoodSmile as Smile, IconHeart as Heart, IconCampfire as Fire, IconThumbUp as ThumbsUp, IconThumbDown as ThumbsDown, IconSparkles as PartyPopper, IconPoo as Poop, IconPray as Pray, IconHeartHandshake as Clap } from '@tabler/icons-react';
 import { LazyMedia } from '../LazyMedia';
 import { StickerData } from '../../types/messenger';
+import { haptics } from '../../lib/ui/haptics';
 
 interface ReactionPickerProps {
   messageId: string;
@@ -51,8 +52,10 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
   const handleReactionClick = (emoji: string) => {
     if (isReactedByMe(emoji)) {
       onRemoveReaction(messageId, emoji);
+      haptics.light();
     } else {
       onAddReaction(messageId, emoji);
+      haptics.success();
     }
     onClose();
   };
@@ -156,7 +159,8 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
                   key={emoji}
                   type="button"
                   onClick={() => handleReactionClick(emoji)}
-                  className={`relative flex flex-col items-center gap-1 p-2 rounded-xl transition ${
+                  onMouseDown={() => haptics.selection()}
+                  className={`relative flex flex-col items-center gap-1 p-2 rounded-xl transition-[transform,background-color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-spring)] active:scale-95 hover:scale-105 ${
                     reacted
                       ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30'
                       : 'bg-white/5 hover:bg-white/10'
@@ -166,7 +170,7 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
                 >
                   <span className="text-2xl leading-none">{emoji}</span>
                   {count > 0 && (
-                    <span className={`text-[9px] font-medium ${reacted ? 'text-[var(--nova-accent-color)]' : 'text-white/50'}`}>
+                    <span className={`nova-caption font-medium ${reacted ? 'text-[var(--nova-accent-color)]' : 'text-white/50'}`}>
                       {count}
                     </span>
                   )}

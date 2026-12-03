@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
+import { haptics } from './haptics';
 
 interface NovaButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'ghost' | 'accent' | 'accent-ghost' | 'danger';
@@ -14,10 +15,10 @@ interface NovaButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const SIZE_CONFIG: Record<string, { btn: string; icon: string; gap: string }> = {
-  xs: { btn: 'h-8 min-w-[36px] min-h-[36px] px-2', icon: 'w-3 h-3', gap: 'gap-1' },
-  sm: { btn: 'h-9 min-w-[40px] min-h-[40px] px-3', icon: 'w-3.5 h-3.5', gap: 'gap-1.5' },
-  md: { btn: 'h-10 min-w-[44px] min-h-[40px] px-4', icon: 'w-4 h-4', gap: 'gap-2' },
-  lg: { btn: 'h-11 min-w-[48px] min-h-[44px] px-5', icon: 'w-4.5 h-4.5', gap: 'gap-2' },
+  xs: { btn: 'h-11 min-w-[44px] min-h-[44px] px-2', icon: 'w-3 h-3', gap: 'gap-1' },
+  sm: { btn: 'h-11 min-w-[44px] min-h-[44px] px-3', icon: 'w-3.5 h-3.5', gap: 'gap-1.5' },
+  md: { btn: 'h-11 min-w-[44px] min-h-[44px] px-4', icon: 'w-4 h-4', gap: 'gap-2' },
+  lg: { btn: 'h-12 min-w-[48px] min-h-[48px] px-5', icon: 'w-4.5 h-4.5', gap: 'gap-2' },
 };
 
 const FOCUS =
@@ -53,6 +54,7 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
     loading = false,
     type = 'button',
     disabled,
+    haptic = 'light',
     ...props
   }, ref) => {
     const { btn, gap } = SIZE_CONFIG[size];
@@ -62,12 +64,20 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
       ? 'w-full rounded-xl px-4 py-2.5 text-left min-w-[88px]'
       : 'rounded-full';
 
+    const handlePress = () => {
+      if (!isDisabled) {
+        haptics[haptic]?.();
+      }
+    };
+
     return (
       <button
         ref={ref}
         type={type}
         disabled={isDisabled}
         aria-disabled={isDisabled || undefined}
+        onMouseDown={handlePress}
+        onTouchStart={handlePress}
         className={`${BASE} ${FOCUS} ${btn} ${gap} ${blockClasses} ${variantClasses} ${className ?? ''}`.trim()}
         {...props}
       >

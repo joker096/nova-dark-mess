@@ -58,7 +58,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
     const isRead = status === 'read';
     return (
       <span
-        className="flex items-center gap-1.5 text-[10px] font-mono select-none"
+        className="flex items-center gap-1.5 nova-caption font-mono select-none"
         title={
           isError
             ? t('common.failed')
@@ -81,12 +81,12 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
             aria-label={`${t('common.retry')}: ${msg.text ?? ''}`}
           >
             <Refresh className="w-3 h-3" />
-            <span className="text-[9px]">{t('common.retry')}</span>
+            <span className="nova-caption">{t('common.retry')}</span>
           </button>
         ) : isSending ? (
           <span className="inline-flex items-center text-[var(--nova-text-muted)] animate-in fade-in duration-150">
             <Clock className="w-3 h-3 animate-pulse" />
-            <span className="text-[9px] pl-0.5">{t('common.sending')}</span>
+            <span className="nova-caption pl-0.5">{t('common.sending')}</span>
           </span>
         ) : (
           <>
@@ -110,7 +110,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
 
   const bubbleClassName = isMe
     ? `bg-[var(--nova-surface-raised)]/90 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-2.5 max-w-[85%] shadow-xl ${theme.shadow}`
-    : `bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[88%] shadow-md shadow-black/40`;
+    : `bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-md shadow-black/40`;
 
   const handleToggleReaction = () => {
     if (!setActiveReactionMsgId) return;
@@ -120,7 +120,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
   return (
     <div className={bubbleClassName}>
       {msg.forwardedFrom && (
-        <div className="mb-2 flex items-center gap-1.5 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/60 text-[9.5px] text-[var(--nova-text-secondary)]">
+        <div className="mb-2 flex items-center gap-1.5 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/60 nova-caption text-[var(--nova-text-secondary)]">
           <ForwardIcon className="w-2 h-2 text-[var(--nova-accent-color,#ff4e18)]/60" />
           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
         </div>
@@ -132,14 +132,14 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
             e.stopPropagation();
             onJumpToMessage(msg.replyTo!.id);
           }}
-          className="mb-2 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-border-strong)] text-[9px] cursor-pointer select-none transition hover:bg-black/30"
+          className="mb-2 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-border-strong)] nova-caption cursor-pointer select-none transition hover:bg-black/30"
           title={t('chat.replyingTo')}
         >
-          <div className="font-bold text-[10px] text-[var(--nova-text-primary)] flex items-center gap-1">
+          <div className="font-bold nova-caption text-[var(--nova-text-primary)] flex items-center gap-1">
             <Reply className="w-2 h-2" />
             <span>{msg.replyTo.senderName}</span>
           </div>
-          <p className="text-[10.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+          <p className="nova-caption truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
             {msg.replyTo.text}
           </p>
         </div>
@@ -155,18 +155,18 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
         <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition">
           <button
             type="button"
-            className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg active:scale-90 transition"
+            className="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg active:scale-90 transition"
             aria-label="Play video"
           >
             <Play className="w-5 h-5 fill-current ml-0.5" />
           </button>
         </div>
-        <span className="absolute bottom-1 right-1 bg-black/60 text-[10px] text-white px-1.5 py-0.5 rounded font-mono">
+        <span className="absolute bottom-1 right-1 bg-black/60 nova-caption text-white px-1.5 py-0.5 rounded font-mono">
           {videoNote.duration}
         </span>
       </div>
       {isMe ? (
-        <div className="flex items-center justify-between gap-2 text-[9.5px] text-[var(--nova-text-secondary)] mt-1 font-medium select-none">
+        <div className="flex items-center justify-between gap-2 nova-caption text-[var(--nova-text-secondary)] mt-1 font-medium select-none">
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
@@ -178,15 +178,15 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
             title={t('common.reply')}
           >
             <Reply className="w-2 h-2" />
-            <span className="text-[9px]">{t('message.reply')}</span>
+            <span className="nova-caption">{t('message.reply')}</span>
           </button>
           <div className="flex items-center gap-1.5">
-            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
+            <span className="nova-caption text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
             {renderMessageStatus()}
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
+        <div className="flex items-center justify-between gap-2 nova-caption text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -199,7 +199,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
               title={t('chat.replyToMessage')}
             >
               <Reply className="w-3 h-3" />
-              <span className="text-[10px] font-semibold">{t('message.reply')}</span>
+              <span className="nova-caption font-semibold">{t('message.reply')}</span>
             </button>
             {setActiveReactionMsgId && (
               <button
@@ -213,7 +213,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
               </button>
             )}
           </div>
-          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
+          <span className="nova-caption text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
         </div>
       )}
     </div>

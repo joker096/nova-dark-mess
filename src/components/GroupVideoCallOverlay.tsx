@@ -269,7 +269,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         </div>
 
         <div className="relative z-10 p-2 flex items-center justify-between">
-          <span className="text-[9.5px] font-mono text-white/90 bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold">
+          <span className="nova-caption font-mono text-white/90 bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             {formatTime(callDuration)}
           </span>
@@ -280,8 +280,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
         <div className="absolute bottom-2 inset-x-2 z-10 flex items-center justify-between">
           <div className="truncate pr-1">
-            <p className="text-[10px] font-bold text-white truncate">{mp?.name || 'Call'}</p>
-            <p className="text-[8px] text-white/60">{isVoiceCall ? 'HD Audio' : 'HD Video'}</p>
+            <p className="nova-caption font-bold text-white truncate">{mp?.name || 'Call'}</p>
+            <p className="nova-caption text-white/60">{isVoiceCall ? 'HD Audio' : 'HD Video'}</p>
           </div>
           <button onClick={(e) => { e.stopPropagation(); handleHangUp(); }} className="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-md active:scale-90 transition shrink-0" title={t('a11y.call.endCall')}>
             <PhoneOff className="w-3 h-3" />
@@ -453,8 +453,8 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                   {p.name.slice(0, 2).toUpperCase()}
                 </div>
               )}
-              {p.isCameraOff && <span className="text-[10px] mt-2 text-[var(--nova-text-muted)]">{t('a11y.call.cameraOff')}</span>}
-              {p.isMuted && <span className="text-[10px] mt-1 text-amber-400">{t('call.muted')}</span>}
+              {p.isCameraOff && <span className="nova-caption mt-2 text-[var(--nova-text-muted)]">{t('a11y.call.cameraOff')}</span>}
+              {p.isMuted && <span className="nova-caption mt-1 text-amber-400">{t('call.muted')}</span>}
             </div>
           ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/30" />
@@ -462,7 +462,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
         {/* Screen share badge */}
         {isScreenSharing && (
-          <div className="absolute top-2 left-2 z-10 bg-amber-500/90 text-black px-2 py-0.5 rounded text-[9px] font-bold flex items-center gap-1">
+          <div className="absolute top-2 left-2 z-10 bg-amber-500/90 text-black px-2 py-0.5 rounded nova-caption font-bold flex items-center gap-1">
             <Monitor className="w-3 h-3" />
             {t('call.sharing')}
           </div>
@@ -486,18 +486,18 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
         {/* Raised hand badge */}
         {p.isHandRaised && (
-          <div className="absolute top-2 left-2 z-20 bg-amber-500 text-black px-2 py-0.5 rounded text-[9px] font-bold flex items-center gap-1">
+          <div className="absolute top-2 left-2 z-20 bg-amber-500 text-black px-2 py-0.5 rounded nova-caption font-bold flex items-center gap-1">
             <Hand className="w-3 h-3" />
             {t('call.handRaised', { defaultValue: 'Hand raised' })}
           </div>
         )}
         {/* Name overlay */}
         <div className="absolute bottom-2 right-2 left-2 z-10 flex items-center justify-between px-2">
-          <span className="text-[11px] font-medium text-white truncate bg-black/50 px-2 py-0.5 rounded backdrop-blur-sm">
+          <span className="nova-caption font-medium text-white truncate bg-black/50 px-2 py-0.5 rounded backdrop-blur-sm">
             {p.name}
           </span>
           {p.connectionStatus !== 'connected' && (
-            <span className="text-[9px] px-1.5 py-0.5 rounded bg-red-500/80 text-white">
+            <span className="nova-caption px-1.5 py-0.5 rounded bg-red-500/80 text-white">
               {p.connectionStatus}
             </span>
           )}
@@ -539,7 +539,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             onClick={() => setExpandedParticipant(localParticipant.fingerprint)}
           >
             {renderParticipantVideo(localParticipant, false, 'pip')}
-            <div className="absolute bottom-1 left-1.5 bg-black/60 px-1 py-0.5 rounded text-[8px] font-mono text-white/80">
+            <div className="absolute bottom-1 left-1.5 bg-black/60 px-1 py-0.5 rounded nova-caption font-mono text-white/80">
               {cameraFacing === 'front' ? 'Front' : 'Back'}
             </div>
             <button onClick={(e) => { e.stopPropagation(); handleFlipCamera(); }} className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition active:scale-90" title={t('a11y.call.flipCamera')}>
@@ -564,17 +564,17 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           {/* Left: Minimize, Encryption, Participants count */}
           <div className="flex items-center gap-2">
             {onMinimize && (
-              <button onClick={(e) => { e.stopPropagation(); onMinimize(); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Minimize">
+              <button onClick={(e) => { e.stopPropagation(); onMinimize(); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Minimize">
                 <Minimize className="w-4 h-4" />
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full text-[11px] text-white/80">
+            <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full nova-caption text-white/80">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
               <span>{hidesIp ? t('chat.ipHidden') : t('chat.e2eeEncrypted')}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full text-[11px] text-white/80">
+            <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full nova-caption text-white/80">
               <Users className="w-3.5 h-3.5 text-emerald-400" />
               <span>{participants.size}</span>
             </div>
@@ -582,7 +582,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             {recording.isRecording && (
               <div
                 data-testid="recording-indicator"
-                className="flex items-center gap-1.5 bg-red-500/20 backdrop-blur-md border border-red-500/50 px-2.5 py-1 rounded-full text-[11px] text-red-300 font-semibold"
+                className="flex items-center gap-1.5 bg-red-500/20 backdrop-blur-md border border-red-500/50 px-2.5 py-1 rounded-full nova-caption text-red-300 font-semibold"
                 title={t('call.recording')}
               >
                 <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
@@ -610,13 +610,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
           {/* Right: Layout toggle, Settings, More */}
           <div className="flex items-center gap-2">
-            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(!showParticipantList); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Participants">
+            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(!showParticipantList); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Participants">
               <Users className="w-4 h-4" />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); setLayout(layout === 'grid' ? 'speaker' : 'grid'); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title={layout === 'grid' ? 'Speaker view' : 'Grid view'}>
+            <button onClick={(e) => { e.stopPropagation(); setLayout(layout === 'grid' ? 'speaker' : 'grid'); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title={layout === 'grid' ? 'Speaker view' : 'Grid view'}>
               <LayoutGrid className="w-4 h-4" />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }} className="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Settings">
+            <button onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Settings">
               <Settings className="w-4 h-4" />
             </button>
           </div>
@@ -624,7 +624,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
         {/* Filter notification */}
         {activeFilter !== 'none' && (
-          <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full text-[10px] font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
+          <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full nova-caption font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
             <Sparkles className="w-3 h-3" />
             <span>{t('call.filter')}: {activeFilter.toUpperCase()}</span>
           </div>
@@ -723,14 +723,14 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[90vw] bg-[#12131c] border-l border-white/10 shadow-2xl shadow-black/80 animate-in slide-in-from-right-4 duration-300 flex flex-col">
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <Typography.Title size="sm" as="h3" className="text-white">Participants ({participants.size})</Typography.Title>
-            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(false); }} aria-label={t('a11y.call.closeParticipants')} className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
+            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(false); }} aria-label={t('a11y.call.closeParticipants')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
               <UserX className="w-4 h-4" />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {Array.from(participants.entries()).map(([fp, p]) => (
               <div key={fp} className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition cursor-pointer" onClick={() => { handleParticipantClick(fp); setShowParticipantList(false); }}>
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-[#1a1b24] border border-white/10 flex-shrink-0 relative">
+                <div className="w-11 h-11 rounded-full overflow-hidden bg-[#1a1b24] border border-white/10 flex-shrink-0 relative">
                   {p.avatar ? (
                     <LazyMedia src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
                   ) : (
@@ -742,9 +742,9 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-white truncate flex items-center gap-1.5">
                     {p.name}
-                    {p.isLocal && <span className="text-[10px] text-emerald-400 bg-emerald-400/20 px-1.5 py-0.5 rounded">{t('call.you')}</span>}
+                    {p.isLocal && <span className="nova-caption text-emerald-400 bg-emerald-400/20 px-1.5 py-0.5 rounded">{t('call.you')}</span>}
                   </p>
-                  <p className="text-[11px] text-white/50 flex items-center gap-1">
+                  <p className="nova-caption text-white/50 flex items-center gap-1">
                     {p.isMuted && <MicOff className="w-3 h-3 text-amber-400" />}
                     {p.isCameraOff && !p.isScreenSharing && <VideoOff className="w-3 h-3 text-white/50" />}
                     {p.connectionStatus !== 'connected' && <span className="text-red-400">{p.connectionStatus}</span>}
@@ -785,7 +785,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         <div className="fixed inset-y-0 right-0 z-40 w-80 max-w-[90vw] bg-[#12131c] border-l border-white/10 shadow-2xl shadow-black/80 animate-in slide-in-from-right-4 duration-300 flex flex-col">
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <Typography.Title size="sm" as="h3" className="text-white">{t('a11y.call.settings')}</Typography.Title>
-            <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} aria-label={t('a11y.call.closeSettings')} className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
+            <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} aria-label={t('a11y.call.closeSettings')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
               <UserX className="w-4 h-4" />
             </button>
           </div>
@@ -823,7 +823,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
             <div>
               <h4 className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">Privacy</h4>
               <div className="space-y-3">
-                <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full text-[11px] text-white/80">
+                <div className="flex items-center gap-2 bg-black/40 backdrop-blur-md border border-white/10 px-2.5 py-1 rounded-full nova-caption text-white/80">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{hidesIp ? 'IP hidden via TURN relay' : 'Direct P2P (IP visible)'}</span>
                 </div>
@@ -853,7 +853,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                   setShowRecordingConsent(false);
                   setRecordingConsent(false);
                 }}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
                 title={t('common.cancel')}
                 aria-label={t('common.cancel')}
               >

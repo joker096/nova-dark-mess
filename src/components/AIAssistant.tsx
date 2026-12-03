@@ -244,7 +244,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
         <div className="w-full max-w-2xl max-h-[90vh] bg-[var(--nova-surface)]/98 backdrop-blur-xl border border-[var(--nova-border-color)] rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-2 duration-200" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-color)]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                 {isInitialized ? (
                   <Brain className="w-5 h-5 text-[var(--nova-accent-color)]" />
                 ) : (
@@ -253,7 +253,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
               </div>
               <div>
                 <h3 className="font-semibold text-[var(--nova-text-primary)]">{t('aiAssistant.title')}</h3>
-                <p className="text-[12px] text-[var(--nova-text-muted)]">
+                <p className="text-xs text-[var(--nova-text-muted)]">
                   {isInitialized ? t('aiAssistant.ready') : t('aiAssistant.notReady')}
                 </p>
               </div>
@@ -279,7 +279,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
           {showSettings && (
             <div className="p-4 border-b border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/50 space-y-4 max-h-64 overflow-y-auto">
               <div>
-                <label className="block text-[12px] text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.model')}</label>
+                <label className="block text-xs text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.model')}</label>
                 <select
                   value={selectedModel}
                   onChange={(e) => setSelectedModel(e.target.value)}
@@ -294,7 +294,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
                 </select>
               </div>
               <div>
-                <label className="block text-[12px] text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.backend')}</label>
+                <label className="block text-xs text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.backend')}</label>
                 <select
                   value={backend}
                   onChange={(e) => setBackend(e.target.value as any)}
@@ -307,7 +307,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
               </div>
               {backend === 'ollama' && (
                 <div>
-                  <label className="block text-[12px] text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.ollamaUrl')}</label>
+                  <label className="block text-xs text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.ollamaUrl')}</label>
                   <input
                     type="text"
                     value={ollamaUrl}
@@ -325,14 +325,14 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
                     onChange={(e) => setUseCloud(e.target.checked)}
                     className="w-4 h-4 rounded border-[var(--nova-border-color)] text-[var(--nova-accent-color)] focus:ring-[var(--nova-accent-color)]"
                   />
-                  <span className="text-[13px] text-[var(--nova-text-primary)]">{t('aiAssistant.useCloud')}</span>
+                  <span className="text-[0.8125rem] text-[var(--nova-text-primary)]">{t('aiAssistant.useCloud')}</span>
                 </label>
                 {useCloud && <InfoCircle className="w-4 h-4 text-[var(--nova-text-muted)]" />}
               </div>
               {useCloud && (
                 <>
                   <div>
-                    <label className="block text-[12px] text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.cloudApiKey')}</label>
+                    <label className="block text-xs text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.cloudApiKey')}</label>
                     <input
                       type="password"
                       value={cloudApiKey}
@@ -342,7 +342,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
                     />
                   </div>
                   <div>
-                    <label className="block text-[12px] text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.cloudBaseUrl')}</label>
+                    <label className="block text-xs text-[var(--nova-text-muted)] mb-2">{t('aiAssistant.cloudBaseUrl')}</label>
                     <input
                       type="text"
                       value={cloudBaseUrl}
@@ -388,7 +388,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
             <div className="p-4 border-b border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/50">
               <div className="flex items-start gap-3">
                 <Shield className="w-5 h-5 text-[var(--nova-accent-color)] shrink-0 mt-0.5" />
-                <div className="text-[12px] text-[var(--nova-text-secondary)]">
+                <div className="text-xs text-[var(--nova-text-secondary)]">
                   <p className="font-medium mb-1">{t('aiAssistant.privacyTitle')}</p>
                   <p>{t('aiAssistant.privacyText')}</p>
                 </div>
@@ -421,7 +421,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
                         <action.icon className="w-5 h-5 text-[var(--nova-accent-color)]" />
                         <span className="font-medium text-[var(--nova-text-primary)]">{t(`aiAssistant.actions.${action.id}`)}</span>
                       </div>
-                      <p className="text-[11px] text-[var(--nova-text-muted)]">{t(`aiAssistant.actions.${action.id}Desc`)}</p>
+                      <p className="nova-caption text-[var(--nova-text-muted)]">{t(`aiAssistant.actions.${action.id}Desc`)}</p>
                     </button>
                   ))}
                 </div>
@@ -523,7 +523,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
 
             {!selectedAction && isInitialized && (
               <div className="pt-2 border-t border-[var(--nova-border-color)]">
-                <p className="text-[11px] text-[var(--nova-text-muted)] text-center">
+                <p className="nova-caption text-[var(--nova-text-muted)] text-center">
                   {t('aiAssistant.poweredBy')} {localLLM.getCurrentModel()?.name || 'Local LLM'}
                   {localLLM.getConfig()?.backend === 'ollama' && <Cloud className="w-3 h-3 inline ml-1" />}
                   {localLLM.getConfig()?.backend === 'wasm' && <Desktop className="w-3 h-3 inline ml-1" />}

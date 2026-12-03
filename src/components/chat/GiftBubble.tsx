@@ -35,12 +35,12 @@ export const GiftBubble: React.FC<GiftBubbleProps> = ({ gift, isMine, busy, onOp
       className="w-[270px] max-w-full rounded-2xl border border-white/10 bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-xl shadow-black/70"
     >
       <div className="flex items-center gap-2">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/40">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/40">
           <Gift className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <div className="text-[12px] font-bold leading-tight">{t('gift.title')}</div>
-          <div className="flex items-center gap-1.5 text-[10.5px] text-[var(--nova-text-secondary)]/90">
+          <div className="text-xs font-bold leading-tight">{t('gift.title')}</div>
+          <div className="flex items-center gap-1.5 nova-caption text-[var(--nova-text-secondary)]/90">
             {t('gift.days', { days: gift.days })}
             {gift.occasion && (
               <>
@@ -56,24 +56,24 @@ export const GiftBubble: React.FC<GiftBubbleProps> = ({ gift, isMine, busy, onOp
       </div>
 
       {gift.note && (
-        <p className="mt-2 break-words text-[11px] text-[var(--nova-text-secondary)]/90">
+        <p className="mt-2 break-words nova-caption text-[var(--nova-text-secondary)]/90">
           {gift.note}
         </p>
       )}
 
       <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/10 pt-2">
-        <span className="flex items-center gap-1 font-mono text-[9.5px] text-[var(--nova-text-muted)]">
+        <span className="flex items-center gap-1 font-mono nova-caption text-[var(--nova-text-muted)]">
           <Lock className="h-2.5 w-2.5" />
           {claimed ? t('gift.claimed') : maskGiftCode(gift.code)}
         </span>
 
         {claimed ? (
-          <span className="flex items-center gap-1 text-[10.5px] font-semibold text-emerald-400">
+          <span className="flex items-center gap-1 nova-caption font-semibold text-emerald-400">
             <Check className="h-3 w-3" />
             {t('gift.claimed')}
           </span>
         ) : isMine ? (
-          <span className="flex items-center gap-1 text-[10px] text-[var(--nova-text-muted)]">
+          <span className="flex items-center gap-1 nova-caption text-[var(--nova-text-muted)]">
             <Clock className="h-2.5 w-2.5" />
             {t('gift.awaiting')}
           </span>
@@ -85,7 +85,7 @@ export const GiftBubble: React.FC<GiftBubbleProps> = ({ gift, isMine, busy, onOp
               onOpen?.();
             }}
             disabled={busy || !gift.code}
-            className="rounded-lg bg-[var(--nova-accent-color,#ff4e18)] px-2.5 py-1 text-[10px] font-bold text-[var(--nova-text-primary)] shadow shadow-[var(--nova-accent-color,#ff4e18)]/30 transition-all hover:bg-[var(--nova-accent-color,#ff5d2b)] hover:shadow-[var(--nova-accent-color,#ff4e18)]/50 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="rounded-lg bg-[var(--nova-accent-color,#ff4e18)] px-2.5 py-1 nova-caption font-bold text-[var(--nova-text-primary)] shadow shadow-[var(--nova-accent-color,#ff4e18)]/30 transition-all hover:bg-[var(--nova-accent-color,#ff5d2b)] hover:shadow-[var(--nova-accent-color,#ff4e18)]/50 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {busy ? t('gift.opening') : t('gift.open')}
           </button>

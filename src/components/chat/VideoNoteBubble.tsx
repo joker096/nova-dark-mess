@@ -61,7 +61,7 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
     const isRead = status === 'read';
     return (
       <span
-        className="flex items-center gap-1.5 text-[10px] font-mono select-none"
+        className="flex items-center gap-1.5 nova-caption font-mono select-none"
         title={
           isError
             ? t('common.failed')
@@ -82,7 +82,7 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
             className="flex items-center gap-1 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer"
           >
             <Refresh className="w-3 h-3" />
-            <span className="text-[10px] font-mono">{t('common.retry')}</span>
+            <span className="nova-caption font-mono">{t('common.retry')}</span>
           </button>
         ) : (
           <>
@@ -117,11 +117,11 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
             className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
             title={t('chat.replyingTo')}
           >
-            <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
+            <div className="font-bold nova-caption text-[var(--nova-text-primary)] flex items-center gap-1">
               <Reply className="w-2.5 h-2.5" />
               <span>{msg.replyTo.senderName}</span>
             </div>
-            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+            <p className="nova-caption truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
               {msg.replyTo.text}
             </p>
           </div>
@@ -147,16 +147,16 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
             />
           )}
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <Play className="w-10 h-10 text-white/90 drop-shadow-lg" />
+            <Play className="w-11 h-11 text-white/90 drop-shadow-lg" />
           </div>
           {videoNote.duration && (
-            <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-mono text-[var(--nova-on-accent)] backdrop-blur-sm">
+            <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 nova-caption font-mono text-[var(--nova-on-accent)] backdrop-blur-sm">
               {videoNote.duration}
             </span>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
           <span>{displayTime}</span>
           <span>{renderMessageStatus()}</span>
         </div>
@@ -179,11 +179,11 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
           }`}
           title={t('chat.replyingTo')}
         >
-          <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
+          <div className="font-bold nova-caption text-[var(--nova-text-primary)] flex items-center gap-1">
             <Reply className="w-2.5 h-2.5" />
             <span>{msg.replyTo.senderName}</span>
           </div>
-          <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+          <p className="nova-caption truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
             {msg.replyTo.text}
           </p>
         </div>
@@ -214,14 +214,14 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
             <Play className="w-14 h-14 text-white/90 drop-shadow-lg" />
           </div>
           {videoNote.duration && (
-            <span className="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-0.5 text-[11px] font-mono text-[var(--nova-on-accent)] backdrop-blur-sm">
+            <span className="absolute bottom-2 right-2 rounded bg-black/70 px-2 py-0.5 nova-caption font-mono text-[var(--nova-on-accent)] backdrop-blur-sm">
               {videoNote.duration}
             </span>
           )}
         </div>
 
         {/* Time & Status */}
-        <div className={`flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono ${isMe ? 'justify-end' : 'justify-start'}`}>
+        <div className={`flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono ${isMe ? 'justify-end' : 'justify-start'}`}>
           <span>{displayTime}</span>
           {renderMessageStatus()}
         </div>

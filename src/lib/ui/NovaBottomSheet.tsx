@@ -3,6 +3,8 @@ import {IconX as X} from '@tabler/icons-react';
 import { ModalOverlay } from '../../components/ModalOverlay';
 import { useFocusTrap } from './useFocusTrap';
 
+import { NovaIconButton } from './NovaIconButton';
+
 interface NovaBottomSheetProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onClose'> {
   isOpen: boolean;
   onClose: () => void;
@@ -24,17 +26,14 @@ const MAX_HEIGHT_CONFIG: Record<string, string> = {
 const SHEET_CONTENT =
   'bg-[var(--nova-surface)] border-t border-[var(--nova-border-subtle)] rounded-t-3xl shadow-[var(--nova-shadow-2)] flex flex-col animate-in slide-in-from-bottom-4 duration-300';
 
-const SHEET_HANDLE = 'w-8 h-1 bg-[var(--nova-border-subtle)] rounded-full mx-auto mt-3 mb-2';
+const SHEET_HANDLE = 'w-11 h-1 bg-[var(--nova-border-subtle)] rounded-full mx-auto mt-3 mb-2';
 
 const SHEET_HEADER =
-  'flex items-center justify-between px-6 py-4 border-b border-[var(--nova-border-subtle)]';
+  'flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[var(--nova-border-subtle)]';
 
-const SHEET_TITLE = 'text-lg font-semibold text-[var(--nova-text-primary)]';
+const SHEET_TITLE = 'text-base sm:text-lg font-semibold text-[var(--nova-text-primary)]';
 
-const SHEET_CLOSE =
-  'w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]';
-
-const SHEET_BODY = 'flex-1 overflow-y-auto p-6';
+const SHEET_BODY = 'flex-1 overflow-y-auto p-4 sm:p-6 pb-[max(1rem,var(--nova-safe-bottom))]';
 
 export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
   (
@@ -100,17 +99,16 @@ export const NovaBottomSheet = forwardRef<HTMLDivElement, NovaBottomSheetProps>(
                 <span aria-hidden="true" />
               )}
               {showCloseButton && (
-                <button
-                  type="button"
+                <NovaIconButton
+                  label="Close sheet"
+                  icon={<X />}
+                  size={36}
+                  variant="ghost"
                   onClick={(e) => {
                     e.stopPropagation();
                     onClose();
                   }}
-                  className={SHEET_CLOSE}
-                  aria-label="Close sheet"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                />
               )}
             </div>
           )}

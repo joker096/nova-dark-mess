@@ -8,6 +8,8 @@ import {
   IconSearch as SearchIcon,
   IconShieldCheck as ShieldCheckIcon,
   IconX as XIcon,
+  IconRefresh as RefreshIcon,
+  IconGlobe as GlobeIcon,
 } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
@@ -22,6 +24,7 @@ import {
   type BotCatalogCategory,
   type BotCatalogEntry,
 } from '../../lib/bots/catalog';
+import { useBotDiscovery, type DiscoveredBotEntry } from '../../hooks/useBotDiscovery';
 
 interface BotStoreModalProps {
   isOpen: boolean;
@@ -29,7 +32,11 @@ interface BotStoreModalProps {
   getBotSession: () => { listBots: () => readonly InstalledBot[]; installBot: (manifest: unknown, granted: readonly BotPermission[]) => Promise<unknown> } | undefined | null;
   onInstalled?: () => void;
   catalog?: readonly BotCatalogEntry[];
+  /** Optional discovery service for decentralized bot discovery */
+  discovery?: import('../../lib/bots/discovery').BotDiscovery | null;
 }
+
+type CatalogEntry = BotCatalogEntry | DiscoveredBotEntry;
 
 const PERMISSION_LABEL_KEYS: Record<BotPermission, string> = {
   read_messages: 'bot.permission.readMessages',
@@ -55,21 +62,35 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
   getBotSession,
   onInstalled,
   catalog = BOT_CATALOG,
+  discovery = null,
 }) => {
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<BotCatalogCategory>('all');
-  const [pending, setPending] = useState<BotCatalogEntry | null>(null);
+  const [pending, setPending] = useState<CatalogEntry | null>(null);
   const [granted, setGranted] = useState<BotPermission[]>([]);
   const [installing, setInstalling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
+  // Use decentralized discovery if available
+  const {
+    catalog: combinedCatalog,
+    discoveredEntries,
+    isLoading: discoveryLoading,
+    error: discoveryError,
+    refresh: refreshDiscovery,
+  } = useBotDiscovery({
+    localCatalog: catalog,
+    enabled: !!discovery,
+    getDiscovery: () => discovery,
+  });
+
   const categories = useMemo(() => availableCatalogCategories(catalog), [catalog]);
   const results = useMemo(
-    () => sortBotCatalog(filterBotCatalog(catalog, query, category)),
-    [catalog, query, category],
+    () => sortBotCatalog(filterBotCatalog(combinedCatalog, query, category)),
+    [combinedCatalog, query, category],
   );
 
   const installedIds = useMemo(() => {
@@ -159,13 +180,13 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
               <button
                 type="button"
                 onClick={resetPending}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95"
                 aria-label={t('common.back', { defaultValue: 'Back' })}
               >
                 <BackIcon className="w-4 h-4" />
               </button>
             ) : (
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[var(--nova-accent-color)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[var(--nova-accent-color)]">
                 <StoreIcon className="w-4 h-4" />
               </div>
             )}
@@ -176,16 +197,27 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                   : t('bot.store', { defaultValue: 'Bot Store' })}
               </Typography.Title>
               {!pending && (
-                <p className="text-[10px] text-[var(--nova-text-muted)] truncate">
+                <p className="nova-caption text-[var(--nova-text-muted)] truncate">
                   {t('bot.storeDesc', { defaultValue: 'Curated bots that run locally on your device.' })}
                 </p>
               )}
             </div>
           </div>
+          {!pending && discovery && (
+            <button
+              type="button"
+              onClick={refreshDiscovery}
+              disabled={discoveryLoading}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 disabled:opacity-50"
+              aria-label={t('bot.storeRefreshDiscovery', { defaultValue: 'Refresh decentralized discovery' })}
+            >
+              <RefreshIcon className={`w-4 h-4 ${discoveryLoading ? 'animate-spin' : ''}`} />
+            </button>
+          )}
           <button
             type="button"
             onClick={close}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95"
             aria-label={t('common.close')}
           >
             <XIcon className="w-4 h-4" />
@@ -199,14 +231,14 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                 {pending.icon}
               </div>
               <div className="min-w-0">
-                <p className="text-[13px] font-semibold text-[var(--nova-text-primary)] truncate">
+                <p className="text-[0.8125rem] font-semibold text-[var(--nova-text-primary)] truncate">
                   {pending.manifest.name}
                 </p>
-                <p className="text-[10px] text-[var(--nova-text-muted)] truncate">
+                <p className="nova-caption text-[var(--nova-text-muted)] truncate">
                   @{pending.manifest.username} · v{pending.manifest.version}
                 </p>
                 {pending.manifest.description && (
-                  <p className="mt-1 text-[10px] leading-relaxed text-[var(--nova-text-secondary)]">
+                  <p className="mt-1 nova-caption leading-relaxed text-[var(--nova-text-secondary)]">
                     {pending.manifest.description}
                   </p>
                 )}
@@ -214,7 +246,7 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--nova-text-secondary)]">
+              <div className="flex items-center gap-1.5 nova-caption font-medium text-[var(--nova-text-secondary)]">
                 <ShieldCheckIcon className="w-3.5 h-3.5" />
                 {t('bot.permissionsRequired')}
               </div>
@@ -243,10 +275,10 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                       {checked && <CheckIcon className="w-3 h-3" />}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[11px] font-medium text-[var(--nova-text-primary)]">
+                      <span className="block nova-caption font-medium text-[var(--nova-text-primary)]">
                         {t(PERMISSION_LABEL_KEYS[permission])}
                       </span>
-                      <span className="block text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
+                      <span className="block nova-caption leading-relaxed text-[var(--nova-text-muted)]">
                         {t(PERMISSION_DESCRIPTION_KEYS[permission])}
                       </span>
                     </span>
@@ -255,21 +287,21 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
               })}
             </div>
 
-            <p className="text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
+            <p className="nova-caption leading-relaxed text-[var(--nova-text-muted)]">
               {t('bot.storeLocalNote', {
                 defaultValue:
                   'This bot is installed on this device. Permissions can be revoked later in Settings → Advanced.',
               })}
             </p>
 
-            {error && <p className="text-[10px] text-red-400">{error}</p>}
+            {error && <p className="nova-caption text-red-400">{error}</p>}
 
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
                 onClick={resetPending}
                 disabled={installing}
-                className="flex-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] py-2 text-[12px] font-medium text-[var(--nova-text-secondary)] transition hover:bg-white/[0.1] disabled:opacity-50"
+                className="flex-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] py-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-white/[0.1] disabled:opacity-50"
               >
                 {t('common.cancel')}
               </button>
@@ -277,7 +309,7 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                 type="button"
                 onClick={confirmInstall}
                 disabled={installing}
-                className="flex-1 rounded-xl bg-[var(--nova-accent-color)] py-2 text-[12px] font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+                className="flex-1 rounded-xl bg-[var(--nova-accent-color)] py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
               >
                 {installing
                   ? t('bot.storeInstalling', { defaultValue: 'Installing…' })
@@ -295,7 +327,7 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t('bot.storeSearch', { defaultValue: 'Search bots and commands' })}
-                  className="w-full bg-transparent text-[11px] text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] focus:outline-none"
+                  className="w-full bg-transparent nova-caption text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] focus:outline-none"
                 />
                 {query && (
                   <button
@@ -314,7 +346,7 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setCategory(item.id)}
-                    className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium transition ${
+                    className={`shrink-0 rounded-full border px-2.5 py-1 nova-caption font-medium transition ${
                       category === item.id
                         ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                         : 'border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
@@ -328,15 +360,15 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
 
             <div className="flex-1 overflow-y-auto px-4 py-3">
               {notice && (
-                <div className="mb-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-[10px] text-emerald-300">
+                <div className="mb-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 nova-caption text-emerald-300">
                   {notice}
                 </div>
               )}
               {results.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-10 text-center text-[var(--nova-text-muted)]">
                   <StoreIcon className="w-7 h-7 mb-2 opacity-60" />
-                  <p className="text-[11px]">{t('bot.storeNoResults', { defaultValue: 'No bots match your search.' })}</p>
-                  <p className="mt-1 text-[9px]">{t('bot.storeNoResultsHint', { defaultValue: 'Try a different term or category.' })}</p>
+                  <p className="nova-caption">{t('bot.storeNoResults', { defaultValue: 'No bots match your search.' })}</p>
+                  <p className="mt-1 nova-caption">{t('bot.storeNoResultsHint', { defaultValue: 'Try a different term or category.' })}</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -348,25 +380,39 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                         className="rounded-2xl border border-[var(--nova-border-subtle)] bg-white/[0.02] p-2.5"
                       >
                         <div className="flex items-start gap-2.5">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--nova-accent-color)]/12 border border-[var(--nova-accent-color)]/20 text-lg">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--nova-accent-color)]/12 border border-[var(--nova-accent-color)]/20 text-lg">
                             {entry.icon}
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <p className="truncate text-[12px] font-semibold text-[var(--nova-text-primary)]">
+                              <p className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">
                                 {entry.manifest.name}
                               </p>
                               {entry.official && (
-                                <span className="shrink-0 rounded-full bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wide text-[var(--nova-accent-color)]">
+                                <span className="shrink-0 rounded-full bg-[var(--nova-accent-color)]/15 px-1.5 py-0.5 nova-caption font-semibold uppercase tracking-wide text-[var(--nova-accent-color)]">
                                   {t('bot.storeOfficial', { defaultValue: 'Official' })}
                                 </span>
                               )}
+                              {entry.source === 'discovered' && (
+                                <span className="shrink-0 rounded-full bg-blue-500/15 px-1.5 py-0.5 nova-caption font-semibold uppercase tracking-wide text-blue-400" title={t('bot.storeDiscovered', { defaultValue: 'Discovered via DHT' })}>
+                                  <GlobeIcon className="inline w-2.5 h-2.5 mr-0.5" />
+                                  {t('bot.storeDiscovered', { defaultValue: 'Discovered' })}
+                                </span>
+                              )}
                             </div>
-                            <p className="truncate text-[9px] text-[var(--nova-text-muted)]">
+                            <p className="truncate nova-caption text-[var(--nova-text-muted)]">
                               @{entry.manifest.username} · {entry.publisher}
+                              {entry.source === 'discovered' && entry.discoveredManifest && (
+                                <>
+                                  <span> · </span>
+                                  <span className="font-mono">
+                                    {entry.discoveredManifest.publisherNodeId.slice(0, 12)}…
+                                  </span>
+                                </>
+                              )}
                             </p>
                             {entry.manifest.description && (
-                              <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-[var(--nova-text-secondary)]">
+                              <p className="mt-1 line-clamp-2 nova-caption leading-relaxed text-[var(--nova-text-secondary)]">
                                 {entry.manifest.description}
                               </p>
                             )}
@@ -377,14 +423,14 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                             {entry.tags.slice(0, 3).map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded-full border border-[var(--nova-border-subtle)] px-1.5 py-0.5 text-[8px] text-[var(--nova-text-muted)]"
+                                className="rounded-full border border-[var(--nova-border-subtle)] px-1.5 py-0.5 nova-caption text-[var(--nova-text-muted)]"
                               >
                                 {tag}
                               </span>
                             ))}
                           </div>
                           {installed ? (
-                            <span className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] font-medium text-emerald-300">
+                            <span className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 nova-caption font-medium text-emerald-300">
                               <CheckIcon className="w-3 h-3" />
                               {t('bot.installed', { defaultValue: 'Installed' })}
                             </span>
@@ -392,7 +438,7 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
                             <button
                               type="button"
                               onClick={() => beginInstall(entry)}
-                              className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 px-2.5 py-1 text-[10px] font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
+                              className="flex shrink-0 items-center gap-1 rounded-lg border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 px-2.5 py-1 nova-caption font-medium text-[var(--nova-accent-color)] transition hover:bg-[var(--nova-accent-color)]/20 active:scale-95"
                             >
                               <DownloadIcon className="w-3 h-3" />
                               {t('bot.install')}
@@ -407,7 +453,7 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
             </div>
 
             <div className="border-t border-[var(--nova-border-subtle)] px-4 py-2.5 shrink-0">
-              <p className="text-[9px] leading-relaxed text-[var(--nova-text-muted)]">
+              <p className="nova-caption leading-relaxed text-[var(--nova-text-muted)]">
                 {t('bot.storeOfflineNote', {
                   defaultValue:
                     'Local catalog — no store server, no tracking, no remote ranking. Bots run with the permissions you grant.',

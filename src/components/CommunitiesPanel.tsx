@@ -133,7 +133,7 @@ export function CommunitiesPanel({
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <Typography.Title size="md" className="truncate">{t('communities.title')}</Typography.Title>
-          <p className="text-[10px] text-[#7d8290] truncate">{t('communities.subtitle')}</p>
+          <p className="nova-caption text-[#7d8290] truncate">{t('communities.subtitle')}</p>
         </div>
         <button
           type="button"
@@ -146,7 +146,7 @@ export function CommunitiesPanel({
       </header>
 
       {communities.length === 0 ? (
-        <p className="text-[11px] text-[#7d8290] py-1">{t('communities.empty')}</p>
+        <p className="nova-caption text-[#7d8290] py-1">{t('communities.empty')}</p>
       ) : (
         <ul className="space-y-1.5">
           {communities.map((community) => {
@@ -160,7 +160,7 @@ export function CommunitiesPanel({
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-semibold text-white truncate">{community.name}</span>
                   {admin && (
-                    <span className="flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">
+                    <span className="flex items-center gap-0.5 nova-caption font-bold uppercase tracking-wide text-[var(--nova-accent-color)]">
                       <ShieldCheck className="w-3 h-3" />
                       {t('communities.admin')}
                     </span>
@@ -190,18 +190,18 @@ export function CommunitiesPanel({
 
                 {confirmingDeleteId === community.id && (
                   <div className="flex items-center gap-1.5 pt-0.5" role="group" aria-label={t('communities.deletePrompt')}>
-                    <span className="text-[10px] text-[#8c919d]">{t('communities.deletePrompt')}</span>
+                    <span className="nova-caption text-[#8c919d]">{t('communities.deletePrompt')}</span>
                     <button
                       type="button"
                       onClick={() => handleDelete(community.id)}
-                      className="text-[10px] font-semibold text-red-400 hover:text-red-300 cursor-pointer"
+                      className="nova-caption font-semibold text-red-400 hover:text-red-300 cursor-pointer"
                     >
                       {t('communities.delete')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmingDeleteId(null)}
-                      className="text-[10px] text-white/50 hover:text-white cursor-pointer"
+                      className="nova-caption text-white/50 hover:text-white cursor-pointer"
                     >
                       {t('common.cancel')}
                     </button>
@@ -211,7 +211,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChannel?.(community.channelId)}
-                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 nova-caption text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
                     aria-label={`${t('communities.openChannel')}: ${
                       channelNames.get(community.channelId) ?? community.channelId
                     }`}
@@ -222,7 +222,7 @@ export function CommunitiesPanel({
                   <button
                     type="button"
                     onClick={() => onOpenChat?.(community.discussionGroupId)}
-                    className="flex items-center gap-1 text-[10px] text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
+                    className="flex items-center gap-1 nova-caption text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-full px-2 py-0.5 transition cursor-pointer"
                     aria-label={`${t('communities.openDiscussion')}: ${
                       discussionNames.get(community.discussionGroupId) ?? community.discussionGroupId
                     }`}
@@ -260,7 +260,7 @@ export function CommunitiesPanel({
               </button>
             </div>
 
-            <label className="block text-[11px] text-[#8c919d]">
+            <label className="block nova-caption text-[#8c919d]">
               {t('communities.nameLabel')}
               <input
                 value={name}
@@ -271,7 +271,7 @@ export function CommunitiesPanel({
               />
             </label>
 
-            <label className="block text-[11px] text-[#8c919d]">
+            <label className="block nova-caption text-[#8c919d]">
               {t('communities.channelLabel')}
               <select
                 value={channelId}
@@ -287,7 +287,7 @@ export function CommunitiesPanel({
               </select>
             </label>
 
-            <label className="block text-[11px] text-[#8c919d]">
+            <label className="block nova-caption text-[#8c919d]">
               {t('communities.discussionLabel')}
               <select
                 value={discussionGroupId}
@@ -304,7 +304,7 @@ export function CommunitiesPanel({
             </label>
 
             {error && (
-              <p role="alert" className="text-[11px] text-red-400">
+              <p role="alert" className="nova-caption text-red-400">
                 {error}
               </p>
             )}

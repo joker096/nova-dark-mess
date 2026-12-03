@@ -68,7 +68,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
     const isRead = status === 'read';
     return (
       <span
-        className="flex items-center gap-1.5 text-[10px] font-mono select-none"
+        className="flex items-center gap-1.5 nova-caption font-mono select-none"
         title={
           isError
             ? t('common.failed')
@@ -91,12 +91,12 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             aria-label={`${t('common.retry')}: ${msg.text ?? ''}`}
           >
             <Clock className="w-3 h-3" />
-            <span className="text-[9px]">{t('common.retry')}</span>
+            <span className="nova-caption">{t('common.retry')}</span>
           </button>
         ) : isSending ? (
           <span className="inline-flex items-center text-[var(--nova-text-muted)] animate-in fade-in duration-150">
             <Clock className="w-3 h-3 animate-pulse" />
-            <span className="text-[9px] pl-0.5">{t('common.sending')}</span>
+            <span className="nova-caption pl-0.5">{t('common.sending')}</span>
           </span>
         ) : (
           <>
@@ -120,12 +120,12 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
 
   const bubbleClassName = isMe
     ? `bg-[var(--nova-surface-raised)]/90 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-2.5 max-w-[85%] shadow-xl ${theme.shadow}`
-    : `bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[88%] shadow-md shadow-black/40`;
+    : `bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-md shadow-black/40`;
 
   return (
     <div className={bubbleClassName}>
       {!embedded && msg.forwardedFrom && (
-        <div className="mb-2 flex items-center gap-1.5 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/60 text-[9.5px] text-[var(--nova-text-secondary)]">
+        <div className="mb-2 flex items-center gap-1.5 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-accent-color,#ff4e18)]/60 nova-caption text-[var(--nova-text-secondary)]">
           <Reply className="w-2 h-2 text-[var(--nova-accent-color,#ff4e18)]/60" />
           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
         </div>
@@ -137,14 +137,14 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             e.stopPropagation();
             onJumpToMessage(msg.replyTo!.id);
           }}
-          className="mb-2 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-border-strong)] text-[9px] cursor-pointer select-none transition hover:bg-black/30"
+          className="mb-2 pl-2 pr-2 py-0.5 rounded-lg bg-black/20 border-l-2 border-[var(--nova-border-strong)] nova-caption cursor-pointer select-none transition hover:bg-black/30"
           title={t('chat.replyingTo')}
         >
-          <div className="font-bold text-[10px] text-[var(--nova-text-primary)] flex items-center gap-1">
+          <div className="font-bold nova-caption text-[var(--nova-text-primary)] flex items-center gap-1">
             <Reply className="w-2 h-2" />
             <span>{msg.replyTo.senderName}</span>
           </div>
-          <p className="text-[10.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+          <p className="nova-caption truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
             {msg.replyTo.text}
           </p>
         </div>
@@ -157,7 +157,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
         showSpeedButton={false}
       />
       {embedded ? null : isMe ? (
-        <div className="flex items-center justify-between gap-2 text-[9.5px] text-[var(--nova-text-secondary)] mt-1 font-medium select-none">
+        <div className="flex items-center justify-between gap-2 nova-caption text-[var(--nova-text-secondary)] mt-1 font-medium select-none">
           <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
@@ -169,7 +169,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             title={t('common.reply')}
           >
             <Reply className="w-2 h-2" />
-            <span className="text-[9px]">{t('common.reply')}</span>
+            <span className="nova-caption">{t('common.reply')}</span>
           </button>
           <button
             type="button"
@@ -182,15 +182,15 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             title={t('voiceTranscription.title')}
           >
             <Message2 className="w-2 h-2" />
-            <span className="text-[9px]">{t('voiceTranscription.title')}</span>
+            <span className="nova-caption">{t('voiceTranscription.title')}</span>
           </button>
           <div className="flex items-center gap-1.5">
-            <span className="text-[9.5px] text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
+            <span className="nova-caption text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
             {renderMessageStatus()}
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
+        <div className="flex items-center justify-between gap-2 nova-caption text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -203,7 +203,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               title={t('chat.replyToMessage')}
             >
               <Reply className="w-3 h-3" />
-              <span className="text-[10px] font-semibold">{t('common.reply')}</span>
+              <span className="nova-caption font-semibold">{t('common.reply')}</span>
             </button>
             <button
               type="button"
@@ -216,7 +216,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               title={t('voiceTranscription.title')}
             >
               <Message2 className="w-3 h-3" />
-              <span className="text-[10px] font-semibold">{t('voiceTranscription.title')}</span>
+              <span className="nova-caption font-semibold">{t('voiceTranscription.title')}</span>
             </button>
             {setActiveReactionMsgId && (
               <button
@@ -233,7 +233,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               </button>
             )}
           </div>
-          <span className="text-[0.6875rem] text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
+          <span className="nova-caption text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
         </div>
       )}
 
@@ -252,7 +252,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
       {transcriptionText && (
         <div className="mt-2 p-3 bg-[var(--nova-surface-raised)]/50 rounded-xl border border-[var(--nova-border-subtle)] animate-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[11px] font-medium text-[var(--nova-accent-color)]">{t('voiceTranscription.transcription')}</span>
+            <span className="nova-caption font-medium text-[var(--nova-accent-color)]">{t('voiceTranscription.transcription')}</span>
             <button
               type="button"
               onClick={() => {

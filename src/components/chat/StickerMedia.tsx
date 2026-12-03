@@ -37,7 +37,7 @@ export const StickerMedia: React.FC<StickerMediaProps> = ({
           aria-label={sticker.name}
           data-testid={`sticker-video-${sticker.id}`}
         />
-        <span className="absolute top-1 right-1 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/10 text-[9px] text-white font-medium">
+        <span className="absolute top-1 right-1 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/10 nova-caption text-white font-medium">
           <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"></path></svg>
         </span>
       </div>

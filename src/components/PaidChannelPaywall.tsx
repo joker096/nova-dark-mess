@@ -79,7 +79,7 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
       className="rounded-2xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-surface-raised)]/95 p-4 text-[var(--nova-text-primary)] shadow-lg shadow-black/40"
     >
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
+        <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
           <Lock className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
@@ -106,7 +106,7 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
           )}
 
           {pending && (
-            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[var(--nova-text-muted)]">
+            <p className="mt-2 flex items-center gap-1.5 nova-caption text-[var(--nova-text-muted)]">
               <Clock className="h-3 w-3" />
               {t(
                 'channel.paid.pendingHint',
@@ -116,7 +116,7 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
           )}
 
           {status === 'active' && expiresAt && (
-            <p className="mt-2 text-[11px] text-[var(--nova-text-muted)]">
+            <p className="mt-2 nova-caption text-[var(--nova-text-muted)]">
               {t('channel.paid.activeUntil', {
                 date: new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(
                   new Date(expiresAt),
@@ -127,7 +127,7 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
           )}
 
           {error && (
-            <p role="status" className="mt-2 text-[11px] font-medium text-[var(--nova-danger)]">
+            <p role="status" className="mt-2 nova-caption font-medium text-[var(--nova-danger)]">
               {error}
             </p>
           )}
@@ -192,11 +192,11 @@ export const PaidChannelPaywall: React.FC<PaidChannelPaywallProps> = ({
                 </button>
               )}
               {onCheckout ? (
-                <span className="text-[10px] text-[var(--nova-text-muted)]">
+                <span className="nova-caption text-[var(--nova-text-muted)]">
                   {t('channel.paid.paymentNote', 'Payment is processed securely via PaymentO. Access is granted after payment confirmation.')}
                 </span>
               ) : (
-                <span className="text-[10px] text-[var(--nova-text-muted)]">
+                <span className="nova-caption text-[var(--nova-text-muted)]">
                   {t('channel.paid.manualNote', 'Access is granted by the author; no payment is taken yet.')}
                 </span>
               )}

@@ -14,6 +14,13 @@ vi.mock('../context/LanguageContext', () => ({
   }),
 }));
 
+vi.mock('../lib/features', () => ({
+  ADS_ENABLED: true,
+  PAYMENTS_ENABLED: false,
+  SURVIVAL_MODE: true,
+  MONETIZATION_ENABLED: true,
+}));
+
 const campaign: AdCampaign = {
   id: 'campaign-1',
   advertiserId: 'advertiser-1',

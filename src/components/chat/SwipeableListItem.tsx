@@ -255,7 +255,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
                 type="button"
                 onClick={() => handleActionClick(action)}
                 disabled={isDisabled || disabled}
-                className={`w-10 h-10 rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-all cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto ${
+                className={`w-11 h-11 rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-all cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto ${
                   action.color
                 } ${isDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[var(--nova-overlay-medium)]'}`}
                 aria-label={action.label}

@@ -98,7 +98,7 @@ export function MediaLightbox({
               </button>
             )}
             {mediaLightbox.urls.length > 1 && (
-              <span className="absolute bottom-6 z-30 flex items-center gap-1 px-2 py-1 rounded-full bg-black/70 backdrop-blur-sm border border-white/10 text-[11px] font-medium text-[var(--nova-text-secondary)]">
+              <span className="absolute bottom-6 z-30 flex items-center gap-1 px-2 py-1 rounded-full bg-black/70 backdrop-blur-sm border border-white/10 nova-caption font-medium text-[var(--nova-text-secondary)]">
                 <span>{mediaLightbox.index + 1}</span>
                 <span className="mx-0.5 w-[1px] h-3 bg-white/30" />
                 <span>{mediaLightbox.urls.length}</span>

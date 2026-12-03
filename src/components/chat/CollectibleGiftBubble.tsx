@@ -40,17 +40,17 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
         className="w-[270px] max-w-full rounded-2xl border border-white/10 bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-xl shadow-black/70"
       >
         <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/40">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/40">
             <Gift className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-[12px] font-bold leading-tight">{t('collectibleGift.gift', { defaultValue: 'Collectible Gift' })}</div>
-            <div className="text-[10.5px] text-[var(--nova-text-secondary)]/90">
+            <div className="text-xs font-bold leading-tight">{t('collectibleGift.gift', { defaultValue: 'Collectible Gift' })}</div>
+            <div className="nova-caption text-[var(--nova-text-secondary)]/90">
               {t('collectibleGift.unknownSeries', { defaultValue: 'Unknown series' })}
             </div>
           </div>
         </div>
-        <p className="mt-2 break-words text-[11px] text-[var(--nova-text-secondary)]/90">
+        <p className="mt-2 break-words nova-caption text-[var(--nova-text-secondary)]/90">
           {t('collectibleGift.seriesNotLoaded', { defaultValue: 'Series data not loaded' })}
         </p>
       </div>
@@ -94,22 +94,22 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
       <div className="relative z-10">
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl overflow-hidden bg-white/5 border border-white/10">
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden bg-white/5 border border-white/10">
             <LazyMedia
               src={series.animationUrl || series.imageUrl || ''}
               alt={series.name}
               className="w-full h-full object-cover"
             />
             <div className="absolute top-0.5 right-0.5">
-              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[7px] font-semibold bg-gradient-to-r ${rarityGradient} text-white`}>
+              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full nova-caption font-semibold bg-gradient-to-r ${rarityGradient} text-white`}>
                 <Star className="w-2 h-2" />
                 {rarityLabel.slice(0, 3)}
               </span>
             </div>
           </div>
           <div className="min-w-0">
-            <div className="text-[12px] font-bold leading-tight truncate">{series.name}</div>
-            <div className="flex items-center gap-1 text-[9.5px] text-[var(--nova-text-secondary)]/90">
+            <div className="text-xs font-bold leading-tight truncate">{series.name}</div>
+            <div className="flex items-center gap-1 nova-caption text-[var(--nova-text-secondary)]/90">
               <Sparkles className="h-2.5 w-2.5" />
               {occasionLabel}
             </div>
@@ -117,12 +117,12 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
         </div>
 
         {/* Series Info */}
-        <div className="mb-2.5 flex items-center gap-1.5 text-[9.5px] text-[var(--nova-text-muted)]">
+        <div className="mb-2.5 flex items-center gap-1.5 nova-caption text-[var(--nova-text-muted)]">
           <span className="flex items-center gap-1">
             <Award className="h-2.5 w-2.5" />
             #{gift.serialNumber} / {series.totalSupply}
           </span>
-          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] font-semibold bg-gradient-to-r ${rarityGradient} text-white`}>
+          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full nova-caption font-semibold bg-gradient-to-r ${rarityGradient} text-white`}>
             <Star className="w-2.5 h-2.5" />
             {rarityLabel}
           </span>
@@ -134,14 +134,14 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
             {isClaimed ? (
               <>
                 <Lock className="h-3 w-3 flex-shrink-0" />
-                <span className="font-mono text-[9px] truncate">
+                <span className="font-mono nova-caption truncate">
                   {isOwned ? gift.code : t('collectibleGift.claimedByOther', { defaultValue: 'Claimed' })}
                 </span>
               </>
             ) : (
               <>
                 <IconKey className="h-3 w-3 flex-shrink-0" />
-                <span className="font-mono text-[9px] truncate">
+                <span className="font-mono nova-caption truncate">
                   {isMine ? gift.code : '•••• •••• ••••'}
                 </span>
               </>
@@ -176,7 +176,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
         {isOwned && (
           <div className="mt-2 flex items-center justify-center gap-1 rounded-lg bg-emerald-500/20 border border-emerald-500/30 px-2 py-1">
             <Check className="h-3 w-3 text-emerald-400" />
-            <span className="text-[10px] font-semibold text-emerald-400">
+            <span className="nova-caption font-semibold text-emerald-400">
               {t('collectibleGift.owned', { defaultValue: 'In Your Collection' })}
             </span>
           </div>
@@ -186,7 +186,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
         {isClaimed && !isOwned && (
           <div className="mt-2 flex items-center justify-center gap-1 rounded-lg bg-amber-500/20 border border-amber-500/30 px-2 py-1">
             <Lock className="h-3 w-3 text-amber-300" />
-            <span className="text-[10px] font-medium text-amber-300">
+            <span className="nova-caption font-medium text-amber-300">
               {t('collectibleGift.claimed', { defaultValue: 'Claimed' })}
             </span>
           </div>
@@ -196,7 +196,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
         {!isClaimed && !isMine && (
           <div className="mt-2 flex items-center justify-center gap-1 rounded-lg bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 px-2 py-1">
             <IconKey className="h-3 w-3 text-[var(--nova-accent-color)]" />
-            <span className="text-[10px] font-semibold text-[var(--nova-accent-color)]">
+            <span className="nova-caption font-semibold text-[var(--nova-accent-color)]">
               {t('collectibleGift.availableToClaim', { defaultValue: 'Available to Claim' })}
             </span>
           </div>

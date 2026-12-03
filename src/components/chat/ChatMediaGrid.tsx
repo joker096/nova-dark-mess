@@ -55,7 +55,7 @@ export const ChatMediaGrid: React.FC<ChatMediaGridProps> = ({
                       <path d="M8 5v14l11-7z" />
                     </svg>
                   </div>
-                  <span className="absolute bottom-2 right-2 z-10 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/10 text-[10px] text-white font-medium">
+                  <span className="absolute bottom-2 right-2 z-10 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm border border-white/10 nova-caption text-white font-medium">
                     <svg className="w-3 h-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"></path></svg>
                   </span>
                 </>

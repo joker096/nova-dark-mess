@@ -7,7 +7,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { NovaButton } from '../NovaButton';
 import { NovaCard } from '../NovaCard';
-import { NovaAvatar } from '../NovaAvatar';
+import { Avatar } from '../Avatar';
 import { NovaToggle } from '../NovaToggle';
 import { NovaInput } from '../NovaInput';
 import { NovaColorChip } from '../NovaColorChip';
@@ -26,9 +26,9 @@ describe('UI visual snapshot - NovaButton', () => {
 
   it('matches default ghost visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaButton onClick={vi.fn()}>Click</NovaButton>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] h-10 min-w-[44px] min-h-[40px] px-4 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]">Click</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] h-11 min-w-[44px] min-h-[44px] px-4 gap-2 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]"><span class="flex-1 truncate">Click</span></button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('h-10');
+    expect(btn.className).toContain('h-11');
     expect(btn.className).toContain('bg-white/5');
     expect(btn.className).toContain('rounded-full');
   });
@@ -39,15 +39,15 @@ describe('UI visual snapshot - NovaButton', () => {
         Accent
       </NovaButton>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] h-11 min-w-[48px] min-h-[44px] px-5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[#ffffff] border border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 hover:brightness-110 hover:shadow-lg active:brightness-95">Accent</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] h-12 min-w-[48px] min-h-[48px] px-5 gap-2 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[#ffffff] border border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 hover:brightness-110 hover:shadow-lg active:brightness-95"><span class="flex-1 truncate">Accent</span></button>"`);
     const btn = screen.getByRole('button');
     expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]');
-    expect(btn.className).toContain('h-11');
+    expect(btn.className).toContain('h-12');
   });
 
   it('matches disabled visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaButton disabled onClick={vi.fn()}>Disabled</NovaButton>);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" disabled="" aria-disabled="true" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] h-10 min-w-[44px] min-h-[40px] px-4 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]">Disabled</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" disabled="" aria-disabled="true" class="flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] h-11 min-w-[44px] min-h-[44px] px-4 gap-2 rounded-full bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]"><span class="flex-1 truncate">Disabled</span></button>"`);
     expect(screen.getByRole('button')).toBeDisabled();
     expect(screen.getByRole('button').className).toContain('disabled:opacity-50');
   });
@@ -85,24 +85,24 @@ describe('UI visual snapshot - NovaCard', () => {
   });
 });
 
-describe('UI visual snapshot - NovaAvatar', () => {
+describe('UI visual snapshot - Avatar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('matches initials avatar visual snapshot', () => {
-    const { container } = renderWithLanguage(<NovaAvatar name="Katie Rogers" size="xl" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 120px; height: 120px;"><div class="w-full h-full rounded-full flex items-center justify-center font-semibold select-none" style="background-color: var(--nova-name-3); color: var(--nova-text-on-accent); font-size: 48px;">KR</div></div>"`);
+    const { container } = renderWithLanguage(<Avatar name="Katie Rogers" size="xl" />);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 80px; height: 80px;"><div class="relative w-full h-full rounded-full overflow-hidden "><div class="w-full h-full rounded-full flex items-center justify-center font-semibold select-none" style="background-color: var(--nova-name-3); color: var(--nova-text-on-accent); font-size: 30.4px;">KR</div></div></div>"`);
     expect(screen.getByText('KR')).toBeInTheDocument();
     const avatar = screen.getByTestId('avatar-wrapper');
-    expect(avatar).toHaveStyle({ width: '120px', height: '120px' });
+    expect(avatar).toHaveStyle({ width: '80px', height: '80px' });
   });
 
   it('matches image avatar visual snapshot', () => {
     const { container } = renderWithLanguage(
-      <NovaAvatar src="https://example.com/a.jpg" name="Katie" size="sm" status="online" showStatus />,
+      <Avatar src="https://example.com/a.jpg" name="Katie" size="sm" status="online" showStatus />,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 36px; height: 36px;"><img alt="Katie" class="w-full h-full rounded-full object-cover" loading="lazy" decoding="async" src="https://example.com/a.jpg"><span class="absolute bottom-0 right-0 rounded-full border-2 border-[var(--nova-surface)] flex items-center justify-center" style="width: 10px; height: 10px; background-color: var(--nova-online);" aria-label="Status: online"></span></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div data-testid="avatar-wrapper" class="relative inline-flex shrink-0 " style="width: 32px; height: 32px;"><div class="relative w-full h-full rounded-full overflow-hidden "><img alt="Katie" class="w-full h-full rounded-full object-cover" loading="lazy" decoding="async" src="https://example.com/a.jpg"></div><span class="absolute bottom-0 right-0 rounded-full border-2 border-[var(--nova-surface)] flex items-center justify-center" style="width: 9px; height: 9px; background-color: var(--nova-online);" aria-label="Status: online"></span></div>"`);
     expect(screen.getByAltText('Katie')).toHaveAttribute('src', 'https://example.com/a.jpg');
     expect(screen.getByLabelText('Status: online').className).toContain('border-[var(--nova-surface)]');
   });
@@ -115,7 +115,7 @@ describe('UI visual snapshot - NovaToggle', () => {
 
   it('matches off toggle visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaToggle checked={false} onChange={vi.fn()} />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-surface-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--nova-border-strong)]"><span class="w-4 h-4 rounded-full bg-[var(--nova-text-on-accent)] shadow-md transition-transform duration-200 translate-x-0"></span></span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-surface-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-11 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--nova-border-strong)]"><span class="w-4 h-4 rounded-full bg-[var(--nova-text-on-accent)] shadow-md transition-transform duration-200 translate-x-0"></span></span></button>"`);
     const switchEl = screen.getByRole('switch');
     const track = switchEl.querySelector('span')!;
     expect(track.className).toContain('bg-[var(--nova-border-strong)]');
@@ -124,7 +124,7 @@ describe('UI visual snapshot - NovaToggle', () => {
 
   it('matches on toggle visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaToggle checked={true} onChange={vi.fn()} />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="true" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-surface-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--nova-accent)]"><span class="w-4 h-4 rounded-full bg-[var(--nova-text-on-accent)] shadow-md transition-transform duration-200 translate-x-full"></span></span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="true" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-surface-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-11 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--nova-accent)]"><span class="w-4 h-4 rounded-full bg-[var(--nova-text-on-accent)] shadow-md transition-transform duration-200 translate-x-full"></span></span></button>"`);
     const switchEl = screen.getByRole('switch');
     const track = switchEl.querySelector('span')!;
     expect(track.className).toContain('bg-[var(--nova-accent)]');
@@ -139,7 +139,7 @@ describe('UI visual snapshot - NovaInput', () => {
 
   it('matches default input visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaInput id="nova-input-test" placeholder="Enter text" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1"><div class="flex items-center gap-2 rounded-xl border px-3 h-10 transition-[border-color,background-color] duration-150 hover:border-[var(--nova-focus-ring)]/35 focus-within:border-[var(--nova-focus-ring)]/60 focus-within:bg-[var(--nova-accent-soft)]/20 border-[var(--nova-border)]"><input id="nova-input-test" placeholder="Enter text" data-inline-focus="true" class="w-full bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:outline-none py-1.5 min-w-0 text-base" aria-invalid="false"></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1"><div class="flex items-center gap-2 rounded-xl border px-3 h-11 transition-[border-color,background-color] duration-150 hover:border-[var(--nova-focus-ring)]/35 focus-within:border-[var(--nova-focus-ring)]/60 focus-within:bg-[var(--nova-accent-soft)]/20 border-[var(--nova-border)]"><input id="nova-input-test" placeholder="Enter text" data-inline-focus="true" class="w-full bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:outline-none py-1.5 min-w-0 text-base" aria-invalid="false"></div></div>"`);
     const input = screen.getByRole('textbox');
     expect(input).toHaveAttribute('placeholder', 'Enter text');
     expect(input.className).toContain('bg-transparent');
@@ -148,7 +148,7 @@ describe('UI visual snapshot - NovaInput', () => {
 
   it('matches error input visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaInput id="nova-input-test" error="Error" placeholder="Error" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1"><div class="flex items-center gap-2 rounded-xl border px-3 h-10 transition-[border-color,background-color] duration-150 hover:border-[var(--nova-focus-ring)]/35 focus-within:border-[var(--nova-focus-ring)]/60 focus-within:bg-[var(--nova-accent-soft)]/20 border-[var(--nova-danger)] focus-within:border-[var(--nova-danger)]/70"><input id="nova-input-test" placeholder="Error" data-inline-focus="true" class="w-full bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:outline-none py-1.5 min-w-0 text-base" aria-invalid="true" aria-describedby="nova-input-test-error"></div><span id="nova-input-test-error" class="text-xs text-[var(--nova-danger)]">Error</span></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="flex flex-col gap-1"><div class="flex items-center gap-2 rounded-xl border px-3 h-11 transition-[border-color,background-color] duration-150 hover:border-[var(--nova-focus-ring)]/35 focus-within:border-[var(--nova-focus-ring)]/60 focus-within:bg-[var(--nova-accent-soft)]/20 border-[var(--nova-danger)] focus-within:border-[var(--nova-danger)]/70"><input id="nova-input-test" placeholder="Error" data-inline-focus="true" class="w-full bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] focus:outline-none py-1.5 min-w-0 text-base" aria-invalid="true" aria-describedby="nova-input-test-error"></div><span id="nova-input-test-error" class="text-xs text-[var(--nova-danger)]">Error</span></div>"`);
     const wrapper = screen.getByRole('textbox').closest('div')!;
     expect(wrapper.className).toContain('border-[var(--nova-danger)]');
     const input = screen.getByRole('textbox');
@@ -217,7 +217,7 @@ describe('UI visual snapshot - NovaNavButton', () => {
 
   it('matches active nav button visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaNavButton active icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--nova-accent-color)] font-bold"><span class="w-5 h-5 fill-current">msg</span><span class="text-[9px] font-bold">Chats</span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--nova-accent-color)] font-bold"><span class="w-5 h-5 fill-current">msg</span><span class="nova-caption font-bold">Chats</span></button>"`);
     const btn = screen.getByRole('button');
     expect(btn.className).toContain('text-[var(--nova-accent-color)]');
     expect(btn.className).toContain('font-bold');
@@ -226,7 +226,7 @@ describe('UI visual snapshot - NovaNavButton', () => {
 
   it('matches inactive nav button visual snapshot', () => {
     const { container } = renderWithLanguage(<NovaNavButton active={false} icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]"><span class="w-5 h-5 fill-[var(--nova-text-secondary)]">msg</span><span class="text-[9px] font-normal">Chats</span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]"><span class="w-5 h-5 fill-[var(--nova-text-secondary)]">msg</span><span class="nova-caption font-normal">Chats</span></button>"`);
     const btn = screen.getByRole('button');
     expect(btn.className).toContain('text-[var(--nova-text-secondary)]');
     expect(btn.className).toContain('hover:text-[var(--nova-text-primary)]');
@@ -246,7 +246,7 @@ describe('UI visual snapshot - NovaModal', () => {
       </NovaModal>,
     );
     // Modals portal to document.body so no ancestor stacking context can cover them.
-    expect(screen.getByRole('dialog').outerHTML).toMatchInlineSnapshot(`"<div tabindex="-1" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-200 " role="dialog" aria-modal="true" aria-label="Menu"><div class="relative w-full h-full max-w-[90vw] max-h-[90vh] flex items-center justify-center p-4"><div class="bg-[var(--nova-surface)]/[0.95] backdrop-blur-xl border border-[var(--nova-border)] rounded-2xl shadow-[var(--nova-shadow-2)] flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200 max-w-[700px] flex flex-col"><div class="flex items-center justify-between px-6 py-4 border-b border-[var(--nova-border-strong)]"><span aria-hidden="true"></span><button type="button" class="w-8 h-8 rounded-full bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]" aria-label="Close modal"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-x w-4 h-4"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></button></div><div class="flex-1 overflow-y-auto p-6"><div data-testid="modal-content">Modal content</div></div></div></div></div>"`);
+    expect(screen.getByRole('dialog').outerHTML).toMatchInlineSnapshot(`"<div tabindex="-1" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-[var(--motion-enter)] " role="dialog" aria-modal="true" aria-label="Menu"><div class="relative w-full h-full max-w-[90vw] max-h-[90vh] flex items-center justify-center p-4"><div class="w-full bg-[var(--nova-surface)]/[0.95] backdrop-blur-xl border border-[var(--nova-border)] rounded-2xl shadow-[var(--nova-shadow-2)] flex flex-col max-h-[90dvh] overflow-hidden animate-in zoom-in-95 duration-[var(--motion-enter)] max-w-[700px]"><div class="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[var(--nova-border-strong)] shrink-0"><span aria-hidden="true"></span><button type="button" title="Close modal" aria-label="Close modal" class="relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full transition cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 w-11 h-11 min-h-[44px] bg-transparent text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)]"><span class="inline-flex items-center justify-center [&amp;&gt;svg]:w-5 [&amp;&gt;svg]:h-5 "><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-x"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg></span></button></div><div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-[max(1rem,var(--nova-safe-bottom))]"><div data-testid="modal-content">Modal content</div></div></div></div></div>"`);
     expect(screen.getByTestId('modal-content')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });

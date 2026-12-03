@@ -32,7 +32,7 @@ export const NovaNavButton = forwardRef<HTMLButtonElement, NovaNavButtonProps>(
         {icon && (
           <span className={`w-5 h-5 ${active ? ICON_ACTIVE : ICON_INACTIVE}`}>{icon}</span>
         )}
-        {children ?? (label && <span className={`text-[9px] font-${active ? 'bold' : 'normal'}`}>{label}</span>)}
+        {children ?? (label && <span className={`nova-caption font-${active ? 'bold' : 'normal'}`}>{label}</span>)}
       </button>
     );
   },

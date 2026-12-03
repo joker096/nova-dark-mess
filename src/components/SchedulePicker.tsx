@@ -54,7 +54,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
 
   return (
     <div className={`space-y-2 ${className ?? ''}`.trim()}>
-      <label className="px-1 text-[11px] font-semibold text-[#868b98]">
+      <label className="px-1 nova-caption font-semibold text-[#868b98]">
         {t('schedule.title')}
       </label>
 
@@ -98,10 +98,10 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
 
           <div className="rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] p-2.5">
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#868b98]">
+              <span className="nova-caption font-semibold uppercase tracking-wider text-[#868b98]">
                 {t('schedule.time')}
               </span>
-              <span className="text-[10px] text-[var(--nova-accent-color)]">
+              <span className="nova-caption text-[var(--nova-accent-color)]">
                 {summary}
               </span>
             </div>
@@ -120,7 +120,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     key={hours}
                     type="button"
                     onClick={() => setQuickTime(hours)}
-                    className={`flex-1 rounded-lg border px-1 py-1.5 text-[10px] font-semibold transition ${
+                    className={`flex-1 rounded-lg border px-1 py-1.5 nova-caption font-semibold transition ${
                       value.date.getHours() === hours && value.date.getMinutes() === 0
                         ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/20 text-white'
                         : 'border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]/50 hover:text-[var(--nova-text-primary)]'
@@ -133,7 +133,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
             </div>
 
             {!isFuture && (
-              <p className="mt-2 text-[10px] font-medium text-amber-400">
+              <p className="mt-2 nova-caption font-medium text-amber-400">
                 {t('schedule.futureTime')}
               </p>
             )}

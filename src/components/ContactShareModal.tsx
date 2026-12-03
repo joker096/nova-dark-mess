@@ -89,7 +89,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           <ShieldCheck className="w-5 h-5 text-[var(--nova-accent-color)] shrink-0" />
           <div>
             <p className="text-xs font-semibold text-white">{t('contact.idOnly', 'ID only')}</p>
-            <p className="text-[11px] text-[#868b98]">
+            <p className="nova-caption text-[#868b98]">
               {t('contact.idOnlyDesc', 'Only the contact ID is shared. No phone, email, or other personal data is revealed.')}
             </p>
           </div>
@@ -97,7 +97,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
 
         <div className="bg-[#171820]/90 border border-white/5 rounded-xl p-3 space-y-3">
           <div>
-            <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
+            <p className="nova-caption font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
               {t('contact.contactId', 'Contact ID')}
             </p>
             <div className="flex items-center gap-2">
@@ -107,7 +107,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyContactId()}
-                className="w-11 h-11 rounded-lg flex items-center justify-center border border-white/10 bg-white/5 text-[10px] font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer"
+                className="w-11 h-11 rounded-lg flex items-center justify-center border border-white/10 bg-white/5 nova-caption font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer"
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >
@@ -121,7 +121,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
+            <p className="nova-caption font-semibold text-[#6a6f7b] uppercase tracking-wider mb-1">
               {t('contact.appLink', 'App Link')}
             </p>
             <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyNovaLink()}
-                className="w-11 h-11 rounded-lg flex items-center justify-center border border-white/10 bg-white/5 text-[10px] font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer"
+                className="w-11 h-11 rounded-lg flex items-center justify-center border border-white/10 bg-white/5 nova-caption font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer"
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >
@@ -156,7 +156,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
             onChange={(e) => setConsentGiven(e.target.checked)}
             className="w-5 h-5 rounded border border-white/10 bg-[#101118] text-[var(--nova-accent-color)] focus:ring-0 cursor-pointer accent-[var(--nova-accent-color)]"
           />
-          <span className="text-[11px] text-white/80">
+          <span className="nova-caption text-white/80">
             {t('contact.consent', 'I agree to share only this contact ID')}
           </span>
         </label>

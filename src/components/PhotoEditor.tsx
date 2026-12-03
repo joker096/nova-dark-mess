@@ -682,7 +682,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
           <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]">
             <h2 className="text-[var(--nova-text-primary)] font-semibold">{t('photoEditor.title')}</h2>
             <div className="flex items-center gap-2">
-              <span className="text-[12px] text-[var(--nova-text-muted)]">
+              <span className="text-xs text-[var(--nova-text-muted)]">
                 {sourceImageRef.current ? `${sourceImageRef.current.naturalWidth}×${sourceImageRef.current.naturalHeight}` : ''}
               </span>
               <button onClick={undo} disabled={historyIndex <= 0} className="p-2 rounded-lg hover:bg-[var(--nova-overlay-medium)] disabled:opacity-40" aria-label={t('photoEditor.undo')}>
@@ -763,7 +763,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
                     ))}
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--nova-text-muted)] mb-1">{t('photoEditor.color')}</label>
+                    <label className="block nova-caption text-[var(--nova-text-muted)] mb-1">{t('photoEditor.color')}</label>
                     <div className="flex flex-wrap gap-1.5">
                       {COLORS.map((color) => (
                         <button
@@ -778,7 +778,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--nova-text-muted)] mb-1">{t('photoEditor.brushSize')} {drawWidth}px</label>
+                    <label className="block nova-caption text-[var(--nova-text-muted)] mb-1">{t('photoEditor.brushSize')} {drawWidth}px</label>
                     <input
                       type="range"
                       min="1"
@@ -794,7 +794,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
               {currentTool === 'text' && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] text-[var(--nova-text-muted)] mb-1">{t('photoEditor.fontSize')} {fontSize}px</label>
+                    <label className="block nova-caption text-[var(--nova-text-muted)] mb-1">{t('photoEditor.fontSize')} {fontSize}px</label>
                     <input
                       type="range"
                       min="10"
@@ -805,7 +805,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--nova-text-muted)] mb-1">{t('photoEditor.fontFamily')}</label>
+                    <label className="block nova-caption text-[var(--nova-text-muted)] mb-1">{t('photoEditor.fontFamily')}</label>
                     <select
                       value={fontFamily}
                       onChange={(e) => setFontFamily(e.target.value)}
@@ -819,7 +819,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--nova-text-muted)] mb-1">{t('photoEditor.textColor')}</label>
+                    <label className="block nova-caption text-[var(--nova-text-muted)] mb-1">{t('photoEditor.textColor')}</label>
                     <div className="flex flex-wrap gap-1.5">
                       {COLORS.map((color) => (
                         <button
@@ -869,7 +869,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
               {currentTool === 'blur' && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] text-[var(--nova-text-muted)] mb-1">{t('photoEditor.blurRadius')} {blurRadius}px</label>
+                    <label className="block nova-caption text-[var(--nova-text-muted)] mb-1">{t('photoEditor.blurRadius')} {blurRadius}px</label>
                     <input
                       type="range"
                       min="5"
@@ -880,7 +880,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[var(--nova-text-muted)] mb-1">{t('photoEditor.blurIntensity')} {blurIntensity}px</label>
+                    <label className="block nova-caption text-[var(--nova-text-muted)] mb-1">{t('photoEditor.blurIntensity')} {blurIntensity}px</label>
                     <input
                       type="range"
                       min="1"
@@ -901,7 +901,7 @@ const stickerLayerRef = useRef<StickerLayerHandle | null>(null);
 
               {currentTool === 'stickers' && (
                 <div className="space-y-3">
-                  <p className="text-[12px] text-[var(--nova-text-muted)] text-center py-4">
+                  <p className="text-xs text-[var(--nova-text-muted)] text-center py-4">
                     {t('photoEditor.stickersHint')}
                   </p>
                   <StickerLayer

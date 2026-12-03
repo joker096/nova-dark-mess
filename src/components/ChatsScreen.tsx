@@ -18,7 +18,7 @@ import {
   publishFolderUnreadCounts} from "../lib/chat/folders";
 import { useChatFoldersStore } from "../hooks/useChatFoldersStore";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
-import { NovaIconButton, NovaMenu, Typography } from "../lib/ui";
+import { Avatar, NovaButton, NovaIconButton, NovaMenu, NovaSearchField, Typography } from "../lib/ui";
 import { useAccount } from "../hooks/useAccount";
 import {
   IconSearch as Search,
@@ -366,6 +366,7 @@ export const ChatsScreen = forwardRef<
   };
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchFilter, setSearchFilter] = useState<
     "all" | "chats" | "messages"
   >("all");
@@ -377,9 +378,10 @@ export const ChatsScreen = forwardRef<
 
   // Fetch story ad campaigns
   useEffect(() => {
+    const AD_SERVER_URL = import.meta.env.VITE_AD_SERVER_URL || 'http://localhost:8080';
     const fetchCampaigns = async () => {
       try {
-        const res = await fetch('/v1/ads?format=story', {
+        const res = await fetch(`${AD_SERVER_URL}/v1/ads?format=story`, {
           headers: { 'Accept': 'application/json' },
         });
         if (res.ok) {
@@ -498,7 +500,7 @@ export const ChatsScreen = forwardRef<
     if (!currentFolder) return MOCK_CHATS;
     let result: ChatItem[];
     if (currentFolder.id === "all" || currentFolder.filterType === "all") {
-      result = MOCK_CHATS.filter((c) => !archivedChatIds.has(c.id));
+      result = MOCK_CHATS.filter((c) => !archivedChatIds.has(c.id) && !(c.isChannel || c.type === "channel"));
     } else if (currentFolder.id === "archive") {
       result = MOCK_CHATS.filter((c) => archivedChatIds.has(c.id));
     } else if (currentFolder.filterType === "direct") {
@@ -890,7 +892,7 @@ export const ChatsScreen = forwardRef<
               variant="ghost"
               onClick={toggleSelectMode}
             />
-            <span className="text-[15px] font-semibold text-[var(--nova-text-primary)] tabular-nums truncate">
+            <span className="text-[0.9375rem] font-semibold text-[var(--nova-text-primary)] tabular-nums truncate">
               {selectedChatIds.size}
             </span>
           </div>
@@ -939,10 +941,10 @@ export const ChatsScreen = forwardRef<
       ) : (
         <header className="h-[52px] px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 bg-[var(--nova-canvas)]/90 backdrop-blur-xl border-b border-[var(--nova-border-subtle)]/60">
           {/* Left: Title */}
-          <h1 className="lg:hidden truncate text-[18px] font-bold text-[var(--nova-text-primary)] tracking-tight">
+          <h1 className="lg:hidden truncate text-[1.0625rem] font-bold text-[var(--nova-text-primary)] tracking-tight">
             {t('common.chats')}
           </h1>
-          <h1 className="hidden lg:block truncate text-[16px] font-semibold text-[var(--nova-text-primary)] tracking-tight">
+          <h1 className="hidden lg:block truncate text-base font-semibold text-[var(--nova-text-primary)] tracking-tight">
             {account.nickname}
           </h1>
 
@@ -962,7 +964,17 @@ export const ChatsScreen = forwardRef<
               size={36}
               variant="ghost"
               className="lg:hidden"
-              onClick={() => searchInputRef.current?.focus()}
+              onClick={() => {
+                setSearchOpen((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    requestAnimationFrame(() => searchInputRef.current?.focus());
+                  } else {
+                    setSearchQuery("");
+                  }
+                  return next;
+                });
+              }}
             />
 
             <NovaMenu
@@ -1032,62 +1044,51 @@ export const ChatsScreen = forwardRef<
       )}
 
       {/* INLINE SEARCH BAR (Telegram-style: expands in place when activated) */}
-      <div className={`px-3 sm:px-4 pb-2 shrink-0 transition-all duration-200 ${searchQuery ? 'opacity-100 h-auto' : 'opacity-0 h-0 overflow-hidden pointer-events-none'}`}>
-        <div className="relative flex items-center">
-          <div className="absolute left-3 text-[var(--nova-accent-color)] pointer-events-none flex items-center justify-center">
-            <Search className="w-3.5 h-3.5" />
-          </div>
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setSearchQuery("");
-            }}
-            placeholder={t('chats.searchPlaceholder', { defaultValue: 'Search conversations...' })}
-            className="w-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] focus:border-[var(--nova-accent-color)] focus:bg-[var(--nova-surface)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] text-xs rounded-full pl-9 pr-20 py-2 transition-all shadow-inner focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--nova-accent-color)]/50 focus-visible:ring-offset-0"
-          />
-
-          <div className="absolute right-2 flex items-center gap-1">
-            {searchQuery.trim() && (
+      <div className={`px-3 sm:px-4 shrink-0 transition-all duration-200 ${searchOpen || searchQuery ? 'opacity-100 h-auto pt-2 pb-2' : 'opacity-0 h-0 overflow-hidden pointer-events-none'}`}>
+        <NovaSearchField
+          ref={searchInputRef}
+          size="sm"
+          value={searchQuery}
+          onChange={(val) => {
+            setSearchQuery(val);
+            if (!val) setSearchOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setSearchQuery("");
+              setSearchOpen(false);
+            }
+          }}
+          placeholder={t('chats.searchPlaceholder', { defaultValue: 'Search conversations...' })}
+          rightSlot={
+            searchQuery.trim() ? (
               <Typography.Overline className="font-mono px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-accent-color)]/30 shrink-0">
                 {matchedChats.length}{" "}
                 {matchedChats.length === 1 ? "chat" : "chats"}
               </Typography.Overline>
-            )}
-            {searchQuery ? (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] p-1 transition cursor-pointer"
-                aria-label={t("common.close")}
-                title={t("common.close")}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
             ) : (
               <Typography.Overline className="hidden sm:inline-block text-[var(--nova-text-tertiary)] font-mono pr-1 pointer-events-none">
                 ⌘K
               </Typography.Overline>
-            )}
-          </div>
-        </div>
+            )
+          }
+        />
 
         {/* Quick Search Keyword Chips */}
         {searchQuery && (
           <div
-            className="flex items-center gap-1 mt-1 overflow-x-auto no-scrollbar"
+            className="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar"
             ref={quickSearchChipsRef}
             data-testid="quick-search-chips"
           >
-            <span className="text-[9px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-0.5">
+            <span className="nova-caption text-[var(--nova-text-muted)] shrink-0 font-medium pl-0.5">
               {t('chats.quickSearch')}
             </span>
             {CHAT_SEARCH_CHIPS.map((chip) => (
               <button
                 key={chip}
                 onClick={() => setSearchQuery(chip)}
-                className={`min-h-5 px_2 py-0.5 rounded-full text-[9px] font-medium transition cursor-pointer shrink-0 ${
+                className={`min-h-7 px-2.5 py-1 rounded-full nova-caption font-medium transition cursor-pointer shrink-0 ${
                   searchQuery.toLowerCase() === chip.toLowerCase()
                     ? "bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/30 font-semibold"
                     : "bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-strong)]"
@@ -1098,8 +1099,11 @@ export const ChatsScreen = forwardRef<
               </button>
             ))}
             <button
-              onClick={() => setSearchQuery("")}
-              className="min-h-5 px-1.5 py-0.5 rounded-full text-[9px] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-surface-raised)]/30 transition cursor-pointer shrink-0"
+              onClick={() => {
+                setSearchQuery("");
+                setSearchOpen(false);
+              }}
+              className="min-h-7 px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-surface-raised)]/40 transition cursor-pointer shrink-0"
               aria-label={t("common.reset") ?? "Reset"}
             >
               Reset
@@ -1111,7 +1115,7 @@ export const ChatsScreen = forwardRef<
       {/* CONDITIONAL BODY: SEARCH RESULTS OR NORMAL FOLDER/STORIES VIEW */}
       {isSearching ? (
         /* SEARCH RESULTS VIEW */
-        <div className="flex-1 overflow-y-auto px-5 pb-36 lg:pb-6 space-y-3 safe-area-bottom-min">
+        <div className="flex-1 overflow-y-auto px-3 sm:px-4 pb-36 lg:pb-6 space-y-3 safe-area-bottom-min">
           {/* Search Scope Filter Pills */}
           <div className="flex items-center justify-between pt-1 pb-0.5">
             <div className="flex items-center gap-1.5 bg-[var(--nova-surface-raised)] p-1 rounded-xl border border-[var(--nova-border-strong)]">
@@ -1164,7 +1168,7 @@ export const ChatsScreen = forwardRef<
                 <p className="text-sm font-semibold text-[var(--nova-text-primary)]">
                   No results found
                 </p>
-                <p className="text-xs text-[var(--nova-text-tertiary)] mt-1 max-w-[220px]">
+                <p className="text-xs text-[var(--nova-text-tertiary)] mt-1 max-w-xs">
                   No chats or messages match &quot;{searchQuery}&quot;
                 </p>
               </div>
@@ -1252,33 +1256,29 @@ export const ChatsScreen = forwardRef<
                           tabIndex={0}
                           className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
                         >
-                          <div className="w-9 h-9 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] shrink-0 mt-0.5">
-                            {match.isChannel ? (
-                              <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[var(--nova-text-primary)] text-xs font-bold">
-                                CH
-                              </div>
-                            ) : (
-                              <LazyMedia
-                                src={match.chatAvatar}
-                                alt=""
-                                className="w-full h-full object-cover"
-                              />
-                            )}
+                          <div className="shrink-0 mt-0.5">
+                            <Avatar
+                              src={match.isChannel ? undefined : match.chatAvatar}
+                              name={match.isChannel ? 'CH' : match.chatName}
+                              size={36}
+                              forceInitials={match.isChannel}
+                              border
+                            />
                           </div>
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-1">
-                              <span className="font-semibold text-[var(--nova-text-primary)] text-xs truncate">
+                              <span className="font-semibold text-[var(--nova-text-primary)] text-[0.8125rem] truncate">
                                 {match.chatName}
-                                <Typography.Overline className="text-[var(--nova-text-muted)] font-normal ml-2">
+                                <span className="text-xs text-[var(--nova-text-muted)] font-normal ml-2">
                                   · {match.senderName}
-                                </Typography.Overline>
+                                </span>
                               </span>
-                              <Typography.Overline className="text-[var(--nova-text-muted)] shrink-0">
+                              <Typography.Timestamp className="text-[var(--nova-text-muted)] shrink-0">
                                 {match.time}
-                              </Typography.Overline>
+                              </Typography.Timestamp>
                             </div>
-                            <p className="text-xs text-[var(--nova-text-secondary)] leading-snug line-clamp-2">
+                            <p className="text-[0.8125rem] text-[var(--nova-text-secondary)] leading-snug line-clamp-2">
                               {highlightMatch(match.text, searchQuery)}
                             </p>
                           </div>
@@ -1294,7 +1294,7 @@ export const ChatsScreen = forwardRef<
         /* NORMAL VIEW: STORIES, CUSTOM FOLDER TABS, AND CHATS LIST */
         <>
           {/* Stories Row */}
-          <div className="pt-1 pb-2 px-4 shrink-0">
+          <div className="pt-1 pb-2 px-3 sm:px-4 shrink-0">
             <div
               ref={storiesRef}
               className="flex gap-2 overflow-x-auto no-scrollbar scroll-smooth"
@@ -1305,12 +1305,9 @@ export const ChatsScreen = forwardRef<
                 className="w-[76px] h-[104px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
-                <span className="w-7 h-7 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
-                  <Plus className="w-3.5 h-3.5" />
+                <span className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
+                  <Plus className="w-4 h-4" />
                 </span>
-                <Typography.Overline className="font-medium text-center leading-tight max-w-[64px]">
-                  {t("stories.addStory")}
-                </Typography.Overline>
               </button>
               {storyFeed.map((story, index) => (
                 <button
@@ -1327,25 +1324,25 @@ export const ChatsScreen = forwardRef<
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
                   <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
 
-                  <div className="absolute top-1.5 left-1.5 h-4 min-w-4 px-1 rounded-full bg-black/50 backdrop-blur-md text-[9px] font-semibold text-[var(--nova-text-primary)] flex items-center justify-center border border-[var(--nova-border-color)]">
+                  <div className="absolute top-1.5 left-1.5 h-5 min-w-5 px-1.5 rounded-full bg-black/50 backdrop-blur-md nova-caption font-semibold text-[var(--nova-text-primary)] flex items-center justify-center border border-[var(--nova-border-color)]">
                     {isStoryScheduled(story, now) ? (
-                      <Clock className="w-2.5 h-2.5" />
+                      <Clock className="w-3 h-3" />
                     ) : (
                       story.unreadCount
                     )}
                   </div>
 
-                  <div className="absolute bottom-1.5 inset-x-0 flex flex-col items-center">
-                    <div className="w-5 h-5 rounded-full overflow-hidden border-[1.5px] border-[var(--nova-accent-color)] shadow-sm mb-0.5 bg-black/40">
+                  <div className="absolute bottom-1.5 inset-x-0 flex flex-col items-center px-1">
+                    <div className="w-6 h-6 rounded-full overflow-hidden border-[1.5px] border-[var(--nova-accent-color)] shadow-sm mb-0.5 bg-black/40">
                       <LazyMedia
                         src={story.avatar}
                         alt=""
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <Typography.Overline className="font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[70px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                    <span className="nova-caption font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[70px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                       {story.name}
-                    </Typography.Overline>
+                    </span>
                   </div>
                 </button>
               ))}
@@ -1355,7 +1352,7 @@ export const ChatsScreen = forwardRef<
                   {/* Chats List Filtered by Active Folder */}
           <div
             ref={scrollContainerRef}
-            className="flex-1 overflow-y-auto px-4 pt-1.5 pb-36 lg:pb-6 space-y-2 safe-area-bottom-min"
+            className="flex-1 overflow-y-auto px-3 sm:px-4 pt-1.5 pb-36 lg:pb-6 space-y-2 safe-area-bottom-min"
             data-testid="chats-list"
             onTouchStart={handleListTouchStart}
             onTouchMove={handleListTouchMove}
@@ -1516,7 +1513,7 @@ export const ChatsScreen = forwardRef<
                   </form>
                 )}
                 {hiddenPinError && (
-                  <p className="mt-1 text-[11px] text-red-400">
+                  <p className="mt-1 nova-caption text-red-400">
                     {t('chats.wrongPin', { defaultValue: 'Wrong passcode' })}
                   </p>
                 )}
@@ -1531,7 +1528,7 @@ export const ChatsScreen = forwardRef<
                 <p className="text-sm font-semibold text-[var(--nova-text-primary)]">
                   Folder is empty
                 </p>
-                <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-[220px]">
+                <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-xs">
                   There are no chats assigned to &quot;{currentFolder.name}
                   &quot; yet.
                 </p>
@@ -1550,7 +1547,7 @@ export const ChatsScreen = forwardRef<
                     onClick={() => setNewChatModalOpen(true)}
                     className="px-4 py-2 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
                   >
-                    <Plus className="w-3 h-3 mr-1.5" />
+                    <Plus className="w-4 h-4 mr-1.5" />
                     Create New Chat
                   </button>
                   <button
@@ -1558,9 +1555,9 @@ export const ChatsScreen = forwardRef<
                       triggerHaptic("light");
                       onOpenAnonymous?.();
                     }}
-                    className="px-4 py-2 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
+                    className="inline-flex items-center px-4 py-2.5 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   >
-                    <Users className="w-3 h-3 mr-1.5" />
+                    <Users className="w-4 h-4 mr-1.5" />
                     Invite Contact
                   </button>
                 </div>

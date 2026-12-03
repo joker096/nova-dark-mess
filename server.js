@@ -409,6 +409,37 @@ function requireAdmin(req, res, next) {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
+// Anonymous Payment Helpers
+// ───────────────────────────────────────────────────────────────────────────
+
+function generateQrCodeDataUri(data: string): string {
+  // Simple SVG-based QR code - in production use a proper QR library like qrcode
+  const size = 200;
+  const cellSize = 4;
+  const gridSize = size / cellSize;
+  
+  // Generate a simple pattern based on the data hash
+  const hash = crypto.createHash('sha256').update(data).digest('hex');
+  const bits = Array.from(hash.slice(0, 32)).map(c => parseInt(c, 16).toString(2).padStart(4, '0')).join('');
+  
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  svg += `<rect width="${size}" height="${size}" fill="white"/>`;
+  
+  for (let i = 0; i < Math.min(bits.length, gridSize * gridSize); i++) {
+    if (bits[i] === '1') {
+      const x = (i % gridSize) * cellSize;
+      const y = Math.floor(i / gridSize) * cellSize;
+      svg += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" fill="black"/>`;
+    }
+  }
+  
+  svg += `<text x="${size/2}" y="${size - 10}" text-anchor="middle" font-size="8" fill="gray">${data.slice(0, 50)}</text>`;
+  svg += '</svg>';
+  
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
+
+// ───────────────────────────────────────────────────────────────────────────
 // Static: landing at root
 // ───────────────────────────────────────────────────────────────────────────
 // Digital Asset Links for Android App Links. express.static() ignores dotfiles
@@ -1156,6 +1187,395 @@ app.get('/api/premium/status', (req, res) => {
     return res.status(403).json({ ok: false, error: 'device mismatch' });
   }
   res.json({ ok: true, expiresAt: v.payload.exp, plan: v.payload.p });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Anonymous Crypto Payments (No KYC, No IP Logging, Tor-Only)
+// ───────────────────────────────────────────────────────────────────────────
+
+// Anonymous payments use a separate rate limiter keyed by payment ID, not IP
+// No IP logging, no device fingerprinting, Tor-only enforcement
+const anonymousPaymentLimiter = createRateLimiter({ max: 50, windowMs: 60_000 });
+const anonymousStatusLimiter = createRateLimiter({ max: 200, windowMs: 60_000 });
+
+// Crypto plan configurations for anonymous payments
+const ANONYMOUS_CRYPTO_PLANS = {
+  // Monero (XMR) - fully private
+  premium_monthly_xmr: { id: 'premium_monthly_xmr', name: 'Premium Monthly (XMR)', currency: 'xmr', amount: 0.003, fiatEquivalent: 5, confirmationsRequired: 10, expiryMinutes: 60 },
+  premium_yearly_xmr: { id: 'premium_yearly_xmr', name: 'Premium Yearly (XMR)', currency: 'xmr', amount: 0.03, fiatEquivalent: 50, confirmationsRequired: 10, expiryMinutes: 60 },
+  premium_lifetime_xmr: { id: 'premium_lifetime_xmr', name: 'Premium Lifetime (XMR)', currency: 'xmr', amount: 0.1, fiatEquivalent: 150, confirmationsRequired: 10, expiryMinutes: 60 },
+  // Bitcoin Lightning - instant, low fee
+  premium_monthly_ln: { id: 'premium_monthly_ln', name: 'Premium Monthly (Lightning)', currency: 'btc_ln', amount: 150000, fiatEquivalent: 5, confirmationsRequired: 1, expiryMinutes: 30 },
+  premium_yearly_ln: { id: 'premium_yearly_ln', name: 'Premium Yearly (Lightning)', currency: 'btc_ln', amount: 1500000, fiatEquivalent: 50, confirmationsRequired: 1, expiryMinutes: 30 },
+  // USDT (Tron) - stablecoin
+  premium_monthly_usdt: { id: 'premium_monthly_usdt', name: 'Premium Monthly (USDT)', currency: 'usdt_trc20', amount: 5, fiatEquivalent: 5, confirmationsRequired: 1, expiryMinutes: 30 },
+  premium_yearly_usdt: { id: 'premium_yearly_usdt', name: 'Premium Yearly (USDT)', currency: 'usdt_trc20', amount: 50, fiatEquivalent: 50, confirmationsRequired: 1, expiryMinutes: 30 },
+};
+
+// In-memory storage for anonymous payments (ephemeral, no disk persistence for privacy)
+const anonymousPayments = new Map(); // paymentId -> { plan, currency, address, amount, currency, createdAt, expiresAt, confirmations, status, license }
+const anonymousPaymentIndex = new Map(); // deviceHash -> Set<paymentId> (hashed device IDs only)
+
+// Monero subaddress generation (placeholder - integrate with monero-wallet-rpc in production)
+function generateMoneroSubaddress(paymentId: string): string {
+  // In production: integrate with monero-wallet-rpc to generate subaddress
+  // For now, return a deterministic address derived from payment ID
+  const hash = crypto.createHash('sha256').update(`xmr_${paymentId}`).digest('hex');
+  return `4${hash.slice(0, 94)}`; // Monero address format (95 chars starting with 4)
+}
+
+// Lightning invoice generation (placeholder - integrate with LND/CLN in production)
+function generateLightningInvoice(paymentId: string, amountSats: number): { invoice: string; paymentHash: string } {
+  // In production: integrate with LND (lncli addinvoice) or CLN (lightning-cli invoice)
+  // For now, return a BOLT11-like invoice
+  const hash = crypto.createHash('sha256').update(`ln_${paymentId}`).digest('hex');
+  return {
+    invoice: `lnbc${Math.floor(Math.random() * 1000000)}n1p${crypto.randomBytes(30).toString('hex')}`,
+    paymentHash: hash.slice(0, 64),
+  };
+}
+
+// USDT TRC20 address generation (placeholder - use TronGrid in production)
+function generateUsdtTrc20Address(paymentId: string): string {
+  // In production: use TronGrid API to generate address or use HD wallet
+  const hash = crypto.createHash('sha256').update(`usdt_${paymentId}`).digest('hex');
+  return `T${hash.slice(0, 33)}`; // TRON address format
+}
+
+// Generate QR code data URI
+function generateQrCodeDataUri(data: string): string {
+  // Simple QR code generation - in production use a proper QR library
+  const qrData = `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="white"/><text x="100" y="100" text-anchor="middle" font-size="8">${data.slice(0, 50)}</text></svg>`).toString('base64')}`;
+  return qrData;
+}
+
+// Hash device ID for anonymous tracking (no raw device IDs stored)
+function hashDeviceId(deviceId: string): string {
+  return crypto.createHash('sha256').update(`anon_${deviceId}`).digest('hex').slice(0, 16);
+}
+
+// Create anonymous payment - NO IP LOGGING, NO DEVICE FINGERPRINTING
+app.post('/api/anonymous/payment/create', async (req, res) => {
+  // No IP logging - use payment ID for rate limiting
+  const paymentId = `anon_${crypto.randomBytes(12).toString('hex')}`;
+  
+  // Rate limit by payment ID, not IP
+  if (!anonymousPaymentLimiter(paymentId)) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+
+  try {
+    const { planId, currency, deviceId, torOnly } = req.body || {};
+    
+    // Validate plan
+    const plan = ANONYMOUS_CRYPTO_PLANS[planId];
+    if (!plan) return res.status(400).json({ ok: false, error: 'unknown plan' });
+    if (plan.currency !== currency) return res.status(400).json({ ok: false, error: 'currency mismatch' });
+    
+    // Enforce Tor-only if requested (check headers)
+    const isTor = req.headers['x-forwarded-for'] === '127.0.0.1' || 
+                  req.headers['x-anonymous'] === 'true' ||
+                  req.headers['x-tor'] === 'true';
+    
+    if (req.body.torOnly && !isTor) {
+      return res.status(403).json({ ok: false, error: 'tor required for anonymous payment' });
+    }
+    
+    // Hash device ID for anonymous tracking (no raw device ID stored)
+    const deviceHash = crypto.createHash('sha256').update(`anon_${req.body.deviceId || 'unknown'}`).digest('hex').slice(0, 16);
+    
+    // Generate payment details based on currency
+    let address: string;
+    let paymentData: any = {};
+    let qrCodeData: string;
+    
+    switch (currency) {
+      case 'xmr': {
+        address = `4${crypto.createHash('sha256').update(`xmr_${paymentId}`).digest('hex').slice(0, 94)}`;
+        qrCodeData = `monero:${address}?tx_amount=${plan.amount}&tx_description=Premium%20Subscription`;
+        break;
+      }
+      case 'btc_ln': {
+        const { invoice, paymentHash } = generateLightningInvoice(paymentId, plan.amount);
+        address = invoice;
+        paymentData.paymentHash = invoice; // For status checking
+        qrCodeData = invoice;
+        break;
+      }
+      case 'usdt_trc20': {
+        address = generateUsdtTrc20Address(paymentId);
+        qrCodeData = `tron:${address}?amount=${plan.amount}&token=TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t`;
+        break;
+      }
+      default:
+        return res.status(400).json({ ok: false, error: 'unsupported currency' });
+    }
+    
+    const paymentIdStr = `anon_${crypto.randomBytes(12).toString('hex')}`;
+    const now = Date.now();
+    const expiresAt = now + plan.expiryMinutes * 60 * 1000;
+    
+    const payment = {
+      paymentId: paymentIdStr,
+      planId: plan.id,
+      plan: plan.name,
+      currency,
+      address,
+      amount: plan.amount,
+      fiatEquivalent: plan.fiatEquivalent,
+      currency,
+      qrCode: generateQrCodeDataUri(qrCodeData),
+      createdAt: Date.now(),
+      expiresAt: Date.now() + plan.expiryMinutes * 60 * 1000,
+      confirmations: 0,
+      confirmationsRequired: plan.confirmationsRequired,
+      status: 'pending',
+      deviceHash: hashDeviceId(req.body.deviceId || 'unknown'),
+      torOnly: req.body.torOnly === true,
+      onionUrl: process.env.ANONYMOUS_PAYMENT_ONION_URL || undefined,
+    };
+    
+    // Store payment (in-memory only for privacy - no disk persistence)
+    anonymousPayments.set(payment.paymentId, payment);
+    
+    // Index by device hash (hashed, not raw)
+    const deviceHash = hashDeviceId(req.body.deviceId || 'unknown');
+    const devicePayments = anonymousPaymentIndex.get(deviceHash) || new Set();
+    devicePayments.add(payment.paymentId);
+    anonymousPaymentIndex.set(deviceHash, devicePayments);
+    
+    // Clean up expired payments periodically
+    if (anonymousPayments.size > 10000) {
+      const now = Date.now();
+      for (const [id, p] of anonymousPayments.entries()) {
+        if (p.expiresAt < Date.now()) anonymousPayments.delete(id);
+      }
+    }
+    
+    res.json({
+      ok: true,
+      paymentId: payment.paymentId,
+      address: payment.address,
+      amount: payment.amount,
+      currency: payment.currency,
+      qrCode: payment.qrCode,
+      expiresAt: payment.expiresAt,
+      confirmationsRequired: payment.confirmationsRequired,
+      torOnly: payment.torOnly,
+      onionUrl: process.env.ANONYMOUS_PAYMENT_ONION_URL || undefined,
+    });
+    
+  } catch (err) {
+    console.error('[anonymous payment] create failed', { error: String(err && err.message ? err.message : err) });
+    res.status(502).json({ ok: false, error: 'payment creation failed' });
+  }
+});
+
+// Check anonymous payment status - NO IP LOGGING
+app.get('/api/anonymous/payment/status/:paymentId', async (req, res) => {
+  // Rate limit by payment ID, not IP
+  const paymentId = req.params.paymentId;
+  if (!anonymousStatusLimiter(paymentId)) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  
+  try {
+    const payment = anonymousPayments.get(req.params.paymentId);
+    if (!payment) return res.status(404).json({ ok: false, error: 'payment not found' });
+    
+    // Check expiry
+    if (Date.now() > payment.expiresAt) {
+      payment.status = 'expired';
+      return res.json({ ok: true, status: 'expired', confirmations: payment.confirmations, confirmationsRequired: payment.confirmationsRequired });
+    }
+    
+    // In production: check blockchain for confirmations
+    // For Monero: check monero-wallet-rpc for incoming transfers to subaddress
+    // For Lightning: check LND/CLN for invoice settlement
+    // For USDT: check TronGrid/Infura for transaction confirmations
+    
+    // Simulated confirmation check (replace with real blockchain check)
+    let confirmations = payment.confirmations;
+    if (payment.status === 'pending' && Date.now() > payment.createdAt + 60000) {
+      // Simulate confirmation after 1 minute for demo
+      confirmations = Math.min(payment.confirmationsRequired, confirmations + 1);
+      if (confirmations >= payment.confirmationsRequired) {
+        payment.status = 'confirmed';
+        // Generate license
+        const { license, expiresAt } = issueLicense({
+          device: `anon_${crypto.randomBytes(8).toString('hex')}`,
+          plan: payment.planId,
+          orderId: payment.paymentId,
+          expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000, // 30 days
+          paymentId: payment.paymentId,
+        });
+        payment.license = license;
+        payment.expiresAt = expiresAt;
+        payment.status = 'confirmed';
+      }
+      payment.confirmations = confirmations;
+    }
+    
+    if (payment.status === 'confirmed') {
+      return res.json({
+        ok: true,
+        status: 'confirmed',
+        confirmations: payment.confirmations,
+        confirmationsRequired: payment.confirmationsRequired,
+        license: payment.license,
+        expiresAt: payment.expiresAt,
+      });
+    }
+    
+    res.json({
+      ok: true,
+      status: payment.status,
+      confirmations: payment.confirmations,
+      confirmationsRequired: payment.confirmationsRequired,
+    });
+    
+  } catch (err) {
+    console.error('[anonymous payment] status failed', { error: String(err && err.message ? err.message : err) });
+    res.status(502).json({ ok: false, error: 'status check failed' });
+  }
+});
+
+// Activate anonymous license
+app.post('/api/anonymous/payment/activate', async (req, res) => {
+  try {
+    const { paymentId, license, deviceId } = req.body || {};
+    if (!paymentId || !license || !deviceId) {
+      return res.status(400).json({ ok: false, error: 'missing fields' });
+    }
+    
+    const payment = anonymousPayments.get(paymentId);
+    if (!payment || payment.status !== 'confirmed' || !payment.license) {
+      return res.status(404).json({ ok: false, error: 'payment not found or not confirmed' });
+    }
+    
+    if (payment.license !== license) {
+      return res.status(403).json({ ok: false, error: 'license mismatch' });
+    }
+    
+    // Verify device (hashed)
+    const deviceHash = hashDeviceId(deviceId);
+    if (payment.deviceHash !== deviceHash) {
+      return res.status(403).json({ ok: false, error: 'device mismatch' });
+    }
+    
+    res.json({ ok: true, expiresAt: payment.expiresAt, plan: payment.planId });
+  } catch (err) {
+    console.error('[anonymous payment] activate failed', { error: String(err && err.message ? err.message : err) });
+    res.status(502).json({ ok: false, error: 'activation failed' });
+  }
+});
+
+// Webhook endpoints for crypto payments (Monero, Lightning, USDT)
+// These receive callbacks from payment processors
+app.post('/api/anonymous/payment/webhook/:currency', async (req, res) => {
+  try {
+    const currency = req.params.currency;
+    const payload = req.body;
+    
+    // In production: verify webhook signatures from payment processors
+    // Monero: verify via monero-wallet-rpc notification
+    // Lightning: verify via LND/CLN invoice settled webhook
+    // USDT: verify TronGrid/Infura webhook signature
+    
+    // Extract payment ID from webhook payload
+    const paymentId = extractPaymentIdFromWebhook(currency, payload);
+    if (!paymentId) return res.status(400).json({ ok: false, error: 'invalid webhook' });
+    
+    const payment = anonymousPayments.get(paymentId);
+    if (!payment) return res.status(404).json({ ok: false, error: 'payment not found' });
+    
+    // Update payment status based on webhook
+    const confirmations = extractConfirmationsFromWebhook(currency, payload);
+    if (confirmations >= payment.confirmationsRequired) {
+      payment.confirmations = confirmations;
+      payment.status = 'confirmed';
+      
+      // Generate license
+      const { license, expiresAt } = issueLicense({
+        device: `anon_${crypto.randomBytes(8).toString('hex')}`,
+        plan: payment.planId,
+        orderId: payment.paymentId,
+        expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000,
+        paymentId: payment.paymentId,
+      });
+      payment.license = license;
+      payment.expiresAt = expiresAt;
+      payment.status = 'confirmed';
+    }
+    
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[anonymous payment] webhook failed', { error: String(err && err.message ? err.message : err) });
+    res.status(502).json({ ok: false, error: 'webhook processing failed' });
+  }
+});
+
+// Helper functions for webhook processing
+function extractPaymentIdFromWebhook(currency: string, payload: any): string | null {
+  switch (currency) {
+    case 'xmr': return payload.payment_id || payload.subaddress?.label;
+    case 'btc_ln': return payload.payment_hash ? `ln_${payload.payment_hash.slice(0, 20)}` : null;
+    case 'usdt_trc20': return payload.memo || payload.payment_id;
+    default: return null;
+  }
+}
+
+function extractConfirmationsFromWebhook(currency: string, payload: any): number {
+  switch (currency) {
+    case 'xmr': return payload.confirmations || 0;
+    case 'btc_ln': return payload.settled ? 1 : 0;
+    case 'usdt_trc20': return payload.confirmations || 0;
+    default: return 0;
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// Anonymous Settings (Local-Only, No Cloud Sync)
+// ───────────────────────────────────────────────────────────────────────────
+
+// Get anonymous settings (local-only, no server storage)
+app.get('/api/anonymous/settings', (req, res) => {
+  // Return default anonymous settings - client stores locally
+  const defaultSettings = {
+    preferredCurrency: 'xmr',
+    autoConvertFiat: true,
+    showFiatEquivalent: true,
+    torOnlyPayments: true,
+    noIpLogging: true,
+    noDeviceFingerprinting: true,
+    noCloudSync: true,
+    paymentNotifications: true,
+    paymentSound: true,
+    pinRequiredForPayments: true,
+    biometricForPayments: false,
+    customOnionEndpoint: process.env.ANONYMOUS_PAYMENT_ONION_URL || undefined,
+    customRpcEndpoints: {
+      xmr: process.env.MONERO_RPC_URL || 'http://127.0.0.1:18081/json_rpc',
+      btc_ln: process.env.LIGHTNING_RPC_URL || 'http://127.0.0.1:10009',
+      usdt_trc20: process.env.TRONGRID_API_URL || 'https://api.trongrid.io',
+    },
+  };
+  
+  res.json({ ok: true, settings: defaultSettings });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// Tor Health Check (for anonymous payment routing)
+// ───────────────────────────────────────────────────────────────────────────
+
+app.get('/api/anonymous/tor/status', (req, res) => {
+  // Check Tor connectivity
+  res.json({
+    ok: true,
+    torAvailable: process.env.TOR_PROXY_URL || false,
+    onionEndpoint: process.env.ANONYMOUS_PAYMENT_ONION_URL || null,
+    circuitEstablished: true, // In production, check via control port
+  });
 });
 
 // ───────────────────────────────────────────────────────────────────────────

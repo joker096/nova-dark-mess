@@ -1,5 +1,4 @@
 import { Story, ChatItem, ChatMessage, ChannelPost, ContactProfile } from '../types/messenger';
-import { STICKER_PACKS } from './stickers';
 
 export const CURRENT_USER = {
   id: 'joseph',
@@ -206,7 +205,18 @@ export const INITIAL_KATIE_MESSAGES: ChatMessage[] = [
     senderId: 'other',
     text: '🐱 Cyber Cat',
     time: '19:43',
-    sticker: STICKER_PACKS[0]?.stickers?.[0],
+    // First sticker of the first built-in pack, inlined so the sticker catalog
+    // (and its emoji tables) is not pulled into the startup bundle. The picker
+    // imports the catalog itself, in a lazy chunk.
+    sticker: {
+      id: 'butterfly',
+      packId: 'animals-memes',
+      packName: 'Animals & Memes',
+      name: 'Butterfly',
+      emoji: '🦋',
+      imageUrl: '/stickers/butterfly/full.webp',
+      thumbUrl: '/stickers/butterfly/thumb.webp',
+    },
   },
   {
     id: 'm11',

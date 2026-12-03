@@ -16,7 +16,7 @@
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">NetworkProfile</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#defaults">defaults</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span><br/>        <span class="tsd-kind-property">relayEndpoints</span><span class="tsd-signature-symbol">:</span> <a href="lib_anon_relays.RelayEndpoint.html" class="tsd-signature-type tsd-kind-interface">RelayEndpoint</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>        <span class="tsd-kind-property">turnServers</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RTCIceServer</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#relayendpoints">relayEndpoints</a><span class="tsd-signature-symbol">:</span> <a href="lib_anon_relays.RelayEndpoint.html" class="tsd-signature-type tsd-kind-interface">RelayEndpoint</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#signature">signature</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#torenabled">torEnabled</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#torsocksport">torSocksPort</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#turnservers">turnServers</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RTCIceServer</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#version">version</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">1</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L82">src/lib/network/privacyMode.ts:82</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L82">src/lib/network/privacyMode.ts:82</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -41,39 +41,39 @@
 <div class="tsd-comment tsd-typography"><p>Build-time defaults (from VITE_* env) — included so profile works across deployments.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L91">src/lib/network/privacyMode.ts:91</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L91">src/lib/network/privacyMode.ts:91</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="relayendpoints"><span>relay<wbr/>Endpoints</span><a href="#relayendpoints" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">relayEndpoints</span><span class="tsd-signature-symbol">:</span> <a href="lib_anon_relays.RelayEndpoint.html" class="tsd-signature-type tsd-kind-interface">RelayEndpoint</a><span class="tsd-signature-symbol">[]</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L84">src/lib/network/privacyMode.ts:84</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L84">src/lib/network/privacyMode.ts:84</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="signature"><code class="tsd-tag">Optional</code><span>signature</span><a href="#signature" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">signature</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>HMAC-SHA256 signature of the profile (excluding this field) for integrity verification.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L89">src/lib/network/privacyMode.ts:89</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L89">src/lib/network/privacyMode.ts:89</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="torenabled"><span>tor<wbr/>Enabled</span><a href="#torenabled" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">torEnabled</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L86">src/lib/network/privacyMode.ts:86</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L86">src/lib/network/privacyMode.ts:86</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="torsocksport"><span>tor<wbr/>Socks<wbr/>Port</span><a href="#torsocksport" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">torSocksPort</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L87">src/lib/network/privacyMode.ts:87</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L87">src/lib/network/privacyMode.ts:87</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="turnservers"><span>turn<wbr/>Servers</span><a href="#turnservers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">turnServers</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">RTCIceServer</span><span class="tsd-signature-symbol">[]</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L85">src/lib/network/privacyMode.ts:85</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L85">src/lib/network/privacyMode.ts:85</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="version"><span>version</span><a href="#version" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">version</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">1</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/network/privacyMode.ts#L83">src/lib/network/privacyMode.ts:83</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/network/privacyMode.ts#L83">src/lib/network/privacyMode.ts:83</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

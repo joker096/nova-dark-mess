@@ -70,10 +70,10 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
     >
       <div className="space-y-3">
         <div className="flex items-center gap-2 rounded-2xl border border-[var(--nova-accent-color)]/20 bg-[var(--nova-accent-color)]/10 p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
             <Sparkles className="h-4 w-4" />
           </div>
-          <p className="text-[11px] leading-relaxed text-[var(--nova-text-primary)]/70">
+          <p className="nova-caption leading-relaxed text-[var(--nova-text-primary)]/70">
             {t('stories.composerSubtitle')}
           </p>
         </div>
@@ -90,10 +90,10 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-1">
-            <label htmlFor="story-caption" className="text-[11px] font-semibold text-[#868b98]">
+            <label htmlFor="story-caption" className="nova-caption font-semibold text-[#868b98]">
               {t('stories.caption')}
             </label>
-            <span className="text-[10px] tabular-nums text-[var(--nova-text-primary)]/30">
+            <span className="nova-caption tabular-nums text-[var(--nova-text-primary)]/30">
               {caption.length}/280
             </span>
           </div>
@@ -111,7 +111,7 @@ export const StoryComposerModal: React.FC<StoryComposerModalProps> = ({
         <SchedulePicker value={schedule} onChange={setSchedule} />
 
         {error && (
-          <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-[11px] text-red-400">
+          <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 nova-caption text-red-400">
             {error}
           </p>
         )}

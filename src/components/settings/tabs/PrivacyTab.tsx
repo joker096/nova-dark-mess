@@ -9,19 +9,27 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography, NovaTextarea } from '../../../lib/ui';
-import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon, IconFingerprint as FingerprintIcon, IconDeviceMobile as DeviceMobileIcon, IconGlobe as GlobeIcon, IconShield as ShieldIcon, IconRoute as RouteIcon, IconSnowflake as SnowflakeIcon, IconSettings as SettingsIcon } from '@tabler/icons-react';
+import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon, IconFingerprint as FingerprintIcon, IconDeviceMobile as DeviceMobileIcon, IconGlobe as GlobeIcon, IconShield as ShieldIcon, IconRoute as RouteIcon, IconSnowflake as SnowflakeIcon, IconSettings as SettingsIcon, IconTrash as TrashIcon, IconEye as EyeIcon, IconKey as KeyIcon, IconMeteor as ShakeIcon, IconCameraOff as CameraOffIcon, IconBrain as BrainIcon, IconFlag as FlagIcon } from '@tabler/icons-react';
 import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
 import { probeTor } from '../../../lib/network/privacyMode';
 import { exportPrivacyPrefs, importPrivacyPrefs } from '../../../lib/network/privacyMode';
 import { exportSocialPrivacy, importSocialPrivacy } from '../../../lib/social/socialPrivacy';
 import type { TransportMode } from '../../../lib/network/privacyMode';
+import {
+  getPanicWipeConfig,
+  setPanicWipeConfig,
+  performPanicWipe,
+  getScreenshotConfig,
+  setScreenshotConfig,
+  formatTimer,
+} from '../../../lib/privacy/advanced';
 
 type SocialPrivacyScopeKey = 'lastSeen' | 'profilePhoto' | 'calls' | 'groupsAndChannels' | 'phoneNumber' | 'status';
 
 const LocalToggleRow: React.FC<{ label: string; enabled: boolean; onToggle: () => void }> = ({ label, enabled, onToggle }) => (
   <button type="button" role="switch" aria-checked={enabled} onClick={onToggle} className="w-full flex items-center justify-between py-3 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer min-h-[44px]">
-    <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
+    <span className="text-[0.8125rem] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
     <span className={`relative w-11 h-6 rounded-full transition-colors duration-200 flex items-center px-0.5 ${enabled ? 'bg-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-medium)]'}`}>
       <span className={`w-5 h-5 rounded-full bg-[var(--nova-on-accent)] shadow-md transition-transform duration-200 ${enabled ? 'translate-x-5' : 'translate-x-0'}`} />
     </span>
@@ -333,7 +341,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
               }`}
               data-testid={`settings-transport-${option.value}`}
             >
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+              <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${
                 state.privacy.transportMode === option.value
                   ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)]'
                   : 'bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]'
@@ -516,6 +524,185 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
         </div>
       </SettingsSection>
 
+      <SettingsSection
+        title={t('settings.biometricUnlock')}
+        icon={<FingerprintIcon className="w-3.5 h-3.5" />}
+      >
+        <div className="space-y-2 px-1">
+          <LocalToggleRow
+            label={t('settings.biometricEnabled', { defaultValue: 'Biometric unlock' })}
+            enabled={biometricEnabled}
+            onToggle={async () => {
+              if (biometricEnabled) { disableBiometric(); return; }
+              if (!biometricSupported) return;
+              const ok = await enableBiometric();
+              if (!ok) alert(t('settings.biometricUnavailable'));
+            }}
+          />
+          <Typography.Body size="sm" className="text-[var(--nova-text-muted)]">
+            {t('settings.biometricHint')}
+          </Typography.Body>
+        </div>
+      </SettingsSection>
+
+      {/* Panic Wipe */}
+      <SettingsSection
+        title={t('settings.panicWipe')}
+        icon={<TrashIcon className="w-3.5 h-3.5" />}
+        description={t('settings.panicWipeDesc')}
+      >
+        <div className="space-y-2 px-1">
+          <SettingsTile
+            icon={<ShakeIcon className="w-4 h-4" />}
+            label={t('settings.panicWipeEnabled')}
+            description={t('settings.panicWipeEnabledDesc')}
+            onClick={() => {
+              const config = getPanicWipeConfig();
+              setPanicWipeConfig({ enabled: !config.enabled });
+            }}
+            badge={getPanicWipeConfig().enabled ? <CheckIcon className="w-4 h-4" /> : <XIcon className="w-4 h-4" />}
+            testId="settings-panic-wipe-enabled"
+          />
+          {getPanicWipeConfig().enabled && (
+            <div className="px-1 py-1 space-y-2">
+              <SettingsTile
+                icon={<ShakeIcon className="w-4 h-4" />}
+                label={t('settings.panicWipeShake')}
+                onClick={() => {
+                  const config = getPanicWipeConfig();
+                  setPanicWipeConfig({ triggerShake: !config.triggerShake });
+                }}
+                badge={getPanicWipeConfig().triggerShake ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+                testId="settings-panic-wipe-shake"
+              />
+              <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.panicWipeShakeDesc')}</Typography.Caption>
+              <SettingsTile
+                icon={<KeyIcon className="w-4 h-4" />}
+                label={t('settings.panicWipeShortcut')}
+                onClick={() => {
+                  const config = getPanicWipeConfig();
+                  setPanicWipeConfig({ triggerShortcut: !config.triggerShortcut });
+                }}
+                badge={getPanicWipeConfig().triggerShortcut ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+                testId="settings-panic-wipe-shortcut"
+              />
+              <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.panicWipeShortcutDesc')}</Typography.Caption>
+              <SettingsTile
+                icon={<EyeIcon className="w-4 h-4" />}
+                label={t('settings.panicWipeConfirm')}
+                onClick={() => {
+                  const config = getPanicWipeConfig();
+                  setPanicWipeConfig({ confirmDialog: !config.confirmDialog });
+                }}
+                badge={getPanicWipeConfig().confirmDialog ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+                testId="settings-panic-wipe-confirm"
+              />
+              <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.panicWipeConfirmDesc')}</Typography.Caption>
+              <button
+                type="button"
+                onClick={async () => {
+                  const confirmed = window.confirm(t('settings.panicWipeConfirmAction'));
+                  if (!confirmed) return;
+                  const result = await performPanicWipe();
+                  if (result.success) {
+                    alert(t('settings.panicWipeSuccess'));
+                  } else {
+                    alert(t('settings.panicWipeFailed', { error: result.error ?? '' }));
+                  }
+                }}
+                className="w-full py-3 px-4 rounded-xl border border-red-400/30 bg-red-400/10 text-red-300 text-sm font-medium hover:bg-red-400/20 transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+                data-testid="settings-panic-wipe-trigger"
+              >
+                <TrashIcon className="w-4 h-4" />
+                <span>{t('settings.panicWipeTrigger')}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </SettingsSection>
+
+      {/* Disappearing Messages v2 - Per Chat */}
+      <SettingsSection
+        title={t('settings.disappearingMessagesV2')}
+        icon={<ClockIcon className="w-3.5 h-3.5" />}
+        description={t('settings.disappearingMessagesV2Desc')}
+      >
+        <div className="space-y-2 px-1">
+          <Typography.Label as="p" className="px-1">{t('settings.perChatDisappearing')}</Typography.Label>
+          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.perChatDisappearingDesc')}</Typography.Caption>
+          <div className="px-1 py-1 space-y-2">
+            <Typography.Caption className="text-[var(--nova-accent-color)]">{t('settings.manageInChatSettings')}</Typography.Caption>
+          </div>
+        </div>
+      </SettingsSection>
+
+      {/* Screenshot Detection */}
+      <SettingsSection
+        title={t('settings.screenshotDetection')}
+        icon={<CameraOffIcon className="w-3.5 h-3.5" />}
+        description={t('settings.screenshotDetectionDesc')}
+      >
+        <div className="space-y-2 px-1">
+          <SettingsTile
+            icon={<EyeIcon className="w-4 h-4" />}
+            label={t('settings.screenshotDetectionEnabled')}
+            description={t('settings.screenshotDetectionEnabledDesc')}
+            onClick={() => {
+              const config = getScreenshotConfig();
+              setScreenshotConfig({ enabled: !config.enabled });
+            }}
+            badge={getScreenshotConfig().enabled ? <CheckIcon className="w-4 h-4" /> : <XIcon className="w-4 h-4" />}
+            testId="settings-screenshot-detection-enabled"
+          />
+          {getScreenshotConfig().enabled && (
+            <div className="px-1 py-1 space-y-2">
+              <SettingsTile
+                icon={<FlagIcon className="w-4 h-4" />}
+                label={t('settings.screenshotFlag')}
+                onClick={() => {
+                  const config = getScreenshotConfig();
+                  setScreenshotConfig({ showFlag: !config.showFlag });
+                }}
+                badge={getScreenshotConfig().showFlag ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+                testId="settings-screenshot-flag"
+              />
+              <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.screenshotFlagDesc')}</Typography.Caption>
+              <SettingsTile
+                icon={<UsersIcon className="w-4 h-4" />}
+                label={t('settings.screenshotNotifySender')}
+                onClick={() => {
+                  const config = getScreenshotConfig();
+                  setScreenshotConfig({ notifySender: !config.notifySender });
+                }}
+                badge={getScreenshotConfig().notifySender ? <CheckIcon className="w-4 h-4" /> : <CloseIcon className="w-4 h-4" />}
+                testId="settings-screenshot-notify-sender"
+              />
+              <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.screenshotNotifySenderDesc')}</Typography.Caption>
+            </div>
+          )}
+        </div>
+      </SettingsSection>
+
+      {/* Plausible Deniability (Stub) */}
+      <SettingsSection
+        title={t('settings.plausibleDeniability')}
+        icon={<BrainIcon className="w-3.5 h-3.5" />}
+        description={t('settings.plausibleDeniabilityDesc')}
+      >
+        <div className="space-y-2 px-1">
+          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.plausibleDeniabilityComingSoon')}</Typography.Caption>
+          <button
+            type="button"
+            disabled
+            className="w-full py-2 px-4 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-muted)] text-sm font-medium cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            <BrainIcon className="w-4 h-4" />
+            <span>{t('settings.setupDecoyVault')}</span>
+          </button>
+        </div>
+      </SettingsSection>
+
+      {/* Biometric Unlock */}
       <SettingsSection
         title={t('settings.biometricUnlock')}
         icon={<FingerprintIcon className="w-3.5 h-3.5" />}

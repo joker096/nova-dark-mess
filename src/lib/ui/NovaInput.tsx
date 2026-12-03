@@ -16,7 +16,7 @@ const BASE_WRAPPER =
   'flex flex-col gap-1';
 
 const BASE_FIELD =
-  'flex items-center gap-2 rounded-xl border px-3 h-10 transition-[border-color,background-color] duration-150 hover:border-[var(--nova-focus-ring)]/35 focus-within:border-[var(--nova-focus-ring)]/60 focus-within:bg-[var(--nova-accent-soft)]/20';
+  'flex items-center gap-2 rounded-xl border px-3 h-11 transition-[border-color,background-color] duration-150 hover:border-[var(--nova-focus-ring)]/35 focus-within:border-[var(--nova-focus-ring)]/60 focus-within:bg-[var(--nova-accent-soft)]/20';
 
 export const NovaInput = forwardRef<HTMLInputElement, NovaInputProps>(
   ({

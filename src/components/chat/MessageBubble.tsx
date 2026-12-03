@@ -421,7 +421,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
     const isRead = status === 'read';
     return (
       <span
-        className="flex items-center gap-1.5 text-[10px] font-mono select-none"
+        className="flex items-center gap-1.5 nova-caption font-mono select-none"
         title={
           isError
             ? t('common.failed')
@@ -444,12 +444,12 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             aria-label={`${t('common.retry')}: ${message.text ?? ''}`}
           >
             <Refresh className="w-3 h-3" />
-            <span className="text-[9px]">{t('common.retry')}</span>
+            <span className="nova-caption">{t('common.retry')}</span>
           </button>
         ) : isSending ? (
           <span className="inline-flex items-center text-[var(--nova-text-muted)] animate-in fade-in duration-150">
             <Clock className="w-3 h-3 animate-pulse" />
-            <span className="text-[9px] pl-0.5">{t('common.sending')}</span>
+            <span className="nova-caption pl-0.5">{t('common.sending')}</span>
           </span>
         ) : (
           <>
@@ -525,7 +525,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         data-testid="system-message"
         className={`flex justify-center my-1 ${isDeleting ? 'msg-deleting' : ''}`}
       >
-        <span className="px-2.5 py-1 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10.5px] text-[var(--nova-text-muted)] text-center max-w-[85%]">
+        <span className="px-2.5 py-1 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] nova-caption text-[var(--nova-text-muted)] text-center max-w-[85%]">
           {msg.text}
         </span>
       </div>
@@ -540,9 +540,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           isMine ? 'items-end' : 'items-start'
         } ${isDeleting ? 'msg-deleting' : ''}`}
       >
-        <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[13px] max-w-[80%]">
+        <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[0.8125rem] max-w-[80%]">
           {t('chat.messageDeleted', { defaultValue: 'This message was deleted' })}
-          <span className="ml-2 text-[10px] not-italic text-[var(--nova-text-muted)]">{formatMsgTime(msg)}</span>
+          <span className="ml-2 nova-caption not-italic text-[var(--nova-text-muted)]">{formatMsgTime(msg)}</span>
         </div>
       </div>
     );
@@ -572,7 +572,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             opacity: Math.min(1, currentOffset / 28),
             transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + currentOffset / 52)})`,
           }}
-          className={`absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
+          className={`absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
             isThresholdReached
               ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
               : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
@@ -594,10 +594,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             <Reply className="w-3 h-3" />
             <span>Replying to {msg.senderId === 'me' ? 'Yourself' : profile.name}</span>
           </div>
-          <p className="text-[var(--nova-text-secondary)] truncate text-[11px]">
+          <p className="text-[var(--nova-text-secondary)] truncate nova-caption">
             {msg.text || (msg.voiceNote ? t('voiceMessage', { defaultValue: `Voice message ${msg.voiceNote.duration}` }) : t('chat.photoAttachment'))}
           </p>
-          <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--nova-text-muted)]">
+          <div className="mt-1 flex items-center gap-1 nova-caption text-[var(--nova-text-muted)]">
             <X className="w-3 h-3" />
             <span>{t('voiceMemo.releaseToCancel')}</span>
           </div>
@@ -645,7 +645,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   e.stopPropagation();
                   onReplyMessage(msg);
                 }}
-                className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
+                className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] flex items-center gap-1 nova-caption font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
                 aria-label={t('common.reply')}
                 title={t('common.reply')}
               >
@@ -727,7 +727,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       )}
       {isCurrentSearchMatch && (
         <div
-          className={`flex items-center gap-1 text-[9.5px] font-bold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
+          className={`flex items-center gap-1 nova-caption font-bold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
             isMine ? 'justify-end' : 'justify-start'
           }`}
         >
@@ -738,12 +738,12 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         </div>
       )}
       {msg.expiresAt && (
-        <div className={`text-[9px] text-amber-400/80 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
+        <div className={`nova-caption text-amber-400/80 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
           ⏱ disappears in {Math.max(0, Math.ceil((msg.expiresAt - Date.now()) / 1000))}s
         </div>
       )}
       {msg.viewOnce && (
-        <div className={`text-[9px] text-fuchsia-400/90 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
+        <div className={`nova-caption text-fuchsia-400/90 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
           👁 view once
         </div>
       )}
@@ -787,7 +787,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               style={{ pointerEvents: 'auto' }}
             >
               <div className="text-center p-4">
-                <Eye className="w-10 h-10 text-white/80 mx-auto mb-2" />
+                <Eye className="w-11 h-11 text-white/80 mx-auto mb-2" />
                 <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
                 <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
               </div>
@@ -896,7 +896,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
           {msg.isPinned && (
             <div
-              className={`flex items-center gap-1 text-[9.5px] font-semibold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 ${
+              className={`flex items-center gap-1 nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 ${
                 isMine ? 'justify-end' : 'justify-start'
               }`}
             >
@@ -911,7 +911,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
           {isMine ? (
             msg.collectibleGift ? (
-              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                 <CollectibleGiftBubble
                   gift={{
                     id: msg.id,
@@ -944,27 +944,27 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }}
                   isMine
                 />
-                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
               </div>
             ) : msg.gift ? (
-              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                 <GiftBubble
                   gift={msg.gift}
                   isMine
                   busy={false}
                 />
-                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
               </div>
             ) : msg.invoice ? (
-              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-[92%] shadow-xl ${theme.shadow}`}>
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-full shadow-xl ${theme.shadow}`}>
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                     <Lock className="w-5 h-5 text-orange-400" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -989,7 +989,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 >
                   Оплатить
                 </button>
-                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
@@ -1003,13 +1003,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                       e.stopPropagation();
                       onJumpToMessage(msg.replyTo!.id);
                     }}
-                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px] flex items-center justify-between gap-2"
+                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-xs flex items-center justify-between gap-2"
                   >
                     <div className="flex-1 min-w-0">
-                      <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
+                      <div className="font-bold nova-caption text-[var(--nova-text-primary)] truncate">
                         {msg.replyTo.senderName}
                       </div>
-                      <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                      <p className="nova-caption truncate text-[var(--nova-text-secondary)] font-normal">
                         {msg.replyTo.text}
                       </p>
                     </div>
@@ -1020,7 +1020,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                           e.stopPropagation();
                           onOpenThread(msg.replyTo!.id);
                         }}
-                        className="flex items-center gap-1 px-2 py-1 text-[9px] font-medium text-[var(--nova-accent-color)] hover:text-white hover:bg-[var(--nova-accent-color)]/20 rounded-lg transition shrink-0"
+                        className="flex items-center gap-1 px-2 py-1 nova-caption font-medium text-[var(--nova-accent-color)] hover:text-white hover:bg-[var(--nova-accent-color)]/20 rounded-lg transition shrink-0"
                         title={t('chat.viewThread', { defaultValue: 'View thread' })}
                       >
                         <Reply className="w-3 h-3" />
@@ -1036,7 +1036,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     emojiClassName="text-3xl"
                   />
                 </div>
-                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
+                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md nova-caption text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
                   <span className="font-mono">{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" />
@@ -1046,7 +1046,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : msg.poll ? (
-              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-full sm:max-w-md shadow-xl ${theme.shadow}`}>
                 {msg.replyTo && (
                   <div
                     onPointerDown={(e) => e.stopPropagation()}
@@ -1056,10 +1056,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     }}
                     className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
                   >
-                    <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate">
+                    <div className="font-bold nova-caption text-[var(--nova-text-primary)] truncate">
                       {msg.replyTo.senderName}
                     </div>
-                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
+                    <p className="nova-caption truncate text-[var(--nova-text-secondary)] font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -1069,7 +1069,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   onVote={onVotePoll}
                   onRetractVote={onRetractVote}
                 />
-                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
@@ -1079,7 +1079,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : msg.checklist ? (
-              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-full sm:max-w-md shadow-xl ${theme.shadow}`}>
                 {msg.replyTo && (
                   <div
                     onPointerDown={(e) => e.stopPropagation()}
@@ -1089,10 +1089,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     }}
                     className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
                   >
-                    <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate">
+                    <div className="font-bold nova-caption text-[var(--nova-text-primary)] truncate">
                       {msg.replyTo.senderName}
                     </div>
-                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
+                    <p className="nova-caption truncate text-[var(--nova-text-secondary)] font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -1112,7 +1112,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     }
                   }}
                 />
-                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
@@ -1122,9 +1122,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : msg.location ? (
-              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
+              <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-full sm:max-w-sm shadow-xl ${theme.shadow}`}>
                 <LocationBubble location={msg.location} />
-                <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
@@ -1165,9 +1165,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                 onAddReaction={onAddReaction}
               />
             ) : msg.document ? (
-              <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-3.5 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
+              <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-3.5 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[0.8125rem] leading-relaxed`}>
                 {msg.forwardedFrom && (
-                  <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[10px] text-[var(--nova-text-secondary)]">
+                  <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] nova-caption text-[var(--nova-text-secondary)]">
                     <ForwardIcon className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
                     <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                   </div>
@@ -1182,11 +1182,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                     className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
                     title={t('chat.replyingTo')}
                   >
-                    <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
+                    <div className="font-bold nova-caption text-[var(--nova-text-primary)] flex items-center gap-1">
                       <Reply className="w-2.5 h-2.5" />
                       <span>{msg.replyTo.senderName}</span>
                     </div>
-                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                    <p className="nova-caption truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -1197,12 +1197,12 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   if (!doc) return null;
                   return (
                     <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
-                        <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
+                        <p className="nova-caption text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
                       </div>
                       <button
                         type="button"
@@ -1228,7 +1228,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                         }
                         if (e.key === 'Escape') onCancelEdit();
                       }}
-                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[11px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0 max-h-48 overflow-y-auto"
+                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 nova-caption leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0 max-h-48 overflow-y-auto"
                       autoFocus
                     />
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
@@ -1238,7 +1238,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                           e.stopPropagation();
                           onSaveEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/30"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] nova-caption font-semibold transition-all active:scale-95 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/30"
                       >
                         {t('common.save')}
                       </button>
@@ -1248,7 +1248,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                           e.stopPropagation();
                           onCancelEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] nova-caption font-semibold transition-all active:scale-95"
                       >
                         {t('common.cancel')}
                       </button>
@@ -1271,7 +1271,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
                       : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
-                      <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-secondary)]">
+                      <span className="ml-1.5 nova-caption italic text-[var(--nova-text-secondary)]">
                         {t('chat.edited')}
                       </span>
                     )}
@@ -1279,7 +1279,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       <div className="mt-2 p-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)]/10 border border-[var(--nova-accent-color,#ff4e18)]/30 animate-in fade-in slide-in-from-top-1">
                         <div className="flex items-center gap-1.5 mb-1">
                           <Language className="w-3 h-3 text-[var(--nova-accent-color,#ff4e18)]" />
-                          <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)]">
+                          <span className="nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)]">
                             {t('chat.translation', { defaultValue: 'Translation' })}
                           </span>
                           <button
@@ -1294,7 +1294,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                             <X className="w-3 h-3" />
                           </button>
                         </div>
-                        <p className="text-[12px] text-[var(--nova-text-primary)]">{translationResult.translatedText}</p>
+                        <p className="text-xs text-[var(--nova-text-primary)]">{translationResult.translatedText}</p>
                       </div>
                     )}
                     {msg.text && (() => {
@@ -1326,7 +1326,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     })()}
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
+                <div className="flex items-center justify-between gap-2 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -1339,7 +1339,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       title={t('common.reply')}
                     >
                       <Reply className="w-2.5 h-2.5" />
-                      <span className="text-[9.5px]">Reply</span>
+                      <span className="nova-caption">Reply</span>
                     </button>
                     <button
                       type="button"
@@ -1352,19 +1352,19 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       title={t('chat.messageActions.edit')}
                     >
                       <Pencil className="w-2.5 h-2.5" />
-                      <span className="text-[9.5px]">{t('chat.messageActions.edit')}</span>
+                      <span className="nova-caption">{t('chat.messageActions.edit')}</span>
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
+                    <span className="nova-caption text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
               </div>
             ) : (
-              <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[13px] leading-relaxed`}>
+              <div className={`bg-gradient-to-r ${theme.grad} text-[var(--nova-on-accent)] rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] shadow-lg ${theme.shadow} text-[0.8125rem] leading-relaxed`}>
                 {msg.forwardedFrom && (
-                  <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[10px] text-[var(--nova-text-secondary)]">
+                  <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] nova-caption text-[var(--nova-text-secondary)]">
                     <ForwardIcon className="w-2.5 h-2.5 text-[var(--nova-text-secondary)]" />
                     <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                   </div>
@@ -1379,11 +1379,11 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
                     title={t('chat.replyingTo')}
                   >
-                    <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
+                    <div className="font-bold nova-caption text-[var(--nova-text-primary)] flex items-center gap-1">
                       <Reply className="w-2.5 h-2.5" />
                       <span>{msg.replyTo.senderName}</span>
                     </div>
-                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                    <p className="nova-caption truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -1394,12 +1394,12 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   if (!doc) return null;
                   return (
                     <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
-                        <p className="text-[10.5px] text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
+                        <p className="nova-caption text-[var(--nova-text-secondary)] mt-0.5">{doc.size}</p>
                       </div>
                       <button
                         type="button"
@@ -1425,7 +1425,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                         }
                         if (e.key === 'Escape') onCancelEdit();
                       }}
-                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[11px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0 max-h-48 overflow-y-auto"
+                      className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 nova-caption leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0 max-h-48 overflow-y-auto"
                       autoFocus
                     />
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
@@ -1435,7 +1435,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                           e.stopPropagation();
                           onSaveEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/30"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] nova-caption font-semibold transition-all active:scale-95 shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/30"
                       >
                         {t('common.save')}
                       </button>
@@ -1445,7 +1445,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                           e.stopPropagation();
                           onCancelEdit();
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] text-[10px] font-semibold transition-all active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] nova-caption font-semibold transition-all active:scale-95"
                       >
                         {t('common.cancel')}
                       </button>
@@ -1468,7 +1468,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
                       : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
-                      <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-secondary)]">
+                      <span className="ml-1.5 nova-caption italic text-[var(--nova-text-secondary)]">
                         {t('chat.edited')}
                       </span>
                     )}
@@ -1476,7 +1476,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       <div className="mt-2 p-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)]/10 border border-[var(--nova-accent-color,#ff4e18)]/30 animate-in fade-in slide-in-from-top-1">
                         <div className="flex items-center gap-1.5 mb-1">
                           <Language className="w-3 h-3 text-[var(--nova-accent-color,#ff4e18)]" />
-                          <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)]">
+                          <span className="nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)]">
                             {t('chat.translation', { defaultValue: 'Translation' })}
                           </span>
                           <button
@@ -1491,7 +1491,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                             <X className="w-3 h-3" />
                           </button>
                         </div>
-                        <p className="text-[12px] text-[var(--nova-text-primary)]">{translationResult.translatedText}</p>
+                        <p className="text-xs text-[var(--nova-text-primary)]">{translationResult.translatedText}</p>
                       </div>
                     )}
                     {msg.text && (() => {
@@ -1523,7 +1523,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     })()}
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-2 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
+                <div className="flex items-center justify-between gap-2 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-medium select-none">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -1536,11 +1536,11 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       title={t('common.reply')}
                     >
                       <Reply className="w-2.5 h-2.5" />
-                      <span className="text-[9.5px]">Reply</span>
+                      <span className="nova-caption">Reply</span>
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
+                    <span className="nova-caption text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
@@ -1548,7 +1548,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
             )
           ) : (
             msg.collectibleGift ? (
-              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
                 <CollectibleGiftBubble
                   gift={{
                     id: msg.id,
@@ -1582,26 +1582,26 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   isMine={false}
                   onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void onOpenCollectibleGift(msg) : undefined}
                 />
-                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.gift ? (
-              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
                 <GiftBubble
                   gift={msg.gift}
                   isMine={false}
                   busy={false}
                   onOpen={() => void onOpenGift(msg)}
                 />
-                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.invoice ? (
-              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[92%] shadow-xl shadow-black/40">
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-xl shadow-black/40">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                     <Lock className="w-5 h-5 text-orange-400" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -1626,7 +1626,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                 >
                   Оплатить
                 </button>
-                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
@@ -1639,12 +1639,12 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       e.stopPropagation();
                       onJumpToMessage(msg.replyTo!.id);
                     }}
-                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-medium)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)] max-w-[220px]"
+                    className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-medium)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)] max-w-xs"
                   >
-                    <div className="font-bold text-[10px] text-[var(--nova-accent-color)] truncate">
+                    <div className="font-bold nova-caption text-[var(--nova-accent-color)] truncate">
                       {msg.replyTo.senderName}
                     </div>
-                    <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                    <p className="nova-caption truncate text-[var(--nova-text-secondary)] font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -1656,12 +1656,12 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     emojiClassName="text-3xl"
                   />
                 </div>
-                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
+                <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md nova-caption text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
                   <span className="font-mono">{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.poll ? (
-              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-4 max-w-full sm:max-w-md shadow-xl shadow-black/40">
                 {msg.replyTo && (
                   <div
                     onPointerDown={(e) => e.stopPropagation()}
@@ -1671,10 +1671,10 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     }}
                     className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
                   >
-                    <div className="font-bold text-[10.5px] text-[var(--nova-accent-color)] truncate">
+                    <div className="font-bold nova-caption text-[var(--nova-accent-color)] truncate">
                       {msg.replyTo.senderName}
                     </div>
-                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
+                    <p className="nova-caption truncate text-[var(--nova-text-secondary)] font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -1684,21 +1684,21 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   onVote={onVotePoll}
                   onRetractVote={onRetractVote}
                 />
-                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.location ? (
-              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full sm:max-w-sm shadow-xl shadow-black/40">
                 <LocationBubble location={msg.location} />
-                <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : (
-              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-[88%] shadow-md shadow-black/40 text-[13px] leading-relaxed">
+              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-full shadow-md shadow-black/40 text-[0.8125rem] leading-relaxed">
                 {msg.forwardedFrom && (
-                  <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[10px] text-[var(--nova-text-muted)]">
+                  <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 nova-caption text-[var(--nova-text-muted)]">
                     <ForwardIcon className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
                     <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                   </div>
@@ -1713,11 +1713,11 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
                     title={t('chat.replyingTo')}
                   >
-                    <div className="font-bold text-[10.5px] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1">
+                    <div className="font-bold nova-caption text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1">
                       <Reply className="w-2.5 h-2.5" />
                       <span>{msg.replyTo.senderName}</span>
                     </div>
-                    <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
+                    <p className="nova-caption truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
                       {msg.replyTo.text}
                     </p>
                   </div>
@@ -1765,12 +1765,12 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   if (!doc) return null;
                   return (
                     <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                      <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
-                        <p className="text-[10.5px] text-[var(--nova-text-muted)] mt-0.5">{doc.size}</p>
+                        <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">{doc.size}</p>
                       </div>
                       <button
                         type="button"
@@ -1789,11 +1789,11 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
                       : renderMarkdown({ text: msg.text ?? '' })}
                     {msg.editedAt && (
-                      <span className="ml-1.5 text-[9px] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
+                      <span className="ml-1.5 nova-caption italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
                     )}
                   </div>
                 )}
-                <div className="flex items-center justify-between gap-1 text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
+                <div className="flex items-center justify-between gap-1 nova-caption text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -1806,7 +1806,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                       title={t('chat.replyToMessage')}
                     >
                       <Reply className="w-3 h-3" />
-                      <span className="text-[10px] font-semibold">Reply</span>
+                      <span className="nova-caption font-semibold">Reply</span>
                     </button>
                     <button
                       type="button"
@@ -1848,7 +1848,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   }`}
                 >
                   <span>{r.emoji}</span>
-                  <span className="text-[10px] opacity-75">{r.count}</span>
+                  <span className="nova-caption opacity-75">{r.count}</span>
                 </button>
               ))}
             </div>

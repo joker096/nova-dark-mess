@@ -275,7 +275,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
                 onClose();
                 item.onSelect();
               }}
-              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left text-[12.5px] font-medium transition-all cursor-pointer ${
+              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs font-medium transition-all cursor-pointer ${
                 item.danger
                   ? 'text-red-400 hover:bg-red-500/10 hover:text-red-400'
                   : 'text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'

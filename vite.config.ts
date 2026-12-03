@@ -14,6 +14,66 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
  * Dev: keeps 'unsafe-inline' + 'unsafe-eval' for HMR
  * Tauri: adds its own CSP header with nonce for bootstrap script.
  */
+/**
+ * Tailwind v4 upgrades every translucent palette color to `color-mix(in oklab, …)`
+ * inside an `@supports` block, while the plain rule already carries an equivalent
+ * hex-with-alpha fallback. In this app that enhancement is ~75 KB of duplicate
+ * declarations (480 blocks); dropping the blocks keeps the exact colors that
+ * every browser without color-mix support already renders.
+ */
+function stripColorMixSupports(): Plugin {
+  return {
+    name: 'strip-colormix-supports',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      for (const item of Object.values(bundle)) {
+        if (item.type !== 'asset' || !item.fileName.endsWith('.css')) continue;
+        const css = typeof item.source === 'string' ? item.source : new TextDecoder().decode(item.source);
+        let out = '';
+        let cursor = 0;
+        for (;;) {
+          const start = css.indexOf('@supports', cursor);
+          if (start === -1) {
+            out += css.slice(cursor);
+            break;
+          }
+          out += css.slice(cursor, start);
+          // Find the block body end, skipping braces inside strings and comments.
+          let depth = 0;
+          let end = -1;
+          let quote = '';
+          for (let i = start; i < css.length; i++) {
+            const ch = css[i];
+            if (quote) {
+              if (ch === '\\') i++;
+              else if (ch === quote) quote = '';
+              continue;
+            }
+            if (ch === '"' || ch === "'") quote = ch;
+            else if (ch === '/' && css[i + 1] === '*') {
+              const close = css.indexOf('*/', i + 2);
+              if (close !== -1) i = close + 1;
+            } else if (ch === '{') depth++;
+            else if (ch === '}' && --depth === 0) {
+              end = i;
+              break;
+            }
+          }
+          if (end === -1) {
+            out += css.slice(start);
+            break;
+          }
+          const block = css.slice(start, end + 1);
+          if (!block.includes('color-mix(')) out += block;
+          cursor = end + 1;
+        }
+        if (out !== css) item.source = out;
+      }
+    },
+  };
+}
+
 /** Mini App hosts are an operator allowlist, never an arbitrary per-bot host. */
 function miniAppFrameOrigins(raw: string | undefined): string[] {
   return (raw ?? '')
@@ -137,6 +197,7 @@ export default defineConfig(({ mode, command }) => {
     plugins: [
       react(),
       tailwindcss(),
+      stripColorMixSupports(),
       cspPlugin(prodCsp, devCsp),
       // Service Worker for offline caching and faster loads (production only)
       isBuild && VitePWA({
@@ -232,56 +293,118 @@ export default defineConfig(({ mode, command }) => {
           chunkFileNames: 'assets/[name]-[hash].js',
           entryFileNames: 'assets/[name]-[hash].js',
           assetFileNames: 'assets/[name]-[hash].[ext]',
-          manualChunks(id: string) {
-            // Core framework
-            if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
-            // I18n runtime
-            if (/node_modules[\\/](i18next|react-i18next)[\\/]/.test(id)) return 'i18n';
-            // Lucide icons (tree-shaken but group for caching)
-            if (/node_modules[\\/]lucide-react[\\/]/.test(id)) return 'lucide';
-            // Tabler icons used to end up as ~50 single-icon chunks shared by
-            // several lazily loaded screens; keep them in one small chunk.
-            if (/node_modules[\\/]@tabler[\\/]icons-react[\\/]/.test(id)) return 'icons';
-            // Crypto libraries
-            if (/node_modules[\\/]@noble[\\/]/.test(id)) return 'crypto';
-            if (/node_modules[\\/]@scure[\\/]/.test(id)) return 'crypto';
-            // Leaflet maps (heavy, lazy loaded)
-            if (/node_modules[\\/]leaflet[\\/]/.test(id)) return 'leaflet';
-            if (/node_modules[\\/]react-leaflet[\\/]/.test(id)) return 'leaflet';
-            // Motion animations
-            if (/node_modules[\\/]motion[\\/]/.test(id)) return 'motion';
-            // AI SDK
-            if (/node_modules[\\/]ai[\\/]/.test(id)) return 'ai';
-            // QR code
-            if (/node_modules[\\/]qrcode[\\/]/.test(id)) return 'qrcode';
-            // Per-component chunks used to be listed here. Forcing every
-            // screen/sub-component into its own chunk made Rolldown hoist shared
-            // modules into whichever chunk it reached first, so the lazy
-            // ChatsScreen chunk ended up statically importing ChatScreen,
-            // ChannelScreen and AnonymousMessenger (~1.5 MB of chunks the
-            // startup never needed). Let Rolldown group screen modules with the
-            // dynamic import that owns them; only vendor code is pinned below.
-            if (/\/lib\/bots\/runtime\.ts/.test(id)) return 'bots-runtime';
-            if (/\/examples\/bots\/movie-catalog\//.test(id)) return 'movie-catalog';
-            if (/\/examples\/bots\/novafather\//.test(id)) return 'novafather';
-            if (/\/lib\/p2p\/mediaCall\.ts/.test(id)) return 'mediaCall';
-            if (/\/lib\/p2p\/groupCall\.ts/.test(id)) return 'groupCall';
-            if (/\/lib\/p2p\/fileTransfer\.ts/.test(id)) return 'fileTransfer';
-            if (/\/lib\/p2p\/signaling\.ts/.test(id)) return 'signaling';
-            if (/\/lib\/p2p\/roomChannel\.ts/.test(id)) return 'roomChannel';
-            if (/\/lib\/crypto\//.test(id)) return 'crypto';
-            if (/\/lib\/anon\/signing\.(js|ts)$/.test(id)) return 'signing';
-            if (/\/lib\/anon\//.test(id)) return 'anon';
-            if (/\/lib\/media\//.test(id)) return 'media';
-            if (/\/lib\/notifications\//.test(id)) return 'notifications';
-            if (/\/lib\/social\//.test(id)) return 'social';
-            if (/\/hooks\//.test(id)) return 'hooks';
-            // Locales (loaded on demand)
-            if (/\/locales\//.test(id)) {
-              const match = id.match(/\/locales\/([^\/]+)\.json$/);
-              if (match) return `locale-${match[1]}`;
-              return 'locales';
+          // Manual chunk splitting for better caching and smaller initial payload
+          manualChunks: (id: string) => {
+            // Tabler icons - single chunk
+            if (/node_modules[\\/]@tabler[\\/]icons-react[\\/]/.test(id)) {
+              return 'icons';
             }
+            // i18next - separate chunk
+            if (/node_modules[\\/]i18next[\\/]/.test(id) || /node_modules[\\/]react-i18next[\\/]/.test(id)) {
+              return 'i18n';
+            }
+            // React core - separate chunk
+            if (/node_modules[\\/]react[\\/]/.test(id) || /node_modules[\\/]react-dom[\\/]/.test(id)) {
+              return 'react-vendor';
+            }
+            // Tauri API - separate chunk
+            if (/node_modules[\\/]@tauri-apps[\\/]api[\\/]/.test(id)) {
+              return 'tauri';
+            }
+            // Crypto libraries (noble) - separate chunk
+            if (/node_modules[\\/]@noble[\\/]/.test(id)) {
+              return 'crypto';
+            }
+            // State management
+            if (/node_modules[\\/]zustand[\\/]/.test(id)) {
+              return 'state';
+            }
+            // UI libraries
+            if (/node_modules[\\/]@radix-ui[\\/]/.test(id)) {
+              return 'radix';
+            }
+            // Date/time
+            if (/node_modules[\\/]date-fns[\\/]/.test(id)) {
+              return 'date-fns';
+            }
+            // Heavy utility libraries
+            if (/node_modules[\\/]lodash[\\/]/.test(id)) {
+              return 'lodash';
+            }
+            // Screens - lazy load separately
+            if (/src[\\/]components[\\/]ChatScreen\.tsx/.test(id)) {
+              return 'screen-chat';
+            }
+            if (/src[\\/]components[\\/]AnonymousMessengerScreen\.tsx/.test(id)) {
+              return 'screen-anon';
+            }
+            if (/src[\\/]components[\\/]MeshMap\.tsx/.test(id)) {
+              return 'screen-meshmap';
+            }
+            if (/src[\\/]components[\\/]ChannelScreen\.tsx/.test(id)) {
+              return 'screen-channel';
+            }
+            if (/src[\\/]components[\\/]ChatsScreen\.tsx/.test(id)) {
+              return 'screen-chats';
+            }
+            if (/src[\\/]components[\\/]DocumentsScreen\.tsx/.test(id)) {
+              return 'screen-docs';
+            }
+            if (/src[\\/]components[\\/]SettingsModalTabbed\.tsx/.test(id)) {
+              return 'screen-settings';
+            }
+            if (/src[\\/]components[\\/]ProfileScreen\.tsx/.test(id)) {
+              return 'screen-profile';
+            }
+            if (/src[\\/]components[\\/]AnalyticsScreen\.tsx/.test(id)) {
+              return 'screen-analytics';
+            }
+            if (/src[\\/]components[\\/]RewardsScreen\.tsx/.test(id)) {
+              return 'screen-rewards';
+            }
+            if (/src[\\/]components[\\/]SitesScreen\.tsx/.test(id)) {
+              return 'screen-sites';
+            }
+            if (/src[\\/]components[\\/]OnboardingWizard\.tsx/.test(id)) {
+              return 'screen-onboarding';
+            }
+            // Crypto modules
+            if (/src[\\/]lib[\\/]crypto/.test(id)) {
+              return 'lib-crypto';
+            }
+            // P2P modules
+            if (/src[\\/]lib[\\/]p2p/.test(id)) {
+              return 'lib-p2p';
+            }
+            // Bots modules
+            if (/src[\\/]lib[\\/]bots/.test(id)) {
+              return 'lib-bots';
+            }
+            // Collab modules
+            if (/src[\\/]lib[\\/]collab/.test(id)) {
+              return 'lib-collab';
+            }
+            // Network/privacy modules
+            if (/src[\\/]lib[\\/]network/.test(id) || /src[\\/]lib[\\/]privacy/.test(id)) {
+              return 'lib-network';
+            }
+            // Storage modules
+            if (/src[\\/]lib[\\/]storage/.test(id)) {
+              return 'lib-storage';
+            }
+            // UI components
+            if (/src[\\/]lib[\\/]ui/.test(id)) {
+              return 'lib-ui';
+            }
+            // Hooks
+            if (/src[\\/]hooks/.test(id)) {
+              return 'hooks';
+            }
+            // Context
+            if (/src[\\/]context/.test(id)) {
+              return 'context';
+            }
+            // Default: let Rolldown decide
             return undefined;
           },
         },

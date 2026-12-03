@@ -1,0 +1,86 @@
+# Crowdin Configuration for Nova Dark Messenger
+# See https://support.crowdin.com/configuration-file/
+
+project_id: "YOUR_PROJECT_ID"
+api_token_env: CROWDIN_TOKEN
+
+# Source files
+files:
+  - source: /src/locales/en.json
+    translation: /src/locales/%two_letters_code%.json
+    update_option: update_as_is
+    ignore_unchanged: true
+
+# Exclude files
+excluded:
+  - src/locales/en.json  # Source file, don't translate
+
+# Language mapping
+language_mapping:
+  "zh-TW": "zh-TW"
+  "zh": "zh-CN"
+
+# Branches
+branch: main
+
+# Pull request settings
+pr:
+  base_branch: main
+  labels:
+    - localization
+    - automated
+  title: "Localization: %file_name% (%language%)"
+
+# Translation settings
+translation:
+  min_percentage: 10  # Minimum translation percentage for PR creation
+  update_on_change: true
+
+# Pre-translate
+pre_translate:
+  mt: true  # Use machine translation
+  tm: true  # Use translation memory
+
+# Quality assurance
+qa:
+  checks:
+    - empty
+    - length
+    - tags
+    - placeholders
+    - variables
+    - icu
+
+# Custom languages
+languages:
+  - en: English
+  - ru: Russian
+  - uk: Ukrainian
+  - de: German
+  - es: Spanish
+  - tr: Turkish
+  - id: Indonesian
+  - vi: Vietnamese
+  - ar: Arabic
+  - he: Hebrew
+  - fa: Persian
+  - th: Thai
+  - fr: French
+  - pt: Portuguese
+  - it: Italian
+  - pl: Polish
+  - nl: Dutch
+  - sv: Swedish
+  - zh: Chinese (Simplified)
+  - zh-TW: Chinese (Traditional)
+  - ja: Japanese
+  - ko: Korean
+  - hi: Hindi
+  - bn: Bengali
+  - hu: Hungarian
+  - cs: Czech
+  - sk: Slovak
+  - ro: Romanian
+  - el: Greek
+  - bg: Bulgarian
+  - sl: Slovenian

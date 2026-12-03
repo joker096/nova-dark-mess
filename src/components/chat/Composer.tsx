@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
+import { NovaIconButton } from '../../lib/ui';
 import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconCheck as Check } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -176,15 +177,14 @@ export const Composer: React.FC<ComposerProps> = ({
 
   return (
     <div className="flex items-end gap-1.5 p-2.5 bg-[var(--nova-surface)] border-t border-[var(--nova-border-subtle)]" style={{ paddingBottom: 'calc(0.625rem + max(var(--nova-safe-bottom), var(--keyboard-height, 0px)))' }}>
-      <button
-        type="button"
-        onClick={onAttach}
+      <NovaIconButton
+        label={t('chat.attach')}
+        icon={<PaperclipIcon />}
+        size={36}
+        variant="ghost"
         disabled={disabled}
-        className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] active:bg-[var(--nova-overlay-medium)] transition cursor-pointer disabled:opacity-50"
-        aria-label={t('chat.attach')}
-      >
-        <PaperclipIcon className="w-4.5 h-4.5" />
-      </button>
+        onClick={onAttach}
+      />
 
       <div className="flex-1 relative">
         <textarea
@@ -194,7 +194,7 @@ export const Composer: React.FC<ComposerProps> = ({
           onKeyDown={handleKeyDown}
           disabled={disabled}
           placeholder={t('chat.messagePlaceholder', { defaultValue: 'Message…' })}
-          className="w-full min-h-[40px] max-h-28 px-3 py-2 pr-10 rounded-xl bg-[var(--nova-overlay-weak)] text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none resize-none transition"
+          className="w-full min-h-[44px] max-h-28 px-3 py-2 pr-10 rounded-xl bg-[var(--nova-overlay-weak)] text-base sm:text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none resize-none transition"
           rows={1}
         />
 
@@ -205,7 +205,7 @@ export const Composer: React.FC<ComposerProps> = ({
             className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] active:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             aria-label={t('chat.emoji')}
           >
-            <MoodSmile className="w-4.5 h-4.5" />
+            <MoodSmile className="w-5 h-5" />
           </button>
         </div>
       </div>
@@ -221,12 +221,12 @@ export const Composer: React.FC<ComposerProps> = ({
               onContextMenu={handleSendContextMenu}
               onMouseDown={handleSendMouseDown}
               disabled={disabled}
-              className="p-2 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50"
               aria-label={t('chat.send')}
               aria-haspopup="menu"
               aria-expanded={showSendOptions}
             >
-              <SendIcon className="w-4.5 h-4.5" />
+              <SendIcon className="w-5 h-5" />
             </button>
             {sendOptionsMenu}
           </>
@@ -239,10 +239,10 @@ export const Composer: React.FC<ComposerProps> = ({
             onTouchStart={onVoiceStart}
             onTouchEnd={onVoiceEnd}
             disabled={disabled || isRecording}
-            className="p-2 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50"
             aria-label={t('chat.voiceMessage')}
           >
-            <MicIcon className="w-4.5 h-4.5" />
+            <MicIcon className="w-5 h-5" />
           </button>
         )}
       </div>

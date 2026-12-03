@@ -44,9 +44,9 @@ export const NovaBadge = forwardRef<HTMLSpanElement, NovaBadgeProps>(
     };
 
     const sizeClasses = {
-      sm: 'min-w-[16px] h-5 px-1 text-[10px]',
-      md: 'min-w-[18px] h-5 px-1.5 text-[11px]',
-      lg: 'min-w-[20px] h-6 px-2 text-[12px]',
+      sm: 'min-w-[1.125rem] h-5 px-1.5 nova-caption',
+      md: 'min-w-[1.25rem] h-5 px-1.5 nova-caption',
+      lg: 'min-w-[1.375rem] h-6 px-2 text-xs',
     };
 
     const dotClasses = {

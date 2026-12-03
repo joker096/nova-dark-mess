@@ -13,7 +13,7 @@
 <h1>Interface InstalledBot</h1></div>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">InstalledBot</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#analytics">analytics</a><span class="tsd-signature-symbol">?:</span> <a href="lib_bots_runtime.BotAnalytics.html" class="tsd-signature-type tsd-kind-interface">BotAnalytics</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#blocked">blocked</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#enabled">enabled</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#grantedpermissions">grantedPermissions</a><span class="tsd-signature-symbol">:</span> <a href="../types/lib_bots_types.BotPermission.html" class="tsd-signature-type tsd-kind-type-alias">BotPermission</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#installedat">installedAt</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#manifest">manifest</a><span class="tsd-signature-symbol">:</span> <a href="lib_bots_types.BotManifest.html" class="tsd-signature-type tsd-kind-interface">BotManifest</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#peerfingerprint">peerFingerprint</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webappsecret">webAppSecret</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webhooksecret">webhookSecret</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#webhooksecretrotatedat">webhookSecretRotatedAt</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L41">src/lib/bots/runtime.ts:41</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L41">src/lib/bots/runtime.ts:41</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -42,7 +42,7 @@
 Updated by BotRuntime on each action.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L69">src/lib/bots/runtime.ts:69</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L69">src/lib/bots/runtime.ts:69</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="blocked"><code class="tsd-tag">Optional</code><span>blocked</span><a href="#blocked" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">blocked</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span></div>
@@ -50,31 +50,31 @@ Updated by BotRuntime on each action.</p>
 disabling: the bot gets no updates, and the UI asks before unblocking.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L52">src/lib/bots/runtime.ts:52</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L52">src/lib/bots/runtime.ts:52</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="enabled"><span>enabled</span><a href="#enabled" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">enabled</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
 <div class="tsd-comment tsd-typography"><p>False when the user disabled the bot without uninstalling it.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L47">src/lib/bots/runtime.ts:47</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L47">src/lib/bots/runtime.ts:47</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="grantedpermissions"><span>granted<wbr/>Permissions</span><a href="#grantedpermissions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">grantedPermissions</span><span class="tsd-signature-symbol">:</span> <a href="../types/lib_bots_types.BotPermission.html" class="tsd-signature-type tsd-kind-type-alias">BotPermission</a><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Permissions explicitly granted by the user at install (or re-consent).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L44">src/lib/bots/runtime.ts:44</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L44">src/lib/bots/runtime.ts:44</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="installedat"><span>installed<wbr/>At</span><a href="#installedat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">installedAt</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L45">src/lib/bots/runtime.ts:45</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L45">src/lib/bots/runtime.ts:45</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="manifest"><span>manifest</span><a href="#manifest" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">manifest</span><span class="tsd-signature-symbol">:</span> <a href="lib_bots_types.BotManifest.html" class="tsd-signature-type tsd-kind-interface">BotManifest</a></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L42">src/lib/bots/runtime.ts:42</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L42">src/lib/bots/runtime.ts:42</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="peerfingerprint"><code class="tsd-tag">Optional</code><span>peer<wbr/>Fingerprint</span><a href="#peerfingerprint" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">peerFingerprint</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
@@ -83,7 +83,7 @@ Used to address group frames to the bot over an encrypted 1:1 session
 instead of the WebRTC room broadcast (Phase B4).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L64">src/lib/bots/runtime.ts:64</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L64">src/lib/bots/runtime.ts:64</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webappsecret"><code class="tsd-tag">Optional</code><span>web<wbr/>App<wbr/>Secret</span><a href="#webappsecret" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webAppSecret</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
@@ -92,7 +92,7 @@ Lives only in the encrypted registry; the Mini App receives the signature,
 never this value.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L58">src/lib/bots/runtime.ts:58</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L58">src/lib/bots/runtime.ts:58</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webhooksecret"><code class="tsd-tag">Optional</code><span>webhook<wbr/>Secret</span><a href="#webhooksecret" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webhookSecret</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
@@ -100,14 +100,14 @@ never this value.</p>
 Stored encrypted in registry; only the gateway holds the plaintext.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L74">src/lib/bots/runtime.ts:74</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L74">src/lib/bots/runtime.ts:74</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="webhooksecretrotatedat"><code class="tsd-tag">Optional</code><span>webhook<wbr/>Secret<wbr/>Rotated<wbr/>At</span><a href="#webhooksecretrotatedat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">webhookSecretRotatedAt</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>Timestamp of last webhook secret rotation (ISO 8601).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/bots/runtime.ts#L78">src/lib/bots/runtime.ts:78</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/bots/runtime.ts#L78">src/lib/bots/runtime.ts:78</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

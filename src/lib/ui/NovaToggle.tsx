@@ -11,7 +11,7 @@ interface NovaToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
 
 const SIZE_CLASSES: Record<string, string> = {
   sm: 'w-7 h-4',
-  md: 'w-9 h-5',
+  md: 'w-11 h-5',
   lg: 'w-11 h-6',
 };
 

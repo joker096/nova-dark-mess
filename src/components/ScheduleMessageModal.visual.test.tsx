@@ -97,7 +97,7 @@ describe('ScheduleMessageModal visual snapshot', () => {
     );
     const chip = findByClass(document, 'bg-[var(--nova-accent-color)]/20')!;
     expect(chip).toBeTruthy();
-    expect(chip.className).toContain('w-8 h-8 rounded-full');
+    expect(chip.className).toContain('w-11 h-11 rounded-full');
     expect(chip.className).toContain('text-[var(--nova-accent-color)]');
     expect(screen.getByRole('heading', { name: 'Schedule Message' })).toBeTruthy();
     expect(screen.getByText('Send automatically at a chosen time')).toBeTruthy();

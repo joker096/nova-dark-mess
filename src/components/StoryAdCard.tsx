@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
 import type { AdCampaign } from '../lib/ads/types';
 import { getStoryAdErid, storyAdRequiresErid, STORY_AD_AUTO_ADVANCE_MS, DEFAULT_STORY_AD_CTA } from '../lib/ads/storyAds';
+import { ADS_ENABLED } from '../lib/features';
 
 interface StoryAdCardProps {
   campaign: AdCampaign;
@@ -27,6 +28,7 @@ export const StoryAdCard: React.FC<StoryAdCardProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!ADS_ENABLED) return;
     const startTime = Date.now();
     viewTimerRef.current = window.setTimeout(() => {
       if (!viewed) {
@@ -50,6 +52,8 @@ export const StoryAdCard: React.FC<StoryAdCardProps> = ({
   }, [autoAdvance, viewed, onClose]);
 
   const erid = getStoryAdErid(campaign);
+
+  if (!ADS_ENABLED) return null;
 
   return (
     <>
@@ -78,7 +82,7 @@ export const StoryAdCard: React.FC<StoryAdCardProps> = ({
         {/* Top bar */}
         <div className="relative z-10 flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+            <div className="w-11 h-11 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
               <span className="text-white font-bold text-sm">{campaign.advertiserName.charAt(0)}</span>
             </div>
             <div>
@@ -88,7 +92,7 @@ export const StoryAdCard: React.FC<StoryAdCardProps> = ({
           </div>
           <div className="flex items-center gap-2">
             {storyAdRequiresErid() && erid && (
-              <span className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur text-white/90 text-[10px] font-medium">
+              <span className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur text-white/90 nova-caption font-medium">
                 ЕРИД: {erid}
               </span>
             )}
@@ -138,7 +142,7 @@ export const StoryAdCard: React.FC<StoryAdCardProps> = ({
               {t('ads.label')}
             </span>
             {erid && storyAdRequiresErid() && (
-              <span className="px-2 py-0.5 rounded-full bg-white/10 backdrop-blur font-mono text-[9px]">
+              <span className="px-2 py-0.5 rounded-full bg-white/10 backdrop-blur font-mono nova-caption">
                 ЕРИД: {erid}
               </span>
             )}

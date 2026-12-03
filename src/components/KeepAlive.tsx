@@ -33,8 +33,20 @@ export function KeepAlive({ active, children, className }: KeepAliveProps) {
   if (active) frozenRef.current = children;
   const content = active ? children : frozenRef.current;
 
+  // Blur any focused element inside before hiding to avoid aria-hidden conflict
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!active && containerRef.current) {
+      const focusedEl = containerRef.current.querySelector('[tabindex]:focus, button:focus, input:focus, a:focus, [contenteditable]:focus') as HTMLElement;
+      if (focusedEl) {
+        focusedEl.blur();
+      }
+    }
+  }, [active]);
+
   return (
     <div
+      ref={containerRef}
       className={className}
       style={{
         position: 'absolute',

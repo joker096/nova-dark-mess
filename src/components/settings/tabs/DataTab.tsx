@@ -43,7 +43,7 @@ const AutoDownloadMediaType: React.FC<{
 
   return (
     <div className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-[var(--nova-overlay-weak)]/50 transition">
-      <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--nova-surface-raised)]/50 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]">
+      <div className="w-11 h-11 rounded-lg flex items-center justify-center bg-[var(--nova-surface-raised)]/50 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]">
         {MEDIA_TYPE_ICONS[mediaType]}
       </div>
       <Typography.Caption className="text-[var(--nova-text-secondary)] text-center px-1 leading-tight">

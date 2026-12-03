@@ -5,7 +5,7 @@ import { useSecurity } from '../../../hooks/useSecurity';
 import type { ScreenId } from '../../../types/navigation';
 import { SettingsSection, SettingsTile } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
-import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon, IconMoodPlus as SmilePlus } from '@tabler/icons-react';
+import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon, IconMoodPlus as SmilePlus, IconFile as DocumentIcon } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences, type LocalAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
@@ -294,7 +294,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             </div>
           ) : bots.length === 0 ? (
             <div className="text-center py-4">
-              <BugIcon className="w-8 h-8 mx-auto text-[var(--nova-text-muted)]" />
+              <BugIcon className="w-11 h-11 mx-auto text-[var(--nova-text-muted)]" />
               <Typography.Caption className="mt-2">
                 {t('bot.noBotsInstalled')}
               </Typography.Caption>
@@ -325,7 +325,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             <div className="mt-4 p-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 animate-in slide-in-from-bottom-2">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
+                  <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
                     <BugIcon className="w-4 h-4" />
                   </div>
                   <div>
@@ -598,11 +598,11 @@ export const AdvancedTab = React.memo(function AdvancedTab({
 
       <SettingsSection
         title={t('documents.title')}
-        icon={<Document className="w-3.5 h-3.5" />}
+        icon={<DocumentIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
           <SettingsTile
-            icon={<Document className="w-4 h-4" />}
+            icon={<DocumentIcon className="w-4 h-4" />}
             label={t('documents.title')}
             description={t('documents.openDesc')}
             onClick={onOpenDocuments ?? (() => {})}
@@ -710,7 +710,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
                 .map((log, idx) => (
                   <div key={idx} className={`py-0.5 px-2 select-all ${log.level === 'error' ? 'text-red-400' : log.level === 'warn' ? 'text-amber-400' : log.level === 'info' ? 'text-blue-400' : log.level === 'debug' ? 'text-[var(--nova-text-muted)]' : ''}`}>
                     <span className="text-[var(--nova-text-muted)]">[{log.time}]</span>
-                    <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-normal {
+                    <span className="ml-2 px-1.5 py-0.5 rounded nova-caption font-normal {
                       log.level === 'error' ? 'bg-red-500/15 text-red-400' :
                       log.level === 'warn' ? 'bg-amber-500/15 text-amber-400' :
                       log.level === 'info' ? 'bg-blue-500/15 text-blue-400' :

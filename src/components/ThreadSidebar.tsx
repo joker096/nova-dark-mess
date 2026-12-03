@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
-import { IconChevronLeft as ChevronLeft, IconMessageCircle as MessageSquare } from '@tabler/icons-react';
+import { IconMessageCircle as MessageSquare } from '@tabler/icons-react';
 import { LazyMedia } from './LazyMedia';
 import { ChatMessage, ContactProfile } from '../types/messenger';
 import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import { CONTACT_PROFILES } from '../data/mockMessengerData';
 import { useLanguage } from '../context/LanguageContext';
-import { NovaIconButton, Typography } from '../lib/ui';
+import { Avatar, NovaNavBar, Typography } from '../lib/ui';
 
 interface ThreadSidebarProps {
   threadRootId: string | null;
@@ -98,7 +98,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
       return (
         <div className="flex-1 flex items-center justify-center text-center px-4">
           <div className="space-y-2">
-            <MessageSquare className="w-10 h-10 text-[#8c919d] mx-auto" />
+            <MessageSquare className="w-11 h-11 text-[#8c919d] mx-auto" />
             <p className="text-sm font-medium text-[#8c919d]">{t('chat.noThreadMessages')}</p>
             <p className="text-xs text-[#636875]">{t('chat.noThreadMessagesDesc')}</p>
           </div>
@@ -127,7 +127,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
             >
               {/* Avatar */}
               <div className="relative shrink-0">
-                <div className="w-10 h-10 rounded-full overflow-hidden border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)]">
+                <div className="w-11 h-11 rounded-full overflow-hidden border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)]">
                   {msg.senderId === 'me' ? (
                     <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white text-xs font-bold">{t('chat.you', 'You')}</div>
                   ) : senderInfo.avatar ? (
@@ -146,15 +146,15 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
                   <span className="font-medium text-[var(--nova-text-primary)] text-sm truncate">
                     {senderInfo.name}
                   </span>
-                  <span className="text-[10px] text-[var(--nova-text-secondary)] shrink-0">{msg.time}</span>
+                  <span className="nova-caption text-[var(--nova-text-secondary)] shrink-0">{msg.time}</span>
                 </div>
 
-                <p className="text-[13px] text-[var(--nova-text-secondary)] leading-snug line-clamp-2">
+                <p className="text-[0.8125rem] text-[var(--nova-text-secondary)] leading-snug line-clamp-2">
                   {getMessageContent(msg)}
                 </p>
 
                 {msg.replyTo && (
-                  <div className="mt-1.5 pt-1.5 border-t border-[var(--nova-border-color)] text-[11px] text-[var(--nova-text-secondary)]">
+                  <div className="mt-1.5 pt-1.5 border-t border-[var(--nova-border-color)] nova-caption text-[var(--nova-text-secondary)]">
                     {t('chat.replyingToName', { name: msg.replyTo.senderName || t('common.unknown', 'Unknown') })}
                   </div>
                 )}
@@ -167,41 +167,44 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
   };
 
   return (
-    <aside className="fixed md:relative right-0 top-0 h-full w-[360px] md:w-[360px] bg-[var(--nova-canvas)] border-l border-[var(--nova-border-color)] z-40 flex flex-col overflow-hidden animate-in slide-in-from-right-4 duration-200">
+    <aside className="fixed md:relative right-0 top-0 h-full w-full max-w-sm md:w-[360px] bg-[var(--nova-canvas)] border-l border-[var(--nova-border-color)] z-40 flex flex-col overflow-hidden animate-in slide-in-from-right-4 duration-200">
       {/* Header */}
-      <header className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[var(--nova-border-color)] px-3">
-        <div className="flex items-center gap-2">
-          <NovaIconButton
-            label={t('common.back')}
-            icon={<ChevronLeft />}
-            size={36}
-            variant="ghost"
-            onClick={onClose}
-          />
-          <MessageSquare className="w-5 h-5 text-[var(--nova-accent-color)]" />
-          <Typography.Title size="md" as="h2" className="truncate">{t('chat.thread')}</Typography.Title>
-        </div>
-        <span className="text-[11px] text-[#8c919d]">{threadMessages.length} {t('chat.messages')}</span>
-      </header>
+      <NovaNavBar
+        showBack
+        onBack={onClose}
+        backLabel={t('common.back')}
+        className="px-3"
+        left={
+          <div className="flex items-center gap-2 min-w-0">
+            <MessageSquare className="w-5 h-5 shrink-0 text-[var(--nova-accent-color)]" />
+            <Typography.Title size="md" as="h2" className="truncate">{t('chat.thread')}</Typography.Title>
+          </div>
+        }
+        right={
+          <span className="text-xs text-[var(--nova-text-muted)] tabular-nums pr-1">
+            {threadMessages.length} {t('chat.messages')}
+          </span>
+        }
+      />
 
       {/* Root Message Preview */}
       {rootMessage && (
         <div className="p-3 border-b border-[var(--nova-border-color)] bg-[var(--nova-canvas)]/50 shrink-0">
-          <div className="flex items-start gap-2">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)] shrink-0 mt-0.5">
-              {rootMessage.senderId === 'me' ? (
-                <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white text-xs font-bold">{t('chat.you', 'You')}</div>
-              ) : (() => {
-                const senderInfo = getSenderInfo(rootMessage);
-                return senderInfo.avatar ? (
-                  <LazyMedia src={senderInfo.avatar} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[var(--nova-text-tertiary)]">
-                    {senderInfo.initials}
-                  </div>
-                );
-              })()}
-            </div>
+          <div className="flex items-start gap-2.5">
+            {(() => {
+              const senderInfo = rootMessage.senderId === 'me'
+                ? { name: t('chat.you', 'You'), avatar: accountAvatar }
+                : getSenderInfo(rootMessage);
+              return (
+                <Avatar
+                  src={senderInfo.avatar}
+                  name={senderInfo.name}
+                  size={32}
+                  border
+                  className="mt-0.5"
+                />
+              );
+            })()}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-medium text-[var(--nova-text-primary)] text-sm truncate">
@@ -210,9 +213,9 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
                     return senderInfo.name;
                   })()}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-secondary)] shrink-0">{rootMessage.time}</span>
+                <span className="text-xs text-[var(--nova-text-secondary)] shrink-0">{rootMessage.time}</span>
               </div>
-              <p className="text-[13px] text-[var(--nova-text-secondary)] leading-snug line-clamp-2 mt-1">
+              <p className="text-[0.8125rem] text-[var(--nova-text-secondary)] leading-snug line-clamp-2 mt-1">
                 {getMessageContent(rootMessage)}
               </p>
             </div>

@@ -242,7 +242,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--nova-border-color)] pb-3 flex-shrink-0">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-500 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-500 text-white">
               <Gift className="h-5 w-5" />
             </div>
             <div>
@@ -251,7 +251,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                  view === 'series' ? selectedSeries?.name : 
                  t('collectibleGift.claimTitle', { defaultValue: 'Claim Gift' })}
               </Typography.Title>
-              <p className="text-[10px] text-[var(--nova-text-muted)]">
+              <p className="nova-caption text-[var(--nova-text-muted)]">
                 {view === 'catalog' ? t('collectibleGift.catalogSubtitle', { defaultValue: 'Browse and claim limited edition collectibles' }) :
                  view === 'series' ? `${availableCount} ${t('collectibleGift.available', { defaultValue: 'available' })} · ${claimedCount} ${t('collectibleGift.owned', { defaultValue: 'owned' })}` :
                  t('collectibleGift.claimSubtitle', { defaultValue: 'Enter a gift code to claim your collectible' })}
@@ -265,7 +265,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                 onClick={handleBackToCatalog}
                 disabled={loading}
                 aria-label={t('common.back', 'Back')}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
               >
                 <IconChevronLeft className="h-4 w-4" />
               </button>
@@ -276,7 +276,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                 onClick={handleCloseClaimModal}
                 disabled={loading}
                 aria-label={t('common.back', 'Back')}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
               >
                 <IconChevronLeft className="h-4 w-4" />
               </button>
@@ -286,7 +286,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
               onClick={onClose}
               disabled={loading}
               aria-label={t('common.close')}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
             >
               <X className="h-4 w-4" />
             </button>
@@ -345,7 +345,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute top-1 right-1">
-                            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] font-semibold bg-gradient-to-r ${getRarityColor(series.rarity)} text-white`}>
+                            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full nova-caption font-semibold bg-gradient-to-r ${getRarityColor(series.rarity)} text-white`}>
                               <Star className="w-2.5 h-2.5" />
                               {getRarityLabel(series.rarity).slice(0, 3)}
                             </span>
@@ -353,8 +353,8 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="font-medium truncate">{series.name}</div>
-                          <div className="text-[11px] text-[var(--nova-text-muted)] truncate mt-0.5">{series.description}</div>
-                          <div className="flex items-center gap-2 mt-2 text-[10px] text-[var(--nova-text-muted)]">
+                          <div className="nova-caption text-[var(--nova-text-muted)] truncate mt-0.5">{series.description}</div>
+                          <div className="flex items-center gap-2 mt-2 nova-caption text-[var(--nova-text-muted)]">
                             <span className="flex items-center gap-1">
                               <Award className="h-3 w-3" />
                               {series.claimedCount}/{series.totalSupply} {t('collectibleGift.claimed', { defaultValue: 'claimed' })}
@@ -364,12 +364,12 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                               {t(`collectibleGift.occasion.${series.occasion === 'just-because' ? 'justBecause' : series.occasion}`, { defaultValue: getOccasionLabel(series.occasion) })}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 mt-1 text-[10px]">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-medium bg-gradient-to-r ${getRarityColor(series.rarity)} text-white`}>
+                          <div className="flex items-center gap-2 mt-1 nova-caption">
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full nova-caption font-medium bg-gradient-to-r ${getRarityColor(series.rarity)} text-white`}>
                               {getRarityLabel(series.rarity)}
                             </span>
                             {series.plan && (
-                              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full nova-caption font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
                                 <Key className="h-2.5 w-2.5" />
                                 {series.plan.replace('premium_', '').replace('premium', '30')}d
                               </span>
@@ -399,7 +399,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute top-1 right-1">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold bg-gradient-to-r ${getRarityColor(selectedSeries.rarity)} text-white`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full nova-caption font-semibold bg-gradient-to-r ${getRarityColor(selectedSeries.rarity)} text-white`}>
                         <Star className="h-3 w-3" />
                         {getRarityLabel(selectedSeries.rarity)}
                       </span>
@@ -407,8 +407,8 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                   </div>
                   <div className="flex-1 min-w-0">
                     <Typography.Title size="sm" className="leading-tight">{selectedSeries.name}</Typography.Title>
-                    <p className="text-[11px] text-[var(--nova-text-muted)] mt-0.5">{selectedSeries.description}</p>
-                    <div className="flex items-center gap-3 mt-2 text-[10px] text-[var(--nova-text-muted)]">
+                    <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">{selectedSeries.description}</p>
+                    <div className="flex items-center gap-3 mt-2 nova-caption text-[var(--nova-text-muted)]">
                       <span className="flex items-center gap-1">
                         <Award className="h-3 w-3" />
                         {selectedSeries.claimedCount}/{selectedSeries.totalSupply} {t('collectibleGift.claimed', { defaultValue: 'claimed' })}
@@ -489,23 +489,23 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-mono text-[9px] text-[var(--nova-text-muted)]">
+                        <span className="font-mono nova-caption text-[var(--nova-text-muted)]">
                           #{gift.serialNumber}
                         </span>
                         {gift.claimedBy === currentFingerprint && (
-                          <span className="flex items-center gap-1 text-[9px] font-medium text-emerald-400">
+                          <span className="flex items-center gap-1 nova-caption font-medium text-emerald-400">
                             <Check className="h-2.5 w-2.5" />
                             {t('collectibleGift.owned', { defaultValue: 'Owned' })}
                           </span>
                         )}
                         {gift.claimedBy && gift.claimedBy !== currentFingerprint && (
-                          <span className="flex items-center gap-1 text-[9px] text-amber-300">
+                          <span className="flex items-center gap-1 nova-caption text-amber-300">
                             <Lock className="h-2.5 w-2.5" />
                             {t('collectibleGift.claimed', { defaultValue: 'Claimed' })}
                           </span>
                         )}
                         {!gift.claimedBy && (
-                          <span className="flex items-center gap-1 text-[9px] text-emerald-400">
+                          <span className="flex items-center gap-1 nova-caption text-emerald-400">
                             <Key className="h-2.5 w-2.5" />
                             {t('collectibleGift.available', { defaultValue: 'Available' })}
                           </span>
@@ -513,7 +513,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                       </div>
                       
                       {gift.claimedBy === currentFingerprint && (
-                        <div className="font-mono text-[8px] text-[var(--nova-text-muted)] bg-[var(--nova-overlay-weak)] p-1.5 rounded break-all">
+                        <div className="font-mono nova-caption text-[var(--nova-text-muted)] bg-[var(--nova-overlay-weak)] p-1.5 rounded break-all">
                           {gift.code}
                         </div>
                       )}
@@ -525,7 +525,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                             setClaimingCode(gift.code);
                             handleShowClaimModal();
                           }}
-                          className="w-full mt-2 rounded-lg bg-[var(--nova-accent-color)] px-3 py-1.5 text-[11px] font-bold text-white shadow shadow-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/90 transition"
+                          className="w-full mt-2 rounded-lg bg-[var(--nova-accent-color)] px-3 py-1.5 nova-caption font-bold text-white shadow shadow-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/90 transition"
                         >
                           {t('collectibleGift.claimThis', { defaultValue: 'Claim This Gift' })}
                         </button>
@@ -541,7 +541,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
             <div className="space-y-4">
               <div className="p-3 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-color)]">
                 <Typography.Title size="sm" className="mb-2">{t('collectibleGift.enterCode', { defaultValue: 'Enter Gift Code' })}</Typography.Title>
-                <p className="text-[11px] text-[var(--nova-text-muted)] mb-3">
+                <p className="nova-caption text-[var(--nova-text-muted)] mb-3">
                   {t('collectibleGift.enterCodeDesc', { defaultValue: 'Enter the NOVA-COLLECTIBLE code you received to claim your gift.' })}
                 </p>
                 <input
@@ -572,10 +572,10 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
                       <Typography.Title size="sm" className="text-emerald-400">
                         {t('collectibleGift.claimSuccess', { defaultValue: 'Gift Claimed!' })}
                       </Typography.Title>
-                      <p className="text-[11px] text-[var(--nova-text-muted)]">{claimSuccess.series.name} · #{claimSuccess.gift.serialNumber}</p>
+                      <p className="nova-caption text-[var(--nova-text-muted)]">{claimSuccess.series.name} · #{claimSuccess.gift.serialNumber}</p>
                     </div>
                   </div>
-                  <div className="font-mono text-[9px] text-[var(--nova-text-muted)] bg-[var(--nova-overlay-weak)] p-2 rounded break-all mb-3">
+                  <div className="font-mono nova-caption text-[var(--nova-text-muted)] bg-[var(--nova-overlay-weak)] p-2 rounded break-all mb-3">
                     {claimSuccess.gift.code}
                   </div>
                   <button

@@ -36,7 +36,7 @@ export const DocumentsScreen: React.FC<DocumentsScreenProps> = ({
           <button
             type="button"
             onClick={handleBackToList}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
             aria-label={t('common.back')}
           >
             <ChevronLeft className="w-5 h-5" />
@@ -57,7 +57,7 @@ export const DocumentsScreen: React.FC<DocumentsScreenProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
           aria-label={t('common.back')}
         >
           <ChevronLeft className="w-5 h-5" />

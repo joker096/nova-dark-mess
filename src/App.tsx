@@ -78,33 +78,6 @@ const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
 
-/**
- * True on devices where speculative work costs more than it saves: data-saver
- * mode, a 2G link, or a phone with little RAM (Android WebView reports it).
- */
-const isConstrainedDevice = () => {
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
-  if (nav.connection?.saveData) return true;
-  if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') {
-    return true;
-  }
-  return typeof nav.deviceMemory === 'number' && nav.deviceMemory < 4;
-};
-
-// Only the tab the user lands on after onboarding is worth warming up. The
-// other lazy screens are far heavier (ChatScreen ~570 KB, AnonymousMessenger
-// ~670 KB, MeshMap, Settings) and most sessions never open them, so fetching
-// them all up front burned startup CPU and memory for nothing on phones.
-const preloadScreenChunks = () => {
-  if (isConstrainedDevice()) return;
-  void import('./components/ChatsScreen').catch(() => {
-    /* prefetch is best-effort */
-  });
-};
-
 const ScreenFallback: React.FC = () => (
       <div className="flex h-full w-full items-center justify-center bg-[var(--nova-canvas)]">
         <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--nova-border-strong)] border-t-[var(--nova-accent-color)]" />
@@ -494,12 +467,6 @@ export default function App() {
   }, [identity?.fingerprint]);
 
   useEffect(() => {
-    // Idle-time prefetch: never competes with the first paint or user input.
-    const timer = window.setTimeout(preloadScreenChunks, 2_500);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
     applyAppTheme(readAppTheme());
     applyFontSize(readFontSize());
     const saved = settingsState?.app?.accentColor || ACCENT_COLORS.default;
@@ -580,6 +547,7 @@ export default function App() {
         // No previous view recorded (e.g. top-level tab or deep link):
         // fall back to the chats list instead of doing nothing.
         setCurrentScreen('chats');
+        setActiveBottomTab('chats');
         return h;
       }
       const prev = h[h.length - 1];
@@ -588,6 +556,12 @@ export default function App() {
       setActiveProfileId(prev.profileId);
       setActiveChannelId(prev.channelId);
       setCurrentScreen(prev.screen);
+      // Keep mobile bottom nav in sync with the restored screen.
+      if (prev.screen === 'chats' || prev.screen === 'chat') setActiveBottomTab('chats');
+      else if (prev.screen === 'channel') setActiveBottomTab('channels');
+      else if (prev.screen === 'anonymous' || prev.screen === 'contacts') setActiveBottomTab('contacts');
+      else if (prev.screen === 'profile') setActiveBottomTab('profile');
+      else if (prev.screen === 'saved' || prev.screen === 'documents') setActiveBottomTab('saved');
       return h.slice(0, -1);
     });
   }, []);
@@ -1159,6 +1133,16 @@ return () => {
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         );
+      case 'saved':
+        return (
+          <SavedMessagesScreen
+            onBack={goBack}
+            onOpenChat={(chatId) => {
+              goBack();
+              navigate('chat', { chatId });
+            }}
+          />
+        );
       case 'analytics':
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
@@ -1342,7 +1326,7 @@ return () => {
           {/* User Avatar with Status indicator */}
           <button
             onClick={() => openProfile(account.id)}
-            className="w-10 h-10 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
+            className="w-11 h-11 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
             aria-label={`${account.displayName} (Online)`}
           >
@@ -1550,7 +1534,7 @@ return () => {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
+              <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
                 <Users className="w-5 h-5" />
               </div>
               <div className="min-w-0">

@@ -48,14 +48,14 @@ export const ContactsListModal: React.FC<ContactsListModalProps> = ({
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--nova-border-subtle)] p-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
                 <Users className="h-4 w-4" />
               </div>
               <div className="min-w-0">
                 <Typography.Title size="sm" as="h2" id="contacts-list-title" className="leading-tight">
                   {t('chats.myContacts', { defaultValue: 'My contacts' })}
                 </Typography.Title>
-                <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">
+                <p className="mt-1 text-xs leading-relaxed text-[var(--nova-text-muted)]">
                   {t('chats.myContactsCount', {
                     count: contacts.length,
                     defaultValue: '{{count}} imported contacts',
@@ -99,7 +99,7 @@ export const ContactsListModal: React.FC<ContactsListModalProps> = ({
                     key={`${name}-${index}`}
                     className="flex items-center gap-3 px-4 py-3"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--nova-surface-raised)] text-xs font-semibold text-[var(--nova-text-primary)]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--nova-surface-raised)] text-xs font-semibold text-[var(--nova-text-primary)]">
                       {contact.avatar ? (
                         <LazyMedia
                           src={contact.avatar}

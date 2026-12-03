@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Nova Dark Messenger",
-  "version": "1.0.73",
+  "version": "1.0.75",
   "identifier": "com.messanger.e2e",
   "build": {
     "frontendDist": "../dist",
@@ -46,12 +46,28 @@
         "https://api.github.com/repos/joker096/nova-dark-mess/releases"
       ],
       "dialog": true,
-      "pubkey": ""
+      "pubkey": "minisign:REPLACE_WITH_ACTUAL_PUBLIC_KEY_AFTER_GENERATION",
+      "windows": {
+        "installMode": "passive",
+        "allowDowngrade": false
+      },
+      "macOS": {
+        "allowDowngrade": false
+      },
+      "linux": {
+        "allowDowngrade": false
+      }
     }
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "msi",
+      "nsis",
+      "appimage",
+      "deb",
+      "rpm"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -59,6 +75,26 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.0"
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libayatana-appindicator3-1",
+          "librsvg2-common"
+        ]
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    },
     "android": {
       "minSdkVersion": 24,
       "debugApplicationIdSuffix": ".debug"

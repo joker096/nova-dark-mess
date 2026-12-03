@@ -387,7 +387,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
           >
             <MicIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span>{t('voiceMemo')}</span>
+            <span>{t('common.voiceMemo')}</span>
           </button>
           <button
             type="button"
@@ -432,7 +432,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
 
       {isEmojiPickerOpen && (
         <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
-          <span className="text-[10px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('message.insert')}</span>
+          <span className="nova-caption text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('message.insert')}</span>
           {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
             <button
               key={emoji}
@@ -501,7 +501,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                     key={i}
                     src={url}
                     alt=""
-                    className="w-10 h-10 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
+                    className="w-11 h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
                   />
                 ))}
               </div>
@@ -509,21 +509,21 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                 <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                   {stagedAttachment.images.length} {t(stagedAttachment.images.length === 1 ? 'message.photoAttached' : 'message.photosAttached')}
                 </span>
-                <span className="text-[10.5px] text-[var(--nova-text-muted)]">{t('message.readyToSend')}</span>
+                <span className="nova-caption text-[var(--nova-text-muted)]">{t('message.readyToSend')}</span>
               </div>
             </div>
           )}
 
           {stagedAttachment.document && (
             <div className="flex items-center gap-2.5 pl-1 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                 <span role="img" aria-label={t('common.document')}>📄</span>
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                   {stagedAttachment.document.name}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">{t('common.fileSize', { size: stagedAttachment.document.size } as any)}</span>
+                <span className="nova-caption text-[var(--nova-text-muted)]">{t('common.fileSize', { size: stagedAttachment.document.size } as any)}</span>
               </div>
             </div>
           )}
@@ -578,7 +578,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           <PaperclipIcon className="w-4 h-4" />
         </button>
 
-        <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition min-w-0">
+        <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-2xl pl-3 pr-1.5 py-1 flex items-center transition min-w-0">
           <ChatTextInput
             ref={mainInputRef}
             resetKey={chatId}
@@ -621,7 +621,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           <div className="relative shrink-0">
             {scheduledMessages.length > 0 && (
               <span
-                className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[9px] font-bold flex items-center justify-center shadow-md"
+                className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md"
                 title={`${scheduledMessages.length} scheduled`}
               >
                 {scheduledMessages.length}
@@ -646,7 +646,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               aria-expanded={isSendOptionsOpen}
             >
               <SendIcon className="w-4 h-4 ml-0.5" />
-              <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-[9px] px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
+              <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
                 {t('chat.sendOptions.hold')}
               </div>
             </button>
@@ -713,7 +713,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                 }}
                 className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
               >
-                <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
+                <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                   {t('chat.sendOptions.title')}
                 </div>
                 <button
@@ -757,7 +757,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                   {viewOnceMode && <Check className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />}
                 </button>
                 <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-                <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+                <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
                   {t('chat.sendOptions.disappearing')}
                 </div>
                 <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
@@ -776,7 +776,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                         setIsSendOptionsOpen(false);
                       }}
                       aria-pressed={disappearAfter === option.value}
-                      className={`rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
+                      className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
                         disappearAfter === option.value
                           ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                           : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -789,7 +789,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               </div>
 
               <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-              <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+              <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.effects')}
               </div>
               <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
@@ -808,7 +808,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                       setIsSendOptionsOpen(false);
                     }}
                     aria-pressed={messageEffect === option.value}
-                    className={`rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
+                    className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
                       messageEffect === option.value
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                         : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -821,7 +821,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               </div>
 
             <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+            <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
               {t('chat.sendOptions.checklist', { defaultValue: 'Checklist' })}
             </div>
             <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
@@ -831,7 +831,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                   setIsChecklistModalOpen(true);
                   setIsSendOptionsOpen(false);
                 }}
-                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
               >
                 <ListCheck className="h-3.5 w-3.5" />
                 <span>{t('chat.sendOptions.createChecklist', { defaultValue: 'Create Checklist' })}</span>
@@ -839,7 +839,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             </div>
 
             <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+            <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
               {t('chat.sendOptions.media', { defaultValue: 'Media' })}
             </div>
             <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
@@ -849,7 +849,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                   setShowVideoMessage(true);
                   setIsSendOptionsOpen(false);
                 }}
-                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
               >
                 <VideoIcon className="h-3.5 w-3.5" />
                 <span>{t('chat.sendOptions.videoMessage', { defaultValue: 'Video Message' })}</span>
@@ -861,7 +861,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                   window.dispatchEvent(new CustomEvent('open-ai-assistant'));
                   setIsSendOptionsOpen(false);
                 }}
-                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{t('aiAssistant.title')}</span>
@@ -869,7 +869,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             </div>
 
             <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-            <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+            <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
               {t('chat.sendOptions.quickReplies', { defaultValue: 'Quick Replies' })}
             </div>
             <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
@@ -879,7 +879,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                   setIsQuickRepliesOpen(true);
                   setIsSendOptionsOpen(false);
                 }}
-                className="rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
               >
                 <IconClipboardText className="h-3.5 w-3.5" />
                 <span>{t('chat.sendOptions.quickReplies', { defaultValue: 'Quick Replies' })}</span>

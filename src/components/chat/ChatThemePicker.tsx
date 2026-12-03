@@ -177,7 +177,7 @@ export const ChatThemePicker: React.FC<ChatThemePickerProps> = ({
                   {isPremium && (
                     <div className="flex items-center gap-1">
                       <IconLock className="w-3 h-3 text-[var(--nova-warning)]" aria-hidden="true" />
-                      <span className="text-[11px] text-[var(--nova-warning)]">{t('common.premium', 'Premium')}</span>
+                      <span className="nova-caption text-[var(--nova-warning)]">{t('common.premium', 'Premium')}</span>
                     </div>
                   )}
                 </div>
@@ -191,7 +191,7 @@ export const ChatThemePicker: React.FC<ChatThemePickerProps> = ({
         </div>
 
         {/* Footer hint */}
-        <p className="mt-4 text-center text-[12px] text-[var(--nova-text-muted)]">
+        <p className="mt-4 text-center text-xs text-[var(--nova-text-muted)]">
           {t('chat.themePickerHint', 'Outgoing messages use the theme gradient. Incoming messages stay neutral.')}
         </p>
       </div>

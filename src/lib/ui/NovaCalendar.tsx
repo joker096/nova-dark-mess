@@ -160,7 +160,7 @@ export function NovaCalendar({
               onClick={() => selectDate(date)}
               aria-label={ariaLabel}
               aria-pressed={isSelected}
-              className={`relative flex h-8 items-center justify-center rounded-lg text-[11px] font-semibold transition ${
+              className={`relative flex h-11 items-center justify-center rounded-lg text-[11px] font-semibold transition ${
                 isSelected
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25'
                   : isDisabled

@@ -214,13 +214,13 @@ export const QuickRepliesPicker: React.FC<QuickRepliesPickerProps> = ({
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-medium text-white truncate">{reply.name}</span>
                           {reply.category && (
-                            <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] text-white/60">
+                            <span className="px-2 py-0.5 rounded-full bg-white/10 nova-caption text-white/60">
                               {reply.category}
                             </span>
                           )}
                         </div>
-                        <p className="text-[12px] text-white/70 line-clamp-2 break-words">{reply.text}</p>
-                        <div className="flex items-center gap-2 mt-2 text-[10px] text-white/40">
+                        <p className="text-xs text-white/70 line-clamp-2 break-words">{reply.text}</p>
+                        <div className="flex items-center gap-2 mt-2 nova-caption text-white/40">
                           <span>{reply.useCount} {t('quickReplies.uses', { defaultValue: 'uses' })}</span>
                           <span>•</span>
                           <span>{new Date(reply.updatedAt).toLocaleDateString()}</span>
@@ -318,7 +318,7 @@ export const QuickRepliesPicker: React.FC<QuickRepliesPickerProps> = ({
                     </select>
                   </div>
                   {error && (
-                    <p className="text-[11px] text-red-400" role="alert">{error}</p>
+                    <p className="nova-caption text-red-400" role="alert">{error}</p>
                   )}
                   <div className="flex gap-2 pt-2">
                     <button

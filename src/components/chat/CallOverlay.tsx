@@ -79,7 +79,7 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
       <div className="flex items-center justify-center gap-3 p-4 pb-6 bg-gradient-to-t from-black/90 to-transparent">
         <button
           onClick={onToggleMute}
-          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+          className={`w-11 h-11 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
             isMuted
               ? 'bg-red-500/20 border border-red-500/50 text-red-400 hover:bg-red-500/35'
               : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
@@ -91,7 +91,7 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
 
         <button
           onClick={onEndCall}
-          className="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-600/40 active:scale-90 transition-all cursor-pointer"
+          className="w-11 h-11 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-600/40 active:scale-90 transition-all cursor-pointer"
           aria-label={t('chat.endCall')}
         >
           <Phone className="w-5 h-5 stroke-[2.4]" />
@@ -100,7 +100,7 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
         {isVideo && (
           <button
             onClick={onToggleCamera}
-            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+            className={`w-11 h-11 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
               !isCameraOn
                 ? 'bg-red-500/20 border border-red-500/50 text-red-400 hover:bg-red-500/35'
                 : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'

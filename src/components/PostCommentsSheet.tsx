@@ -3,7 +3,7 @@ import {IconMessageCircle as MessageCircle, IconSend as Send, IconX as X} from '
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import { Typography } from '../lib/ui';
+import { Avatar, NovaIconButton } from '../lib/ui';
 
 interface PostCommentsSheetProps {
   post: ChannelPost;
@@ -84,7 +84,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
             aria-label={t('common.close')}
             title={t('common.close')}
           >
@@ -94,8 +94,8 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
 
         {/* Quoted post keeps the panel readable without the whole feed behind it. */}
         <div className="shrink-0 border-b border-[var(--nova-border-color)] px-4 py-2.5">
-          <p className="line-clamp-1 text-[11px] font-semibold text-[var(--nova-text-secondary)]">{post.title}</p>
-          <p className="line-clamp-2 text-[11px] leading-relaxed text-[var(--nova-text-muted)]">{post.text}</p>
+          <p className="line-clamp-1 text-xs font-semibold text-[var(--nova-text-secondary)]">{post.title}</p>
+          <p className="line-clamp-2 text-xs leading-relaxed text-[var(--nova-text-muted)]">{post.text}</p>
         </div>
 
         <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
@@ -104,12 +104,7 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
           )}
           {comments.map((comment) => (
             <div key={comment.id} className="flex items-start gap-2.5">
-              <span
-                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--nova-surface-high)] text-[10px] font-bold uppercase text-[var(--nova-text-secondary)]"
-                aria-hidden="true"
-              >
-                {comment.authorName.slice(0, 2)}
-              </span>
+              <Avatar name={comment.authorName} size={32} className="mt-0.5" forceInitials />
               <div className="min-w-0 flex-1 rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] px-3 py-2">
                 <div className="flex items-baseline gap-2">
                   <span className="truncate text-[0.8125rem] font-semibold text-[var(--nova-text-primary)]">
@@ -142,16 +137,14 @@ export const PostCommentsSheet: React.FC<PostCommentsSheetProps> = ({
             aria-label={t('channel.commentPlaceholder')}
             className="min-w-0 flex-1 bg-[var(--nova-overlay-weak)]/50 rounded-xl px-3 py-2.5 text-base text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] transition-all duration-200 focus:outline-none"
           />
-          <button
-            type="button"
-            onClick={submit}
+          <NovaIconButton
+            label={t('channel.sendComment')}
+            icon={<Send />}
+            size={36}
+            variant="primary"
             disabled={!draft.trim()}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-            aria-label={t('channel.sendComment')}
-            title={t('channel.sendComment')}
-          >
-            <Send className="h-4 w-4" />
-          </button>
+            onClick={submit}
+          />
         </div>
       </div>
     </div>

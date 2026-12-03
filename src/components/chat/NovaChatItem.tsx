@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
 import { triggerHaptic } from '../../lib/ui/haptics';
 import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical, IconCheck as Check } from '@tabler/icons-react';
@@ -286,7 +286,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
 
   // Render avatar based on chat type
   const renderAvatar = () => {
-    const avatarSize = isChannelCard ? 'w-12 h-12' : 'w-10 h-10';
+    const avatarSize = isChannelCard ? 'w-12 h-12' : 'w-11 h-10';
     const borderClass = 'border border-[var(--nova-border-subtle)]';
     const bgClass = 'bg-[var(--nova-surface-high)]';
 
@@ -399,20 +399,20 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
       {joinPending > 0 && (
         <span
           data-testid={`join-pending-${chat.id}`}
-          className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold flex items-center justify-center gap-1"
+          className="min-w-[1.25rem] h-5 px-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 nova-caption font-bold flex items-center justify-center gap-1"
           title={t('chats.joinRequestsBadge', { count: joinPending })}
         >
-          <Users className="w-3 h-3" />
+          <Users className="w-3.5 h-3.5" />
           {joinPending}
         </span>
       )}
       {joinWaiting && (
         <span
           data-testid={`join-waiting-${chat.id}`}
-          className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] border border-[var(--nova-border-subtle)] flex items-center gap-1"
+          className="nova-caption px-2 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] border border-[var(--nova-border-subtle)] flex items-center gap-1"
           title={t('chats.joinWaiting')}
         >
-          <Clock className="w-3 h-3" />
+          <Clock className="w-3.5 h-3.5" />
           {t('chats.joinWaiting')}
         </span>
       )}
@@ -426,7 +426,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
       {unreadCount > 0 && (
         <div
           data-testid={`unread-${chat.id}`}
-          className={`min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30 ${unreadCount > 99 ? 'nova-chat-item-unread-pulse' : ''}`}
+          className={`min-w-[1.25rem] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] nova-caption font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30 tabular-nums ${unreadCount > 99 ? 'nova-chat-item-unread-pulse' : ''}`}
         >
           {unreadCount > 99 ? (
             <div className="nova-chat-item-unread-dot" aria-label={t('chats.unreadMany')} />
@@ -447,14 +447,14 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
     >
       {joinRequests.slice(0, 3).map((request) => (
         <div key={request.fingerprint} className="flex items-center gap-1.5">
-          <span className="flex-1 min-w-0 truncate text-[10px] font-mono text-amber-200/80">
+          <span className="flex-1 min-w-0 truncate text-xs font-mono text-amber-200/80">
             {request.name || request.fingerprint}
           </span>
           <button
             type="button"
             onClick={() => handleJoinApprove(request.fingerprint)}
             aria-label={`${t('chat.approveJoinRequest')}: ${request.fingerprint}`}
-            className="px-2 py-0.5 rounded-md bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 text-[9px] font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/30 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0"
+            className="min-h-7 px-2.5 py-1 rounded-md bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 text-xs font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/30 transition cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0"
           >
             {t('chat.approveJoinRequest')}
           </button>
@@ -462,7 +462,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
             type="button"
             onClick={() => handleJoinReject(request.fingerprint)}
             aria-label={`${t('chat.rejectJoinRequest')}: ${request.fingerprint}`}
-            className="px-2 py-0.5 rounded-md bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[9px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0"
+            className="min-h-7 px-2.5 py-1 rounded-md bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] shrink-0"
           >
             {t('chat.rejectJoinRequest')}
           </button>
@@ -540,22 +540,22 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-0.5">
             <div className="flex items-center gap-1 truncate">
-              <h2 className="nova-title-md truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
+              <h2 className="text-[0.9375rem] font-semibold leading-tight text-[var(--nova-text-primary)] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
                 {chat.name}
               </h2>
               {chat.isBot && (
-                <span className="flex h-4 items-center rounded-full bg-[var(--nova-icon-1)]/10 px-1 text-[9px] text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-icon-1)]/20 shrink-0">
+                <span className="flex h-4 items-center rounded-full bg-[var(--nova-icon-1)]/10 px-1.5 nova-caption text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-icon-1)]/20 shrink-0">
                   BOT
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-1.5">
+            <span className="text-xs text-[var(--nova-text-muted)] font-normal tabular-nums shrink-0 ml-1.5">
               {time || chat.time}
             </span>
           </div>
 
           <div className="flex items-center justify-between">
-            <p className="text-[11px] text-[var(--nova-text-muted)] truncate font-normal leading-snug pr-2">
+            <p className="text-[0.8125rem] text-[var(--nova-text-muted)] truncate font-normal leading-snug pr-2">
               {draft ? (
                 <>
                   <span className="text-[var(--nova-accent-color)] font-semibold">
@@ -586,7 +586,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('pin')}
-            className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
             aria-label={isPinned ? t('common.unpin') : t('common.pin')}
           >
             <Pin className={`w-4 h-4 ${isPinned ? 'fill-[var(--nova-accent-color)]' : ''}`} />
@@ -594,7 +594,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('archive')}
-            className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
             aria-label={isArchived ? t('actions.unarchive') : t('actions.archive')}
           >
             <Archive className={`w-4 h-4 ${isArchived ? 'rotate-180' : ''}`} />
@@ -602,7 +602,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('mute')}
-            className="w-10 h-10 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
             aria-label={isMuted ? t('common.unmute') : t('common.mute')}
           >
             {isMuted ? <BellOff className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -610,7 +610,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('delete')}
-            className="w-10 h-10 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto"
+            className="w-11 h-11 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto"
             aria-label={t('actions.delete')}
           >
             <Trash className="w-4 h-4" />
@@ -627,7 +627,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('markRead')}
-            className="w-10 h-10 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 flex items-center justify-center text-emerald-400 hover:text-emerald-300 transition cursor-pointer active:bg-emerald-500/40 pointer-events-auto"
+            className="w-11 h-11 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 flex items-center justify-center text-emerald-400 hover:text-emerald-300 transition cursor-pointer active:bg-emerald-500/40 pointer-events-auto"
             aria-label={t('actions.markRead', { defaultValue: 'Mark as read' })}
           >
             <Check className="w-4 h-4" />

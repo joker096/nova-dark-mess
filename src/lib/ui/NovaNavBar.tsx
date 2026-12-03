@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { IconArrowLeft as ArrowLeft } from '@tabler/icons-react';
+import { NovaIconButton } from './NovaIconButton';
 
 interface NovaNavBarProps extends HTMLAttributes<HTMLDivElement> {
   left?: ReactNode;
@@ -30,24 +31,22 @@ export const NovaNavBar = forwardRef<HTMLDivElement, NovaNavBarProps>(
     ...props
   }, ref) => {
     const backButton = showBack && (
-      <button
-        type="button"
+      <NovaIconButton
+        label={backLabel}
+        icon={<ArrowLeft />}
+        size={36}
+        variant="ghost"
         onClick={onBack}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
-        aria-label={backLabel}
-        title={backLabel}
-      >
-        <ArrowLeft className="w-5 h-5 shrink-0" />
-      </button>
+      />
     );
 
     const titleElement = title && (
       <div className="min-w-0 flex flex-col">
-        <h1 className="text-[16px] font-semibold leading-tight tracking-tight text-[var(--nova-text-primary)] truncate">
+        <h1 className="text-[1.0625rem] sm:text-base font-semibold leading-tight tracking-tight text-[var(--nova-text-primary)] truncate">
           {title}
         </h1>
         {subtitle && (
-          <span className="text-[11px] leading-tight text-[var(--nova-text-tertiary)] truncate">
+          <span className="text-xs leading-tight text-[var(--nova-text-tertiary)] truncate">
             {subtitle}
           </span>
         )}
@@ -57,7 +56,7 @@ export const NovaNavBar = forwardRef<HTMLDivElement, NovaNavBarProps>(
     return (
       <header
         ref={ref}
-        className={`flex items-center justify-between gap-2 h-[52px] px-3 sm:px-4 bg-[var(--nova-canvas)]/90 backdrop-blur-xl shrink-0 ${showDivider ? 'border-b border-[var(--nova-border-divider)]' : ''} ${className ?? ''}`}
+        className={`flex items-center justify-between gap-2 min-h-[52px] pt-[var(--nova-safe-top)] px-2.5 sm:px-4 bg-[var(--nova-canvas)]/90 backdrop-blur-xl shrink-0 ${showDivider ? 'border-b border-[var(--nova-border-divider)]' : ''} ${className ?? ''}`}
         style={style}
         {...props}
       >
@@ -86,12 +85,3 @@ export const NovaNavBar = forwardRef<HTMLDivElement, NovaNavBarProps>(
 NovaNavBar.displayName = 'NovaNavBar';
 
 export type { NovaNavBarProps };
-
-
-
-
-
-
-
-
-

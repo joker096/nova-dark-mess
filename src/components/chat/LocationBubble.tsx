@@ -35,7 +35,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
 
         {/* Live Badge Overlay */}
         {location.isLive && (
-          <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-900/90 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold shadow-lg shadow-emerald-500/40 backdrop-blur-md">
+          <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-900/90 border border-emerald-400/40 text-emerald-300 nova-caption font-bold shadow-lg shadow-emerald-500/40 backdrop-blur-md">
             <Radio className="w-3 h-3 text-emerald-400 animate-pulse" />
             <span>
               {isLiveActive
@@ -49,14 +49,14 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           {location.isLive ? (
             <div className="relative flex items-center justify-center">
-              <span className="absolute w-10 h-10 rounded-full bg-emerald-500/30 animate-ping" />
+              <span className="absolute w-11 h-11 rounded-full bg-emerald-500/30 animate-ping" />
               <div className="w-7 h-7 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-lg shadow-emerald-500/60">
                 <Navigation className="w-3.5 h-3.5 text-white transform -rotate-45" />
               </div>
             </div>
           ) : (
             <div className="relative flex flex-col items-center">
-              <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60 ring-2 ring-[var(--nova-accent-color,#ff4e18)]/40">
+              <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60 ring-2 ring-[var(--nova-accent-color,#ff4e18)]/40">
                 <MapPin className="w-3.5 h-3.5 text-white" />
               </div>
             </div>
@@ -81,10 +81,10 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold text-[var(--nova-text-primary)] truncate leading-tight">{location.title}</p>
           {location.address && (
-            <p className="text-[10.5px] text-[var(--nova-text-secondary)]/80 truncate mt-0.5">{location.address}</p>
+            <p className="nova-caption text-[var(--nova-text-secondary)]/80 truncate mt-0.5">{location.address}</p>
           )}
           {location.duration && (
-            <p className="text-[9.5px] text-emerald-400 font-medium mt-0.5">
+            <p className="nova-caption text-emerald-400 font-medium mt-0.5">
               {t('location.broadcastDuration', { duration: location.duration, defaultValue: `Sharing for ${location.duration}` })}
             </p>
           )}
@@ -95,7 +95,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="w-9 h-9 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-accent-color,#ff4e18)] transition-all cursor-pointer shrink-0"
+          className="w-11 h-11 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-accent-color,#ff4e18)] transition-all cursor-pointer shrink-0"
           title={t('location.openInMaps', 'Open in Maps')}
           aria-label={t('location.openInMaps', 'Open in Maps')}
         >

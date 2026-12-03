@@ -35,26 +35,26 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
       >
         <div className="flex items-center justify-between border-b border-white/5 p-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+            <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <Typography.Title size="sm" as="h3" className="leading-tight truncate">{doc.title}</Typography.Title>
-              <p className="text-[10px] text-[#828795]">
+              <p className="nova-caption text-[#828795]">
                 {t('legal.lastUpdated')}: {doc.updated}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer shrink-0"
+            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer shrink-0"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 space-y-4 overflow-y-auto no-scrollbar text-[12px] leading-relaxed text-white/80">
+        <div className="p-4 space-y-4 overflow-y-auto no-scrollbar text-xs leading-relaxed text-white/80">
           <p className="rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-white/85">
             {doc.summary}
           </p>
@@ -80,7 +80,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
             href={doc.url}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--nova-accent-color)] hover:underline"
+            className="inline-flex items-center gap-1.5 nova-caption font-semibold text-[var(--nova-accent-color)] hover:underline"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             {t('legal.openOnline')}

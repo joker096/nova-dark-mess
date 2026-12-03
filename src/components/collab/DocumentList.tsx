@@ -44,7 +44,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
             aria-label={t('common.back')}
           >
             <Document className="w-5 h-5" />
@@ -56,7 +56,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         <div className="flex-1 overflow-y-auto p-4">
           <div className="flex flex-col items-center justify-center h-full text-center pt-20">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] mb-3">
-              <Document className="w-8 h-8 opacity-50" />
+              <Document className="w-11 h-11 opacity-50" />
             </div>
             <h3 className="text-sm font-semibold text-[var(--nova-text-secondary)]">
               {t('documents.emptyTitle')}
@@ -96,7 +96,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
           aria-label={t('common.back')}
         >
           <Document className="w-5 h-5" />
@@ -117,7 +117,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
               <p className="text-sm font-medium text-[var(--nova-text-primary)] truncate">
                 {doc.title}
               </p>
-              <p className="text-[10px] text-[var(--nova-text-tertiary)] truncate">
+              <p className="nova-caption text-[var(--nova-text-tertiary)] truncate">
                 {new Date(doc.updatedAt).toLocaleString([], {
                   day: '2-digit',
                   month: 'short',

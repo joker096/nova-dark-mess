@@ -838,12 +838,12 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     </div>
                     <span className="truncate flex-1">{member.displayName}</span>
                     {member.isSelf && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
+                      <span className="px-1.5 py-0.5 nova-caption font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
                         {t('group.you')}
                       </span>
                     )}
                     {member.isAdmin && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded">
+                      <span className="px-1.5 py-0.5 nova-caption font-medium bg-amber-500/20 text-amber-400 rounded">
                         <Crown className="w-3 h-3 inline mr-0.5" /> {t('group.admin')}
                       </span>
                     )}
@@ -900,7 +900,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   key={member.memberId}
                   className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
                 >
-                  <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     {member.avatar ? (
                       <LazyMedia src={member.avatar} alt="" className="w-full h-full rounded-full object-cover" />
                     ) : (
@@ -918,12 +918,12 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5">
                     {member.isAdmin && (
-                      <span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded flex items-center gap-1">
+                      <span className="px-2 py-0.5 nova-caption font-medium bg-amber-500/20 text-amber-400 rounded flex items-center gap-1">
                         <Crown className="w-3 h-3" /> {t('group.admin')}
                       </span>
                     )}
                     {member.muted && (
-                      <span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 rounded">
+                      <span className="px-2 py-0.5 nova-caption font-medium bg-amber-500/20 text-amber-400 rounded">
                         {t('group.muted')}
                       </span>
                     )}
@@ -976,7 +976,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       </div>
                     )}
                     {member.isSelf && (
-                      <span className="px-2 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
+                      <span className="px-2 py-0.5 nova-caption font-medium bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
                         {t('group.you')}
                       </span>
                     )}
@@ -989,7 +989,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
               <div className="pt-4 border-t border-[var(--nova-border-subtle)]">
                 <div className="flex items-center justify-between">
                   <Typography.Title size="sm">{t('group.session')}</Typography.Title>
-                  <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
+                  <span className="px-2 py-0.5 nova-caption font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
                     v{session.version} • {session.members.length} members
                   </span>
                 </div>
@@ -1033,7 +1033,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     <input
                       readOnly
                       value={inviteInfo.link}
-                      className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] font-mono"
+                      className="w-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 nova-caption text-[var(--nova-text-secondary)] font-mono"
                     />
                     <div className="flex items-center gap-4 text-xs text-[var(--nova-text-muted)]">
                       <span>{formatInviteTTL(inviteInfo.meta?.expiresAt) ? `${t('group.expiresIn')} ${formatInviteTTL(inviteInfo.meta?.expiresAt)}` : t('group.noExpiry')}</span>
@@ -1053,7 +1053,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       max="365"
                       className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
                     />
-                    <p className="text-[10px] text-[var(--nova-text-muted)] mt-1">{t('group.ttlDaysHint')}</p>
+                    <p className="nova-caption text-[var(--nova-text-muted)] mt-1">{t('group.ttlDaysHint')}</p>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[var(--nova-text-secondary)] mb-1">{t('group.maxUses')}</label>
@@ -1066,7 +1066,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       max="10000"
                       className="w-full bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-sm rounded-xl px-3 py-2 border border-[var(--nova-border-subtle)] focus:border-[var(--nova-accent-color)] outline-none"
                     />
-                    <p className="text-[10px] text-[var(--nova-text-muted)] mt-1">{t('group.maxUsesHint')}</p>
+                    <p className="nova-caption text-[var(--nova-text-muted)] mt-1">{t('group.maxUsesHint')}</p>
                   </div>
                 </div>
                 <button
@@ -1137,7 +1137,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <Typography.Title size="sm">{t('group.adminLog')}</Typography.Title>
-              <span className="px-2 py-0.5 text-[10px] font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
+              <span className="px-2 py-0.5 nova-caption font-mono bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] rounded">
                 {loadGroupAdminLog(groupId).length} {t('group.adminLogEntries')}
               </span>
             </div>
@@ -1146,8 +1146,8 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 const log = loadGroupAdminLog(groupId);
                 if (log.length === 0) {
                   return (
-                    <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] text-[11px]">
-                      <Activity className="w-8 h-8 mb-2 text-[var(--nova-text-muted)]/50" />
+                    <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] nova-caption">
+                      <Activity className="w-11 h-11 mb-2 text-[var(--nova-text-muted)]/50" />
                       {t('group.adminLogEmpty')}
                     </div>
                   );
@@ -1163,7 +1163,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <span
-                                className="px-2 py-0.5 text-[10px] font-medium bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[var(--nova-accent-color)] rounded"
+                                className="px-2 py-0.5 nova-caption font-medium bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 text-[var(--nova-accent-color)] rounded"
                               >
                                 {formatAdminAction(entry.action, (key: string, opts?: { defaultValue?: string }) => t(key, { defaultValue: opts?.defaultValue }))}
                               </span>
@@ -1181,7 +1181,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                               )}
                             </p>
                             {entry.metadata && (
-                              <pre className="mt-2 text-[10px] text-[var(--nova-text-muted)] bg-[var(--nova-overlay-weak)] p-2 rounded overflow-x-auto">
+                              <pre className="mt-2 nova-caption text-[var(--nova-text-muted)] bg-[var(--nova-overlay-weak)] p-2 rounded overflow-x-auto">
                                 {JSON.stringify(entry.metadata, null, 2)}
                               </pre>
                             )}
@@ -1216,8 +1216,8 @@ export const GroupModal: React.FC<GroupModalProps> = ({
 
             <div className="space-y-2 max-h-[50vh] overflow-y-auto">
               {topics.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] text-[11px]">
-                  <List className="w-10 h-10 mb-2 text-[var(--nova-text-muted)]/30" />
+                <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] nova-caption">
+                  <List className="w-11 h-11 mb-2 text-[var(--nova-text-muted)]/30" />
                   {t('group.noTopics')}
                   <p className="text-xs mt-1">{t('group.noTopicsDesc')}</p>
                 </div>
@@ -1230,13 +1230,13 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {topic.icon && (
-                          <div className="w-8 h-8 rounded-lg flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: topic.color + '20', color: topic.color }}>
+                          <div className="w-11 h-11 rounded-lg flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: topic.color + '20', color: topic.color }}>
                             {topic.icon}
                           </div>
                         )}
                         <div className="min-w-0">
                           <p className="font-medium text-sm text-[var(--nova-text-primary)] truncate">{topic.title}</p>
-                          <p className="text-[11px] text-[var(--nova-text-muted)] truncate">
+                          <p className="nova-caption text-[var(--nova-text-muted)] truncate">
                             {topic.messageCount} {t('group.messages')} • {topic.pinned ? t('group.pinned') : topic.closed ? t('group.closed') : t('group.active')}
                           </p>
                         </div>
@@ -1337,7 +1337,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                         key={color}
                         type="button"
                         onClick={() => setNewTopicColor(color)}
-                        className={`w-8 h-8 rounded-lg transition cursor-pointer ${newTopicColor === color ? 'ring-2 ring-[var(--nova-accent-color)] ring-offset-2 ring-offset-[var(--nova-surface-raised)]' : ''}`}
+                        className={`w-11 h-11 rounded-lg transition cursor-pointer ${newTopicColor === color ? 'ring-2 ring-[var(--nova-accent-color)] ring-offset-2 ring-offset-[var(--nova-surface-raised)]' : ''}`}
                         style={{ backgroundColor: color }}
                       />
                     ))}

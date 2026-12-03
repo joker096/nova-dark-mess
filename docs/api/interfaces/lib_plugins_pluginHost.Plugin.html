@@ -13,7 +13,7 @@
 <h1>Interface Plugin</h1></div>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">Plugin</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#name">name</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#onevent">onEvent</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">event</span><span class="tsd-signature-symbol">:</span> <a href="../types/lib_plugins_pluginHost.PluginEvent.html" class="tsd-signature-type tsd-kind-type-alias">PluginEvent</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#onregister">onRegister</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">ctx</span><span class="tsd-signature-symbol">:</span> <a href="lib_plugins_pluginHost.PluginContext.html" class="tsd-signature-type tsd-kind-interface">PluginContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#onunregister">onUnregister</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#version">version</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/plugins/pluginHost.ts#L40">src/lib/plugins/pluginHost.ts:40</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/plugins/pluginHost.ts#L40">src/lib/plugins/pluginHost.ts:40</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -36,35 +36,35 @@
 <div class="tsd-comment tsd-typography"><p>Human-readable plugin name.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/plugins/pluginHost.ts#L42">src/lib/plugins/pluginHost.ts:42</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/plugins/pluginHost.ts#L42">src/lib/plugins/pluginHost.ts:42</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="onevent"><code class="tsd-tag">Optional</code><span>on<wbr/>Event</span><a href="#onevent" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">onEvent</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">event</span><span class="tsd-signature-symbol">:</span> <a href="../types/lib_plugins_pluginHost.PluginEvent.html" class="tsd-signature-type tsd-kind-type-alias">PluginEvent</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>Called when any tracked event occurs.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/plugins/pluginHost.ts#L48">src/lib/plugins/pluginHost.ts:48</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/plugins/pluginHost.ts#L48">src/lib/plugins/pluginHost.ts:48</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="onregister"><code class="tsd-tag">Optional</code><span>on<wbr/>Register</span><a href="#onregister" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">onRegister</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">ctx</span><span class="tsd-signature-symbol">:</span> <a href="lib_plugins_pluginHost.PluginContext.html" class="tsd-signature-type tsd-kind-interface">PluginContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>Called once when the plugin is registered. Receives the plugin context.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/plugins/pluginHost.ts#L46">src/lib/plugins/pluginHost.ts:46</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/plugins/pluginHost.ts#L46">src/lib/plugins/pluginHost.ts:46</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="onunregister"><code class="tsd-tag">Optional</code><span>on<wbr/>Unregister</span><a href="#onunregister" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">onUnregister</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>Called when the plugin is unregistered.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/plugins/pluginHost.ts#L50">src/lib/plugins/pluginHost.ts:50</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/plugins/pluginHost.ts#L50">src/lib/plugins/pluginHost.ts:50</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="version"><code class="tsd-tag">Optional</code><span>version</span><a href="#version" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">version</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>Optional version string.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/bda1bb36a0f09a6969dd3c086c3c4fa19fc18591/src/lib/plugins/pluginHost.ts#L44">src/lib/plugins/pluginHost.ts:44</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/joker096/nova-dark-mess/blob/9b01938dab6d2fc67a2ea00542d1e971fefd780f/src/lib/plugins/pluginHost.ts#L44">src/lib/plugins/pluginHost.ts:44</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

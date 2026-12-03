@@ -97,8 +97,8 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
         );
 
         setData(data);
-      } catch {
-        // Fallback: just show URL with favicon
+      } catch (_err) {
+        // Fallback: just show URL with favicon (silently ignore fetch errors)
         const hostname = extractDomain(url);
         setData({
           title: url,
@@ -164,16 +164,16 @@ export function LinkPreview({ url, onClose }: LinkPreviewProps) {
       )}
 
       <div className="p-3">
-        <div className="flex items-center gap-2 text-[11px] text-white/50 mb-1.5">
+        <div className="flex items-center gap-2 nova-caption text-white/50 mb-1.5">
           <img src={favicon} alt="" className="w-3 h-3 rounded" onError={(e) => { e.currentTarget.src = `https://www.google.com/s2/favicons?domain=${siteName}&sz=32`; }} />
           <span className="font-medium truncate">{siteName}</span>
           <ExternalLink className="h-3 w-3 flex-shrink-0" />
         </div>
-        <h4 className="font-semibold text-white text-[13px] line-clamp-2 mb-1">{title}</h4>
+        <h4 className="font-semibold text-white text-[0.8125rem] line-clamp-2 mb-1">{title}</h4>
         {description && (
-          <p className="text-white/70 text-[12px] line-clamp-3">{description}</p>
+          <p className="text-white/70 text-xs line-clamp-3">{description}</p>
         )}
-        <div className="mt-2 text-[10px] text-white/40 font-mono truncate">{url}</div>
+        <div className="mt-2 nova-caption text-white/40 font-mono truncate">{url}</div>
       </div>
     </div>
   );

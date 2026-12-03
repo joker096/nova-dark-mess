@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import {IconLoader2 as Loader2} from '@tabler/icons-react';
 import { useShortcutLabel } from '../../hooks/useShortcuts';
 import { formatCount } from './formatCount';
+import { haptics } from './haptics';
 
 export type IconButtonSize = 32 | 36 | 44;
 export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger';
@@ -24,23 +25,25 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
   shortcut?: string;
   /** Renders the shortcut text next to the icon (wide layouts only). */
   showShortcut?: boolean;
+  /** Haptic feedback type on press. Default: 'light' */
+  haptic?: keyof typeof haptics;
 }
 
 const SIZES: Record<IconButtonSize, string> = {
-  32: 'w-8 h-8 min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px]',
-  36: 'w-9 h-9 min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px]',
-  44: 'w-11 h-11 min-w-[44px] min-h-[44px]',
+  32: 'w-11 h-11 min-h-[44px]',
+  36: 'w-11 h-11 min-h-[44px]',
+  44: 'w-11 h-11 min-h-[44px]',
 };
 
 const ICON_SIZES: Record<IconButtonSize, string> = {
   32: 'w-4 h-4',
-  36: 'w-[19px] h-[19px]',
+  36: 'w-5 h-5',
   44: 'w-5 h-5',
 };
 
 const ICON_WRAPPERS: Record<IconButtonSize, string> = {
   32: '[&>svg]:w-4 [&>svg]:h-4',
-  36: '[&>svg]:w-[19px] [&>svg]:h-[19px]',
+  36: '[&>svg]:w-5 [&>svg]:h-5',
   44: '[&>svg]:w-5 [&>svg]:h-5',
 };
 
@@ -70,12 +73,19 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
     className = '',
     disabled,
     type = 'button',
+    haptic = 'light',
     ...rest
   },
   ref,
 ) {
   const shortcutLabel = useShortcutLabel(shortcut ?? '');
   const isDisabled = disabled || loading;
+
+  const handlePress = () => {
+    if (!isDisabled) {
+      haptics[haptic]?.();
+    }
+  };
 
   return (
     <button
@@ -87,6 +97,8 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       aria-pressed={active || undefined}
       aria-busy={loading || undefined}
       disabled={isDisabled}
+      onMouseDown={handlePress}
+      onTouchStart={handlePress}
       className={[
         'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full',
         'transition cursor-pointer active:scale-95',
@@ -105,13 +117,13 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
         {icon}
       </span>
       {showShortcut && shortcutLabel && (
-        <span className="text-[11px] font-semibold text-[var(--nova-text-secondary)]">{shortcutLabel}</span>
+        <span className="nova-caption font-semibold text-[var(--nova-text-secondary)]">{shortcutLabel}</span>
       )}
       {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
       {badge !== undefined && badge > 0 && (
         <span
           data-testid={badgeTestId}
-          className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] text-[9px] font-bold leading-4 text-center shadow-sm"
+          className="absolute -top-0.5 -right-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] nova-caption font-bold leading-[1.125rem] text-center shadow-sm"
           aria-hidden="true"
         >
           {formatCount(badge, { max: 99 })}
