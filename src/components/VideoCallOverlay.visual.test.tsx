@@ -97,7 +97,7 @@ describe('VideoCallOverlay visual snapshot', () => {
   });
 
   it('transitions to connected state with green pulse after timer', () => {
-    renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} contactName="Katie Rogers" />);
+    renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} contactName="Katie Rogers" connectionStatus="connected" />);
     act(() => {
       vi.advanceTimersByTime(1200);
     });
@@ -109,7 +109,7 @@ describe('VideoCallOverlay visual snapshot', () => {
   });
 
   it('renders top bar controls: minimize, encryption badge, quality badge', () => {
-    renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} onMinimize={vi.fn()} contactName="Katie Rogers" />);
+    renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} onMinimize={vi.fn()} contactName="Katie Rogers" connectionStatus="connected" />);
     expect(screen.getByTitle('Minimize to Picture-in-Picture')).toBeTruthy();
     expect(screen.getByText(/end-to-end encrypted/i)).toBeTruthy();
     act(() => {
@@ -180,7 +180,7 @@ describe('VideoCallOverlay visual snapshot', () => {
     vi.stubGlobal('MediaStream', class {
       getTracks() { return []; }
     });
-    renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} contactName="Katie Rogers" />);
+    renderWithLanguage(<VideoCallOverlay isOpen onEndCall={onEndCall} contactName="Katie Rogers" connectionStatus="connected" />);
     act(() => {
       vi.advanceTimersByTime(1200);
     });

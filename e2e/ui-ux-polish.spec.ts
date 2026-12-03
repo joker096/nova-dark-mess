@@ -29,34 +29,39 @@ test.describe('Quick reactions', () => {
     await setupOnboardedApp(page);
   });
 
-  test('long press opens the quick bar and slide-to-select applies the emoji', async ({ page }) => {
+  test('long press opens the quick bar and slide-to-select applies the emoji', async ({
+    page,
+  }) => {
     await openChat(page);
-    await page.waitForTimeout(1500);
 
-    // Both the shared MessageBubble and the inline ChatScreen bubble carry a
-    // `bubble-<id>` test id; the prefix keeps this selector independent of the
-    // render path. Use a text bubble and press its top-left padding: the centre
-    // of media/voice bubbles is an interactive control, which intentionally
-    // suppresses the long-press gesture.
-    const bubbles = page.locator('[data-testid^="bubble-"]:visible');
-    const bubble = bubbles.filter({ hasText: 'Kyiv Independent Digest' }).first();
+    // Send a plain text message and use it as the gesture target: media and
+    // link-preview bubbles contain interactive controls (play, open link) that
+    // intentionally suppress long press.
+    const input = page.getByRole('textbox', { name: /type a message/i }).first();
+    await input.fill('quick reaction target');
+    await page.keyboard.press('Enter');
+
+    const bubble = page
+      .locator('[data-testid^="bubble-"]:visible')
+      .filter({ hasText: 'quick reaction target' })
+      .last();
     await expect(bubble).toBeVisible({ timeout: 10000 });
     const box = await bubble.boundingBox();
     expect(box).not.toBeNull();
 
-    // Hold on the bubble until the quick reaction bar appears under the finger.
-    await page.mouse.move(box!.x + 16, box!.y + 16);
+    // Hold the lower-left padding until the quick reaction bar appears, then
+    // keep the same pointer down and drag up onto ❤️ so the drag itself
+    // commits the reaction (no second tap).
+    await page.mouse.move(box!.x + 20, box!.y + box!.height - 14);
     await page.mouse.down();
     const quickReaction = page.locator('[data-quick-reaction]');
     await expect(quickReaction.first()).toBeVisible({ timeout: 3000 });
 
-    // Keep the same pointer down, slide onto ❤️ and release: the drag itself
-    // commits the reaction (no second tap).
     const heart = quickReaction.filter({ hasText: '❤️' }).first();
     const heartBox = await heart.boundingBox();
     expect(heartBox).not.toBeNull();
     await page.mouse.move(heartBox!.x + heartBox!.width / 2, heartBox!.y + heartBox!.height / 2, {
-      steps: 6,
+      steps: 8,
     });
     await page.mouse.up();
 
