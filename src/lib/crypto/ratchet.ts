@@ -68,6 +68,8 @@ export interface RatchetState {
   skippedMessageKeys: Record<string, string>;
   peerIdentityKey: string | null;
   peerFingerprint: string | null;
+  /** Expected X3DH ephemeral key for header validation (set during session creation). */
+  expectedX3DHEphemeralKey?: string;
   /** Generation of the session keys, incremented by coordinated re-keying. */
   sessionGeneration?: number;
   /** Timestamp of last DH ratchet (ms) for rate limiting. */
@@ -304,6 +306,7 @@ export async function createOutboundRatchetSession(
     skippedMessageKeys: {},
     peerIdentityKey: bundle.identityKey,
     peerFingerprint: bundle.fingerprint,
+    expectedX3DHEphemeralKey: bufferToBase64(ephemeralPublic),
     sessionGeneration: options.generation ?? 0,
   };
 

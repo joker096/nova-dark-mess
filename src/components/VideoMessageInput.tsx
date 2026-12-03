@@ -567,15 +567,12 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
             type="button"
             aria-label={t('videoMemo.send')}
             onClick={() => {
-              onSendVideoMessage(stagedVideo);
-              setStagedVideo(null);
+              void sendStagedVideo();
             }}
+            disabled={isTrimming}
             onPointerDown={() => {
               holdTimeoutRef.current = setTimeout(() => {
-                if (onScheduleVideoMessage) {
-                  onScheduleVideoMessage(stagedVideo);
-                  setStagedVideo(null);
-                }
+                void scheduleStagedVideo();
               }, 550);
             }}
             onPointerUp={() => {
@@ -593,8 +590,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
             onContextMenu={(e) => {
               if (onScheduleVideoMessage) {
                 e.preventDefault();
-                onScheduleVideoMessage(stagedVideo);
-                setStagedVideo(null);
+                void scheduleStagedVideo();
               }
             }}
             className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
@@ -602,13 +598,100 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
           >
             <Send className="w-4 h-4 ml-0.5" />
           </button>
+          </div>
+
+          <div className="rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/70 p-2">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="nova-caption font-medium text-[var(--nova-text-secondary)]">
+                {isTrimming
+                  ? t('settings.videoMemo.trimming', 'Trimming…')
+                  : t('settings.videoMemo.trimVideo', 'Trim video')}
+              </span>
+              <span className="nova-caption font-mono text-[var(--nova-text-primary)]">
+                {formatTime(Math.round(trimStart))} – {formatTime(Math.round(trimEnd))}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <video
+                ref={trimPreviewRef}
+                src={stagedVideo.url}
+                muted
+                playsInline
+                loop
+                className="h-16 w-24 shrink-0 rounded-lg bg-black object-contain"
+                aria-hidden="true"
+                onLoadedMetadata={(event) => {
+                  event.currentTarget.currentTime = trimStart;
+                }}
+                onTimeUpdate={(event) => {
+                  if (event.currentTarget.currentTime >= trimEnd) {
+                    event.currentTarget.currentTime = trimStart;
+                  }
+                }}
+              />
+              <div ref={trimTrackRef} className="relative h-10 flex-1 touch-none select-none">
+                <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--nova-overlay-medium)]" />
+                <div
+                  className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--nova-accent-color)]"
+                  style={{
+                    left: `${Math.min(100, Math.max(0, (trimStart / trimDuration) * 100))}%`,
+                    right: `${100 - Math.min(100, Math.max(0, (trimEnd / trimDuration) * 100))}%`,
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label={t('settings.videoMemo.trimStart', 'Trim start')}
+                  onPointerDown={beginTrimDrag('start')}
+                  className="absolute top-1/2 h-8 w-1.5 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize rounded-full bg-[var(--nova-text-primary)] shadow-md transition hover:scale-y-110"
+                  style={{ left: `${Math.min(100, Math.max(0, (trimStart / trimDuration) * 100))}%` }}
+                />
+                <button
+                  type="button"
+                  aria-label={t('settings.videoMemo.trimEnd', 'Trim end')}
+                  onPointerDown={beginTrimDrag('end')}
+                  className="absolute top-1/2 h-8 w-1.5 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize rounded-full bg-[var(--nova-text-primary)] shadow-md transition hover:scale-y-110"
+                  style={{ left: `${Math.min(100, Math.max(0, (trimEnd / trimDuration) * 100))}%` }}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       );
     }
 
     if (isRecording) {
-      return (
-        <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
+      const recordingContent = (
+        <div className="fixed inset-0 z-[100] flex flex-col justify-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pointer-events-none select-none animate-in fade-in duration-200">
+          {isLocked && (
+            <div className="flex justify-end gap-2 pointer-events-auto">
+              <button
+                type="button"
+                onClick={() => void switchCamera()}
+                aria-label={t('settings.videoMemo.switchCamera', 'Switch camera')}
+                title={t('settings.videoMemo.switchCamera', 'Switch camera')}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-secondary)] shadow-md transition active:scale-90 hover:text-[var(--nova-text-primary)]"
+              >
+                <SwitchCamera className="h-4 w-4" />
+              </button>
+              {torchAvailable && (
+                <button
+                  type="button"
+                  onClick={() => void toggleTorch()}
+                  aria-label={t('settings.videoMemo.torch', 'Torch')}
+                  aria-pressed={torchOn}
+                  title={t('settings.videoMemo.torch', 'Torch')}
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-md transition active:scale-90 ${
+                    torchOn
+                      ? 'border-amber-300 bg-amber-400 text-black'
+                      : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
+                  }`}
+                >
+                  <Flashlight className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
+          <div className="flex w-full items-center gap-2 pointer-events-auto">
           <button
             type="button"
             onClick={cancelRecording}
@@ -668,8 +751,12 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
               <Send className="w-4 h-4 ml-0.5" />
             </button>
           </div>
+          </div>
         </div>
       );
+      return portalContainer
+        ? createPortal(recordingContent, portalContainer)
+        : recordingContent;
     }
 
     return (
