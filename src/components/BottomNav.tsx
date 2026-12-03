@@ -43,6 +43,64 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const folderStripRef = useRef<HTMLDivElement>(null);
   const [folderEdges, setFolderEdges] = useState({ start: false, end: false });
 
+  // Swipe navigation between tabs
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!touchStartRef.current) return;
+    const touch = e.touches[0];
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    
+    // Only handle horizontal swipes (horizontal > vertical)
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+      e.preventDefault();
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStartRef.current) return;
+    
+    // The actual swipe detection happens in onTouchEnd on the container
+    touchStartRef.current = null;
+  };
+
+  const handleTabSwipe = (e: React.TouchEvent) => {
+    if (!touchStartRef.current) return;
+    
+    const touch = e.changedTouches[0];
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    
+    // Only trigger on horizontal swipe with sufficient distance
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      const currentIndex = tabs.findIndex(t => t.id === activeTab);
+      if (currentIndex === -1) return;
+      
+      let newIndex = currentIndex;
+      if (deltaX < 0 && currentIndex < tabs.length - 1) {
+        newIndex = currentIndex + 1; // Swipe left -> next tab
+      } else if (deltaX > 0 && currentIndex > 0) {
+        newIndex = currentIndex - 1; // Swipe right -> previous tab
+      }
+      
+      if (newIndex !== currentIndex) {
+        onTabChange(tabs[newIndex].id);
+        // Haptic feedback on tab switch
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(10);
+        }
+      }
+    }
+    touchStartRef.current = null;
+  };
+
   const tabs = [
     { id: 'chats' as const, icon: MessageSquare, label: t('common.chats'), unread: unreadChats },
     { id: 'contacts' as const, icon: Users, label: t('common.contacts'), unread: unreadContacts },
@@ -301,7 +359,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </div>
         )}
 
-        <div className="relative grid grid-cols-5 items-center h-[58px] px-1">
+        <div
+          ref={tabsRef}
+          className="relative grid grid-cols-5 items-center h-[58px] px-1"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTabSwipe}
+        >
           {/* Animated active tab indicator */}
           <div
             className="absolute bottom-0 left-0 h-[3px] w-1/5 rounded-t-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)] will-change-transform"
