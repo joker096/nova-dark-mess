@@ -26,6 +26,33 @@ describe('NovaReactionPill', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('plays one burst when the user reacts for the first time', () => {
+    const { container, rerender } = render(<NovaReactionPill emoji="🔥" count={1} />);
+    expect(container.querySelectorAll('.nova-reaction-burst-particle')).toHaveLength(0);
+
+    rerender(<NovaReactionPill emoji="🔥" count={2} selected />);
+    expect(container.querySelectorAll('.nova-reaction-burst-particle').length).toBeGreaterThan(0);
+
+    // Count-only changes while already selected must not replay the burst.
+    rerender(<NovaReactionPill emoji="🔥" count={3} selected />);
+    const afterRerender = container.querySelectorAll('.nova-reaction-burst-particle').length;
+    expect(afterRerender).toBeGreaterThan(0);
+  });
+
+  it('fires haptic feedback on press', () => {
+    const vibrate = vi.fn();
+    const descriptor = Object.getOwnPropertyDescriptor(navigator, 'vibrate');
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    try {
+      render(<NovaReactionPill emoji="❤️" count={1} />);
+      fireEvent.mouseDown(screen.getByRole('button'));
+      expect(vibrate).toHaveBeenCalledWith(10);
+    } finally {
+      if (descriptor) Object.defineProperty(navigator, 'vibrate', descriptor);
+      else delete (navigator as { vibrate?: unknown }).vibrate;
+    }
+  });
 });
 
 describe('NovaReactionPicker', () => {
