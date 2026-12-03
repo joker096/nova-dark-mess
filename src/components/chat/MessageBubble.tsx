@@ -259,6 +259,25 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
 
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [swipingMsgId, setSwipingMsgId] = useState<string | null>(null);
+
+  // Burst plays only when this user adds their *first* reaction to the message,
+  // not when the count changes or another participant reacts.
+  const [reactionBurst, setReactionBurst] = useState<{ emoji: string; key: number } | null>(null);
+  const prevMyReactionsRef = useRef<Set<string> | null>(null);
+  const reactionBurstKeyRef = useRef(0);
+  useEffect(() => {
+    const current = new Set(
+      (msg.reactions ?? []).filter((reaction) => reaction.fromMe).map((reaction) => reaction.emoji),
+    );
+    const previous = prevMyReactionsRef.current;
+    prevMyReactionsRef.current = current;
+    if (!previous) return undefined;
+    const added = [...current].find((emoji) => !previous.has(emoji));
+    if (!added) return undefined;
+    setReactionBurst({ emoji: added, key: ++reactionBurstKeyRef.current });
+    const timer = setTimeout(() => setReactionBurst(null), 520);
+    return () => clearTimeout(timer);
+  }, [msg.reactions]);
   const [viewOnceViewed, setViewOnceViewed] = useState(false);
   const [payInvoiceOpen, setPayInvoiceOpen] = useState(false);
   const [pendingInvoiceMsgId, setPendingInvoiceMsgId] = useState<string | null>(null);
@@ -1843,12 +1862,13 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     e.stopPropagation();
                     onSelectReaction(msg.id, r.emoji);
                   }}
-                  className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs transition-all duration-200 cursor-pointer active:scale-90 shadow-lg ${
+                  className={`relative flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs transition-all duration-200 cursor-pointer active:scale-90 shadow-lg ${
                     r.fromMe
                       ? 'bg-[var(--nova-surface-high)]/95 border border-[var(--nova-accent-color,#ff4e18)]/70 text-[var(--nova-text-primary)] font-bold ring-1 ring-[var(--nova-accent-color,#ff4e18)]/40 shadow-[var(--nova-accent-color,#ff4e18)]/25'
                       : 'bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)]'
                   }`}
                 >
+                  {reactionBurst?.emoji === r.emoji && <ReactionBurst key={reactionBurst.key} />}
                   <span>{r.emoji}</span>
                   <span className="nova-caption opacity-75">{r.count}</span>
                 </button>
