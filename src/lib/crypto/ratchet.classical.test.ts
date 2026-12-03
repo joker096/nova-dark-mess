@@ -73,7 +73,7 @@ describe('Classical X3DH + Double Ratchet', () => {
       header,
     );
 
-    const { payload } = await ratchetEncryptMessage(
+    const { payload, updatedState } = await ratchetEncryptMessage(
       aliceState,
       'hello classical',
       fx.alice.fingerprint,
@@ -103,14 +103,14 @@ describe('Classical X3DH + Double Ratchet', () => {
 
     const messages = ['msg 1', 'msg 2', 'msg 3', 'msg 4', 'msg 5'];
     for (const msg of messages) {
-      const { payload, state: nextAliceState } = await ratchetEncryptMessage(
+      const { payload, updatedState: nextAliceState } = await ratchetEncryptMessage(
         aliceState2,
         msg,
         fx.alice.fingerprint,
         fx.bob.fingerprint,
         header,
       );
-      const { plaintext, state: nextBobState } = await ratchetDecryptMessage(
+      const { plaintext, updatedState: nextBobState } = await ratchetDecryptMessage(
         bobState2,
         payload,
       );
@@ -136,7 +136,7 @@ describe('Classical X3DH + Double Ratchet', () => {
     const payloads = [];
 
     for (const msg of messages) {
-      const { payload, state: nextAliceState } = await ratchetEncryptMessage(
+      const { payload, updatedState: nextAliceState } = await ratchetEncryptMessage(
         aliceState2,
         msg,
         fx.alice.fingerprint,
@@ -151,11 +151,11 @@ describe('Classical X3DH + Double Ratchet', () => {
     let bobState2 = bobState;
     const third = await ratchetDecryptMessage(bobState2, payloads[2]);
     expect(third.plaintext).toBe('third');
-    bobState2 = third.state;
+    bobState2 = third.updatedState;
 
     const first = await ratchetDecryptMessage(bobState2, payloads[0]);
     expect(first.plaintext).toBe('first');
-    bobState2 = first.state;
+    bobState2 = first.updatedState;
 
     const second = await ratchetDecryptMessage(bobState2, payloads[1]);
     expect(second.plaintext).toBe('second');
@@ -183,7 +183,10 @@ describe('Classical X3DH + Double Ratchet', () => {
     // Tamper with ciphertext
     const tamperedPayload = {
       ...payload,
-      ciphertext: payload.ciphertext.slice(0, -4) + 'AAAA',
+      encryptedContent: {
+        ...payload.encryptedContent,
+        ciphertext: payload.encryptedContent.ciphertext.slice(0, -4) + 'AAAA',
+      },
     };
 
     await expect(ratchetDecryptMessage(bobState, tamperedPayload)).rejects.toThrow();
@@ -211,7 +214,10 @@ describe('Classical X3DH + Double Ratchet', () => {
     // Tamper with MAC (last 16 bytes of ciphertext in AES-GCM)
     const tamperedPayload = {
       ...payload,
-      ciphertext: payload.ciphertext.slice(0, -16) + 'B'.repeat(16),
+      encryptedContent: {
+        ...payload.encryptedContent,
+        ciphertext: payload.encryptedContent.ciphertext.slice(0, -16) + 'B'.repeat(16),
+      },
     };
 
     await expect(ratchetDecryptMessage(bobState, tamperedPayload)).rejects.toThrow();
@@ -241,7 +247,7 @@ describe('Classical X3DH + Double Ratchet', () => {
     expect(first.plaintext).toBe('replay me');
 
     // Try to decrypt again - should fail (replay protection)
-    await expect(ratchetDecryptMessage(first.state, payload)).rejects.toThrow();
+    await expect(ratchetDecryptMessage(first.updatedState, payload)).rejects.toThrow();
   });
 
   it('rejects message with wrong header', async () => {
@@ -328,7 +334,7 @@ describe('Session state integrity', () => {
 
     const payloads: Array<{ payload: any; header: any }> = [];
     for (const msg of aliceMessages) {
-      const { payload, state: nextState } = await ratchetEncryptMessage(
+      const { payload, updatedState: nextState } = await ratchetEncryptMessage(
         aliceState2,
         msg,
         fx.alice.fingerprint,
@@ -342,12 +348,12 @@ describe('Session state integrity', () => {
     // Bob decrypts all
     let bobState2 = bobState;
     for (const p of payloads) {
-      const { plaintext, state: nextBobState } = await ratchetDecryptMessage(bobState2, p);
+      const { plaintext, updatedState: nextBobState } = await ratchetDecryptMessage(bobState2, p);
       bobState2 = nextBobState;
     }
 
-    expect(bobState2.receivingChainKey).toBeDefined();
-    expect(bobState2.sendingChainKey).toBeDefined();
+    expect(bobState2.recvChainKey).toBeDefined();
+    expect(bobState2.sendChainKey).toBeDefined();
   });
 
   it('handles message gaps correctly (skipped message keys)', async () => {
@@ -366,7 +372,7 @@ describe('Session state integrity', () => {
 
     // Encrypt 5 messages
     for (let i = 1; i <= 5; i++) {
-      const { payload, state: nextState } = await ratchetEncryptMessage(
+      const { payload, updatedState: nextState } = await ratchetEncryptMessage(
         aliceState2,
         `msg ${i}`,
         fx.alice.fingerprint,
@@ -382,7 +388,7 @@ describe('Session state integrity', () => {
     // Decrypt messages 3, 1, 2, 4, 5 (out of order with gaps)
     const order = [2, 0, 1, 3, 4];
     for (const idx of order) {
-      const { plaintext, state: nextState } = await ratchetDecryptMessage(bobState2, payloads[idx]);
+      const { plaintext, updatedState: nextState } = await ratchetDecryptMessage(bobState2, payloads[idx]);
       expect(plaintext).toBe(`msg ${idx + 1}`);
       bobState2 = nextState;
     }
@@ -405,14 +411,14 @@ describe('Session state integrity', () => {
     // Send several messages
     const messages = ['past 1', 'past 2', 'past 3'];
     for (const msg of messages) {
-      const { payload, state: nextAliceState } = await ratchetEncryptMessage(
+      const { payload, updatedState: nextAliceState } = await ratchetEncryptMessage(
         aliceState2,
         msg,
         fx.alice.fingerprint,
         fx.bob.fingerprint,
         header,
       );
-      const { state: nextBobState } = await ratchetDecryptMessage(bobState2, payload);
+      const { updatedState: nextBobState } = await ratchetDecryptMessage(bobState2, payload);
       aliceState2 = nextAliceState;
       bobState2 = nextBobState;
     }

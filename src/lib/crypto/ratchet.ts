@@ -471,6 +471,11 @@ export async function ratchetDecryptMessage(
   payload: RatchetMessagePayload
 ): Promise<{ plaintext: string; updatedState: RatchetState }> {
   const nextState = cloneState(state);
+
+  if (payload.senderFingerprint !== nextState.peerFingerprint) {
+    throw new Error('Sender fingerprint mismatch');
+  }
+
   const skippedKeyId = `${payload.ephemeralPublicKey}|${payload.sequenceNumber}`;
   const skippedKey = nextState.skippedMessageKeys[skippedKeyId];
 
