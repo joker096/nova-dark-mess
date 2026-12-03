@@ -124,10 +124,10 @@ export const IconCycleButton: React.FC<IconControlProps> = ({
       <span className="[&>svg]:h-[20px] [&>svg]:w-[20px]" aria-hidden="true">
         {icon}
       </span>
-      <span className="max-w-[72px] truncate text-[12px] font-medium leading-none">{label}</span>
-      {detail && <span className="max-w-[72px] truncate text-[10px] leading-none opacity-80">{detail}</span>}
+      <span className="max-w-[72px] truncate text-xs font-medium leading-none">{label}</span>
+      {detail && <span className="max-w-[72px] truncate nova-caption leading-none opacity-80">{detail}</span>}
       {badge !== undefined && badge !== '' && (
-        <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full border border-[var(--nova-surface)] bg-[var(--nova-accent-color)] px-1 text-center text-[10px] font-bold leading-[18px] text-[var(--nova-on-accent)]">
+        <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full border border-[var(--nova-surface)] bg-[var(--nova-accent-color)] px-1 text-center nova-caption font-bold leading-[18px] text-[var(--nova-on-accent)]">
           {badge}
         </span>
       )}
@@ -175,10 +175,10 @@ export const IconToggle: React.FC<IconControlProps & { checked: boolean }> = ({
       >
         {icon}
       </span>
-      <span className="max-w-[72px] truncate text-[12px] font-medium leading-none">
+      <span className="max-w-[72px] truncate text-xs font-medium leading-none">
         {label}
       </span>
-      {detail && <span className="max-w-[72px] truncate text-[10px] leading-none opacity-80">{detail}</span>}
+      {detail && <span className="max-w-[72px] truncate nova-caption leading-none opacity-80">{detail}</span>}
       {/* Toggle indicator */}
       <span className={`absolute right-2 top-2 w-5 h-3 rounded-full border-2 transition-colors ${
         on
@@ -190,7 +190,7 @@ export const IconToggle: React.FC<IconControlProps & { checked: boolean }> = ({
         }`} aria-hidden="true" />
       </span>
       {badge !== undefined && badge !== '' && (
-        <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full border border-[var(--nova-surface)] bg-[var(--nova-accent-color)] px-1 text-center text-[10px] font-bold leading-[18px] text-[var(--nova-on-accent)]">
+        <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full border border-[var(--nova-surface)] bg-[var(--nova-accent-color)] px-1 text-center nova-caption font-bold leading-[18px] text-[var(--nova-on-accent)]">
           {badge}
         </span>
       )}
@@ -355,7 +355,7 @@ export const SettingsTabs: React.FC<{
       role="tablist"
       aria-orientation="horizontal"
       onKeyDown={onKeyDown}
-      className={`nova-settings-tabs ${className} overflow-x-auto scrollbar-thin scrollbar-thumb-[var(--nova-border-subtle)] scrollbar-track-transparent`}
+      className={`nova-settings-tabs ${className} overflow-x-auto no-scrollbar`}
       style={{ scrollbarGutter: 'stable' }}
     >
       {tabs.map((tab, idx) => {
@@ -419,7 +419,7 @@ export const SettingsSheet: React.FC<{
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--nova-border-subtle)] p-4">
           <div className="min-w-0">
             <Typography.Title size="sm" as="h2" id={titleId} className="leading-tight">{title}</Typography.Title>
-            {description && <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">{description}</p>}
+            {description && <p className="mt-1 text-xs leading-relaxed text-[var(--nova-text-muted)]">{description}</p>}
           </div>
           <button
             type="button"
@@ -488,7 +488,7 @@ export const HoldToConfirm: React.FC<{
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}
-      className={`relative flex min-h-[48px] w-full items-center justify-center overflow-hidden rounded-2xl border px-3 text-[13px] font-semibold transition disabled:opacity-40 ${FOCUS_RING} ${
+      className={`relative flex min-h-[48px] w-full items-center justify-center overflow-hidden rounded-2xl border px-3 text-[0.8125rem] font-semibold transition disabled:opacity-40 ${FOCUS_RING} ${
         tone === 'danger'
           ? 'border-[var(--nova-danger)]/40 bg-[var(--nova-danger)]/10 text-[var(--nova-danger)] hover:bg-[var(--nova-danger)]/15'
           : 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15'
@@ -530,7 +530,7 @@ export const Input: React.FC<InputProps> = ({
   return (
     <div className={`space-y-1 ${className}`}>
       {label && (
-        <label htmlFor={inputId} className="block text-[12px] font-medium text-[var(--nova-text-secondary)]">
+        <label htmlFor={inputId} className="block text-xs font-medium text-[var(--nova-text-secondary)]">
           {label}
         </label>
       )}
@@ -555,12 +555,12 @@ export const Input: React.FC<InputProps> = ({
         )}
       </div>
       {error && (
-        <p id={`${inputId}-error`} className="text-[11px] font-medium text-[var(--nova-danger)]" role="alert">
+        <p id={`${inputId}-error`} className="nova-caption font-medium text-[var(--nova-danger)]" role="alert">
           {error}
         </p>
       )}
       {description && !error && (
-        <p id={`${inputId}-desc`} className="text-[11px] text-[var(--nova-text-muted)]">
+        <p id={`${inputId}-desc`} className="nova-caption text-[var(--nova-text-muted)]">
           {description}
         </p>
       )}
