@@ -169,7 +169,7 @@ export const haptic = {
 ### 7.1 Tab Bar
 - [x] Active tab: accent color, subtle indicator
 - [x] Press: ripple from touch point
-- [ ] Swipe between tabs (horizontal) - future enhancement
+- [x] Swipe between tabs (horizontal)
 
 ### 7.2 Screen Transitions
 - [x] Push: slide from right (iOS) / fade (Android) - ModalOverlay has fade-in
