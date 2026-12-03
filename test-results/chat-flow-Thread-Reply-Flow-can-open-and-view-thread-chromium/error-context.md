@@ -16,11 +16,11 @@ Error: expect(locator).toBeVisible() failed
 
 Locator: getByRole('dialog')
 Expected: visible
-Timeout: 3000ms
+Timeout: 5000ms
 Error: element(s) not found
 
 Call log:
-  - Expect "toBeVisible" getByRole('dialog') with timeout 3000ms
+  - Expect "toBeVisible" getByRole('dialog') with timeout 5000ms
   - waiting for getByRole('dialog')
 
 ```
@@ -206,7 +206,6 @@ Call log:
 # Test source
 
 ```ts
-  236 |     if (await firstChat.isVisible({ timeout: 5000 })) {
   237 |       await firstChat.click();
   238 |       await expect(page.getByRole('main')).toBeVisible({ timeout: 10000 });
   239 |       await page.waitForTimeout(3000);
@@ -305,15 +304,16 @@ Call log:
   332 |       if (await replyButton.isVisible({ timeout: 5000 })) {
   333 |         await replyButton.click();
   334 |         
-  335 |         // Thread sidebar should open
-> 336 |         await expect(page.getByRole('dialog')).toBeVisible({ timeout: 3000 });
+  335 |         // Thread sidebar should open - wait longer for animation
+  336 |         await page.waitForTimeout(500);
+> 337 |         await expect(page.getByRole('dialog')).toBeVisible({ timeout: 5000 });
       |                                                ^ Error: expect(locator).toBeVisible() failed
-  337 |         await expect(page.getByText(/thread|repl/i)).toBeVisible({ timeout: 3000 });
-  338 |         
-  339 |         // Close
-  340 |         await page.keyboard.press('Escape');
-  341 |       }
-  342 |     }
-  343 |   });
-  344 | });
+  338 |         await expect(page.getByText(/thread|repl/i)).toBeVisible({ timeout: 3000 });
+  339 |         
+  340 |         // Close
+  341 |         await page.keyboard.press('Escape');
+  342 |       }
+  343 |     }
+  344 |   });
+  345 | });
 ```

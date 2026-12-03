@@ -355,7 +355,7 @@ export const SettingsTabs: React.FC<{
       role="tablist"
       aria-orientation="horizontal"
       onKeyDown={onKeyDown}
-      className={`nova-settings-tabs ${className} overflow-x-auto scrollbar-thin scrollbar-thumb-[var(--nova-border-subtle)] scrollbar-track-transparent`}
+      className={`nova-settings-tabs ${className} overflow-x-auto no-scrollbar`}
       style={{ scrollbarGutter: 'stable' }}
     >
       {tabs.map((tab, idx) => {

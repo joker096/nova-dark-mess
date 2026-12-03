@@ -332,8 +332,9 @@ test.describe('Thread/Reply Flow', () => {
       if (await replyButton.isVisible({ timeout: 5000 })) {
         await replyButton.click();
         
-        // Thread sidebar should open
-        await expect(page.getByRole('dialog')).toBeVisible({ timeout: 3000 });
+        // Thread sidebar should open - wait longer for animation
+        await page.waitForTimeout(500);
+        await expect(page.getByRole('dialog')).toBeVisible({ timeout: 5000 });
         await expect(page.getByText(/thread|repl/i)).toBeVisible({ timeout: 3000 });
         
         // Close

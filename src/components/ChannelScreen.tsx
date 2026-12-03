@@ -1560,7 +1560,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               ref={dateScrubberRef}
               role="grid"
               aria-label={monthLabel}
-              className="w-full flex items-center gap-x-1 px-1 overflow-x-scroll no-scrollbar flex-nowrap pb-2 touch-none"
+              className="w-full flex items-center gap-x-1 px-1 overflow-x-auto no-scrollbar flex-nowrap pb-2 touch-none"
             >
               {weekDays.map((date, _index) => {
                 const key = dayKey(date);
