@@ -269,11 +269,11 @@ describe('Classical X3DH + Double Ratchet', () => {
       header,
     );
 
-    // Tamper with header (different ephemeral key)
+    // Tamper with X3DH header (different ephemeral key)
     const tamperedPayload = {
       ...payload,
-      header: {
-        ...header,
+      x3dh: {
+        ...payload.x3dh!,
         ephemeralKey: 'different-key',
       },
     };
