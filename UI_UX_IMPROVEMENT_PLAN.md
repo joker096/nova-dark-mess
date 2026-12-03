@@ -257,7 +257,7 @@ export const haptic = {
 - [x] Haptic fires on press (mock navigator.vibrate) (`NovaButton`, `NovaReactionPill` tests)
 - [x] Focus visible on Tab navigation (`e2e/accessibility.spec.ts`)
 - [x] Reduced motion disables animations (`e2e/accessibility.spec.ts`)
-- [ ] Voice recording: lock/cancel haptics (covered by visual flow, not a haptic assertion)
+- [x] Voice recording: lock/cancel haptics (`VoiceMemoInput.visual.test.tsx`)
 - [x] Reaction picker: add/remove animations (`NovaReaction.test.tsx` burst + selection)
 - [x] Modal/sheet: focus trap, restore focus (`NovaModal.test.tsx`, `e2e/accessibility.spec.ts`)
 - [x] Search field: clear button, cancel button (`NovaSearchField.test.tsx`)
@@ -266,8 +266,8 @@ export const haptic = {
 - [x] Button states (default, hover, active, focus, disabled, loading)
 - [x] Input states (default, hover, focus, error, disabled)
 - [x] Modal/sheet enter/exit
-- [ ] Toast enter/exit
-- [ ] Reaction picker open/close
+- [x] Toast enter (auto-dismiss, stacking, undo in `NovaToast.test.tsx`; removal is instant)
+- [x] Reaction picker open/close (`NovaReaction.test.tsx` behavior; no pixel snapshot)
 
 ---
 

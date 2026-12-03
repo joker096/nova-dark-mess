@@ -165,6 +165,43 @@ describe('VoiceMemoInput visual snapshot', () => {
     );
     expect(track.stop).toHaveBeenCalled();
   });
+
+  it('fires haptics when locking recording and when cancelling', async () => {
+    const vibrate = vi.fn();
+    const vibrateDescriptor = Object.getOwnPropertyDescriptor(navigator, 'vibrate');
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    const mediaDevicesDescriptor = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] }) },
+    });
+    vi.stubGlobal('MediaRecorder', TestMediaRecorder);
+
+    try {
+      render(<VoiceMemoInput onSendVoiceMemo={vi.fn()} />);
+      const mic = screen.getByLabelText('voiceMemo.tapToRecord');
+      fireEvent.pointerDown(mic, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 10 });
+      // While the finger is still down the right slot is the slide-up-to-lock
+      // hint, not the stop button.
+      await waitFor(() => expect(screen.getByTitle('voiceMemo.slideUpToLock')).toBeTruthy(), {
+        timeout: 2000,
+      });
+
+      // Slide up past the lock threshold: locked feedback pattern.
+      fireEvent.pointerMove(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: -60 });
+      expect(vibrate).toHaveBeenCalledWith([15, 30, 15]);
+      fireEvent.pointerUp(window, { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: -60 });
+
+      // Cancelling a locked recording uses the destructive pattern.
+      fireEvent.click(screen.getByTitle('Cancel recording'));
+      expect(vibrate).toHaveBeenCalledWith([30, 50, 30]);
+    } finally {
+      if (vibrateDescriptor) Object.defineProperty(navigator, 'vibrate', vibrateDescriptor);
+      else delete (navigator as { vibrate?: unknown }).vibrate;
+      if (mediaDevicesDescriptor) Object.defineProperty(navigator, 'mediaDevices', mediaDevicesDescriptor);
+      else Reflect.deleteProperty(navigator, 'mediaDevices');
+    }
+  });
 });
 
 

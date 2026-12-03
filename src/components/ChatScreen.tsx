@@ -1919,11 +1919,70 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     [messages],
   );
   const lastScrollSignatureRef = useRef<string | null>(null);
+  const skipNextAutoScrollRef = useRef(false);
+  const pendingScrollRestoreRef = useRef<number | null>(null);
   useEffect(() => {
     if (lastScrollSignatureRef.current === messageListSignature) return;
     lastScrollSignatureRef.current = messageListSignature;
+    // Reopening a chat where the user had scrolled up restores that position
+    // once the list has rendered, instead of yanking the view to the bottom.
+    if (skipNextAutoScrollRef.current) {
+      skipNextAutoScrollRef.current = false;
+      const pending = pendingScrollRestoreRef.current;
+      pendingScrollRestoreRef.current = null;
+      const node = messagesScrollRef.current;
+      if (pending !== null && node) {
+        node.scrollTop = Math.min(pending, Math.max(0, node.scrollHeight - node.clientHeight));
+      }
+      return;
+    }
     scrollToBottom();
   }, [messageListSignature, isTyping, recordedVoiceNote]);
+
+  // Remember how far up the user was reading in each chat, then restore it on
+  // return (deep links, back navigation, tab switches). A chat left at the
+  // bottom is not remembered, so it still opens on the newest message.
+  useEffect(() => {
+    const node = messagesScrollRef.current;
+    if (!node) return undefined;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const distanceFromBottom = node.scrollHeight - node.scrollTop - node.clientHeight;
+        try {
+          if (distanceFromBottom <= 80) {
+            sessionStorage.removeItem(CHAT_SCROLL_STORAGE_KEY(chatId));
+          } else {
+            sessionStorage.setItem(CHAT_SCROLL_STORAGE_KEY(chatId), String(Math.round(node.scrollTop)));
+          }
+        } catch {
+          /* storage can be disabled; scroll memory is best-effort */
+        }
+      });
+    };
+    node.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      node.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [chatId]);
+
+  useEffect(() => {
+    let saved = 0;
+    try {
+      saved = Number(sessionStorage.getItem(CHAT_SCROLL_STORAGE_KEY(chatId))) || 0;
+    } catch {
+      saved = 0;
+    }
+    if (!saved) return undefined;
+    pendingScrollRestoreRef.current = saved;
+    skipNextAutoScrollRef.current = true;
+    // The list shape effect applies it once the chat's messages are mounted.
+    return undefined;
+    // Only when the chat changes; message updates must not reset the viewport.
+  }, [chatId]);
 
   // Scheduled Messages Delivery Loop: checks every second
   useEffect(() => {

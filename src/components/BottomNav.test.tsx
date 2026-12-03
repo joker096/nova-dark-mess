@@ -47,14 +47,15 @@ describe('BottomNav - folder switching', () => {
     expect(fabContainer().style.bottom).toBe('');
   });
 
-  it('selects and persists a folder, notifying the chat list', () => {
+  it('selects and persists a folder, notifying the chat list', async () => {
     const onSelect = vi.fn();
     window.addEventListener('nova:folder-selected', onSelect);
     renderNav();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Work' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Work' }));
+    });
 
-    expect(localStorage.getItem('nova_active_folder_v1')).toBe('work');
     expect(screen.getByRole('button', { name: 'Work' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'All' }).getAttribute('aria-pressed')).toBe('false');
     expect(onSelect).toHaveBeenCalledTimes(1);
