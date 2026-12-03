@@ -1,7 +1,8 @@
-import { forwardRef, useState, useEffect } from 'react';
+import { forwardRef, useState, useEffect, useRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import { formatCount } from './formatCount';
 import { haptics } from './haptics';
+import { ReactionBurst } from './ReactionBurst';
 
 export interface NovaReactionPillProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
@@ -26,6 +27,19 @@ export const NovaReactionPill = forwardRef<HTMLButtonElement, NovaReactionPillPr
     ref,
   ) {
     const [displayCount, setDisplayCount] = useState(count);
+    const [burst, setBurst] = useState<{ key: number } | null>(null);
+    const wasSelectedRef = useRef(selected);
+    const burstCounterRef = useRef(0);
+
+    // One burst per first reaction: only the false → true transition plays it.
+    useEffect(() => {
+      const wasSelected = wasSelectedRef.current;
+      wasSelectedRef.current = selected;
+      if (!selected || wasSelected) return undefined;
+      setBurst({ key: ++burstCounterRef.current });
+      const timer = setTimeout(() => setBurst(null), 520);
+      return () => clearTimeout(timer);
+    }, [selected]);
 
     // Animate count changes with a tween
     useEffect(() => {
@@ -62,7 +76,7 @@ export const NovaReactionPill = forwardRef<HTMLButtonElement, NovaReactionPillPr
         onMouseDown={handlePress}
         onTouchStart={handlePress}
         className={[
-          'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-[transform,background-color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-spring)]',
+          'relative inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-[transform,background-color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-spring)]',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]',
           'active:scale-95 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed',
           selected
@@ -73,6 +87,7 @@ export const NovaReactionPill = forwardRef<HTMLButtonElement, NovaReactionPillPr
           .filter(Boolean)
           .join(' ')}
       >
+        {burst && <ReactionBurst key={burst.key} />}
         <span className="text-[13px] leading-none" aria-hidden="true">
           {emoji}
         </span>

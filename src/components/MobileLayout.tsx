@@ -26,6 +26,7 @@ import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 
 import { BottomNav } from './BottomNav';
 import { ChannelListPanel } from './ChannelListPanel';
+import { ScreenSkeleton } from '../lib/ui/Skeleton';
 
 
 
@@ -78,11 +79,7 @@ interface MobileLayoutProps {
   onOpenSites?: () => void;
 }
 
-const ScreenFallback = () => (
-  <div className="flex-1 flex items-center justify-center bg-[var(--nova-canvas)]">
-    <div className="text-center text-[var(--nova-text-muted)]">Loading…</div>
-  </div>
-);
+const ScreenFallback = () => <ScreenSkeleton />;
 
 export const MobileLayout: React.FC<MobileLayoutProps> = ({
   currentScreen: _currentScreen,

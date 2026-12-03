@@ -79,11 +79,7 @@ const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
 
-const ScreenFallback: React.FC = () => (
-      <div className="flex h-full w-full items-center justify-center bg-[var(--nova-canvas)]">
-        <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--nova-border-strong)] border-t-[var(--nova-accent-color)]" />
-  </div>
-);
+const ScreenFallback: React.FC = () => <ScreenSkeleton />;
 
 /** Keeps a crashing lazy panel from unmounting the whole app. */
 class PanelErrorBoundary extends React.Component<
@@ -158,6 +154,7 @@ import {
 import { MOCK_CHATS, CONTACT_PROFILES } from './data/mockMessengerData';
 import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
+import { ScreenSkeleton } from './lib/ui/Skeleton';
 import { BotSessionProvider } from './context/BotSessionContext';
 import {
   screenForBottomTab,

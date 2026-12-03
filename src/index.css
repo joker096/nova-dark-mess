@@ -2685,6 +2685,27 @@ select:disabled {
   animation: nova-rec-pulse 1.6s var(--nova-ease-out) infinite;
 }
 
+/* Reaction burst: tiny particles fly out of a reaction pill the first time the
+   current user reacts to a message. Purely decorative; the global
+   prefers-reduced-motion rule above turns the animation off. */
+@keyframes nova-reaction-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--nova-burst-x, 0), var(--nova-burst-y, -16px)) scale(1);
+  }
+}
+
+.nova-reaction-burst-particle {
+  animation: nova-reaction-burst 480ms var(--nova-ease-out) forwards;
+}
+
 /* Smooth screens transitions between rail tabs (no jank on mobile). */
 @media (prefers-reduced-motion: no-preference) {
   .safe-area-screen > * {
