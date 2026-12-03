@@ -72,7 +72,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             <span className="text-xs font-semibold text-white truncate">
               Word: <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
             </span>
-            <span className="text-[10px] text-[#8e93a0]">
+            <span className="nova-caption text-[#8e93a0]">
               Match {activeMatchIndex + 1} of {matchingMessages.length} •{' '}
               {searchFilterMode === 'filtered' ? 'Filtered view' : 'In conversation stream'}
             </span>
@@ -86,14 +86,14 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             title={t('common.previous')}
           >
             <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span className="text-[11px] font-semibold">{t('chat.prev')}</span>
+            <span className="nova-caption font-semibold">{t('chat.prev')}</span>
           </button>
           <button
             onClick={handleNextMatch}
             className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
             title={t('common.next')}
           >
-            <span className="text-[11px] font-semibold">{t('chat.next')}</span>
+            <span className="nova-caption font-semibold">{t('chat.next')}</span>
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -111,7 +111,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             <span className="text-xs font-semibold text-white">
               {forwardSelectedIds.size} message{forwardSelectedIds.size > 1 ? 's' : ''} selected
             </span>
-            <p className="text-[10px] text-[#868b98]">{t('chat.tapToSelect')}</p>
+            <p className="nova-caption text-[#868b98]">{t('chat.tapToSelect')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -124,7 +124,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           </button>
           <button
             onClick={handleCancelForward}
-            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer active:scale-95"
+            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 nova-caption font-semibold cursor-pointer active:scale-95"
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-white/60" />
@@ -147,12 +147,12 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
           </div>
           <div className="truncate flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
+              <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold nova-caption group-hover:underline">
                 Replying to {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
               </span>
-              <span className="text-[10px] text-white/40">· Click to jump</span>
+              <span className="nova-caption text-white/40">· Click to jump</span>
             </div>
-            <p className="text-[#868b98] truncate text-[11px] mt-0.5 font-normal">
+            <p className="text-[#868b98] truncate nova-caption mt-0.5 font-normal">
               {replyingTo.text || (replyingTo.voiceNote ? t('voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
             </p>
           </div>
@@ -162,7 +162,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
             setReplyingTo(null);
             triggerPinnedToast(t('chat.replyCancelled'));
           }}
-          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0 active:scale-95"
+          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition flex items-center gap-1 nova-caption font-semibold cursor-pointer shrink-0 active:scale-95"
           title={t('common.cancel')}
         >
           <X className="w-3.5 h-3.5 text-white/60" />
@@ -176,7 +176,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
       <div className="px-4 py-1.5 bg-[#181926]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
         <div className="flex items-center gap-2 truncate">
           <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0 animate-pulse" />
-          <span className="text-white/85 truncate text-[11px]">
+          <span className="text-white/85 truncate nova-caption">
             <strong className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">
               {scheduledMessages.length}
             </strong>{' '}
@@ -209,7 +209,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
               setMessages((msgs) => [...msgs, newMsg]);
               triggerPinnedToast('Sent scheduled message now');
             }}
-            className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] hover:text-[#ff6e38] font-semibold hover:underline cursor-pointer"
+            className="nova-caption text-[var(--nova-accent-color,#ff4e18)] hover:text-[#ff6e38] font-semibold hover:underline cursor-pointer"
           >
             Send Now
           </button>

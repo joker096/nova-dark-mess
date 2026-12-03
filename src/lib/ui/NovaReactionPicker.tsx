@@ -199,7 +199,7 @@ export function NovaReactionPicker({
                       onSelect(emoji);
                       close();
                     }}
-                    className={`flex h-8 w-8 items-center justify-center rounded-xl text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-90 ${
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-90 ${
                       reacted
                         ? 'bg-[var(--nova-accent-color)]/20 ring-1 ring-[var(--nova-accent-color)]/50'
                         : 'hover:bg-[var(--nova-surface-hover)]'
@@ -236,7 +236,7 @@ export function NovaReactionPicker({
                   type="button"
                   onClick={commitCustom}
                   disabled={!custom.trim()}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl text-sm transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-sm transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] disabled:cursor-not-allowed disabled:opacity-50"
                   aria-label={customSubmitLabel}
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />

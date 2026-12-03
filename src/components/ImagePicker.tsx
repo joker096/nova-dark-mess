@@ -51,7 +51,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
   return (
     <div className="space-y-2">
       {label && (
-        <label className="px-1 text-[11px] font-semibold text-[#868b98]">{label}</label>
+        <label className="px-1 nova-caption font-semibold text-[#868b98]">{label}</label>
       )}
 
       <div
@@ -66,10 +66,10 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-white/30">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5">
               <ImageIcon className="h-5 w-5" />
             </div>
-            <span className="text-[11px] font-medium">{t('common.chooseImage')}</span>
+            <span className="nova-caption font-medium">{t('common.chooseImage')}</span>
           </div>
         )}
 
@@ -77,7 +77,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1.5 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-black/80 disabled:opacity-60"
+          className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1.5 nova-caption font-semibold text-white backdrop-blur-md transition hover:bg-black/80 disabled:opacity-60"
         >
           <Upload className="h-3 w-3" />
           {uploading ? t('common.loading') : t('common.upload')}
@@ -92,7 +92,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
         />
       </div>
 
-      {error && <p className="px-1 text-[10px] text-red-400">{error}</p>}
+      {error && <p className="px-1 nova-caption text-red-400">{error}</p>}
 
       <div className="grid grid-cols-4 gap-1.5">
         {presets.map((preset) => {

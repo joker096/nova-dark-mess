@@ -171,7 +171,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
             <label className="text-xs font-semibold text-white/80 uppercase tracking-wider">
               {t('poll.optionsLabel', 'Poll options')}
             </label>
-            <span className="text-[11px] text-white/40">{options.length}/10</span>
+            <span className="nova-caption text-white/40">{options.length}/10</span>
           </div>
 
           <div className="space-y-2">
@@ -242,7 +242,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
           <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
             <div>
               <p className="text-xs font-semibold text-white">{t('poll.anonymousVoting', 'Anonymous Voting')}</p>
-              <p className="text-[11px] text-white/50">{t('poll.anonymousDesc', 'Nobody sees who voted for what')}</p>
+              <p className="nova-caption text-white/50">{t('poll.anonymousDesc', 'Nobody sees who voted for what')}</p>
             </div>
             <input
               type="checkbox"
@@ -255,7 +255,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
           <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5">
             <div>
               <p className="text-xs font-semibold text-white">{t('poll.multipleAnswers', 'Multiple Answers')}</p>
-              <p className="text-[11px] text-white/50">{t('poll.multipleDesc', 'Users can select more than one choice')}</p>
+              <p className="nova-caption text-white/50">{t('poll.multipleDesc', 'Users can select more than one choice')}</p>
             </div>
             <input
               type="checkbox"
@@ -271,7 +271,7 @@ export const PollCreateModal: React.FC<PollCreateModalProps> = ({
               <HelpCircle className="w-4 h-4 text-amber-400 shrink-0" />
               <div>
                 <p className="text-xs font-semibold text-white">{t('poll.quizMode', 'Quiz Mode')}</p>
-                <p className="text-[11px] text-white/50">{t('poll.quizDesc', 'Poll has one correct answer and explanation')}</p>
+                <p className="nova-caption text-white/50">{t('poll.quizDesc', 'Poll has one correct answer and explanation')}</p>
               </div>
             </div>
             <input

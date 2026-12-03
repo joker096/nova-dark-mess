@@ -36,7 +36,7 @@ export const InstallConsentModal: FC<InstallConsentModalProps> = ({
           <Typography.Title size="sm" as="h3">{t('bot.install')}</Typography.Title>
           <button
             onClick={onCancel}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -44,11 +44,11 @@ export const InstallConsentModal: FC<InstallConsentModalProps> = ({
         </div>
         <div className="p-4 space-y-4">
           <div>
-            <p className="text-[13px] font-semibold text-[var(--nova-text-primary)]">{installingBot.manifest.name}</p>
-            <p className="text-[10px] text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>
+            <p className="text-[0.8125rem] font-semibold text-[var(--nova-text-primary)]">{installingBot.manifest.name}</p>
+            <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">@{installingBot.manifest.username}</p>
           </div>
           <div className="space-y-2">
-            <p className="text-[11px] font-medium text-[var(--nova-text-secondary)]">{t('bot.permissionsRequired')}</p>
+            <p className="nova-caption font-medium text-[var(--nova-text-secondary)]">{t('bot.permissionsRequired')}</p>
             {installingBot.manifest.requestedPermissions.map((perm) => (
               <button
                 key={perm}
@@ -64,7 +64,7 @@ export const InstallConsentModal: FC<InstallConsentModalProps> = ({
                     : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                 }`}
               >
-                <span className="text-[11px]">{perm}</span>
+                <span className="nova-caption">{perm}</span>
                 {installingBot.granted.includes(perm) ? (
                   <Check className="w-3 h-3 shrink-0" />
                 ) : (
@@ -73,12 +73,12 @@ export const InstallConsentModal: FC<InstallConsentModalProps> = ({
               </button>
             ))}
           </div>
-          {installError && <div className="text-[10px] text-red-400">{installError}</div>}
+          {installError && <div className="nova-caption text-red-400">{installError}</div>}
           <div className="flex gap-2">
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[11px] font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
+              className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] nova-caption font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
             >
               {t('bot.cancel')}
             </button>
@@ -86,7 +86,7 @@ export const InstallConsentModal: FC<InstallConsentModalProps> = ({
               type="button"
               disabled={installingBot.granted.length === 0}
               onClick={onConfirm}
-              className={`flex-1 py-2 rounded-xl text-[11px] font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
+              className={`flex-1 py-2 rounded-xl nova-caption font-medium text-[var(--nova-text-primary)] transition cursor-pointer ${
                 installingBot.granted.length === 0
                   ? 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] cursor-not-allowed'
                   : 'bg-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/30 hover:bg-[var(--nova-accent-color)]/20 active:scale-95'
@@ -99,7 +99,7 @@ export const InstallConsentModal: FC<InstallConsentModalProps> = ({
         <div className="p-4 border-t border-[var(--nova-border-subtle)] flex gap-2">
           <button
             onClick={onClose}
-            className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
+            className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
           >
             {t('common.close')}
           </button>

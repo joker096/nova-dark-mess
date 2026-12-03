@@ -101,7 +101,7 @@ function getColorFromName(name: string): string {
 }
 
 function isImageUrl(src?: string): boolean {
-  return Boolean(src && (src.startsWith('http') || src.startsWith('data:') || src.startsWith('blob:')));
+  return Boolean(src && (src.startsWith('http') || src.startsWith('data:') || src.startsWith('blob:') || src.startsWith('/')));
 }
 
 const UKRAINE_TRIDENT_SVG = (

@@ -492,7 +492,7 @@ export const createSettingsStore = () => createStateStore<SettingsState>({
       soundId: 'nova',
       wallpaperId: 'neon-nebula',
       wallpaperIntensity: 70,
-      accentColor: '#8b5cf6',
+      accentColor: '#ff4e18',
     },
     privacy: {
       metadataMinimization: false,

@@ -437,14 +437,14 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
               />
             )}
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <div className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)]">
+              <div className="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)]">
                 <Video className="w-4 h-4" />
               </div>
             </div>
           </div>
 
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-mono font-semibold text-[var(--nova-text-secondary)] block">
+            <span className="nova-caption font-mono font-semibold text-[var(--nova-text-secondary)] block">
               {stagedVideo.duration} • {stagedVideo.width ? `${stagedVideo.width}×${stagedVideo.height}` : 'Video'}
             </span>
           </div>
@@ -536,7 +536,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className={`text-[10px] font-medium flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
+              <span className={`nova-caption font-medium flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
                 {isLocked && <Rotate className="w-3 h-3" />}
                 {isLocked ? t('videoMemo.locked', 'Locked') : t('videoMemo.recording')}
               </span>

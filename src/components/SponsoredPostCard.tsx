@@ -15,6 +15,7 @@ import type { ModerationReport } from '../types/moderation';
 import { ReportSheet } from './ReportSheet';
 import { Typography } from '../lib/ui';
 import { getAdDisclosure, getErid, requiresEridDisplay } from '../lib/ads/erid';
+import { ADS_ENABLED } from '../lib/features';
 
 interface SponsoredPostCardProps {
   campaign: AdCampaign;
@@ -32,6 +33,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
   onDismissed,
   onReported,
 }) => {
+  if (!ADS_ENABLED) return null;
   const { t } = useLanguage();
   const cardRef = useRef<HTMLElement | null>(null);
   const impressionSent = useRef(false);
@@ -130,7 +132,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
 
         <div className="flex items-center gap-2.5 px-4 pt-3.5">
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-primary)] shadow-inner"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-primary)] shadow-inner"
             style={{
               background: `linear-gradient(135deg, ${campaign.accent}66, ${campaign.accent}22)`,
               border: `1px solid ${campaign.accent}44`,
@@ -140,19 +142,19 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="truncate text-[12px] font-semibold text-[var(--nova-text-primary)]/90">
+              <span className="truncate text-xs font-semibold text-[var(--nova-text-primary)]/90">
                 {campaign.advertiserName}
               </span>
-              <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/35 bg-[var(--nova-accent-color)]/15 px-1.5 py-px text-[9px] font-bold uppercase tracking-wider text-[var(--nova-accent-color)]">
+              <span className="shrink-0 rounded-full border border-[var(--nova-accent-color)]/35 bg-[var(--nova-accent-color)]/15 px-1.5 py-px nova-caption font-bold uppercase tracking-wider text-[var(--nova-accent-color)]">
                 {t('ads.label')}
               </span>
               {requiresEridDisplay() && getErid(campaign) && (
-                <span className="shrink-0 rounded-full border border-[var(--nova-text-muted)]/30 bg-[var(--nova-overlay-weak)] px-1.5 py-px text-[9px] font-medium text-[var(--nova-text-muted)]">
+                <span className="shrink-0 rounded-full border border-[var(--nova-text-muted)]/30 bg-[var(--nova-overlay-weak)] px-1.5 py-px nova-caption font-medium text-[var(--nova-text-muted)]">
                   ЕРИД: {getErid(campaign)}
                 </span>
               )}
             </div>
-            <p className="truncate text-[9.5px] text-[var(--nova-text-primary)]/35">{campaign.category}</p>
+            <p className="truncate nova-caption text-[var(--nova-text-primary)]/35">{campaign.category}</p>
           </div>
           <button
             type="button"
@@ -180,17 +182,17 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
               style={{ borderColor: campaign.accent }}
             />
             <div className="relative min-w-0">
-              <p className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-[var(--nova-text-primary)]/35">
+              <p className="flex items-center gap-1 nova-caption font-semibold uppercase tracking-[0.18em] text-[var(--nova-text-primary)]/35">
                 <Sparkles className="h-2.5 w-2.5" style={{ color: campaign.accent }} />
                 {t('ads.nativeLabel')}
               </p>
               <p className="mt-1 text-lg font-bold tracking-tight text-[var(--nova-text-primary)]">
                 {campaign.advertiserName}
               </p>
-              <p className="text-[10px] text-[var(--nova-text-primary)]/35">{campaign.headline}</p>
+              <p className="nova-caption text-[var(--nova-text-primary)]/35">{campaign.headline}</p>
             </div>
             <AudioLines
-              className="relative h-10 w-10 shrink-0 opacity-80"
+              className="relative h-11 w-11 shrink-0 opacity-80"
               style={{ color: campaign.accent }}
             />
           </div>
@@ -198,14 +200,14 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
           <Typography.Title size="md" as="h3" className="mt-3 leading-snug">
             {campaign.headline}
           </Typography.Title>
-          <p className="mt-1 line-clamp-2 text-[12.5px] leading-relaxed text-[#a0a5b2]">
+          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#a0a5b2]">
             {campaign.body}
           </p>
 
           <button
             type="button"
             onClick={openDestination}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] px-3.5 py-1.5 text-[11.5px] font-semibold text-[var(--nova-text-primary)]/90 transition hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98]"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] px-3.5 py-1.5 nova-caption font-semibold text-[var(--nova-text-primary)]/90 transition hover:bg-[var(--nova-overlay-medium)] active:scale-[0.98]"
           >
             {campaign.ctaLabel}
             <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
@@ -216,7 +218,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
           <button
             type="button"
             onClick={() => setWhyOpen(true)}
-            className="inline-flex items-center gap-1 rounded-full py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:text-[var(--nova-text-primary)]/65"
+            className="inline-flex items-center gap-1 rounded-full py-1 nova-caption font-medium text-[var(--nova-text-primary)]/35 transition hover:text-[var(--nova-text-primary)]/65"
           >
             <Info className="h-3 w-3" />
             {t('ads.whyThisAd')}
@@ -225,7 +227,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
             <button
               type="button"
               onClick={() => setReportOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-red-500/10 hover:text-red-300"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 nova-caption font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-red-500/10 hover:text-red-300"
             >
               <Flag className="h-3 w-3" />
               {t('ads.reportAd')}
@@ -233,7 +235,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
             <button
               type="button"
               onClick={hide}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]/70"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 nova-caption font-medium text-[var(--nova-text-primary)]/35 transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)]/70"
             >
               <EyeOff className="h-3 w-3" />
               {t('ads.hideAd')}
@@ -258,7 +260,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
           >
             <div className="flex items-center justify-between border-b border-[var(--nova-border-color)] p-4">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
                   <Info className="h-4 w-4" />
                 </div>
                 <h4 className="text-sm font-bold">{t('ads.whyTitle')}</h4>
@@ -273,8 +275,8 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
               </button>
             </div>
             <div className="space-y-3 p-4">
-              <p className="text-[11.5px] leading-relaxed text-[var(--nova-text-primary)]/60">{t('ads.whyBody')}</p>
-              <ul className="space-y-1.5 text-[11px] text-[var(--nova-text-primary)]/55">
+              <p className="nova-caption leading-relaxed text-[var(--nova-text-primary)]/60">{t('ads.whyBody')}</p>
+              <ul className="space-y-1.5 nova-caption text-[var(--nova-text-primary)]/55">
                 {[1, 2, 3].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
@@ -282,11 +284,11 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
                   </li>
                 ))}
               </ul>
-              <div className="rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] p-3 text-[10px] leading-relaxed text-[var(--nova-text-primary)]/35">
+              <div className="rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] p-3 nova-caption leading-relaxed text-[var(--nova-text-primary)]/35">
                 {t('ads.whyContext', { advertiser: campaign.advertiserName })}
               </div>
               {requiresEridDisplay() && getErid(campaign) && (
-                <div className="rounded-2xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 text-[10px] leading-relaxed text-[var(--nova-accent-color)]">
+                <div className="rounded-2xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 p-3 nova-caption leading-relaxed text-[var(--nova-accent-color)]">
                   <strong>{t('ads.eridLabel', { defaultValue: 'ERID' })}:</strong> {getErid(campaign)}
                 </div>
               )}
@@ -294,7 +296,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
                 <button
                   type="button"
                   onClick={hide}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 text-[11px] font-semibold text-[var(--nova-text-primary)]/80 transition hover:bg-[var(--nova-overlay-medium)]"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] px-3 py-2.5 nova-caption font-semibold text-[var(--nova-text-primary)]/80 transition hover:bg-[var(--nova-overlay-medium)]"
                 >
                   <EyeOff className="h-3.5 w-3.5" />
                   {t('ads.hideAd')}
@@ -305,7 +307,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
                     setWhyOpen(false);
                     setReportOpen(true);
                   }}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-400/20 bg-red-400/10 px-3 py-2.5 text-[11px] font-semibold text-red-300 transition hover:bg-red-400/15"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-400/20 bg-red-400/10 px-3 py-2.5 nova-caption font-semibold text-red-300 transition hover:bg-red-400/15"
                 >
                   <Flag className="h-3.5 w-3.5" />
                   {t('ads.reportAd')}
@@ -319,7 +321,7 @@ export const SponsoredPostCard: React.FC<SponsoredPostCardProps> = ({
                   setHidden(true);
                   onDismissed?.();
                 }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[10.5px] font-medium text-[var(--nova-text-primary)]/35 transition hover:text-[var(--nova-text-primary)]/65"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 nova-caption font-medium text-[var(--nova-text-primary)]/35 transition hover:text-[var(--nova-text-primary)]/65"
               >
                 <Ban className="h-3.5 w-3.5" />
                 {t('ads.blockAdvertiser')}

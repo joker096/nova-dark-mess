@@ -32,14 +32,14 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
   return (
     <div className="w-full min-w-[270px] max-w-md select-none">
       {/* Header Badges */}
-      <div className="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-white/10 text-[10px]">
+      <div className="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-white/10 nova-caption">
         <div className="flex items-center gap-1.5 font-semibold text-[var(--nova-accent-color,#ff4e18)]">
           {poll.isQuiz ? (
             <HelpCircle className="w-3 h-3 text-amber-400" />
           ) : (
             <BarChart3 className="w-3 h-3" />
           )}
-          <span className="uppercase tracking-wider text-[9.5px]">
+          <span className="uppercase tracking-wider nova-caption">
             {poll.isQuiz
               ? t('poll.quiz', 'Quiz')
               : poll.isAnonymous
@@ -48,14 +48,14 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
           </span>
         </div>
         {poll.allowsMultiple && (
-          <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">
+          <span className="nova-caption px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">
             {t('poll.multipleAnswers', 'Multiple answers')}
           </span>
         )}
       </div>
 
       {/* Question */}
-      <h4 className="text-[13px] font-semibold text-[var(--nova-text-primary)] leading-snug mb-2.5">
+      <h4 className="text-[0.8125rem] font-semibold text-[var(--nova-text-primary)] leading-snug mb-2.5">
         {poll.question}
       </h4>
 
@@ -106,7 +106,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                 />
               )}
 
-              <div className="relative z-10 flex items-center justify-between gap-2 text-[10px]">
+              <div className="relative z-10 flex items-center justify-between gap-2 nova-caption">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   {/* Selector checkbox / radio / status icon */}
                   <div
@@ -138,7 +138,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
 
                 {/* Percentage & Vote Count */}
                 {hasVoted && (
-                  <div className="flex items-center gap-1 shrink-0 text-[10px] font-mono">
+                  <div className="flex items-center gap-1 shrink-0 nova-caption font-mono">
                     <span className="text-[var(--nova-text-primary)]/60">{option.votes}</span>
                     <span className="font-bold text-[var(--nova-text-primary)]">{percentage}%</span>
                   </div>
@@ -151,7 +151,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
 
       {/* Quiz explanation card */}
       {poll.isQuiz && hasVoted && poll.explanation && (
-        <div className="mb-2 p-2 rounded-xl bg-amber-900/20 border border-amber-500/30 text-amber-200 text-[10px]">
+        <div className="mb-2 p-2 rounded-xl bg-amber-900/20 border border-amber-500/30 text-amber-200 nova-caption">
           <div className="flex items-center gap-1 font-semibold text-amber-300 mb-0.5">
             <Lightbulb className="w-3 h-3" />
             <span>{t('poll.explanation', 'Explanation')}</span>
@@ -161,7 +161,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
       )}
 
       {/* Footer Details & Actions */}
-      <div className="flex items-center justify-between text-[10px] text-[var(--nova-text-primary)]/70 pt-1">
+      <div className="flex items-center justify-between nova-caption text-[var(--nova-text-primary)]/70 pt-1">
         <span>
           {t('poll.votesCount', {
             count: totalVotes,

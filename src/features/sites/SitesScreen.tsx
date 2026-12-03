@@ -69,7 +69,7 @@ const wizardModal = (
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Typography.Label className="text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.color')}</Typography.Label>
-                <input type="color" value={wizardForm.color} onChange={(e) => setWizardForm({ ...wizardForm, color: e.target.value })} className="w-full h-10 rounded-lg border-none bg-transparent cursor-pointer" />
+                <input type="color" value={wizardForm.color} onChange={(e) => setWizardForm({ ...wizardForm, color: e.target.value })} className="w-full h-11 rounded-lg border-none bg-transparent cursor-pointer" />
               </div>
               <div>
                 <Typography.Label className="text-[var(--nova-text-muted)] block mb-1">{t('sites.wizard.language')}</Typography.Label>
@@ -517,11 +517,11 @@ export default function SitesScreen({
         )}
         <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
           <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
-            <button onClick={onBack} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
+            <button onClick={onBack} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
             <Typography.Title size="md">{t('sites.title')}</Typography.Title>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
@@ -584,18 +584,18 @@ export default function SitesScreen({
       <>
       <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
         <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
-          <button onClick={() => { setSelectedSite(null); setView('sites'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
+          <button onClick={() => { setSelectedSite(null); setView('sites'); }} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
             <Typography.Title size="md" className="truncate flex-1">{selectedSite?.name}</Typography.Title>
-            <button onClick={openWizard} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.connectSite')}>
+            <button onClick={openWizard} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.connectSite')}>
               <Plus size={16} />
             </button>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
-              <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.analytics')}>
+              <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.analytics')}>
               <BarChart3 size={18} />
             </button>
           </header>
@@ -789,7 +789,7 @@ export default function SitesScreen({
     <>
       <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
         <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
-          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
+          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
             <ArrowLeft size={18} />
           </button>
           <div className="flex-1 min-w-0">
@@ -797,7 +797,7 @@ export default function SitesScreen({
             <Typography.Caption className="text-[var(--nova-text-tertiary)]">{online ? t('sites.online') : t('sites.offline')}</Typography.Caption>
           </div>
           {!online && <ShieldExclamation className="w-5 h-5 text-[var(--nova-text-tertiary)]" />}
-          <button onClick={() => setActionsOpen(!actionsOpen)} className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.threadActions')}>
+          <button onClick={() => setActionsOpen(!actionsOpen)} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.threadActions')}>
             <MoreVertical size={18} />
           </button>
           {actionsOpen && (

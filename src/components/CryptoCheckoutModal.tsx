@@ -76,21 +76,21 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/5 pb-3 shrink-0 p-4">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
               <DollarSign className="w-4 h-4" />
             </div>
             <div>
               <Typography.Title size="sm" as="h3" id="crypto-checkout-title" className="leading-tight">
                 {t('premium.cryptoTitle')}
               </Typography.Title>
-              <p className="text-[10px] text-[#828795]">
+              <p className="nova-caption text-[#828795]">
                 {t('premium.cryptoSubtitle')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -101,7 +101,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
           {/* Amount */}
           <div className="bg-[#1b1c28] border border-white/10 rounded-xl p-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] text-[#868b98]">{t('premium.amount')}</span>
+              <span className="nova-caption text-[#868b98]">{t('premium.amount')}</span>
               <span className="text-xs font-mono text-white/60">
                 ${(MIN_SUBSCRIPTION_COST / 100).toFixed(2)}
               </span>
@@ -110,11 +110,11 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
               <span className="text-[20px] font-bold text-white">
                 ${(MIN_SUBSCRIPTION_COST / 100).toFixed(2)}
               </span>
-              <span className="text-[11px] text-[#868b98]">USD {t('premium.sub30Days')}</span>
+              <span className="nova-caption text-[#868b98]">USD {t('premium.sub30Days')}</span>
             </div>
           </div>
 
-          <p className="text-[11px] text-[#868b98]">
+          <p className="nova-caption text-[#868b98]">
             {t('premium.cryptoSubtitle')}
           </p>
 
@@ -145,7 +145,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
           </NovaButton>
 
           {paid && (
-            <div className="mt-2 p-2 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] text-[11px] font-medium flex items-center gap-2">
+            <div className="mt-2 p-2 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] nova-caption font-medium flex items-center gap-2">
               <Check className="w-3 h-3" />
               {t('premium.paymentReceived')}
             </div>
@@ -153,7 +153,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
 
           {/* Manual license activation */}
           <div className="pt-2 border-t border-white/5 space-y-2">
-            <p className="text-[10px] text-[#868b98]">{t('premium.licensePrompt')}</p>
+            <p className="nova-caption text-[#868b98]">{t('premium.licensePrompt')}</p>
             <input
               type="text"
               value={licenseInput}
@@ -171,7 +171,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
               {activating ? t('premium.checking') : t('premium.activate')}
             </NovaButton>
             {activateMsg && (
-              <p className="text-[10px] text-red-400" role="alert" aria-live="assertive">
+              <p className="nova-caption text-red-400" role="alert" aria-live="assertive">
                 {activateMsg}
               </p>
             )}

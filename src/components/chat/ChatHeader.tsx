@@ -21,9 +21,8 @@ import { ChatMessage } from '../../types/messenger';
 import { PremiumFeature } from '../../hooks/usePremium';
 import { useLanguage } from '../../context/LanguageContext';
 import { ChatTheme } from './chatTheme';
-import { LazyMedia } from '../LazyMedia';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
-import { NovaIconButton } from '../../lib/ui';
+import { Avatar, NovaIconButton } from '../../lib/ui';
 import { getUnreadReactionNotificationCount } from '../../lib/notifications/reactionNotifications';
 
 interface ChatHeaderProps {
@@ -180,7 +179,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       actions.push({
         key: 'voice-call',
         label: t('chat.voiceCall'),
-        icon: <Phone className="w-[19px] h-[19px]" />,
+        icon: <Phone className="w-4 h-4" />,
         onClick: handleStartVoiceCall,
       });
     }
@@ -188,14 +187,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     actions.push({
       key: 'video-call',
       label: t('chat.videoCall'),
-      icon: <Video className="w-[19px] h-[19px]" />,
+      icon: <Video className="w-4 h-4" />,
       onClick: handleStartVideoCall,
     });
 
     actions.push({
       key: 'search',
       label: t('common.search'),
-      icon: <Search className="w-[19px] h-[19px]" />,
+      icon: <Search className="w-4 h-4" />,
       onClick: () => setIsSearchOpen(true),
     });
 
@@ -203,7 +202,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       actions.push({
         key: 'pinned',
         label: t('chat.pinnedMessages'),
-        icon: <Pin className="w-[19px] h-[19px]" />,
+        icon: <Pin className="w-4 h-4" />,
         onClick: () => setIsPinnedCarouselOpen((prev) => !prev),
         badge: pinnedMessages.length,
       });
@@ -219,7 +218,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     actions.push({
       key: 'info',
       label: isGroupChat ? t('chat.groupInfo') : t('chat.contactInfo'),
-      icon: <Users className="w-[18px] h-[18px]" />,
+      icon: <Users className="w-4 h-4" />,
       onClick: () => {
         onOpenMoreMenu?.();
         setIsMoreMenuOpen?.(true);
@@ -230,7 +229,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     actions.push({
       key: 'media',
       label: t('chat.mediaFilesLinks'),
-      icon: <ImageIcon className="w-[18px] h-[18px]" />,
+      icon: <ImageIcon className="w-4 h-4" />,
       badge: sharedMediaCount > 0 ? sharedMediaCount : undefined,
       onClick: () => setActiveHeaderTab(activeHeaderTab === 'gallery' ? 'chat' : 'gallery'),
     });
@@ -240,13 +239,13 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       actions.push({
         key: 'group-voice',
         label: t('chat.groupVoiceCall', { count: groupMembers.length + 1 }),
-        icon: <Phone className="w-[18px] h-[18px]" />,
+        icon: <Phone className="w-4 h-4" />,
         onClick: () => handleStartGroupCall('voice'),
       });
       actions.push({
         key: 'group-video',
         label: t('chat.groupVideoCall', { count: groupMembers.length + 1 }),
-        icon: <Video className="w-[18px] h-[18px]" />,
+        icon: <Video className="w-4 h-4" />,
         onClick: () => handleStartGroupCall('video'),
       });
     }
@@ -312,7 +311,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             {/* Match counter badge */}
             {searchQuery.trim() && (
-              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] shrink-0 font-semibold whitespace-nowrap">
+              <span className="nova-caption font-mono px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] shrink-0 font-semibold whitespace-nowrap">
                 {matchingMessages.length > 0
                   ? `${activeMatchIndex + 1}/${matchingMessages.length}`
                   : '0/0'}
@@ -380,15 +379,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenProfile}
-                className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden transition-all duration-200 cursor-pointer active:scale-95 shrink-0"
+                className="relative w-11 h-11 rounded-full transition-all duration-200 cursor-pointer active:scale-95 shrink-0"
                 aria-label={t('common.profile')}
               >
-                <LazyMedia
-                  src={profile.avatar}
-                  alt={profile.name}
-                  eager
-                  className="w-full h-full object-cover"
-                />
+                <Avatar src={profile.avatar} name={profile.name} size={40} />
                 {isTyping ? (
                   <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--nova-surface)] animate-pulse" />
                 ) : (
@@ -411,14 +405,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 }}
               >
                 <div className="flex items-center gap-1.5 max-w-full">
-                  <span className="font-semibold text-[13px] leading-tight text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
+                  <span className="font-semibold text-[0.9375rem] leading-tight text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
                     {profile.name}
                   </span>
                   {roomPeerCount > 0 && (
                     <span
                       data-testid="p2p-peer-count"
                       title={`P2P · ${roomPeerCount}`}
-                      className="hidden @min-[400px]:inline-flex px-1.5 py-px rounded-full text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 shrink-0"
+                      className="hidden @min-[400px]:inline-flex px-1.5 py-px rounded-full nova-caption font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 shrink-0"
                     >
                       P2P · {roomPeerCount}
                     </span>
@@ -430,19 +424,19 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   <div className="flex items-center gap-1 mt-0.5 select-none">
                     {typingActivity === 'recording' ? (
                       <>
-                        <Mic className="w-3 h-3 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
-                        <span className="text-[0.75rem] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
+                        <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
+                        <span className="text-xs leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
                           {t('common.recording')}
                         </span>
                       </>
                     ) : (
-                      <span className="text-[0.75rem] leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
+                      <span className="text-xs leading-tight font-medium text-[var(--nova-accent-color,#ff4e18)]">
                         {t('common.typing')}
                       </span>
                     )}
                   </div>
                 ) : (
-                  <span className="w-full max-w-[180px] sm:max-w-[260px] truncate text-[11px] leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
+                  <span className="w-full max-w-[180px] sm:max-w-xs truncate text-xs leading-tight text-[var(--nova-text-muted)] font-normal mt-0.5 select-none">
                     {profile.status}
                   </span>
                 )}
@@ -453,11 +447,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 type="button"
                 data-testid="e2ee-badge"
                 onClick={() => onOpenProtection?.()}
-                className="hidden @min-[380px]:inline-flex w-6 h-6 shrink-0 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 items-center justify-center transition cursor-pointer active:scale-95"
+                className="hidden @min-[380px]:inline-flex w-7 h-7 shrink-0 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 items-center justify-center transition cursor-pointer active:scale-95"
                 title={t('chat.e2eeBadgeTitle')}
                 aria-label={t('chat.e2eeCardTitle')}
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-4 h-4" />
               </button>
 
               {/* Header Menu Tabs: [ Chat | Gallery ] (shown on md+ or when Gallery is active) */}
@@ -471,7 +465,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   role="tab"
                   aria-selected={activeHeaderTab === 'chat'}
                   onClick={() => setActiveHeaderTab('chat')}
-                  className={`min-h-6 px-2 py-0.5 rounded-md text-[11px] font-medium transition cursor-pointer ${
+                  className={`min-h-6 px-2 py-0.5 rounded-md text-xs font-medium transition cursor-pointer ${
                     activeHeaderTab === 'chat'
                       ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm'
                       : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -485,16 +479,16 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   role="tab"
                   aria-selected={activeHeaderTab === 'gallery'}
                   onClick={() => setActiveHeaderTab('gallery')}
-                  className={`min-h-6 px-2 py-0.5 rounded-md text-[11px] font-medium transition cursor-pointer flex items-center gap-1 ${
+                  className={`min-h-6 px-2 py-0.5 rounded-md text-xs font-medium transition cursor-pointer flex items-center gap-1 ${
                     activeHeaderTab === 'gallery'
                       ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm'
                       : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                   }`}
                   aria-label={t('chat.tabGallery', { defaultValue: 'Gallery' })}
                 >
-                  <ImageIcon className="w-3 h-3" />
+                  <ImageIcon className="w-3.5 h-3.5" />
                   <span>{t('chat.tabGallery')}</span>
-                  <span className="text-[10px] opacity-80 font-mono">({sharedMediaCount})</span>
+                  <span className="nova-caption opacity-80 font-mono">({sharedMediaCount})</span>
                 </button>
               </div>
             </div>
@@ -538,7 +532,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             {/* Notification Bell */}
             <NovaIconButton
               label={t('chat.reactions', { defaultValue: 'Reactions' })}
-              icon={<Bell className="w-[19px] h-[19px]" />}
+              icon={<Bell className="w-4 h-4" />}
               size={36}
               variant="ghost"
               className="transition cursor-pointer active:scale-95"
@@ -584,10 +578,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                           handleStartVoiceCall();
                           setIsActionsMenuOpen(false);
                         }}
-                        className="sm:hidden w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                        className="sm:hidden w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[0.8125rem] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                         role="menuitem"
                       >
-                        <Phone className="w-[18px] h-[18px] text-[var(--nova-text-secondary)]" />
+                        <Phone className="w-4 h-4 text-[var(--nova-text-secondary)]" />
                         <span>{t('chat.voiceCall')}</span>
                       </button>
                     )}
@@ -597,10 +591,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         handleStartVideoCall();
                         setIsActionsMenuOpen(false);
                       }}
-                      className="sm:hidden w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                      className="sm:hidden w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[0.8125rem] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                       role="menuitem"
                     >
-                      <Video className="w-[18px] h-[18px] text-[var(--nova-text-secondary)]" />
+                      <Video className="w-4 h-4 text-[var(--nova-text-secondary)]" />
                       <span>{t('chat.videoCall')}</span>
                     </button>
 
@@ -613,15 +607,15 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                           action.onClick();
                           setIsActionsMenuOpen(false);
                         }}
-                        className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] font-medium hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer ${
+                        className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[0.8125rem] font-medium hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer ${
                           action.variant === 'danger' ? 'text-red-400' : 'text-[var(--nova-text-primary)]'
                         }`}
                         role="menuitem"
                       >
-                        <span className="w-[18px] h-[18px] flex items-center justify-center text-[var(--nova-text-secondary)]">{action.icon}</span>
+                        <span className="w-4 h-4 flex items-center justify-center text-[var(--nova-text-secondary)]">{action.icon}</span>
                         <span className="flex-1 text-left truncate">{action.label}</span>
                         {action.badge !== undefined && action.badge > 0 && (
-                          <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center">
+                          <span className="min-w-4 h-4 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] nova-caption font-bold flex items-center justify-center">
                             {action.badge}
                           </span>
                         )}
@@ -637,10 +631,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                             onOpenGroupMembers();
                             setIsActionsMenuOpen(false);
                           }}
-                          className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                          className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[0.8125rem] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                           role="menuitem"
                         >
-                          <Users className="w-[18px] h-[18px] text-[var(--nova-text-secondary)]" />
+                          <Users className="w-4 h-4 text-[var(--nova-text-secondary)]" />
                           <span>{t('chat.groupMembers')}</span>
                         </button>
                       </>
@@ -657,12 +651,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                             onOpenMoreMenu?.();
                             setIsActionsMenuOpen(false);
                           }}
-                          className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                          className="w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[0.8125rem] font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                           role="menuitem"
                         >
-                          <Users className="w-[18px] h-[18px] text-[var(--nova-text-secondary)]" />
+                          <Users className="w-4 h-4 text-[var(--nova-text-secondary)]" />
                           <span className="flex-1 text-left truncate">{t('chat.pendingRequests')}</span>
-                          <span className="min-w-[18px] h-[18px] px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[10px] font-bold flex items-center justify-center">
+                          <span className="min-w-4 h-4 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] nova-caption font-bold flex items-center justify-center">
                             {pendingJoinRequests.length}
                           </span>
                         </button>

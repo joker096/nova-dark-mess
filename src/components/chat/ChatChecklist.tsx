@@ -40,10 +40,10 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
     <div className={`bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2.5 shadow-sm ${className ?? ''}`}>
       {checklist.title && (
         <div className="mb-2">
-          <Typography.Overline className="block mb-1 text-[var(--nova-text-muted)]/80 text-[10px]">
+          <Typography.Overline className="block mb-1 text-[var(--nova-text-muted)]/80 nova-caption">
             {t('checklist.title', 'Checklist')}
           </Typography.Overline>
-          <Typography.Title size="sm" className="break-words text-[var(--nova-text-primary)] text-[12.5px]">
+          <Typography.Title size="sm" className="break-words text-[var(--nova-text-primary)] text-xs">
             {checklist.title}
           </Typography.Title>
         </div>
@@ -71,7 +71,7 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
               {item.checked ? <Check className="w-2 h-2 stroke-[2.5]" /> : <Square className="w-2 h-2 stroke-[1.5]" />}
             </button>
             <span
-              className={`text-[11px] break-words leading-snug min-w-0 transition-all ${
+              className={`nova-caption break-words leading-snug min-w-0 transition-all ${
                 item.checked
                   ? 'line-through text-[var(--nova-text-muted)]/70'
                   : 'text-[var(--nova-text-primary)]'
@@ -85,11 +85,11 @@ export const ChatChecklist: React.FC<ChatChecklistProps> = ({
 
       {totalCount > 0 && (
         <div className="mt-2 flex items-center justify-between">
-          <Typography.Caption className="text-[var(--nova-text-muted)] text-[10px]">
+          <Typography.Caption className="text-[var(--nova-text-muted)] nova-caption">
             {completedCount} / {totalCount}
           </Typography.Caption>
           {completedCount === totalCount && completedCount > 0 && (
-            <Typography.Label className="text-emerald-400 text-[10px] font-semibold">
+            <Typography.Label className="text-emerald-400 nova-caption font-semibold">
               {t('checklist.completed', 'Completed')}
             </Typography.Label>
           )}

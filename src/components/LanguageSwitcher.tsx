@@ -98,7 +98,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
         <span className="font-medium tracking-wide">{compact ? currentLang.code.toUpperCase() : (
                   <span className="flex flex-col items-start leading-tight">
                     <span>{currentLang.nativeName}</span>
-                    <span className="text-[10px] text-white/40">{currentLang.name}</span>
+                    <span className="nova-caption text-white/40">{currentLang.name}</span>
                   </span>
                 )}</span>
         <ChevronDown className={`w-3.5 h-3.5 text-white/45 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
@@ -111,7 +111,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
             style={menuStyle}
             className="z-[120] flex flex-col overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] rounded-xl bg-[#14151d]/98 border border-white/15 shadow-2xl shadow-black/70 backdrop-blur-xl py-1.5 animate-in fade-in zoom-in-95 duration-150"
           >
-            <div className="sticky top-0 shrink-0 bg-[#14151d]/98 px-3 py-1.5 text-[10px] font-bold text-white/45 uppercase tracking-wider border-b border-white/5 flex items-center gap-1.5">
+            <div className="sticky top-0 shrink-0 bg-[#14151d]/98 px-3 py-1.5 nova-caption font-bold text-white/45 uppercase tracking-wider border-b border-white/5 flex items-center gap-1.5">
               <Globe className="w-3 h-3 text-[var(--nova-accent-color)]" />
               Language / Мова
             </div>
@@ -134,7 +134,7 @@ export const LanguageSwitcher: React.FC<{ compact?: boolean }> = ({ compact = fa
                   <span className="text-base">{lang.flag}</span>
                   <div className="flex flex-col items-start leading-tight">
                     <span className="text-sm font-medium">{lang.nativeName}</span>
-                    <span className="text-[10px] text-white/40">{lang.name}</span>
+                    <span className="nova-caption text-white/40">{lang.name}</span>
                   </div>
                 </div>
                 {language === lang.code && <Check className="w-4 h-4 text-[var(--nova-accent-color)]" />}

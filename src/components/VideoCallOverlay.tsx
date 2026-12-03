@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconBlur as Blur, IconBlurOff as BlurOff, IconPlayerRecord as Record, IconPlayerStop as StopRecording, IconX as Close, IconScreenShare as ScreenShare, IconScreenShareOff as ScreenShareOff} from '@tabler/icons-react';
+import {IconArrowLeft as ArrowLeft, IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconBlur as Blur, IconBlurOff as BlurOff, IconPlayerRecord as Record, IconPlayerStop as StopRecording, IconX as Close, IconScreenShare as ScreenShare, IconScreenShareOff as ScreenShareOff} from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
@@ -396,7 +396,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
         {/* Top Info */}
         <div className="relative z-10 p-2 flex items-center justify-between">
-          <span className="text-[9.5px] font-mono text-[var(--nova-text-primary)]/90 bg-[var(--nova-canvas)]/60 backdrop-blur-md px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold">
+          <span className="nova-caption font-mono text-[var(--nova-text-primary)]/90 bg-[var(--nova-canvas)]/60 backdrop-blur-md px-1.5 py-0.5 rounded-md flex items-center gap-1 font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             {formatTime(callDuration)}
           </span>
@@ -416,10 +416,10 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
         {/* Bottom Contact Name and Quick Hangup */}
         <div className="absolute bottom-2 inset-x-2 z-10 flex items-center justify-between">
           <div className="truncate pr-1">
-            <p className="text-[10px] font-bold text-[var(--nova-text-primary)] truncate leading-tight">
+            <p className="nova-caption font-bold text-[var(--nova-text-primary)] truncate leading-tight">
               {name.split(' ')[0]}
             </p>
-            <p className="text-[8px] text-[var(--nova-text-primary)]/60 leading-none">
+            <p className="nova-caption text-[var(--nova-text-primary)]/60 leading-none">
               {isVoiceCall ? 'HD Audio' : 'HD 1080p'}
             </p>
           </div>
@@ -464,7 +464,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   setShowRecordingConsent(false);
                   setRecordingConsent(false);
                 }}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center"
+                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center"
                 title={t('common.cancel')}
               >
                 <Close className="w-4 h-4" />
@@ -567,7 +567,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
           showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
-        {/* Left: Minimize button & Encryption indicator */}
+        {/* Left: Back to chat & Minimize button & Encryption indicator */}
         <div className="flex items-center gap-2">
           {onMinimize && (
             <button
@@ -575,7 +575,20 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 e.stopPropagation();
                 onMinimize();
               }}
-              className="w-9 h-9 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 h-11 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
+              title={t('common.backToChat')}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="text-xs font-medium">{t('common.backToChat')}</span>
+            </button>
+          )}
+          {onMinimize && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onMinimize();
+              }}
+              className="w-11 h-11 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-95 cursor-pointer"
               title={t('settings.videoCall.minimizePiP')}
             >
               <Minimize className="w-4 h-4" />
@@ -583,7 +596,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
           )}
 
           <div
-            className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full text-[11px] text-[var(--nova-text-primary)]/80"
+            className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-primary)]/80"
             title={hidesIp ? t('chat.ipHiddenTitle') : t('chat.ipVisibleTitle')}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
@@ -613,7 +626,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
         {/* Right: Call Quality Indicators */}
         {callStatus === 'connected' && qualityStats && (
-          <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full text-[10px] text-[var(--nova-text-primary)]/80 font-mono">
+          <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-primary)]/80 font-mono">
             <Signal className="w-3 h-3 text-emerald-400" />
             <span className="text-emerald-300">{Math.round(qualityStats.sendBitrateBps / 1000)} kbps ↑</span>
             <span className="text-emerald-300">{Math.round(qualityStats.receiveBitrateBps / 1000)} kbps ↓</span>
@@ -628,9 +641,9 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
           </div>
         )}
         {callStatus === 'connected' && !qualityStats && (
-          <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full text-[11px] text-[var(--nova-text-primary)]/80">
+          <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-primary)]/80">
             <Signal className="w-3 h-3 text-emerald-400" />
-            <span className="font-mono text-[10px]">{isVoiceCall ? 'HD Audio' : '1080p 60fps'}</span>
+            <span className="font-mono nova-caption">{isVoiceCall ? 'HD Audio' : '1080p 60fps'}</span>
           </div>
         )}
         {isRecording && (
@@ -691,7 +704,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
               <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-[var(--nova-border-color)]/60 pointer-events-none" />
 
               {/* Camera facing label / Screen share indicator */}
-              <div className="absolute bottom-1 left-1.5 bg-[var(--nova-canvas)]/60 px-1 py-0.5 rounded text-[8px] font-mono text-[var(--nova-text-primary)]/80">
+              <div className="absolute bottom-1 left-1.5 bg-[var(--nova-canvas)]/60 px-1 py-0.5 rounded nova-caption font-mono text-[var(--nova-text-primary)]/80">
                 {isScreenSharing ? 'Screen Share' : cameraFacing === 'front' ? 'Front' : 'Back 0.5x'}
               </div>
 
@@ -710,11 +723,11 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
           ) : (
             /* Camera Off State */
             <div className="w-full h-full flex flex-col items-center justify-center p-2 bg-[var(--nova-canvas)]/90 text-[var(--nova-text-primary)]/60 text-center">
-              <div className="w-9 h-9 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center mb-1 text-[var(--nova-text-primary)]/40">
+              <div className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center mb-1 text-[var(--nova-text-primary)]/40">
                 <VideoOff className="w-4 h-4 text-[var(--nova-accent-color)]" />
               </div>
-              <span className="text-[10px] font-semibold text-[var(--nova-text-primary)]/70">Camera Off</span>
-              <span className="text-[8px] text-[var(--nova-text-primary)]/40 mt-0.5">
+              <span className="nova-caption font-semibold text-[var(--nova-text-primary)]/70">Camera Off</span>
+              <span className="nova-caption text-[var(--nova-text-primary)]/40 mt-0.5">
                 {isMicOn ? 'Mic on' : 'Mic muted'}
               </span>
             </div>
@@ -724,7 +737,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
       {/* FILTER NOTIFICATION PILL */}
       {activeFilter !== 'none' && (
-        <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full text-[10px] font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
+        <div className="absolute top-20 left-4 z-30 bg-black/50 backdrop-blur-md border border-[var(--nova-accent-color)]/40 px-2.5 py-1 rounded-full nova-caption font-semibold text-[var(--nova-accent-color)] flex items-center gap-1.5 animate-in fade-in">
           <Sparkles className="w-3 h-3" />
           <span>Filter: {activeFilter.toUpperCase()}</span>
         </div>

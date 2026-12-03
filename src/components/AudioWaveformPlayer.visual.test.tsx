@@ -45,7 +45,7 @@ describe('AudioWaveformPlayer visual snapshot', () => {
   it('renders circular play/pause button with accent bg', () => {
     const { container } = render(<AudioWaveformPlayer voiceNote={voiceNote} />);
     const btn = container.querySelector('button')!;
-    expect(btn.className).toContain('w-8 h-8 rounded-full');
+    expect(btn.className).toContain('w-11 h-11 rounded-full');
     expect(btn.className).toContain('bg-[var(--nova-surface-raised)]');
     expect(btn.className).toContain('text-[var(--nova-text-primary)]');
     expect(btn).toHaveAttribute('aria-label', 'a11y.playVoice');

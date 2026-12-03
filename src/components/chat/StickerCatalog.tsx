@@ -92,7 +92,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[10px] text-red-200 mb-3">
+        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 nova-caption text-red-200 mb-3">
           <span className="flex-1">{error}</span>
           <button
             type="button"
@@ -134,7 +134,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
               key={category}
               type="button"
               onClick={() => setSelectedCategory(category)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-medium shrink-0 border transition cursor-pointer ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-xl nova-caption font-medium shrink-0 border transition cursor-pointer ${
                 selectedCategory === category
                   ? 'border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/20 text-white'
                   : 'border-white/5 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
@@ -158,7 +158,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
         {filteredPacks.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center gap-2 py-8 text-white/40">
             <Package className="w-6 h-6" />
-            <span className="text-[11px] text-center">{t('stickers.catalogEmpty', 'No packs found')}</span>
+            <span className="nova-caption text-center">{t('stickers.catalogEmpty', 'No packs found')}</span>
           </div>
         ) : (
           filteredPacks.map((pack) => {
@@ -192,7 +192,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
                       <Typography.Caption className="text-white/50 truncate block">
                         {pack.description}
                       </Typography.Caption>
-                      <div className="flex items-center gap-2 mt-1.5 text-[9px] text-white/40">
+                      <div className="flex items-center gap-2 mt-1.5 nova-caption text-white/40">
                         <span>{pack.stickerCount} {t('stickers.stickers', 'stickers')}</span>
                         <span>·</span>
                         <span>{formatBytes(pack.sizeBytes || 0)}</span>
@@ -218,7 +218,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
                       type="button"
                       onClick={() => handleInstallPack(pack)}
                       disabled={isInstalled || isInstalling || isLocked}
-                      className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold transition cursor-pointer shrink-0 ${
+                      className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg nova-caption font-semibold transition cursor-pointer shrink-0 ${
                         isInstalled
                           ? 'bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 cursor-default'
                           : isInstalling
@@ -247,13 +247,13 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
                     {pack.tags.slice(0, 4).map((tag) => (
                       <span
                         key={tag}
-                        className="px-1.5 py-0.5 rounded text-[8px] bg-white/5 text-white/50 border border-white/10"
+                        className="px-1.5 py-0.5 rounded nova-caption bg-white/5 text-white/50 border border-white/10"
                       >
                         {tag}
                       </span>
                     ))}
                     {pack.tags.length > 4 && (
-                      <span className="px-1.5 py-0.5 rounded text-[8px] bg-white/5 text-white/40 border border-white/10">
+                      <span className="px-1.5 py-0.5 rounded nova-caption bg-white/5 text-white/40 border border-white/10">
                         +{pack.tags.length - 4}
                       </span>
                     )}
@@ -296,7 +296,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
                     {formatBytes(showPackDetails.sizeBytes || 0)}
                   </Typography.Caption>
                   {showPackDetails.isPremium && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 text-[10px] font-medium mt-1">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/30 text-amber-300 nova-caption font-medium mt-1">
                       <Lock className="w-2.5 h-2.5" />
                       {t('stickers.premium', 'Premium')}
                     </span>
@@ -310,7 +310,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
                 {showPackDetails.tags?.map((tag) => (
                   <span
                     key={tag}
-                    className="px-2 py-0.5 rounded-full bg-white/5 text-white/60 text-[9px] border border-white/10"
+                    className="px-2 py-0.5 rounded-full bg-white/5 text-white/60 nova-caption border border-white/10"
                   >
                     {tag}
                   </span>

@@ -89,7 +89,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition active:scale-95 cursor-pointer"
           aria-label={t('common.back')}
         >
           <ChevronLeft className="w-5 h-5" />
@@ -120,7 +120,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
           aria-label={t('documents.documentContent')}
         />
       </div>
-      <div className="border-t border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] px-5 py-3 text-[10px] text-[var(--nova-text-tertiary)]">
+      <div className="border-t border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] px-5 py-3 nova-caption text-[var(--nova-text-tertiary)]">
         {t('documents.e2eeNote')}
       </div>
     </div>

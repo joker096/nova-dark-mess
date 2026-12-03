@@ -1,5 +1,5 @@
-import { forwardRef, type HTMLAttributes, useState, useRef, useEffect } from 'react';
-import {IconSearch as Search, IconX as X} from '@tabler/icons-react';
+import { forwardRef, type HTMLAttributes, type ReactNode, useState, useRef, useEffect } from 'react';
+import { IconSearch as Search, IconX as X } from '@tabler/icons-react';
 
 interface NovaSearchFieldProps extends Omit<HTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   placeholder?: string;
@@ -11,6 +11,9 @@ interface NovaSearchFieldProps extends Omit<HTMLAttributes<HTMLInputElement>, 'o
   cancelLabel?: string;
   onCancel?: () => void;
   autoFocus?: boolean;
+  size?: 'sm' | 'md';
+  rightSlot?: ReactNode;
+  inputClassName?: string;
 }
 
 export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps>(
@@ -24,6 +27,9 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
     cancelLabel = 'Cancel',
     onCancel,
     autoFocus = false,
+    size = 'md',
+    rightSlot,
+    inputClassName,
     className,
     style,
     ...props
@@ -57,15 +63,15 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
       inputRef.current?.focus();
     };
 
+    const heightClass = size === 'sm' ? 'h-[var(--field-height-sm)]' : 'h-[var(--field-height-md)]';
+
     return (
       <div
         ref={wrapperRef}
-        className={`relative flex items-center bg-[var(--nova-surface-raised)] rounded-[var(--nova-radius-field)] transition-all duration-200 ${className ?? ''}`}
+        className={`relative flex items-center gap-1.5 bg-[var(--field-bg)] border border-[var(--field-border)] focus-within:border-[var(--field-border-focus)] focus-within:bg-[var(--field-bg-focus)] rounded-[var(--field-radius)] px-3 transition-all duration-[var(--motion-base)] ${heightClass} ${className ?? ''}`}
         style={style}
       >
-        <div className="absolute left-3 flex items-center justify-center pointer-events-none text-[var(--nova-text-secondary)]">
-          <Search className="w-5 h-5" aria-hidden="true" />
-        </div>
+        <Search className="w-3.5 h-3.5 shrink-0 pointer-events-none text-[var(--nova-text-secondary)]" aria-hidden="true" />
 
         <input
           ref={(el) => {
@@ -81,7 +87,8 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={placeholder}
-          className="w-full bg-transparent py-2.5 pl-10 pr-10 text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)] text-[16px] leading-[24px] outline-none"
+          data-inline-focus="true"
+          className={`min-w-0 flex-1 bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)] text-sm sm:text-base leading-snug outline-none ${inputClassName ?? ''}`}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
@@ -89,14 +96,16 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           {...props}
         />
 
+        {rightSlot}
+
         {value && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition-colors p-0.5"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition-colors cursor-pointer"
             aria-label="Clear search"
           >
-            <X className="w-5 h-5" />
+            <X className="w-3.5 h-3.5" />
           </button>
         )}
 
@@ -104,7 +113,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           <button
             type="button"
             onClick={onCancel}
-            className="ml-2 px-3 py-2 text-[16px] font-medium text-[var(--nova-brand-accent)] transition-colors hover:opacity-70"
+            className="ml-1 px-2 py-1 text-sm font-medium text-[var(--nova-brand-accent)] transition-colors hover:opacity-70 shrink-0 cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -117,12 +126,3 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
 NovaSearchField.displayName = 'NovaSearchField';
 
 export type { NovaSearchFieldProps };
-
-
-
-
-
-
-
-
-

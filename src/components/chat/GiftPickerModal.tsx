@@ -57,14 +57,14 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
       >
         <div className="flex items-center justify-between border-b border-[var(--nova-border-color)] pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-500 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-500 text-white">
               <Gift className="h-5 w-5" />
             </div>
             <div>
               <Typography.Title size="sm" as="h3" id="gift-picker-title" className="leading-tight">
                 {t('gift.pickTitle')}
               </Typography.Title>
-              <p className="text-[10px] text-[var(--nova-text-muted)]">{t('gift.pickSubtitle')}</p>
+              <p className="nova-caption text-[var(--nova-text-muted)]">{t('gift.pickSubtitle')}</p>
             </div>
           </div>
           <button
@@ -72,7 +72,7 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
             onClick={onClose}
             disabled={busy}
             aria-label={t('common.close')}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -103,7 +103,7 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
                   >
                     <div>
                       <div className="text-xs font-bold">{t('gift.days', { days: plan.days })}</div>
-                      <div className="text-[10px] text-[var(--nova-text-muted)]">
+                      <div className="nova-caption text-[var(--nova-text-muted)]">
                         {t('gift.premiumNote')}
                       </div>
                     </div>
@@ -139,7 +139,7 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
                     } disabled:cursor-not-allowed disabled:opacity-60`}
                   >
                     <span className="text-xl">{occasion.icon}</span>
-                    <span className="text-[11px] font-medium">{t(occasion.labelKey)}</span>
+                    <span className="nova-caption font-medium">{t(occasion.labelKey)}</span>
                   </button>
                 );
               })}
@@ -147,13 +147,13 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
           </div>
         </div>
 
-        <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-[var(--nova-text-muted)]">
+        <p className="flex items-start gap-1.5 nova-caption leading-relaxed text-[var(--nova-text-muted)]">
           <Lock className="mt-0.5 h-3 w-3 shrink-0" />
           {t('gift.encryptedNote')}
         </p>
 
         {error && (
-          <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-300">
+          <p role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 nova-caption text-rose-300">
             {error}
           </p>
         )}

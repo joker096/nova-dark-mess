@@ -88,13 +88,13 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/5 text-white/70 transition hover:bg-white/10 hover:text-white"
               aria-label={t('common.back')}
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
           ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-400">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-400">
               <Flag className="h-4 w-4" />
             </div>
           )}
@@ -102,7 +102,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
             <Typography.Title size="sm" as="h3" className="truncate">
               {submitted ? t('moderation.receivedTitle') : title}
             </Typography.Title>
-            <p className="truncate text-[10px] text-white/45">
+            <p className="truncate nova-caption text-white/45">
               {submitted
                 ? t('moderation.caseId', { id: submitted.id.slice(-8) })
                 : t('moderation.reportSubtitle')}
@@ -111,7 +111,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/5 text-white/60 transition hover:bg-white/10 hover:text-white"
             aria-label={t('common.close')}
           >
             <X className="h-4 w-4" />
@@ -122,7 +122,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
           <div className="space-y-4 overflow-y-auto p-5">
             <div className="flex flex-col items-center py-4 text-center">
               <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-400/10 text-emerald-400">
-                <ShieldCheck className="h-8 w-8" />
+                <ShieldCheck className="h-11 w-11" />
               </div>
               <p className="text-sm font-semibold text-white">{t('moderation.receivedBody')}</p>
               <p className="mt-2 max-w-xs text-xs leading-relaxed text-white/50">
@@ -130,12 +130,12 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
               </p>
             </div>
             {target.type === 'ad' && blockAdvertiser && (
-              <div className="flex items-start gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-[11px] text-white/70">
+              <div className="flex items-start gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3 nova-caption text-white/70">
                 <Ban className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-400" />
                 <span>{t('moderation.advertiserBlocked')}</span>
               </div>
             )}
-            <div className="rounded-2xl border border-amber-400/15 bg-amber-400/[0.06] p-3 text-[10.5px] leading-relaxed text-amber-100/70">
+            <div className="rounded-2xl border border-amber-400/15 bg-amber-400/[0.06] p-3 nova-caption leading-relaxed text-amber-100/70">
               {t('moderation.localOnly')}
             </div>
             <button
@@ -150,11 +150,11 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
           <>
             <div className="overflow-y-auto p-4 pb-2">
               {target.title && (
-                <p className="mb-3 line-clamp-2 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 text-[11px] text-white/55">
+                <p className="mb-3 line-clamp-2 rounded-xl border border-white/5 bg-white/[0.03] px-3 py-2 nova-caption text-white/55">
                   {target.title}
                 </p>
               )}
-              <p className="mb-3 text-[11px] font-medium text-white/55">
+              <p className="mb-3 nova-caption font-medium text-white/55">
                 {t('moderation.chooseReason')}
               </p>
               <div
@@ -171,7 +171,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setReason(item.id)}
-                      className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-[11.5px] transition ${
+                      className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2 text-left nova-caption transition ${
                         selected
                           ? 'border-[var(--nova-accent-color)]/60 bg-[var(--nova-accent-color)]/15 text-white'
                           : 'border-white/[0.07] bg-white/[0.035] text-white/65 hover:border-white/15 hover:bg-white/[0.06]'
@@ -190,7 +190,7 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                 })}
               </div>
 
-              <label className="mt-4 block text-[11px] font-medium text-white/55" htmlFor="report-details">
+              <label className="mt-4 block nova-caption font-medium text-white/55" htmlFor="report-details">
                 {t('moderation.detailsLabel')}
               </label>
               <textarea
@@ -199,9 +199,9 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                 onChange={(event) => setDetails(event.target.value.slice(0, 500))}
                 placeholder={t('moderation.detailsPlaceholder')}
                 rows={3}
-                className="mt-1.5 w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[12px] text-white placeholder:text-white/25 outline-none focus:border-[var(--nova-accent-color)]/50"
+                className="mt-1.5 w-full resize-none rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs text-white placeholder:text-white/25 outline-none focus:border-[var(--nova-accent-color)]/50"
               />
-              <div className="mt-1 flex items-center justify-between text-[10px] text-white/30">
+              <div className="mt-1 flex items-center justify-between nova-caption text-white/30">
                 <span>{t('moderation.detailsHint')}</span>
                 <span className="tabular-nums">{details.length}/500</span>
               </div>
@@ -224,17 +224,17 @@ export const ReportSheet: React.FC<ReportSheetProps> = ({ target, onClose, onSub
                     {blockAdvertiser && <X className="h-3 w-3" />}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-[11.5px] font-medium text-white/80">
+                    <span className="block nova-caption font-medium text-white/80">
                       {t('moderation.blockAdvertiser')}
                     </span>
-                    <span className="block text-[10px] text-white/40">
+                    <span className="block nova-caption text-white/40">
                       {t('moderation.blockAdvertiserHint')}
                     </span>
                   </span>
                 </button>
               )}
 
-              <div className="mt-3 flex items-start gap-2 rounded-xl bg-white/[0.03] px-3 py-2 text-[10px] leading-relaxed text-white/40">
+              <div className="mt-3 flex items-start gap-2 rounded-xl bg-white/[0.03] px-3 py-2 nova-caption leading-relaxed text-white/40">
                 <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400/70" />
                 <span>{t('moderation.falseReportWarning')}</span>
               </div>

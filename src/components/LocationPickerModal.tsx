@@ -137,14 +137,14 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
             {mode === 'live' ? (
               <div className="relative flex items-center justify-center">
                 <span className="absolute w-12 h-12 rounded-full bg-emerald-500/30 animate-ping" />
-                <span className="absolute w-8 h-8 rounded-full bg-emerald-500/50 animate-pulse" />
+                <span className="absolute w-11 h-11 rounded-full bg-emerald-500/50 animate-pulse" />
                 <div className="w-6 h-6 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-lg shadow-emerald-500/50">
                   <Radio className="w-3.5 h-3.5 text-white" />
                 </div>
               </div>
             ) : (
               <div className="relative flex flex-col items-center animate-bounce">
-                <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
+                <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60">
                   <MapPin className="w-4 h-4 text-white" />
                 </div>
                 <div className="w-2 h-2 rounded-full bg-[var(--nova-accent-color,#ff4e18)] mt-0.5" />
@@ -155,7 +155,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
               <p className="text-xs font-semibold text-white truncate max-w-[200px]">
                 {mode === 'live' ? 'Broadcasting live location' : selectedPlace.title}
               </p>
-              <p className="text-[10px] text-white/50">{selectedPlace.address}</p>
+              <p className="nova-caption text-white/50">{selectedPlace.address}</p>
             </div>
           </div>
         </div>
@@ -187,7 +187,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-emerald-300/70 pt-1">
+            <p className="nova-caption text-emerald-300/70 pt-1">
               {t(
                 'location.liveSecurityNote',
                 'Participants in this chat will be able to see your real-time GPS coordinates until the timer expires.'
@@ -235,7 +235,7 @@ export const LocationPickerModal: React.FC<LocationPickerModalProps> = ({
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-white truncate">{place.title}</p>
-                        <p className="text-[10px] text-white/50 truncate">{place.address}</p>
+                        <p className="nova-caption text-white/50 truncate">{place.address}</p>
                       </div>
                     </div>
                     {isSelected && <Check className="w-4 h-4 text-[var(--nova-accent-color,#ff4e18)] stroke-[3]" />}

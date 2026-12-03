@@ -344,11 +344,23 @@ describe('ProfileScreen - inline field editing', () => {
     expect(screen.queryByText('Discarded')).toBeNull();
   });
 
-  it('copies the handle to the clipboard', async () => {
+  it('does not show handle copy button for other contacts', () => {
     renderProfile('katie');
-    fireEvent.click(screen.getByRole('button', { name: 'common.copy' }));
+    expect(screen.queryByRole('button', { name: 'common.copy' })).toBeNull();
+  });
+
+  it('copies the handle to the clipboard for own profile', async () => {
+    securityState.identity = {
+      signingPublicKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+      fingerprint: 'ABCDEF0123456789',
+    };
+    renderProfile();
+    const handleRow = screen.getByText('profile.handle').closest('div')!.parentElement!.parentElement!;
+    const handle = within(handleRow).getByText(/^nova:\/\//).textContent;
+    const copyButton = within(handleRow).getByRole('button', { name: 'common.copy' });
+    fireEvent.click(copyButton);
     await waitFor(() => {
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('nova://katie_rogers');
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(handle);
     });
   });
 });
@@ -463,8 +475,17 @@ describe('ProfileScreen - contact options', () => {
 });
 
 describe('ProfileScreen - QR and security modals', () => {
-  it('generates a real QR code and closes with Escape', async () => {
+  it('does not show QR code button for other contacts', () => {
     renderProfile('katie');
+    expect(screen.queryByTitle('common.contact')).toBeNull();
+  });
+
+  it('generates a real QR code for own profile and closes with Escape', async () => {
+    securityState.identity = {
+      signingPublicKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+      fingerprint: 'ABCDEF0123456789',
+    };
+    renderProfile();
     await act(async () => {
       fireEvent.click(screen.getByTitle('common.contact'));
       await Promise.resolve();

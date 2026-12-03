@@ -15,6 +15,7 @@ import {
   NovaTooltip,
   NovaBadge,
   Typography} from './lib/ui';
+import { useFocusVisible } from './lib/accessibility';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -181,6 +182,7 @@ export default function App() {
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
   // is absent rather than merely inert.
   const botsEnabled = NOVA_BOTS;
+  useFocusVisible();
   const botSessionRef = useRef<typeof botSession | null>(null);
   const getBotSession = useCallback(() => {
     if (!botSessionRef.current) botSessionRef.current = botSession;
@@ -547,6 +549,7 @@ export default function App() {
         // No previous view recorded (e.g. top-level tab or deep link):
         // fall back to the chats list instead of doing nothing.
         setCurrentScreen('chats');
+        setActiveBottomTab('chats');
         return h;
       }
       const prev = h[h.length - 1];
@@ -555,6 +558,12 @@ export default function App() {
       setActiveProfileId(prev.profileId);
       setActiveChannelId(prev.channelId);
       setCurrentScreen(prev.screen);
+      // Keep mobile bottom nav in sync with the restored screen.
+      if (prev.screen === 'chats' || prev.screen === 'chat') setActiveBottomTab('chats');
+      else if (prev.screen === 'channel') setActiveBottomTab('channels');
+      else if (prev.screen === 'anonymous' || prev.screen === 'contacts') setActiveBottomTab('contacts');
+      else if (prev.screen === 'profile') setActiveBottomTab('profile');
+      else if (prev.screen === 'saved' || prev.screen === 'documents') setActiveBottomTab('saved');
       return h.slice(0, -1);
     });
   }, []);
@@ -1126,6 +1135,16 @@ return () => {
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         );
+      case 'saved':
+        return (
+          <SavedMessagesScreen
+            onBack={goBack}
+            onOpenChat={(chatId) => {
+              goBack();
+              navigate('chat', { chatId });
+            }}
+          />
+        );
       case 'analytics':
         return <AnalyticsScreen onBack={goBack} />;
       case 'sites':
@@ -1211,9 +1230,26 @@ return () => {
       {/* ======================================================== */}
 
       {/* Left Navigation Rail (Desktop Only) */}
-      <aside role="navigation" aria-label={t('common.mainNavigation')} className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl">
+      <aside role="navigation" aria-label={t('common.mainNavigation')} className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl relative">
+        {/* Animated active indicator */}
+        <div
+          className="absolute left-0 top-0 w-full h-full pointer-events-none"
+          aria-hidden="true"
+        >
+          <div
+            className="absolute left-2 w-1 rounded-r-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)]"
+            style={{
+              top: [
+                isDesktopChatActive ? '4.5rem' : '',
+                isDesktopChannelActive ? '7.5rem' : '',
+                isDesktopContactsActive ? '13.5rem' : '',
+              ].find(Boolean) || '4.5rem',
+              height: '2.5rem',
+            }}
+          />
+        </div>
         {/* Primary Navigation Icons */}
-        <div className="flex flex-col items-center gap-2.5 w-full px-2">
+        <div className="flex flex-col items-center gap-2.5 w-full px-2 relative z-10">
           {/* Chats tab */}
           <NovaTooltip label={t('common.chats')}>
           <button
@@ -1309,7 +1345,7 @@ return () => {
           {/* User Avatar with Status indicator */}
           <button
             onClick={() => openProfile(account.id)}
-            className="w-10 h-10 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
+            className="w-11 h-11 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
             aria-label={`${account.displayName} (Online)`}
           >
@@ -1517,7 +1553,7 @@ return () => {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
+              <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
                 <Users className="w-5 h-5" />
               </div>
               <div className="min-w-0">

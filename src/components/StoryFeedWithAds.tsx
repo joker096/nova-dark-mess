@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import type { Story } from '../types/messenger';
 import type { AdCampaign } from '../lib/ads/types';
+import { ADS_ENABLED } from '../lib/features';
 import { StoryViewer } from './StoryViewer';
 import { StoryAdCard } from './StoryAdCard';
 import {
@@ -133,6 +134,20 @@ export const StoryFeedWithAds: React.FC<StoryFeedWithAdsProps> = ({
       );
     }
   };
+
+  if (!ADS_ENABLED) {
+    return (
+      <StoryViewer
+        stories={stories}
+        initialIndex={initialIndex}
+        onClose={onClose}
+        onViewed={onViewed}
+        onDelete={onDelete}
+        onToggleReaction={onToggleReaction}
+        now={now}
+      />
+    );
+  }
 
   return <>{renderCurrentItem()}</>;
 };

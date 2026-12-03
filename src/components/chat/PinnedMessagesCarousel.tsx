@@ -52,7 +52,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                 Pinned Messages
               </span>
               {pinnedMessages.length > 0 && (
-                <span className="text-[10px] text-white/50 px-1.5 py-0.2 rounded-full bg-white/5 font-mono">
+                <span className="nova-caption text-white/50 px-1.5 py-0.2 rounded-full bg-white/5 font-mono">
                   {currentPinIndex + 1}/{pinnedMessages.length}
                 </span>
               )}
@@ -96,7 +96,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
             >
               <div className="flex items-start gap-2.5 min-w-0 flex-1">
                 {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                  <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                  <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-white/10">
                     <LazyMedia
                       src={currentPinnedMsg.images[0]!}
                       alt=""
@@ -104,25 +104,25 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                     />
                   </div>
                 ) : currentPinnedMsg.voiceNote ? (
-                  <div className="w-9 h-9 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                  <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                     <Mic className="w-4 h-4" />
                   </div>
                 ) : (
-                  <div className="w-9 h-9 rounded-lg bg-[#252836] border border-white/5 flex items-center justify-center text-xs font-bold text-white/80 shrink-0">
+                  <div className="w-11 h-11 rounded-lg bg-[#252836] border border-white/5 flex items-center justify-center text-xs font-bold text-white/80 shrink-0">
                     {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                   </div>
                 )}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#ff4e18)]">
+                    <span className="nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)]">
                       {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                     </span>
-                    <span className="text-[10px] text-white/40">
+                    <span className="nova-caption text-white/40">
                       {currentPinnedMsg.time}
                     </span>
                     {currentPinnedMsg.pinnedNote && (
-                      <span className="text-[10px] text-white/50 truncate hidden sm:inline">
+                      <span className="nova-caption text-white/50 truncate hidden sm:inline">
                         · {currentPinnedMsg.pinnedNote}
                       </span>
                     )}
@@ -144,7 +144,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                 >
                   <PinOff className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] font-medium group-hover:underline flex items-center gap-0.5">
+                <span className="nova-caption text-[var(--nova-accent-color,#ff4e18)] font-medium group-hover:underline flex items-center gap-0.5">
                   Jump
                 </span>
               </div>

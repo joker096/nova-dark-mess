@@ -324,15 +324,15 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
   const getDocTypeBadge = (type: string, t: (key: string) => string) => {
     switch (type) {
       case 'pdf':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">{t('fileTypes.pdf')}</span>;
+        return <span className="px-1.5 py-0.5 rounded nova-caption font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">{t('fileTypes.pdf')}</span>;
       case 'doc':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">{t('fileTypes.doc')}</span>;
+        return <span className="px-1.5 py-0.5 rounded nova-caption font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">{t('fileTypes.doc')}</span>;
       case 'sheet':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">{t('fileTypes.xls')}</span>;
+        return <span className="px-1.5 py-0.5 rounded nova-caption font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">{t('fileTypes.xls')}</span>;
       case 'zip':
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30">{t('fileTypes.zip')}</span>;
+        return <span className="px-1.5 py-0.5 rounded nova-caption font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30">{t('fileTypes.zip')}</span>;
       default:
-        return <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-zinc-500/20 text-zinc-300 border border-zinc-500/30">{t('fileTypes.file')}</span>;
+        return <span className="px-1.5 py-0.5 rounded nova-caption font-bold bg-zinc-500/20 text-zinc-300 border border-zinc-500/30">{t('fileTypes.file')}</span>;
     }
   };
 
@@ -342,18 +342,18 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         {/* Header */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#171824]/90">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Paperclip className="w-4 h-4" />
             </div>
             <div>
               <Typography.Title size="md" as="h3" className="leading-tight">{t('fileSelection.attachTitle')}</Typography.Title>
-              <p className="text-[11px] text-[#8e93a0]">{t('fileSelection.attachSubtitle')}</p>
+              <p className="nova-caption text-[#8e93a0]">{t('fileSelection.attachSubtitle')}</p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition cursor-pointer"
+            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition cursor-pointer"
             title={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -455,10 +455,10 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                       </div>
 
                       <div>
-                        <p className="text-[11px] font-semibold text-white truncate leading-tight">
+                        <p className="nova-caption font-semibold text-white truncate leading-tight">
                           {img.title}
                         </p>
-                        <p className="text-[9.5px] text-white/70 font-mono mt-0.5">
+                        <p className="nova-caption text-white/70 font-mono mt-0.5">
                           {img.size} • {img.dimensions}
                         </p>
                       </div>
@@ -482,7 +482,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
                         <FileText className="w-5 h-5 text-[var(--nova-accent-color)]" />
                       </div>
                       <div className="min-w-0">
@@ -492,7 +492,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                           </p>
                           {getDocTypeBadge(doc.type, t)}
                         </div>
-                        <p className="text-[10.5px] text-[#868b98] mt-0.5">
+                        <p className="nova-caption text-[#868b98] mt-0.5">
                           {doc.size} • Modified {doc.date}
                         </p>
                       </div>
@@ -528,7 +528,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
           />
 
           <div className="flex items-center justify-between gap-2">
-            <div className="text-[11px] text-[#8e93a0] truncate">
+            <div className="nova-caption text-[#8e93a0] truncate">
               {selectedImageIds.length > 0 ? (
                 <span className="text-[var(--nova-accent-color)] font-semibold">
                   {t('fileSelection.selectedPhotos', { count: selectedImageIds.length })}

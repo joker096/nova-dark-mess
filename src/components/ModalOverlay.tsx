@@ -40,7 +40,7 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
       ref={overlayRef}
       tabIndex={-1}
       onClick={closeOnOverlayClick ? onClose : undefined}
-      className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-200 ${className}`}
+      className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex items-center justify-center animate-in fade-in duration-[var(--motion-enter)] will-change-transform will-change-opacity ${className}`}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel || defaultAriaLabel}
@@ -51,10 +51,10 @@ export const ModalOverlay: React.FC<ModalOverlayProps> = ({
             e.stopPropagation();
             onClose();
           }}
-          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white text-base hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]"
+          className="absolute top-[calc(env(safe-area-inset-top,0px)+1rem)] right-[calc(env(safe-area-inset-right,0px)+1rem)] z-[60] w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white text-base hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)] border border-white/20 shadow-lg"
           aria-label={t('common.close')}
         >
-          <X className="w-5 h-5" />
+          <X className="w-6 h-6" />
         </button>
       )}
       <div
@@ -212,7 +212,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onPrev?.();
               }}
-              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
               aria-label={t('common.previous')}
             >
               <ChevronLeft className="w-5 h-5" />
@@ -224,7 +224,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onDownload();
               }}
-              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
               aria-label={t('common.download') || 'Download'}
             >
               <Download className="w-5 h-5" />
@@ -237,7 +237,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   e.stopPropagation();
                   onZoomOut?.();
                 }}
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
                 aria-label={t('common.zoomOut') || 'Zoom out'}
               >
                 <Minimize className="w-5 h-5" />
@@ -247,7 +247,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   e.stopPropagation();
                   onZoomIn?.();
                 }}
-                className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
                 aria-label={t('common.zoomIn') || 'Zoom in'}
               >
                 <Maximize className="w-5 h-5" />
@@ -260,7 +260,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onNext?.();
               }}
-              className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
               aria-label={t('common.next')}
             >
               <ChevronRight className="w-5 h-5" />

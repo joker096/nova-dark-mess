@@ -1,8 +1,9 @@
 import { forwardRef } from 'react';
 import type { HTMLAttributes } from 'react';
-import {IconX as X} from '@tabler/icons-react';
+import { IconX as X } from '@tabler/icons-react';
 import { ModalOverlay } from '../../components/ModalOverlay';
 import { FocusTrap } from '../../lib/accessibility/FocusTrap';
+import { NovaIconButton } from './NovaIconButton';
 interface NovaModalProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onClose'> {
   isOpen: boolean;
   onClose: () => void;
@@ -21,18 +22,15 @@ const MAX_WIDTH_CONFIG: Record<string, string> = {
 };
 
 const MODAL_CONTENT =
-  'bg-[var(--nova-surface)]/[0.95] backdrop-blur-xl border border-[var(--nova-border)] rounded-2xl shadow-[var(--nova-shadow-2)] flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200';
+  'w-full bg-[var(--nova-surface)]/[0.95] backdrop-blur-xl border border-[var(--nova-border)] rounded-2xl shadow-[var(--nova-shadow-2)] flex flex-col max-h-[90dvh] overflow-hidden animate-in zoom-in-95 duration-[var(--motion-enter)] will-change-transform will-change-opacity';
 
 const MODAL_HEADER =
-  'flex items-center justify-between px-6 py-4 border-b border-[var(--nova-border-strong)]';
+  'flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[var(--nova-border-strong)] shrink-0';
 
 const MODAL_TITLE =
-  'text-lg font-semibold text-[var(--nova-text-primary)]';
+  'text-base sm:text-lg font-semibold text-[var(--nova-text-primary)] truncate';
 
-const MODAL_CLOSE =
-  'w-8 h-8 rounded-full bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]';
-
-const MODAL_BODY = 'flex-1 overflow-y-auto p-6';
+const MODAL_BODY = 'flex-1 overflow-y-auto p-4 sm:p-6 pb-[max(1rem,var(--nova-safe-bottom))]';
 
 export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
   ({
@@ -59,7 +57,7 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
         <FocusTrap active={isOpen} autoFocus={true} restoreFocus={true}>
           <div
             ref={ref}
-            className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]} flex flex-col`}
+            className={`${MODAL_CONTENT} ${MAX_WIDTH_CONFIG[maxWidth]}`}
             aria-labelledby={title ? 'nova-modal-title' : undefined}
           >
             {(title || showCloseButton) && (
@@ -70,17 +68,16 @@ export const NovaModal = forwardRef<HTMLDivElement, NovaModalProps>(
                   <span aria-hidden="true" />
                 )}
                 {showCloseButton && (
-                  <button
-                    type="button"
+                  <NovaIconButton
+                    label="Close modal"
+                    icon={<X />}
+                    size={36}
+                    variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       onClose();
                     }}
-                    className={MODAL_CLOSE}
-                    aria-label="Close modal"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  />
                 )}
               </div>
             )}

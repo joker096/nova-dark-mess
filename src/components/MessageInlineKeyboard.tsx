@@ -95,7 +95,7 @@ export const MessageInlineKeyboard: React.FC<MessageInlineKeyboardProps> = ({
                 {revealed !== null && revealed === action && action !== '' && (
                   <span
                     role="status"
-                    className="absolute -top-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-[#1e202a] px-2 py-1 text-[10px] text-white/70 shadow-lg"
+                    className="absolute -top-6 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-[#1e202a] px-2 py-1 nova-caption text-white/70 shadow-lg"
                   >
                     {isCallback ? t('bot.callbackAction', { defaultValue: 'Sends: {{action}}', action }) : action}
                   </span>

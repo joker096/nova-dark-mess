@@ -237,7 +237,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
       {/* Circular Play/Pause Button */}
       <button
         onClick={togglePlay}
-        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-sm ${
+        className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-sm ${
           isMe
             ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white shadow-[var(--nova-accent-color)]/20'
             : 'bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] shadow-sm'
@@ -252,7 +252,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
       </button>
 
       {/* Waveform Bars & Time Info */}
-      <div className="flex min-w-0 max-w-[240px] flex-1 flex-col justify-center">
+      <div className="flex min-w-0 max-w-xs flex-1 flex-col justify-center">
         {/* Interactive Waveform Bar Visualizer */}
         <div
           className="flex items-end gap-[1.5px] h-5 cursor-pointer group"
@@ -293,7 +293,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         </div>
 
         {/* Time Progress and Total Duration */}
-        <div className="mt-1 flex items-center justify-between gap-2 px-0.5 font-mono text-[var(--nova-text-muted)] text-[10px]">
+        <div className="mt-1 flex items-center justify-between gap-2 px-0.5 font-mono text-[var(--nova-text-muted)] nova-caption">
           <span className="whitespace-nowrap text-[var(--nova-text-secondary)]">
             {isPlaying || currentTime > 0
               ? formatTime(currentTime)
@@ -310,7 +310,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         <button
           type="button"
           onClick={cycleSpeed}
-          className="min-w-5 min-h-5 px-1 py-0.5 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 border border-[var(--nova-border-subtle)] text-[9px]"
+          className="min-w-5 min-h-5 px-1 py-0.5 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0 border border-[var(--nova-border-subtle)] nova-caption"
           title={t('a11y.playbackSpeed')}
           aria-label={t('a11y.playbackSpeed')}
         >

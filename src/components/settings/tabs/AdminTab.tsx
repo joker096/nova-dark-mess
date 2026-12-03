@@ -351,7 +351,7 @@ export const AdminTab: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderIcon className="w-8 h-8 animate-spin text-[var(--nova-accent-color)]" />
+        <LoaderIcon className="w-11 h-11 animate-spin text-[var(--nova-accent-color)]" />
       </div>
     );
   }
@@ -405,7 +405,7 @@ export const AdminTab: React.FC = () => {
                 label={t('admin.orgId')}
                 value={org.id}
                 icon={<FingerprintIcon className="w-4 h-4" />}
-                badge={<Typography.Caption className="text-[var(--nova-text-muted)]">{t('admin.copyToClipboard')}</Typography.Caption}
+                badge={<Typography.Caption className="text-[var(--nova-text-muted)]">{t('admin.copyToClipboard')}</Typography.Caption>}
                 onClick={() => navigator.clipboard.writeText(org.id)}
               />
               <SettingsRow
@@ -525,7 +525,7 @@ export const AdminTab: React.FC = () => {
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-semibold"
+                    className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-semibold"
                   >
                     {member.name.charAt(0).toUpperCase()}
                   </div>
@@ -540,13 +540,13 @@ export const AdminTab: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className="px-2 py-1 rounded-full text-[10px] font-semibold"
+                    className="px-2 py-1 rounded-full nova-caption font-semibold"
                     style={{ backgroundColor: `${ROLE_COLORS[member.role]}20`, color: ROLE_COLORS[member.role] }}
                   >
                     {member.role}
                   </span>
                   <span
-                    className="px-2 py-1 rounded-full text-[10px] font-semibold"
+                    className="px-2 py-1 rounded-full nova-caption font-semibold"
                     style={{
                       backgroundColor: member.status === 'active' ? '#34c75920' : member.status === 'invited' ? '#ff950020' : '#ff3b3020',
                       color: member.status === 'active' ? '#34c759' : member.status === 'invited' ? '#ff9500' : '#ff3b30',
@@ -834,7 +834,7 @@ export const AdminTab: React.FC = () => {
                       {new Date(log.timestamp).toLocaleString()}
                     </td>
                     <td className="py-2 px-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]">
+                      <span className="px-2 py-0.5 rounded nova-caption bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]">
                         {AUDIT_ACTION_LABELS[log.action] || log.action}
                       </span>
                     </td>
@@ -944,7 +944,7 @@ export const AdminTab: React.FC = () => {
                 className="flex items-center justify-between rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
+                  <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
                     <ClockIcon className="w-5 h-5" />
                   </div>
                   <div>
@@ -1012,7 +1012,7 @@ export const AdminTab: React.FC = () => {
                 className="flex items-center justify-between rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500">
+                  <div className="w-11 h-11 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500">
                     <GavelIcon className="w-5 h-5" />
                   </div>
                   <div>

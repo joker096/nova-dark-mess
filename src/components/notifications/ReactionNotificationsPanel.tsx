@@ -76,14 +76,14 @@ export const ReactionNotificationsPanel: React.FC<ReactionNotificationsPanelProp
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Bell className="w-4 h-4" />
             </div>
             <div>
               <Typography.Title size="lg" as="h2" className="tracking-tight">
                 {t('reactionNotifications.title', { defaultValue: 'Reactions' })}
               </Typography.Title>
-              <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--nova-text-muted)]">
                 {t('reactionNotifications.subtitle', { defaultValue: 'New reactions to your messages' })}
               </p>
             </div>
@@ -116,7 +116,7 @@ export const ReactionNotificationsPanel: React.FC<ReactionNotificationsPanelProp
             <div className="flex flex-col items-center justify-center h-full text-white/40 text-sm">
               <Bell className="w-16 h-16 mb-4 text-white/20" />
               <p className="text-center">{t('reactionNotifications.empty', { defaultValue: 'No reactions yet' })}</p>
-              <p className="text-[11px] text-white/30 mt-1 text-center max-w-xs">
+              <p className="nova-caption text-white/30 mt-1 text-center max-w-xs">
                 {t('reactionNotifications.emptyDesc', { defaultValue: 'When someone reacts to your messages, you\'ll see them here' })}
               </p>
             </div>
@@ -137,11 +137,11 @@ export const ReactionNotificationsPanel: React.FC<ReactionNotificationsPanelProp
                         <p className="font-medium text-sm text-[var(--nova-text-primary)] truncate">
                           {notification.reactorName}
                         </p>
-                        <span className="text-[11px] text-[var(--nova-text-muted)]">
+                        <span className="nova-caption text-[var(--nova-text-muted)]">
                           {t('reactionNotifications.reactedToYourMessage', { defaultValue: 'reacted to your message' })}
                         </span>
                       </div>
-                      <p className="text-[12px] text-[var(--nova-text-secondary)] truncate">
+                      <p className="text-xs text-[var(--nova-text-secondary)] truncate">
                         {formatNotificationTime(notification.timestamp, (key, opts) => t(key, opts as { defaultValue?: string }))}
                       </p>
                     </div>

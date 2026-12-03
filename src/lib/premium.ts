@@ -1,4 +1,5 @@
 import { getGiftPlan } from './gifts';
+import { PAYMENTS_ENABLED, SURVIVAL_MODE } from './features';
 import type { GiftPlanId } from '../types/messenger';
 import { usePremiumStore } from '@/hooks/usePremiumStore';
 import { getStore, type PremiumState } from '@/lib/state';
@@ -133,9 +134,10 @@ export function isPremium(): boolean {
     const payload = license ? parseStoredLicense(license) : null;
     if (payload) {
       const verifiedAt = parseInt(readStorage(PREMIUM_VERIFIED_AT_KEY) || '0', 10);
-      const isWithinGrace =
-        isNaN(verifiedAt) || Date.now() - verifiedAt <= LICENSE_GRACE_MS;
       const notExpired = Date.now() <= payload.exp + LICENSE_GRACE_MS;
+      const isWithinGrace =
+        isNaN(verifiedAt) || Date.now() - verifiedAt <= LICENSE_GRACE_MS ||
+        (SURVIVAL_MODE && notExpired);
       if (!notExpired) {
         clearLicense();
         return false;
@@ -465,6 +467,7 @@ export interface CheckoutResult {
 
 export async function checkoutPremium(options: CheckoutOptions = {}): Promise<CheckoutResult> {
   if (isPremium()) return { ok: true };
+  if (!PAYMENTS_ENABLED) return { ok: false, error: 'payments_disabled' };
   const started = await startPremiumCheckout();
   if (!started) return { ok: false, error: 'checkout unavailable' };
   const opened = openPaymentUrl(started.url);
@@ -485,6 +488,7 @@ export async function checkoutPremium(options: CheckoutOptions = {}): Promise<Ch
 }
 
 export async function createPremiumCheckout(options: CheckoutOptions = {}): Promise<CheckoutResult> {
+  if (!PAYMENTS_ENABLED) return { ok: false, error: 'payments_disabled' };
   const started = await startPremiumCheckout();
   if (!started) return { ok: false, error: 'checkout unavailable' };
   const opened = openPaymentUrl(started.url);

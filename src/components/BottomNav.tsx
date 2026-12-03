@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconUserCheck as UserCheck, IconBookmark as Bookmark } from '@tabler/icons-react';
-import { Typography } from '../lib/ui';
+import { NovaIconButton } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
 import type { BottomTab } from '../types/navigation';
@@ -42,6 +42,64 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const fabMenuRef = useRef<HTMLDivElement>(null);
   const folderStripRef = useRef<HTMLDivElement>(null);
   const [folderEdges, setFolderEdges] = useState({ start: false, end: false });
+
+  // Swipe navigation between tabs
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!touchStartRef.current) return;
+    const touch = e.touches[0];
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    
+    // Only handle horizontal swipes (horizontal > vertical)
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+      e.preventDefault();
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStartRef.current) return;
+    
+    // The actual swipe detection happens in onTouchEnd on the container
+    touchStartRef.current = null;
+  };
+
+  const handleTabSwipe = (e: React.TouchEvent) => {
+    if (!touchStartRef.current) return;
+    
+    const touch = e.changedTouches[0];
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    
+    // Only trigger on horizontal swipe with sufficient distance
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      const currentIndex = tabs.findIndex(t => t.id === activeTab);
+      if (currentIndex === -1) return;
+      
+      let newIndex = currentIndex;
+      if (deltaX < 0 && currentIndex < tabs.length - 1) {
+        newIndex = currentIndex + 1; // Swipe left -> next tab
+      } else if (deltaX > 0 && currentIndex > 0) {
+        newIndex = currentIndex - 1; // Swipe right -> previous tab
+      }
+      
+      if (newIndex !== currentIndex) {
+        onTabChange(tabs[newIndex].id);
+        // Haptic feedback on tab switch
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(10);
+        }
+      }
+    }
+    touchStartRef.current = null;
+  };
 
   const tabs = [
     { id: 'chats' as const, icon: MessageSquare, label: t('common.chats'), unread: unreadChats },
@@ -134,9 +192,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             onNewChat?.();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
             <UserPlus className="w-4 h-4" />
           </div>
           <span>{t('chats.newChat', { defaultValue: 'New Chat' })}</span>
@@ -148,9 +206,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             onNewChat?.();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
             <Users className="w-4 h-4" />
           </div>
           <span>{t('chats.newGroup', { defaultValue: 'New Group' })}</span>
@@ -162,9 +220,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             onNewChannel?.();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
             <Megaphone className="w-4 h-4" />
           </div>
           <span>{t('chats.newChannel', { defaultValue: 'New Channel' })}</span>
@@ -176,9 +234,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             document.getElementById('vcf-file-input')?.click();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
             <Upload className="w-4 h-4" />
           </div>
           <span>{t('contacts.import', { defaultValue: 'Import VCF' })}</span>
@@ -190,10 +248,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             moveFabToOtherSide();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-xs font-semibold text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
           aria-label={t('chats.fabOtherSide', { defaultValue: 'Move button to the other side' })}
         >
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
             <Hand className="w-4 h-4" />
           </div>
           <span>
@@ -247,7 +305,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     selectChatFolder(folder.id);
                     if (activeTab !== 'chats') onTabChange('chats');
                   }}
-                  className={`shrink-0 inline-flex items-center rounded-full px-3 py-1.5 transition active:scale-95 cursor-pointer min-h-[32px] ${
+                  className={`shrink-0 inline-flex items-center rounded-full px-3 py-1.5 transition active:scale-95 cursor-pointer min-h-[44px] ${
                     isActive
                       ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/25'
                       : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
@@ -255,32 +313,30 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   aria-pressed={isActive}
                   aria-label={unread > 0 ? `${folder.name}: ${unread} ${t('chats.unreadCount')}` : folder.name}
                 >
-                  <Typography.Label>{folder.name}</Typography.Label>
+                  <span className="text-xs font-medium leading-tight">{folder.name}</span>
                   {unread > 0 && (
-                    <Typography.Overline
+                    <span
                       data-testid={`folder-unread-${folder.id}`}
                       aria-hidden="true"
-                      className={`ml-1 inline-flex min-w-[16px] items-center justify-center rounded-full px-1 leading-[16px] ${
+                      className={`ml-1.5 inline-flex min-w-[1.125rem] h-[1.125rem] items-center justify-center rounded-full px-1 nova-caption font-bold leading-none tabular-nums ${
                         isActive
                           ? 'bg-[var(--nova-on-accent)] text-[var(--nova-accent-color)]'
                           : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                       }`}
                     >
                       {unread > 99 ? '99+' : unread}
-                    </Typography.Overline>
+                    </span>
                   )}
                 </button>
               );
             })}
-            <button
-              type="button"
+            <NovaIconButton
+              label={t('foldersObj.addAnother', { defaultValue: 'Manage folders' })}
+              icon={<FolderPlus />}
+              size={32}
+              variant="subtle"
               onClick={requestFolderManager}
-              className="shrink-0 w-8 h-8 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--nova-on-accent)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] flex items-center justify-center transition active:scale-95 cursor-pointer"
-              aria-label={t('foldersObj.addAnother', { defaultValue: 'Manage folders' })}
-              title={t('foldersObj.title', { defaultValue: 'Chat Folders' })}
-            >
-              <FolderPlus className="w-4 h-4" />
-            </button>
+            />
           </div>
           {folderEdges.start && (
             <div
@@ -303,48 +359,50 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-around h-16 px-3">
+        <div
+          ref={tabsRef}
+          className="relative grid grid-cols-5 items-center h-[58px] px-1"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTabSwipe}
+        >
+          {/* Animated active tab indicator */}
+          <div
+            className="absolute bottom-0 left-0 h-[3px] w-1/5 rounded-t-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)] will-change-transform"
+            style={{
+              transform: `translateX(${tabs.findIndex(t => t.id === activeTab) * 100}%)`,
+            }}
+            aria-hidden="true"
+          />
           {tabs.map((tab, index) => {
             const isActive = activeTab === tab.id;
-            const isCenter = index === 2; // Center position (channels)
-
-            if (isCenter) {
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onTabChange(tab.id)}
-                  className={`relative flex flex-col items-center justify-center gap-1 px-3 py-2 transition-all duration-200 cursor-pointer min-h-[44px] ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
-                  aria-label={tab.label}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  <tab.icon className={`w-6 h-6 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-                  <Typography.Caption className={`${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</Typography.Caption>
-                  {tab.unread > 0 && (
-                    <Typography.Overline className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-sm">
-                      {tab.unread > 99 ? '99+' : tab.unread}
-                    </Typography.Overline>
-                  )}
-                </button>
-              );
-            }
-
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => onTabChange(tab.id)}
-                className={`relative flex flex-col items-center justify-center gap-1 px-3 py-2 transition-all duration-200 cursor-pointer min-h-[44px] ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
+                className={`relative flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition-colors duration-150 cursor-pointer min-h-[44px] min-w-0 ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
                 aria-label={tab.label}
                 aria-current={isActive ? 'page' : undefined}
+                onMouseDown={(e) => {
+                  // Ripple effect
+                  const ripple = document.createElement('span');
+                  ripple.className = 'absolute inset-0 rounded-full bg-[var(--nova-accent-color)]/20 animate-in fade-in zoom-in-95 duration-300 pointer-events-none';
+                  e.currentTarget.appendChild(ripple);
+                  setTimeout(() => ripple.remove(), 300);
+                }}
               >
-                <tab.icon className={`w-6 h-6 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-                <Typography.Caption className={`${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)]'}`}>{tab.label}</Typography.Caption>
-                {tab.unread > 0 && (
-                  <Typography.Overline className="absolute -top-1 -right-1 w-5 h-5 min-w-[18px] rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-sm">
-                    {tab.unread > 99 ? '99+' : tab.unread}
-                  </Typography.Overline>
-                )}
+                <span className="relative inline-flex items-center justify-center">
+                  <tab.icon className={`w-5 h-5 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+                  {tab.unread > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] nova-caption font-bold leading-none tabular-nums flex items-center justify-center shadow-sm">
+                      {tab.unread > 99 ? '99+' : tab.unread}
+                    </span>
+                  )}
+                </span>
+                <span className={`max-w-full truncate nova-caption leading-tight ${isActive ? 'font-semibold text-[var(--nova-accent-color)]' : 'font-medium text-[var(--nova-text-secondary)]'}`}>
+                  {tab.label}
+                </span>
               </button>
             );
           })}

@@ -19,12 +19,12 @@ interface ErrorStateProps {
 }
 
 const ERROR_DEFAULTS: Record<ErrorType, { icon: React.ReactNode; titleKey: string; messageKey: string }> = {
-  generic: { icon: <IconAlertCircle className="w-8 h-8" />, titleKey: 'errorState.generic.title', messageKey: 'errorState.generic.message' },
-  network: { icon: <IconWifiOff className="w-8 h-8" />, titleKey: 'errorState.network.title', messageKey: 'errorState.network.message' },
-  permission: { icon: <IconAlertCircle className="w-8 h-8" />, titleKey: 'errorState.permission.title', messageKey: 'errorState.permission.message' },
-  'not-found': { icon: <IconAlertCircle className="w-8 h-8" />, titleKey: 'errorState.notFound.title', messageKey: 'errorState.notFound.message' },
-  server: { icon: <IconServerOff className="w-8 h-8" />, titleKey: 'errorState.server.title', messageKey: 'errorState.server.message' },
-  auth: { icon: <IconAlertCircle className="w-8 h-8" />, titleKey: 'errorState.auth.title', messageKey: 'errorState.auth.message' },
+  generic: { icon: <IconAlertCircle className="w-11 h-11" />, titleKey: 'errorState.generic.title', messageKey: 'errorState.generic.message' },
+  network: { icon: <IconWifiOff className="w-11 h-11" />, titleKey: 'errorState.network.title', messageKey: 'errorState.network.message' },
+  permission: { icon: <IconAlertCircle className="w-11 h-11" />, titleKey: 'errorState.permission.title', messageKey: 'errorState.permission.message' },
+  'not-found': { icon: <IconAlertCircle className="w-11 h-11" />, titleKey: 'errorState.notFound.title', messageKey: 'errorState.notFound.message' },
+  server: { icon: <IconServerOff className="w-11 h-11" />, titleKey: 'errorState.server.title', messageKey: 'errorState.server.message' },
+  auth: { icon: <IconAlertCircle className="w-11 h-11" />, titleKey: 'errorState.auth.title', messageKey: 'errorState.auth.message' },
 };
 
 export function ErrorState({

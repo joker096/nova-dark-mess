@@ -159,7 +159,7 @@ export const ChecklistCreateModal: React.FC<ChecklistCreateModalProps> = ({
                       value={item.text}
                       onChange={(e) => updateItem(item.id, e.target.value)}
                       placeholder={t('checklist.itemPlaceholder', { defaultValue: 'Add item...' })}
-                      className="flex-1 bg-transparent border-none text-white text-[12px] placeholder-white/30 focus:outline-none"
+                      className="flex-1 bg-transparent border-none text-white text-xs placeholder-white/30 focus:outline-none"
                     />
                     <button
                       type="button"

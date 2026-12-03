@@ -234,7 +234,7 @@ export const NatTraversalDashboard: React.FC<NatTraversalDashboardProps> = ({
         <NovaCard className="p-4" variant="outline">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                 <Signal className="w-4 h-4 text-[var(--nova-accent-color)]" />
               </div>
               <Typography.Caption className="text-[var(--nova-text-muted)]">
@@ -255,7 +255,7 @@ export const NatTraversalDashboard: React.FC<NatTraversalDashboardProps> = ({
         <NovaCard className="p-4" variant="outline">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-success)]/20 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-success)]/20 flex items-center justify-center">
                 <Check className="w-4 h-4 text-[var(--nova-success)]" />
               </div>
               <Typography.Caption className="text-[var(--nova-text-muted)]">
@@ -276,7 +276,7 @@ export const NatTraversalDashboard: React.FC<NatTraversalDashboardProps> = ({
         <NovaCard className="p-4" variant="outline">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-warning)]/20 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-warning)]/20 flex items-center justify-center">
                 <Activity className="w-4 h-4 text-[var(--nova-warning)]" />
               </div>
               <Typography.Caption className="text-[var(--nova-text-muted)]">
@@ -297,7 +297,7 @@ export const NatTraversalDashboard: React.FC<NatTraversalDashboardProps> = ({
         <NovaCard className="p-4" variant="outline">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                 <Gauge className="w-4 h-4 text-[var(--nova-accent-color)]" />
               </div>
               <Typography.Caption className="text-[var(--nova-text-muted)]">
@@ -322,7 +322,7 @@ export const NatTraversalDashboard: React.FC<NatTraversalDashboardProps> = ({
         <NovaCard variant="outline" className="p-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                 <Wifi className="w-4 h-4 text-[var(--nova-accent-color)]" />
               </div>
               <Typography.Title size="sm">{t('dashboard.nat.connectionStatus', 'Connection Status')}</Typography.Title>
@@ -350,7 +350,7 @@ export const NatTraversalDashboard: React.FC<NatTraversalDashboardProps> = ({
         <NovaCard variant="outline" className="p-4">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                 <Server className="w-4 h-4 text-[var(--nova-accent-color)]" />
               </div>
               <Typography.Title size="sm">{t('dashboard.nat.iceServers', 'ICE Servers')}</Typography.Title>

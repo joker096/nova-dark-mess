@@ -516,7 +516,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
           )}
 
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-mono font-semibold text-[var(--nova-text-secondary)] block">
+            <span className="nova-caption font-mono font-semibold text-[var(--nova-text-secondary)] block">
               {stagedVideoNote.duration} • Round video
             </span>
           </div>
@@ -632,14 +632,14 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
             {/* Slide guidance / locked label */}
             {isPushToTalkRef.current && !isLocked ? (
               <div
-                className={`text-[10px] font-medium flex items-center gap-1 transition-opacity shrink-0 ${
+                className={`nova-caption font-medium flex items-center gap-1 transition-opacity shrink-0 ${
                   isCanceling ? 'text-red-400 font-bold' : 'text-[var(--nova-text-primary)]/60'
                 }`}
               >
                 <span>{isCanceling ? t('videoMemo.releaseToCancel', 'Release to cancel') : t('videoMemo.slideToCancelShort', '‹ cancel · lock ↑')}</span>
               </div>
             ) : (
-              <span className={`text-[10.5px] font-medium shrink-0 flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
+              <span className={`nova-caption font-medium shrink-0 flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
                 {isLocked && <Lock className="w-3 h-3" />}
                 {isLocked ? t('videoMemo.locked', 'Locked') : t('videoMemo.recording')}
               </span>

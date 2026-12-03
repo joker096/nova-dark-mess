@@ -135,12 +135,12 @@ export const VoiceTranscription = forwardRef<VoiceTranscriptionHandle, VoiceTran
       <div className="bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-color)] rounded-2xl shadow-2xl overflow-hidden max-w-md w-full mx-4 animate-in slide-in-from-bottom-2 duration-200">
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-color)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
               <Mic className="w-5 h-5 text-[var(--nova-accent-color)]" />
             </div>
             <div>
               <h3 className="font-semibold text-[var(--nova-text-primary)]">{t('voiceTranscription.title')}</h3>
-              <p className="text-[12px] text-[var(--nova-text-muted)]">{t('voiceTranscription.subtitle')}</p>
+              <p className="text-xs text-[var(--nova-text-muted)]">{t('voiceTranscription.subtitle')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -166,7 +166,7 @@ export const VoiceTranscription = forwardRef<VoiceTranscriptionHandle, VoiceTran
         {showSettings && (
           <div className="p-4 border-b border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/50 space-y-4">
             <div>
-              <label className="block text-[12px] text-[var(--nova-text-muted)] mb-2">{t('voiceTranscription.language')}</label>
+              <label className="block text-xs text-[var(--nova-text-muted)] mb-2">{t('voiceTranscription.language')}</label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
@@ -178,7 +178,7 @@ export const VoiceTranscription = forwardRef<VoiceTranscriptionHandle, VoiceTran
               </select>
             </div>
             <div>
-              <label className="block text-[12px] text-[var(--nova-text-muted)] mb-2">{t('voiceTranscription.model')}</label>
+              <label className="block text-xs text-[var(--nova-text-muted)] mb-2">{t('voiceTranscription.model')}</label>
               <select
                 value={model}
                 onChange={(e) => setModel(e.target.value)}
@@ -196,12 +196,12 @@ export const VoiceTranscription = forwardRef<VoiceTranscriptionHandle, VoiceTran
           {!result && !isTranscribing && !error && (
             <div className="text-center py-8">
               <div className="w-16 h-16 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center mx-auto mb-4">
-                <Mic className="w-8 h-8 text-[var(--nova-text-muted)]" />
+                <Mic className="w-11 h-11 text-[var(--nova-text-muted)]" />
               </div>
               <p className="text-[var(--nova-text-secondary)]">{t('voiceTranscription.readyToTranscribe')}</p>
-              <p className="text-[12px] text-[var(--nova-text-muted)] mt-1">{t('voiceTranscription.clickToStart')}</p>
+              <p className="text-xs text-[var(--nova-text-muted)] mt-1">{t('voiceTranscription.clickToStart')}</p>
               {!available && (
-                <p className="text-[11px] text-amber-400 mt-2">{t('voiceTranscription.fallbackMode')}</p>
+                <p className="nova-caption text-amber-400 mt-2">{t('voiceTranscription.fallbackMode')}</p>
               )}
             </div>
           )}
@@ -218,7 +218,7 @@ export const VoiceTranscription = forwardRef<VoiceTranscriptionHandle, VoiceTran
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="text-[12px] text-[var(--nova-text-muted)] text-center">{progress}%</p>
+              <p className="text-xs text-[var(--nova-text-muted)] text-center">{progress}%</p>
               <button
                 onClick={handleCancel}
                 className="w-full px-4 py-2 rounded-lg bg-red-950/50 border border-red-500/30 text-red-400 hover:bg-red-950/70 text-sm mx-auto max-w-xs"
@@ -250,7 +250,7 @@ export const VoiceTranscription = forwardRef<VoiceTranscriptionHandle, VoiceTran
                   <TextIcon className="w-5 h-5 text-[var(--nova-accent-color)] shrink-0 mt-0.5" />
                   <p className="text-[var(--nova-text-primary)] text-sm leading-relaxed flex-1">{result.text}</p>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-[var(--nova-text-muted)]">
+                <div className="flex items-center gap-2 nova-caption text-[var(--nova-text-muted)]">
                   {result.language && (
                     <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--nova-overlay-weak)]">
                       <Languages className="w-3 h-3" />

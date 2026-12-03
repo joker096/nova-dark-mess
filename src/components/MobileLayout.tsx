@@ -50,7 +50,7 @@ const ChatScreen = lazy(() => import('./ChatScreen').then((m) => ({ default: m.C
 const AnonymousMessengerScreen = lazy(() => import('./AnonymousMessengerScreen').then((m) => ({ default: m.AnonymousMessengerScreen })));
 const ChannelScreen = lazy(() => import('./ChannelScreen').then((m) => ({ default: m.ChannelScreen })));
 const _ProfileScreen = lazy(() => import('./ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
-const SettingsModalTabbed = lazy(() => import('./SettingsModalTabbed').then((m) => ({ default: m.SettingsModalTabbed })));
+const SettingsModalOptimized = lazy(() => import('./SettingsModalOptimized').then((m) => ({ default: m.SettingsModalOptimized })));
 const ContactsScreen = lazy(() => import('./ContactsScreen').then((m) => ({ default: m.ContactsScreen })));
 
 const _AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
@@ -195,7 +195,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         );
       case 'profile':
         return (
-          <SettingsModalTabbed
+          <SettingsModalOptimized
             isOpen={true}
             onClose={() => onSetActiveBottomTab('chats')}
             onOpenAnalytics={onOpenAnalytics}

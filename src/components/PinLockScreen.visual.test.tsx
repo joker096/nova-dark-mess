@@ -74,9 +74,9 @@ describe('PinLockScreen visual snapshot', () => {
 
   it('renders lock icon chip with accent color', () => {
     render(<PinLockScreen onUnlock={vi.fn()} />);
-    const chip = findByClass(document, 'w-10 h-10 rounded-full')!;
+    const chip = findByClass(document, 'w-11 h-11 rounded-full')!;
     expect(chip.className).toContain('border-[var(--nova-accent-color)]/30');
-    expect(chip.className).toContain('w-10 h-10 rounded-full');
+    expect(chip.className).toContain('w-11 h-11 rounded-full');
     expect(chip.querySelector('svg')).toBeTruthy();
   });
 

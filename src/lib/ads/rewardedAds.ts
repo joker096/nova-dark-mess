@@ -13,6 +13,7 @@
 
 import type { FromMiniAppMessage, ToMiniAppMessage } from '../bots/miniApp';
 import { earnStars, starsToUsd } from '../rewards/stars';
+import { ADS_ENABLED } from '../features';
 
 const REWARDED_AD_DAILY_LIMIT = 5;
 const REWARDED_AD_COOLDOWN_MS = 60_000; // 1 min between ads
@@ -43,6 +44,7 @@ export interface RewardedAdResult {
 
 /** Check if user can view another rewarded ad today. */
 export function canShowRewardedAd(): boolean {
+  if (!ADS_ENABLED) return false;
   try {
     const today = new Date().toDateString();
     const raw = localStorage.getItem(REWARDED_DAILY_KEY);
@@ -96,6 +98,9 @@ export async function handleRewardedAdRequest(
   postMessage: (msg: ToMiniAppMessage) => boolean,
   config?: Partial<RewardedAdConfig>
 ): Promise<RewardedAdResult> {
+  if (!ADS_ENABLED) {
+    return { completed: false, rewardStars: 0, error: 'ads disabled' };
+  }
   if (!canShowRewardedAd()) {
     return { completed: false, rewardStars: 0, error: 'Daily limit reached or cooldown active' };
   }
@@ -153,7 +158,7 @@ function showRewardedAdModal(config: {
         <!-- Header -->
         <div class="flex items-center justify-between p-4 border-b border-white/10">
           <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-[#ff4e18]/20 flex items-center justify-center">
+            <div class="w-11 h-11 rounded-full bg-[#ff4e18]/20 flex items-center justify-center">
               <svg class="w-5 h-5 text-[#ff4e18]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9zm-9 0a1 1 0 011-1h.01a1 1 0 110 2H13a1 1 0 01-1-1z"></path></svg>
             </div>
             <span class="text-white font-semibold">Рекламное видео</span>

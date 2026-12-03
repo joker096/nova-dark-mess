@@ -428,7 +428,7 @@ function GiftShelfItem({ gift, series, onClick, onCopyCode, onShare }: { gift: C
           className="w-full h-full object-cover"
         />
         <div className="absolute top-1 right-1">
-          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8px] font-semibold bg-gradient-to-r ${getRarityColor(series.rarity)} text-white`}>
+          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full nova-caption font-semibold bg-gradient-to-r ${getRarityColor(series.rarity)} text-white`}>
             <Star className="w-2.5 h-2.5" />
             {getRarityLabel(series.rarity).slice(0, 3)}
           </span>
@@ -436,7 +436,7 @@ function GiftShelfItem({ gift, series, onClick, onCopyCode, onShare }: { gift: C
       </div>
       <div className="text-center w-full">
         <div className="font-medium text-white truncate">{series.name}</div>
-        <div className="text-[10px] text-white/50 truncate">#{gift.serialNumber} / {series.totalSupply}</div>
+        <div className="nova-caption text-white/50 truncate">#{gift.serialNumber} / {series.totalSupply}</div>
       </div>
       <div className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity mt-1">
         <button

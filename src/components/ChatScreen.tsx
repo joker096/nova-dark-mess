@@ -3185,16 +3185,39 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
   );
 
+  // Ref to track latest reaction state for race-condition-free toggling
+  const reactionStateRef = useRef<Map<string, Map<string, boolean>>>(new Map());
+
+  // Keep ref in sync with optimisticReactions
+  useEffect(() => {
+    const map = new Map<string, Map<string, boolean>>();
+    optimisticReactions.forEach(msg => {
+      const emojiMap = new Map<string, boolean>();
+      msg.reactions?.forEach(r => {
+        if (r.fromMe) emojiMap.set(r.emoji, true);
+      });
+      if (emojiMap.size > 0) map.set(msg.id, emojiMap);
+    });
+    reactionStateRef.current = map;
+  }, [optimisticReactions]);
+
   const handleSelectReaction = (msgId: string, emoji: string) => {
-    // Read current reaction state from optimisticReactions (which is the source of truth for pending reactions)
-    const currentMsg = optimisticReactions.find((m) => m.id === msgId) ?? messages.find((m) => m.id === msgId);
-    const existingReaction = currentMsg?.reactions?.find((r) => r.emoji === emoji);
+    // Use ref for latest state to avoid race conditions with rapid clicks
+    const myReactions = reactionStateRef.current.get(msgId);
+    const hasReacted = myReactions?.get(emoji) ?? false;
+    
+    // Optimistically update ref immediately
+    const newMap = new Map(reactionStateRef.current);
+    const emojiMap = new Map(myReactions || []);
+    emojiMap.set(emoji, !hasReacted);
+    newMap.set(msgId, emojiMap);
+    reactionStateRef.current = newMap;
     
     startTransition(() => {
       updateReactionOptimistic({ type: 'reaction', msgId, emoji });
     });
 
-    if (existingReaction && existingReaction.fromMe) {
+    if (hasReacted) {
       triggerPinnedToast(`Removed reaction ${emoji}`);
     } else {
       triggerPinnedToast(`Reacted ${emoji}`);
@@ -4242,7 +4265,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const isRead = status === 'read';
     return (
       <span
-        className="flex items-center gap-1.5 text-[10px] font-mono select-none"
+        className="flex items-center gap-1.5 nova-caption font-mono select-none"
         title={
           isError
             ? t('common.failed')
@@ -4265,12 +4288,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             aria-label={`${t('common.retry')}: ${msg.text ?? ''}`}
           >
             <Refresh className="w-3 h-3" />
-            <span className="text-[0.6875rem]">{t('common.retry')}</span>
+            <span className="nova-caption">{t('common.retry')}</span>
           </button>
         ) : isSending ? (
           <span className="inline-flex items-center text-[var(--nova-text-muted)] animate-in fade-in duration-150">
             <Clock className="w-3 h-3 animate-pulse" />
-            <span className="text-[0.6875rem] pl-0.5">{t('common.sending')}</span>
+            <span className="nova-caption pl-0.5">{t('common.sending')}</span>
           </span>
         ) : (
           <>
@@ -4382,7 +4405,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           <button
             type="button"
             onClick={handleUndoDelete}
-            className="rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] cursor-pointer"
+            className="rounded-full px-2 py-0.5 nova-caption font-bold uppercase tracking-wide text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] cursor-pointer"
           >
             {t('common.undo')}
           </button>
@@ -4457,13 +4480,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           {/* QUICK SEARCH KEYWORD CHIPS (when search is open) */}
       {isSearchOpen && (
         <div className="px-3 -mt-1 mb-2 shrink-0 z-20 flex items-center gap-1.5 animate-in slide-in-from-top-1 fade-in" data-testid="quick-search-chips">
-          <span className="text-[10px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">{t('message.suggested')}</span>
+          <span className="nova-caption text-[var(--nova-text-muted)] shrink-0 font-medium pl-1">{t('message.suggested')}</span>
           <div ref={quickSearchChipsRef} className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
             {QUICK_SEARCH_CHIPS.map((chip) => (
               <button
                 key={chip}
                 onClick={() => setSearchQuery(chip)}
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition cursor-pointer shrink-0 ${
+                className={`px-2.5 py-0.5 rounded-full nova-caption font-medium transition cursor-pointer shrink-0 ${
                   searchQuery.toLowerCase() === chip.toLowerCase()
                     ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)]'
                     : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
@@ -4512,14 +4535,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* End-to-end encryption status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
                 <Lock className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
                   {t('chat.e2eeEncrypted')}
                 </p>
-                <p className="text-[11px] text-[var(--nova-text-muted)] mt-0.5">
+                <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">
                   {t('chat.e2eeEncryptedDesc', { name: profile.name })}
                 </p>
               </div>
@@ -4527,7 +4550,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Contact verification */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -4543,22 +4566,22 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <span
                       data-testid="demo-peer-badge"
                       title={t('chat.demoPeerTitle')}
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] border border-[var(--nova-border-color)]"
+                      className="nova-caption font-semibold px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] border border-[var(--nova-border-color)]"
                     >
                       {t('chat.demoPeer')}
                     </span>
                   )}
                   <span
                     data-testid="protection-verified"
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-[var(--nova-warning-text)] border border-amber-500/30"
+                    className="nova-caption font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-[var(--nova-warning-text)] border border-amber-500/30"
                   >
                     {t('chat.e2eeUnverified')}
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--nova-text-muted)] mt-0.5">
+                <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">
                   {t('chat.e2eeVerifyDesc')}
                 </p>
-                <p className="text-[10px] font-mono text-[var(--nova-text-tertiary)] mt-1 break-all">
+                <p className="nova-caption font-mono text-[var(--nova-text-tertiary)] mt-1 break-all">
                   {peerFingerprint ?? '—'}
                 </p>
               </div>
@@ -4577,7 +4600,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <div
                       key={change.id}
                       data-testid="peer-key-change-entry"
-                      className="text-[10px] text-[var(--nova-text-secondary)]"
+                      className="nova-caption text-[var(--nova-text-secondary)]"
                     >
                       <p>{new Date(change.changedAt).toLocaleString()}</p>
                       <p className="font-mono break-all">
@@ -4601,7 +4624,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Disappearing messages / key status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-              <div className="w-8 h-8 rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -4611,7 +4634,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   </p>
                   <span
                     data-testid="protection-disappearing"
-                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]"
+                    className="nova-caption font-semibold px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]"
                   >
                     {disappearAfter > 0
                       ? t('chat.sendOptions.seconds', { count: disappearAfter })
@@ -4637,41 +4660,38 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   Pinned Messages
                 </span>
                 {pinnedMessages.length > 0 && (
-                  <span className="text-[10px] text-[var(--nova-text-muted)] px-1.5 py-0.2 rounded-full bg-[var(--nova-overlay-weak)] font-mono">
+                  <span className="nova-caption text-[var(--nova-text-muted)] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] font-mono">
                     {currentPinIndex + 1}/{pinnedMessages.length}
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5">
                 {pinnedMessages.length > 1 && (
                   <>
-                    <button
+                    <NovaIconButton
+                      label={t('common.previous')}
+                      icon={<ChevronLeft />}
+                      size={32}
+                      variant="ghost"
                       onClick={handlePrevPin}
-                      className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                      aria-label={t('common.previous')}
-                      title={t('common.previous')}
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
+                    />
+                    <NovaIconButton
+                      label={t('common.next')}
+                      icon={<ChevronRight />}
+                      size={32}
+                      variant="ghost"
                       onClick={handleNextPin}
-                      className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
-                      aria-label={t('common.next')}
-                      title={t('common.next')}
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+                    />
                   </>
                 )}
-                <button
+                <NovaIconButton
+                  label={t('common.close')}
+                  icon={<X />}
+                  size={32}
+                  variant="ghost"
                   onClick={() => setIsPinnedCarouselOpen(false)}
-                  className="w-6 h-6 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer ml-1"
-                  aria-label={t('common.close')}
-                  title={t('common.close')}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
+                />
               </div>
             </div>
 
@@ -4684,7 +4704,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               >
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                    <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
+                    <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
                       <LazyMedia
                         src={currentPinnedMsg.images[0]}
                         alt=""
@@ -4692,31 +4712,31 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       />
                     </div>
                   ) : currentPinnedMsg.voiceNote ? (
-                    <div className="w-9 h-9 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                       <Mic className="w-4 h-4" />
                     </div>
                   ) : (
-                    <div className="w-9 h-9 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
+                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
                       {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                     </div>
                   )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-[var(--nova-accent-color,#ff4e18)]">
+                      <span className="text-xs font-semibold text-[var(--nova-accent-color,#ff4e18)]">
                         {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                       </span>
-                      <span className="text-[10px] text-[var(--nova-text-muted)]">
+                      <span className="nova-caption text-[var(--nova-text-muted)]">
                         {currentPinnedMsg.time}
                       </span>
                       {currentPinnedMsg.pinnedNote && (
-                        <span className="text-[10px] text-[var(--nova-text-muted)] truncate hidden sm:inline">
+                        <span className="nova-caption text-[var(--nova-text-muted)] truncate hidden sm:inline">
                           · {currentPinnedMsg.pinnedNote}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs text-[var(--nova-text-primary)] truncate mt-0.5 font-normal">
+                    <p className="text-[0.8125rem] text-[var(--nova-text-primary)] truncate mt-0.5 font-normal">
                       {currentPinnedMsg.voiceNote
                         ? t('profile.voiceMessage', { duration: currentPinnedMsg.voiceNote.duration })
                         : currentPinnedMsg.text || t('chat.photoAttachment')}
@@ -4727,13 +4747,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <div className="flex items-center gap-1 shrink-0 self-center">
                   <button
                     onClick={(e) => handleUnpinMessage(currentPinnedMsg.id, e)}
-                    className="p-1 rounded-md text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                    className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
                     aria-label={t('common.unpin')}
                     title={t('common.unpin')}
                   >
-                    <PinOff className="w-3.5 h-3.5" />
+                    <PinOff className="w-4 h-4" />
                   </button>
-                  <span className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] font-medium group-hover:underline flex items-center gap-0.5">
+                  <span className="nova-caption text-[var(--nova-accent-color,#ff4e18)] font-medium group-hover:underline flex items-center gap-0.5">
                     Jump
                   </span>
                 </div>
@@ -4767,7 +4787,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
       {/* Date Pill Divider */}
       <div className="sticky top-0 z-20 flex justify-center my-1 shrink-0 bg-[var(--nova-canvas)]/70 backdrop-blur-sm py-1">
-        <span className="text-[11px] font-medium text-[var(--nova-text-muted)] bg-[var(--nova-surface)]/80 backdrop-blur-md px-3.5 py-1 rounded-full border border-[var(--nova-border-subtle)] shadow-inner">
+        <span className="nova-caption font-medium text-[var(--nova-text-muted)] bg-[var(--nova-surface)]/80 backdrop-blur-md px-3.5 py-1 rounded-full border border-[var(--nova-border-subtle)] shadow-inner">
           Today, 24 June
         </span>
       </div>
@@ -4781,7 +4801,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <Search className="w-5 h-5 text-[var(--nova-text-muted)]" />
             </div>
             <p className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.searchNoResults')}</p>
-            <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-[240px]">
+            <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-xs">
               {t('chat.searchNoResultsHint', { query: searchQuery })}
             </p>
             <div className="flex items-center gap-2 mt-4">
@@ -4804,7 +4824,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         {isGroupChat && membershipStatus === 'pending' && (
           <div
             data-testid="join-request-status"
-            className="mb-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center gap-2"
+            className="mb-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 nova-caption text-amber-200 flex items-center gap-2"
           >
             <Clock className="w-3.5 h-3.5 shrink-0" />
             <span className="flex-1">{t('chat.joinRequestWaiting')}</span>
@@ -4813,14 +4833,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         {isGroupChat && membershipStatus === 'rejected' && (
           <div
             data-testid="join-request-status"
-            className="mb-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-[11px] text-red-200 flex items-center gap-2"
+            className="mb-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 nova-caption text-red-200 flex items-center gap-2"
           >
             <span className="flex-1">{t('chat.joinRequestDeclined')}</span>
             <button
               type="button"
               onClick={handleAskToJoinAgain}
               aria-label={t('chat.joinRequestRetry')}
-              className="px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[10px] font-semibold transition cursor-pointer shrink-0"
+              className="px-2 py-0.5 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] nova-caption font-semibold transition cursor-pointer shrink-0"
             >
               {t('chat.joinRequestRetry')}
             </button>
@@ -4865,7 +4885,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           if (item.type === 'date') {
             return (
               <div className="flex justify-center my-3">
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] font-semibold text-[var(--nova-text-muted)]">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] nova-caption font-semibold text-[var(--nova-text-muted)]">
                   {item.label}
                 </span>
               </div>
@@ -4876,7 +4896,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             return (
               <div data-testid="unread-divider" className="flex items-center gap-3 my-2">
                 <div className="flex-1 h-px bg-[var(--nova-accent-color,#ff4e18)]/50" />
-                <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-wide uppercase">
+                <span className="nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-wide uppercase">
                   {item.label}
                 </span>
                 <div className="flex-1 h-px bg-[var(--nova-accent-color,#ff4e18)]/50" />
@@ -4926,7 +4946,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               >
                 <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[0.9375rem] max-w-[80%]">
                   {t('chat.messageDeleted', 'This message was deleted')}
-                  <span className="ml-2 text-[0.6875rem] not-italic text-[var(--nova-text-muted)]">{msg.time}</span>
+                  <span className="ml-2 nova-caption not-italic text-[var(--nova-text-muted)]">{msg.time}</span>
                 </div>
               </div>
             );
@@ -4963,7 +4983,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   style={{ pointerEvents: 'auto' }}
                 >
                   <div className="text-center p-4">
-                    <Eye className="w-10 h-10 text-white/80 mx-auto mb-2" />
+                    <Eye className="w-11 h-11 text-white/80 mx-auto mb-2" />
                     <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
                     <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
                   </div>
@@ -4979,7 +4999,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     opacity: Math.min(1, currentOffset / 28),
                     transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + currentOffset / 52)})`,
                   }}
-                  className={`absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
+                  className={`absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
                     isThresholdReached
                       ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
                       : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
@@ -5003,10 +5023,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <Reply className="w-3 h-3" />
                     <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
                   </div>
-                  <p className="text-[var(--nova-text-secondary)] truncate text-[11px]">
+                  <p className="text-[var(--nova-text-secondary)] truncate nova-caption">
                     {msg.text || (msg.voiceNote ? t('profile.voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
                   </p>
-                  <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--nova-text-muted)]">
+                  <div className="mt-1 flex items-center gap-1 nova-caption text-[var(--nova-text-muted)]">
                     <X className="w-3 h-3" />
                     <span>{t('voiceMemo.releaseToCancel')}</span>
                   </div>
@@ -5074,7 +5094,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           e.stopPropagation();
                           handleReplyMessage(msg);
                         }}
-                        className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
+                        className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] flex items-center gap-1 nova-caption font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
                         aria-label={t('common.reply')}
                         title={t('common.reply')}
                       >
@@ -5159,7 +5179,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               {/* Active Search Match Indicator Badge */}
               {isCurrentSearchMatch && (
                 <div
-                  className={`flex items-center gap-1 text-[0.6875rem] font-bold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
+                  className={`flex items-center gap-1 nova-caption font-bold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 animate-in fade-in slide-in-from-top-1 ${
                     isMine ? 'justify-end' : 'justify-start'
                   }`}
                 >
@@ -5171,12 +5191,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               )}
 
               {msg.expiresAt && (
-                <div className={`text-[0.6875rem] text-amber-400/80 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
+                <div className={`nova-caption text-amber-400/80 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
                   ⏱ disappears in {Math.max(0, Math.ceil((msg.expiresAt - Date.now()) / 1000))}s
                 </div>
               )}
               {msg.viewOnce && (
-                <div className={`text-[0.6875rem] text-fuchsia-400/90 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
+                <div className={`nova-caption text-fuchsia-400/90 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
                   👁 view once
                 </div>
               )}
@@ -5331,7 +5351,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   {/* Pinned Message Indicator Badge on the bubble */}
                   {msg.isPinned && (
                     <div
-                      className={`flex items-center gap-1 text-[9.5px] font-semibold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 ${
+                      className={`flex items-center gap-1 nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)] mb-1 px-1 ${
                         isMine ? 'justify-end' : 'justify-start'
                       }`}
                     >
@@ -5347,7 +5367,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
                   {isMine ? (
                     msg.collectibleGift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -5380,27 +5400,27 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           }}
                           isMine
                         />
-                        <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                           {renderMessageStatus(msg)}
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                         <GiftBubble
                           gift={msg.gift}
                           isMine
                           busy={openingGiftId === msg.id}
                         />
-                        <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                           {renderMessageStatus(msg)}
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-[92%] shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-full shadow-xl ${theme.shadow}`}>
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                          <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-5 h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -5425,7 +5445,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         >
                           Оплатить
                         </button>
-                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                           {renderMessageStatus(msg)}
                         </div>
@@ -5439,12 +5459,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               e.stopPropagation();
                               handleJumpToMessage(msg.replyTo!.id);
                             }}
-                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]"
+                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-xs"
                           >
-                            <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
+                            <div className="font-bold nova-caption text-[var(--nova-text-primary)] truncate">
                               {msg.replyTo.senderName}
                             </div>
-                            <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                            <p className="nova-caption truncate text-[var(--nova-text-secondary)] font-normal">
                               {msg.replyTo.text}
                             </p>
                           </div>
@@ -5456,7 +5476,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             emojiClassName="text-3xl"
                           />
                         </div>
-                        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
+                        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md nova-caption text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
                           <span className="font-mono">{msg.time}</span>
                           {msg.isRead ? (
                             <CheckCheck2 className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" />
@@ -5466,7 +5486,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-full sm:max-w-md shadow-xl ${theme.shadow}`}>
                         {msg.replyTo && (
                           <div
                             onPointerDown={(e) => e.stopPropagation()}
@@ -5489,7 +5509,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           onVote={handleVotePoll}
                           onRetractVote={handleRetractVote}
                         />
-                        <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
                           <span>{msg.time}</span>
 
                           {msg.isRead ? (
@@ -5500,9 +5520,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.location ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-full sm:max-w-sm shadow-xl ${theme.shadow}`}>
                         <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end gap-1.5 text-[10px] text-[var(--nova-text-secondary)] mt-2 font-mono">
+                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
                           <span>{msg.time}</span>
                           {msg.isRead ? (
                             <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
@@ -5526,7 +5546,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     ) : (
                       <div className={`bg-gradient-to-r ${theme.grad} ${theme.text} rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
                         {msg.forwardedFrom && (
-                          <div className={`mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] text-[0.6875rem] ${theme.textMuted}`}>
+                          <div className={`mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] nova-caption ${theme.textMuted}`}>
                             <Forward className="w-2.5 h-2.5" />
                             <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                           </div>
@@ -5553,12 +5573,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         {renderMessageMedia(msg)}
                         {msg.document && (
                           <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                            <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                            <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
                               <FileText className={`w-5 h-5 ${theme.text}`} />
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className={`text-xs font-semibold ${theme.text} truncate`}>{msg.document.name}</p>
-                              <p className={`text-[10.5px] ${theme.textMuted} mt-0.5`}>{msg.document.size}</p>
+                              <p className={`nova-caption ${theme.textMuted} mt-0.5`}>{msg.document.size}</p>
                             </div>
                             <button
                               type="button"
@@ -5593,7 +5613,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                   e.stopPropagation();
                                   handleSaveEdit();
                                 }}
-                                className="min-h-9 px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-xs font-semibold transition active:scale-95"
+                                className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-xs font-semibold transition active:scale-95"
                               >
                                 {t('common.save')}
                               </button>
@@ -5603,7 +5623,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                   e.stopPropagation();
                                   handleCancelEdit();
                                 }}
-                                className={`min-h-9 px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] ${theme.textMuted} ${theme.textHover} text-xs font-semibold transition active:scale-95`}
+                                className={`min-h-11 px-3 py-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] ${theme.textMuted} ${theme.textHover} text-xs font-semibold transition active:scale-95`}
                               >
                                 {t('common.cancel')}
                               </button>
@@ -5630,7 +5650,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               ? highlightMatchedText(msg.text ?? '', searchQuery, isCurrentSearchMatch)
                               : renderMarkdown({ text: msg.text ?? '' })}
                             {msg.editedAt && (
-                              <span className={`ml-1.5 text-[0.6875rem] italic ${theme.textMuted}`}>
+                              <span className={`ml-1.5 nova-caption italic ${theme.textMuted}`}>
                                 {t('chat.edited')}
                               </span>
                             )}
@@ -5640,7 +5660,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               <div className="mt-2 p-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)]/10 border border-[var(--nova-accent-color,#ff4e18)]/30 animate-in fade-in slide-in-from-top-1">
                                 <div className="flex items-center gap-1.5 mb-1">
                                   <Language className="w-3 h-3 text-[var(--nova-accent-color,#ff4e18)]" />
-                                  <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)]">
+                                  <span className="nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)]">
                                     {t('chat.translation', 'Translation')}
                                   </span>
                                   <button
@@ -5655,7 +5675,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                                     <X className="w-3 h-3" />
                                   </button>
                                 </div>
-                                <p className="text-[12px] text-[var(--nova-text-primary)]">{translationResult.translatedText}</p>
+                                <p className="text-xs text-[var(--nova-text-primary)]">{translationResult.translatedText}</p>
                               </div>
                             )}
 
@@ -5691,7 +5711,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             })()}
                           </div>
                         )}
-                        <div className={`flex items-center justify-between gap-2 text-[0.6875rem] ${theme.textMuted} mt-1.5 font-medium select-none`}>
+                        <div className={`flex items-center justify-between gap-2 nova-caption ${theme.textMuted} mt-1.5 font-medium select-none`}>
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
@@ -5704,7 +5724,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
-                              <span className="text-[0.6875rem]">{t('common.reply')}</span>
+                              <span className="nova-caption">{t('common.reply')}</span>
                             </button>
                             <button
                               type="button"
@@ -5717,11 +5737,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               title={t('chat.messageActions.edit')}
                             >
                               <Pencil className="w-2.5 h-2.5" />
-                              <span className="text-[0.6875rem]">{t('chat.messageActions.edit')}</span>
+                              <span className="nova-caption">{t('chat.messageActions.edit')}</span>
                             </button>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <span className={`text-[0.6875rem] ${theme.textMuted} font-mono`}>{msg.time}</span>
+                            <span className={`nova-caption ${theme.textMuted} font-mono`}>{msg.time}</span>
                             {renderMessageStatus(msg)}
                           </div>
                         </div>
@@ -5729,7 +5749,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     )
                   ) : (
                     msg.collectibleGift ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -5763,26 +5783,26 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           isMine={false}
                           onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void handleOpenCollectibleGift(msg) : undefined}
                         />
-                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-[92%] shadow-xl shadow-black/40">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
                         <GiftBubble
                           gift={msg.gift}
                           isMine={false}
                           busy={openingGiftId === msg.id}
                           onOpen={() => void handleOpenGift(msg)}
                         />
-                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[92%] shadow-xl shadow-black/40">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-xl shadow-black/40">
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                          <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-5 h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -5807,7 +5827,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         >
                           Оплатить
                         </button>
-                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
@@ -5820,12 +5840,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                               e.stopPropagation();
                               handleJumpToMessage(msg.replyTo!.id);
                             }}
-                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-medium)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)] max-w-[220px]"
+                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-medium)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)] max-w-xs"
                           >
-                            <div className="font-bold text-[10px] text-[var(--nova-accent-color)] truncate">
+                            <div className="font-bold nova-caption text-[var(--nova-accent-color)] truncate">
                               {msg.replyTo.senderName}
                             </div>
-                            <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
+                            <p className="nova-caption truncate text-[var(--nova-text-secondary)] font-normal">
                               {msg.replyTo.text}
                             </p>
                           </div>
@@ -5837,12 +5857,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             emojiClassName="text-3xl"
                           />
                         </div>
-                        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[10px] text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
+                        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md nova-caption text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
                           <span className="font-mono">{msg.time}</span>
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-4 max-w-full sm:max-w-md shadow-xl shadow-black/40">
                         {msg.replyTo && (
                           <div
                             onPointerDown={(e) => e.stopPropagation()}
@@ -5865,22 +5885,22 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           onVote={handleVotePoll}
                           onRetractVote={handleRetractVote}
                         />
-                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
+                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
                     ) : msg.location ? (
 
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-[88%] sm:max-w-sm shadow-xl shadow-black/40">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full sm:max-w-sm shadow-xl shadow-black/40">
                         <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end text-[10px] text-[var(--nova-text-muted)] mt-2 font-mono">
+                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-[88%] sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed">
+                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-full sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed">
                       {msg.forwardedFrom && (
-                        <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 text-[0.6875rem] text-[var(--nova-text-muted)]">
+                        <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 nova-caption text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
                           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                         </div>
@@ -5922,12 +5942,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
                       {msg.document && (
                         <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                          <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                          <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
                             <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                            <p className="text-[10.5px] text-[var(--nova-text-muted)] mt-0.5">{msg.document.size}</p>
+                            <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">{msg.document.size}</p>
                           </div>
                           <button
                             type="button"
@@ -5946,12 +5966,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             ? highlightMatchedText(msg.text, searchQuery, isCurrentSearchMatch)
                             : renderMarkdown({ text: msg.text })}
                           {msg.editedAt && (
-                            <span className="ml-1.5 text-[0.6875rem] italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
+                            <span className="ml-1.5 nova-caption italic text-[var(--nova-text-muted)]">{t('chat.edited')}</span>
                           )}
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between gap-1 text-[0.6875rem] text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
+                      <div className="flex items-center justify-between gap-1 nova-caption text-[var(--nova-text-muted)] mt-1.5 font-medium select-none">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
@@ -5964,7 +5984,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             title={t('chat.replyToMessage')}
                           >
                             <Reply className="w-3 h-3" />
-                            <span className="text-[0.6875rem] font-semibold">{t('common.reply')}</span>
+                            <span className="nova-caption font-semibold">{t('common.reply')}</span>
                           </button>
                           <button
                             type="button"
@@ -6017,7 +6037,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           }`}
                         >
                           <span>{r.emoji}</span>
-                          <span className="text-[10px] opacity-75">{r.count}</span>
+                          <span className="nova-caption opacity-75">{r.count}</span>
                         </button>
                       ))}
                     </div>
@@ -6076,7 +6096,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             const node = messagesScrollRef.current;
             if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
           }}
-          className="absolute bottom-20 right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-20 right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition hover:brightness-110 active:scale-95"
           aria-label={`Scroll to ${unreadCount} new message${unreadCount === 1 ? '' : 's'}`}
           title={t('a11y.scrollToLatest')}
         >
@@ -6084,7 +6104,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           {unreadCount > 0 && (
             <span
               data-testid="scroll-to-bottom-count"
-              className="absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--nova-on-accent)] text-[var(--nova-accent-color,#ff4e18)] text-[10px] font-bold flex items-center justify-center leading-none"
+              className="absolute -top-1.5 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--nova-on-accent)] text-[var(--nova-accent-color,#ff4e18)] nova-caption font-bold flex items-center justify-center leading-none"
               aria-hidden="true"
             >
               {unreadCount > 99 ? '99+' : unreadCount}
@@ -6104,7 +6124,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                 {t('chat.searchWord')} <span className="text-[var(--nova-accent-color,#ff4e18)]">&quot;{searchQuery}&quot;</span>
               </span>
-              <span className="block max-w-full truncate whitespace-nowrap text-[10px] text-[var(--nova-text-muted)]">
+              <span className="block max-w-full truncate whitespace-nowrap nova-caption text-[var(--nova-text-muted)]">
                 {t('chat.searchMatch', { current: activeMatchIndex + 1, total: matchingMessages.length })} •{' '}
                 {searchFilterMode === 'filtered' ? t('chat.searchFilteredView') : t('chat.searchInStream')}
               </span>
@@ -6119,7 +6139,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               aria-label={t('common.previous')}
             >
               <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span className="hidden sm:inline text-[11px] font-semibold">{t('common.previous')}</span>
+              <span className="hidden sm:inline nova-caption font-semibold">{t('common.previous')}</span>
             </button>
             <button
               onClick={handleNextMatch}
@@ -6127,7 +6147,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               title={t('common.next')}
               aria-label={t('common.next')}
             >
-              <span className="hidden sm:inline text-[11px] font-semibold">{t('common.next')}</span>
+              <span className="hidden sm:inline nova-caption font-semibold">{t('common.next')}</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -6145,7 +6165,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <span className="text-xs font-semibold text-[var(--nova-text-primary)]">
                 {t('chat.forwardSelected', { count: forwardSelectedIds.size })}
               </span>
-              <p className="text-[10px] text-[var(--nova-text-muted)]">{t('chat.forwardSelectHint')}</p>
+              <p className="nova-caption text-[var(--nova-text-muted)]">{t('chat.forwardSelectHint')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -6158,7 +6178,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </button>
             <button
               onClick={handleCancelForward}
-              className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer active:scale-95"
+              className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 nova-caption font-semibold cursor-pointer active:scale-95"
               title={t('common.cancel')}
             >
               <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
@@ -6181,12 +6201,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </div>
             <div className="truncate flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold text-[11px] group-hover:underline">
+                <span className="text-[var(--nova-accent-color,#ff4e18)] font-bold nova-caption group-hover:underline">
                   {t('chat.replyingTo')} {replyingTo.senderId === 'me' ? t('chat.yourself') : profile.name}
                 </span>
-                <span className="text-[10px] text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
+                <span className="nova-caption text-[var(--nova-text-muted)]">· {t('chat.clickToJump')}</span>
               </div>
-              <p className="text-[var(--nova-text-muted)] truncate text-[11px] mt-0.5 font-normal">
+              <p className="text-[var(--nova-text-muted)] truncate nova-caption mt-0.5 font-normal">
                 {replyingTo.text || (replyingTo.voiceNote ? t('profile.voiceMessage', { duration: replyingTo.voiceNote.duration }) : t('chat.photoAttachment'))}
               </p>
             </div>
@@ -6196,7 +6216,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               setReplyingTo(null);
               triggerPinnedToast(t('chat.replyCancelled'));
             }}
-            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 text-[11px] font-semibold cursor-pointer shrink-0 active:scale-95"
+            className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition flex items-center gap-1 nova-caption font-semibold cursor-pointer shrink-0 active:scale-95"
             title={t('common.cancel')}
           >
             <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
@@ -6210,7 +6230,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         <div className="px-4 py-1.5 bg-[var(--nova-surface-raised)]/95 backdrop-blur-md border-t border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-between text-xs z-20 animate-in fade-in slide-in-from-bottom-1">
           <div className="flex items-center gap-2 truncate">
             <Clock className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)] shrink-0 animate-pulse" />
-            <span className="text-[var(--nova-text-secondary)] truncate text-[11px]">
+            <span className="text-[var(--nova-text-secondary)] truncate nova-caption">
               <strong className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">
                 {scheduledMessages.length}
               </strong>{' '}
@@ -6243,7 +6263,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 setMessages((msgs) => [...msgs, newMsg]);
                 triggerPinnedToast(t('chat.scheduledSentNow'));
               }}
-              className="text-[10px] text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] font-semibold hover:underline cursor-pointer"
+              className="nova-caption text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] font-semibold hover:underline cursor-pointer"
             >
               {t('chat.sendNow')}
             </button>
@@ -6376,7 +6396,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         {/* EMOJI QUICK BAR */}
         {isEmojiPickerOpen && (
           <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
-            <span className="text-[10px] text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">Insert:</span>
+            <span className="nova-caption text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">Insert:</span>
             {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
               <button
                 key={emoji}
@@ -6438,7 +6458,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       key={i}
                       src={url}
                       alt=""
-                      className="w-10 h-10 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
+                      className="w-11 h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
                     />
                   ))}
                 </div>
@@ -6447,21 +6467,21 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     {stagedAttachment.images.length}{' '}
                     {stagedAttachment.images.length === 1 ? 'photo attached' : 'photos attached'}
                   </span>
-                  <span className="text-[10.5px] text-[var(--nova-text-muted)]">Ready to send with your message</span>
+                  <span className="nova-caption text-[var(--nova-text-muted)]">Ready to send with your message</span>
                 </div>
               </div>
             )}
 
             {stagedAttachment.document && (
               <div className="flex items-center gap-2.5 pl-1 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">
                     {stagedAttachment.document.name}
                   </span>
-                  <span className="text-[10px] text-[var(--nova-text-muted)]">{stagedAttachment.document.size}</span>
+                  <span className="nova-caption text-[var(--nova-text-muted)]">{stagedAttachment.document.size}</span>
                 </div>
               </div>
             )}
@@ -6478,13 +6498,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           </div>
         )}
 
-        <div className="relative flex items-center gap-2">
+        <div className="relative flex items-center gap-1.5 sm:gap-2">
           {/* The row keeps a single left control: attachments. Disappearing
               messages and view-once live in the send options menu. */}
           <button
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
-            className={`relative w-11 h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+            className={`relative w-11 h-11 sm:w-11 sm:h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -6494,7 +6514,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             aria-haspopup="menu"
             aria-expanded={isSendOptionsOpen}
           >
-            <Clock className="w-4 h-4" />
+            <Clock className="w-5 h-5" />
             {(disappearAfter > 0 || viewOnceMode) && (
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] shadow" />
             )}
@@ -6507,7 +6527,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               setIsEmojiPickerOpen(false);
               setIsFileModalOpen(false);
             }}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`w-11 h-11 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -6515,10 +6535,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             aria-label={t('common.attach')}
             title={t('common.attach')}
           >
-            <Paperclip className="w-4 h-4" />
+            <Paperclip className="w-5 h-5" />
           </button>
 
-          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-4 pr-1.5 py-1.5 flex items-center transition min-w-0">
+          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0">
             <ChatTextInput
               ref={mainInputRef}
               resetKey={chatId}
@@ -6564,7 +6584,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   }
                   mainInputRef.current?.focus();
                 }}
-                className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
+                className={`p-2 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
                   commandMenuOpen
                     ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-overlay-medium)]'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)]'
@@ -6572,7 +6592,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 title={t('bot.commands', { defaultValue: 'Bot commands' })}
                 aria-label={t('bot.commands', { defaultValue: 'Bot commands' })}
               >
-                <Bot className="w-4 h-4" />
+                <Bot className="w-5 h-5" />
               </button>
             )}
 
@@ -6583,7 +6603,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 setIsEmojiPickerOpen((prev) => !prev);
                 setIsAttachmentMenuOpen(false);
               }}
-              className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
+              className={`p-2 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
                 isEmojiPickerOpen
                   ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-overlay-medium)]'
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)]'
@@ -6591,7 +6611,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               aria-label={t('common.react')}
               title={t('common.react')}
             >
-              <MoodSmile className="w-4 h-4" />
+              <MoodSmile className="w-5 h-5" />
             </button>
           </div>
 
@@ -6599,7 +6619,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             <div className="relative shrink-0">
               {scheduledMessages.length > 0 && (
                 <span
-                  className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-[9px] font-bold flex items-center justify-center shadow-md"
+                  className="absolute -top-1.5 -left-1 z-10 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md"
                   title={`${scheduledMessages.length} scheduled`}
                 >
                   {scheduledMessages.length}
@@ -6616,15 +6636,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   else openSendOptions(e.currentTarget);
                 }}
                 style={{ touchAction: 'manipulation' }}
-                className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+                className="w-11 h-11 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
                 title={t('common.send')}
                 aria-label={t('common.send')}
                 aria-haspopup="menu"
                 aria-expanded={isSendOptionsOpen}
               >
-                <Send className="w-4 h-4 ml-0.5" />
+                <Send className="w-5 h-5 ml-0.5" />
                 {/* Hold hint badge */}
-                <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] text-[9px] px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
+                <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
                   {t('chat.sendOptions.hold')}
                 </div>
               </button>
@@ -6686,7 +6706,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               }}
               className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
             >
-              <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
+              <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.title')}
               </div>
               <button
@@ -6730,7 +6750,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 {viewOnceMode && <Check className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />}
               </button>
               <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-              <div className="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+              <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.disappearing')}
               </div>
               <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
@@ -6749,7 +6769,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       setIsSendOptionsOpen(false);
                     }}
                     aria-pressed={disappearAfter === option.value}
-                    className={`rounded-full px-3 py-2 text-[11px] font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
+                    className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
                       disappearAfter === option.value
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                         : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -6803,7 +6823,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 data-testid="join-requests"
                 className="border-b border-[var(--nova-border-subtle)] px-4 py-3 space-y-2"
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
+                <span className="nova-caption font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
                   {t('chat.joinRequests')}
                 </span>
                 {pendingJoinRequests.map((request) => (
@@ -6817,7 +6837,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         void handleApproveJoinRequest(request.fingerprint);
                       }}
                       aria-label={`${t('chat.approveJoinRequest')}: ${request.fingerprint}`}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/40 nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer shrink-0"
                     >
                       {t('chat.approveJoinRequest')}
                     </button>
@@ -6825,7 +6845,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       type="button"
                       onClick={() => handleRejectJoinRequest(request.fingerprint)}
                       aria-label={`${t('chat.rejectJoinRequest')}: ${request.fingerprint}`}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] nova-caption font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
                     >
                       {t('chat.rejectJoinRequest')}
                     </button>
@@ -6850,7 +6870,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     </span>
                     <span
                       data-testid={`group-role-${member}`}
-                      className={`px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wide ${
+                      className={`px-1.5 py-0.5 rounded-full nova-caption font-semibold uppercase tracking-wide ${
                         getMemberRole(groupRoles, member) === 'admin'
                           ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] border border-[var(--nova-accent-color,#ff4e18)]/40'
                           : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] border border-[var(--nova-border-subtle)]'
@@ -6900,7 +6920,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             {groupInvite && (
               <div className="px-4 py-3 border-t border-[var(--nova-border-subtle)] space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
+                  <span className="nova-caption font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
                     {t('chat.inviteTitle')}
                   </span>
                   <button
@@ -6908,7 +6928,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     onClick={handleRegenerateGroupInvite}
                     disabled={!currentUserIsGroupAdmin}
                     title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
-                    className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:underline transition cursor-pointer disabled:text-[var(--nova-text-muted)] disabled:no-underline disabled:cursor-not-allowed"
+                    className="nova-caption font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:underline transition cursor-pointer disabled:text-[var(--nova-text-muted)] disabled:no-underline disabled:cursor-not-allowed"
                   >
                     {t('chat.inviteRegenerate')}
                   </button>
@@ -6919,7 +6939,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     value={groupInvite.link}
                     aria-label={t('chat.inviteTitle')}
                     onFocus={(event) => event.currentTarget.select()}
-                    className="flex-1 min-w-0 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] font-mono outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
+                    className="flex-1 min-w-0 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 nova-caption text-[var(--nova-text-secondary)] font-mono outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
                   />
                   <button
                     type="button"
@@ -6932,7 +6952,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     {t('chat.inviteCopy')}
                   </button>
                 </div>
-                <p className="text-[10px] leading-snug text-[var(--nova-text-muted)]">{t('chat.inviteHint')}</p>
+                <p className="nova-caption leading-snug text-[var(--nova-text-muted)]">{t('chat.inviteHint')}</p>
               </div>
             )}
 
@@ -6961,7 +6981,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   </button>
                 </>
               ) : (
-                <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.adminOnly')}</p>
+                <p className="nova-caption text-[var(--nova-text-muted)]">{t('chat.adminOnly')}</p>
               )}
             </div>
           </div>
@@ -6986,7 +7006,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               data-testid="file-transfer-progress"
               className="fixed bottom-28 left-1/2 -translate-x-1/2 z-40 w-[min(92vw,360px)] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/97 backdrop-blur-xl px-3 py-2.5 shadow-2xl shadow-black/60"
             >
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--nova-text-primary)]">
+              <div className="flex items-center justify-between gap-2 nova-caption text-[var(--nova-text-primary)]">
                 <span className="truncate">{fileTransfer.fileName}</span>
                 <span className="tabular-nums text-[var(--nova-text-muted)]">{percent}%</span>
               </div>
@@ -7003,7 +7023,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   style={{ width: `${percent}%` }}
                 />
               </div>
-              <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--nova-text-muted)]">
+              <div className="mt-1 flex items-center justify-between nova-caption text-[var(--nova-text-muted)]">
                 <span>{label}</span>
                 <button
                   type="button"
@@ -7091,14 +7111,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
               <button
                 onClick={() => setIsReportBotOpen(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-4 space-y-4">
-              <p className="text-[13px] text-[var(--nova-text-secondary)]">
+              <p className="text-[0.8125rem] text-[var(--nova-text-secondary)]">
                 {t('chat.reportBotDesc', { defaultValue: 'Report this bot for spam, abuse, or violating terms. Your report will be reviewed.' })}
               </p>
               <div className="space-y-2">
@@ -7111,7 +7131,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       showToast(`${t('chat.reportSubmitted', { defaultValue: 'Report submitted: ' })}${reason}`);
                       setIsReportBotOpen(false);
                     }}
-                    className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                    className="w-full py-2 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                   >
                     {reason.charAt(0).toUpperCase() + reason.slice(1)}
                   </button>
@@ -7121,7 +7141,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 <button
                   type="button"
                   onClick={() => setIsReportBotOpen(false)}
-                  className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
+                  className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-white/[0.1] transition cursor-pointer"
                 >
                   {t('common.cancel')}
                 </button>
@@ -7142,14 +7162,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-4 space-y-4">
-              <p className="text-[13px] text-[var(--nova-text-secondary)]">
+              <p className="text-[0.8125rem] text-[var(--nova-text-secondary)]">
                 {t('chat.blockBotConfirm', { defaultValue: 'Block this bot? You will no longer receive messages from it.' })}
               </p>
               <div className="flex gap-2">
@@ -7176,7 +7196,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     <button
                       type="button"
                       onClick={() => setIsBlockBotConfirm(false)}
-                      className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[12px] font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+                      className="flex-1 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                     >
                   {t('common.cancel')}
                 </button>
@@ -7353,7 +7373,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 return (
                   <>
                     {recentChats.length > 0 && (
-                      <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
+                      <div className="px-3 py-2 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
                         {t('chat.recent', { defaultValue: 'Recent' })}
                       </div>
                     )}
@@ -7366,11 +7386,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="w-11 h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
-                          <p className="text-[11px] text-[var(--nova-text-muted)]">
+                          <p className="nova-caption text-[var(--nova-text-muted)]">
                             {chat.type === 'group' ? t('chat.group') : t('chat.direct')}
                           </p>
                         </div>
@@ -7389,11 +7409,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-10 h-10 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="w-11 h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
-                          <p className="text-[11px] text-[var(--nova-text-muted)]">
+                          <p className="nova-caption text-[var(--nova-text-muted)]">
                             {chat.type === 'group' ? t('chat.group') : t('chat.direct')}
                           </p>
                         </div>
@@ -7448,7 +7468,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               style={{ top: moreMenuPosition?.top ?? 8, left: moreMenuPosition?.left ?? 8 }}
               className="fixed z-50 max-h-[calc(100dvh-1rem)] w-64 overflow-y-auto rounded-2xl border border-[var(--nova-border-strong)] bg-[var(--nova-surface)]/[0.98] shadow-[var(--shadow-2)] backdrop-blur-xl animate-in fade-in slide-in-from-top-1 duration-150"
             >
-              <div className="px-3 py-2 border-b border-[var(--nova-border-strong)] text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">
+              <div className="px-3 py-2 border-b border-[var(--nova-border-strong)] nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-tertiary)]">
                 {t('chat.chatActions')}
               </div>
               <button

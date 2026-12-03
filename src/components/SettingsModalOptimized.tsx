@@ -4,9 +4,9 @@ import { useSettings } from '../context/SettingsContext';
 import { getSettingsTabs } from './settings/SettingsRegistry';
 import { SettingsTabs } from './settings/settingsPrimitives';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import { Typography } from '../lib/ui';
+import { NovaIconButton, NovaNavBar, NovaSearchField, Typography } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
-import { IconX as X, IconSettings as SettingsIcon, IconSearch as Search } from '@tabler/icons-react';
+import { IconX as X, IconSettings as SettingsIcon } from '@tabler/icons-react';
 import type { ScreenId } from '../types/navigation';
 
 const SearchFilter: React.FC<{ children: React.ReactNode; searchKey: string; query: string }> = ({
@@ -151,60 +151,38 @@ function SettingsModalInner({
         aria-modal="true"
         aria-labelledby="settings-modal-title"
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[min(86dvh,720px)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-2xl sm:rounded-3xl"
+        className="flex h-[100dvh] max-h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-2xl pb-[var(--nova-safe-bottom)] sm:h-auto sm:max-h-[min(86dvh,720px)] sm:rounded-3xl sm:border sm:border-[var(--nova-border-subtle)] sm:pb-0"
       >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--nova-border-subtle)] p-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
-                <SettingsIcon className="w-4 h-4" />
-              </div>
-              <div>
-                <Typography.Title size="sm" as="h2" id="settings-modal-title" className="leading-tight">
-                  {t('settings.title')}
-                </Typography.Title>
-                <p className="mt-1 text-[12px] leading-relaxed text-[var(--nova-text-muted)]">
-                  {t('settings.subtitle')}
-                </p>
-              </div>
+        <NovaNavBar
+          title={t('settings.title')}
+          subtitle={t('settings.subtitle')}
+          className="bg-[var(--nova-surface)]"
+          left={
+            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <SettingsIcon className="w-5 h-5" />
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-surface)]`}
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="shrink-0 w-full min-w-0 p-4 border-b border-[var(--nova-border-subtle)]">
-          <div className="relative flex items-center">
-            <div className="absolute left-3 text-[var(--nova-accent-color)] pointer-events-none flex items-center justify-center">
-              <Search className="w-3.5 h-3.5" />
-            </div>
-            <input
-              type="text"
-              value={settingsSearchQuery}
-              onChange={(e) => setSettingsSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setSettingsSearchQuery("");
-              }}
-              placeholder={t('settings.searchPlaceholder', { defaultValue: 'Search settings...' })}
-              className="w-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] text-xs rounded-full pl-9 pr-9 py-2 transition-all shadow-inner focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--nova-accent-color)]/50 focus-visible:ring-offset-0"
-              data-inline-focus
+          }
+          right={
+            <NovaIconButton
+              label={t('common.close')}
+              icon={<X />}
+              size={36}
+              variant="ghost"
+              onClick={onClose}
             />
-            {settingsSearchQuery && (
-              <button
-                onClick={() => setSettingsSearchQuery("")}
-                className="absolute right-2 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] p-1 transition cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                aria-label={t("common.close")}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          }
+        />
+
+        <div className="shrink-0 w-full min-w-0 px-3 sm:px-4 py-2.5 border-b border-[var(--nova-border-subtle)]">
+          <NovaSearchField
+            size="sm"
+            value={settingsSearchQuery}
+            onChange={setSettingsSearchQuery}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setSettingsSearchQuery("");
+            }}
+            placeholder={t('settings.searchPlaceholder', { defaultValue: 'Search settings...' })}
+          />
         </div>
 
         <div className="shrink-0 w-full min-w-0">
@@ -215,7 +193,7 @@ function SettingsModalInner({
           />
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
           <SearchFilter searchKey="general notifications privacy data advanced about" query={settingsSearchQuery}>
             <TabContent
               activeTab={activeTab}

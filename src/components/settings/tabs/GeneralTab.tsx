@@ -336,7 +336,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
                     </div>
                     <div className="absolute top-1 right-1 flex items-center gap-1">
                       {isLocked && (
-                        <span className="px-1 py-0.5 rounded-full bg-black/50 text-amber-300 text-[9px] border border-amber-400/40">
+                        <span className="px-1 py-0.5 rounded-full bg-black/50 text-amber-300 nova-caption border border-amber-400/40">
                           <LockIcon className="w-2.5 h-2.5" /> Premium
                         </span>
                       )}
@@ -369,7 +369,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
               onChange={(e) => updateAppSetting('wallpaperIntensity', Number(e.target.value))}
               className="w-full h-1.5 bg-[var(--nova-overlay-medium)] rounded-lg appearance-none cursor-pointer accent-[var(--nova-accent-color)]"
             />
-            <div className="flex justify-between px-1 text-[9px] text-[var(--nova-text-muted)] mt-0.5">
+            <div className="flex justify-between px-1 nova-caption text-[var(--nova-text-muted)] mt-0.5">
               <span>{t('settings.wallpaperSubtle', { defaultValue: 'Subtle' })}</span>
               <span>{t('settings.wallpaperVivid', { defaultValue: 'Vivid' })}</span>
             </div>

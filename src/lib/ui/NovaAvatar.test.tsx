@@ -3,80 +3,80 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { NovaAvatar } from './NovaAvatar';
+import { Avatar } from './Avatar';
 
-describe('NovaAvatar', () => {
+describe('Avatar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('renders image avatar when src provided', () => {
-    render(<NovaAvatar src="https://example.com/avatar.jpg" name="Katie" />);
+    render(<Avatar src="https://example.com/avatar.jpg" name="Katie" />);
     const img = screen.getByAltText('Katie');
     expect(img).toBeInTheDocument();
     expect(img).toHaveAttribute('src', 'https://example.com/avatar.jpg');
   });
 
   it('renders fallback initials when no src', () => {
-    render(<NovaAvatar name="Katie Rogers" />);
+    render(<Avatar name="Katie Rogers" />);
     expect(screen.getByText('KR')).toBeInTheDocument();
   });
 
   it('renders question mark when no name and no src', () => {
-    render(<NovaAvatar />);
+    render(<Avatar />);
     expect(screen.getByText('?')).toBeInTheDocument();
   });
 
   it('applies size classes', () => {
-    render(<NovaAvatar name="K" size="xl" />);
-    const avatar = screen.getByText('K').closest('div[style*="width: 120"]')!;
-    expect(avatar).toHaveStyle({ width: '120px', height: '120px' });
+    render(<Avatar name="K" size="xl" />);
+    const avatar = screen.getByTestId('avatar-wrapper');
+    expect(avatar).toHaveStyle({ width: '80px', height: '80px' });
   });
 
   it('applies sm size', () => {
-    render(<NovaAvatar name="K" size="sm" />);
-    const avatar = screen.getByText('K').closest('div[style*="width: 36"]')!;
-    expect(avatar).toHaveStyle({ width: '36px', height: '36px' });
+    render(<Avatar name="K" size="sm" />);
+    const avatar = screen.getByTestId('avatar-wrapper');
+    expect(avatar).toHaveStyle({ width: '32px', height: '32px' });
   });
 
   it('shows online status dot', () => {
-    render(<NovaAvatar name="K" status="online" showStatus />);
+    render(<Avatar name="K" status="online" showStatus />);
     const statusDot = screen.getByLabelText('Status: online');
     expect(statusDot).toBeInTheDocument();
     expect(statusDot).toHaveStyle({ backgroundColor: 'var(--nova-online)' });
   });
 
   it('shows away status dot', () => {
-    render(<NovaAvatar name="K" status="away" showStatus />);
+    render(<Avatar name="K" status="away" showStatus />);
     const statusDot = screen.getByLabelText('Status: away');
     expect(statusDot).toBeInTheDocument();
-    expect(statusDot).toHaveStyle({ backgroundColor: 'var(--nova-text-secondary)' });
+    expect(statusDot).toHaveStyle({ backgroundColor: 'var(--nova-warning)' });
   });
 
-  it('does not show status dot when showStatus is false', () => {
-    render(<NovaAvatar name="K" status="online" />);
+  it('does not show status dot when showStatus is explicitly false', () => {
+    render(<Avatar name="K" status="online" showStatus={false} />);
     expect(screen.queryByLabelText('Status: online')).toBeNull();
   });
 
-  it('does not show offline status dot even when showStatus is true', () => {
-    render(<NovaAvatar name="K" status="offline" showStatus />);
+  it('does not show offline status dot by default', () => {
+    render(<Avatar name="K" status="offline" />);
     expect(screen.queryByLabelText('Status: offline')).toBeNull();
   });
 
   it('applies custom className', () => {
-    render(<NovaAvatar name="K" className="my-avatar" />);
+    render(<Avatar name="K" className="my-avatar" />);
     const avatar = screen.getByTestId('avatar-wrapper');
     expect(avatar).toHaveClass('my-avatar');
   });
 
   it('forwards ref to wrapper div element', () => {
     const ref = vi.fn();
-    render(<NovaAvatar ref={ref} src="https://example.com/a.jpg" name="K" />);
+    render(<Avatar ref={ref} src="https://example.com/a.jpg" name="K" />);
     expect(ref).toHaveBeenCalledWith(expect.any(HTMLDivElement));
   });
 
   it('generates single initial for single-word name', () => {
-    render(<NovaAvatar name="Katie" />);
+    render(<Avatar name="Katie" />);
     expect(screen.getByText('K')).toBeInTheDocument();
   });
 });

@@ -155,7 +155,7 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ onBack, onOpenMini
             {/* Referral Section */}
             <NovaCard className="p-4">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+                <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
                   <Share className="w-5 h-5 text-[var(--nova-accent-color)]" />
                 </div>
                 <div>
@@ -227,7 +227,7 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ onBack, onOpenMini
                 >
                   <Star className="h-4 w-4 mr-1" />
                   {t('rewards.withdraw', { defaultValue: 'Withdraw' })}
-                  {!canWithdraw() && <span className="ml-1 text-[10px] opacity-50">({t('rewards.withdrawMin', { defaultValue: 'min {min}', min: formatStars(STARS_MIN_WITHDRAWAL) })})</span>}
+                  {!canWithdraw() && <span className="ml-1 nova-caption opacity-50">({t('rewards.withdrawMin', { defaultValue: 'min {min}', min: formatStars(STARS_MIN_WITHDRAWAL) })})</span>}
                 </NovaButton>
                 <NovaButton variant="ghost" size="sm" disabled>
                   <Star className="h-4 w-4 mr-1" />
@@ -249,7 +249,7 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ onBack, onOpenMini
                   {history.slice(0, 10).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-2 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)]">
                       <div className="flex items-center gap-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tx.amount > 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                        <div className={`w-11 h-11 rounded-full flex items-center justify-center ${tx.amount > 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
                           <Star className="w-4 h-4" />
                         </div>
                         <div>
@@ -297,7 +297,7 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ onBack, onOpenMini
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <Typography.Title size="sm" className="text-[var(--nova-text-primary)] truncate">{pack.name}</Typography.Title>
-                            {pack.active && <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-semibold">{t('common.active', { defaultValue: 'Active' })}</span>}
+                            {pack.active && <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 nova-caption font-semibold">{t('common.active', { defaultValue: 'Active' })}</span>}
                           </div>
                           <Typography.Caption className="text-[var(--nova-text-muted)] truncate mb-1">{pack.description}</Typography.Caption>
                           <div className="flex items-center gap-2 text-xs text-[var(--nova-text-muted)]">

@@ -178,7 +178,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
     >
       <div className="space-y-3">
         <div className="flex items-center gap-2 rounded-2xl border border-[var(--nova-accent-color)]/20 bg-[var(--nova-accent-color)]/10 p-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
             <PenSquare className="h-4 w-4" />
           </div>
           <div className="min-w-0">
@@ -267,7 +267,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
           <div className="flex items-center gap-2 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] p-2">
             <StickerMedia
               sticker={sticker}
-              className="h-8 w-8 object-contain"
+              className="h-11 w-11 object-contain"
               emojiClassName="text-2xl"
             />
             <Typography.Label className="flex-1 truncate text-[var(--nova-text-secondary)]">{sticker.name}</Typography.Label>

@@ -46,19 +46,19 @@ export const InstallFromFileModal: FC<InstallFromFileModalProps> = ({
           <Typography.Title size="sm" as="h3">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</Typography.Title>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="p-4 space-y-4">
-          <p className="text-[11px] text-[var(--nova-text-muted)] leading-relaxed">
+          <p className="nova-caption text-[var(--nova-text-muted)] leading-relaxed">
             {t('bot.installFileDesc', { defaultValue: 'Select a bot manifest JSON file to install.' })}
           </p>
           <label className="flex flex-col items-center gap-2 py-6 rounded-xl border-2 border-dashed border-[var(--nova-border-subtle)] bg-white/[0.02] hover:border-[var(--nova-accent-color)]/50 transition cursor-pointer">
             <Upload className="w-6 h-6 text-[var(--nova-text-muted)]" />
-            <p className="text-[11px] font-medium text-[var(--nova-text-primary)]">{t('bot.chooseFile', { defaultValue: 'Choose manifest file' })}</p>
+            <p className="nova-caption font-medium text-[var(--nova-text-primary)]">{t('bot.chooseFile', { defaultValue: 'Choose manifest file' })}</p>
             <input
               type="file"
               accept=".json"
@@ -69,7 +69,7 @@ export const InstallFromFileModal: FC<InstallFromFileModalProps> = ({
               }}
             />
           </label>
-          {fileError && <div className="text-[10px] text-red-400">{fileError}</div>}
+          {fileError && <div className="nova-caption text-red-400">{fileError}</div>}
         </div>
       </div>
     </div>,

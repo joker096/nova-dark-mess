@@ -86,7 +86,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
         <div className="flex items-center gap-3 mb-8">
           <button
             onClick={onBack}
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
+            className="md:hidden flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             aria-label="Back"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -166,7 +166,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
+            className="md:hidden flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
             aria-label="Back"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -187,7 +187,7 @@ export const BotAnalyticsScreen: React.FC<{ onBack?: () => void }> = ({ onBack }
         <div className="flex items-center gap-3">
           <button
             onClick={handleRefresh}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition-all ${isRefreshing ? 'animate-spin text-[var(--nova-accent-color)]' : ''}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition-all ${isRefreshing ? 'animate-spin text-[var(--nova-accent-color)]' : ''}`}
             title={t('analytics.refresh')}
             aria-label={t('analytics.refresh')}
           >

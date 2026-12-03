@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAccount } from '../hooks/useAccount';
-import { Avatar, Typography, NovaIconButton, NovaInput } from '../lib/ui';
-import { IconSearch as Search, IconPlus as Plus, IconUserPlus as UserPlus, IconDownload as Download } from '@tabler/icons-react';
+import { Avatar, NovaButton, NovaIconButton, NovaModal, NovaNavBar, NovaSearchField, Typography } from '../lib/ui';
+import { IconPlus as Plus, IconUserPlus as UserPlus, IconDownload as Download } from '@tabler/icons-react';
 import { parseVCF, type ParsedContact } from '../lib/contacts/vcfParser';
 import { useContactsStore } from '../hooks/useContactsStore';
 import { SwipeableListItem } from './chat/SwipeableListItem';
@@ -56,73 +56,69 @@ export const ContactsScreen: React.FC<ContactsScreenProps> = ({ onBack, onOpenCh
   return (
     <div className="flex h-full flex-col bg-[var(--nova-canvas)]">
       {/* Header */}
-      <header className="flex items-center gap-2 border-b border-[var(--nova-border-color)] bg-[var(--nova-surface)] px-3 py-2.5 shrink-0">
-        <NovaIconButton
-          label={t('common.back')}
-          icon={<Search className="h-5 w-5" />}
-          size={44}
-          variant="subtle"
-          onClick={onBack}
-        />
-        <div className="flex-1 min-w-0 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--nova-text-muted)] pointer-events-none" />
-          <NovaInput
+      <NovaNavBar
+        showBack
+        onBack={onBack}
+        backLabel={t('common.back')}
+        className="bg-[var(--nova-surface)]"
+        left={
+          <NovaSearchField
+            size="sm"
             placeholder={t('contacts.searchPlaceholder', { defaultValue: 'Search contacts...' })}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10"
+            onChange={setSearchQuery}
+            className="flex-1 min-w-0"
             autoFocus
           />
-        </div>
-        <NovaIconButton
-          label={t('contacts.addContact')}
-          icon={<UserPlus className="h-5 w-5" />}
-          size={44}
-          variant="subtle"
-          onClick={() => setShowImport(true)}
-        />
-      </header>
+        }
+        right={
+          <NovaIconButton
+            label={t('contacts.addContact')}
+            icon={<UserPlus />}
+            size={36}
+            variant="ghost"
+            onClick={() => setShowImport(true)}
+          />
+        }
+      />
 
       {/* Import Modal */}
-      {showImport && (
-        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/75 p-2 backdrop-blur-md sm:items-center sm:p-4" onClick={() => setShowImport(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="import-title" className="w-full max-w-md overflow-hidden rounded-[26px] border border-[var(--nova-border-color)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[var(--nova-border-color)] p-4">
-              <h4 id="import-title" className="text-sm font-bold">{t('contacts.importTitle')}</h4>
-              <button type="button" onClick={() => setShowImport(false)} className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)]/60" aria-label={t('common.close')}>
-                <Search className="h-3.5 w-3.5 rotate-45" />
-              </button>
-            </div>
-            <div className="p-4 space-y-3">
-              <p className="text-[13px] text-[var(--nova-text-primary)]/70">{t('contacts.importDesc')}</p>
-              <textarea
-                value={importText}
-                onChange={(e) => setImportText(e.target.value)}
-                placeholder="BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL:+1234567890\nEMAIL:john@example.com\nEND:VCARD"
-                rows={8}
-                className="w-full rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] px-3 py-2 text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)] resize-none font-mono"
-              />
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowImport(false)}
-                  className="flex-1 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] py-2.5 text-sm font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-surface-high)]"
-                >
-                  {t('common.cancel')}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleImport}
-                  disabled={!importText.trim()}
-                  className="flex-1 rounded-xl bg-[var(--nova-accent-color)] py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  {t('contacts.importBtn')}
-                </button>
-              </div>
-            </div>
+      <NovaModal
+        isOpen={showImport}
+        onClose={() => setShowImport(false)}
+        title={t('contacts.importTitle')}
+        maxWidth="sm"
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--nova-text-secondary)]">{t('contacts.importDesc')}</p>
+          <textarea
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            placeholder="BEGIN:VCARD\nVERSION:3.0\nFN:John Doe\nTEL:+1234567890\nEMAIL:john@example.com\nEND:VCARD"
+            rows={8}
+            className="w-full rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)] px-3 py-2 text-base sm:text-sm text-[var(--nova-text-primary)] placeholder-[var(--nova-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)] resize-none font-mono"
+          />
+          <div className="flex gap-2">
+            <NovaButton
+              variant="ghost"
+              size="md"
+              onClick={() => setShowImport(false)}
+              className="flex-1 rounded-xl"
+            >
+              {t('common.cancel')}
+            </NovaButton>
+            <NovaButton
+              variant="accent"
+              size="md"
+              onClick={handleImport}
+              disabled={!importText.trim()}
+              className="flex-1 rounded-xl"
+            >
+              {t('contacts.importBtn')}
+            </NovaButton>
           </div>
         </div>
-      )}
+      </NovaModal>
 
       {/* Contacts List */}
       <div className="flex-1 overflow-y-auto">

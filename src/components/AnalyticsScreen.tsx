@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
-import { Typography } from '../lib/ui';
+import { NovaIconButton, Typography } from '../lib/ui';
 import { localAnalytics } from '../lib/analytics/localAnalytics';
 import {IconTrendingUp as TrendingUp,
   IconDeviceFloppy as HardDrive,
@@ -131,16 +131,19 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
     .slice(0, 3);
 
   return (
-    <div className="flex-1 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] overflow-y-auto p-6 md:p-8 custom-scrollbar">
+    <div className="flex-1 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] overflow-y-auto p-4 sm:p-6 md:p-8 custom-scrollbar">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
-          <button
-            onClick={onBack}
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer"
-            aria-label="Back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
+          {onBack && (
+            <NovaIconButton
+              label={t('common.back', 'Back')}
+              icon={<ArrowLeft />}
+              size={36}
+              variant="ghost"
+              className="md:hidden shrink-0"
+              onClick={onBack}
+            />
+          )}
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/20">
               <BarChart3 className="w-6 h-6" />
@@ -157,7 +160,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
         <div className="flex items-center gap-3">
           <button
             onClick={handleRefresh}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition-all ${
+            className={`flex h-11 w-11 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition-all ${
               isRefreshing ? 'animate-spin text-[var(--nova-accent-color)]' : ''
             }`}
             title={t('analytics.refresh')}
@@ -286,7 +289,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
               topContacts.map((contact, idx) => (
                 <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)] hover:border-[var(--nova-border-color)]/40 transition-all">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+                    <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
                       {contact.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div>

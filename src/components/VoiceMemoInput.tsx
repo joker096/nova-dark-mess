@@ -5,11 +5,12 @@ import React, {
   useCallback,
   useImperativeHandle,
   forwardRef} from 'react';
-import { IconMicrophone as Mic, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock } from '@tabler/icons-react';
+import { IconMicrophone as Mic, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock, IconCirclePlay as Play } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { VoiceNoteData } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { loadMediaPreferences } from '../lib/ui/mediaPreferences';
+import { createPortal } from 'react-dom';
 
 export interface VoiceMemoInputHandle {
   startRecording: (pushToTalk?: boolean) => void;
@@ -41,6 +42,27 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     const [recordingError, setRecordingError] = useState(false);
     const [stagedVoiceNote, setStagedVoiceNote] = useState<VoiceNoteData | null>(null);
     const { t } = useLanguage();
+
+    // Portal container for recording UI overlay
+    const portalContainerRef = useRef<HTMLDivElement | null>(null);
+    const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
+
+    useEffect(() => {
+      const container = document.createElement('div');
+      container.id = 'voice-memo-recording-portal';
+      container.style.position = 'fixed';
+      container.style.inset = '0';
+      container.style.zIndex = '100';
+      container.style.pointerEvents = 'none';
+      document.body.appendChild(container);
+      portalContainerRef.current = container;
+      setPortalContainer(container);
+      return () => {
+        document.body.removeChild(container);
+        portalContainerRef.current = null;
+        setPortalContainer(null);
+      };
+    }, []);
 
     // Live visual waveform bars (28 bars)
     const [liveBars, setLiveBars] = useState<number[]>([
@@ -444,8 +466,13 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
       const offset = Math.abs(deltaX);
       setSlideOffset(offset);
       const shouldCancel = offset >= CANCEL_DRAG_THRESHOLD;
+      const wasCanceling = isCancelingRef.current;
       setIsCanceling(shouldCancel);
       isCancelingRef.current = shouldCancel;
+      // Haptic feedback on crossing cancel threshold (like Telegram)
+      if (shouldCancel && !wasCanceling && typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(50);
+      }
     }
 
     const shouldShowLockHint = deltaY >= 12 && !isCancelingRef.current;
@@ -630,9 +657,12 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
 
 
   if (isRecording) {
-    return (
+    // Render recording UI as a fixed overlay portal to avoid layout shifts
+    const recordingUI = (
       <div
-        className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none"
+        className="fixed inset-0 z-[100] flex items-center gap-2 animate-in fade-in duration-200 px-4 select-none pointer-events-auto"
+        style={{ pointerEvents: 'auto' }}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Cancel / Trash Button */}
         <button
@@ -688,30 +718,35 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           {/* Slide guidance / locked label */}
           {isPushToTalk && !isLocked ? (
             <div
-              className={`text-[10px] font-medium flex items-center gap-1 transition-opacity shrink-0 ${
+              className={`nova-caption font-medium flex items-center gap-1 transition-opacity shrink-0 ${
                 isCanceling ? 'text-red-400 font-bold' : 'text-[var(--nova-text-primary)]/60'
               }`}
             >
               <span>{isCanceling ? t('voiceMemo.releaseToCancel', 'Release to cancel') : t('voiceMemo.slideToCancelShort', '‹ cancel · lock ↑')}</span>
             </div>
           ) : (
-            <span className={`text-[10.5px] font-medium shrink-0 flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
+            <span className={`nova-caption font-medium shrink-0 flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
               {isLocked && <Lock className="w-3 h-3" />}
               {isLocked ? t('voiceMemo.locked', 'Locked') : t('voiceMemo.recording')}
             </span>
           )}
         </div>
 
-        {/* Hands-Free Controls: Pause/Preview and Direct Send */}
+        {/* Telegram-style layout: Cancel | Play/Pause + Waveform + Timer | Send */}
         {!isPushToTalk || isLocked ? (
           <>
+            {/* Play/Pause button (Telegram-style: centered on waveform) */}
             <button
               type="button"
               onClick={stopAndPreview}
               className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
               title={t('voiceMemo.stopAndPreview', 'Stop and preview')}
             >
-              <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
+              {isLocked ? (
+                <Play className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)] ml-0.5" />
+              ) : (
+                <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
+              )}
             </button>
 
             <button
@@ -725,7 +760,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             </button>
           </>
         ) : (
-          /* While holding: the right slot doubles as the "slide up to lock" target */
+          /* While holding: the right slot doubles as the "slide up to lock" target.
+             Shows a lock icon that appears when sliding up (like Telegram). */
           <div
             aria-hidden="true"
             className={`flex flex-col items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-all duration-150 ${
@@ -735,14 +771,31 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             }`}
             title={t('voiceMemo.slideUpToLock', 'Slide up to lock')}
           >
-            {isSlidingUp ? <Unlock className="w-4 h-4" /> : <ChevronUp className="w-4 h-4 animate-bounce" />}
+            {isSlidingUp ? (
+              <Unlock className="w-4 h-4" />
+            ) : (
+              <>
+                <ChevronUp className="w-4 h-4 animate-bounce" />
+                {/* Lock icon preview (Telegram-style) - appears on slide up */}
+                <Lock className="w-4 h-4 absolute top-1 right-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+              </>
+            )}
           </div>
         )}
       </div>
     );
+
+    // Render recording UI as portal to avoid layout shifts
+    if (portalContainer) {
+      return createPortal(recordingUI, portalContainer);
+    }
+    return recordingUI;
   }
 
     // 3. DEFAULT IDLE MICROPHONE BUTTON
+    // Hidden during recording (recording UI is a portal overlay)
+    if (isRecording) return null;
+
     return (
       <div className="relative shrink-0">
         <button
