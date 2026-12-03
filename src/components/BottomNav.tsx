@@ -301,8 +301,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-5 items-center h-[58px] px-1">
-          {tabs.map((tab) => {
+        <div className="relative grid grid-cols-5 items-center h-[58px] px-1">
+          {/* Animated active tab indicator */}
+          <div
+            className="absolute bottom-0 left-0 h-[3px] w-1/5 rounded-t-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)]"
+            style={{
+              transform: `translateX(${tabs.findIndex(t => t.id === activeTab) * 100}%)`,
+            }}
+            aria-hidden="true"
+          />
+          {tabs.map((tab, index) => {
             const isActive = activeTab === tab.id;
             return (
               <button
@@ -312,6 +320,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 className={`relative flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition-colors duration-150 cursor-pointer min-h-[44px] min-w-0 ${isActive ? 'text-[var(--nova-accent-color)]' : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'}`}
                 aria-label={tab.label}
                 aria-current={isActive ? 'page' : undefined}
+                onMouseDown={(e) => {
+                  // Ripple effect
+                  const ripple = document.createElement('span');
+                  ripple.className = 'absolute inset-0 rounded-full bg-[var(--nova-accent-color)]/20 animate-in fade-in zoom-in-95 duration-300 pointer-events-none';
+                  e.currentTarget.appendChild(ripple);
+                  setTimeout(() => ripple.remove(), 300);
+                }}
               >
                 <span className="relative inline-flex items-center justify-center">
                   <tab.icon className={`w-5 h-5 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />

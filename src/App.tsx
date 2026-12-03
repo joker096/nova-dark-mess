@@ -1228,9 +1228,26 @@ return () => {
       {/* ======================================================== */}
 
       {/* Left Navigation Rail (Desktop Only) */}
-      <aside role="navigation" aria-label={t('common.mainNavigation')} className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl">
+      <aside role="navigation" aria-label={t('common.mainNavigation')} className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl relative">
+        {/* Animated active indicator */}
+        <div
+          className="absolute left-0 top-0 w-full h-full pointer-events-none"
+          aria-hidden="true"
+        >
+          <div
+            className="absolute left-2 w-1 rounded-r-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)]"
+            style={{
+              top: [
+                isDesktopChatActive ? '4.5rem' : '',
+                isDesktopChannelActive ? '7.5rem' : '',
+                isDesktopContactsActive ? '13.5rem' : '',
+              ].find(Boolean) || '4.5rem',
+              height: '2.5rem',
+            }}
+          />
+        </div>
         {/* Primary Navigation Icons */}
-        <div className="flex flex-col items-center gap-2.5 w-full px-2">
+        <div className="flex flex-col items-center gap-2.5 w-full px-2 relative z-10">
           {/* Chats tab */}
           <NovaTooltip label={t('common.chats')}>
           <button
