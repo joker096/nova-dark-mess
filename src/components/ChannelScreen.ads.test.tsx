@@ -13,6 +13,38 @@ vi.mock('../context/LanguageContext', () => ({
   }),
 }));
 
+vi.mock('../context/SettingsContext', () => ({
+  useSettings: () => ({
+    fontSize: 'medium',
+    appTheme: 'dark',
+    chatColorTheme: 'default',
+    fabSide: 'right',
+    notificationSound: true,
+    vibration: true,
+    previewMessages: true,
+    pushEnabled: true,
+    autoDownload: true,
+    soundId: 'default',
+    wallpaperId: 'default',
+    wallpaperIntensity: 50,
+    accentColor: '#7C4DFF',
+    metadataMinimization: false,
+    presenceSharing: true,
+    presenceHashing: false,
+    presenceTtl: 'normal',
+    webrtcRelayOnly: false,
+    relayEndpoints: [],
+    turnServers: [],
+    torEnabled: false,
+    torSocksPort: 9050,
+    transportMode: 'direct',
+    customTransportConfig: {},
+    analyticsConsent: false,
+    crashReports: false,
+    defaultDisappearingTimer: 0,
+  }),
+}));
+
 vi.mock('../lib/features', () => ({
   ADS_ENABLED: true,
   PAYMENTS_ENABLED: false,
