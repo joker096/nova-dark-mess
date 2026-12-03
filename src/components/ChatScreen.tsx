@@ -77,6 +77,10 @@ const MiniAppIframe = React.lazy(() => import('./MiniAppIframe').then(m => ({ de
 const StickerPickerDrawer = React.lazy(() => import('./chat/StickerPickerDrawer').then(m => ({ default: m.StickerPickerDrawer })));
 const GiftPickerModal = React.lazy(() => import('./chat/GiftPickerModal').then(m => ({ default: m.GiftPickerModal })));
 const CollectibleGiftPicker = React.lazy(() => import('./chat/CollectibleGiftPicker').then(m => ({ default: m.CollectibleGiftPicker })));
+
+// Per-chat reading position kept for the session so returning to a chat (back
+// navigation, tab switch, deep link) restores the message the user was reading.
+const CHAT_SCROLL_STORAGE_KEY = (chatId: string) => `nova:chat-scroll:${chatId}`;
 const OccasionEffect = React.lazy(() => import('./chat/OccasionEffect').then(m => ({ default: m.OccasionEffect })));
 const LocationPickerModal = React.lazy(() => import('./LocationPickerModal').then(m => ({ default: m.LocationPickerModal })));
 const SharedMediaSection = React.lazy(() => import('./SharedMediaSection').then(m => ({ default: m.SharedMediaSection })));
@@ -1513,6 +1517,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const [typingActivity, setTypingActivity] = useState<'typing' | 'recording'>('typing');
   const [activeReactionMsgId, setActiveReactionMsgId] = useState<string | null>(null);
+  const [quickReactionHover, setQuickReactionHover] = useState<string | null>(null);
+  // Stable handle for the slide-to-select effect, which is declared before
+  // handleSelectReaction so the listener never re-subscribes mid-gesture.
+  const selectReactionRef = useRef<(msgId: string, emoji: string) => void>(() => {});
   const [reactionPickerMsgId, setReactionPickerMsgId] = useState<string | null>(null);
   const [pickerPosition, setPickerPosition] = useState<{
     top?: number;
@@ -1606,6 +1614,49 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     }
 
     setPickerPosition({ left, top, bottom });
+  }, [activeReactionMsgId]);
+
+  // Telegram-style slide-to-select on the quick reaction row: after the long
+  // press opens the row the finger is still down, so dragging it over an emoji
+  // highlights that emoji and lifting the finger applies it. A tap that starts
+  // on the emoji itself is left to the button's normal click handler.
+  useEffect(() => {
+    if (!activeReactionMsgId) {
+      setQuickReactionHover(null);
+      return undefined;
+    }
+    let startedOnEmoji = false;
+    let hovered: string | null = null;
+    const updateHover = (x: number, y: number) => {
+      const element = document.elementFromPoint(x, y) as HTMLElement | null;
+      const button = element?.closest<HTMLElement>('[data-quick-reaction]');
+      hovered = button?.dataset.quickReaction ?? null;
+      setQuickReactionHover(hovered);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      startedOnEmoji = Boolean((event.target as Element | null)?.closest?.('[data-quick-reaction]'));
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' && event.buttons === 0) return;
+      updateHover(event.clientX, event.clientY);
+    };
+    const finish = () => {
+      const emoji = hovered;
+      const shouldCommit = !startedOnEmoji && Boolean(emoji);
+      hovered = null;
+      setQuickReactionHover(null);
+      if (shouldCommit && emoji) selectReactionRef.current(activeReactionMsgId, emoji);
+    };
+    window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+    };
   }, [activeReactionMsgId]);
 
   // Premium chat theme (persisted). 'default' keeps the existing design exactly as-is.
@@ -3225,6 +3276,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     setActiveReactionMsgId(null);
   };
+
+  // Keep the early slide-to-select listener pointed at the newest handler.
+  selectReactionRef.current = handleSelectReaction;
 
   const handleOpenReactionPicker = (msgId: string, event?: React.PointerEvent) => {
     setReactionPickerMsgId(msgId);
@@ -5058,10 +5112,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       return (
                         <button
                           key={emoji}
+                          data-quick-reaction={emoji}
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => handleSelectReaction(msg.id, emoji)}
-                          className={`shrink-0 text-xl p-1 rounded-full hover:scale-135 active:scale-95 transition-transform cursor-pointer relative group ${
-                            isSelected ? 'bg-[var(--nova-overlay-strong)] scale-120' : 'hover:bg-[var(--nova-overlay-medium)]'
+                          className={`shrink-0 text-xl p-1 rounded-full active:scale-95 transition-transform cursor-pointer relative group ${
+                            quickReactionHover === emoji
+                              ? 'bg-[var(--nova-overlay-strong)] scale-125 ring-2 ring-[var(--nova-accent-color,#ff4e18)]'
+                              : isSelected
+                                ? 'bg-[var(--nova-overlay-strong)] scale-120'
+                                : 'hover:bg-[var(--nova-overlay-medium)] hover:scale-135'
                           }`}
                           title={`React with ${emoji}`}
                         >

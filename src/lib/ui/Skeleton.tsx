@@ -102,6 +102,27 @@ export function ChatListSkeleton({ count = 8 }: { count?: number }) {
   );
 }
 
+/**
+ * Full-screen placeholder for a lazily loaded screen: a tool row and a list of
+ * rows that match the first paint of the main list, so the switch from the
+ * fallback to real content does not jump.
+ */
+export function ScreenSkeleton() {
+  return (
+    <div className="flex h-full w-full flex-col bg-[var(--nova-canvas)]" role="status" aria-busy="true" aria-label="Loading screen">
+      <div className="flex items-center gap-3 border-b border-[var(--nova-border)] px-4 py-3">
+        <Skeleton variant="avatar" width="40px" height="40px" className="flex-shrink-0" />
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <Skeleton variant="text" width="120px" height="1rem" />
+          <Skeleton variant="text" width="64px" height="0.75rem" />
+        </div>
+        <Skeleton variant="button" width="40px" height="40px" className="flex-shrink-0" />
+      </div>
+      <ChatListSkeleton count={7} />
+    </div>
+  );
+}
+
 export function SettingsSkeleton({ sectionCount = 4, tilesPerSection = 3 }: { sectionCount?: number; tilesPerSection?: number }) {
   return (
     <div className="flex-1 overflow-y-auto p-6 space-y-8" role="status" aria-busy="true" aria-label="Loading settings">
