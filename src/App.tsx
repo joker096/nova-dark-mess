@@ -15,6 +15,7 @@ import {
   NovaTooltip,
   NovaBadge,
   Typography} from './lib/ui';
+import { useFocusVisible } from './lib/accessibility';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -181,6 +182,7 @@ export default function App() {
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
   // is absent rather than merely inert.
   const botsEnabled = NOVA_BOTS;
+  useFocusVisible();
   const botSessionRef = useRef<typeof botSession | null>(null);
   const getBotSession = useCallback(() => {
     if (!botSessionRef.current) botSessionRef.current = botSession;
