@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { installGlobalErrorHandler } from './lib/logging/errorHandler';
+import { logger } from './lib/logging/logger';
+import { localAnalytics } from './lib/analytics/localAnalytics';
 import { preloadWhisperModel } from './lib/voice/voiceTranscription';
 import { useTauriTray, useNativeNotifications } from './hooks/useTauriTray';
 import {
@@ -94,7 +97,7 @@ class PanelErrorBoundary extends React.Component<
     return { error };
   }
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error(`[${this.props.name}]`, error, info.componentStack);
+    logger.error(error, { panel: this.props.name, componentStack: info.componentStack });
   }
   render() {
     if (this.state.error) {
@@ -170,6 +173,12 @@ const OnboardingWizard = lazy(() =>
 );
 
 export default function App() {
+  // Install global error handler for production
+  useEffect(() => {
+    installGlobalErrorHandler();
+    logger.info('[App] initialized', { env: import.meta.env.DEV ? 'dev' : 'prod' });
+  }, []);
+
   // Preload Whisper model in background for faster transcription
   useEffect(() => {
     void preloadWhisperModel('tiny');
@@ -232,7 +241,7 @@ export default function App() {
         const { initializeDefaultSeries } = await import('./lib/collectibleGifts');
         await initializeDefaultSeries();
       } catch (err) {
-        console.warn('[App] Failed to initialize default collectible series', err);
+        logger.warn('[App] Failed to initialize default collectible series', err);
       }
     };
     void initCollectibles();
@@ -745,7 +754,7 @@ return () => {
           // Track referral in analytics if consented
           const consent = localStorage.getItem('nova_analytics_consent');
           if (consent === 'true') {
-            console.log('[Analytics] Referral received:', target.code);
+            logger.debug('[Analytics] Referral received:', target.code);
           }
         } catch { /* ignore */ }
         // Don't navigate - just store the referrer

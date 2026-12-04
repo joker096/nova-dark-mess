@@ -1,10 +1,12 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Typography } from '../lib/ui';
 import { IconAlertTriangle as AlertTriangle, IconBug as Bug, IconRefresh as Refresh } from '@tabler/icons-react';
+import { logger } from '../lib/logging/logger';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
+  onError?: (error: Error) => void;
 }
 
 interface State {
@@ -23,7 +25,8 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ErrorBoundary caught:', error, errorInfo);
+    logger.error(error, { componentStack: errorInfo.componentStack });
+    this.props.onError?.(error);
     (window as unknown as { __novaErrs?: string[] }).__novaErrs?.push(
       'BOUNDARY:' + String(error.stack || error) + '|' + String(errorInfo.componentStack || ''),
     );

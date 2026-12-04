@@ -295,5 +295,5 @@ announce(`${botId}: ${msg.text}`, 'polite');
 ---
 
 *Последнее обновление: 2026-12-04*
-*Выполнено: Фаза 1 (P0), Фаза 2 (Design Tokens), Фаза 3 (Gestures), Фаза 4 (Haptics/Pressed/Ripple/Focus/Badges), Фаза 3.5 (Pull-to-refresh), Фаза 5 (Accessibility), Фаза 6 (Режимы кнопок компоузера), Фаза 7 (z-index конфликты), Фаза 8 (Анимации переходов), Фаза 10 (Финальный аудит)*
-*Осталось: iOS testing, Performance audit, Production hardening, Настройка Playwright E2E тестов (Фаза 9)*
+*Выполнено: Фаза 1 (P0), Фаза 2 (Design Tokens), Фаза 3 (Gestures), Фаза 4 (Haptics/Pressed/Ripple/Focus/Badges), Фаза 3.5 (Pull-to-refresh), Фаза 5 (Accessibility), Фаза 6 (Режимы кнопок компоузера), Фаза 7 (z-index конфликты), Фаза 8 (Анимации переходов), Фаза 9 (Playwright тесты), Фаза 10 (Финальный аудит, Build, Performance), Production hardening (логгер, обработка ошибок, аналитика с consent)*
+*Осталось: iOS testing на реальных устройствах*
