@@ -37,7 +37,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
     return (
       <div
         data-testid="collectible-gift-bubble"
-        className="w-[270px] max-w-full rounded-2xl border border-white/10 bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-xl shadow-black/70"
+        className="w-[270px] max-w-full rounded-2xl border border-[var(--nova-border-subtle)] bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25"
       >
         <div className="flex items-center gap-2">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/40">
@@ -71,7 +71,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
       data-testid="collectible-gift-bubble"
       data-rarity={series.rarity}
       data-claimed={isClaimed}
-      className={`w-[270px] max-w-full rounded-2xl border border-white/10 p-3 text-[var(--nova-text-primary)] shadow-xl shadow-black/70 relative overflow-hidden ${canClaim ? 'cursor-pointer hover:shadow-[var(--nova-accent-color)]/30 transition-shadow' : ''}`}
+      className={`w-[270px] max-w-full rounded-2xl border border-[var(--nova-border-subtle)] p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25 relative overflow-hidden ${canClaim ? 'cursor-pointer hover:shadow-[var(--nova-accent-color)]/30 transition-shadow' : ''}`}
       style={{
         background: `linear-gradient(to bottom right, 
           hsl(from hsl(var(--nova-accent-hue, 20) 100% 50%) h s l / 0.15), 
@@ -94,7 +94,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
       <div className="relative z-10">
         {/* Header */}
         <div className="flex items-center gap-2 mb-2">
-          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden bg-white/5 border border-white/10">
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
             <LazyMedia
               src={series.animationUrl || series.imageUrl || ''}
               alt={series.name}
@@ -129,7 +129,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
         </div>
 
         {/* Gift Code / Status */}
-        <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2">
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--nova-border-subtle)] pt-2">
           <div className="flex items-center gap-1.5 min-w-0">
             {isClaimed ? (
               <>
@@ -153,7 +153,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
               <button
                 type="button"
                 onClick={() => onCopyCode(gift.code)}
-                className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                 aria-label={t('common.copy', 'Copy code')}
               >
                 <Copy className="h-3.5 w-3.5" />
@@ -163,7 +163,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
               <button
                 type="button"
                 onClick={() => onShare(gift, series)}
-                className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
                 aria-label={t('common.share', 'Share')}
               >
                 <ExternalLink className="h-3.5 w-3.5" />

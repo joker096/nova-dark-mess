@@ -4,6 +4,7 @@ import {IconLoader2 as Loader2} from '@tabler/icons-react';
 import { useShortcutLabel } from '../../hooks/useShortcuts';
 import { formatCount } from './formatCount';
 import { haptics } from './haptics';
+import { TOUCH_TARGET, ICON_SIZE, TRANSITION } from './designTokens';
 
 export type IconButtonSize = 32 | 36 | 44;
 export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger';
@@ -30,21 +31,21 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
 }
 
 const SIZES: Record<IconButtonSize, string> = {
-  32: 'w-10 h-10 sm:w-11 sm:h-11 min-h-[44px]',
-  36: 'w-10 h-10 sm:w-11 sm:h-11 min-h-[44px]',
-  44: 'w-10 h-10 sm:w-11 sm:h-11 min-h-[44px]',
+  32: TOUCH_TARGET.base,
+  36: TOUCH_TARGET.base,
+  44: TOUCH_TARGET.base,
 };
 
 const ICON_SIZES: Record<IconButtonSize, string> = {
-  32: 'w-4 h-4 sm:w-5 sm:h-5',
-  36: 'w-4 h-4 sm:w-5 sm:h-5',
-  44: 'w-5 h-5 sm:w-6 sm:h-6',
+  32: ICON_SIZE.base,
+  36: ICON_SIZE.base,
+  44: ICON_SIZE.lg,
 };
 
 const ICON_WRAPPERS: Record<IconButtonSize, string> = {
-  32: '[&>svg]:w-4 [&>svg]:h-4 [&>svg]:sm:w-5 [&>svg]:sm:h-5',
-  36: '[&>svg]:w-4 [&>svg]:h-4 [&>svg]:sm:w-5 [&>svg]:sm:h-5',
-  44: '[&>svg]:w-5 [&>svg]:h-5 [&>svg]:sm:w-6 [&>svg]:sm:h-6',
+  32: `[&>svg]:${ICON_SIZE.base}`,
+  36: `[&>svg]:${ICON_SIZE.base}`,
+  44: `[&>svg]:${ICON_SIZE.lg}`,
 };
 
 const VARIANTS: Record<IconButtonVariant, string> = {
