@@ -4711,8 +4711,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* End-to-end encryption status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-11 h-11 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
-                <Lock className="w-4 h-4" />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
+                <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
@@ -4726,8 +4726,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Contact verification */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
-                <ShieldCheck className="w-4 h-4" />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div
@@ -4800,7 +4800,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Disappearing messages / key status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-              <div className="w-11 h-11 rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -4880,7 +4880,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               >
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                    <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
                       <LazyMedia
                         src={currentPinnedMsg.images[0]}
                         alt=""
@@ -4888,11 +4888,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       />
                     </div>
                   ) : currentPinnedMsg.voiceNote ? (
-                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                       <Mic className="w-4 h-4" />
                     </div>
                   ) : (
-                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
                       {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                     </div>
                   )}
@@ -5162,7 +5162,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   style={{ pointerEvents: 'auto' }}
                 >
                   <div className="text-center p-4">
-                    <Eye className="w-11 h-11 text-white/80 mx-auto mb-2" />
+                    <Eye className="w-10 h-10 sm:w-11 sm:h-11 text-white/80 mx-auto mb-2" />
                     <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
                     <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
                   </div>
@@ -5644,8 +5644,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         padding="p-3"
                       >
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                            <Lock className="w-5 h-5 text-orange-400" />
+                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                            <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
@@ -6050,8 +6050,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         padding="p-3"
                       >
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                            <Lock className="w-5 h-5 text-orange-400" />
+                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                            <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
@@ -6738,7 +6738,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       key={i}
                       src={url}
                       alt=""
-                      className="w-11 h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
                     />
                   ))}
                 </div>
@@ -6754,7 +6754,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {stagedAttachment.document && (
               <div className="flex items-center gap-2.5 pl-1 min-w-0">
-                <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -7409,7 +7409,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
               <button
                 onClick={() => setIsReportBotOpen(false)}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer`}
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -7460,7 +7460,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer`}
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -7684,7 +7684,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-11 h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
@@ -7707,7 +7707,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-11 h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>

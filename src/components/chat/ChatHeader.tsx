@@ -494,6 +494,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 </button>
               </div>
             </div>
+            </div>
           </div>
 
           {/* Right-aligned Telegram-style ghost action icons */}

@@ -78,6 +78,7 @@ export { NovaSegmentedTabs } from './NovaSegmentedTabs';
 export type { NovaSegmentedTabsProps, TabItem as NovaSegmentedTabItem } from './NovaSegmentedTabs';
 
 export { Typography } from './Typography';
+export * from './designTokens';
 export type { DisplayProps, HeadingProps, TitleProps, SubtitleProps, BodyProps, CaptionProps, LabelProps, OverlineProps, CodeProps, LinkProps, ListProps } from './Typography';
 
 export { Text } from './Text';

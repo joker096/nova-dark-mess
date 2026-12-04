@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconPlus as Plus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronDown as ChevronDown, IconChevronUp as ChevronUp, IconBell as Bell, IconBellOff as BellOff, IconClock as Clock, IconCopy as Copy, IconCheck as Check, IconRadio as Radio, IconMoodPlus as SmilePlus, IconPencil as PenSquare, IconX as X, IconEye as Eye, IconEyeOff as EyeOff, IconLock as Lock, IconBookmark as Bookmark, IconLanguage as Language, IconFlag as Flag, IconCalendar as Calendar, IconPin as Pin, IconMapPinOff as PinOff, IconUsers as Users, IconHeart as Heart, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconDownload as Download, IconMessageShare as MessageShare, IconMessageCircle as MessageCircle, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconChartBar as BarChart3, IconSelector as ChevronsUpDown, IconDotsVertical as MoreVertical, IconClick as MousePointerClick, IconPlayerPlay as Play, IconTrash as TrashX, IconPhotoVideo as PhotoVideo, IconPhoto as Photo, IconVideo as Video, IconLayoutGrid as Grid, IconLayoutGrid as GridAlt } from '@tabler/icons-react';
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
 import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, NovaSearchField, Avatar, Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
 import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
@@ -2505,10 +2506,10 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
-                  <PhotoVideo className="w-5 h-5" />
-                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                    <PhotoVideo className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </div>
                 <div>
                   <Typography.Title size="lg" as="h2" id="media-gallery-title" className="tracking-tight">
                     {t('channel.mediaGallery', { defaultValue: 'Media Gallery' })}
@@ -2612,7 +2613,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         )}
                         {item.type === 'video' && (
                           <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
-                            <Play className="w-11 h-11 text-white/90 drop-shadow-lg" />
+                            <Play className="w-10 h-10 sm:w-11 sm:h-11 text-white/90 drop-shadow-lg" />
                           </div>
                         )}
                       </button>
@@ -2710,7 +2711,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <div className="w-full max-w-3xl bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.statistics', 'Statistics')}</h2>
-              <button onClick={() => setStatsPanelOpen(false)} aria-label={t('a11y.closeStatistics')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
+              <button onClick={() => setStatsPanelOpen(false)} aria-label={t('a11y.closeStatistics')} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]`}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2766,8 +2767,8 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {topPosts.slice(0, 5).map((post) => (
                   <div key={post.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
-                      <MessageCircle className="w-5 h-5" />
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
+                      <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-[var(--nova-text-primary)] truncate">{post.title}</p>
@@ -2850,7 +2851,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play className="w-11 h-11 text-[var(--nova-text-primary)]" />
+                          <Play className="w-10 h-10 sm:w-11 sm:h-11 text-[var(--nova-text-primary)]" />
                         </div>
                       </>
                     )}
@@ -2891,7 +2892,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.manageAdmins', 'Manage admins')}</h2>
-              <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('a11y.closeAdmins')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
+              <button onClick={() => setAdminsPanelOpen(false)} aria-label={t('a11y.closeAdmins')} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]`}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2905,7 +2906,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 return (
                 <div key={adminId} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold">
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold shrink-0">
                       {adminId.slice(0, 2).toUpperCase()}
                     </div>
                     <div>
@@ -2968,15 +2969,15 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <div className="w-full max-w-2xl bg-[var(--nova-surface)] border border-[var(--nova-border-strong)] rounded-3xl shadow-[var(--shadow-2)] p-6 space-y-4 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-[var(--nova-text-primary)] text-lg">{t('channel.postAnalytics', 'Post Analytics')}</h2>
-              <button onClick={() => setPostAnalyticsOpen(null)} aria-label={t('a11y.closePostAnalytics')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]">
+              <button onClick={() => setPostAnalyticsOpen(null)} aria-label={t('a11y.closePostAnalytics')} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition min-w-[44px] min-h-[44px]`}>
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                <div className="w-11 h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)]">
-                  <MessageCircle className="w-5 h-5" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
+                  <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-[var(--nova-text-primary)] truncate">{postAnalyticsOpen.title}</p>
