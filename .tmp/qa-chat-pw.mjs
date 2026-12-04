@@ -1,10 +1,10 @@
 import { chromium } from 'playwright';
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 420, height: 880 } });
+const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await context.newPage();
 const errors = [];
-page.on('pageerror', (e) => errors.push(String(e)));
+page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
 page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text().slice(0, 200));
 });
@@ -19,11 +19,24 @@ await page.addInitScript(() => {
 });
 
 await page.goto('http://localhost:3000/');
-await page.getByTestId('chat-item-katie').first().waitFor({ timeout: 120000 });
+await page.waitForTimeout(10000);
+
+const before = await page.evaluate(() => ({
+  bodyText: document.body.innerText.slice(0, 400),
+  katie: !!document.querySelector('[data-testid="chat-item-katie"]'),
+  testids: [...document.querySelectorAll('[data-testid]')].slice(0, 15).map((e) => e.getAttribute('data-testid')),
+}));
+await page.screenshot({ path: '.tmp/chat-before.png' });
+
+if (!before.katie) {
+  await browser.close();
+  console.log(JSON.stringify({ before, errors: errors.slice(0, 8) }, null, 2));
+  process.exit(0);
+}
+
 await page.getByTestId('chat-item-katie').first().click();
 await page.locator('[role="log"]').first().waitFor({ timeout: 120000 });
 await page.waitForTimeout(3000);
-
 await page.evaluate(() => {
   const log = document.querySelector('[role="log"]');
   if (log) {
@@ -35,14 +48,16 @@ await page.waitForTimeout(1500);
 
 const info = await page.evaluate(() => {
   const bubbles = [...document.querySelectorAll('[data-testid^="bubble-"]')];
+  const last = bubbles.at(-1);
   return {
     bubbles: bubbles.length,
     videos: document.querySelectorAll('[data-testid^="bubble-"] video').length,
-    lastBubbleText: bubbles.at(-1)?.textContent?.slice(0, 120) ?? null,
-    bubbleHtmlSample: bubbles.at(-1)?.outerHTML.slice(0, 600) ?? null,
+    waveforms: document.querySelectorAll('[data-testid^="bubble-"] [role="button"][tabindex="0"]').length,
+    lastText: last?.textContent?.slice(0, 160) ?? null,
+    lastHtml: last?.outerHTML.slice(0, 800) ?? null,
   };
 });
 
 await page.screenshot({ path: '.tmp/chat-bubbles.png' });
 await browser.close();
-console.log(JSON.stringify({ ...info, errors: errors.slice(0, 5) }, null, 2));
+console.log(JSON.stringify({ ...info, errors: errors.slice(0, 8) }, null, 2));
