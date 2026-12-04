@@ -25,6 +25,7 @@ export {
   decompressResponseBody,
   getBandwidthInfo,
   clearBatchedRequests,
+  clearBandwidthInfoCache,
   getBatchStats,
   type BandwidthInfo,
 } from './requestBatching';

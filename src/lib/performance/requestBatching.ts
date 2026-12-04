@@ -357,6 +357,14 @@ export function clearBatchedRequests(): void {
 }
 
 /**
+ * Clear bandwidth info cache (for testing)
+ */
+export function clearBandwidthInfoCache(): void {
+  bandwidthInfo = null;
+  bandwidthUpdatePromise = null;
+}
+
+/**
  * Get batch queue stats
  */
 export function getBatchStats(): {
