@@ -3,6 +3,7 @@ import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
 import { IconX as X, IconUserPlus as UserPlus, IconCrown as Crown, IconUserX as UserX, IconSend as Send, IconKey as Key, IconTrash as TrashX, IconVolumeOff as VolumeX, IconVolume2 as Volume2, IconClock as Clock, IconUsers as Users, IconRefresh as Refresh, IconCopy as Copy, IconSearch as Search, IconList as List, IconActivity as Activity, IconPlus as Plus, IconPin as Pin, IconLock as Lock, IconEdit as Edit } from '@tabler/icons-react';
