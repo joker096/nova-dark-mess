@@ -82,8 +82,9 @@ describe('AudioWaveformPlayer visual snapshot', () => {
 
   it('renders time labels as mono text', () => {
     render(<AudioWaveformPlayer voiceNote={voiceNote} />);
-    // без проигрывания оба показателя показывают длительность
-    expect(screen.getAllByText('0:10')).toHaveLength(2);
+    // прошедшее время слева, общая длительность справа — без дублирования
+    expect(screen.getByText('0:00')).toBeTruthy();
+    expect(screen.getAllByText('0:10')).toHaveLength(1);
     // The labels follow the theme, not a hardcoded white: the muted token
     // keeps them readable in light, dark and custom-theme modes.
     const timeRow = document.querySelector('.font-mono')!;

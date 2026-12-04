@@ -314,9 +314,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         {/* Time Progress and Total Duration */}
         <div className="mt-1 flex items-center justify-between gap-2 px-0.5 font-mono text-[var(--nova-text-muted)] nova-caption">
           <span className="whitespace-nowrap text-[var(--nova-text-secondary)]">
-            {isPlaying || currentTime > 0
-              ? formatTime(currentTime)
-              : voiceNote.duration || formatTime(duration)}
+            {formatTime(currentTime)}
           </span>
           <span className="whitespace-nowrap text-[var(--nova-text-muted)]/70">
             {voiceNote.duration || formatTime(duration)}

@@ -21,6 +21,7 @@ import { suggestSmartReplies } from '../../lib/chat/smartReplies';
 import { MediaPreferences, loadMediaPreferences, resolveStickerSize, MEDIA_PREFERENCES_EVENT } from '../../lib/ui/mediaPreferences';
 import { playSound, vibrate } from '../../lib/notifications/sounds';
 import { getDraft, setDraft, clearDraft } from '../../lib/messaging/drafts';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../../lib/ui/composerSizes';
 
 interface ChatComposerProps {
   chatId: string;
@@ -321,7 +322,11 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
   return (
     <div className="chat-composer p-2 pt-0.5 space-y-1.5">
       {isAttachmentMenuOpen && (
-        <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
+        <div
+          ref={attachmentMenuRef}
+          className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
+          style={{ zIndex: COMPOSER_ZINDEX.attachmentMenu }}
+        >
           <button
             type="button"
             onClick={() => {
@@ -431,7 +436,12 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
       )}
 
       {isEmojiPickerOpen && (
-        <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
+        <div
+          ref={emojiBarRef}
+          className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
+          data-testid="emoji-bar"
+          style={{ zIndex: COMPOSER_ZINDEX.emojiPicker }}
+        >
           <span className="nova-caption text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('message.insert')}</span>
           {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
             <button
@@ -544,7 +554,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
         <button
           type="button"
           onClick={(event) => openSendOptions(event.currentTarget)}
-          className={`relative w-11 h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+          className={`relative ${COMPOSER_BUTTON.secondary} shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
             disappearAfter > 0 || viewOnceMode
               ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)]'
               : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -560,18 +570,18 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setIsAttachmentMenuOpen((prev) => !prev);
-            setIsEmojiPickerOpen(false);
-            setIsFileModalOpen(false);
-          }}
-          className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-            isFileModalOpen || stagedAttachment
-              ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
-              : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-          }`}
+          <button
+            type="button"
+            onClick={() => {
+              setIsAttachmentMenuOpen((prev) => !prev);
+              setIsEmojiPickerOpen(false);
+              setIsFileModalOpen(false);
+            }}
+            className={`${COMPOSER_BUTTON.secondary} rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+              isFileModalOpen || stagedAttachment
+                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
+            }`}
           aria-label={t('common.attach')}
           title={t('common.attach')}
         >
@@ -639,7 +649,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                 else openSendOptions(e.currentTarget);
               }}
               style={{ touchAction: 'manipulation' }}
-              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
               title={t('common.send')}
               aria-label={t('common.send')}
               aria-haspopup="menu"
@@ -701,7 +711,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
         {isSendOptionsOpen &&
           createPortal(
             <>
-              <div className="fixed inset-0 z-[70]" onClick={() => setIsSendOptionsOpen(false)} />
+              <div className="fixed inset-0" style={{ zIndex: COMPOSER_ZINDEX.sendOptionsBackdrop }} onClick={() => setIsSendOptionsOpen(false)} />
               <div
                 ref={sendOptionsPanelRef}
                 role="menu"
@@ -710,8 +720,9 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                   top: sendOptionsPosition?.top,
                   bottom: sendOptionsPosition?.bottom,
                   left: sendOptionsPosition?.left ?? 8,
+                  zIndex: COMPOSER_ZINDEX.sendOptionsPanel,
                 }}
-                className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
+                className="fixed w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
               >
                 <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                   {t('chat.sendOptions.title')}
