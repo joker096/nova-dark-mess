@@ -243,10 +243,12 @@ describe('React Optimization Utilities', () => {
         result.current[1](5);
       });
       
-      // Batched updates should apply together
-      await waitFor(() => {
-        expect(result.current[0]).toBe(5);
+      // Wait for microtask queue to flush
+      await act(async () => {
+        await Promise.resolve();
       });
+      
+      expect(result.current[0]).toBe(5);
     });
   });
 

@@ -44,6 +44,10 @@ await page.evaluate(() => {
     log.dispatchEvent(new Event('scroll'));
   }
 });
+await page.waitForTimeout(800);
+await page.evaluate(() => {
+  document.getElementById('msg-kt-video-1')?.scrollIntoView({ block: 'center' });
+});
 await page.waitForTimeout(1500);
 
 const info = await page.evaluate(() => {
