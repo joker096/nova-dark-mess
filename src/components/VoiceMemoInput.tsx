@@ -11,7 +11,7 @@ import { VoiceNoteData, TranscriptionSegment } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { loadMediaPreferences } from '../lib/ui/mediaPreferences';
 import { transcribeVoiceMessage } from '../lib/voice/voiceTranscription';
-import { COMPOSER_ZINDEX } from '../lib/ui/composerSizes';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../lib/ui/composerSizes';
 
 export interface VoiceMemoInputHandle {
   startRecording: (pushToTalk?: boolean) => void;
