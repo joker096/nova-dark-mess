@@ -901,7 +901,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   key={member.memberId}
                   className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
                 >
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     {member.avatar ? (
                       <LazyMedia src={member.avatar} alt="" className="w-full h-full rounded-full object-cover" />
                     ) : (
