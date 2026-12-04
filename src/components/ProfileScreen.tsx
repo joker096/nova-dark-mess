@@ -910,8 +910,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         )}
 
-        {/* Quick Action Buttons */}
-        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-3 mt-6 w-full max-w-sm`}>
+        {/* Quick Action Buttons - responsive grid to prevent squeezing on narrow screens */}
+        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-4'} gap-3 mt-6 w-full max-w-sm`}>
           {!isOwnProfile && (
           <button
             onClick={onOpenChat}

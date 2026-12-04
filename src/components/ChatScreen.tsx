@@ -58,6 +58,7 @@ import { PollBubble } from './chat/PollBubble';
 import { LocationBubble } from './chat/LocationBubble';
 import { VideoMessageBubble } from './chat/VideoMessageBubble';
 import { VideoNoteBubble } from './chat/VideoNoteBubble';
+import { AttachmentBubble } from './chat/AttachmentBubble';
 import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { CollectibleGiftBubble } from './chat/CollectibleGiftBubble';
@@ -4548,9 +4549,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       {edgeSwipeOffset > 10 && (
         <div
           style={{ opacity: Math.min(1, edgeSwipeOffset / 50) }}
-          className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
         >
-          <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </div>
       )}
       {/* Toast Notification */}
@@ -5177,7 +5178,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     opacity: Math.min(1, Math.abs(currentOffset) / 28),
                     transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + Math.abs(currentOffset) / 52)})`,
                   }}
-                  className={`absolute ${currentOffset > 0 ? 'left-0' : 'right-0'} top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
+                  className={`absolute ${currentOffset > 0 ? 'left-0' : 'right-0'} top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
                     isThresholdReached
                       ? currentOffset > 0
                         ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
@@ -5187,13 +5188,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 >
                   {currentOffset > 0 ? (
                     <Reply
-                      className={`w-4 h-4 transition-transform duration-150 ${
+                      className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-150 ${
                         isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
                       }`}
                     />
                   ) : (
                     <Pin
-                      className={`w-4 h-4 transition-transform duration-150 ${
+                      className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-150 ${
                         isThresholdReached ? 'rotate-12 scale-110' : ''
                       }`}
                     />
@@ -5629,7 +5630,19 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-3 max-w-full shadow-xl ${theme.shadow}`}>
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,24rem)]"
+                        padding="p-3"
+                      >
                         <div className="flex items-center gap-3 mb-2">
                           <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-5 h-5 text-orange-400" />
@@ -5656,11 +5669,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         >
                           Оплатить
                         </button>
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
-                          <span>{msg.time}</span>
-                          {renderMessageStatus(msg)}
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-end my-1">
                         {msg.replyTo && (
@@ -5697,51 +5706,41 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] ${bubbleRadius} p-3.5 max-w-full sm:max-w-md shadow-xl ${theme.shadow}`}>
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
-                          >
-                            <div className="font-bold text-[0.75rem] text-[var(--nova-text-primary)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(92%,28rem)]"
+                        padding="p-3.5"
+                      >
                         <PollBubble
                           poll={msg.poll}
                           onVote={handleVotePoll}
                           onRetractVote={handleRetractVote}
                         />
-                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-
-                          {msg.isRead ? (
-                            <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
-                          )}
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.location ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] ${bubbleRadius} p-3 max-w-full sm:max-w-sm shadow-xl ${theme.shadow}`}>
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,22rem)]"
+                        padding="p-3"
+                      >
                         <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                          {msg.isRead ? (
-                            <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
-                          )}
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.videoMessage ? (
                       <VideoMessageBubble
                         msg={msg}
@@ -6037,7 +6036,19 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3 max-w-full shadow-xl shadow-black/40`}>
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine={false}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,24rem)]"
+                        padding="p-3"
+                      >
                         <div className="flex items-center gap-3 mb-2">
                           <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-5 h-5 text-orange-400" />
@@ -6064,10 +6075,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         >
                           Оплатить
                         </button>
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-start my-1">
                         {msg.replyTo && (
@@ -6099,41 +6107,41 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3.5 max-w-full sm:max-w-md shadow-xl shadow-black/40`}>
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
-                          >
-                            <div className="font-bold text-[0.75rem] text-[var(--nova-accent-color)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine={false}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(92%,28rem)]"
+                        padding="p-3.5"
+                      >
                         <PollBubble
                           poll={msg.poll}
                           onVote={handleVotePoll}
                           onRetractVote={handleRetractVote}
                         />
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.location ? (
-
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3 max-w-full sm:max-w-sm shadow-xl shadow-black/40`}>
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine={false}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,22rem)]"
+                        padding="p-3"
+                      >
                         <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.videoMessage ? (
                       <VideoMessageBubble
                         msg={msg}

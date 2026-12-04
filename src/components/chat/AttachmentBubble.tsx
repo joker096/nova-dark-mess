@@ -24,6 +24,10 @@ interface AttachmentBubbleProps {
   onRetrySend?: (messageId: string) => void;
   /** Extra actions on the left of the footer (transcribe, react…). */
   actions?: React.ReactNode;
+  /** Wider body for polls and other text-heavy attachments. */
+  maxWidth?: string;
+  /** Body padding; content-heavy attachments need more than media. */
+  padding?: string;
   children: React.ReactNode;
   className?: string;
 }
@@ -47,6 +51,8 @@ export const AttachmentBubble: React.FC<AttachmentBubbleProps> = ({
   onJumpToMessage,
   onRetrySend,
   actions,
+  maxWidth = 'max-w-[min(85%,24rem)]',
+  padding = 'p-2.5',
   children,
   className = '',
 }) => {
@@ -108,7 +114,7 @@ export const AttachmentBubble: React.FC<AttachmentBubbleProps> = ({
 
   return (
     <div
-      className={`max-w-[min(85%,24rem)] border bg-[var(--nova-surface-raised)]/95 p-2.5 text-[var(--nova-text-primary)] shadow-lg ${
+      className={`${maxWidth} ${padding} border bg-[var(--nova-surface-raised)]/95 text-[var(--nova-text-primary)] shadow-lg ${
         isMine ? `${theme.border} ${theme.shadow}` : 'border-[var(--nova-border-subtle)] shadow-black/40'
       } ${radius} ${className}`}
     >

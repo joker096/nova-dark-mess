@@ -1221,7 +1221,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
       {/* Inline Header (Telegram-style) */}
       <header className="shrink-0 relative z-20 bg-[var(--nova-surface)]/92 backdrop-blur-xl border-b border-[var(--nova-border-subtle)] px-3 sm:px-4 py-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap sm:nowrap">
           {/* Left: Back + Channel Info */}
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <NovaIconButton
@@ -1252,6 +1252,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   icon={<X />}
                   size={36}
                   variant="ghost"
+                  className="shrink-0"
                   onClick={closeSearch}
                 />
               </>
@@ -1260,7 +1261,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setSwitcherOpen(true)}
-                  className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
+                  className="flex items-center gap-2.5 text-left cursor-pointer min-w-0 max-w-[55%] sm:max-w-[70%]"
                   aria-label={t('channel.switchChannel')}
                   title={t('channel.switchChannel')}
                 >
@@ -1293,6 +1294,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   icon={<Search />}
                   size={36}
                   variant="ghost"
+                  className="shrink-0"
                   onClick={() => setSearchOpen(true)}
                 />
 
@@ -1306,7 +1308,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   icon={!subscribed ? <Bell /> : notificationsEnabled ? <Bell /> : <BellOff />}
                   size={36}
                   variant="ghost"
-                  className={`transition active:scale-95 cursor-pointer ${
+                  className={`shrink-0 transition active:scale-95 cursor-pointer ${
                     !subscribed
                       ? 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                       : notificationsEnabled
@@ -1317,14 +1319,14 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   aria-pressed={subscribed && notificationsEnabled}
                 />
 
-                {/* Discussion Group link button */}
+                {/* Discussion Group link button - hidden on narrow screens to prevent overlap */}
                 {channel.discussionGroupId && (
                   <NovaIconButton
                     label={t('channel.openDiscussionGroup', 'Open discussion group')}
                     icon={<MessageShare />}
                     size={36}
                     variant="ghost"
-                    className="text-emerald-400 hover:bg-emerald-500/10"
+                    className="shrink-0 hidden sm:flex text-emerald-400 hover:bg-emerald-500/10"
                     onClick={openDiscussionGroup}
                   />
                 )}
@@ -1337,6 +1339,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                       icon={<MoreVertical />}
                       size={36}
                       variant="ghost"
+                      className="shrink-0"
                     />
                   }
                   items={[
