@@ -370,7 +370,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           return (
             <div key={folder.id} className="p-3 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                   <FolderIconComp className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
