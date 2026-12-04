@@ -9,7 +9,7 @@ interface PollBubbleProps {
   onRetractVote?: (pollId: string) => void;
 }
 
-export const PollBubble: React.FC<PollBubbleProps> = ({
+export const PollBubble: React.FC<PollBubbleProps> = React.memo(({
   poll,
   onVote,
   onRetractVote,
@@ -32,7 +32,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
   return (
     <div className="w-full min-w-[270px] max-w-md select-none">
       {/* Header Badges */}
-      <div className="flex items-center justify-between gap-2 pb-1.5 mb-2 border-b border-white/10 nova-caption">
+      <div className="mb-2 flex items-center justify-between gap-2 border-b border-[var(--nova-border-subtle)] pb-1.5 nova-caption">
         <div className="flex items-center gap-1.5 font-semibold text-[var(--nova-accent-color,#ff4e18)]">
           {poll.isQuiz ? (
             <HelpCircle className="w-3 h-3 text-amber-400" />
@@ -48,7 +48,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
           </span>
         </div>
         {poll.allowsMultiple && (
-          <span className="nova-caption px-2 py-0.5 rounded-full bg-white/10 text-white/70 border border-white/10">
+          <span className="rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-medium)] px-2 py-0.5 nova-caption text-[var(--nova-text-secondary)]">
             {t('poll.multipleAnswers', 'Multiple answers')}
           </span>
         )}
@@ -68,8 +68,9 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
           const isCorrect = poll.isQuiz && option.id === poll.correctOptionId;
           const isWrong = poll.isQuiz && hasVoted && isSelected && !isCorrect;
 
-          let optionStyle = 'border-white/10 bg-white/5 hover:bg-white/10 text-[var(--nova-text-primary)]';
-          let fillStyle = 'bg-white/10';
+          let optionStyle =
+            'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]';
+          let fillStyle = 'bg-[var(--nova-overlay-medium)]';
 
           if (hasVoted) {
             if (poll.isQuiz) {
@@ -80,8 +81,8 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                 optionStyle = 'border-rose-500/60 bg-rose-900/30 text-rose-200';
                 fillStyle = 'bg-rose-500/25';
               } else {
-                optionStyle = 'border-white/5 bg-white/[0.02] text-[var(--nova-text-primary)]/60';
-                fillStyle = 'bg-white/10';
+                optionStyle = 'border-[var(--nova-border-subtle)] bg-transparent text-[var(--nova-text-muted)]';
+                fillStyle = 'bg-[var(--nova-overlay-medium)]';
               }
             } else if (isSelected) {
               optionStyle =
@@ -110,18 +111,18 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   {/* Selector checkbox / radio / status icon */}
                   <div
-                    className={`w-3.5 h-3.5 rounded-${
-                      poll.allowsMultiple ? 'md' : 'full'
-                    } border flex items-center justify-center shrink-0 transition ${
+                    className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center border transition ${
+                      poll.allowsMultiple ? 'rounded-md' : 'rounded-full'
+                    } ${
                       poll.isQuiz && hasVoted
                         ? isCorrect
                           ? 'border-emerald-400 bg-emerald-500 text-white'
                           : isWrong
                           ? 'border-rose-400 bg-rose-500 text-white'
-                          : 'border-white/20'
+                          : 'border-[var(--nova-border-strong)]'
                         : isSelected
                         ? 'border-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-accent-color,#ff4e18)] text-white'
-                        : 'border-white/30 group-hover:border-white/60'
+                        : 'border-[var(--nova-border-strong)] group-hover:border-[var(--nova-accent-color,#ff4e18)]'
                     }`}
                   >
                     {isSelected && !poll.isQuiz && <Check className="w-2 h-2 stroke-[3]" />}
@@ -139,7 +140,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                 {/* Percentage & Vote Count */}
                 {hasVoted && (
                   <div className="flex items-center gap-1 shrink-0 nova-caption font-mono">
-                    <span className="text-[var(--nova-text-primary)]/60">{option.votes}</span>
+                    <span className="text-[var(--nova-text-muted)]">{option.votes}</span>
                     <span className="font-bold text-[var(--nova-text-primary)]">{percentage}%</span>
                   </div>
                 )}
@@ -161,7 +162,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
       )}
 
       {/* Footer Details & Actions */}
-      <div className="flex items-center justify-between nova-caption text-[var(--nova-text-primary)]/70 pt-1">
+      <div className="flex items-center justify-between pt-1 nova-caption text-[var(--nova-text-muted)]">
         <span>
           {t('poll.votesCount', {
             count: totalVotes,
@@ -185,7 +186,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
       </div>
     </div>
   );
-};
+});
 
 
 

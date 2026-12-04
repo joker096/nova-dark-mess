@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconUserCheck as UserCheck, IconBookmark as Bookmark } from '@tabler/icons-react';
+import { IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconUserCheck as UserCheck, IconBookmark as Bookmark, IconRobot as BotIcon } from '@tabler/icons-react';
 import { NovaIconButton } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
@@ -11,6 +11,8 @@ import {
   readFabSide,
   saveFabSide,
   type FabSide} from '../lib/ui/appearance';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 interface BottomNavProps {
   activeTab: BottomTab;
@@ -18,6 +20,7 @@ interface BottomNavProps {
 
   onNewChat?: () => void;
   onNewChannel?: () => void;
+  onOpenBotStore?: () => void;
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
   unreadChats?: number;
@@ -31,6 +34,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   onNewChat,
   onNewChannel,
+  onOpenBotStore,
   unreadChats = 0,
   unreadChannels = 0,
   unreadContacts = 0,
@@ -194,8 +198,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
-            <UserPlus className="w-4 h-4" />
+          <div className={`${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0`}>
+            <UserPlus className={ICON_SIZE.base} />
           </div>
           <span>{t('chats.newChat', { defaultValue: 'New Chat' })}</span>
         </button>
@@ -208,8 +212,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
-            <Users className="w-4 h-4" />
+          <div className={`${TOUCH_TARGET.base} rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0`}>
+            <Users className={ICON_SIZE.base} />
           </div>
           <span>{t('chats.newGroup', { defaultValue: 'New Group' })}</span>
         </button>
@@ -222,10 +226,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-11 h-11 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
-            <Megaphone className="w-4 h-4" />
+          <div className="${TOUCH_TARGET.base} rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
+            <Megaphone className={ICON_SIZE.base} />
           </div>
           <span>{t('chats.newChannel', { defaultValue: 'New Channel' })}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsFabMenuOpen(false);
+            onOpenBotStore?.();
+          }}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+        >
+          <div className="${TOUCH_TARGET.base} rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+            <BotIcon className={ICON_SIZE.base} />
+          </div>
+          <span>{t('chats.addBot', { defaultValue: 'Add Bot' })}</span>
         </button>
 
         <button
@@ -236,8 +254,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           }}
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
-          <div className="w-11 h-11 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
-            <Upload className="w-4 h-4" />
+          <div className="${TOUCH_TARGET.base} rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+            <Upload className={ICON_SIZE.base} />
           </div>
           <span>{t('contacts.import', { defaultValue: 'Import VCF' })}</span>
         </button>
@@ -251,8 +269,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
           aria-label={t('chats.fabOtherSide', { defaultValue: 'Move button to the other side' })}
         >
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-            <Hand className="w-4 h-4" />
+          <div className="${TOUCH_TARGET.base} rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <Hand className={ICON_SIZE.base} />
           </div>
           <span>
             {fabSide === 'right'
@@ -318,7 +336,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     <span
                       data-testid={`folder-unread-${folder.id}`}
                       aria-hidden="true"
-                      className={`ml-1.5 inline-flex min-w-[1.125rem] h-[1.125rem] items-center justify-center rounded-full px-1 nova-caption font-bold leading-none tabular-nums ${
+                      className={`ml-1.5 inline-flex min-w-[1.125rem] h-[1.125rem] items-center justify-center rounded-full px-1 nova-caption font-bold leading-none tabular-nums shrink-0 ${
                         isActive
                           ? 'bg-[var(--nova-on-accent)] text-[var(--nova-accent-color)]'
                           : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
@@ -332,7 +350,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             })}
             <NovaIconButton
               label={t('foldersObj.addAnother', { defaultValue: 'Manage folders' })}
-              icon={<FolderPlus />}
+              icon={<FolderPlus className={ICON_SIZE.base} />}
               size={32}
               variant="subtle"
               onClick={requestFolderManager}
@@ -344,7 +362,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 left-0 flex w-7 items-center bg-gradient-to-r from-[var(--nova-surface)] via-[var(--nova-surface)]/90 to-transparent pl-0.5 text-[var(--nova-text-muted)]"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className={ICON_SIZE.sm} />
             </div>
           )}
           {folderEdges.end && (
@@ -353,7 +371,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-0 right-0 flex w-7 items-center justify-end bg-gradient-to-l from-[var(--nova-surface)] via-[var(--nova-surface)]/90 to-transparent pr-0.5 text-[var(--nova-text-muted)]"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className={ICON_SIZE.sm} />
             </div>
           )}
           </div>
@@ -393,9 +411,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 }}
               >
                 <span className="relative inline-flex items-center justify-center">
-                  <tab.icon className={`w-5 h-5 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+                  <tab.icon className={`${ICON_SIZE.base} ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
                   {tab.unread > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] nova-caption font-bold leading-none tabular-nums flex items-center justify-center shadow-sm">
+                    <span className="absolute -top-1 -right-1.5 sm:-top-1.5 sm:-right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] nova-caption font-bold leading-none tabular-nums flex items-center justify-center shadow-sm z-10">
                       {tab.unread > 99 ? '99+' : tab.unread}
                     </span>
                   )}
@@ -424,7 +442,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={handleFabClick}
-          className={`w-12 h-12 rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
+          className={`${COMPOSER_BUTTON.base} rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
             isFabMenuOpen
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/50 rotate-45'
               : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/40'
@@ -433,7 +451,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           aria-expanded={isFabMenuOpen}
           aria-haspopup="dialog"
         >
-          <Plus className="w-5 h-5" />
+          <Plus className={ICON_SIZE.base} />
         </button>
       </div>
     </>

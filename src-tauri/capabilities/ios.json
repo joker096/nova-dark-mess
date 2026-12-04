@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/ios-schema.json",
+  "identifier": "ios",
+  "description": "iOS-specific permissions",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "deep-link:default",
+    "notification:default",
+    "clipboard-manager:default",
+    "opener:default",
+    "biometric:default",
+    "store:default"
+  ]
+}

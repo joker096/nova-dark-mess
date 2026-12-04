@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { installGlobalErrorHandler } from './lib/logging/errorHandler';
+import { logger } from './lib/logging/logger';
+import { localAnalytics } from './lib/analytics/localAnalytics';
 import { useTauriTray, useNativeNotifications } from './hooks/useTauriTray';
 import {
   IconRadio as Radio,
@@ -16,6 +20,7 @@ import {
   NovaBadge,
   Typography} from './lib/ui';
 import { useFocusVisible } from './lib/accessibility';
+import { TOUCH_TARGET, ICON_SIZE } from './lib/ui/designTokens';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -91,7 +96,7 @@ class PanelErrorBoundary extends React.Component<
     return { error };
   }
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error(`[${this.props.name}]`, error, info.componentStack);
+    logger.error(error, { panel: this.props.name, componentStack: info.componentStack });
   }
   render() {
     if (this.state.error) {
@@ -156,16 +161,25 @@ import { isOnboardingComplete } from './lib/onboarding';
 import { useFocusTrap } from './lib/ui/useFocusTrap';
 import { ScreenSkeleton } from './lib/ui/Skeleton';
 import { BotSessionProvider } from './context/BotSessionContext';
+import { useBotInstall } from './context/BotInstallContext';
 import {
   screenForBottomTab,
   type BottomTab,
   type ScreenId} from './types/navigation';
 
 const OnboardingWizard = lazy(() =>
-  import('./components/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
+  import('./components/AnonymousOnboardingWizard').then((m) => ({ default: m.default })),
 );
 
 export default function App() {
+  // Install global error handler for production
+  useEffect(() => {
+    installGlobalErrorHandler();
+    logger.info('[App] initialized', { env: import.meta.env.DEV ? 'dev' : 'prod' });
+  }, []);
+
+  // Whisper model is loaded on first voice note instead of on boot, to avoid
+  // pulling the ~1 MB runtime and 40 MB weights during startup.
   const { t, language } = useLanguage();
   const { account } = useAccount();
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
@@ -224,7 +238,7 @@ export default function App() {
         const { initializeDefaultSeries } = await import('./lib/collectibleGifts');
         await initializeDefaultSeries();
       } catch (err) {
-        console.warn('[App] Failed to initialize default collectible series', err);
+        logger.warn('[App] Failed to initialize default collectible series', err);
       }
     };
     void initCollectibles();
@@ -299,7 +313,7 @@ export default function App() {
   );
   const [pendingContactInvite, setPendingContactInvite] = useState<string | null>(null);
   const [pendingBotStart, setPendingBotStart] = useState<{ chatId: string; payload: string } | null>(null);
-  const [pendingBotInstall, setPendingBotInstall] = useState<{ id: string; startPayload?: string } | null>(null);
+  const { pendingBotInstall, setPendingBotInstall } = useBotInstall();
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -737,7 +751,7 @@ return () => {
           // Track referral in analytics if consented
           const consent = localStorage.getItem('nova_analytics_consent');
           if (consent === 'true') {
-            console.log('[Analytics] Referral received:', target.code);
+            logger.debug('[Analytics] Referral received:', target.code);
           }
         } catch { /* ignore */ }
         // Don't navigate - just store the referrer
@@ -1199,8 +1213,16 @@ return () => {
 
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.
+  const [forceRender, setForceRender] = useState(false);
+  useEffect(() => {
+    if (!isInitialized) {
+      const timer = setTimeout(() => setForceRender(true), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [isInitialized]);
+
   if (!onboardingDone) {
-    if (isInitialized === false) return <ScreenFallback />;
+    if (isInitialized === false && !forceRender) return <ScreenFallback />;
     return (
       <Suspense fallback={<ScreenFallback />}>
         <OnboardingWizard onDone={() => setOnboardingDone(true)} />
@@ -1210,7 +1232,8 @@ return () => {
 
   return (
     <BotSessionProvider getBotSession={getBotSession}>
-      <>
+        <ErrorBoundary>
+          <>
         {isLocked && pinHash ? (
         <PinLockScreen onUnlock={unlock} />
       ) : (
@@ -1254,7 +1277,7 @@ return () => {
               setActiveChatId('katie');
               setCurrentScreen('chat');
             }}
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
                 isDesktopChatActive
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
@@ -1262,7 +1285,7 @@ return () => {
             title={t('common.chats')}
             aria-label={t('common.chats')}
           >
-            <MessageSquare className="w-5 h-5" />
+            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
             {isDesktopChatActive && <span className="absolute inset-0 rounded-2xl bg-[var(--nova-accent-color)]/10" aria-hidden="true" />}
             {totalUnreadChats > 0 && (
               <NovaBadge value={totalUnreadChats} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
@@ -1278,15 +1301,15 @@ return () => {
           <NovaTooltip label={t('common.channels')}>
           <button
             onClick={() => openChannel()}
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-              isDesktopChannelActive
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
-            }`}
+              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+                isDesktopChannelActive
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                  : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
+              }`}
             title={t('common.channels')}
             aria-label={t('common.channels')}
           >
-            <Radio className={`w-5 h-5 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+            <Radio className={`w-5 h-5 sm:w-6 sm:h-6 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
             {totalUnreadChannels > 0 && (
               <NovaBadge value={totalUnreadChannels} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
             )}
@@ -1299,11 +1322,11 @@ return () => {
           {/* Folders tab */}
           <button
             onClick={() => foldersRef.current?.openFolderModal()}
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
+            className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
             title={t('folders')}
             aria-label={t('folders')}
           >
-            <Folder className="w-5 h-5" />
+            <Folder className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
 
@@ -1311,15 +1334,15 @@ return () => {
           <NovaTooltip label={t('common.contacts')}>
           <button
             onClick={() => navigate('contacts')}
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-              isDesktopContactsActive
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
-            }`}
+              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+                isDesktopContactsActive
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                  : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
+              }`}
             title={t('common.contacts')}
             aria-label={t('common.contacts')}
           >
-            <Users className={`w-5 h-5 ${isDesktopContactsActive ? 'fill-[var(--nova-text-on-accent)]' : ''}`} />
+            <Users className={`w-5 h-5 sm:w-6 sm:h-6 ${isDesktopContactsActive ? 'fill-[var(--nova-text-on-accent)]' : ''}`} />
             {totalUnreadContacts > 0 && (
               <NovaBadge value={totalUnreadContacts} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
             )}
@@ -1332,17 +1355,17 @@ return () => {
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
             onClick={() => setIsSettingsOpen(true)}
-            className="w-11 h-11 rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+            className={`${TOUCH_TARGET.base} rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]`}
             title={t('settings.title')}
             aria-label={t('settings.title')}
           >
-            <Settings className="w-5 h-5" />
+            <Settings className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
           {/* User Avatar with Status indicator */}
           <button
             onClick={() => openProfile(account.id)}
-            className="w-11 h-11 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
+            className="${TOUCH_TARGET.base} rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
             aria-label={`${account.displayName} (Online)`}
           >
@@ -1430,6 +1453,7 @@ return () => {
               key={screen}
               active={screen === desktopScreenSlot}
               className="w-full h-full min-h-0 flex flex-col"
+              animation={screen === desktopScreenSlot ? 'enter' : 'none'}
             >
               {renderDesktopScreen(screen)}
             </KeepAlive>
@@ -1464,6 +1488,7 @@ return () => {
                   key={slot}
                   active={slot === mobileScreenSlot}
                   className="w-full h-full min-h-0 flex flex-col"
+                  animation={slot === mobileScreenSlot ? 'enter' : 'none'}
                 >
                   {renderMobileScreen(slot)}
                 </KeepAlive>
@@ -1515,6 +1540,7 @@ return () => {
               }}
               onNewChat={() => navigate('chat', { chatId: 'new' })}
               onNewChannel={() => openChannel()}
+              onOpenBotStore={() => setIsSettingsOpen(true)}
               onOpenProfile={() => openProfile(account.id)}
               onOpenSettings={() => openProfile(account.id)}
               unreadChats={totalUnreadChats}
@@ -1550,7 +1576,7 @@ return () => {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
+              <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                 <Users className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -1624,6 +1650,7 @@ return () => {
         </SanctionGate>
       )}
     </>
+        </ErrorBoundary>
     </BotSessionProvider>
   );
 }

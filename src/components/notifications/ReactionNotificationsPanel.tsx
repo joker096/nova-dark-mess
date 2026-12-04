@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { Typography } from '../../lib/ui';
+import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 import { IconBell as Bell, IconX as X, IconCheck as Check, IconTrash as Trash, IconMailOpened as MailOpen, IconEye as Eye } from '@tabler/icons-react';
 import {
   loadReactionNotifications,
@@ -76,7 +77,7 @@ export const ReactionNotificationsPanel: React.FC<ReactionNotificationsPanelProp
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Bell className="w-4 h-4" />
             </div>
             <div>

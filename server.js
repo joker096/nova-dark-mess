@@ -2975,6 +2975,53 @@ app.get('/api/health', (_req, res) => {
 });
 
 // ───────────────────────────────────────────────────────────────────────────
+// ICE Servers (STUN/TURN) for WebRTC
+// ───────────────────────────────────────────────────────────────────────────
+app.get('/api/ice-servers', (req, res) => {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  if (!presenceListLimiter(ip)) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  
+  // Optional username for TURN credentials (fingerprint)
+  const username = typeof req.query.username === 'string' ? req.query.username : undefined;
+  
+  const iceServers = getIceServers(username);
+  
+  res.json({ 
+    ok: true, 
+    iceServers,
+    stun: STUN_SERVERS,
+    turn: TURN_SERVERS.map(t => ({ urls: t, hasCredentials: !!TURN_SECRET })),
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
+// TURN Credentials (for clients that need fresh credentials)
+// ───────────────────────────────────────────────────────────────────────────
+app.post('/api/turn-credentials', express.json({ limit: '64kb' }), (req, res) => {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  if (!presenceRegisterLimiter(ip)) {
+    return res.status(429).json({ ok: false, reason: 'rate limited' });
+  }
+  
+  const username = req.body?.username;
+  if (!username || typeof username !== 'string' || username.length > 128) {
+    return res.status(400).json({ ok: false, reason: 'invalid username' });
+  }
+  
+  const creds = generateTurnCredentials(username);
+  
+  res.json({ 
+    ok: true, 
+    username: creds.username, 
+    credential: creds.credential, 
+    ttl: creds.ttl,
+    turnUrls: TURN_SERVERS,
+  });
+});
+
+// ───────────────────────────────────────────────────────────────────────────
 // Presence: who is online right now (in-memory, short TTL). Carries only an
 // opaque identifier — with client-side presence hashing on, that identifier is
 // a truncated SHA-256 (`ph1.<hex>`), not the raw fingerprint. Clients may ask
@@ -4849,6 +4896,74 @@ app.post('/api/anon/hop', async (req, res) => {
 
 
 // ───────────────────────────────────────────────────────────────────────────
+// TURN/STUN Configuration
+// ───────────────────────────────────────────────────────────────────────────
+const TURN_SECRET = process.env.TURN_SECRET || '';
+const TURN_REALM = process.env.TURN_REALM || 'nova-messenger';
+const TURN_TTL = parseInt(process.env.TURN_TTL || '86400', 10); // 24 hours
+const STUN_SERVERS = (process.env.STUN_SERVERS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302,stun:stun2.l.google.com:19302')
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean);
+
+const TURN_SERVERS = (process.env.TURN_SERVERS || '')
+  .split(',')
+  .map(s => s.trim())
+  .filter(Boolean);
+
+/**
+ * Generate time-limited TURN credentials
+ * Uses HMAC-SHA1 for compatibility with RFC 5389 / coturn
+ */
+function generateTurnCredentials(username: string): { username: string; credential: string; ttl: number } {
+  const expiry = Math.floor(Date.now() / 1000) + TURN_TTL;
+  const turnUsername = `${expiry}:${username}`;
+  
+  if (!TURN_SECRET) {
+    // No secret configured - return static credentials (less secure)
+    return { username: turnUsername, credential: 'static-password', ttl: TURN_TTL };
+  }
+  
+  // Generate HMAC-SHA1 for TURN REST API compatibility
+  const hmac = crypto.createHmac('sha1', TURN_SECRET);
+  hmac.update(turnUsername);
+  const credential = hmac.digest('base64');
+  
+  return { username: turnUsername, credential, ttl: TURN_TTL };
+}
+
+/**
+ * Get ICE servers configuration for WebRTC
+ */
+function getIceServers(username?: string): RTCIceServer[] {
+  const iceServers: RTCIceServer[] = [];
+  
+  // Add STUN servers
+  for (const stun of STUN_SERVERS) {
+    iceServers.push({ urls: stun });
+  }
+  
+  // Add TURN servers with credentials
+  for (const turn of TURN_SERVERS) {
+    if (turn.startsWith('turn:') || turn.startsWith('turns:')) {
+      if (username) {
+        const creds = generateTurnCredentials(username);
+        iceServers.push({
+          urls: turn,
+          username: creds.username,
+          credential: creds.credential,
+        });
+      } else {
+        // Without username, add without credentials (will fail auth but allows discovery)
+        iceServers.push({ urls: turn });
+      }
+    }
+  }
+  
+  return iceServers;
+}
+
+// ───────────────────────────────────────────────────────────────────────────
 // WebRTC signaling
 // ───────────────────────────────────────────────────────────────────────────
 // A deliberately dumb message bus: each browser binds a connection to its
@@ -4969,7 +5084,9 @@ function attachSignaling(httpServer) {
           peers.set(fingerprint, sockets);
         }
         sockets.add(ws);
-        ws.send(JSON.stringify({ type: 'auth-success' }));
+        // Send ICE servers with TURN credentials for this identity
+        const iceServers = getIceServers(fingerprint);
+        ws.send(JSON.stringify({ type: 'auth-success', iceServers }));
         return;
       }
 

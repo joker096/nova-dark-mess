@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, Suspense, lazy } from 'react';
 import {IconArrowLeft as ArrowLeft, IconCopy as Copy, IconGift as Gift, IconLink as LinkIcon, IconPaperclip as Paperclip, IconPhone as Phone, IconSearch as SearchIcon, IconSend as Send, IconShieldCheck as ShieldCheck, IconTrash as Trash2, IconVideo as Video} from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { NovaIconButton } from '../lib/ui';
@@ -11,7 +11,8 @@ import { useAccount } from '../hooks/useAccount';
 import { dbInstance } from '../lib/storage/db';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { LazyMedia } from './LazyMedia';
-import { VideoCallOverlay } from './VideoCallOverlay';
+// Phase 17: Lazy load heavy VideoCallOverlay component
+const VideoCallOverlay = lazy(() => import('./VideoCallOverlay').then((mod) => ({ default: mod.VideoCallOverlay })));
 import { AnonCallSession, type AnonCallSnapshot } from '../lib/anon/callSession';
 import { parseAnonCallMessage } from '../lib/anon/callProtocol';
 import { resolveTurnServers } from '../lib/p2p/signalingConfig';
@@ -2704,6 +2705,7 @@ export const AnonymousMessengerScreen: React.FC<{
         (anonCall.phase === 'outgoing' ||
           anonCall.phase === 'active' ||
           anonCall.phase === 'ended') && (
+        <Suspense fallback={null}>
           <VideoCallOverlay
             isOpen
             onEndCall={() => void callSessionRef.current?.end()}
@@ -2728,6 +2730,7 @@ export const AnonymousMessengerScreen: React.FC<{
               void callSessionRef.current?.setCameraEnabled(!anonCall.cameraEnabled)
             }
           />
+        </Suspense>
         )}
 
       {contactPendingDelete && (

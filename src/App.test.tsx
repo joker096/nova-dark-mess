@@ -24,6 +24,13 @@ vi.mock('./hooks/useSecurity', () => ({
     identity: { fingerprint: 'test-fingerprint' },
   }),
 }));
+vi.mock('./context/BotInstallContext', () => ({
+  useBotInstall: () => ({
+    pendingBotInstall: null,
+    setPendingBotInstall: vi.fn(),
+    clearPendingBotInstall: vi.fn(),
+  }),
+}));
 vi.mock('./context/SettingsContext', () => ({
   useSettings: () => ({
     state: {

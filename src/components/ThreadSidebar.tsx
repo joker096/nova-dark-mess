@@ -98,7 +98,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
       return (
         <div className="flex-1 flex items-center justify-center text-center px-4">
           <div className="space-y-2">
-            <MessageSquare className="w-11 h-11 text-[#8c919d] mx-auto" />
+            <MessageSquare className="w-10 h-10 sm:w-11 sm:h-11 text-[#8c919d] mx-auto" />
             <p className="text-sm font-medium text-[#8c919d]">{t('chat.noThreadMessages')}</p>
             <p className="text-xs text-[#636875]">{t('chat.noThreadMessagesDesc')}</p>
           </div>
@@ -127,7 +127,7 @@ export const ThreadSidebar: React.FC<ThreadSidebarProps> = ({
             >
               {/* Avatar */}
               <div className="relative shrink-0">
-                <div className="w-11 h-11 rounded-full overflow-hidden border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)]">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-[var(--nova-border-strong)] bg-[var(--nova-surface-raised)] shrink-0">
                   {msg.senderId === 'me' ? (
                     <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white text-xs font-bold">{t('chat.you', 'You')}</div>
                   ) : senderInfo.avatar ? (

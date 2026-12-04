@@ -67,8 +67,11 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   useEffect(() => {
     const root = document.documentElement;
+    const isRtl = RTL_LANGUAGES.includes(state.language);
     root.lang = state.language;
-    root.dir = RTL_LANGUAGES.includes(state.language) ? 'rtl' : 'ltr';
+    root.dir = isRtl ? 'rtl' : 'ltr';
+    // Load RTL styles only when needed so LTR builds stay smaller.
+    if (isRtl) void import('../styles/rtl.css');
   }, [state.language]);
 
   const changeLanguage = useCallback((lang: Language) => {

@@ -3,7 +3,9 @@
  * Zero-knowledge encryption for premium channel media
  */
 
-import { subtle, getRandomValues } from 'crypto';
+// Use Web Crypto API in browser, Node crypto on server
+const subtle = globalThis.crypto?.subtle;
+const getRandomValues = (arr: Uint8Array) => globalThis.crypto?.getRandomValues(arr);
 
 // Re-export Web Crypto types for consumers
 export type CryptoKey = globalThis.CryptoKey;
@@ -239,18 +241,18 @@ export function base64urlToArrayBuffer(str: string): ArrayBuffer {
 }
 
 /**
- * Generate AES-256-GCM key
+ * Generate AES-256-GCM key (non-extractable for RAM-only security)
  */
 export async function generateAESKey(): Promise<CryptoKey> {
   return subtle.generateKey(
     { name: 'AES-GCM', length: 256 },
-    true,
+    false,
     ['encrypt', 'decrypt']
   );
 }
 
 /**
- * Generate RSA-OAEP key pair for key wrapping
+ * Generate RSA-OAEP key pair for key wrapping (private key non-extractable)
  */
 export async function generateRSAKeyPair(): Promise<CryptoKeyPair> {
   return subtle.generateKey(
@@ -260,29 +262,29 @@ export async function generateRSAKeyPair(): Promise<CryptoKeyPair> {
       publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
       hash: 'SHA-256',
     },
-    true,
+    false,
     ['wrapKey', 'unwrapKey']
   );
 }
 
 /**
- * Generate ECDH key pair for key agreement
+ * Generate ECDH key pair for key agreement (private key non-extractable)
  */
 export async function generateECDHKeyPair(): Promise<CryptoKeyPair> {
   return subtle.generateKey(
     { name: 'ECDH', namedCurve: 'P-256' },
-    true,
+    false,
     ['deriveKey', 'deriveBits']
   );
 }
 
 /**
- * Generate Ed25519 key pair for signing
+ * Generate Ed25519 key pair for signing (private key non-extractable)
  */
 export async function generateEd25519KeyPair(): Promise<CryptoKeyPair> {
   return subtle.generateKey(
     { name: 'Ed25519' },
-    true,
+    false,
     ['sign', 'verify']
   ) as Promise<CryptoKeyPair>;
 }

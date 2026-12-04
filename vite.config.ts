@@ -400,6 +400,11 @@ export default defineConfig(({ mode, command }) => {
             if (/src[\\/]hooks/.test(id)) {
               return 'hooks';
             }
+            // Security context is crypto-heavy; keep it in its own chunk so the
+            // rest of the context bundle (settings, language, bots) stays small.
+            if (/src[\\/]context[\\/]SecurityContext\.tsx/.test(id)) {
+              return 'context-security';
+            }
             // Context
             if (/src[\\/]context/.test(id)) {
               return 'context';
@@ -415,6 +420,8 @@ export default defineConfig(({ mode, command }) => {
         drop: ['console', 'debugger'],
         pure: ['console.log'],
       },
+      // Speed up builds: size reporting is duplicated by vite-plugin-compression.
+      reportCompressedSize: false,
       // Reduce chunk size warnings
       chunkSizeWarningLimit: 300,
     },

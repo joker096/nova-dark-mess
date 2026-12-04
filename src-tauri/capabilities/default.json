@@ -7,7 +7,14 @@
   ],
   "permissions": [
     "core:default",
+    "core:tray:default",
     "deep-link:default",
-    "notification:default"
+    "notification:default",
+    "clipboard-manager:default",
+    "opener:default",
+    "biometric:default",
+    "store:default",
+    "updater:default",
+    "log:default"
   ]
 }

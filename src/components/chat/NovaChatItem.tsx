@@ -3,6 +3,8 @@ import { LazyMedia } from '../../components/LazyMedia';
 import { triggerHaptic } from '../../lib/ui/haptics';
 import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical, IconCheck as Check } from '@tabler/icons-react';
 import { NovaTooltip } from '../../lib/ui';
+import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ChatItem } from '../../types/messenger';
 
@@ -45,7 +47,7 @@ interface NovaChatItemProps {
 
 const NOVA_CHAT_ITEM = 'nova-chat-item';
 
-export const NovaChatItem: React.FC<NovaChatItemProps> = ({
+export const NovaChatItem: React.FC<NovaChatItemProps> = React.memo(({
   chat,
   isSelected = false,
   unreadCount = 0,
@@ -586,7 +588,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('pin')}
-            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto`}
             aria-label={isPinned ? t('common.unpin') : t('common.pin')}
           >
             <Pin className={`w-4 h-4 ${isPinned ? 'fill-[var(--nova-accent-color)]' : ''}`} />
@@ -594,7 +596,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('archive')}
-            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto`}
             aria-label={isArchived ? t('actions.unarchive') : t('actions.archive')}
           >
             <Archive className={`w-4 h-4 ${isArchived ? 'rotate-180' : ''}`} />
@@ -602,7 +604,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('mute')}
-            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] pointer-events-auto`}
             aria-label={isMuted ? t('common.unmute') : t('common.mute')}
           >
             {isMuted ? <BellOff className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
@@ -610,8 +612,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('delete')}
-            className="w-11 h-11 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto"
-            aria-label={t('actions.delete')}
+            className="${TOUCH_TARGET.base} rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto" aria-label={t('actions.delete')}
           >
             <Trash className="w-4 h-4" />
           </button>
@@ -627,8 +628,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('markRead')}
-            className="w-11 h-11 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 flex items-center justify-center text-emerald-400 hover:text-emerald-300 transition cursor-pointer active:bg-emerald-500/40 pointer-events-auto"
-            aria-label={t('actions.markRead', { defaultValue: 'Mark as read' })}
+            className="${TOUCH_TARGET.base} rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 flex items-center justify-center text-emerald-400 hover:text-emerald-300 transition cursor-pointer active:bg-emerald-500/40 pointer-events-auto" aria-label={t('actions.markRead', { defaultValue: 'Mark as read' })}
           >
             <Check className="w-4 h-4" />
           </button>
@@ -636,6 +636,6 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
       )}
     </div>
   );
-};
+});
 
 export default NovaChatItem;

@@ -5,12 +5,13 @@ import React, {
   useCallback,
   useImperativeHandle,
   forwardRef} from 'react';
-import { IconMicrophone as Mic, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock, IconCirclePlay as Play } from '@tabler/icons-react';
+import { IconMicrophone as Mic, IconTrashX as Trash2, IconSend as Send, IconSquare as Square, IconRefresh as Refresh, IconChevronUp as ChevronUp, IconLock as Lock, IconLockOpen as Unlock, IconCirclePlay as Play, IconSettings as Cog, IconCopy as Copy, IconCheck as Check } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
-import { VoiceNoteData } from '../types/messenger';
+import { VoiceNoteData, TranscriptionSegment } from '../types/messenger';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
 import { loadMediaPreferences } from '../lib/ui/mediaPreferences';
-import { createPortal } from 'react-dom';
+import { transcribeVoiceMessage } from '../lib/voice/voiceTranscription';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../lib/ui/composerSizes';
 
 export interface VoiceMemoInputHandle {
   startRecording: (pushToTalk?: boolean) => void;
@@ -41,28 +42,12 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     const [isCanceling, setIsCanceling] = useState(false);
     const [recordingError, setRecordingError] = useState(false);
     const [stagedVoiceNote, setStagedVoiceNote] = useState<VoiceNoteData | null>(null);
+    const [transcribing, setTranscribing] = useState(false);
+    const [transcriptionProgress, setTranscriptionProgress] = useState(0);
+    const [transcriptionError, setTranscriptionError] = useState<string | null>(null);
     const { t } = useLanguage();
 
-    // Portal container for recording UI overlay
-    const portalContainerRef = useRef<HTMLDivElement | null>(null);
-    const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
-
-    useEffect(() => {
-      const container = document.createElement('div');
-      container.id = 'voice-memo-recording-portal';
-      container.style.position = 'fixed';
-      container.style.inset = '0';
-      container.style.zIndex = '100';
-      container.style.pointerEvents = 'none';
-      document.body.appendChild(container);
-      portalContainerRef.current = container;
-      setPortalContainer(container);
-      return () => {
-        document.body.removeChild(container);
-        portalContainerRef.current = null;
-        setPortalContainer(null);
-      };
-    }, []);
+    // Portal container for recording UI (inline, positioned by parent)
 
     // Live visual waveform bars (28 bars)
     const [liveBars, setLiveBars] = useState<number[]>([
@@ -356,11 +341,28 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     const stopAndPreview = useCallback(async () => {
       try {
         await stopMediaRecorder();
-        const voiceNote = finalizeWaveformData(Math.max(1, recordingSecondsRef.current));
+        let voiceNote = finalizeWaveformData(Math.max(1, recordingSecondsRef.current));
         setIsRecording(false);
         setIsPushToTalk(false);
         isRecordingRef.current = false;
         isPushToTalkRef.current = false;
+
+        // Transcribe the voice note
+        setTranscribing(true);
+        try {
+          const transcription = await transcribeVoiceMessage(voiceNote.audioUrl ? await (await fetch(voiceNote.audioUrl!)).blob() : new Blob(), {
+            language: 'auto',
+            model: 'tiny',
+          });
+          voiceNote = {
+            ...voiceNote,
+            transcription: transcription.text,
+            transcriptionSegments: transcription.segments,
+            transcriptionLanguage: transcription.language,
+          };
+        } catch (transcriptionError) {
+          console.warn('Transcription failed:', transcriptionError);
+        }
         setStagedVoiceNote(voiceNote);
 
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
@@ -578,36 +580,92 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
 
   // 1. STAGED REVIEW MODE: User stopped recording and can listen to the waveform
   if (stagedVoiceNote) {
+    const hasTranscription = stagedVoiceNote.transcription && stagedVoiceNote.transcription.trim().length > 0;
+    const isTranscriptionReady = hasTranscription && !transcribing;
+
     return (
-      <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
+      <div className="flex items-center gap-1.5 animate-in fade-in duration-200 w-full select-none">
         {/* Delete button */}
         <button
           type="button"
           onClick={() => setStagedVoiceNote(null)}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+          className="w-10 h-10 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
           title={t('settings.voiceMemo.discardRecording')}
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-3.5 h-3.5" />
         </button>
 
-        {/* Staged Audio Waveform Player */}
-        <div className="flex-1 bg-[#181920]/95 border border-[var(--nova-accent-color)]/45 rounded-full px-3.5 py-1.5 flex items-center justify-between shadow-lg shadow-black/50 min-w-0">
+        {/* Staged Audio Waveform Player + Transcription */}
+        <div className="flex-1 bg-[#181920]/95 border border-[var(--nova-accent-color)]/45 rounded-full px-3 py-1.5 flex flex-col shadow-lg shadow-black/50 min-w-0">
           <AudioWaveformPlayer
             voiceNote={stagedVoiceNote}
             isMe={true}
             compact={true}
             accentColor="var(--nova-accent-color,#ff4e18)"
           />
+
+          {/* Transcription Display */}
+          {isTranscriptionReady && (
+            <div className="mt-2 pt-2 border-t border-[var(--nova-border-subtle)] animate-in slide-in-from-bottom-2 duration-200">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="nova-caption text-[var(--nova-text-muted)] flex items-center gap-1">
+                  <Check className="w-3 h-3 text-emerald-400" />
+                  {stagedVoiceNote.transcriptionLanguage && (
+                    <span className="px-2 py-0.5 rounded bg-[var(--nova-overlay-weak)] text-xs">
+                      {stagedVoiceNote.transcriptionLanguage.toUpperCase()}
+                    </span>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard.writeText(stagedVoiceNote.transcription || '')}
+                  className="p-1.5 rounded-lg hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] transition"
+                  aria-label={t('voiceMemo.copyTranscription')}
+                >
+                  <Copy className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-sm text-[var(--nova-text-primary)] leading-relaxed break-words">
+                {stagedVoiceNote.transcription}
+              </p>
+            </div>
+          )}
+
+          {/* Transcription in Progress */}
+          {transcribing && (
+            <div className="mt-2 pt-2 border-t border-[var(--nova-border-subtle)] animate-in slide-in-from-bottom-2 duration-200">
+              <div className="flex items-center justify-center gap-2 mb-1">
+                <div className="w-6 h-6 rounded-full border-2 border-[var(--nova-border-color)] border-t-[var(--nova-accent-color)] animate-spin" />
+                <span className="text-xs text-[var(--nova-text-muted)]">{t('voiceMemo.transcribing')}</span>
+              </div>
+              <div className="h-1.5 bg-[var(--nova-overlay-weak)] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[var(--nova-accent-color)] transition-all duration-300"
+                  style={{ width: `${transcriptionProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Transcription Error */}
+          {transcriptionError && !transcribing && (
+            <div className="mt-2 pt-2 border-t border-[var(--nova-border-subtle)] animate-in slide-in-from-bottom-2 duration-200">
+              <div className="flex items-center gap-2 text-red-400">
+                <X className="w-4 h-4 shrink-0" />
+                <span className="text-sm">{transcriptionError}</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Re-record button */}
         <button
           type="button"
           onClick={() => startRecording(false)}
-          className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+          className="w-10 h-10 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
           title={t('settings.voiceMemo.rerecordVoiceNote')}
         >
-          <Refresh className="w-4 h-4" />
+          <Refresh className="w-3.5 h-3.5" />
         </button>
 
         {/* Send Button: tap sends now, long-press schedules */}
@@ -645,10 +703,10 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               setStagedVoiceNote(null);
             }
           }}
-          className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
+          className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
           title={t('settings.voiceMemo.sendVoiceNote')}
         >
-          <Send className="w-4 h-4 ml-0.5" />
+          <Send className="w-3.5 h-3.5 ml-0.5" />
         </button>
       </div>
     );
@@ -660,7 +718,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
     // Render recording UI as a fixed overlay portal to avoid layout shifts
     const recordingUI = (
       <div
-        className="fixed inset-0 z-[100] flex items-center gap-2 animate-in fade-in duration-200 px-4 select-none pointer-events-auto"
+        className="flex items-center gap-1.5 animate-in fade-in duration-200 px-2 select-none w-full"
         style={{ pointerEvents: 'auto' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -668,19 +726,19 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         <button
           type="button"
           onClick={cancelRecording}
-          className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+          className={`${COMPOSER_BUTTON.secondary} rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
             isCanceling
               ? 'bg-red-500 text-[var(--nova-on-accent)] border-red-500 scale-110'
               : 'bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400'
           }`}
           title={t('voiceMemo.cancel', 'Cancel')}
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-3.5 h-3.5" />
         </button>
 
-        {/* Live Audio Frequency Waveform Console */}
+        {/* Live Audio Frequency Waveform Console - compact like Telegram */}
         <div
-          className={`flex-1 bg-[#181920]/95 border rounded-full px-4 py-2 flex items-center justify-between shadow-lg shadow-black/50 transition-colors min-w-0 ${
+          className={`flex-1 bg-[#181920]/95 border rounded-full px-3 py-1.5 flex items-center justify-between shadow-lg shadow-black/50 transition-colors min-w-0 ${
             isCanceling
               ? 'border-red-500/70 bg-red-950/30'
               : isLocked
@@ -689,18 +747,18 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           }`}
         >
           {/* Pulsing Beacon & Duration Counter */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <div className="relative flex items-center justify-center">
-              <span className={`w-2.5 h-2.5 rounded-full relative nova-rec-pulse ${isLocked ? 'bg-emerald-400' : 'bg-[var(--nova-accent-color)]'}`} />
+              <span className={`w-2 h-2 rounded-full relative nova-rec-pulse ${isLocked ? 'bg-emerald-400' : 'bg-[var(--nova-accent-color)]'}`} />
             </div>
             <span className="text-xs font-mono font-semibold text-[var(--nova-text-primary)] tracking-wider">
               {formatTime(recordingSeconds)}
             </span>
           </div>
 
-          {/* Real-time Responsive Audio Waveform (28 frequency bars) */}
-          <div className="flex items-center gap-[2px] h-6 px-2 flex-1 justify-center max-w-[210px] overflow-hidden">
-            {liveBars.map((height, idx) => (
+          {/* Real-time Responsive Audio Waveform (20 frequency bars - more compact) */}
+          <div className="flex items-center gap-[1.5px] h-5 px-1.5 flex-1 justify-center max-w-[140px] overflow-hidden">
+            {liveBars.slice(0, 20).map((height, idx) => (
               <span
                 key={idx}
                 style={{ height: `${height}%` }}
@@ -726,26 +784,26 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             </div>
           ) : (
             <span className={`nova-caption font-medium shrink-0 flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
-              {isLocked && <Lock className="w-3 h-3" />}
+              {isLocked && <Lock className="w-2.5 h-2.5" />}
               {isLocked ? t('voiceMemo.locked', 'Locked') : t('voiceMemo.recording')}
             </span>
           )}
         </div>
 
-        {/* Telegram-style layout: Cancel | Play/Pause + Waveform + Timer | Send */}
+        {/* Telegram-style layout: Cancel | Waveform + Timer | Send/Stop */}
         {!isPushToTalk || isLocked ? (
           <>
-            {/* Play/Pause button (Telegram-style: centered on waveform) */}
+            {/* Stop/Play button */}
             <button
               type="button"
               onClick={stopAndPreview}
-              className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
+              className={`${COMPOSER_BUTTON.secondary} rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0`}
               title={t('voiceMemo.stopAndPreview', 'Stop and preview')}
             >
               {isLocked ? (
-                <Play className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)] ml-0.5" />
+                <Play className="w-3 h-3 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)] ml-0.5" />
               ) : (
-                <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
+                <Square className="w-3 h-3 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
               )}
             </button>
 
@@ -753,10 +811,10 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
               type="button"
               aria-label={t('voiceMemo.send')}
               onClick={sendRecordingDirectly}
-              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
+              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]`}
               title={t('voiceMemo.sendNow', 'Send now')}
             >
-              <Send className="w-4 h-4 ml-0.5" />
+              <Send className="w-3.5 h-3.5 ml-0.5" />
             </button>
           </>
         ) : (
@@ -764,7 +822,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
              Shows a lock icon that appears when sliding up (like Telegram). */
           <div
             aria-hidden="true"
-            className={`flex flex-col items-center justify-center w-11 h-11 rounded-full border shrink-0 transition-all duration-150 ${
+            className={`flex flex-col items-center justify-center ${COMPOSER_BUTTON.secondary} rounded-full border shrink-0 transition-all duration-150 ${
               isSlidingUp
                 ? 'bg-emerald-500 text-[var(--nova-on-accent)] border-emerald-400 scale-110 shadow-lg shadow-emerald-500/40'
                 : 'bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-primary)]/60 border-[var(--nova-border-color)]'
@@ -772,12 +830,12 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
             title={t('voiceMemo.slideUpToLock', 'Slide up to lock')}
           >
             {isSlidingUp ? (
-              <Unlock className="w-4 h-4" />
+              <Unlock className="w-3.5 h-3.5" />
             ) : (
               <>
-                <ChevronUp className="w-4 h-4 animate-bounce" />
+                <ChevronUp className="w-3.5 h-3.5 animate-bounce" />
                 {/* Lock icon preview (Telegram-style) - appears on slide up */}
-                <Lock className="w-4 h-4 absolute top-1 right-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+                <Lock className="w-3.5 h-3.5 absolute top-1 right-1 opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
               </>
             )}
           </div>
@@ -785,17 +843,11 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
       </div>
     );
 
-    // Render recording UI as portal to avoid layout shifts
-    if (portalContainer) {
-      return createPortal(recordingUI, portalContainer);
-    }
     return recordingUI;
   }
 
     // 3. DEFAULT IDLE MICROPHONE BUTTON
-    // Hidden during recording (recording UI is a portal overlay)
-    if (isRecording) return null;
-
+    // Hidden during recording (recording UI rendered inline above)
     return (
       <div className="relative shrink-0">
         <button
@@ -804,7 +856,7 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
           aria-busy={isStarting}
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
-          className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait"
+          className={`${COMPOSER_BUTTON.secondary} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait`}
           title={
             voiceSendMode === 'hold'
               ? t('voiceMemo.holdToRecord', 'Hold to record, release to send')
@@ -816,7 +868,8 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
         {recordingError && (
           <span
             role="alert"
-            className="absolute bottom-full right-0 z-50 mb-2 w-64 rounded-lg border border-red-400/25 bg-red-950/95 px-3 py-2 text-xs leading-relaxed text-red-100 shadow-xl"
+            className={`absolute bottom-full right-0 mb-2 w-64 rounded-lg border border-red-400/25 bg-red-950/95 px-3 py-2 text-xs leading-relaxed text-red-100 shadow-xl`}
+            style={{ zIndex: COMPOSER_ZINDEX.stagingTooltip }}
           >
             {t('voiceMemo.microphoneUnavailable')}
           </span>

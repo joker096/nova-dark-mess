@@ -5,6 +5,7 @@ import {
   IconTrash as Trash,
 } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
+import { ICON_SIZE } from '../lib/ui/designTokens';
 
 import type { SavedMessage } from '../lib/messaging/savedMessages';
 import {
@@ -61,7 +62,7 @@ export const SavedMessagesScreen: React.FC<SavedMessagesScreenProps> = ({
         {empty ? (
           <div className="flex flex-col items-center justify-center h-full text-center pt-20">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] mb-3">
-              <Bookmark className="w-11 h-11 opacity-50" />
+              <Bookmark className="${ICON_SIZE.base} opacity-50" />
             </div>
             <h3 className="text-sm font-semibold text-[var(--nova-text-secondary)]">{t(
               'saved.emptyTitle',

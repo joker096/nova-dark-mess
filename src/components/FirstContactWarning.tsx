@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IconAlertCircle as AlertCircle, IconShieldCheck as ShieldCheck } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import {
   shouldShowFirstContactWarning,
   dismissFirstContactWarning,
@@ -68,7 +69,7 @@ export const FirstContactWarning: React.FC<FirstContactWarningProps> = ({
     <div className={`border-l-4 bg-[var(--nova-overlay-weak)] rounded-r-xl p-3 ${className}`}>
       {showFirstContact && (
         <div className="flex items-start gap-3 mb-2" data-testid="first-contact-warning">
-          <div className="w-11 h-11 rounded-full bg-amber-500/15 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
+          <div className="${TOUCH_TARGET.base} rounded-full bg-amber-500/15 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
             <AlertCircle className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -98,7 +99,7 @@ export const FirstContactWarning: React.FC<FirstContactWarningProps> = ({
 
       {showVerification && !showFirstContact && (
         <div className="flex items-start gap-3 mb-2" data-testid="verification-reminder">
-          <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/15 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0 mt-0.5">
+          <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/15 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0 mt-0.5">
             <ShieldCheck className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -128,7 +129,7 @@ export const FirstContactWarning: React.FC<FirstContactWarningProps> = ({
 
       {impersonation.isRisk && similarTo && !impersonationDismissed && (
         <div className="flex items-start gap-3" data-testid="impersonation-warning">
-          <div className="w-11 h-11 rounded-full bg-red-500/15 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
+          <div className="${TOUCH_TARGET.base} rounded-full bg-red-500/15 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
             <AlertCircle className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -187,8 +188,8 @@ export const PhishingWarning: React.FC<PhishingWarningProps> = ({ analysis, onDi
   return (
     <div className={`border-l-4 rounded-r-xl p-3 ${riskColors[analysis.riskLevel]} ${className}`} data-testid="phishing-warning">
       <div className="flex items-start gap-3">
-        <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0 mt-0.5">
-          <AlertCircle className="w-4 h-4" />
+        <div className="${TOUCH_TARGET.base} rounded-full flex items-center justify-center shrink-0 mt-0.5">
+          <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold">

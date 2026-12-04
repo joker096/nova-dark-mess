@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import {IconX as X, IconCheck as Check, IconCurrencyDollar as DollarSign, IconLock as Lock, IconClock as Clock} from '@tabler/icons-react';
 import { createPremiumCheckout, activatePremiumLicense, MIN_SUBSCRIPTION_COST } from '../lib/premium';
 import { NovaButton, Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 
@@ -76,8 +78,8 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/5 pb-3 shrink-0 p-4">
           <div className="flex items-center gap-2">
-            <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
-              <DollarSign className="w-4 h-4" />
+            <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <DollarSign className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
               <Typography.Title size="sm" as="h3" id="crypto-checkout-title" className="leading-tight">
@@ -90,7 +92,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer`}
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />

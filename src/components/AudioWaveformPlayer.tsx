@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 import {IconCirclePlay as Play, IconPlayerPause as Pause} from '@tabler/icons-react';
-import { VoiceNoteData } from '../types/messenger';
+import { VoiceNoteData, TranscriptionSegment } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
-import { Typography } from '../lib/ui';
 
 interface AudioWaveformPlayerProps {
   voiceNote: VoiceNoteData;
@@ -12,6 +12,10 @@ interface AudioWaveformPlayerProps {
   onPlaybackEnd?: () => void;
   accentColor?: string;
   showSpeedButton?: boolean;
+  /** Transcription segments for karaoke highlight */
+  transcriptionSegments?: TranscriptionSegment[];
+  /** Full transcription text */
+  transcription?: string;
 }
 
 export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
@@ -22,6 +26,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
   onPlaybackEnd,
   accentColor = '#ff4e18',
   showSpeedButton = true,
+  transcriptionSegments,
 }) => {
   const { t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(autoPlayOnMount);
@@ -228,6 +233,18 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
   const progressFraction = duration > 0 ? currentTime / duration : 0;
   const activeBarIndex = Math.floor(progressFraction * waveform.length);
 
+  // Find current transcription segment for karaoke highlight
+  const currentSegment = useMemo(() => {
+    if (!transcriptionSegments || transcriptionSegments.length === 0) return null;
+    return transcriptionSegments.find((seg) => currentTime >= seg.start && currentTime <= seg.end) || null;
+  }, [transcriptionSegments, currentTime]);
+
+  // Find current word index for highlighting
+  const currentWordIndex = useMemo(() => {
+    if (!currentSegment || !transcriptionSegments) return -1;
+    return transcriptionSegments.findIndex((seg) => seg === currentSegment);
+  }, [currentSegment, transcriptionSegments]);
+
     return (
     <div
       className={`flex min-w-0 max-w-full items-center gap-2 select-none ${
@@ -237,7 +254,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
       {/* Circular Play/Pause Button */}
       <button
         onClick={togglePlay}
-        className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-sm ${
+        className={`${TOUCH_TARGET.base} rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-sm ${
           isMe
             ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white shadow-[var(--nova-accent-color)]/20'
             : 'bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] shadow-sm'
@@ -280,12 +297,15 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
                 <div
                   className={`w-full rounded-full transition-colors duration-100 ${
                     isPlayed
-                      ? `bg-[${accentColor}] shadow-[0_0_6px_rgba(255,78,24,0.35)]`
+                      ? 'shadow-[0_0_6px_rgba(255,78,24,0.35)]'
                       : isMe
                         ? 'bg-[var(--nova-wave-idle-on-accent,rgba(255,255,255,0.18))]'
                         : 'bg-[var(--nova-wave-idle,#2b2d38)]'
                   }`}
-                  style={{ height: `${normalizedHeight}%` }}
+                  style={{
+                    height: `${normalizedHeight}%`,
+                    ...(isPlayed ? { backgroundColor: accentColor } : null),
+                  }}
                 />
               </div>
             );
@@ -295,14 +315,35 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
         {/* Time Progress and Total Duration */}
         <div className="mt-1 flex items-center justify-between gap-2 px-0.5 font-mono text-[var(--nova-text-muted)] nova-caption">
           <span className="whitespace-nowrap text-[var(--nova-text-secondary)]">
-            {isPlaying || currentTime > 0
-              ? formatTime(currentTime)
-              : voiceNote.duration || formatTime(duration)}
+            {formatTime(currentTime)}
           </span>
           <span className="whitespace-nowrap text-[var(--nova-text-muted)]/70">
             {voiceNote.duration || formatTime(duration)}
           </span>
         </div>
+
+        {/* Karaoke Transcription Display */}
+        {(transcriptionSegments && transcriptionSegments.length > 0) && (
+          <div className="mt-2 pt-2 border-t border-[var(--nova-border-subtle)] animate-in fade-in duration-200">
+            <div className="text-sm text-[var(--nova-text-primary)] leading-relaxed break-words">
+              {transcriptionSegments.map((seg, idx) => (
+                <span
+                  key={idx}
+                  className={`inline transition-colors duration-150 px-0.5 rounded ${
+                    idx === currentWordIndex
+                      ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] font-semibold shadow-[0_0_8px_rgba(255,78,24,0.4)]'
+                      : idx < currentWordIndex
+                        ? 'text-[var(--nova-text-secondary)]/70'
+                        : 'text-[var(--nova-text-muted)]/50'
+                  }`}
+                >
+                  {seg.text}{idx < transcriptionSegments.length - 1 ? ' ' : ''}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
       </div>
 
       {/* Speed Multiplier Pill (1x, 1.5x, 2x) */}

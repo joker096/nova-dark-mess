@@ -11,6 +11,8 @@ import {
 } from '@tabler/icons-react';
 import { ModalOverlay } from './ModalOverlay';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { DocumentAttachment } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';
 import { useLanguage } from '../context/LanguageContext';
@@ -342,8 +344,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
         {/* Header */}
         <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#171824]/90">
           <div className="flex items-center gap-2.5">
-            <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 flex items-center justify-center text-[var(--nova-accent-color)]">
-              <Paperclip className="w-4 h-4" />
+            <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <Paperclip className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
               <Typography.Title size="md" as="h3" className="leading-tight">{t('fileSelection.attachTitle')}</Typography.Title>
@@ -353,7 +355,7 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition cursor-pointer"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-white/5 hover:bg-white/15 text-white/60 hover:text-white flex items-center justify-center transition cursor-pointer`}
             title={t('common.close')}
           >
             <X className="w-4 h-4" />
@@ -482,8 +484,8 @@ export const FileSelectionModal: React.FC<FileSelectionModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-2">
-                      <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5 text-[var(--nova-accent-color)]" />
+                      <div className="${TOUCH_TARGET.base} rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-[var(--nova-accent-color)]" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">

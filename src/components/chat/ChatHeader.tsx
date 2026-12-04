@@ -23,6 +23,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ChatTheme } from './chatTheme';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
 import { Avatar, NovaIconButton } from '../../lib/ui';
+import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
 import { getUnreadReactionNotificationCount } from '../../lib/notifications/reactionNotifications';
 
 interface ChatHeaderProps {
@@ -90,7 +91,7 @@ type ActionItem = {
   variant?: 'default' | 'danger';
 };
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
+export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
   onBack,
   onOpenProfile,
   profile,
@@ -363,23 +364,25 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       ) : (
         /* STANDARD TELEGRAM-STYLE CHAT HEADER */
         <>
-          {/* Mobile back button */}
-          <NovaIconButton
-            label={t('a11y.backToChats')}
-            icon={<ArrowLeft />}
-            size={36}
-            variant="ghost"
-            className="lg:hidden shrink-0"
-            onClick={onBack}
-          />
+          {/* Left group: Back button + Avatar/Profile */}
+          <div className="flex items-center gap-2 lg:gap-2.5 min-w-0 flex-1">
+            {/* Mobile back button */}
+            <NovaIconButton
+              label={t('a11y.backToChats')}
+              icon={<ArrowLeft />}
+              size={36}
+              variant="ghost"
+              className="lg:hidden shrink-0"
+              onClick={onBack}
+            />
 
-          {/* Avatar + Left-aligned 2-line identity stack */}
-          <div className={`flex items-center gap-2.5 min-w-0 flex-1 ${avatarPosition === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
+            {/* Avatar + Left-aligned 2-line identity stack */}
+            <div className={`flex items-center gap-2.5 min-w-0 flex-1 ${avatarPosition === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
             {avatarPosition === 'left' && (
               <button
                 type="button"
                 onClick={onOpenProfile}
-                className="relative w-11 h-11 rounded-full transition-all duration-200 cursor-pointer active:scale-95 shrink-0"
+                className={`relative rounded-full transition-all duration-200 cursor-pointer active:scale-95 shrink-0 ${COMPOSER_BUTTON.base}`}
                 aria-label={t('common.profile')}
               >
                 <Avatar src={profile.avatar} name={profile.name} size={40} />
@@ -491,6 +494,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   <span className="nova-caption opacity-80 font-mono">({sharedMediaCount})</span>
                 </button>
               </div>
+            </div>
             </div>
           </div>
 
@@ -672,4 +676,4 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       )}
     </header>
   );
-};
+});

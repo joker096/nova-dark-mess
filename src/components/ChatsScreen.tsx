@@ -1,4 +1,4 @@
-import { IconTrash as TrashX, IconTrash as Trash2, IconLoader2 as Loader2, IconRotate as RotateCcw, IconUserCircle as UserCircle } from '@tabler/icons-react';
+import { IconTrash as TrashX, IconTrash as Trash2, IconLoader2 as Loader2, IconRotate as RotateCcw, IconUserCircle as UserCircle, IconRobot as BotIcon } from '@tabler/icons-react';
 import React, {
   useState,
   useMemo,
@@ -19,6 +19,7 @@ import {
 import { useChatFoldersStore } from "../hooks/useChatFoldersStore";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
 import { Avatar, NovaButton, NovaIconButton, NovaMenu, NovaSearchField, Typography } from "../lib/ui";
+import { TOUCH_TARGET } from "../lib/ui/designTokens";
 import { useAccount } from "../hooks/useAccount";
 import {
   IconSearch as Search,
@@ -61,7 +62,7 @@ import { FolderModal } from "./FolderModal";
 import { GroupModal } from "./GroupModal";
 import { CommunitiesPanel } from "./CommunitiesPanel";
 import { StoryComposerModal } from "./StoryComposerModal";
-import { StoryViewer } from "./StoryViewer";
+
 import { StoryFeedWithAds } from "./StoryFeedWithAds";
 import { NovaChatItem } from "./chat/NovaChatItem";
 import { getStoryFeed, isStoryScheduled } from "../lib/social/store";
@@ -278,10 +279,27 @@ export const ChatsScreen = forwardRef<
     if (pullDistance > 60 && !isPullRefreshing) {
       setIsPullRefreshing(true);
       triggerHaptic("medium");
-      setTimeout(() => {
-        setIsPullRefreshing(false);
-        setPullDistance(0);
-      }, 1000);
+      
+      // Actual refresh logic - reload chats, messages, unread counts
+      const doRefresh = async () => {
+        try {
+          // Refresh unread counts
+          const { loadUnreadCounts } = await import('../lib/messaging/unread');
+          await loadUnreadCounts();
+          
+          // Refresh folders if any
+          const { loadFolders } = await import('../lib/chat/folders');
+          await loadFolders();
+          
+        } catch (error) {
+          console.warn('[PullToRefresh] Refresh failed:', error);
+        } finally {
+          setIsPullRefreshing(false);
+          setPullDistance(0);
+        }
+      };
+      
+      doRefresh();
     } else {
       setPullDistance(0);
     }
@@ -1037,6 +1055,12 @@ export const ChatsScreen = forwardRef<
                       },
                     ]
                   : []),
+                {
+                  key: 'add-bot',
+                  label: t('chats.addBot', { defaultValue: 'Add Bot' }),
+                  icon: <BotIcon />,
+                  onSelect: () => onOpenSettings?.(),
+                },
               ]}
             />
           </div>
@@ -1305,7 +1329,7 @@ export const ChatsScreen = forwardRef<
                 className="w-[76px] h-[104px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
-                <span className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
+                <span className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center shrink-0">
                   <Plus className="w-4 h-4" />
                 </span>
               </button>

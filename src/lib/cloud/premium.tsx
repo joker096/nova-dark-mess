@@ -8,6 +8,7 @@ import { usePremium } from '../../hooks/usePremium';
 import { useAccount } from '../../hooks/useAccount';
 import type { CloudProvider } from './crypto';
 import { usePremiumCloudStore } from '../../hooks/usePremiumCloudStore';
+import { ICON_SIZE } from '../../lib/ui/designTokens';
 
 export const CLOUD_MEDIA_PREMIUM_FEATURES = {
   cloudSync: 'cloud_media_sync',
@@ -159,7 +160,7 @@ export function withCloudMediaPremium<T extends React.ComponentType<any>>(
       return (
         <div className="flex flex-col items-center justify-center p-8 gap-4 text-center">
           <div className="w-16 h-16 rounded-full bg-[var(--nova-accent-color)]/10 flex items-center justify-center">
-            <svg className="w-11 h-11 text-[var(--nova-accent-color)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="${ICON_SIZE.lg} text-[var(--nova-accent-color)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>

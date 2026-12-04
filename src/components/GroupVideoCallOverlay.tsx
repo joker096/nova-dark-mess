@@ -4,6 +4,7 @@ import { useAccount } from '../hooks/useAccount';
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { GroupCallManager, GroupCallParticipant, GroupCallRecordingState, GroupCallStatus } from '../lib/p2p/groupCall';
 
 interface GroupVideoCallOverlayProps {
@@ -564,7 +565,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
           {/* Left: Minimize, Encryption, Participants count */}
           <div className="flex items-center gap-2">
             {onMinimize && (
-              <button onClick={(e) => { e.stopPropagation(); onMinimize(); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Minimize">
+              <button onClick={(e) => { e.stopPropagation(); onMinimize(); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer`} title="Minimize">
                 <Minimize className="w-4 h-4" />
               </button>
             )}
@@ -610,13 +611,13 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
 
           {/* Right: Layout toggle, Settings, More */}
           <div className="flex items-center gap-2">
-            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(!showParticipantList); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Participants">
+            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(!showParticipantList); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer`} title="Participants">
               <Users className="w-4 h-4" />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); setLayout(layout === 'grid' ? 'speaker' : 'grid'); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title={layout === 'grid' ? 'Speaker view' : 'Grid view'}>
+            <button onClick={(e) => { e.stopPropagation(); setLayout(layout === 'grid' ? 'speaker' : 'grid'); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer`} title={layout === 'grid' ? 'Speaker view' : 'Grid view'}>
               <LayoutGrid className="w-4 h-4" />
             </button>
-            <button onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }} className="w-11 h-11 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer" title="Settings">
+            <button onClick={(e) => { e.stopPropagation(); setShowSettings(!showSettings); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/10 text-white/80 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer`} title="Settings">
               <Settings className="w-4 h-4" />
             </button>
           </div>
@@ -723,14 +724,14 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[90vw] bg-[#12131c] border-l border-white/10 shadow-2xl shadow-black/80 animate-in slide-in-from-right-4 duration-300 flex flex-col">
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <Typography.Title size="sm" as="h3" className="text-white">Participants ({participants.size})</Typography.Title>
-            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(false); }} aria-label={t('a11y.call.closeParticipants')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
+            <button onClick={(e) => { e.stopPropagation(); setShowParticipantList(false); }} aria-label={t('a11y.call.closeParticipants')} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition`}>
               <UserX className="w-4 h-4" />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {Array.from(participants.entries()).map(([fp, p]) => (
               <div key={fp} className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5 transition cursor-pointer" onClick={() => { handleParticipantClick(fp); setShowParticipantList(false); }}>
-                <div className="w-11 h-11 rounded-full overflow-hidden bg-[#1a1b24] border border-white/10 flex-shrink-0 relative">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden bg-[#1a1b24] border border-white/10 flex-shrink-0 relative">
                   {p.avatar ? (
                     <LazyMedia src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
                   ) : (
@@ -785,7 +786,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
         <div className="fixed inset-y-0 right-0 z-40 w-80 max-w-[90vw] bg-[#12131c] border-l border-white/10 shadow-2xl shadow-black/80 animate-in slide-in-from-right-4 duration-300 flex flex-col">
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <Typography.Title size="sm" as="h3" className="text-white">{t('a11y.call.settings')}</Typography.Title>
-            <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} aria-label={t('a11y.call.closeSettings')} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition">
+            <button onClick={(e) => { e.stopPropagation(); setShowSettings(false); }} aria-label={t('a11y.call.closeSettings')} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition`}>
               <UserX className="w-4 h-4" />
             </button>
           </div>
@@ -853,7 +854,7 @@ export const GroupVideoCallOverlay: React.FC<GroupVideoCallOverlayProps> = ({
                   setShowRecordingConsent(false);
                   setRecordingConsent(false);
                 }}
-                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition`}
                 title={t('common.cancel')}
                 aria-label={t('common.cancel')}
               >

@@ -21,6 +21,8 @@ import { suggestSmartReplies } from '../../lib/chat/smartReplies';
 import { MediaPreferences, loadMediaPreferences, resolveStickerSize, MEDIA_PREFERENCES_EVENT } from '../../lib/ui/mediaPreferences';
 import { playSound, vibrate } from '../../lib/notifications/sounds';
 import { getDraft, setDraft, clearDraft } from '../../lib/messaging/drafts';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../../lib/ui/composerSizes';
+import { ICON_SIZE } from '../../lib/ui/designTokens';
 
 interface ChatComposerProps {
   chatId: string;
@@ -291,7 +293,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           setShowSendOptions(false);
         }}
       >
-        <VolumeX className="w-5 h-5 text-[var(--nova-text-secondary)]" />
+        <VolumeX className="${ICON_SIZE.base} text-[var(--nova-text-secondary)]" />
         <span>{t('chat.sendSilent')}</span>
       </button>
       <button
@@ -301,7 +303,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           setShowSendOptions(false);
         }}
       >
-        <Clock className="w-5 h-5 text-[var(--nova-text-secondary)]" />
+        <Clock className="${ICON_SIZE.base} text-[var(--nova-text-secondary)]" />
         <span>{t('chat.scheduleSend')}</span>
       </button>
       <button
@@ -311,7 +313,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           setShowSendOptions(false);
         }}
       >
-        <Eye className="w-5 h-5 text-[var(--nova-text-secondary)]" />
+        <Eye className="${ICON_SIZE.base} text-[var(--nova-text-secondary)]" />
         <span>{t('chat.viewOnce')}</span>
       </button>
     </div>,
@@ -321,7 +323,11 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
   return (
     <div className="chat-composer p-2 pt-0.5 space-y-1.5">
       {isAttachmentMenuOpen && (
-        <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
+        <div
+          ref={attachmentMenuRef}
+          className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
+          style={{ zIndex: COMPOSER_ZINDEX.attachmentMenu }}
+        >
           <button
             type="button"
             onClick={() => {
@@ -330,7 +336,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
           >
-            <PaperclipIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
+            <PaperclipIcon className="${ICON_SIZE.base} text-[var(--nova-accent-color,#ff4e18)]" />
             <span>{t('common.photo')}</span>
           </button>
           <button
@@ -375,7 +381,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
           >
-            <MoodSmile className="w-3.5 h-3.5 text-purple-400" />
+            <MoodSmile className="${ICON_SIZE.base} text-purple-400" />
             <span>{t('stickers.title', { defaultValue: 'Stickers' })}</span>
           </button>
           <button
@@ -386,7 +392,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
           >
-            <MicIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
+            <MicIcon className="${ICON_SIZE.base} text-[var(--nova-accent-color,#ff4e18)]" />
             <span>{t('common.voiceMemo')}</span>
           </button>
           <button
@@ -397,7 +403,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
           >
-            <VideoIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
+            <VideoIcon className="${ICON_SIZE.base} text-[var(--nova-accent-color,#ff4e18)]" />
             <span>{t('videoMemo')}</span>
           </button>
           <button
@@ -407,7 +413,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             aria-label={t('common.close')}
             title={t('common.close')}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="${ICON_SIZE.base}" />
           </button>
         </div>
       )}
@@ -431,7 +437,12 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
       )}
 
       {isEmojiPickerOpen && (
-        <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
+        <div
+          ref={emojiBarRef}
+          className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
+          data-testid="emoji-bar"
+          style={{ zIndex: COMPOSER_ZINDEX.emojiPicker }}
+        >
           <span className="nova-caption text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('message.insert')}</span>
           {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
             <button
@@ -453,7 +464,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             className="p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
             aria-label={t('a11y.closeEmojiPicker')}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="${ICON_SIZE.base}" />
           </button>
         </div>
       )}
@@ -497,12 +508,12 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
                 {stagedAttachment.images.slice(0, 3).map((url, i) => (
-                  <img
-                    key={i}
-                    src={url}
-                    alt=""
-                    className="w-11 h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
-                  />
+                    <img
+                      key={i}
+                      src={url}
+                      alt=""
+                      className={`${COMPOSER_BUTTON.base} rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md`}
+                    />
                 ))}
               </div>
               <div className="flex flex-col min-w-0">
@@ -516,7 +527,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
 
           {stagedAttachment.document && (
             <div className="flex items-center gap-2.5 pl-1 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+              <div className={`${COMPOSER_BUTTON.base} rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0`}>
                 <span role="img" aria-label={t('common.document')}>📄</span>
               </div>
               <div className="flex flex-col min-w-0">
@@ -535,7 +546,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             aria-label={t('a11y.removeAttachment')}
             title={t('a11y.removeAttachment')}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="${ICON_SIZE.base}" />
           </button>
         </div>
       )}
@@ -544,7 +555,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
         <button
           type="button"
           onClick={(event) => openSendOptions(event.currentTarget)}
-          className={`relative w-11 h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+          className={`relative ${COMPOSER_BUTTON.secondary} shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
             disappearAfter > 0 || viewOnceMode
               ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)]'
               : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -554,28 +565,28 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           aria-haspopup="menu"
           aria-expanded={isSendOptionsOpen}
         >
-          <Clock className="w-4 h-4" />
+          <Clock className="${ICON_SIZE.sm}" />
           {(disappearAfter > 0 || viewOnceMode) && (
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] shadow" />
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            setIsAttachmentMenuOpen((prev) => !prev);
-            setIsEmojiPickerOpen(false);
-            setIsFileModalOpen(false);
-          }}
-          className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
-            isFileModalOpen || stagedAttachment
-              ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
-              : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
-          }`}
+          <button
+            type="button"
+            onClick={() => {
+              setIsAttachmentMenuOpen((prev) => !prev);
+              setIsEmojiPickerOpen(false);
+              setIsFileModalOpen(false);
+            }}
+            className={`${COMPOSER_BUTTON.secondary} rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+              isFileModalOpen || stagedAttachment
+                ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
+                : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
+            }`}
           aria-label={t('common.attach')}
           title={t('common.attach')}
         >
-          <PaperclipIcon className="w-4 h-4" />
+          <PaperclipIcon className="${ICON_SIZE.sm}" />
         </button>
 
         <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-2xl pl-3 pr-1.5 py-1 flex items-center transition min-w-0">
@@ -613,7 +624,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             aria-label={t('common.react')}
             title={t('common.react')}
           >
-            <MoodSmile className="w-4 h-4" />
+            <MoodSmile className="${ICON_SIZE.sm}" />
           </button>
         </div>
 
@@ -639,13 +650,13 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                 else openSendOptions(e.currentTarget);
               }}
               style={{ touchAction: 'manipulation' }}
-              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
+              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
               title={t('common.send')}
               aria-label={t('common.send')}
               aria-haspopup="menu"
               aria-expanded={isSendOptionsOpen}
             >
-              <SendIcon className="w-4 h-4 ml-0.5" />
+              <SendIcon className="${ICON_SIZE.sm} ml-0.5" />
               <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
                 {t('chat.sendOptions.hold')}
               </div>
@@ -701,7 +712,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
         {isSendOptionsOpen &&
           createPortal(
             <>
-              <div className="fixed inset-0 z-[70]" onClick={() => setIsSendOptionsOpen(false)} />
+              <div className="fixed inset-0" style={{ zIndex: COMPOSER_ZINDEX.sendOptionsBackdrop }} onClick={() => setIsSendOptionsOpen(false)} />
               <div
                 ref={sendOptionsPanelRef}
                 role="menu"
@@ -710,8 +721,9 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
                   top: sendOptionsPosition?.top,
                   bottom: sendOptionsPosition?.bottom,
                   left: sendOptionsPosition?.left ?? 8,
+                  zIndex: COMPOSER_ZINDEX.sendOptionsPanel,
                 }}
-                className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
+                className="fixed w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
               >
                 <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                   {t('chat.sendOptions.title')}

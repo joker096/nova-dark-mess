@@ -82,10 +82,12 @@ export function SettingsProvider({ children }: SettingsProviderProps) {
 
   const resetToDefaults = useCallback(() => {
     settingsStore.reset();
-    settingsStore.setState({
-      app: {
-        fontSize: 'medium',
-        appTheme: 'system',
+      settingsStore.setState({
+        app: {
+          fontSize: 'medium',
+          highContrast: false,
+          dynamicType: true,
+          appTheme: 'system',
         chatColorTheme: 'default',
         fabSide: 'right',
         notificationSound: true,

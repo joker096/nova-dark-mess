@@ -1,0 +1,144 @@
+# Apple App Store Connect Metadata - Nova Dark Messenger
+# Language: English (Primary)
+
+# App Information
+App Name: Nova Dark Messenger
+Subtitle: Anonymous Encrypted Messenger
+Bundle ID: com.messanger.e2e
+SKU: nova-dark-messenger-001
+Primary Language: English
+
+# App Store Description (max 4000 chars)
+Nova Dark Messenger is a privacy-first messaging application designed for absolute anonymity and security. No phone number, no email, no tracking — just pure, encrypted communication.
+
+🔐 ZERO-KNOWLEDGE ARCHITECTURE
+• No phone number, email, or username required
+• Ed25519 keypair generated on your device
+• Your identity never leaves your device unencrypted
+• No contact upload, no metadata linking
+
+🔒 END-TO-END ENCRYPTION
+• Double Ratchet (X25519 + AES-256-GCM)
+• Noise_NK transport protocol
+• Perfect forward secrecy
+• Safety numbers for contact verification
+• Automatic key rotation
+
+💬 TELEGRAM-LEVEL UX
+• Bubbles, reactions, threads, reply/forward
+• Voice/video notes with on-device transcription
+• Scheduled & disappearing messages
+• View-once media
+• Rich media gallery & player
+
+🎙️ ON-DEVICE TRANSCRIPTION
+• Whisper.cpp (tiny/base/small models)
+• 50+ languages, auto-detect
+• No cloud, no logs, fully offline
+• Per-word timestamps for karaoke highlight
+
+📢 ANONYMOUS SOCIAL FEATURES
+• Encrypted groups (same Double Ratchet as 1:1)
+• Anonymous broadcast channels
+• No member list export
+• QR-code contact verification
+
+🛡️ ANTI-FORENSICS
+• Secure delete (overwrite + TRIM)
+• RAM-only keys (WebCrypto non-extractable)
+• Screenshot protection
+• Keyboard cache disabled for PIN
+
+🌐 NETWORK PRIVACY
+• Tor / Snowflake / Relay transport modes
+• No FCM/APNS push tokens
+• Metadata minimization
+• Domain fronting support
+
+♿ FULL ACCESSIBILITY (WCAG AAA)
+• VoiceOver support
+• Dynamic Type up to 200%
+• High contrast mode
+• Reduced motion
+• Full keyboard navigation
+• Live regions for messages
+
+⚙️ COMPREHENSIVE SETTINGS
+• Privacy dashboard
+• Per-chat notifications
+• Themes: System/Dark/Light/AMOLED
+• Custom wallpapers & bubble styles
+• Encrypted data export
+
+🚫 EXPLICITLY BANNED
+• No AI assistants or smart replies
+• No contact upload
+• No server-side indexing
+• No analytics/telemetry (opt-in only)
+• No cloud sync (unencrypted)
+• No username reservation
+• No forced read receipts
+• No online status
+• No auto link previews
+
+📱 PLATFORM INTEGRATION
+• Live Activities (lock screen typing)
+• Shortcuts ("New message", "Toggle lock")
+• Background tasks for persistent connection
+• Native notifications
+• Face ID/Touch ID unlock
+
+Open source: AGPL-3.0
+Reproducible builds, sigstore signing
+No external CDN — all assets bundled
+
+# What's New in This Version (max 500 chars)
+• iOS platform support (Live Activities, Shortcuts, Background tasks)
+• Production-ready CI/CD pipeline
+• Hardened Content Security Policy
+• Security audit preparation
+
+# Keywords (max 100 chars, comma-separated)
+encrypted messenger, anonymous chat, privacy, security, end-to-end encryption, whisper transcription, tor, signal alternative, threema alternative, briar
+
+# Support URL
+https://mess.cvr.name/support
+
+# Marketing URL
+https://mess.cvr.name
+
+# Privacy Policy URL
+https://mess.cvr.name/privacy
+
+# App Category
+Primary: Social Networking
+Secondary: Utilities
+
+# Age Rating
+17+ (Infrequent/Mild Mature/Suggestive Themes)
+- No user-generated content moderation (encrypted)
+- Encryption may be restricted in some countries
+
+# App Review Information
+Contact: security@mess.cvr.name
+Demo Account: Not required (anonymous, no accounts)
+Notes: 
+- App uses encryption (Double Ratchet, Noise_NK)
+- Requires camera/mic for calls & media
+- Uses Face ID/Touch ID for app lock
+- Background mode for persistent P2P connection
+- No analytics/tracking SDKs
+
+# Version Information
+Version: 1.0.75
+Build: 75
+Copyright: © 2026 Nova Dark Messenger Contributors
+
+# In-App Purchases (if applicable)
+None - completely free, no premium tiers
+
+# Game Center
+Not applicable
+
+# App Clips
+Not applicable

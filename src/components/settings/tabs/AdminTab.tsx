@@ -14,6 +14,7 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography, NovaButton, NovaInput, NovaTextarea, NovaSelect } from '../../../lib/ui';
+import { TOUCH_TARGET, ICON_SIZE } from '../../../lib/ui/designTokens';
 import {
   IconBuilding as BuildingIcon,
   IconUsers as UsersIcon,
@@ -351,7 +352,7 @@ export const AdminTab: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderIcon className="w-11 h-11 animate-spin text-[var(--nova-accent-color)]" />
+        <LoaderIcon className="${ICON_SIZE.base} animate-spin text-[var(--nova-accent-color)]" />
       </div>
     );
   }
@@ -525,7 +526,7 @@ export const AdminTab: React.FC = () => {
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-semibold"
+                    className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-semibold shrink-0"
                   >
                     {member.name.charAt(0).toUpperCase()}
                   </div>
@@ -944,8 +945,8 @@ export const AdminTab: React.FC = () => {
                 className="flex items-center justify-between rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
-                    <ClockIcon className="w-5 h-5" />
+                  <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                    <ClockIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div>
                     <Typography.Title className="text-sm font-semibold text-[var(--nova-text-primary)]">
@@ -1012,8 +1013,8 @@ export const AdminTab: React.FC = () => {
                 className="flex items-center justify-between rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500">
-                    <GavelIcon className="w-5 h-5" />
+                  <div className="${TOUCH_TARGET.base} rounded-full bg-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
+                    <GavelIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   <div>
                     <Typography.Title className="text-sm font-semibold text-[var(--nova-text-primary)]">

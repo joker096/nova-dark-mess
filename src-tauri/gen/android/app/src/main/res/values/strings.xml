@@ -1,4 +1,32 @@
 <resources>
-    <string name="app_name">"Nova Dark Messenger"</string>
-    <string name="main_activity_title">"Nova Dark Messenger"</string>
+    <string name="app_name">Nova Dark Messenger</string>
+    <string name="main_activity_title">Nova Dark Messenger</string>
+
+    <!-- Bubbles (Chat Heads) -->
+    <string name="bubble_tap_to_open">Tap to open chat</string>
+    <string name="bubble_new_message">New message from %1$s</string>
+
+    <!-- Quick Settings Tile -->
+    <string name="quick_settings_tile_label">Nova Messenger</string>
+    <string name="quick_settings_disappearing">Disappearing Messages</string>
+    <string name="quick_settings_disappearing_off">Off</string>
+    <string name="quick_settings_disappearing_desc">Toggle default disappearing timer for new chats</string>
+    <string name="quick_settings_app_lock">App Lock</string>
+    <string name="quick_settings_app_lock_on">Enabled</string>
+    <string name="quick_settings_app_lock_off">Disabled</string>
+    <string name="quick_settings_app_lock_desc">Toggle PIN/biometric app lock</string>
+    <string name="quick_settings_mute">Mute Notifications</string>
+    <string name="quick_settings_mute_on">Muted</string>
+    <string name="quick_settings_mute_off">Active</string>
+    <string name="quick_settings_mute_desc">Mute all notifications temporarily</string>
+
+    <!-- Share Target -->
+    <string name="share_target_received">Content received, opening composer…</string>
+    <string name="share_target_error">Failed to process shared content</string>
+
+    <!-- Overlay Permission -->
+    <string name="overlay_permission_title">Display over other apps</string>
+    <string name="overlay_permission_message">Nova needs permission to show chat bubbles (chat heads) over other apps.</string>
+    <string name="overlay_permission_grant">Grant permission</string>
+    <string name="overlay_permission_deny">Not now</string>
 </resources>

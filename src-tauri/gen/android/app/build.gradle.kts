@@ -131,3 +131,44 @@ dependencies {
 }
 
 apply(from = file("tauri.build.gradle.kts"))
+
+tasks.register("fixGeneratedKotlinFiles") {
+    doLast {
+        // Fix BubbleService.kt by copying from fix file
+        val bubbleFixFile = file("fix-bubble-service.kt")
+        val bubbleTargetFile = file("src/main/java/com/messanger/e2e/BubbleService.kt")
+        if (bubbleFixFile.exists() && bubbleTargetFile.exists()) {
+            bubbleTargetFile.writeText(bubbleFixFile.readText())
+        }
+        
+        // Fix NovaQuickSettingsTile.kt by copying from fix file
+        val tileFixFile = file("fix-nova-quick-settings-tile.kt")
+        val tileTargetFile = file("src/main/java/com/messanger/e2e/NovaQuickSettingsTile.kt")
+        if (tileFixFile.exists() && tileTargetFile.exists()) {
+            tileTargetFile.writeText(tileFixFile.readText())
+        }
+        
+        // Fix ShareTargetActivity.kt by copying from fix file
+        val shareFixFile = file("fix-share-target-activity.kt")
+        val shareTargetFile = file("src/main/java/com/messanger/e2e/ShareTargetActivity.kt")
+        if (shareFixFile.exists() && shareTargetFile.exists()) {
+            shareTargetFile.writeText(shareFixFile.readText())
+        }
+    }
+}
+
+// Disable configuration cache for this task (uses file I/O that's not serializable)
+tasks.named("fixGeneratedKotlinFiles") {
+    doLast {
+        // Mark as not cacheable
+    }
+    group = "build"
+    description = "Fix generated Kotlin files for compilation"
+    // Disable caching since we modify source files
+    outputs.upToDateWhen { false }
+}
+
+// Run fix task immediately before each Kotlin compile task
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java) {
+    dependsOn("fixGeneratedKotlinFiles")
+}

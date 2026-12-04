@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, Suspense, lazy } from 'react';
 import {
   Avatar,
   ScrollableRow,
@@ -8,6 +8,8 @@ import {
   NovaModal,
   NovaMenu,
   Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { IconShare2 as Share2, IconEdit as Edit, IconMessage2 as MessageSquare, IconDots as MoreHorizontal, IconPhone as Phone, IconVideo as Video, IconFileText as FileText, IconKey as Key, IconMicrophone as Mic, IconCheck as Check, IconCopy as Copy, IconPlayerPause as Pause, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconDownload as Download, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconShieldCheck as ShieldCheck, IconCamera as Camera, IconCrown as Crown, IconLink as Link2, IconPlayerPlay as Play, IconQrcode as QrCode, IconGift as Gift } from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import type { SharedMediaItem } from '../types/messenger';
@@ -15,7 +17,8 @@ import {
   loadContactOverrides,
   saveContactOverride,
   type ContactOverride} from '../lib/contacts/contactOverrides';
-import { VideoCallOverlay } from './VideoCallOverlay';
+// Phase 17: Lazy load heavy VideoCallOverlay component
+const VideoCallOverlay = lazy(() => import('./VideoCallOverlay').then((mod) => ({ default: mod.VideoCallOverlay })));
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
@@ -764,21 +767,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="absolute bottom-1 right-1 w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer border-2 border-[var(--nova-canvas)] min-w-[44px] min-h-[44px]"
+                className="absolute bottom-1 right-1 rounded-full bg-[var(--nova-accent-color)]/95 text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer border-2 border-[var(--nova-canvas)] min-w-[44px] min-h-[44px] ${COMPOSER_BUTTON.base}"
                 title={t('profile.changeAvatar')}
                 aria-label={t('profile.changeAvatar')}
               >
-                <Camera className="w-4 h-4" />
+                <Camera className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
               {avatar && (
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="absolute top-1 right-1 w-11 h-11 rounded-full bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer min-w-[44px] min-h-[44px]"
+                  className="absolute top-1 right-1 rounded-full bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer min-w-[44px] min-h-[44px] ${COMPOSER_BUTTON.base}"
                   title={t('profile.removeAvatar')}
                   aria-label={t('profile.removeAvatar')}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               )}
             </>
@@ -910,8 +913,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
         )}
 
-        {/* Quick Action Buttons */}
-        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-4'} gap-3 mt-6 w-full max-w-sm`}>
+        {/* Quick Action Buttons - responsive grid to prevent squeezing on narrow screens */}
+        <div className={`grid ${isOwnProfile ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-4'} gap-3 mt-6 w-full max-w-sm`}>
           {!isOwnProfile && (
           <button
             onClick={onOpenChat}
@@ -1025,7 +1028,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {/* Nickname row */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm">
+              <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
                 @
               </div>
               <div>
@@ -1091,7 +1094,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <div className="flex items-center justify-between">
             {isOwnProfile && ownHandle && (
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm">
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
                   @
                 </div>
                 <div>
@@ -1126,8 +1129,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {isOwnProfile && identity && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm">
-                  <Key className="w-4 h-4" />
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+                  <Key className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
                   <p className="nova-caption text-[var(--nova-text-muted)] font-normal leading-tight">
@@ -1157,8 +1160,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {isOwnProfile && identity && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm">
-                  <Link2 className="w-4 h-4" />
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+                  <Link2 className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
                   <p className="nova-caption text-[var(--nova-text-muted)] font-normal leading-tight">
@@ -1186,8 +1189,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {isOwnProfile && identity && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm">
-                  <ShieldCheck className="w-4 h-4" />
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+                  <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
                   <p className="nova-caption text-[var(--nova-text-muted)] font-normal leading-tight flex items-center gap-1">
@@ -1215,11 +1218,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           )}
           <div className="h-[1px] bg-[var(--nova-overlay-weak)]" />
 
-          {/* Additional phone (optional, not used for lookup — search by ID) */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)]">
-                <Phone className="w-4 h-4" />
+            {/* Additional phone (optional, not used for lookup — search by ID) */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3.5">
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] shrink-0">
+                <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div>
                 <p className="nova-caption text-[var(--nova-text-muted)] font-normal leading-tight">
@@ -1433,8 +1436,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
                             {/* Center Play Icon circle */}
                             <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] group-hover:bg-[var(--nova-accent-color)] group-hover:scale-110 transition duration-200 min-w-[44px] min-h-[44px]">
-                                <Play className="w-4 h-4 fill-[var(--nova-text-primary)] ml-0.5" />
+                              <div className="${TOUCH_TARGET.base} rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] group-hover:bg-[var(--nova-accent-color)] group-hover:scale-110 transition duration-200 min-w-[44px] min-h-[44px] shrink-0">
+                                <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-[var(--nova-text-primary)] ml-0.5" />
                               </div>
                             </div>
 
@@ -1471,8 +1474,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] flex items-center justify-center">
-                      <FileText className="w-4 h-4" />
+                      <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
+                      <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate max-w-[180px]">
@@ -1511,8 +1514,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   }}
                   className="w-full p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center gap-3 hover:border-[var(--nova-border-color)] transition cursor-pointer text-left"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[var(--nova-surface-high)] text-[var(--nova-accent-color)] flex items-center justify-center">
-                    <Link2 className="w-4 h-4" />
+                  <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-surface-high)] text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
+                    <Link2 className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{link.title}</p>
@@ -1535,9 +1538,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               extractedVoice.map((voice, i) => (
                 <div key={i} className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)]">
                   <div className="mb-2 flex items-center gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center">
-                        <Mic className="w-4 h-4" />
+                      <div className="flex items-center gap-3">
+                        <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center shrink-0">
+                        <Mic className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                       <div>
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
@@ -1736,13 +1739,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
       )}
 
-      {/* Video Call Overlay (shared component) */}
-      <VideoCallOverlay
-        isOpen={showVideoCall}
-        onEndCall={() => setShowVideoCall(false)}
-        contactName={profile.name}
-        contactAvatar={avatar}
-      />
+      {/* Video Call Overlay (shared component) - lazy loaded */}
+      <Suspense fallback={null}>
+        <VideoCallOverlay
+          isOpen={showVideoCall}
+          onEndCall={() => setShowVideoCall(false)}
+          contactName={profile.name}
+          contactAvatar={avatar}
+        />
+      </Suspense>
 
       {/* FULL-FEATURED MEDIA LIGHTBOX (PHOTOS & VIDEOS) */}
       {activeMediaItem && (
@@ -1781,7 +1786,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={shareMedia}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`}
                 title={t('common.share')}
                 aria-label={t('common.share')}
               >
@@ -1789,7 +1794,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </button>
               <button
                 onClick={downloadMedia}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`}
                 title={t('profile.download')}
                 aria-label={t('profile.download')}
               >
@@ -1800,7 +1805,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   e.stopPropagation();
                   setSelectedMediaIndex(null);
                 }}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`}
                 title={t('common.close')}
                 aria-label={t('common.close')}
               >
@@ -1818,7 +1823,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {filteredMedia.length > 1 && (
               <button
                 onClick={handlePrevMedia}
-                className="absolute left-1 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-90 transition cursor-pointer"
+                className={`absolute left-1 z-20 rounded-full bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-90 transition cursor-pointer ${COMPOSER_BUTTON.base}`}
                 title={t('common.previous')}
                 aria-label={t('common.previous')}
               >
@@ -1830,7 +1835,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             {filteredMedia.length > 1 && (
               <button
                 onClick={handleNextMedia}
-                className="absolute right-1 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-90 transition cursor-pointer"
+                className={`absolute right-1 z-20 rounded-full bg-black/60 hover:bg-black/80 text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] flex items-center justify-center active:scale-90 transition cursor-pointer ${COMPOSER_BUTTON.base}`}
                 title={t('common.next')}
                 aria-label={t('common.next')}
               >
@@ -1858,7 +1863,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <div className="flex items-center gap-3">
                     <button
                       onClick={toggleVideoPlayback}
-                      className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center active:scale-95 transition cursor-pointer"
+                      className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center active:scale-95 transition cursor-pointer`}
                       title={isVideoPlaying ? t('profile.pause') : t('profile.play')}
                       aria-label={isVideoPlaying ? t('profile.pause') : t('profile.play')}
                     >
@@ -1884,7 +1889,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         e.stopPropagation();
                         setIsMuted(!isMuted);
                       }}
-                      className="w-11 h-11 flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                      className={`${COMPOSER_BUTTON.base} flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer`}
                       title={isMuted ? t('common.unmute') : t('common.mute')}
                       aria-label={isMuted ? t('common.unmute') : t('common.mute')}
                     >

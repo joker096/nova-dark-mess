@@ -463,10 +463,11 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
         setIsInitialized(true);
       })
-      .catch(() => {
-        if (cancelled) return;
-        setIsInitialized(true);
-      });
+        .catch((err) => {
+          console.error('[SecurityContext] Initialization error:', err);
+          if (cancelled) return;
+          setIsInitialized(true);
+        });
 
     return () => {
       cancelled = true;

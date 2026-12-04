@@ -1,7 +1,7 @@
 {
   "name": "nova-dark-messenger",
   "private": true,
-  "version": "1.0.75",
+  "version": "1.0.78",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -34,6 +34,7 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
+    "test:visual": "playwright test --config=playwright.visual.config.ts",
     "server": "node server.js",
     "server:dev": "node --watch server.js",
     "deploy:landing": "npm run build && node scripts/publish-landing.js",
@@ -46,6 +47,7 @@
     "chromatic": "chromatic --project-token=$CHROMATIC_PROJECT_TOKEN"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
     "@noble/post-quantum": "^0.7.1",
@@ -59,6 +61,7 @@
     "ai": "^7.0.166",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+    "idb": "^8.0.2",
     "i18next": "^27.0.1",
     "leaflet": "^1.9.4",
     "motion": "^12.23.24",

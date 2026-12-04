@@ -2,13 +2,14 @@ import React from 'react';
 import {IconExternalLink as ExternalLink, IconMapPin as MapPin, IconNavigation as Navigation, IconRadio as Radio} from '@tabler/icons-react';
 import { LocationData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
+import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 
 interface LocationBubbleProps {
   location: LocationData;
 
 }
 
-export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
+export const LocationBubble: React.FC<LocationBubbleProps> = React.memo(({ location }) => {
   const { t } = useLanguage();
 
   const mapUrl = `https://www.google.com/maps?q=${location.latitude},${location.longitude}`;
@@ -49,14 +50,14 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           {location.isLive ? (
             <div className="relative flex items-center justify-center">
-              <span className="absolute w-11 h-11 rounded-full bg-emerald-500/30 animate-ping" />
+              <span className="absolute ${TOUCH_TARGET.base} rounded-full bg-emerald-500/30 animate-ping" />
               <div className="w-7 h-7 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-lg shadow-emerald-500/60">
                 <Navigation className="w-3.5 h-3.5 text-white transform -rotate-45" />
               </div>
             </div>
           ) : (
             <div className="relative flex flex-col items-center">
-              <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60 ring-2 ring-[var(--nova-accent-color,#ff4e18)]/40">
+              <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/60 ring-2 ring-[var(--nova-accent-color,#ff4e18)]/40 shrink-0">
                 <MapPin className="w-3.5 h-3.5 text-white" />
               </div>
             </div>
@@ -95,7 +96,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="w-11 h-11 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-accent-color,#ff4e18)] transition-all cursor-pointer shrink-0"
+          className="${TOUCH_TARGET.base} rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-high)] hover:text-[var(--nova-accent-color,#ff4e18)] transition-all cursor-pointer shrink-0"
           title={t('location.openInMaps', 'Open in Maps')}
           aria-label={t('location.openInMaps', 'Open in Maps')}
         >
@@ -104,7 +105,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
       </div>
     </div>
   );
-};
+});
 
 
 

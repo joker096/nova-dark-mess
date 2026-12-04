@@ -1,3 +1,5 @@
+import { onError } from '../logging/errorHandler';
+
 export type AnalyticsEvent =
   | { type: 'app_open'; timestamp: number }
   | { type: 'app_close'; timestamp: number }
@@ -41,6 +43,18 @@ export class LocalAnalytics {
   constructor() {
     this.load();
     this.loadCrashes();
+    // Register crash capture with the global error handler.
+    onError((error, context) => {
+      if (!this.crashReportsConsent) return;
+      this.recordCrash(
+        error.message,
+        undefined,
+        undefined,
+        undefined,
+        error.stack,
+        context,
+      );
+    });
     // Only track app_open if analytics consent is already set.
     if (this.analyticsConsent) {
       this.track({ type: 'app_open', timestamp: Date.now() });
@@ -53,31 +67,9 @@ export class LocalAnalytics {
       this.saveCrashes();
     });
 
-    // Global crash capture (only stores if crashReports consent is enabled)
-    const originalOnError = window.onerror;
-    window.onerror = (message, filename, lineno, colno, error) => {
-      const stack = error?.stack ?? undefined;
-      this.recordCrash(String(message), filename, lineno, colno, stack);
-      if (originalOnError) {
-        return originalOnError(message, filename, lineno, colno, error);
-      }
-      return false;
-    };
-    const originalUnhandledRejection = window.onunhandledrejection;
-    window.onunhandledrejection = (event) => {
-      const reason = event.reason;
-      const stack = reason?.stack ?? undefined;
-      this.recordCrash(
-        typeof reason === 'string' ? reason : String(reason),
-        undefined,
-        undefined,
-        undefined,
-        stack
-      );
-      if (originalUnhandledRejection) {
-        (originalUnhandledRejection as (e: PromiseRejectionEvent) => void)(event);
-      }
-    };
+    // Global crash capture is handled by installGlobalErrorHandler() in App.tsx
+    // which registers localAnalytics.recordCrash via onError() callback.
+    // Only store if crashReports consent is enabled.
   }
 
   private load(): void {
@@ -154,7 +146,8 @@ export class LocalAnalytics {
     filename?: string,
     lineno?: number,
     colno?: number,
-    stack?: string
+    stack?: string,
+    context?: string
   ): void {
     if (!this.crashReportsConsent) return;
     this.crashes.push({
@@ -163,7 +156,7 @@ export class LocalAnalytics {
       filename,
       lineno,
       colno,
-      stack,
+      stack: context ? `${stack ?? ''}\ncontext: ${context}` : stack,
     });
     this.saveCrashes();
   }

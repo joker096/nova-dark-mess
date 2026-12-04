@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { IconFileText as Document, IconPlus as Plus, IconTrash as Trash } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useDocuments, documentsApi } from '../../lib/collab/documentsStore';
+import { ICON_SIZE } from '../../lib/ui/designTokens';
 
 interface DocumentListProps {
   onBack: () => void;
@@ -56,7 +57,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         <div className="flex-1 overflow-y-auto p-4">
           <div className="flex flex-col items-center justify-center h-full text-center pt-20">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--nova-surface-raised)] text-[var(--nova-text-muted)] mb-3">
-              <Document className="w-11 h-11 opacity-50" />
+              <Document className="${ICON_SIZE.base} opacity-50" />
             </div>
             <h3 className="text-sm font-semibold text-[var(--nova-text-secondary)]">
               {t('documents.emptyTitle')}

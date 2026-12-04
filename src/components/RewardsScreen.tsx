@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Avatar, Typography, NovaButton, NovaCard, NovaIconButton, NovaInput, NovaTextarea } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { IconStar as Star, IconArrowLeft as ArrowLeft, IconInfoCircle as Info, IconShare as Share, IconExternalLink as ExternalLink, IconWallet as WalletIcon, IconAlertCircle as AlertCircleIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon } from '@tabler/icons-react';
 import { getStarsBalance, getStarsHistory, formatStars, starsToUsd, earnStars, spendStars, STARS_REFERRAL_COMMISSION_RATE, STARS_MIN_WITHDRAWAL, canWithdraw, applyStoredReferralCode } from '../lib/rewards/stars.ts';
 import { getSponsoredStickerPacks, isSubscribedToPack, hasClaimedReward, subscribeToSponsoredPack, initDemoSponsoredPacks } from '../lib/stickers/sponsoredStickers.ts';
@@ -155,7 +157,7 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ onBack, onOpenMini
             {/* Referral Section */}
             <NovaCard className="p-4">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+                <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center shrink-0">
                   <Share className="w-5 h-5 text-[var(--nova-accent-color)]" />
                 </div>
                 <div>
@@ -249,7 +251,7 @@ export const RewardsScreen: React.FC<RewardsScreenProps> = ({ onBack, onOpenMini
                   {history.slice(0, 10).map((tx) => (
                     <div key={tx.id} className="flex items-center justify-between p-2 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)]">
                       <div className="flex items-center gap-3">
-                        <div className={`w-11 h-11 rounded-full flex items-center justify-center ${tx.amount > 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                         <div className="${TOUCH_TARGET.base} rounded-full flex items-center justify-center ${tx.amount > 0 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}">
                           <Star className="w-4 h-4" />
                         </div>
                         <div>

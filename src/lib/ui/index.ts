@@ -3,6 +3,7 @@ export { NovaButton } from './NovaButton';
 export { NovaInput } from './NovaInput';
 export { NovaSelect } from './NovaSelect';
 export { NovaTextarea } from './NovaTextarea';
+export { NovaSecureInput, NovaSecureTextarea } from './NovaSecureInput';
 export { NovaToggle } from './NovaToggle';
 export { NovaCard } from './NovaCard';
 export { NovaModal } from './NovaModal';
@@ -22,6 +23,7 @@ export { NovaNavButton } from './NovaNavButton';
 export type { NovaColorChipProps } from './NovaColorChip';
 export type { NovaNavButtonProps } from './NovaNavButton';
 export { NovaIconButton } from './NovaIconButton';
+export { Ripple, useRipple, rippleStyles } from './Ripple';
 export { NovaTooltip } from './NovaTooltip';
 export { NovaMenu } from './NovaMenu';
 export { NovaToastProvider, useToast } from './NovaToast';
@@ -77,6 +79,7 @@ export { NovaSegmentedTabs } from './NovaSegmentedTabs';
 export type { NovaSegmentedTabsProps, TabItem as NovaSegmentedTabItem } from './NovaSegmentedTabs';
 
 export { Typography } from './Typography';
+export * from './designTokens';
 export type { DisplayProps, HeadingProps, TitleProps, SubtitleProps, BodyProps, CaptionProps, LabelProps, OverlineProps, CodeProps, LinkProps, ListProps } from './Typography';
 
 export { Text } from './Text';

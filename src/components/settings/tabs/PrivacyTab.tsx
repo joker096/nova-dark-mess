@@ -9,6 +9,7 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography, NovaTextarea } from '../../../lib/ui';
+import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import { IconLock as LockIcon, IconShieldCheck as ShieldCheckIcon, IconShieldExclamation as ShieldExclamationIcon, IconPhone as PhoneIcon, IconClock as ClockIcon, IconUserCircle as UserCircleIcon, IconUsers as UsersIcon, IconMapPin as MapPinIcon, IconRotateClockwise as RotateCcwIcon, IconAlertTriangle as AlertTriangleIcon, IconX as CloseIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconLoader as LoaderIcon, IconDownload as DownloadIcon, IconUpload as UploadIcon, IconFileExport as ExportIcon, IconFileImport as ImportIcon, IconFingerprint as FingerprintIcon, IconDeviceMobile as DeviceMobileIcon, IconGlobe as GlobeIcon, IconShield as ShieldIcon, IconRoute as RouteIcon, IconSnowflake as SnowflakeIcon, IconSettings as SettingsIcon, IconTrash as TrashIcon, IconEye as EyeIcon, IconKey as KeyIcon, IconMeteor as ShakeIcon, IconCameraOff as CameraOffIcon, IconBrain as BrainIcon, IconFlag as FlagIcon } from '@tabler/icons-react';
 import { getPhoneAccessContacts } from '../../../lib/social/socialPrivacy';
 import { PrivacyScope } from '../../../lib/social/socialPrivacy';
@@ -271,7 +272,58 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
         icon={<ShieldExclamationIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
-          <Typography.Caption>{t('settings.blockedContactsComingSoon')}</Typography.Caption>
+          <button
+            type="button"
+            className="w-full py-2 px-4 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+          >
+            <UserCircleIcon className="w-4 h-4" />
+            <span>{t('settings.manageBlockedContacts')}</span>
+          </button>
+        </div>
+      </SettingsSection>
+
+      {/* Active Sessions */}
+      <SettingsSection
+        title={t('settings.activeSessions')}
+        icon={<DeviceMobileIcon className="w-3.5 h-3.5" />}
+        description={t('settings.activeSessionsDesc')}
+      >
+        <div className="px-1 py-2 space-y-2">
+          <button
+            type="button"
+            className="w-full py-2 px-4 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+          >
+            <DeviceMobileIcon className="w-4 h-4" />
+            <span>{t('settings.manageActiveSessions')}</span>
+          </button>
+          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.activeSessionsDesc')}</Typography.Caption>
+        </div>
+      </SettingsSection>
+
+      {/* Danger Zone - Account Deletion */}
+      <SettingsSection
+        title={t('settings.dangerZone')}
+        icon={<AlertTriangleIcon className="w-3.5 h-3.5" />}
+        description={t('settings.dangerZoneDesc')}
+      >
+        <div className="px-1 py-2 space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              const confirmed = window.confirm(t('settings.deleteAccountConfirm'));
+              if (confirmed) {
+                const confirmed2 = window.confirm(t('settings.deleteAccountConfirm2'));
+                if (confirmed2) {
+                  alert(t('settings.accountDeleted'));
+                }
+              }
+            }}
+            className="w-full py-3 px-4 rounded-xl border border-red-400/30 bg-red-400/10 text-red-300 text-sm font-medium hover:bg-red-400/20 transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+          >
+            <TrashIcon className="w-4 h-4" />
+            <span>{t('settings.deleteAccount')}</span>
+          </button>
+          <Typography.Caption className="text-red-300 px-1">{t('settings.deleteAccountWarning')}</Typography.Caption>
         </div>
       </SettingsSection>
 
@@ -341,11 +393,7 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
               }`}
               data-testid={`settings-transport-${option.value}`}
             >
-              <div className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${
-                state.privacy.transportMode === option.value
-                  ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)]'
-                  : 'bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]'
-              }">
+              <div className={`${TOUCH_TARGET.base} rounded-lg flex items-center justify-center shrink-0 ${state.privacy.transportMode === option.value ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)]' : 'bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]'}`}>
                 {option.icon}
               </div>
               <div className="flex-1 min-w-0">

@@ -41,6 +41,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import type { TFunction } from 'i18next';
 import { hapticLight } from '../../lib/ui/haptics';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
+import { TOUCH_TARGET, ICON_SIZE } from '../../lib/ui/designTokens';
 import { renderMarkdown } from '../../lib/markdown';
 import { analyzeMessageForPhishing } from '../../lib/security/socialEngineering';
 import { PhishingWarning } from '../FirstContactWarning';
@@ -153,7 +154,7 @@ interface MessageBubbleProps {
   t: TFunction;
 }
 
-export const MessageBubble: React.FC<MessageBubbleProps> = ({
+export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
   msg,
   isMine,
   groupStart,
@@ -592,7 +593,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
             opacity: Math.min(1, currentOffset / 28),
             transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + currentOffset / 52)})`,
           }}
-          className={`absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
+          className={`absolute left-0 top-1/2 -translate-y-1/2 ${TOUCH_TARGET.base} rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
             isThresholdReached
               ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
               : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
@@ -807,7 +808,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               style={{ pointerEvents: 'auto' }}
             >
               <div className="text-center p-4">
-                <Eye className="w-11 h-11 text-white/80 mx-auto mb-2" />
+                <Eye className="${ICON_SIZE.base} text-white/80 mx-auto mb-2" />
                 <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
                 <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
               </div>
@@ -983,9 +984,9 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
               </div>
             ) : msg.invoice ? (
               <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-full shadow-xl ${theme.shadow}`}>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                    <Lock className="w-5 h-5 text-orange-400" />
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="${TOUCH_TARGET.base} rounded-xl bg-orange-500/10 flex items-center justify-center">
+                    <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
@@ -1218,8 +1219,8 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
                   if (!doc) return null;
                   return (
                     <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                      <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--nova-text-primary)]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
@@ -1410,13 +1411,13 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   </div>
                 )}
                 {renderMessageMedia(msg)}
-                {(() => {
-                  const doc = msg.document as DocumentAttachment | undefined;
-                  if (!doc) return null;
-                  return (
-                    <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5 text-[var(--nova-text-primary)]" />
+                    {(() => {
+                      const doc = msg.document as DocumentAttachment | undefined;
+                      if (!doc) return null;
+                      return (
+                        <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
+                      <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--nova-text-primary)]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
@@ -1619,11 +1620,11 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
-            ) : msg.invoice ? (
-              <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-xl shadow-black/40">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                    <Lock className="w-5 h-5 text-orange-400" />
+              ) : msg.invoice ? (
+                <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-xl shadow-black/40">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="${TOUCH_TARGET.base} rounded-xl bg-orange-500/10 flex items-center justify-center">
+                    <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
@@ -1786,8 +1787,8 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   if (!doc) return null;
                   return (
                     <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                        <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
+                      <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--nova-accent-color,#ff4e18)]" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{doc.name}</p>
@@ -1914,6 +1915,6 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
     )}
     </>
   );
-};
+});
 
 export default MessageBubble;

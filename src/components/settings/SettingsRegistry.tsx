@@ -7,6 +7,8 @@ import {
   IconShieldExclamation as ShieldExclamationIcon,
   IconInfoCircle as InfoIcon,
   IconCloud as CloudIcon,
+  IconDownload as DownloadIcon,
+  IconContrast as ContrastIcon,
 } from '@tabler/icons-react';
 import { createTabConfig } from './types';
 import type { TabConfig, SettingsTabId } from './types';
@@ -120,6 +122,32 @@ registerSettingsTab(
     shortcut: '⌘7',
     testId: 'settings-tab-cloud',
     enabled: () => false, // Premium-only tab, CloudMediaSettings handles gating
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'transcription',
+    label: 'Transcription',
+    translationKey: 'settings.tabTranscription',
+    icon: <DownloadIcon className="w-4 h-4" />,
+    component: lazy(() => import('../WhisperModelDownloader').then((m) => ({ default: m.WhisperModelDownloader }))),
+    order: 80,
+    shortcut: '⌘8',
+    testId: 'settings-tab-transcription',
+  })
+);
+
+registerSettingsTab(
+  createTabConfig({
+    id: 'accessibility',
+    label: 'Accessibility',
+    translationKey: 'settings.tabAccessibility',
+    icon: <ContrastIcon className="w-4 h-4" />,
+    component: lazy(() => import('./tabs/AccessibilityTab').then((m) => ({ default: m.default }))),
+    order: 90,
+    shortcut: '⌘9',
+    testId: 'settings-tab-accessibility',
   })
 );
 

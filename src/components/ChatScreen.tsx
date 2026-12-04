@@ -5,7 +5,7 @@ import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useLiveRegion } from '../lib/accessibility';
 import { useNativeNotifications, notifyUnreadCountChanged } from '../hooks/useTauriTray';
-import { IconArrowBackUp as Reply, IconArrowForward as Forward, IconArrowLeft as ArrowLeft, IconBell as Bell, IconCamera as Camera, IconChartBar as BarChart2, IconCheck as Check, IconChecks as CheckCheck2, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronUp as ChevronUp, IconClock as Clock, IconCopy as Copy, IconDots as MoreHorizontal, IconDownload as Download, IconEye as Eye, IconFileText as FileText, IconFlag as Flag, IconGift as Gift, IconHeart as Heart, IconLanguage as Language, IconLoader2 as Loader2, IconLock as Lock, IconMapPin as MapPin, IconMicrophone as Mic, IconMoodSmile as MoodSmile, IconPalette as Palette, IconPaperclip as Paperclip, IconPencil as Pencil, IconPhoto as ImageIcon, IconPhone as Phone, IconPin as Pin, IconPinnedOff as PinOff, IconRefresh as Refresh, IconRobot as Bot, IconRotate as Rotate, IconSearch as Search, IconSend as Send, IconShieldCheck as ShieldCheck, IconShieldExclamation as ShieldExclamation, IconSparkles as Sparkles, IconUserMinus as UserMinus, IconUsers as Users, IconVideo as Video, IconVolumeOff as VolumeX, IconX as X, IconAward } from '@tabler/icons-react';
+import { IconArrowBackUp as Reply, IconArrowForward as Forward, IconArrowLeft as ArrowLeft, IconBell as Bell, IconCamera as Camera, IconChartBar as BarChart2, IconCheck as Check, IconChecks as CheckCheck2, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronUp as ChevronUp, IconClock as Clock, IconCopy as Copy, IconDots as MoreHorizontal, IconDownload as Download, IconEye as Eye, IconFileText as FileText, IconFlag as Flag, IconGift as Gift, IconHeart as Heart, IconLanguage as Language, IconLoader2 as Loader2, IconLock as Lock, IconMapPin as MapPin, IconMicrophone as Mic, IconMoodSmile as MoodSmile, IconPalette as Palette, IconPaperclip as Paperclip, IconPencil as Pencil, IconPhoto as ImageIcon, IconPhone as Phone, IconPin as Pin, IconPinnedOff as PinOff, IconRefresh as Refresh, IconRobot as Bot, IconRotate as Rotate, IconSearch as Search, IconSend as Send, IconShieldCheck as ShieldCheck, IconShieldExclamation as ShieldExclamation, IconSparkles as Sparkles, IconSquare as Square, IconUserMinus as UserMinus, IconUsers as Users, IconVideo as Video, IconVolumeOff as VolumeX, IconX as X, IconAward } from '@tabler/icons-react';
 import {
   CONVERSATION_HISTORIES,
   appendConversationHistory,
@@ -56,6 +56,9 @@ import { FirstContactWarning, PhishingWarning } from './FirstContactWarning';
 import { analyzeMessageForPhishing } from '../lib/security/socialEngineering';
 import { PollBubble } from './chat/PollBubble';
 import { LocationBubble } from './chat/LocationBubble';
+import { VideoMessageBubble } from './chat/VideoMessageBubble';
+import { VideoNoteBubble } from './chat/VideoNoteBubble';
+import { AttachmentBubble } from './chat/AttachmentBubble';
 import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { CollectibleGiftBubble } from './chat/CollectibleGiftBubble';
@@ -64,6 +67,9 @@ import { ReactionNotificationsPanel } from './notifications';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
 import { getOccasionEffect } from './chat/OccasionEffect';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../lib/ui/composerSizes';
+import { haptics } from '../lib/ui/haptics';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 // Heavy components - lazy loaded to reduce ChatScreen chunk size
 const VoiceMemoInput = React.lazy(() => import('./VoiceMemoInput').then(m => ({ default: m.VoiceMemoInput })));
@@ -466,10 +472,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           system: false,
         } as ChatMessage,
       ]);
-      playSound('incoming');
-      vibrate();
-      setTimeout(() => setBotTyping(false), 800);
-    };
+        playSound('incoming');
+        vibrate();
+        // Announce bot message for screen readers
+        announce(`${botId}: ${msg.text.length > 100 ? msg.text.slice(0, 100) + '…' : msg.text}`, 'polite');
+        setTimeout(() => setBotTyping(false), 800);
+      };
     const onEdit = (event: Event) => {
       const edit = (event as CustomEvent<BotMessageEdit>).detail;
       if (edit.chat.id !== chatId) return;
@@ -1212,6 +1220,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         );
         appendConversationHistory(chatId, [giftMessage]);
 
+        // Announce gift for screen readers
+        const senderName = chatItem?.name ?? t('common.unknownContact');
+        announce(`${senderName}: ${t('chat.giftReceived', '🎁 Gift received')}`, 'polite');
+
         // Send native notification for gift if chat is not active
         if (!isChatActive || !isWindowFocused) {
           const senderName = chatItem?.name ?? 'Unknown';
@@ -1252,6 +1264,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           prev.some((message) => message.id === collectibleGiftMessage.id) ? prev : [...prev, collectibleGiftMessage],
         );
         appendConversationHistory(chatId, [collectibleGiftMessage]);
+
+        // Announce collectible gift for screen readers
+        const senderName = chatItem?.name ?? t('common.unknownContact');
+        announce(`${senderName}: ${t('chat.collectibleGiftReceived', '🎁 Collectible gift received')}`, 'polite');
 
         // Send native notification for collectible gift if chat is not active
         if (!isChatActive || !isWindowFocused) {
@@ -1300,6 +1316,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           isRead: false,
         },
       ]);
+      
+      // Announce incoming message for screen readers
+      const senderName = chatItem?.name ?? t('common.unknownContact');
+      announce(`${senderName}: ${text.length > 100 ? text.slice(0, 100) + '…' : text}`, 'polite');
       
       // Notify tray of unread count change
       notifyUnreadCountChanged();
@@ -1801,6 +1821,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
   const [showVideoMemo, setShowVideoMemo] = useState(false);
   const [showVideoMessage, setShowVideoMessage] = useState(false);
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [isRecordingVideo, setIsRecordingVideo] = useState(false);
 
   // Forward / Multi-select state
   const [isForwardSelecting, setIsForwardSelecting] = useState(false);
@@ -2184,9 +2206,30 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // inserts day separators ("Today", "Yesterday", DD.MM.YYYY). In search
   // mode grouping is disabled so every match keeps its full context.
   type ChatRenderItem =
-    | { type: 'message'; msg: ChatMessage; groupStart: boolean }
+    | { type: 'message'; msg: ChatMessage; groupStart: boolean; groupEnd: boolean }
     | { type: 'date'; label: string }
     | { type: 'unread'; label: string };
+
+  // Compute Telegram-style bubble border radius classes based on group position
+  const getBubbleRadius = (isMine: boolean, groupStart: boolean, groupEnd: boolean): string => {
+    // Static classes only: Tailwind cannot generate `rounded-t-${'rounded-[20px]'}`.
+    const tail = isMine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]';
+
+    if (groupStart && groupEnd) {
+      // Single message in group - full rounding with tail
+      return `rounded-[20px] ${tail}`;
+    }
+    if (groupStart) {
+      // First message in group - top rounded, tail on bottom
+      return `rounded-t-[20px] ${tail}`;
+    }
+    if (groupEnd) {
+      // Last message in group - bottom rounded with tail
+      return `rounded-b-[20px] ${tail}`;
+    }
+    // Middle message - flat top/bottom so the group reads as one stack
+    return 'rounded-[10px]';
+  };
 
   // First message the contact sent that hasn't been read yet. Everything from
   // that point on (inclusive) is "new" for this session and gets an unread
@@ -2230,7 +2273,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     let prevDateKey: string | null = null;
     let unreadDividerShown = !firstUnreadId;
 
-    for (const msg of list) {
+    for (let i = 0; i < list.length; i++) {
+      const msg = list[i];
       const ts = msg.createdAt ?? Date.parse(msg.time);
       const dateKey = Number.isFinite(ts) ? `${new Date(ts).getFullYear()}-${new Date(ts).getMonth()}-${new Date(ts).getDate()}` : null;
 
@@ -2245,7 +2289,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       }
 
       const groupStart = prevSender !== msg.senderId;
-      items.push({ type: 'message', msg, groupStart });
+      const nextMsg = list[i + 1];
+      const groupEnd = nextMsg ? nextMsg.senderId !== msg.senderId : true;
+      items.push({ type: 'message', msg, groupStart, groupEnd });
       prevSender = msg.senderId;
     }
 
@@ -2971,18 +3017,17 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    // Optimistic update for voice note
-    startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
-    });
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
+    setMessages((prev) => [...prev, newMessage]);
     appendConversationHistory(chatId, [newMessage]);
 
     // Confirm after a short delay (voice notes are sent via P2P)
     setTimeout(() => {
-      confirmOptimisticMessage(messageId);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
+      );
     }, 600);
   };
 
@@ -3010,19 +3055,18 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    // Optimistic update for video note
-    startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
-    });
     setRecordedVideoNote(null);
     setShowVideoMemo(false);
     setReplyingTo(null);
 
+    setMessages((prev) => [...prev, newMessage]);
     appendConversationHistory(chatId, [newMessage]);
 
     // Confirm after a short delay (video notes are sent via P2P)
     setTimeout(() => {
-      confirmOptimisticMessage(messageId);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
+      );
     }, 600);
   };
 
@@ -3055,15 +3099,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
-    });
     setReplyingTo(null);
 
+    setMessages((prev) => [...prev, newMessage]);
     appendConversationHistory(chatId, [newMessage]);
 
     setTimeout(() => {
-      confirmOptimisticMessage(messageId);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
+      );
     }, 600);
   };
 
@@ -3154,7 +3198,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const dx = e.clientX - pointerStartPosRef.current.x;
     const dy = e.clientY - pointerStartPosRef.current.y;
 
-    // Detect horizontal swipe to the right
+    // Detect horizontal swipe to the right (reply)
     if (dx > 8 && Math.abs(dx) > Math.abs(dy)) {
       if (longPressTimerRef.current) {
         clearTimeout(longPressTimerRef.current);
@@ -3169,6 +3213,32 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       setSwipingMsgId(msg.id);
       swipeOffsetRef.current = dampedOffset;
       setSwipeOffset(dampedOffset);
+
+      // Trigger threshold haptic when crossing 42px
+      if (dampedOffset >= 42 && !swipeTriggeredRef.current) {
+        swipeTriggeredRef.current = true;
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(35);
+        }
+      } else if (dampedOffset < 42 && swipeTriggeredRef.current) {
+        swipeTriggeredRef.current = false;
+      }
+    }
+    // Detect horizontal swipe to the left (pin)
+    else if (dx < -8 && Math.abs(dx) > Math.abs(dy)) {
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+
+      isDraggingRef.current = true;
+      const maxOffset = 76;
+      const dampedOffset = Math.min(maxOffset, Math.max(0, -dx * 0.58));
+
+      swipingMsgIdRef.current = msg.id;
+      setSwipingMsgId(msg.id);
+      swipeOffsetRef.current = -dampedOffset;
+      setSwipeOffset(-dampedOffset);
 
       // Trigger threshold haptic when crossing 42px
       if (dampedOffset >= 42 && !swipeTriggeredRef.current) {
@@ -3207,8 +3277,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const wasDragging = isDraggingRef.current;
 
     if (wasDragging && swipedMsgId === msg.id) {
-      const shouldReply = finalOffset >= 42 && !isForwardSelecting && !fromInteractiveChild;
-      if (shouldReply) {
+      // Right swipe → reply
+      if (finalOffset >= 42 && !isForwardSelecting && !fromInteractiveChild) {
         handleReplyMessage(msg);
         triggerPinnedToast(
           msg.senderId === 'me'
@@ -3218,6 +3288,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         setTimeout(() => {
           mainInputRef.current?.focus();
         }, 80);
+      }
+      // Left swipe → pin/unpin
+      else if (finalOffset <= -42 && !isForwardSelecting && !fromInteractiveChild) {
+        handlePinMessage(msg.id);
+        triggerPinnedToast(
+          msg.isPinned
+            ? t('chat.messageUnpinned', { defaultValue: 'Message unpinned' })
+            : t('chat.messagePinned', { defaultValue: 'Message pinned' })
+        );
       }
       swipeOffsetRef.current = 0;
       setSwipeOffset(0);
@@ -3619,8 +3698,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setForwardSelectedIds(new Set());
   };
 
-  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video' | 'ai') => {
+  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video') => {
     setIsAttachmentMenuOpen(false);
+    setIsEmojiPickerOpen(false);
+    setIsRecordingVoice(false);
+    setIsRecordingVideo(false);
+    voiceMemoRef.current?.cancelRecording();
+    videoMemoRef.current?.cancelRecording();
     if (type === 'voice') {
       voiceMemoRef.current?.startRecording();
       return;
@@ -4486,9 +4570,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       {edgeSwipeOffset > 10 && (
         <div
           style={{ opacity: Math.min(1, edgeSwipeOffset / 50) }}
-          className="fixed left-3 top-1/2 -translate-y-1/2 z-50 w-11 h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-10 ${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
         >
-          <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </div>
       )}
       {/* Toast Notification */}
@@ -4648,8 +4732,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* End-to-end encryption status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-11 h-11 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
-                <Lock className="w-4 h-4" />
+              <div className="${TOUCH_TARGET.base} rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
+                <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[var(--nova-text-primary)]">
@@ -4663,8 +4747,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Contact verification */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
-                <ShieldCheck className="w-4 h-4" />
+              <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div
@@ -4737,7 +4821,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Disappearing messages / key status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-              <div className="w-11 h-11 rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
+              <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -4817,7 +4901,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               >
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                    <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
+                    <div className="${TOUCH_TARGET.base} rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
                       <LazyMedia
                         src={currentPinnedMsg.images[0]}
                         alt=""
@@ -4825,11 +4909,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       />
                     </div>
                   ) : currentPinnedMsg.voiceNote ? (
-                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                    <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                       <Mic className="w-4 h-4" />
                     </div>
                   ) : (
-                    <div className="w-11 h-11 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
+                    <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
                       {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                     </div>
                   )}
@@ -5065,6 +5149,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             );
           }
 
+          // Compute bubble radius for Telegram-style grouping
+          const bubbleRadius = getBubbleRadius(isMine, item.groupStart, item.groupEnd);
+
           return (
             <div
               id={`msg-${msg.id}`}
@@ -5092,11 +5179,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   tabIndex={0}
                   role="button"
                   aria-label={t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}
-                  className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] rounded-br-[4px] bg-black/50 backdrop-blur-sm cursor-pointer transition-opacity duration-300"
+                  className={`absolute inset-0 z-10 flex items-center justify-center ${bubbleRadius} bg-black/50 backdrop-blur-sm cursor-pointer transition-opacity duration-300`}
                   style={{ pointerEvents: 'auto' }}
                 >
                   <div className="text-center p-4">
-                    <Eye className="w-11 h-11 text-white/80 mx-auto mb-2" />
+                    <Eye className="${ICON_SIZE.base} text-white/80 mx-auto mb-2" />
                     <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
                     <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
                   </div>
@@ -5104,30 +5191,40 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 </div>
               )}
 
-              {/* Swipe-to-reply background indicator icon */}
-              {isThisSwiping && currentOffset > 4 && (
+              {/* Swipe indicator (right: reply, left: pin) */}
+              {isThisSwiping && (currentOffset > 4 || currentOffset < -4) && (
                 <div
-                  data-testid="swipe-reply-indicator"
+                  data-testid="swipe-indicator"
                   style={{
-                    opacity: Math.min(1, currentOffset / 28),
-                    transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + currentOffset / 52)})`,
+                    opacity: Math.min(1, Math.abs(currentOffset) / 28),
+                    transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + Math.abs(currentOffset) / 52)})`,
                   }}
-                  className={`absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
+                  className={`absolute ${currentOffset > 0 ? 'left-0' : 'right-0'} top-1/2 -translate-y-1/2 ${TOUCH_TARGET.base} rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
                     isThresholdReached
-                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
+                      ? currentOffset > 0
+                        ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
+                        : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/50 ring-2 ring-emerald-400'
                       : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
                   }`}
                 >
-                  <Reply
-                    className={`w-4 h-4 transition-transform duration-150 ${
-                      isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
-                    }`}
-                  />
+                  {currentOffset > 0 ? (
+                    <Reply
+                      className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-150 ${
+                        isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
+                      }`}
+                    />
+                  ) : (
+                    <Pin
+                      className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-150 ${
+                        isThresholdReached ? 'rotate-12 scale-110' : ''
+                      }`}
+                    />
+                  )}
                 </div>
               )}
 
-              {/* Live Reply Preview during swipe (Telegram-style) */}
-              {isThisSwiping && isThresholdReached && (
+              {/* Live Preview during swipe (Telegram-style) - Right: Reply, Left: Pin */}
+              {isThisSwiping && isThresholdReached && currentOffset > 0 && (
                 <div
                   className="absolute right-0 top-1/2 -translate-y-1/2 -mr-10 w-64 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-xl p-2 text-xs z-10 pointer-events-none animate-in fade-in slide-in-from-right-2 duration-100"
                   style={{ opacity: Math.min(1, (currentOffset - 42) / 30) }}
@@ -5135,6 +5232,24 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#ff4e18)] font-bold mb-1">
                     <Reply className="w-3 h-3" />
                     <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
+                  </div>
+                  <p className="text-[var(--nova-text-secondary)] truncate nova-caption">
+                    {msg.text || (msg.voiceNote ? t('profile.voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
+                  </p>
+                  <div className="mt-1 flex items-center gap-1 nova-caption text-[var(--nova-text-muted)]">
+                    <X className="w-3 h-3" />
+                    <span>{t('voiceMemo.releaseToCancel')}</span>
+                  </div>
+                </div>
+              )}
+              {isThisSwiping && isThresholdReached && currentOffset < 0 && (
+                <div
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -ml-10 w-64 bg-[var(--nova-surface-raised)]/95 border border-emerald-400/40 rounded-xl p-2 text-xs z-10 pointer-events-none animate-in fade-in slide-in-from-left-2 duration-100"
+                  style={{ opacity: Math.min(1, (-currentOffset - 42) / 30) }}
+                >
+                  <div className="flex items-center gap-1.5 text-emerald-400 font-bold mb-1">
+                    <Pin className="w-3 h-3" />
+                    <span>{msg.isPinned ? t('chat.unpinning') : t('chat.pinning')}</span>
                   </div>
                   <p className="text-[var(--nova-text-secondary)] truncate nova-caption">
                     {msg.text || (msg.voiceNote ? t('profile.voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
@@ -5330,6 +5445,49 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     e.preventDefault();
                     setActiveReactionMsgId(msg.id);
                   }}
+                  onDoubleClick={(e) => {
+                    // Double-tap → quick ❤️ reaction
+                    if (!msg.reactions?.some(r => r.emoji === '❤️' && r.fromMe)) {
+                      handleSelectReaction(msg.id, '❤️');
+                    }
+                    // Trigger haptic feedback for double-tap
+                    haptics.medium?.();
+                  }}
+                  onMouseDown={(e) => {
+                    // Long-press detection for desktop (context menu)
+                    const holdTimer = setTimeout(() => {
+                      e.preventDefault();
+                      setActiveReactionMsgId(msg.id);
+                      haptics.heavy?.();
+                    }, 500);
+                    e.currentTarget.dataset.holdTimer = String(holdTimer);
+                  }}
+                  onMouseUp={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onMouseLeave={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onTouchStart={(e) => {
+                    // Long-press detection for mobile (context menu)
+                    const holdTimer = setTimeout(() => {
+                      e.preventDefault();
+                      setActiveReactionMsgId(msg.id);
+                      haptics.heavy?.();
+                    }, 500);
+                    e.currentTarget.dataset.holdTimer = String(holdTimer);
+                  }}
+                  onTouchEnd={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onTouchCancel={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setActiveReactionMsgId(msg.id);
+                    haptics.heavy?.();
+                  }}
                   style={{
                     transform: isThisSwiping ? `translateX(${currentOffset}px)` : 'translateX(0px)',
                     transition:
@@ -5483,9 +5641,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     </div>
                   )}
 
-                  {isMine ? (
-                    msg.collectibleGift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
+                    {isMine ? (
+                      msg.collectibleGift ? (
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -5524,7 +5682,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                         <GiftBubble
                           gift={msg.gift}
                           isMine
@@ -5536,10 +5694,22 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-full shadow-xl ${theme.shadow}`}>
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,24rem)]"
+                        padding="p-3"
+                      >
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                            <Lock className="w-5 h-5 text-orange-400" />
+                          <div className="${TOUCH_TARGET.base} rounded-xl bg-orange-500/10 flex items-center justify-center">
+                            <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
@@ -5563,11 +5733,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         >
                           Оплатить
                         </button>
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
-                          <span>{msg.time}</span>
-                          {renderMessageStatus(msg)}
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-end my-1">
                         {msg.replyTo && (
@@ -5604,51 +5770,66 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-full sm:max-w-md shadow-xl ${theme.shadow}`}>
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--nova-border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
-                          >
-                            <div className="font-bold text-[0.75rem] text-[var(--nova-text-primary)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(92%,28rem)]"
+                        padding="p-3.5"
+                      >
                         <PollBubble
                           poll={msg.poll}
                           onVote={handleVotePoll}
                           onRetractVote={handleRetractVote}
                         />
-                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-
-                          {msg.isRead ? (
-                            <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
-                          )}
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.location ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-full sm:max-w-sm shadow-xl ${theme.shadow}`}>
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,22rem)]"
+                        padding="p-3"
+                      >
                         <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                          {msg.isRead ? (
-                            <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
-                          ) : (
-                            <Check className="w-3.5 h-3.5 text-[var(--nova-text-secondary)] stroke-[2]" />
-                          )}
-                        </div>
-                      </div>
+                      </AttachmentBubble>
+                    ) : msg.videoMessage ? (
+                      <VideoMessageBubble
+                        msg={msg}
+                        isMe={true}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        onAddReaction={handleAddReaction}
+                      />
+                    ) : msg.videoNote ? (
+                      <VideoNoteBubble
+                        msg={msg}
+                        isMe={true}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                      />
                     ) : msg.voiceNote ? (
                       <VoiceBubble
                         msg={msg}
@@ -5660,9 +5841,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         setActiveReactionMsgId={setActiveReactionMsgId}
                         t={t}
                         theme={theme}
+                        bubbleRadius={bubbleRadius}
                       />
                     ) : (
-                      <div className={`bg-gradient-to-r ${theme.grad} ${theme.text} rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
+                      <div className={`bg-gradient-to-r ${theme.grad} ${theme.text} ${bubbleRadius} px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
                         {msg.forwardedFrom && (
                           <div className={`mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] nova-caption ${theme.textMuted}`}>
                             <Forward className="w-2.5 h-2.5" />
@@ -5690,21 +5872,21 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         )}
                         {renderMessageMedia(msg)}
                         {msg.document && (
-                          <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                            <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                              <FileText className={`w-5 h-5 ${theme.text}`} />
+                          <div className="mb-2 flex items-center gap-3 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] p-2.5">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-overlay-medium)]">
+                              <FileText className="h-5 w-5 text-[var(--nova-accent-color,#ff4e18)]" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className={`text-xs font-semibold ${theme.text} truncate`}>{msg.document.name}</p>
-                              <p className={`nova-caption ${theme.textMuted} mt-0.5`}>{msg.document.size}</p>
+                              <p className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">{msg.document.name}</p>
+                              <p className="mt-0.5 nova-caption text-[var(--nova-text-muted)]">{msg.document.size}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleDownloadDocument(msg.document!.name)}
-                              className={`p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] ${theme.text} transition cursor-pointer active:scale-95`}
+                              className="rounded-md p-1.5 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 cursor-pointer"
                               title={t('a11y.downloadDocument')}
                             >
-                              <Download className="w-3.5 h-3.5" />
+                              <Download className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         )}
@@ -5865,9 +6047,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     )
-                  ) : (
-                    msg.collectibleGift ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
+                    ) : (
+                      msg.collectibleGift ? (
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-xl shadow-black/40`}>
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -5906,7 +6088,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-xl shadow-black/40`}>
                         <GiftBubble
                           gift={msg.gift}
                           isMine={false}
@@ -5918,10 +6100,22 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-xl shadow-black/40">
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine={false}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,24rem)]"
+                        padding="p-3"
+                      >
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                            <Lock className="w-5 h-5 text-orange-400" />
+                          <div className="${TOUCH_TARGET.base} rounded-xl bg-orange-500/10 flex items-center justify-center">
+                            <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-[var(--nova-text-primary)]">{msg.invoice.title}</div>
@@ -5945,10 +6139,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         >
                           Оплатить
                         </button>
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-start my-1">
                         {msg.replyTo && (
@@ -5980,43 +6171,83 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-4 max-w-full sm:max-w-md shadow-xl shadow-black/40">
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
-                          >
-                            <div className="font-bold text-[0.75rem] text-[var(--nova-accent-color)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[0.8125rem] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine={false}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(92%,28rem)]"
+                        padding="p-3.5"
+                      >
                         <PollBubble
                           poll={msg.poll}
                           onVote={handleVotePoll}
                           onRetractVote={handleRetractVote}
                         />
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
+                      </AttachmentBubble>
                     ) : msg.location ? (
-
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full sm:max-w-sm shadow-xl shadow-black/40">
+                      <AttachmentBubble
+                        msg={msg}
+                        isMine={false}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        timeLabel={msg.time}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        maxWidth="max-w-[min(85%,22rem)]"
+                        padding="p-3"
+                      >
                         <LocationBubble location={msg.location} />
-                        <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
-                          <span>{msg.time}</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-full sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed">
+                      </AttachmentBubble>
+                    ) : msg.videoMessage ? (
+                      <VideoMessageBubble
+                        msg={msg}
+                        isMe={false}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        onAddReaction={handleAddReaction}
+                      />
+                    ) : msg.videoNote ? (
+                      <VideoNoteBubble
+                        msg={msg}
+                        isMe={false}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                      />
+                    ) : msg.voiceNote ? (
+                      <VoiceBubble
+                        msg={msg}
+                        isMe={false}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                      />
+                      ) : (
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3.5 max-w-full sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed`}>
                       {msg.forwardedFrom && (
                         <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 nova-caption text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
@@ -6044,36 +6275,22 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       )}
                       {renderMessageMedia(msg)}
 
-                      {msg.voiceNote && (
-                        <VoiceBubble
-                          msg={msg}
-                          isMe={false}
-                          embedded
-                          onReplyMessage={handleReplyMessage}
-                          onJumpToMessage={handleJumpToMessage}
-                          activeReactionMsgId={activeReactionMsgId}
-                          setActiveReactionMsgId={setActiveReactionMsgId}
-                          t={t}
-                          theme={theme}
-                        />
-                      )}
-
                       {msg.document && (
-                        <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                          <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                            <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
+                        <div className="mb-2 flex items-center gap-3 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] p-2.5">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-overlay-medium)]">
+                            <FileText className="h-5 w-5 text-[var(--nova-accent-color,#ff4e18)]" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                            <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">{msg.document.size}</p>
+                            <p className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">{msg.document.name}</p>
+                            <p className="mt-0.5 nova-caption text-[var(--nova-text-muted)]">{msg.document.size}</p>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleDownloadDocument(msg.document!.name)}
-                            className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                            className="rounded-md p-1.5 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 cursor-pointer"
                             title={t('a11y.downloadDocument')}
                           >
-                            <Download className="w-3.5 h-3.5" />
+                            <Download className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       )}
@@ -6402,9 +6619,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
           bottom safe area so it never sits under the gesture bar. */}
       <div className="chat-composer p-2 pt-0.5 space-y-1.5">
-        {/* ATTACHMENT MENU DRAWER */}
+        {/* ATTACHMENT MENU DRAWER — horizontal scrollable tape above composer input */}
         {isAttachmentMenuOpen && (
-          <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
+          <div
+            ref={attachmentMenuRef}
+            className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
+            style={{ zIndex: COMPOSER_ZINDEX.attachmentMenu }}
+          >
             <button
               type="button"
               onClick={() => handleAttachItem('photo')}
@@ -6474,14 +6695,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </button>
             <button
               type="button"
-              onClick={() => handleAttachItem('ai')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-              <span>{t('aiAssistant.title')}</span>
-            </button>
-            <button
-              type="button"
               onClick={() => setIsAttachmentMenuOpen(false)}
               className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
               aria-label={t('common.close')}
@@ -6512,8 +6725,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         )}
 
         {/* EMOJI QUICK BAR */}
-        {isEmojiPickerOpen && (
-          <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
+        {isEmojiPickerOpen && !isRecordingVoice && !isRecordingVideo && !isAttachmentMenuOpen && (
+          <div
+            ref={emojiBarRef}
+            className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
+            data-testid="emoji-bar"
+            style={{ zIndex: COMPOSER_ZINDEX.emojiPicker }}
+          >
             <span className="nova-caption text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">Insert:</span>
             {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
               <button
@@ -6572,12 +6790,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
                   {stagedAttachment.images.slice(0, 3).map((url, i) => (
-                    <LazyMedia
-                      key={i}
-                      src={url}
-                      alt=""
-                      className="w-11 h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
-                    />
+                      <LazyMedia
+                        key={i}
+                        src={url}
+                        alt=""
+                        className="${TOUCH_TARGET.base} rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
+                      />
                   ))}
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -6592,7 +6810,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {stagedAttachment.document && (
               <div className="flex items-center gap-2.5 pl-1 min-w-0">
-                <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -6616,13 +6834,19 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           </div>
         )}
 
-        <div className="relative flex items-center gap-1.5 sm:gap-2">
-          {/* The row keeps a single left control: attachments. Disappearing
-              messages and view-once live in the send options menu. */}
+        {/* COMPOSER ROW — Telegram-style button layout
+             [Schedule] [Attach] [Text input flex-1] [Mic/Send]
+             All buttons use COMPOSER_BUTTON base size (adaptive w-10/w-11).
+             z-index layers from COMPOSER_ZINDEX prevent overlap. */}
+        <div
+          className="relative flex items-center gap-1.5 sm:gap-2"
+          style={{ zIndex: COMPOSER_ZINDEX.composerRow }}
+        >
+          {/* Left: Schedule / send-options button */}
           <button
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
-            className={`relative w-11 h-11 sm:w-11 sm:h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+            className={`${COMPOSER_BUTTON.secondary} shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -6637,7 +6861,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] shadow" />
             )}
           </button>
-          {/* Paperclip Button opening Simulated File Selection Menu */}
+
+          {/* Left: Attachment (paperclip) button */}
           <button
             type="button"
             onClick={() => {
@@ -6645,7 +6870,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               setIsEmojiPickerOpen(false);
               setIsFileModalOpen(false);
             }}
-            className={`w-11 h-11 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`${COMPOSER_BUTTON.secondary} rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -6656,6 +6881,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             <Paperclip className="w-5 h-5" />
           </button>
 
+          {/* Center: Text input (flex-1 fills available space) */}
           <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0">
             <ChatTextInput
               ref={mainInputRef}
@@ -6675,6 +6901,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               onEnter={() => handleSendMessage()}
               onSlash={() => setCommandMenuOpen(true)}
               onEscape={() => setCommandMenuOpen(false)}
+              availableBots={getBotSession ? getBotSession().listBots().map((b) => ({ id: b.manifest.id, username: b.manifest.username, name: b.manifest.name })) : []}
+              onBotMention={(bot) => {
+                // Navigate to bot chat
+                if (bot.id !== chatId) {
+                  navigate('chat', { chatId: bot.id });
+                }
+              }}
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu
@@ -6689,8 +6922,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               />
             )}
 
-            {/* Bot commands: makes the slash menu discoverable instead of
-                requiring people to guess that typing "/" does something. */}
+            {/* Bot commands button */}
             {botId && (
               <button
                 type="button"
@@ -6733,78 +6965,104 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </button>
           </div>
 
-          {hasInputText ? (
-            <div className="relative shrink-0">
-              {scheduledMessages.length > 0 && (
-                <span
-                  className="absolute -top-1.5 -left-1 z-10 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md"
-                  title={`${scheduledMessages.length} scheduled`}
+          {/* Right: Send button (has text) OR Voice / Video memo input (no text) */}
+          <div className="relative shrink-0">
+            {/* Recording active → stop button replaces mic/video input */}
+            {(isRecordingVoice || isRecordingVideo) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isRecordingVoice) voiceMemoRef.current?.stopAndPreview();
+                    else videoMemoRef.current?.stopAndPreview();
+                  }}
+                  className={`${COMPOSER_BUTTON.secondary} rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0 animate-in fade-in duration-150`}
+                  title={isRecordingVoice ? t('voiceMemo.stopAndPreview', 'Stop recording') : t('videoMemo.stopAndPreview', 'Stop recording')}
+                  aria-label={isRecordingVoice ? t('voiceMemo.stopAndPreview', 'Stop recording') : t('videoMemo.stopAndPreview', 'Stop recording')}
                 >
-                  {scheduledMessages.length}
-                </span>
-              )}
-              <button
-                type="button"
-                onPointerDown={handleSendPointerDown}
-                onPointerUp={handleSendPointerUp}
-                onPointerLeave={handleSendPointerCancel}
-                onPointerCancel={handleSendPointerCancel}
-                onClick={(e) => {
-                  if (e.detail === 0) handleSendMessage();
-                  else openSendOptions(e.currentTarget);
-                }}
-                style={{ touchAction: 'manipulation' }}
-                className="w-11 h-11 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
-                title={t('common.send')}
-                aria-label={t('common.send')}
-                aria-haspopup="menu"
-                aria-expanded={isSendOptionsOpen}
-              >
-                <Send className="w-5 h-5 ml-0.5" />
-                {/* Hold hint badge */}
-                <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
-                  {t('chat.sendOptions.hold')}
-                </div>
-              </button>
-
-            </div>
-          ) : (
-            showVideoMessage ? (
-              <VideoMessageInput
-                ref={videoMessageInputRef}
-                onSendVideoMessage={handleSendVideoMessage}
-                onScheduleVideoMessage={(videoMessage) => {
-                  // Handle scheduling video message
-                  setShowVideoMessage(false);
-                }}
-                disabled={isSearchOpen}
-              />
-            ) : showVideoMemo ? (
-              <VideoMemoInput
-                ref={videoMemoRef}
-                onSendVideoMemo={(note) => {
-                  setRecordedVideoNote(note);
-                  setShowVideoMemo(false);
-                }}
-                onScheduleVideoMemo={(note) => {
-                  setRecordedVideoNote(note);
-                  setIsScheduleModalOpen(true);
-                  setShowVideoMemo(false);
-                }}
-                disabled={isSearchOpen}
-              />
-            ) : (
-              <VoiceMemoInput
-                ref={voiceMemoRef}
-                onSendVoiceMemo={handleSendVoiceNote}
-                onScheduleVoiceMemo={(note) => {
-                  setRecordedVoiceNote(note);
-                  setIsScheduleModalOpen(true);
-                }}
-                disabled={isSearchOpen}
-              />
-            )
-          )}
+                  <Square className="w-3 h-3 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
+                </button>
+              </>
+            )}
+            {!isRecordingVoice && !isRecordingVideo && !isAttachmentMenuOpen && (
+              <>
+                {hasInputText ? (
+                  <>
+                    {scheduledMessages.length > 0 && (
+                      <span
+                        className={`absolute -top-1.5 -left-1 z-[${COMPOSER_ZINDEX.stagingTooltip}] min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md`}
+                        title={`${scheduledMessages.length} scheduled`}
+                      >
+                        {scheduledMessages.length}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onPointerDown={handleSendPointerDown}
+                      onPointerUp={handleSendPointerUp}
+                      onPointerLeave={handleSendPointerCancel}
+                      onPointerCancel={handleSendPointerCancel}
+                      onClick={(e) => {
+                        if (e.detail === 0) handleSendMessage();
+                        else openSendOptions(e.currentTarget);
+                      }}
+                      style={{ touchAction: 'manipulation' }}
+                      className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
+                      title={t('common.send')}
+                      aria-label={t('common.send')}
+                      aria-haspopup="menu"
+                      aria-expanded={isSendOptionsOpen}
+                    >
+                      <Send className="w-5 h-5 ml-0.5" />
+                      {/* Hold hint badge */}
+                      <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
+                        {t('chat.sendOptions.hold')}
+                      </div>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {showVideoMessage ? (
+                      <VideoMessageInput
+                        ref={videoMessageInputRef}
+                        onSendVideoMessage={handleSendVideoMessage}
+                        onScheduleVideoMessage={(videoMessage) => {
+                          setShowVideoMessage(false);
+                        }}
+                        disabled={isSearchOpen}
+                      />
+                    ) : showVideoMemo ? (
+                      <VideoMemoInput
+                        ref={videoMemoRef}
+                        onSendVideoMemo={(note) => {
+                          setRecordedVideoNote(note);
+                          setShowVideoMemo(false);
+                        }}
+                        onScheduleVideoMemo={(note) => {
+                          setRecordedVideoNote(note);
+                          setIsScheduleModalOpen(true);
+                          setShowVideoMemo(false);
+                        }}
+                        onActiveChange={setIsRecordingVideo}
+                        disabled={isSearchOpen}
+                      />
+                    ) : (
+                      <VoiceMemoInput
+                        ref={voiceMemoRef}
+                        onSendVoiceMemo={handleSendVoiceNote}
+                        onScheduleVoiceMemo={(note) => {
+                          setRecordedVoiceNote(note);
+                          setIsScheduleModalOpen(true);
+                        }}
+                        onActiveChange={setIsRecordingVoice}
+                        disabled={isSearchOpen}
+                      />
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         {/* One send-options sheet for both the clock button and the send
@@ -6812,7 +7070,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         {isSendOptionsOpen &&
           createPortal(
           <>
-            <div className="fixed inset-0 z-[70]" onClick={() => setIsSendOptionsOpen(false)} />
+            <div className="fixed inset-0" style={{ zIndex: COMPOSER_ZINDEX.sendOptionsBackdrop }} onClick={() => setIsSendOptionsOpen(false)} />
             <div
               ref={sendOptionsPanelRef}
               role="menu"
@@ -6821,8 +7079,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 top: sendOptionsPosition?.top,
                 bottom: sendOptionsPosition?.bottom,
                 left: sendOptionsPosition?.left ?? 8,
+                zIndex: COMPOSER_ZINDEX.sendOptionsPanel,
               }}
-              className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
+              className="fixed w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
             >
               <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.title')}
@@ -7229,7 +7488,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
               <button
                 onClick={() => setIsReportBotOpen(false)}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer`}
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -7280,7 +7539,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer`}
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -7504,7 +7763,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-11 h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="${TOUCH_TARGET.base} rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
@@ -7527,7 +7786,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-11 h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="${TOUCH_TARGET.base} rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>

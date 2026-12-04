@@ -14,6 +14,7 @@ import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard, saveTextFile, type TextSaveOutcome } from '../lib/ui/download';
 import { Typography } from '../lib/ui';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 interface OnboardingWizardProps {
   onDone: () => void;
@@ -483,7 +484,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <button
               type="button"
               onClick={goBack}
-              className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition cursor-pointer"
+              className="${TOUCH_TARGET.base} rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition cursor-pointer"
               aria-label={t('onboarding.back')}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -524,7 +525,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'welcome' && (
             <div className="text-center space-y-5" data-testid="onboarding-welcome">
               <div className="mx-auto w-20 h-20 rounded-3xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
-                <Sparkles className="w-11 h-11" />
+                <Sparkles className="${ICON_SIZE.lg}" />
               </div>
               <div className="space-y-2">
                 <Typography.Display size="md" as="h1" className="tracking-tight">{t('onboarding.welcomeTitle')}</Typography.Display>

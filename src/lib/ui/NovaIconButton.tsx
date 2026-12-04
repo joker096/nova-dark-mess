@@ -4,6 +4,8 @@ import {IconLoader2 as Loader2} from '@tabler/icons-react';
 import { useShortcutLabel } from '../../hooks/useShortcuts';
 import { formatCount } from './formatCount';
 import { haptics } from './haptics';
+import { TOUCH_TARGET, ICON_SIZE, TRANSITION } from './designTokens';
+import { Ripple } from './Ripple';
 
 export type IconButtonSize = 32 | 36 | 44;
 export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger';
@@ -30,21 +32,21 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
 }
 
 const SIZES: Record<IconButtonSize, string> = {
-  32: 'w-11 h-11 min-h-[44px]',
-  36: 'w-11 h-11 min-h-[44px]',
-  44: 'w-11 h-11 min-h-[44px]',
+  32: TOUCH_TARGET.base,
+  36: TOUCH_TARGET.base,
+  44: TOUCH_TARGET.base,
 };
 
 const ICON_SIZES: Record<IconButtonSize, string> = {
-  32: 'w-4 h-4',
-  36: 'w-5 h-5',
-  44: 'w-5 h-5',
+  32: ICON_SIZE.base,
+  36: ICON_SIZE.base,
+  44: ICON_SIZE.lg,
 };
 
 const ICON_WRAPPERS: Record<IconButtonSize, string> = {
-  32: '[&>svg]:w-4 [&>svg]:h-4',
-  36: '[&>svg]:w-5 [&>svg]:h-5',
-  44: '[&>svg]:w-5 [&>svg]:h-5',
+  32: `[&>svg]:${ICON_SIZE.base}`,
+  36: `[&>svg]:${ICON_SIZE.base}`,
+  44: `[&>svg]:${ICON_SIZE.lg}`,
 };
 
 const VARIANTS: Record<IconButtonVariant, string> = {
@@ -57,6 +59,9 @@ const VARIANTS: Record<IconButtonVariant, string> = {
   danger:
     'bg-transparent text-[var(--nova-danger)] hover:text-[var(--nova-danger)] hover:bg-[var(--nova-danger-soft)]',
 };
+
+// Transition for all variants
+const VARIANT_TRANSITION = TRANSITION.colors;
 
 export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>(function NovaIconButton(
   {
@@ -101,7 +106,8 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       onTouchStart={handlePress}
       className={[
         'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full',
-        'transition cursor-pointer active:scale-95',
+        'cursor-pointer active:scale-95',
+        TRANSITION.colors,
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         SIZES[size],
@@ -113,22 +119,24 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
         .filter(Boolean)
         .join(' ')}
     >
-      <span className={`inline-flex items-center justify-center ${ICON_WRAPPERS[size]} ${loading ? 'opacity-0' : ''}`}>
-        {icon}
-      </span>
-      {showShortcut && shortcutLabel && (
-        <span className="nova-caption font-semibold text-[var(--nova-text-secondary)]">{shortcutLabel}</span>
-      )}
-      {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
-      {badge !== undefined && badge > 0 && (
-        <span
-          data-testid={badgeTestId}
-          className="absolute -top-0.5 -right-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] nova-caption font-bold leading-[1.125rem] text-center shadow-sm"
-          aria-hidden="true"
-        >
-          {formatCount(badge, { max: 99 })}
+      <Ripple centered color="currentColor" disabled={isDisabled} duration={200} opacity={0.12}>
+        <span className={`inline-flex items-center justify-center ${ICON_WRAPPERS[size]} ${loading ? 'opacity-0' : ''}`}>
+          {icon}
         </span>
-      )}
+        {showShortcut && shortcutLabel && (
+          <span className="nova-caption font-semibold text-[var(--nova-text-secondary)]">{shortcutLabel}</span>
+        )}
+        {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
+        {badge !== undefined && badge > 0 && (
+          <span
+            data-testid={badgeTestId}
+            className="absolute -top-0.5 -right-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] nova-caption font-bold leading-[1.125rem] text-center shadow-sm"
+            aria-hidden="true"
+          >
+            {formatCount(badge, { max: 99 })}
+          </span>
+        )}
+      </Ripple>
     </button>
   );
 });

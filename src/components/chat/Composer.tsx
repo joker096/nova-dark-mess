@@ -1,16 +1,20 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import {
   createPortal } from 'react-dom';
 import { hapticLight } from '../../lib/ui/haptics';
 import { NovaIconButton } from '../../lib/ui';
 import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconCheck as Check } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../../lib/ui/composerSizes';
+
+const ScheduleMessageModal = lazy(() => import('../ScheduleMessageModal').then(m => ({ default: m.ScheduleMessageModal })));
 
 
 interface ComposerProps {
   draft: string;
   onDraftChange: (draft: string) => void;
   onSend: (options?: { silent?: boolean; viewOnce?: boolean; disappearAfter?: number; scheduleAt?: number }) => void;
+  onSchedule: (date: Date, formattedTime: string, repeat?: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly') => void;
   onAttach: () => void;
   onVoiceStart: () => void;
   onVoiceEnd: () => void;
@@ -25,6 +29,7 @@ export const Composer: React.FC<ComposerProps> = ({
   draft,
   onDraftChange,
   onSend,
+  onSchedule,
   onAttach,
   onVoiceStart,
   onVoiceEnd,
@@ -39,11 +44,17 @@ export const Composer: React.FC<ComposerProps> = ({
   const sendButtonRef = useRef<HTMLButtonElement>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showSendOptions, setShowSendOptions] = useState(false);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [sendSilently, setSendSilently] = useState(false);
   const [viewOnceMode, setViewOnceMode] = useState(false);
   const [disappearAfter, setDisappearAfter] = useState(0);
 
   const hasContent = draft.trim().length > 0 || hasAttachment;
+
+  const handleScheduleMessage = useCallback((date: Date, formattedTime: string, repeat?: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly') => {
+    onSchedule(date, formattedTime, repeat);
+    setShowScheduleModal(false);
+  }, [onSchedule]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -139,7 +150,7 @@ export const Composer: React.FC<ComposerProps> = ({
         className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
         onClick={() => {
           setShowSendOptions(false);
-          // TODO: Implement schedule send - open ScheduleMessageModal
+          setShowScheduleModal(true);
         }}
       >
         <Clock className="w-5 h-5 text-[var(--nova-accent-color)]" />
@@ -221,7 +232,7 @@ export const Composer: React.FC<ComposerProps> = ({
               onContextMenu={handleSendContextMenu}
               onMouseDown={handleSendMouseDown}
               disabled={disabled}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50"
+              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50`}
               aria-label={t('chat.send')}
               aria-haspopup="menu"
               aria-expanded={showSendOptions}
@@ -239,13 +250,24 @@ export const Composer: React.FC<ComposerProps> = ({
             onTouchStart={onVoiceStart}
             onTouchEnd={onVoiceEnd}
             disabled={disabled || isRecording}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50"
+            className={`${COMPOSER_BUTTON.secondary} rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50`}
             aria-label={t('chat.voiceMessage')}
           >
             <MicIcon className="w-5 h-5" />
           </button>
         )}
       </div>
+      {/* Schedule Message Modal */}
+      {showScheduleModal && (
+        <Suspense fallback={<div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50" data-testid="schedule-modal-loading" />}>
+          <ScheduleMessageModal
+            isOpen={showScheduleModal}
+            messageText={draft}
+            onSchedule={handleScheduleMessage}
+            onClose={() => setShowScheduleModal(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -1,8 +1,9 @@
 import { encryptAESGCM, decryptAESGCM, EncryptedData } from '../crypto/aes';
 import { deriveKeyFromPassphrase } from './kdf';
+import { secureDelete } from '../cloud/crypto';
 
 const DB_NAME = 'NovaDarkMessengerDB';
-const DB_VERSION = 2;
+const DB_VERSION = 4;
 const STORE_MESSAGES = 'encrypted_messages';
 const STORE_SESSIONS = 'ratchet_sessions';
 const STORE_PREKEYS = 'prekey_store';
@@ -71,9 +72,29 @@ export class EncryptedDatabase {
 
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
+        const oldVersion = event.oldVersion;
+        
         if (!db.objectStoreNames.contains(STORE_MESSAGES)) {
           const store = db.createObjectStore(STORE_MESSAGES, { keyPath: 'id' });
           store.createIndex('chatId', 'chatId', { unique: false });
+          store.createIndex('timestamp', 'timestamp', { unique: false });
+          store.createIndex('expiresAt', 'expiresAt', { unique: false });
+          store.createIndex('chatId_timestamp', ['chatId', 'timestamp'], { unique: false });
+          // Additional indexes for optimized queries
+          store.createIndex('chatId_expiresAt', ['chatId', 'expiresAt'], { unique: false });
+          store.createIndex('chatId_timestamp_desc', ['chatId', 'timestamp'], { unique: false });
+        } else if (oldVersion < 4) {
+          // Migration: add new indexes to existing store
+          const tx = event.target.transaction;
+          if (tx) {
+            const store = tx.objectStore(STORE_MESSAGES);
+            if (!store.indexNames.contains('chatId_expiresAt')) {
+              store.createIndex('chatId_expiresAt', ['chatId', 'expiresAt'], { unique: false });
+            }
+            if (!store.indexNames.contains('chatId_timestamp_desc')) {
+              store.createIndex('chatId_timestamp_desc', ['chatId', 'timestamp'], { unique: false });
+            }
+          }
         }
         if (!db.objectStoreNames.contains(STORE_SESSIONS)) {
           db.createObjectStore(STORE_SESSIONS, { keyPath: 'key' });
@@ -220,8 +241,29 @@ export class EncryptedDatabase {
     if (!this.db) return Promise.reject(new Error('DB not initialized'));
     return new Promise((resolve, reject) => {
       const tx = this.db!.transaction(storeName, 'readwrite');
-      const req = tx.objectStore(storeName).delete(key);
-      req.onerror = () => reject(req.error);
+      const store = tx.objectStore(storeName);
+      const getReq = store.get(key);
+      getReq.onsuccess = () => {
+        const record = getReq.result;
+        if (record) {
+          try {
+            if (record.encryptedData?.ciphertext) {
+              secureDelete(record.encryptedData.ciphertext);
+            }
+            if (record.encryptedData?.iv) {
+              secureDelete(record.encryptedData.iv);
+            }
+            if (record.encryptedData?.authTag) {
+              secureDelete(record.encryptedData.authTag);
+            }
+          } catch {
+            /* ignore secure delete errors */
+          }
+        }
+        const delReq = store.delete(key);
+        delReq.onerror = () => reject(delReq.error);
+      };
+      getReq.onerror = () => reject(getReq.error);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error ?? new Error('Database delete transaction aborted'));
@@ -301,14 +343,14 @@ export class EncryptedDatabase {
 
     return new Promise((resolve, reject) => {
       const tx = this.db!.transaction(STORE_MESSAGES, 'readonly');
-      const index = tx.objectStore(STORE_MESSAGES).index('chatId');
-      const req = index.getAll(IDBKeyRange.only(chatId));
+      const index = tx.objectStore(STORE_MESSAGES).index('chatId_timestamp');
+      const req = index.getAll(IDBKeyRange.only([chatId]));
 
       req.onsuccess = async () => {
         const records = req.result as StoredEncryptedMessage[];
         try {
           const decryptedList: string[] = [];
-          for (const rec of records.sort((a, b) => a.timestamp - b.timestamp)) {
+          for (const rec of records) {
             decryptedList.push(await decryptAESGCM(rec.encryptedData, this.masterKey!));
           }
           resolve(decryptedList);
@@ -317,6 +359,157 @@ export class EncryptedDatabase {
         }
       };
       req.onerror = () => reject(req.error);
+    });
+  }
+
+  /**
+   * Get paginated encrypted messages for a chat.
+   * Uses the composite index for efficient range queries.
+   */
+  public async getEncryptedMessagesPaginated(
+    chatId: string,
+    options: {
+      limit?: number;
+      beforeTimestamp?: number;
+      afterTimestamp?: number;
+      ascending?: boolean;
+      now?: number;
+    } = {}
+  ): Promise<{ messages: string[]; hasMore: boolean }> {
+    const {
+      limit = 50,
+      beforeTimestamp,
+      afterTimestamp,
+      ascending = false,
+      now = Date.now(),
+    } = options;
+
+    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    await this.purgeExpiredMessages(now);
+
+    return new Promise((resolve, reject) => {
+      const tx = this.db!.transaction(STORE_MESSAGES, 'readonly');
+      const store = tx.objectStore(STORE_MESSAGES);
+      const index = store.index(ascending ? 'chatId_timestamp' : 'chatId_timestamp_desc');
+      
+      let range: IDBKeyRange | null = null;
+      
+      if (beforeTimestamp !== undefined && afterTimestamp !== undefined) {
+        range = IDBKeyRange.bound(
+          [chatId, afterTimestamp],
+          [chatId, beforeTimestamp],
+          false,
+          false
+        );
+      } else if (beforeTimestamp !== undefined) {
+        range = IDBKeyRange.upperBound([chatId, beforeTimestamp], false);
+      } else if (afterTimestamp !== undefined) {
+        range = IDBKeyRange.lowerBound([chatId, afterTimestamp], false);
+      } else {
+        range = IDBKeyRange.only([chatId]);
+      }
+
+      const req = index.openCursor(range, ascending ? 'next' : 'prev');
+      const results: StoredEncryptedMessage[] = [];
+
+      req.onsuccess = async () => {
+        const cursor = req.result;
+        if (cursor && results.length < limit) {
+          const record = cursor.value as StoredEncryptedMessage;
+          // Filter out expired messages
+          if (record.expiresAt === undefined || record.expiresAt > now) {
+            results.push(record);
+          }
+          cursor.continue();
+        } else {
+          try {
+            const decryptedList: string[] = [];
+            for (const rec of results) {
+              decryptedList.push(await decryptAESGCM(rec.encryptedData, this.masterKey!));
+            }
+            resolve({
+              messages: decryptedList,
+              hasMore: cursor !== null,
+            });
+          } catch (err) {
+            reject(err);
+          }
+        }
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  /**
+   * Batch get messages for multiple chats in a single transaction.
+   */
+  public async batchGetEncryptedMessages(
+    chatIds: string[],
+    options: {
+      limitPerChat?: number;
+      beforeTimestamp?: number;
+      now?: number;
+    } = {}
+  ): Promise<Map<string, string[]>> {
+    const { limitPerChat = 50, beforeTimestamp, now = Date.now() } = options;
+    
+    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    if (chatIds.length === 0) return new Map();
+    
+    await this.purgeExpiredMessages(now);
+
+    return new Promise((resolve, reject) => {
+      const tx = this.db!.transaction(STORE_MESSAGES, 'readonly');
+      const index = tx.objectStore(STORE_MESSAGES).index('chatId_timestamp_desc');
+      const results = new Map<string, string[]>();
+      const chatCounts = new Map<string, number>();
+      let completedChats = 0;
+
+      function checkComplete() {
+        if (completedChats === chatIds.length) {
+          resolve(results);
+        }
+      }
+
+      for (const chatId of chatIds) {
+        chatCounts.set(chatId, 0);
+        results.set(chatId, []);
+        
+        const range = beforeTimestamp !== undefined
+          ? IDBKeyRange.upperBound([chatId, beforeTimestamp], false)
+          : IDBKeyRange.only([chatId]);
+        
+        const req = index.openCursor(range, 'prev');
+        
+        req.onsuccess = async () => {
+          const cursor = req.result;
+          if (cursor) {
+            const record = cursor.value as StoredEncryptedMessage;
+            const count = chatCounts.get(chatId) || 0;
+            
+            if (count < limitPerChat && (record.expiresAt === undefined || record.expiresAt > now)) {
+              try {
+                const decrypted = await decryptAESGCM(record.encryptedData, this.masterKey!);
+                results.get(chatId)!.push(decrypted);
+                chatCounts.set(chatId, count + 1);
+              } catch {
+                // Skip failed decryption
+              }
+            }
+            
+            if (count < limitPerChat) {
+              cursor.continue();
+            } else {
+              completedChats++;
+              checkComplete();
+            }
+          } else {
+            completedChats++;
+            checkComplete();
+          }
+        };
+        req.onerror = () => reject(req.error);
+      }
     });
   }
 

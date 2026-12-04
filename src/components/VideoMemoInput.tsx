@@ -22,6 +22,7 @@ export interface VideoMemoInputHandle {
 export interface VideoMemoInputProps {
   onSendVideoMemo: (note: VideoNoteData) => void;
   onScheduleVideoMemo?: (note: VideoNoteData) => void;
+  onActiveChange?: (isActive: boolean) => void;
   disabled?: boolean;
 }
 
@@ -83,9 +84,9 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
 
     useEffect(() => {
       const _active = isRecording || stagedVideoNote !== null;
-      // no parent callback for video: kept for symmetry with voice
+      onActiveChange?.(_active);
       return () => {};
-    }, [isRecording, stagedVideoNote]);
+    }, [isRecording, stagedVideoNote, onActiveChange]);
 
     // Format mm:ss
     const formatTime = (secs: number) => {
@@ -506,15 +507,15 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
     // 1. STAGED REVIEW MODE: Video preview
     if (stagedVideoNote) {
       return (
-        <div className="flex items-center gap-2 animate-in fade-in duration-200 w-full select-none">
+        <div className="flex items-center gap-1.5 animate-in fade-in duration-200 w-full select-none">
           {/* Delete button */}
           <button
             type="button"
             onClick={() => setStagedVideoNote(null)}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+            className="w-10 h-10 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
             title={t('settings.videoMemo.discardRecording')}
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
 
           {/* Staged Video Preview */}
@@ -525,7 +526,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
               muted
               playsInline
               loop
-              className="w-20 h-20 rounded-full object-cover border border-[var(--nova-accent-color)]/45 shadow-lg shadow-black/50 shrink-0"
+              className="w-16 h-16 rounded-full object-cover border border-[var(--nova-accent-color)]/45 shadow-lg shadow-black/50 shrink-0"
               aria-label={t('settings.videoMemo.videoPreview')}
             />
           )}
@@ -540,10 +541,10 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
           <button
             type="button"
             onClick={() => startRecording()}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+            className="w-10 h-10 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
             title={t('settings.videoMemo.rerecordVideoNote')}
           >
-            <Refresh className="w-4 h-4" />
+            <Refresh className="w-3.5 h-3.5" />
           </button>
 
           {/* Send Button: tap sends now, long-press schedules */}
@@ -581,10 +582,10 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
                 setStagedVideoNote(null);
               }
             }}
-            className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
+            className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
             title={t('settings.videoMemo.sendVideoNote')}
           >
-            <Send className="w-4 h-4 ml-0.5" />
+            <Send className="w-3.5 h-3.5 ml-0.5" />
           </button>
         </div>
       );
@@ -592,7 +593,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
 
     if (isRecording) {
       const recordingContent = (
-        <div className="fixed inset-0 z-[100] flex flex-col justify-end gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pointer-events-none select-none animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[100] flex flex-col justify-end gap-1.5 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] pointer-events-none select-none animate-in fade-in duration-200">
           {isLocked && (
             <div className="flex justify-end gap-2 pointer-events-auto">
               <button
@@ -600,9 +601,9 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
                 onClick={() => void switchCamera()}
                 aria-label={t('settings.videoMemo.switchCamera', 'Switch camera')}
                 title={t('settings.videoMemo.switchCamera', 'Switch camera')}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-secondary)] shadow-md transition active:scale-90 hover:text-[var(--nova-text-primary)]"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-secondary)] shadow-md transition active:scale-90 hover:text-[var(--nova-text-primary)]"
               >
-                <SwitchCamera className="h-4 w-4" />
+                <SwitchCamera className="h-3.5 w-3.5" />
               </button>
               {torchAvailable && (
                 <button
@@ -611,35 +612,35 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
                   aria-label={t('settings.videoMemo.torch', 'Torch')}
                   aria-pressed={torchOn}
                   title={t('settings.videoMemo.torch', 'Torch')}
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-md transition active:scale-90 ${
+                  className={`flex h-9 w-9 items-center justify-center rounded-full border shadow-md transition active:scale-90 ${
                     torchOn
                       ? 'border-amber-300 bg-amber-400 text-black'
                       : 'border-[var(--nova-border-color)] bg-[var(--nova-surface-high)]/95 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
                   }`}
                 >
-                  <Flashlight className="h-4 w-4" />
+                  <Flashlight className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
           )}
-          <div className="flex w-full items-center gap-2 pointer-events-auto">
+          <div className="flex w-full items-center gap-1.5 pointer-events-auto">
           {/* Cancel / Trash Button */}
           <button
             type="button"
             onClick={cancelRecording}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`w-10 h-10 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isCanceling
                 ? 'bg-red-500 text-[var(--nova-on-accent)] border-red-500 scale-110'
                 : 'bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400'
             }`}
             title={t('videoMemo.cancel', 'Cancel')}
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
 
-          {/* Live Video Frequency Console */}
+          {/* Live Video Frequency Console - compact like Telegram */}
           <div
-            className={`flex-1 bg-[#181920]/95 border rounded-full px-4 py-2 flex items-center justify-between shadow-lg shadow-black/50 transition-colors min-w-0 ${
+            className={`flex-1 bg-[#181920]/95 border rounded-full px-3 py-1.5 flex items-center justify-between shadow-lg shadow-black/50 transition-colors min-w-0 ${
               isCanceling
                 ? 'border-red-500/70 bg-red-950/30'
                 : isLocked
@@ -648,18 +649,18 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
             }`}
           >
             {/* Pulsing Beacon & Duration Counter */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <div className="relative flex items-center justify-center">
-                <span className={`w-2.5 h-2.5 rounded-full relative nova-rec-pulse ${isLocked ? 'bg-emerald-400' : 'bg-[var(--nova-accent-color)]'}`} />
+                <span className={`w-2 h-2 rounded-full relative nova-rec-pulse ${isLocked ? 'bg-emerald-400' : 'bg-[var(--nova-accent-color)]'}`} />
               </div>
               <span className="text-xs font-mono font-semibold text-[var(--nova-text-primary)] tracking-wider">
                 {formatTime(recordingSeconds)}
               </span>
             </div>
 
-            {/* Real-time Responsive Video Waveform (28 frequency bars) */}
-            <div className="flex items-center gap-[2px] h-6 px-2 flex-1 justify-center max-w-[210px] overflow-hidden">
-              {liveBars.map((height, idx) => (
+            {/* Real-time Responsive Video Waveform (20 frequency bars - more compact) */}
+            <div className="flex items-center gap-[1.5px] h-5 px-1.5 flex-1 justify-center max-w-[140px] overflow-hidden">
+              {liveBars.slice(0, 20).map((height, idx) => (
                 <span
                   key={idx}
                   style={{ height: `${height}%` }}
@@ -685,31 +686,31 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
               </div>
             ) : (
               <span className={`nova-caption font-medium shrink-0 flex items-center gap-1 ${isLocked ? 'text-emerald-300' : 'text-[var(--nova-text-primary)]/50'}`}>
-                {isLocked && <Lock className="w-3 h-3" />}
+                {isLocked && <Lock className="w-2.5 h-2.5" />}
                 {isLocked ? t('videoMemo.locked', 'Locked') : t('videoMemo.recording')}
               </span>
             )}
           </div>
 
           {/* Hands-Free Controls: Pause/Preview and Direct Send */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={stopAndPreview}
-              className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
+              className="w-10 h-10 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
               title={t('videoMemo.stopAndPreview', 'Stop and preview')}
             >
-              <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
+              <Square className="w-3 h-3 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
             </button>
 
             <button
               type="button"
               aria-label={t('videoMemo.send')}
               onClick={sendRecordingDirectly}
-              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
+              className="w-10 h-10 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
               title={t('videoMemo.sendNow', 'Send now')}
             >
-              <Send className="w-4 h-4 ml-0.5" />
+              <Send className="w-3.5 h-3.5 ml-0.5" />
             </button>
           </div>
           </div>
@@ -729,7 +730,7 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
           aria-busy={isStarting}
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
-          className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait shrink-0"
           title={t('videoMemo.oneHandHint', 'Hold to record video · slide up to lock · slide left to cancel')}
         >
           <Video className="w-4 h-4 text-[var(--nova-text-secondary)] group-hover:text-[var(--nova-accent-color)] transition-colors" />

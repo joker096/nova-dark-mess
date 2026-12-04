@@ -2,6 +2,8 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   useLanguage } from '../context/LanguageContext';
 import { NovaIconButton, Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 import { localAnalytics } from '../lib/analytics/localAnalytics';
 import {IconTrendingUp as TrendingUp,
   IconDeviceFloppy as HardDrive,
@@ -288,8 +290,8 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
             {topContacts.length > 0 ? (
               topContacts.map((contact, idx) => (
                 <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border-color)] hover:border-[var(--nova-border-color)]/40 transition-all">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+                    <div className="flex items-center gap-3">
+                      <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                       {contact.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div>

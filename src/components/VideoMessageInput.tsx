@@ -11,6 +11,7 @@ import { IconVideo as Video, IconTrashX as Trash2, IconSend as Send, IconSquare 
 import { useLanguage } from '../context/LanguageContext';
 import { VideoMessageData } from '../types/messenger';
 import { useRecordingPortal } from '../hooks/useRecordingPortal';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { useCameraControls } from '../hooks/useCameraControls';
 import { trimVideoBlob } from '../lib/media/videoTrim';
 
@@ -24,11 +25,12 @@ export interface VideoMessageInputHandle {
 export interface VideoMessageInputProps {
   onSendVideoMessage: (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => void;
   onScheduleVideoMessage?: (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => void;
+  onActiveChange?: (isActive: boolean) => void;
   disabled?: boolean;
 }
 
 export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessageInputProps>(
-  ({ onSendVideoMessage, onScheduleVideoMessage, disabled = false }, ref) => {
+  ({ onSendVideoMessage, onScheduleVideoMessage, onActiveChange, disabled = false }, ref) => {
     const [isRecording, setIsRecording] = useState(false);
     const [isStarting, setIsStarting] = useState(false);
     const [isLocked, setIsLocked] = useState(false);
@@ -85,7 +87,9 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
       return `${m}:${s < 10 ? '0' : ''}${s}`;
     };
 
-    const cleanupMedia = useCallback(() => {
+    // Stops capture but keeps the recorded blob: finalizeVideoData() needs the
+    // chunks and cleanupMedia() revokes the URL the sent message plays from.
+    const stopCapture = useCallback(() => {
       if (timerIntervalRef.current) {
         clearInterval(timerIntervalRef.current);
         timerIntervalRef.current = null;
@@ -103,12 +107,16 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
       }
       videoStreamRef.current = null;
       resetCamera();
+    }, [resetCamera]);
+
+    const cleanupMedia = useCallback(() => {
+      stopCapture();
       if (videoUrlRef.current) {
         URL.revokeObjectURL(videoUrlRef.current);
         videoUrlRef.current = null;
       }
       videoChunksRef.current = [];
-    }, [resetCamera]);
+    }, [stopCapture]);
 
     useEffect(() => {
       return () => {
@@ -116,6 +124,10 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
         cleanupMedia();
       };
     }, [cleanupMedia]);
+
+    useEffect(() => {
+      onActiveChange?.(isRecording || stagedVideo !== null);
+    }, [isRecording, stagedVideo, onActiveChange]);
 
     const startRecording = useCallback(async () => {
       cleanupMedia();
@@ -263,8 +275,8 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
       if (!videoChunksRef.current.some((chunk) => chunk.size > 0)) {
         throw new Error(t('settings.videoMemo.recordingEmpty'));
       }
-      cleanupMedia();
-    }, [cleanupMedia]);
+      stopCapture();
+    }, [stopCapture]);
 
     const stopAndPreview = useCallback(async () => {
       try {
@@ -294,6 +306,8 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
         setIsRecording(false);
         isRecordingRef.current = false;
         onSendVideoMessage(videoMessage);
+        // The message owns the blob URL now; unmount cleanup must not revoke it.
+        videoUrlRef.current = null;
 
         if (typeof navigator !== 'undefined' && navigator.vibrate) {
           navigator.vibrate(50);
@@ -493,6 +507,8 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
       const video = await prepareStagedVideo();
       if (!video) return;
       onSendVideoMessage(video);
+      // The message now owns the blob URL; keep unmount cleanup from revoking it.
+      videoUrlRef.current = null;
       setStagedVideo(null);
       setTrimStart(0);
       setTrimEnd(0);
@@ -515,7 +531,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
           <button
             type="button"
             onClick={() => setStagedVideo(null)}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400 flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0`}
             title={t('settings.videoMemo.discardRecording')}
           >
             <Trash2 className="w-4 h-4" />
@@ -542,8 +558,8 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
               />
             )}
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <div className="w-11 h-11 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)]">
-                <Video className="w-4 h-4" />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)] shrink-0">
+                <Video className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           </div>
@@ -557,7 +573,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
           <button
             type="button"
             onClick={() => startRecording()}
-            className="w-11 h-11 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-color)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0`}
             title={t('settings.videoMemo.rerecordVideoNote')}
           >
             <Refresh className="w-4 h-4" />
@@ -593,7 +609,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
                 void scheduleStagedVideo();
               }
             }}
-            className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)] touch-manipulation`}
             title={t('settings.videoMemo.sendVideoNote')}
           >
             <Send className="w-4 h-4 ml-0.5" />
@@ -695,7 +711,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
           <button
             type="button"
             onClick={cancelRecording}
-            className={`w-11 h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isCanceling
                 ? 'bg-red-500 text-[var(--nova-on-accent)] border-red-500 scale-110'
                 : 'bg-[var(--nova-surface-high)]/95 hover:bg-red-950/60 border-[var(--nova-border-color)] hover:border-red-500/40 text-[var(--nova-text-secondary)] hover:text-red-400'
@@ -735,7 +751,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
             <button
               type="button"
               onClick={stopAndPreview}
-              className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0"
               title={t('videoMemo.stopAndPreview', 'Stop and preview')}
             >
               <Square className="w-3.5 h-3.5 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
@@ -745,7 +761,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
               type="button"
               aria-label={t('videoMemo.send')}
               onClick={sendRecordingDirectly}
-              className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]"
+              className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-accent-color)] hover:brightness-110 active:scale-95 text-white flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color)]/40 transition cursor-pointer shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--nova-accent-color)]`}
               title={t('videoMemo.sendNow', 'Send now')}
             >
               <Send className="w-4 h-4 ml-0.5" />
@@ -767,7 +783,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
           aria-busy={isStarting}
           onPointerDown={beginPointerGesture}
           disabled={disabled || isStarting}
-          className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait"
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-sm touch-manipulation disabled:opacity-60 disabled:cursor-wait shrink-0"
           title={t('videoMemo.oneHandHint', 'Hold to record video · slide up to lock · slide left to cancel')}
         >
           <Video className="w-4 h-4 text-[var(--nova-text-secondary)] group-hover:text-[var(--nova-accent-color)] transition-colors" />

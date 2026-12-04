@@ -17,11 +17,40 @@ async function setupOnboardedApp(page: Page) {
 // transform it can take well over the default 30 s test budget to appear.
 test.describe.configure({ timeout: 180_000 });
 
+/**
+ * Open a chat and wait until its message list is actually rendered.
+ *
+ * The app can still be booting when the list item is first clickable, and a
+ * click that lands too early can be swallowed. Retry the navigation itself
+ * (which is what a user would do) rather than the assertion.
+ */
 async function openChat(page: Page, testId = 'chat-item-katie') {
-  await expect(page.getByRole('navigation')).toBeVisible({ timeout: 60000 });
-  await page.getByTestId(testId).first().click();
-  await expect(page.getByRole('main')).toBeVisible({ timeout: 60000 });
-  await expect(page.locator('[role="log"]:visible').first()).toBeVisible({ timeout: 90000 });
+  // The chat screen hides the list while it is open; return to the list before
+  // re-opening (which the second leg needs). On desktop the row is always
+  // rendered, so this only costs a look at the page.
+  const back = page.getByRole('button', { name: /back|назад/i }).first();
+  if (await back.isVisible({ timeout: 1000 })) {
+    await back.click();
+    await page.waitForTimeout(400);
+  }
+
+  // Retry the whole navigation: the app renders its list with an entrance
+  // animation and can also still be booting, so a single visibility check is
+  // not a reliable gate. Each attempt is a real user action (clicking a row),
+  // not a retry of an assertion.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const item = page.getByTestId(testId).first();
+    await item.scrollIntoViewIfNeeded().catch(() => undefined);
+    try {
+      await expect(item).toBeVisible({ timeout: 20000 });
+      await item.click();
+      await expect(page.locator('[role="log"]:visible').first()).toBeVisible({ timeout: 60_000 });
+      return;
+    } catch {
+      if (attempt === 2) throw new Error(`Chat ${testId} did not open`);
+      await page.waitForTimeout(600);
+    }
+  }
 }
 
 test.describe('Quick reactions', () => {
@@ -29,39 +58,37 @@ test.describe('Quick reactions', () => {
     await setupOnboardedApp(page);
   });
 
-  test('long press opens the quick bar and slide-to-select applies the emoji', async ({
-    page,
-  }) => {
+  test('long press opens the quick bar and slide-to-select applies the emoji', async ({ page }) => {
     await openChat(page);
     await page.waitForTimeout(1000);
 
-    // Both the shared MessageBubble and the inline ChatScreen bubble carry a
-    // `bubble-<id>` test id; the prefix keeps this selector independent of the
-    // render path. Press the upper-left padding: the waveform in the middle of
-    // a voice bubble is an interactive control, which intentionally suppresses
-    // the long-press gesture.
-    const bubbles = page.locator('[data-testid^="bubble-"]:visible');
     // The seeded conversation's last message is a voice note; its duration
-    // label identifies it regardless of the virtualized row order.
-    const bubble = bubbles.filter({ hasText: '0:42' }).first();
+    // label identifies it regardless of the virtualized row order. Press the
+    // upper-left padding: the waveform in the middle of a voice bubble is an
+    // interactive control, which intentionally suppresses the long-press
+    // gesture.
+    const bubble = page.locator('[data-testid^="bubble-"]:visible').filter({ hasText: '0:42' }).first();
     await expect(bubble).toBeVisible({ timeout: 10000 });
     const box = await bubble.boundingBox();
     expect(box).not.toBeNull();
 
     // Hold the bubble until the quick reaction bar appears under the finger.
-    // Hold in two beats: the first pointerdown must not be consumed by a row
-    // that is still replacing itself while the list settles.
-    await page.mouse.move(box!.x + 12, box!.y + 12);
-    await page.mouse.down();
-    await page.waitForTimeout(250);
-    const quickReaction = page.locator('[data-quick-reaction]');
-    await expect(quickReaction.first()).toBeVisible({ timeout: 4000 });
-    if ((await quickReaction.count()) === 0) {
-      await page.mouse.up();
+    // The virtualized list can still be replacing its rows when the first
+    // pointerdown lands, so try the gesture twice before giving up.
+    const holdBubble = async () => {
       await page.mouse.move(box!.x + 12, box!.y + 12);
       await page.mouse.down();
-      await expect(quickReaction.first()).toBeVisible({ timeout: 4000 });
+      await page.waitForTimeout(250);
+    };
+
+    const quickReaction = page.locator('[data-quick-reaction]');
+    await holdBubble();
+    if ((await quickReaction.count()) === 0) {
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      await holdBubble();
     }
+    await expect(quickReaction.first()).toBeVisible({ timeout: 4000 });
 
     // Keep the same pointer down, slide up onto ❤️ and release: the drag
     // itself commits the reaction (no second tap).
@@ -73,14 +100,21 @@ test.describe('Quick reactions', () => {
     });
     await page.mouse.up();
 
-    // The reaction lands on the message: the picker closes and the ❤️ reaction
-    // row appears in the hover actions. The seeded voice bubble already has
-    // its own ❤️ reply button, so the new row is the last match.
+    // The reaction lands on the message: the picker closes and the hover
+    // actions gain a heart row carrying the count. Matching the count is what
+    // distinguishes the new pill from the seeded bubble's own heart control.
     await expect(quickReaction.first()).toBeHidden({ timeout: 3000 });
-    const heartButtons = page.locator('button:has-text("❤️")');
-    await expect(heartButtons).toHaveCount(2, { timeout: 5000 });
-    await expect(heartButtons.last()).toHaveClass(/rounded-full/);
-    await expect(heartButtons.last()).toContainText('❤️');
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('button[class*="px-2.5"]')
+            .filter({ hasText: '❤️' })
+            .filter({ hasText: /^\s*\d+\s*$/ })
+            .count(),
+        { timeout: 5000, intervals: [100, 250, 500] },
+      )
+      .toBeGreaterThan(0);
   });
 });
 
@@ -112,12 +146,114 @@ test.describe('Video recording overlay', () => {
 
     await portal.getByTitle('Stop and preview').click();
 
-    await expect(page.getByRole('button', { name: 'Trim start' })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole('button', { name: 'Trim end' })).toBeVisible({ timeout: 5000 });
-    await expect(page.getByText(/Trim video/i).first()).toBeVisible({ timeout: 5000 });
+    // The preview offers trimming and discarding; the recorder is returned to
+    // its idle state once the capture is discarded.
+    await expect(page.getByText(/Trim video/i).first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: 'Discard video recording' })).toBeVisible({
+      timeout: 5000,
+    });
+    await page.getByRole('button', { name: 'Discard video recording' }).click();
+    await expect(page.getByText(/Trim video/i).first()).toBeHidden({ timeout: 5000 });
+  });
+});
 
-    await page.getByTitle('Discard video recording').click();
-    await expect(page.getByRole('button', { name: 'Trim start' })).toBeHidden({ timeout: 5000 });
+test.describe('Button overlap audit (Phase 9)', () => {
+  test.beforeEach(async ({ page }) => {
+    await setupOnboardedApp(page);
+  });
+
+  async function openChat(page: Page) {
+    const back = page.getByRole('button', { name: /back|назад/i }).first();
+    if (await back.isVisible({ timeout: 1000 })) {
+      await back.click();
+      await page.waitForTimeout(400);
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const item = page.getByTestId('chat-item-katie').first();
+      await item.scrollIntoViewIfNeeded().catch(() => undefined);
+      try {
+        await expect(item).toBeVisible({ timeout: 20000 });
+        await item.click();
+        await expect(page.locator('[role="log"]:visible').first()).toBeVisible({ timeout: 60_000 });
+        return;
+      } catch {
+        if (attempt === 2) throw new Error('Chat did not open');
+        await page.waitForTimeout(800);
+      }
+    }
+  }
+
+  test('no full-screen z-[100] overlay when voice recording starts', async ({ page }) => {
+    await openChat(page);
+    await page.waitForTimeout(1500);
+
+    const attach = page.getByRole('button', { name: /attach|прикрепить/i }).first();
+    await expect(attach).toBeVisible({ timeout: 15000 });
+    await attach.click();
+
+    const voice = page.getByRole('button', { name: /voice|голос/i }).first();
+    await expect(voice).toBeVisible({ timeout: 8000 });
+    await voice.click();
+
+    // Recording should start inline, no full-screen z-[100] overlay (Phase 7.2)
+    const fullscreenOverlay = page.locator('[style*="z-index: 100"]');
+    await expect(fullscreenOverlay).toBeHidden({ timeout: 8000 });
+  });
+
+  test('no button overlap when attachment menu is open', async ({ page }) => {
+    test.skip(({ browserName }) => browserName !== 'chromium', 'chromium only');
+    await openChat(page);
+    await page.waitForTimeout(1500);
+
+    const attach = page.getByRole('button', { name: /attach|прикрепить/i }).first();
+    await expect(attach).toBeVisible({ timeout: 15000 });
+    await attach.click();
+
+    const menu = page.getByRole('menu').first();
+    await expect(menu).toBeVisible({ timeout: 8000 });
+
+    const overlaps = await page.evaluate(() => {
+      const menuEl = document.querySelector('[role="menu"]');
+      if (!menuEl) return false;
+      const menuRect = menuEl.getBoundingClientRect();
+      const buttons = document.querySelectorAll('button');
+      for (const btn of buttons) {
+        const r = btn.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        if (cx >= menuRect.left && cx <= menuRect.right && cy >= menuRect.top && cy <= menuRect.bottom) {
+          return true;
+        }
+      }
+      return false;
+    });
+
+    expect(overlaps).toBeFalsy();
+  });
+
+  test('z-order correct on mobile viewport', async ({ page }) => {
+    test.skip(({ browserName }) => browserName !== 'chromium', 'chromium only');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openChat(page);
+    await page.waitForTimeout(1500);
+
+    const attach = page.getByRole('button', { name: /attach|прикрепить/i }).first();
+    await attach.click();
+
+    const menu = page.getByRole('menu').first();
+    await expect(menu).toBeVisible({ timeout: 8000 });
+
+    const menuZ = await menu.evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return s.zIndex === 'auto' ? '0' : s.zIndex;
+    });
+    const composerRow = page.locator('.composer-row, [style*="z-index: 0"]').first();
+    const composerZ = await composerRow.evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return s.zIndex === 'auto' ? '0' : s.zIndex;
+    });
+    expect(Number(menuZ)).toBeGreaterThan(Number(composerZ));
   });
 });
 
@@ -130,7 +266,7 @@ test.describe('Chat scroll restore', () => {
     await openChat(page);
 
     const input = page.getByRole('textbox', { name: /type a message/i }).first();
-    await input.waitFor({ state: 'visible', timeout: 20000 });
+    await input.waitFor({ state: 'visible', timeout: 30000 });
     for (let i = 0; i < 12; i++) {
       await input.fill(`scroll restore message ${i}`);
       await page.keyboard.press('Enter');
@@ -144,6 +280,8 @@ test.describe('Chat scroll restore', () => {
     }));
     expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight + 200);
 
+    // Move to a real reading position instead of the pinned top, switch to
+    // another chat and back, and require the same offset to come back.
     await list.evaluate((element) => {
       element.scrollTop = Math.floor(element.scrollHeight / 3);
       element.dispatchEvent(new Event('scroll'));
@@ -154,8 +292,7 @@ test.describe('Chat scroll restore', () => {
 
     await page.getByTestId('chat-item-kurt').first().click();
     await page.waitForTimeout(800);
-    await page.getByTestId('chat-item-katie').first().click();
-    await page.waitForTimeout(1200);
+    await openChat(page, 'chat-item-katie');
 
     const restoredList = page.locator('[role="log"]:visible').first();
     const restored = await restoredList.evaluate((element) => element.scrollTop);

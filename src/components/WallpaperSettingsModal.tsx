@@ -10,6 +10,7 @@ import { usePremium } from '../hooks/usePremium';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 
 interface WallpaperSettingsModalProps {
   isOpen: boolean;
@@ -71,8 +72,8 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[var(--nova-border-subtle)] pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
-              <Palette className="w-4 h-4" />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
               <Typography.Title size="sm" as="h3" id="wallpaper-modal-title" className="leading-tight">
@@ -97,7 +98,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
 
             <button
               onClick={onClose}
-              className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+              className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer`}
               title={t('wallpaper.closeAria', { defaultValue: 'Close menu' })}
             >
               <X className="w-4 h-4" />
@@ -105,8 +106,8 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
           </div>
         </div>
 
-        {/* Live Mini Preview with Chat Message Samples */}
-        <div className="relative rounded-2xl overflow-hidden border border-[var(--nova-border-subtle)] p-3 h-24 flex flex-col justify-between shadow-inner">
+        {/* Live Chat Preview with Interactive Scrolling */}
+        <div className="relative rounded-2xl overflow-hidden border border-[var(--nova-border-subtle)] p-3 h-36 flex flex-col justify-between shadow-inner">
           <DoodleBackground wallpaperId={currentWallpaper} intensity={localIntensity} />
 
           <div className="relative z-10 flex items-center justify-between">
@@ -123,17 +124,38 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
             </span>
           </div>
 
-          {/* Sample Chat Bubbles */}
-          <div className="relative z-10 space-y-1.5">
-            <div className="flex justify-start">
-              <div className="bg-[var(--nova-surface-raised)]/90 border border-white/[0.08] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 nova-caption shadow-sm max-w-[70%]">
+          {/* Interactive Chat Preview with Scroll */}
+          <div className="relative z-10 h-[140px] overflow-y-auto space-y-1.5 pr-1 no-scrollbar">
+            {/* Message 1 - Received */}
+            <div className="flex justify-start animate-in fade-in slide-in-from-left-2 duration-300">
+              <div className="bg-[var(--nova-surface-raised)]/90 border border-white/[0.08] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 nova-caption shadow-sm max-w-[75%]">
                 {t('wallpaper.sampleReceived', { defaultValue: 'Sounds good, let\'s meet at 7pm!' })}
               </div>
             </div>
-            <div className="flex justify-end">
-              <div className="bg-gradient-to-r from-[var(--nova-accent-color, ff521a)] to-[var(--nova-accent-color, ff3b00)] text-[var(--nova-on-accent)] rounded-[14px] rounded-br-[2px] px-2.5 py-1 nova-caption shadow-md shadow-[var(--nova-accent-color)]/20 flex items-center gap-1.5">
+            {/* Message 2 - Sent */}
+            <div className="flex justify-end animate-in fade-in slide-in-from-right-2 duration-300 delay-100">
+              <div className="bg-gradient-to-r from-[var(--nova-accent-color, ff521a)] to-[var(--nova-accent-color, ff3b00)] text-[var(--nova-on-accent)] rounded-[14px] rounded-br-[2px] px-2.5 py-1 nova-caption shadow-md shadow-[var(--nova-accent-color)]/20 flex items-center gap-1.5 max-w-[75%]">
                 <span>{t('wallpaper.sampleSent', { defaultValue: 'Deal! See you there 🙌' })}</span>
                 <CheckCheck2 className="w-3 h-3 text-[var(--nova-text-primary)]" />
+              </div>
+            </div>
+            {/* Message 3 - Received */}
+            <div className="flex justify-start animate-in fade-in slide-in-from-left-2 duration-300 delay-200">
+              <div className="bg-[var(--nova-surface-raised)]/90 border border-white/[0.08] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 nova-caption shadow-sm max-w-[75%]">
+                {t('wallpaper.sampleReceived2', { defaultValue: 'Perfect! Bring the dessert?' })}
+              </div>
+            </div>
+            {/* Message 4 - Sent */}
+            <div className="flex justify-end animate-in fade-in slide-in-from-right-2 duration-300 delay-300">
+              <div className="bg-gradient-to-r from-[var(--nova-accent-color, ff521a)] to-[var(--nova-accent-color, ff3b00)] text-[var(--nova-on-accent)] rounded-[14px] rounded-br-[2px] px-2.5 py-1 nova-caption shadow-md shadow-[var(--nova-accent-color)]/20 flex items-center gap-1.5 max-w-[75%]">
+                <span>{t('wallpaper.sampleSent2', { defaultValue: 'On it! 🍰' })}</span>
+                <CheckCheck2 className="w-3 h-3 text-[var(--nova-text-primary)]" />
+              </div>
+            </div>
+            {/* Message 5 - Received with image */}
+            <div className="flex justify-start animate-in fade-in slide-in-from-left-2 duration-300 delay-400">
+              <div className="bg-[var(--nova-surface-raised)]/90 border border-white/[0.08] text-[var(--nova-text-primary)] rounded-[14px] rounded-tl-[2px] px-2.5 py-1 nova-caption shadow-sm max-w-[75%]">
+                {t('wallpaper.sampleReceived3', { defaultValue: '📸 Photo' })}
               </div>
             </div>
           </div>

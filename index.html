@@ -14,6 +14,21 @@
     <link rel="icon" href="/icons/icon-dark.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64" />
     <link rel="apple-touch-icon" href="/icons/icon-dark.svg" />
+    
+    <!-- Resource Hints for Performance -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://mess.cvr.name" crossorigin />
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://mess.cvr.name" />
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-var.woff2" />
+    <link rel="preload" as="script" href="/src/main.tsx" />
+    
+    <!-- Prefetch Likely Next Pages -->
+    <link rel="prefetch" href="/src/components/ChatScreen.tsx" />
+    <link rel="prefetch" href="/src/components/ChannelScreen.tsx" />
+    <link rel="prefetch" href="/src/components/ProfileScreen.tsx" />
     <script>
       window.__novaErrs = [];
       window.addEventListener('error', function (e) {

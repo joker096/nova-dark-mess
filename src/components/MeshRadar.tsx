@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { IconActivity as Activity, IconGlobe as Globe, IconShieldExclamation as ShieldExclamation, IconLink as Link, IconMinus as Minus, IconPlus as Plus } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 
 export interface MeshNode {
   id: string;
@@ -55,148 +57,96 @@ const STATUS_COLORS: Record<string, string> = {
   connecting: '#3b82f6',
 };
 
+const STATUS_BADGE_COLORS: Record<string, string> = {
+  online: 'bg-[#10b981]',
+  offline: 'bg-[#6b7280]',
+  relaying: 'bg-[#f59e0b]',
+  connecting: 'bg-[#3b82f6]',
+};
+
 const LINK_COLORS: Record<string, string> = {
   active: '#10b981',
-  idle: '#94a3b8',
+  idle: '#f59e0b',
   blocked: '#ef4444',
 };
 
-const MIN_SCALE = 0.3;
+const SCALE_STEP = 0.3;
 const MAX_SCALE = 3;
-const SCALE_STEP = 0.25;
-
-const clampScale = (value: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(value * 4) / 4));
+const MIN_SCALE = 0.3;
 
 export const MeshRadar: React.FC<MeshRadarProps> = ({
   className = '',
-  nodes: propsNodes,
-  links: propsLinks,
-  autoAnimate = true,
+  nodes = DEFAULT_NODES,
+  links = DEFAULT_LINKS,
+  autoAnimate = false,
 }) => {
   const { t } = useLanguage();
-  const [nodes, setNodes] = useState<MeshNode[]>(propsNodes ?? DEFAULT_NODES);
-  const [links, setLinks] = useState<MeshLink[]>(propsLinks ?? DEFAULT_LINKS);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [hoveredLink, setHoveredLink] = useState<string | null>(null);
-  const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
-  const svgRef = useRef<SVGSVGElement>(null);
-  const animateRef = useRef<number | null>(null);
   const isDragging = useRef(false);
   const dragStart = useRef({ x: 0, y: 0 });
-  const dragPos = useRef({ x: 0, y: 0 });
 
   const stats = useMemo(() => {
     const online = nodes.filter((n) => n.status === 'online').length;
-    const relaying = nodes.filter((n) => n.status === 'relaying').length;
     const offline = nodes.filter((n) => n.status === 'offline').length;
+    const relaying = nodes.filter((n) => n.status === 'relaying').length;
     const connecting = nodes.filter((n) => n.status === 'connecting').length;
-    const activeLinks = links.filter((l) => l.status === 'active').length;
     const totalBps = links.reduce((sum, l) => sum + l.bytesPerSecond, 0);
-    return { online, relaying, offline, connecting, activeLinks, totalBps };
+    return { online, offline, relaying, connecting, totalBps };
   }, [nodes, links]);
 
-  useEffect(() => {
-    if (!autoAnimate) return;
-    animateRef.current = window.requestAnimationFrame(() => {
-      setNodes((prev) =>
-        prev.map((n) => ({
-          ...n,
-          latency: n.status === 'offline' ? 999 : Math.max(5, n.latency + Math.floor(Math.random() * 10) - 5),
-        }))
-      );
-      setLinks((prev) =>
-        prev.map((l) => ({
-          ...l,
-          bytesPerSecond: Math.max(0, l.bytesPerSecond + Math.floor(Math.random() * 500) - 250),
-        }))
-      );
+  const setViewScale = useCallback((newScale: number, centerX: number, centerY: number) => {
+    setView((prev) => {
+      const nextScale = Math.min(Math.max(newScale, MIN_SCALE), MAX_SCALE);
+      const scaleRatio = nextScale / prev.scale;
+      return {
+        scale: nextScale,
+        x: centerX - (centerX - prev.x) * scaleRatio,
+        y: centerY - (centerY - prev.y) * scaleRatio,
+      };
     });
-    return () => {
-      if (animateRef.current) window.cancelAnimationFrame(animateRef.current);
-    };
-  }, [autoAnimate]);
+  }, []);
 
-  const setViewScale = useCallback(
-    (nextScale: number, cx?: number, cy?: number) => {
-      const scale = clampScale(nextScale);
-      setView((prev) => {
-        if (cx === undefined || cy === undefined) {
-          return { scale, x: 0, y: 0 };
-        }
-        const worldX = (cx - prev.x) / prev.scale;
-        const worldY = (cy - prev.y) / prev.scale;
-        return { scale, x: cx - worldX * scale, y: cy - worldY * scale };
-      });
-    },
-    []
-  );
+  const handleWheel = useCallback((e: WheelEvent) => {
+    e.preventDefault();
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const centerX = e.clientX - rect.left;
+    const centerY = e.clientY - rect.top;
+    const delta = e.deltaY > 0 ? -SCALE_STEP : SCALE_STEP;
+    setViewScale(view.scale + delta, centerX, centerY);
+  }, [view.scale, setViewScale]);
 
-  const handleNodeClick = (id: string) => {
-    setSelectedNode(id === selectedNode ? null : id);
-  };
+  const handleDblClick = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const centerX = e.clientX - rect.left;
+    const centerY = e.clientY - rect.top;
+    setViewScale(1, centerX, centerY);
+    setView({ x: 0, y: 0 });
+  }, [setViewScale]);
 
-  const handleLinkMouseEnter = (id: string) => {
-    setHoveredLink(id);
-  };
-
-  const handleLinkMouseLeave = () => {
-    setHoveredLink(null);
-  };
-
-  const handleWheel = useCallback(
-    (e: React.WheelEvent<SVGSVGElement>) => {
-      e.preventDefault();
-      const svg = svgRef.current;
-      if (!svg) return;
-      const ctm = svg.getScreenCTM();
-      if (!ctm) return;
-      const pt = svg.createSVGPoint();
-      pt.x = e.clientX;
-      pt.y = e.clientY;
-      const svgP = pt.matrixTransform(ctm.inverse());
-      const delta = -e.deltaY * 0.001;
-      setViewScale(view.scale + delta, svgP.x, svgP.y);
-    },
-    [view.scale, setViewScale]
-  );
-
-  const handleDblClick = useCallback(
-    (e: React.MouseEvent<SVGSVGElement>) => {
-      e.preventDefault();
-      const svg = svgRef.current;
-      if (!svg) return;
-      const ctm = svg.getScreenCTM();
-      if (!ctm) return;
-      const pt = svg.createSVGPoint();
-      pt.x = e.clientX;
-      pt.y = e.clientY;
-      const svgP = pt.matrixTransform(ctm.inverse());
-      if (view.scale > 1) {
-        setView({ scale: 1, x: 0, y: 0 });
-      } else {
-        setViewScale(2, svgP.x, svgP.y);
-      }
-    },
-    [view.scale, setViewScale]
-  );
-
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0) return;
+  const handlePointerDown = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     isDragging.current = true;
     dragStart.current = { x: e.clientX, y: e.clientY };
-    dragPos.current = { x: view.x, y: view.y };
-    (e.target as Element).setPointerCapture(e.pointerId);
-  };
+    (e.target as SVGSVGElement).setPointerCapture(e.pointerId);
+  }, []);
 
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+  const handlePointerMove = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     if (!isDragging.current) return;
-    const next = {
-      x: dragPos.current.x + e.clientX - dragStart.current.x,
-      y: dragPos.current.y + e.clientY - dragStart.current.y,
-    };
-    dragPos.current = next;
-    setView((prev) => ({ ...prev, x: next.x, y: next.y }));
-  };
+    const dx = e.clientX - dragStart.current.x;
+    const dy = e.clientY - dragStart.current.y;
+    setView((prev) => ({
+      ...prev,
+      x: prev.x + dx / prev.scale,
+      y: prev.y + dy / prev.scale,
+    }));
+    dragStart.current = { x: e.clientX, y: e.clientY };
+  }, []);
 
   const handlePointerUp = () => {
     isDragging.current = false;
@@ -205,9 +155,37 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
   const selectedNodeData = nodes.find((n) => n.id === selectedNode);
   const hoveredLinkData = links.find((l) => l.id === hoveredLink);
 
+  const handleLinkMouseEnter = useCallback((linkId: string) => {
+    setHoveredLink(linkId);
+  }, []);
+
+  const handleLinkMouseLeave = useCallback(() => {
+    setHoveredLink(null);
+  }, []);
+
+  const handleNodeClick = useCallback((nodeId: string) => {
+    setSelectedNode(selectedNode === nodeId ? null : nodeId);
+  }, []);
+
+  const setView = useCallback((nextView: { x: number; y: number; scale: number } | ((prev: { x: number; y: number; scale: number }) => { x: number; y: number; scale: number })) => {
+    setView(nextView);
+  }, []);
+
+  const handleLinkMouseEnterWrapper = useCallback((linkId: string) => {
+    setHoveredLink(linkId);
+  }, []);
+
+  const handleLinkMouseLeaveWrapper = useCallback(() => {
+    setHoveredLink(null);
+  }, []);
+
+  const handleNodeClickWrapper = useCallback((nodeId: string) => {
+    setSelectedNode(selectedNode === nodeId ? null : nodeId);
+  }, []);
+
   return (
     <section
-      className={`relative w-full h-[600px] rounded-2xl bg-[#0b0c10] border border-white/10 shadow-2xl shadow-black/80 overflow-hidden ${className}`}
+      className={'relative w-full h-[600px] rounded-2xl bg-[#0b0c10] border border-white/10 shadow-2xl shadow-black/80 overflow-hidden ' + className}
     >
       {/* Header */}
       <div className="absolute inset-x-0 top-0 z-30 px-6 py-4 bg-[#12131c]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between">
@@ -219,50 +197,46 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setViewScale(view.scale - SCALE_STEP, 400, 300)}
-            disabled={view.scale <= MIN_SCALE}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-              view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
-            }"
-            title={t('common.zoomOut') || 'Zoom out'}
+            onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
+            disabled={view.scale >= MAX_SCALE}
+            className={TOUCH_TARGET.base + ' rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not_allowed ' + (view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20')}
+            title={t('common.zoomIn') || 'Zoom in'}
           >
-            <Minus className="w-3 h-3" />
+            <Plus className="w-3 h-3" />
           </button>
           <button
             type="button"
             onClick={() => setView({ scale: 1, x: 0, y: 0 })}
-            className="w-11 h-11 rounded-full flex items-center justify-center nova-caption font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20"
+            className={COMPOSER_BUTTON.base + ' rounded-full flex items-center justify-center nova-caption font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20'}
             title={t('common.zoomReset') || 'Reset zoom'}
           >
             {Math.round(view.scale * 100)}%
           </button>
           <button
             type="button"
-            onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
-            disabled={view.scale >= MAX_SCALE}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-              view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
-            }"
-            title={t('common.zoomIn') || 'Zoom in'}
+            onClick={() => setViewScale(view.scale - SCALE_STEP, 400, 300)}
+            disabled={view.scale <= MIN_SCALE}
+            className={TOUCH_TARGET.base + ' rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not_allowed ' + (view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20')}
+            title={t('common.zoomOut') || 'Zoom out'}
           >
-            <Plus className="w-3 h-3" />
+            <Minus className="w-3 h-3" />
           </button>
         </div>
         <div className="flex items-center gap-4 nova-caption text-[#8c919d]">
           <div className="flex items-center gap-1">
-            <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.online}]`} />{' '}
+            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.online} />{' '}
             <span data-testid="mesh-radar-online-count">{stats.online} {t('common.online')}</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.relaying}]`} />{' '}
+            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.relaying} />{' '}
             <span data-testid="mesh-radar-relaying-count">{stats.relaying} {t('meshMap.relaying') || 'relaying'}</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.offline}]`} />{' '}
+            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.offline} />{' '}
             <span data-testid="mesh-radar-offline-count">{stats.offline} {t('common.offline')}</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className={`w-2 h-2 rounded-full bg-[${STATUS_COLORS.connecting}]`} />{' '}
+            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.connecting} />{' '}
             <span data-testid="mesh-radar-connecting-count">{stats.connecting} {t('common.connecting') || 'connecting'}</span>
           </div>
         </div>
@@ -278,9 +252,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
         <svg
           ref={svgRef}
-          className={`w-full h-full transition-transform duration-150 ease-out ${
-            view.scale > 1 ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
+          className="w-full h-full transition-transform duration-150 ease-out " + (view.scale > 1 ? 'cursor-grabbing' : 'cursor-grab')
           viewBox="0 0 800 600"
           preserveAspectRatio="xMidYMid meet"
           onWheel={handleWheel}
@@ -305,7 +277,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             </filter>
           </defs>
 
-          <g transform={`translate(${view.x}px, ${view.y}px) scale(${view.scale})`}>
+          <g transform={'translate(' + view.x + 'px, ' + view.y + 'px) scale(' + view.scale + ')'}>
             {/* Links (connections) */}
             <g className="links-layer">
               {links.map((link) => {
@@ -330,8 +302,8 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                     strokeWidth={isActive ? 2 : 1.5}
                     strokeDasharray={link.status === 'idle' ? '4 4' : link.status === 'blocked' ? '8 4' : '0'}
                     className="transition-all duration-200 cursor-pointer"
-                    onMouseEnter={() => handleLinkMouseEnter(link.id)}
-                    onMouseLeave={handleLinkMouseLeave}
+                    onMouseEnter={handleLinkMouseEnterWrapper}
+                    onMouseLeave={handleLinkMouseLeaveWrapper}
                     onClick={() => {
                       setSelectedNode(link.from === selectedNode ? null : link.from);
                     }}
@@ -340,7 +312,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                       <animateMotion
                         dur="2s"
                         repeatCount="indefinite"
-                        path={`M ${fromNode.x} ${fromNode.y} L ${toNode.x} ${toNode.y}`}
+                        path={'M ' + fromNode.x + ' ' + fromNode.y + ' L ' + toNode.x + ' ' + toNode.y}
                       />
                     )}
                   </line>
@@ -358,7 +330,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                   <g
                     key={node.id}
                     className="cursor-pointer transition-all duration-200"
-                    onClick={() => handleNodeClick(node.id)}
+                    onClick={handleNodeClickWrapper}
                   >
                     <circle
                       cx={node.x}
@@ -392,9 +364,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                     )}
                     <foreignObject x={node.x - 60} y={node.y + 18} width="120" height="24">
                       <div
-                        className={`nova-caption font-medium whitespace-nowrap ${
-                          node.status === 'offline' ? 'text-[#6b7280]' : 'text-white'
-                        }`}
+                        className="nova-caption font-medium whitespace-nowrap " + (node.status === 'offline' ? 'text-[#6b7280]' : 'text-white')
                         data-testid={node.isLocal ? 'mesh-radar-local-node' : node.id === 'node-1' ? 'mesh-radar-node-alpha' : undefined}
                       >
                         {node.label}
@@ -416,56 +386,51 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                 <rect
                   x={20}
                   y={20}
-                  width={260}
-                  height={140}
+                  width={220}
+                  height={120}
+                  rx={8}
                   fill="#12131c"
                   stroke="rgba(255,255,255,0.1)"
-                  strokeWidth="1"
-                  rx="8"
+                  strokeWidth={1}
                 />
-                <text x={36} y={42} fill="var(--nova-accent-color,#ff4e18)" fontSize="11" fontWeight="bold">
-                  {t('meshMap.selectedNode') || 'Selected Node'}
-                </text>
-                <text x={36} y={60} fill="#ffffff" fontSize="13" fontWeight="semibold">
+                <text x={30} y={45} fill="white" fontSize="14" fontWeight="bold">
                   {selectedNodeData.label}
                 </text>
-                <text x={36} y={78} fill="#8c919d" fontSize="11">
-                  {t('common.id')}: {selectedNodeData.id}
+                <text x={30} y={65} fill="#8c919d" fontSize="11">
+                  {t('meshMap.status')}: {selectedNodeData.status}
                 </text>
-                <text x={36} y={94} fill="#8c919d" fontSize="11">
-                  {t('common.status')}: {selectedNodeData.status}
+                <text x={30} y={80} fill="#8c919d" fontSize="11">
+                  {t('meshMap.hops')}: {selectedNodeData.hops} • {t('meshMap.latency')}: {selectedNodeData.latency}ms
                 </text>
-                <text x={36} y={112} fill="#8c919d" fontSize="11">
-                  {selectedNodeData.hops} {t('common.hops') || 'hops'} • {selectedNodeData.latency}ms {t('common.latency') || 'latency'}
+                <text x={30} y={95} fill="#8c919d" fontSize="11">
+                  {t('meshMap.rtt')}: {selectedNodeData.latency * 2}ms
                 </text>
-                <text x={36} y={130} fill="#8c919d" fontSize="11">
-                  {selectedNodeData.isLocal ? (t('common.localDevice') || 'Local device') : (t('common.remoteMeshPeer') || 'Remote mesh peer')}
+                <text x={30} y={110} fill="#8c919d" fontSize="11">
+                  {t('meshMap.bandwidth')}: {Math.round((links.find(l => l.from === selectedNodeData.id || l.to === selectedNodeData.id)?.bytesPerSecond || 0) / 1000)} KB/s
                 </text>
               </g>
             )}
 
+            {/* Hovered link info */}
             {hoveredLinkData && (
               <g className="info-overlay">
                 <rect
-                  x={520}
+                  x={500}
                   y={20}
-                  width={260}
-                  height={100}
+                  width={280}
+                  height={80}
+                  rx={8}
                   fill="#12131c"
                   stroke="rgba(255,255,255,0.1)"
-                  strokeWidth="1"
-                  rx="8"
+                  strokeWidth={1}
                 />
-                <text x={536} y={42} fill={LINK_COLORS[hoveredLinkData.status]} fontSize="11" fontWeight="bold">
-                  {t('meshMap.linkStatus') || 'Link Status'}
+                <text x={510} y={45} fill="white" fontSize="14" fontWeight="bold">
+                  {t('meshMap.linkStatus')}: {hoveredLinkData.status}
                 </text>
-                <text x={536} y={60} fill="#ffffff" fontSize="13" fontWeight="semibold">
-                  {hoveredLinkData.status.toUpperCase()}
+                <text x={510} y={65} fill="#8c919d" fontSize="11">
+                  {t('meshMap.latency')}: {hoveredLinkData.latency}ms
                 </text>
-                <text x={536} y={78} fill="#8c919d" fontSize="11">
-                  {t('common.latency')}: {hoveredLinkData.latency}ms
-                </text>
-                <text x={536} y={94} fill="#8c919d" fontSize="11">
+                <text x={510} y={80} fill="#8c919d" fontSize="11">
                   {t('channel.statsThroughput')}: {Math.round(hoveredLinkData.bytesPerSecond / 1000)} KB/s
                 </text>
               </g>
@@ -506,21 +471,4 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
 
 MeshRadar.displayName = 'MeshRadar';
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+export default MeshRadar;

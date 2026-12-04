@@ -3,6 +3,7 @@ import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
 import { IconX as X, IconUserPlus as UserPlus, IconCrown as Crown, IconUserX as UserX, IconSend as Send, IconKey as Key, IconTrash as TrashX, IconVolumeOff as VolumeX, IconVolume2 as Volume2, IconClock as Clock, IconUsers as Users, IconRefresh as Refresh, IconCopy as Copy, IconSearch as Search, IconList as List, IconActivity as Activity, IconPlus as Plus, IconPin as Pin, IconLock as Lock, IconEdit as Edit } from '@tabler/icons-react';
@@ -900,7 +901,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                   key={member.memberId}
                   className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
                 >
-                  <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     {member.avatar ? (
                       <LazyMedia src={member.avatar} alt="" className="w-full h-full rounded-full object-cover" />
                     ) : (
@@ -1147,7 +1148,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 if (log.length === 0) {
                   return (
                     <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] nova-caption">
-                      <Activity className="w-11 h-11 mb-2 text-[var(--nova-text-muted)]/50" />
+                      <Activity className="${ICON_SIZE.lg} mb-2 text-[var(--nova-text-muted)]/50" />
                       {t('group.adminLogEmpty')}
                     </div>
                   );
@@ -1217,7 +1218,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             <div className="space-y-2 max-h-[50vh] overflow-y-auto">
               {topics.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] nova-caption">
-                  <List className="w-11 h-11 mb-2 text-[var(--nova-text-muted)]/30" />
+                  <List className="${ICON_SIZE.lg} mb-2 text-[var(--nova-text-muted)]/30" />
                   {t('group.noTopics')}
                   <p className="text-xs mt-1">{t('group.noTopicsDesc')}</p>
                 </div>
@@ -1229,8 +1230,8 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        {topic.icon && (
-                          <div className="w-11 h-11 rounded-lg flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: topic.color + '20', color: topic.color }}>
+                         {topic.icon && (
+                           <div className="${TOUCH_TARGET.base} rounded-lg flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: topic.color + '20', color: topic.color }}>
                             {topic.icon}
                           </div>
                         )}
@@ -1337,7 +1338,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                         key={color}
                         type="button"
                         onClick={() => setNewTopicColor(color)}
-                        className={`w-11 h-11 rounded-lg transition cursor-pointer ${newTopicColor === color ? 'ring-2 ring-[var(--nova-accent-color)] ring-offset-2 ring-offset-[var(--nova-surface-raised)]' : ''}`}
+                        className={`${TOUCH_TARGET.base} rounded-lg transition cursor-pointer ${newTopicColor === color ? 'ring-2 ring-[var(--nova-accent-color)] ring-offset-2 ring-offset-[var(--nova-surface-raised)]' : ''}`}
                         style={{ backgroundColor: color }}
                       />
                     ))}

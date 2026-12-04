@@ -7,6 +7,7 @@ import {
   SettingsTile,
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
+import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import { IconDatabase as DatabaseIcon, IconFileText as FileTextIcon, IconUpload as UploadIcon, IconDownload as DownloadIcon, IconCloud as CloudIcon, IconAlertTriangle as AlertTriangleIcon, IconTrashX as TrashXIcon, IconKey as KeyIcon, IconCopy as CopyIcon, IconLoader as LoaderIcon, IconBrandChrome as ChromeIcon, IconPhoto as ImageIcon, IconDatabase as DatabaseIcon2, IconBox as BoxIcon, IconChevronRight as ChevronRightIcon, IconSparkles as Sparkles, IconWifi as WifiIcon, IconSignal5g as SignalIcon, IconPlane as RoamingIcon, IconPhoto as PhotoIcon, IconVideo as VideoIcon, IconFile as FileIcon, IconMicrophone as MicIcon, IconVideo as VideoNoteIcon, IconX as XIcon, IconRefresh as RefreshIcon } from '@tabler/icons-react';
 import { downloadMyDataExport } from '../../../lib/dataExport';
 import { createPortal } from 'react-dom';
@@ -43,7 +44,7 @@ const AutoDownloadMediaType: React.FC<{
 
   return (
     <div className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-[var(--nova-overlay-weak)]/50 transition">
-      <div className="w-11 h-11 rounded-lg flex items-center justify-center bg-[var(--nova-surface-raised)]/50 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]">
+      <div className="${TOUCH_TARGET.base} rounded-lg flex items-center justify-center bg-[var(--nova-surface-raised)]/50 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)]">
         {MEDIA_TYPE_ICONS[mediaType]}
       </div>
       <Typography.Caption className="text-[var(--nova-text-secondary)] text-center px-1 leading-tight">

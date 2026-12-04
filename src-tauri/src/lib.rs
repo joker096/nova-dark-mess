@@ -26,6 +26,48 @@ fn update_tray_badge(app: &tauri::AppHandle, count: u32) {
   }
 }
 
+/// Update tray menu items dynamically
+#[cfg(desktop)]
+fn update_tray_menu(app: &tauri::AppHandle, app_locked: bool, muted: bool, disappearing: bool) {
+  if let Some(tray) = app.tray_by_id("nova-tray") {
+    if let Some(menu) = tray.menu() {
+      let _ = menu.update_item("toggle_lock", |item| {
+        let _ = item.set_text(if app_locked { "Unlock App" } else { "Lock App" });
+      });
+      let _ = menu.update_item("toggle_mute", |item| {
+        let _ = item.set_text(if muted { "Unmute Notifications" } else { "Mute Notifications" });
+      });
+      let _ = menu.update_item("toggle_disappearing", |item| {
+        let _ = item.set_text(if disappearing { "Disable Disappearing" } else { "Enable Disappearing" });
+      });
+    }
+  }
+}
+
+/// Set tray icon based on app state
+#[cfg(desktop)]
+fn set_tray_icon_state(app: &tauri::AppHandle, state: TrayIconState) {
+  if let Some(tray) = app.tray_by_id("nova-tray") {
+    let tooltip = match state {
+      TrayIconState::Normal => "Nova Dark Messenger",
+      TrayIconState::Locked => "Nova Dark Messenger (Locked)",
+      TrayIconState::Muted => "Nova Dark Messenger (Muted)",
+      TrayIconState::Offline => "Nova Dark Messenger (Offline)",
+    };
+    let _ = tray.set_tooltip(Some(tooltip));
+  }
+}
+
+#[derive(Clone, Copy, serde::Deserialize)]
+#[cfg(desktop)]
+#[serde(rename_all = "snake_case")]
+enum TrayIconState {
+  Normal,
+  Locked,
+  Muted,
+  Offline,
+}
+
 /// Send a native OS notification
 #[cfg(desktop)]
 fn send_notification(app: &tauri::AppHandle, title: &str, body: &str) {
@@ -48,6 +90,50 @@ fn set_unread_count(app: tauri::AppHandle, count: u32) {
 #[tauri::command]
 fn send_native_notification(app: tauri::AppHandle, title: String, body: String) {
   send_notification(&app, &title, &body);
+}
+
+/// Update tray menu state from frontend
+#[cfg(desktop)]
+#[tauri::command]
+fn update_tray_menu_state(
+  app: tauri::AppHandle, 
+  app_locked: bool, 
+  muted: bool, 
+  disappearing: bool
+) {
+  update_tray_menu(&app, app_locked, muted, disappearing);
+}
+
+/// Set tray icon state from frontend
+#[cfg(desktop)]
+#[tauri::command]
+fn set_tray_icon_state_cmd(app: tauri::AppHandle, state: TrayIconState) {
+  set_tray_icon_state(&app, state);
+}
+
+/// Show window from tray (called via invoke)
+#[cfg(desktop)]
+#[tauri::command]
+fn show_window(app: tauri::AppHandle) {
+  show_main_window(&app);
+}
+
+/// Hide window to tray (called via invoke)
+#[cfg(desktop)]
+#[tauri::command]
+fn hide_window(app: tauri::AppHandle) {
+  if let Some(window) = app.get_webview_window("main") {
+    let _ = window.hide();
+  }
+}
+
+/// Minimize window to tray (called via invoke)
+#[cfg(desktop)]
+#[tauri::command]
+fn minimize_window(app: tauri::AppHandle) {
+  if let Some(window) = app.get_webview_window("main") {
+    let _ = window.minimize();
+  }
 }
 
 /// Window state for persistence
@@ -113,25 +199,362 @@ fn set_unread_count(_app: tauri::AppHandle, _count: u32) {}
 #[tauri::command]
 fn send_native_notification(_app: tauri::AppHandle, _title: String, _body: String) {}
 
-/// Revoke a channel subscriber (called via invoke)
-#[tauri::command]
-async fn channel_revoke_subscriber(
-  app: tauri::AppHandle,
-  channel_id: String,
-  fingerprint: String,
-  rotate: bool,
-) -> Result<(), String> {
-  use tauri::{Emitter, Manager};
-  let window = app.get_webview_window("main").ok_or("No main window")?;
-  
-  // Emit event to trigger the revocation in the frontend
-  window.emit("channel:revoke:subscriber", serde_json::json!({
-    "channelId": channel_id,
-    "fingerprint": fingerprint,
-    "rotate": rotate,
-  })).map_err(|e| e.to_string())?;
-  
-  Ok(())
+// Android-specific Tauri commands
+#[cfg(target_os = "android")]
+mod android {
+    use tauri::{AppHandle, Manager};
+
+    /// Show a chat bubble (chat head) for the given chat
+    #[tauri::command]
+    pub async fn show_bubble(
+        app: AppHandle,
+        chat_id: String,
+        chat_name: String,
+        avatar_uri: Option<String>,
+        unread_count: u32,
+    ) -> Result<(), String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use jni::sys::{jboolean, jint, jlong};
+        use tauri_runtime::RuntimeHandle;
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let class_name = "com/messanger/e2e/BubbleService";
+            let service_class = match env.find_class(class_name) {
+                Ok(c) => c,
+                Err(_) => {
+                    log::warn!("BubbleService class not found");
+                    return;
+                }
+            };
+
+            let action_show = "com.messanger.e2e.action.SHOW_BUBBLE";
+            let action_str = env.new_string(action_show).unwrap();
+            let intent = env.new_object(
+                "android/content/Intent",
+                "(Landroid/content/Context;Ljava/lang/Class;)V",
+                &[JValue::Object(&context), JValue::Object(&service_class.into())],
+            ).unwrap();
+
+            // Set action
+            let _ = env.call_method(&intent, "setAction", "(Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&action_str)]);
+
+            // Add extras
+            let chat_id_str = env.new_string(&chat_id).unwrap();
+            let _ = env.call_method(&intent, "putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&env.new_string("chat_id").unwrap()), JValue::Object(&chat_id_str)]);
+
+            let chat_name_str = env.new_string(&chat_name).unwrap();
+            let _ = env.call_method(&intent, "putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&env.new_string("chat_name").unwrap()), JValue::Object(&chat_name_str)]);
+
+            if let Some(avatar) = avatar_uri {
+                let avatar_str = env.new_string(&avatar).unwrap();
+                let _ = env.call_method(&intent, "putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&env.new_string("avatar_uri").unwrap()), JValue::Object(&avatar_str)]);
+            }
+
+            let _ = env.call_method(&intent, "putExtra", "(Ljava/lang/String;I)Landroid/content/Intent;", &[JValue::Object(&env.new_string("unread_count").unwrap()), JValue::Int(unread_count as jint)]);
+
+            // Start the service
+            let _ = env.call_method(&context, "startForegroundService", "(Landroid/content/Intent;)Landroid/content/ComponentName;", &[JValue::Object(&intent)]);
+        });
+
+        Ok(())
+    }
+
+    /// Hide the active chat bubble
+    #[tauri::command]
+    pub async fn hide_bubble(app: AppHandle, chat_id: Option<String>) -> Result<(), String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let class_name = "com/messanger/e2e/BubbleService";
+            let service_class = match env.find_class(class_name) {
+                Ok(c) => c,
+                Err(_) => {
+                    log::warn!("BubbleService class not found");
+                    return;
+                }
+            };
+
+            let action_hide = "com.messanger.e2e.action.HIDE_BUBBLE";
+            let action_str = env.new_string(action_hide).unwrap();
+            let intent = env.new_object(
+                "android/content/Intent",
+                "(Landroid/content/Context;Ljava/lang/Class;)V",
+                &[JValue::Object(&context), JValue::Object(&service_class.into())],
+            ).unwrap();
+
+            let _ = env.call_method(&intent, "setAction", "(Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&action_str)]);
+
+            if let Some(chat_id) = chat_id {
+                let chat_id_str = env.new_string(&chat_id).unwrap();
+                let _ = env.call_method(&intent, "putExtra", "(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&env.new_string("chat_id").unwrap()), JValue::Object(&chat_id_str)]);
+            }
+
+            let _ = env.call_method(&context, "startService", "(Landroid/content/Intent;)Landroid/content/ComponentName;", &[JValue::Object(&intent)]);
+        });
+
+        Ok(())
+    }
+
+    /// Update the unread count badge on the bubble
+    #[tauri::command]
+    pub async fn update_bubble_badge(app: AppHandle, count: u32) -> Result<(), String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let class_name = "com/messanger/e2e/BubbleService";
+            let service_class = match env.find_class(class_name) {
+                Ok(c) => c,
+                Err(_) => return,
+            };
+
+            let action_update = "com.messanger.e2e.action.UPDATE_BUBBLE";
+            let action_str = env.new_string(action_update).unwrap();
+            let intent = env.new_object(
+                "android/content/Intent",
+                "(Landroid/content/Context;Ljava/lang/Class;)V",
+                &[JValue::Object(&context), JValue::Object(&service_class.into())],
+            ).unwrap();
+
+            let _ = env.call_method(&intent, "setAction", "(Ljava/lang/String;)Landroid/content/Intent;", &[JValue::Object(&action_str)]);
+            let _ = env.call_method(&intent, "putExtra", "(Ljava/lang/String;I)Landroid/content/Intent;", &[JValue::Object(&env.new_string("unread_count").unwrap()), JValue::Int(count as i32)]);
+
+            let _ = env.call_method(&context, "startService", "(Landroid/content/Intent;)Landroid/content/ComponentName;", &[JValue::Object(&intent)]);
+        });
+
+        Ok(())
+    }
+
+    /// Check if overlay permission is granted (required for bubbles)
+    #[tauri::command]
+    pub async fn check_overlay_permission(app: AppHandle) -> Result<bool, String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let result = std::sync::Arc::new(std::sync::Mutex::new(false));
+        let result_clone = result.clone();
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let settings_class = match env.find_class("android/provider/Settings") {
+                Ok(c) => c,
+                Err(_) => return,
+            };
+
+            let can_draw = env.call_static_method(
+                &settings_class,
+                "canDrawOverlays",
+                "(Landroid/content/Context;)Z",
+                &[JValue::Object(&context)]
+            ).unwrap().z().unwrap();
+
+            *result_clone.lock().unwrap() = can_draw;
+        });
+
+        Ok(*result.lock().unwrap())
+    }
+
+    /// Request overlay permission for bubbles
+    #[tauri::command]
+    pub async fn request_overlay_permission(app: AppHandle) -> Result<(), String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let settings_class = match env.find_class("android/provider/Settings") {
+                Ok(c) => c,
+                Err(_) => return,
+            };
+
+            let action = env.new_string("android.settings.action.MANAGE_OVERLAY_PERMISSION").unwrap();
+            let package_name = env.call_method(&context, "getPackageName", "()Ljava/lang/String;", &[]).unwrap().l().unwrap();
+            let package_str: String = env.get_string(&package_name.into()).unwrap().into();
+            let package = env.new_string(&format!("package:{}", package_str)).unwrap();
+            let uri = env.call_static_method(
+                "android/net/Uri",
+                "parse",
+                "(Ljava/lang/String;)Landroid/net/Uri;",
+                &[JValue::Object(&package)]
+            ).unwrap().l().unwrap();
+
+            let intent = env.new_object(
+                "android/content/Intent",
+                "(Ljava/lang/String;Landroid/net/Uri;)V",
+                &[JValue::Object(&action), JValue::Object(&uri)],
+            ).unwrap();
+
+            let _ = env.call_method(&intent, "addFlags", "(I)Landroid/content/Intent;", &[JValue::Int(0x10000000)]); // FLAG_ACTIVITY_NEW_TASK
+            let _ = env.call_method(&context, "startActivity", "(Landroid/content/Intent;)V", &[JValue::Object(&intent)]);
+        });
+
+        Ok(())
+    }
+
+    /// Set bubbles enabled/disabled
+    #[tauri::command]
+    pub async fn set_bubbles_enabled(app: AppHandle, enabled: bool) -> Result<(), String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let prefs = env.call_method(
+                &context,
+                "getSharedPreferences",
+                "(Ljava/lang/String;I)Landroid/content/SharedPreferences;",
+                &[JValue::Object(&env.new_string("nova_bubbles").unwrap()), JValue::Int(0)]
+            ).unwrap().l().unwrap();
+
+            let editor = env.call_method(&prefs, "edit", "()Landroid/content/SharedPreferences$Editor;", &[]).unwrap().l().unwrap();
+            let _ = env.call_method(&editor, "putBoolean", "(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;", &[JValue::Object(&env.new_string("bubbles_enabled").unwrap()), JValue::Bool(if enabled { 1 } else { 0 })]);
+            let _ = env.call_method(&editor, "apply", "()V", &[]);
+
+            if !enabled {
+                let service_class = match env.find_class("com/messanger/e2e/BubbleService") {
+                    Ok(c) => c,
+                    Err(_) => return,
+                };
+                let intent = env.new_object(
+                    "android/content/Intent",
+                    "(Landroid/content/Context;Ljava/lang/Class;)V",
+                    &[JValue::Object(&context), JValue::Object(&service_class.into())],
+                ).unwrap();
+                let _ = env.call_method(&context, "stopService", "(Landroid/content/Intent;)Z", &[JValue::Object(&intent)]);
+            }
+        });
+
+        Ok(())
+    }
+
+    /// Update quick settings tile state
+    #[tauri::command]
+    pub async fn update_quick_settings_tile(
+        app: AppHandle,
+        tile_type: String, // "disappearing" | "app_lock" | "mute"
+        enabled: bool,
+        timer_seconds: Option<u32>,
+    ) -> Result<(), String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let prefs = env.call_method(
+                &context,
+                "getSharedPreferences",
+                "(Ljava/lang/String;I)Landroid/content/SharedPreferences;",
+                &[JValue::Object(&env.new_string("nova_quick_settings").unwrap()), JValue::Int(0)]
+            ).unwrap().l().unwrap();
+
+            let editor = env.call_method(&prefs, "edit", "()Landroid/content/SharedPreferences$Editor;", &[]).unwrap().l().unwrap();
+
+            match tile_type.as_str() {
+                "disappearing" => {
+                    let _ = env.call_method(&editor, "putBoolean", "(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;", &[JValue::Object(&env.new_string("disappearing_enabled").unwrap()), JValue::Bool(if enabled { 1 } else { 0 })]);
+                    if let Some(timer) = timer_seconds {
+                        let _ = env.call_method(&editor, "putInt", "(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;", &[JValue::Object(&env.new_string("disappearing_timer_seconds").unwrap()), JValue::Int(timer as i32)]);
+                    }
+                }
+                "app_lock" => {
+                    let _ = env.call_method(&editor, "putBoolean", "(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;", &[JValue::Object(&env.new_string("app_lock_enabled").unwrap()), JValue::Bool(if enabled { 1 } else { 0 })]);
+                }
+                "mute" => {
+                    let _ = env.call_method(&editor, "putBoolean", "(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;", &[JValue::Object(&env.new_string("mute_notifications").unwrap()), JValue::Bool(if enabled { 1 } else { 0 })]);
+                }
+                _ => {}
+            }
+
+            let _ = env.call_method(&editor, "apply", "()V", &[]);
+
+            // Broadcast to refresh tile
+            let action = env.new_string("com.messanger.e2e.action.REFRESH_QUICK_SETTINGS_TILE").unwrap();
+            let intent = env.new_object("android/content/Intent", "(Ljava/lang/String;)V", &[JValue::Object(&action)]).unwrap();
+            let _ = env.call_method(&context, "sendBroadcast", "(Landroid/content/Intent;)V", &[JValue::Object(&intent)]);
+        });
+
+        Ok(())
+    }
+
+    /// Get pending share data from ShareTargetActivity
+    #[tauri::command]
+    pub async fn get_pending_share(app: AppHandle) -> Result<Option<serde_json::Value>, String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let result = std::sync::Arc::new(std::sync::Mutex::new(None::<String>));
+        let result_clone = result.clone();
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let prefs = env.call_method(
+                &context,
+                "getSharedPreferences",
+                "(Ljava/lang/String;I)Landroid/content/SharedPreferences;",
+                &[JValue::Object(&env.new_string("nova_share_target").unwrap()), JValue::Int(0)]
+            ).unwrap().l().unwrap();
+
+            let json = env.call_method(&prefs, "getString", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", &[
+                JValue::Object(&env.new_string("pending_share_data").unwrap()),
+                JValue::Object(&env.new_string("").unwrap())
+            ]).unwrap().l().unwrap();
+
+            let json_str: String = env.get_string(&json.into()).unwrap().into();
+            if !json_str.is_empty() {
+                *result_clone.lock().unwrap() = Some(json_str);
+                // Clear after reading
+                let editor = env.call_method(&prefs, "edit", "()Landroid/content/SharedPreferences$Editor;", &[]).unwrap().l().unwrap();
+                let _ = env.call_method(&editor, "remove", "(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;", &[JValue::Object(&env.new_string("pending_share_data").unwrap())]);
+                let _ = env.call_method(&editor, "apply", "()V", &[]);
+            }
+        });
+
+        let json_str = result.lock().unwrap().take();
+        if let Some(json) = json_str {
+            Ok(Some(serde_json::from_str(&json).unwrap_or(serde_json::json!({}))))
+        } else {
+            Ok(None)
+        }
+    }
+
+    /// Clear pending share data
+    #[tauri::command]
+    pub async fn clear_pending_share(app: AppHandle) -> Result<(), String> {
+        use jni::objects::{JClass, JObject, JString, JValue};
+        use tauri_runtime::RuntimeHandle;
+
+        let _ = app.runtime_handle().run_on_android_context(move |env, context, _webview| {
+            let prefs = env.call_method(
+                &context,
+                "getSharedPreferences",
+                "(Ljava/lang/String;I)Landroid/content/SharedPreferences;",
+                &[JValue::Object(&env.new_string("nova_share_target").unwrap()), JValue::Int(0)]
+            ).unwrap().l().unwrap();
+
+            let editor = env.call_method(&prefs, "edit", "()Landroid/content/SharedPreferences$Editor;", &[]).unwrap().l().unwrap();
+            let _ = env.call_method(&editor, "remove", "(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;", &[JValue::Object(&env.new_string("pending_share_data").unwrap())]);
+            let _ = env.call_method(&editor, "apply", "()V", &[]);
+        });
+
+        Ok(())
+    }
+
+    /// Revoke channel subscriber
+    #[tauri::command]
+    pub async fn channel_revoke_subscriber(
+        app: AppHandle,
+        channel_id: String,
+        fingerprint: String,
+        rotate: bool,
+    ) -> Result<(), String> {
+        use tauri::{Emitter, Manager};
+        let window = app.get_webview_window("main").ok_or("No main window")?;
+        
+        // Emit event to trigger the revocation in the frontend
+        window.emit("channel:revoke:subscriber", serde_json::json!({
+            "channelId": channel_id,
+            "fingerprint": fingerprint,
+            "rotate": rotate,
+        })).map_err(|e| e.to_string())?;
+        
+        Ok(())
+    }
 }
 
 /// Rotate channel epoch (called via invoke)
@@ -272,11 +695,42 @@ pub fn run() {
           push::get_push_token,
           set_unread_count,
           send_native_notification,
-          channel_revoke_subscriber,
           channel_rotate_epoch,
           show_chat_context_menu,
           show_message_context_menu,
           show_app_context_menu,
+          // Desktop-specific commands
+          #[cfg(desktop)]
+          update_tray_menu_state,
+          #[cfg(desktop)]
+          set_tray_icon_state_cmd,
+          #[cfg(desktop)]
+          show_window,
+          #[cfg(desktop)]
+          hide_window,
+          #[cfg(desktop)]
+          minimize_window,
+          // Android-specific commands
+          #[cfg(target_os = "android")]
+          android::show_bubble,
+          #[cfg(target_os = "android")]
+          android::hide_bubble,
+          #[cfg(target_os = "android")]
+          android::update_bubble_badge,
+          #[cfg(target_os = "android")]
+          android::check_overlay_permission,
+          #[cfg(target_os = "android")]
+          android::request_overlay_permission,
+          #[cfg(target_os = "android")]
+          android::set_bubbles_enabled,
+          #[cfg(target_os = "android")]
+          android::update_quick_settings_tile,
+          #[cfg(target_os = "android")]
+          android::get_pending_share,
+          #[cfg(target_os = "android")]
+          android::clear_pending_share,
+          #[cfg(target_os = "android")]
+          android::channel_revoke_subscriber,
       ])
       .on_permission_request(|_, kind| match kind {
         tauri::webview::PermissionKind::Camera
@@ -330,13 +784,31 @@ pub fn run() {
       // channel grant loop keeps polling while the window is hidden.
       #[cfg(desktop)]
       {
-        use tauri::{Emitter, Manager, menu::{Menu, MenuItem}, tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}};
+        use tauri::{Emitter, Manager, menu::{Menu, MenuItem, PredefinedMenuItem}, tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}};
 
         let show = MenuItem::with_id(app, "show", "Show Nova", true, None::<&str>)?;
         let new_chat = MenuItem::with_id(app, "new_chat", "New Chat", true, Some("CmdOrCtrl+N"))?;
+        let new_private_chat = MenuItem::with_id(app, "new_private_chat", "New Private Chat", true, Some("CmdOrCtrl+Shift+N"))?;
         let settings = MenuItem::with_id(app, "settings", "Settings", true, Some("CmdOrCtrl+,"))?;
+        let toggle_lock = MenuItem::with_id(app, "toggle_lock", "Lock App", true, Some("CmdOrCtrl+L"))?;
+        let toggle_mute = MenuItem::with_id(app, "toggle_mute", "Mute Notifications", true, Some("CmdOrCtrl+M"))?;
+        let toggle_disappearing = MenuItem::with_id(app, "toggle_disappearing", "Enable Disappearing", true, Some("CmdOrCtrl+D"))?;
+        let separator1 = PredefinedMenuItem::separator(app)?;
+        let separator2 = PredefinedMenuItem::separator(app)?;
         let quit = MenuItem::with_id(app, "quit", "Quit Nova", true, None::<&str>)?;
-        let menu = Menu::with_items(app, &[&show, &new_chat, &settings, &quit])?;
+        
+        let menu = Menu::with_items(app, &[
+          &show, 
+          &new_chat, 
+          &new_private_chat, 
+          &settings, 
+          &separator1,
+          &toggle_lock, 
+          &toggle_mute, 
+          &toggle_disappearing, 
+          &separator2, 
+          &quit
+        ])?;
 
         let mut tray = TrayIconBuilder::with_id("nova-tray")
           .menu(&menu)
@@ -350,11 +822,32 @@ pub fn run() {
               }
               show_main_window(app);
             }
+            "new_private_chat" => {
+              if let Some(window) = app.get_webview_window("main") {
+                let _ = window.emit("new-private-chat", ());
+              }
+              show_main_window(app);
+            }
             "settings" => {
               if let Some(window) = app.get_webview_window("main") {
                 let _ = window.emit("open-settings", ());
               }
               show_main_window(app);
+            }
+            "toggle_lock" => {
+              if let Some(window) = app.get_webview_window("main") {
+                let _ = window.emit("toggle-app-lock", ());
+              }
+            }
+            "toggle_mute" => {
+              if let Some(window) = app.get_webview_window("main") {
+                let _ = window.emit("toggle-mute", ());
+              }
+            }
+            "toggle_disappearing" => {
+              if let Some(window) = app.get_webview_window("main") {
+                let _ = window.emit("toggle-disappearing", ());
+              }
             }
             "quit" => app.exit(0),
             _ => {}
