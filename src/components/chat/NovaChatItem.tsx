@@ -4,6 +4,7 @@ import { triggerHaptic } from '../../lib/ui/haptics';
 import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical, IconCheck as Check } from '@tabler/icons-react';
 import { NovaTooltip } from '../../lib/ui';
 import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 import { useLanguage } from '../../context/LanguageContext';
 import type { ChatItem } from '../../types/messenger';
 
@@ -611,7 +612,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('delete')}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto" aria-label={t('actions.delete')}
+            className="${TOUCH_TARGET.base} rounded-full bg-red-500/20 hover:bg-red-500/30 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer active:bg-red-500/40 pointer-events-auto" aria-label={t('actions.delete')}
           >
             <Trash className="w-4 h-4" />
           </button>
@@ -627,7 +628,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
           <button
             type="button"
             onClick={() => handleSwipeActionClick('markRead')}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 flex items-center justify-center text-emerald-400 hover:text-emerald-300 transition cursor-pointer active:bg-emerald-500/40 pointer-events-auto" aria-label={t('actions.markRead', { defaultValue: 'Mark as read' })}
+            className="${TOUCH_TARGET.base} rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 flex items-center justify-center text-emerald-400 hover:text-emerald-300 transition cursor-pointer active:bg-emerald-500/40 pointer-events-auto" aria-label={t('actions.markRead', { defaultValue: 'Mark as read' })}
           >
             <Check className="w-4 h-4" />
           </button>

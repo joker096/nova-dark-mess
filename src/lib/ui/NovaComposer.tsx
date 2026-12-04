@@ -7,6 +7,7 @@ import {
   useImperativeHandle } from 'react';
 import { IconPaperclip as Paperclip, IconSend as Send, IconMicrophone as Mic, IconX as X, IconChevronDown as ChevronDown, IconMoodSmile as MoodSmile } from '@tabler/icons-react';
 import { COMPOSER_BUTTON } from './composerSizes';
+import { TOUCH_TARGET } from './designTokens';
 
 interface NovaComposerHandle {
   focus: () => void;
@@ -220,7 +221,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                     onChange(value + emoji);
                     textareaRef.current?.focus();
                   }}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full text-2xl bg-[var(--nova-surface-raised)] hover:scale-110 transition-transform"
+                  className="${TOUCH_TARGET.base} rounded-full text-2xl bg-[var(--nova-surface-raised)] hover:scale-110 transition-transform"
                   aria-label={emoji}
                 >
                   {emoji}

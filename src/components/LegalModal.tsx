@@ -6,7 +6,6 @@ import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { TOUCH_TARGET } from '../lib/ui/designTokens';
-import { TOUCH_TARGET } from '../lib/ui/designTokens';
 
 interface LegalModalProps {
   docId: LegalDocId;

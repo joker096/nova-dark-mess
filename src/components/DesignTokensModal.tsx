@@ -5,6 +5,7 @@ import { sanitizeHtml } from '../lib/security/sanitize';
 import { ScrollableRow } from '../lib/ui/ScrollableRow';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void }> = ({
   isOpen,
@@ -183,8 +184,8 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
         {/* Header */}
         <div className="p-5 border-b border-white/10 flex items-center justify-between bg-[#15161f]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)] flex items-center justify-center text-white shadow-lg shadow-[var(--nova-accent-color)]/30 shrink-0">
-              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
+            <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color)] flex items-center justify-center text-white shadow-lg shadow-[var(--nova-accent-color)]/30 shrink-0">
+              <Sparkles className="${ICON_SIZE.lg}" />
             </div>
             <div>
               <h2 className="text-base md:text-lg font-bold text-white flex items-center gap-2">
@@ -251,7 +252,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
           {activeTab === 'repo' && (
             <div className="space-y-6">
               <div className="p-4 bg-[#181922] border border-white/10 rounded-2xl flex items-start gap-3">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0 mt-0.5">
                   <FileCode2 className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="text-xs text-[#a0a5b2] space-y-1">
@@ -348,10 +349,10 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
                       className="bg-[#181920] border border-white/5 p-3 rounded-2xl flex flex-col justify-between"
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <div
-                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-white/10 shadow-sm shrink-0"
-                          style={{ backgroundColor: tok.hex }}
-                        />
+                         <div
+                           className="${TOUCH_TARGET.base} rounded-xl border border-white/10 shadow-sm shrink-0"
+                           style={{ backgroundColor: tok.hex }}
+                         />
                         <div>
                           <div className="text-xs font-semibold text-white">{tok.label}</div>
                           <div className="text-[11px] font-mono text-[var(--nova-accent-color)]">{tok.hex}</div>

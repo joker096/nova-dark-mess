@@ -4,7 +4,6 @@ import { NovaModal } from '../lib/ui/NovaModal';
 import { LocationData } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
-import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 interface LocationPickerModalProps {
   isOpen: boolean;

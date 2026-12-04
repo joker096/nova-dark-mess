@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { Typography } from '../../lib/ui';
+import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 import { IconBell as Bell, IconX as X, IconCheck as Check, IconTrash as Trash, IconMailOpened as MailOpen, IconEye as Eye } from '@tabler/icons-react';
 import {
   loadReactionNotifications,

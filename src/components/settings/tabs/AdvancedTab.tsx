@@ -5,6 +5,7 @@ import { useSecurity } from '../../../hooks/useSecurity';
 import type { ScreenId } from '../../../types/navigation';
 import { SettingsSection, SettingsTile } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
+import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as LockIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconMapPin as MapPinIcon, IconBug as BugIcon, IconTrashX as TrashXIcon, IconShieldOff as ShieldOffIcon, IconShieldCheck as ShieldCheckIcon, IconFingerprint as FingerprintIcon, IconEye as EyeIcon, IconEyeOff as EyeOffIcon, IconX as XIcon, IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconFileText as FileTextIcon, IconTrash as TrashIcon, IconChartBar as ChartBarIcon, IconMoodHappy as EmojiIcon, IconMoodPlus as SmilePlus, IconFile as DocumentIcon } from '@tabler/icons-react';
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences, type LocalAdPreferences } from '../../../lib/ads/localAds';
@@ -296,7 +297,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             </div>
           ) : bots.length === 0 ? (
             <div className="text-center py-4">
-              <BugIcon className="w-10 h-10 sm:w-11 sm:h-11 mx-auto text-[var(--nova-text-muted)]" />
+              <BugIcon className="${ICON_SIZE.base} mx-auto text-[var(--nova-text-muted)]" />
               <Typography.Caption className="mt-2">
                 {t('bot.noBotsInstalled')}
               </Typography.Caption>
@@ -327,7 +328,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             <div className="mt-4 p-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 animate-in slide-in-from-bottom-2">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     <BugIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>

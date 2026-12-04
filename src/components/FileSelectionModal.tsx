@@ -13,7 +13,6 @@ import { ModalOverlay } from './ModalOverlay';
 import { Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
-import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { DocumentAttachment } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';
 import { useLanguage } from '../context/LanguageContext';

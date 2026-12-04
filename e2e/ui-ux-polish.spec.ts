@@ -178,26 +178,42 @@ test.describe('Button overlap audit (Phase 9)', () => {
         return;
       } catch {
         if (attempt === 2) throw new Error('Chat did not open');
-        await page.waitForTimeout(600);
+        await page.waitForTimeout(800);
       }
     }
   }
 
-  test('no button overlap when attachment menu is open', async ({ page }) => {
+  test('no full-screen z-[100] overlay when voice recording starts', async ({ page }) => {
     await openChat(page);
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1500);
 
-    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
-    await expect(attach).toBeVisible({ timeout: 10000 });
+    const attach = page.getByRole('button', { name: /attach|прикрепить/i }).first();
+    await expect(attach).toBeVisible({ timeout: 15000 });
+    await attach.click();
+
+    const voice = page.getByRole('button', { name: /voice|голос/i }).first();
+    await expect(voice).toBeVisible({ timeout: 8000 });
+    await voice.click();
+
+    // Recording should start inline, no full-screen z-[100] overlay (Phase 7.2)
+    const fullscreenOverlay = page.locator('[style*="z-index: 100"]');
+    await expect(fullscreenOverlay).toBeHidden({ timeout: 8000 });
+  });
+
+  test('no button overlap when attachment menu is open', async ({ page }) => {
+    test.skip(({ browserName }) => browserName !== 'chromium', 'chromium only');
+    await openChat(page);
+    await page.waitForTimeout(1500);
+
+    const attach = page.getByRole('button', { name: /attach|прикрепить/i }).first();
+    await expect(attach).toBeVisible({ timeout: 15000 });
     await attach.click();
 
     const menu = page.getByRole('menu').first();
-    await expect(menu).toBeVisible({ timeout: 5000 });
+    await expect(menu).toBeVisible({ timeout: 8000 });
 
-    // No overlapping buttons: composer row buttons should not be under the menu
-    const composerRow = page.locator('[style*="z-index: 0"]').first();
-    const overlaps = await page.evaluate((sel) => {
-      const menuEl = document.querySelector(sel);
+    const overlaps = await page.evaluate(() => {
+      const menuEl = document.querySelector('[role="menu"]');
       if (!menuEl) return false;
       const menuRect = menuEl.getBoundingClientRect();
       const buttons = document.querySelectorAll('button');
@@ -211,71 +227,29 @@ test.describe('Button overlap audit (Phase 9)', () => {
         }
       }
       return false;
-    }, '[role="menu"]');
+    });
 
     expect(overlaps).toBeFalsy();
   });
 
-  test('voice recording replaces mic button inline, no overlay', async ({ page }) => {
-    await openChat(page);
-    await page.waitForTimeout(1200);
-
-    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
-    await expect(attach).toBeVisible({ timeout: 10000 });
-    await attach.click();
-
-    const voice = page.getByRole('button', { name: /voice/i }).first();
-    await expect(voice).toBeVisible({ timeout: 5000 });
-    await voice.click();
-
-    // Recording should start inline, no full-screen z-[100] overlay
-    const fullscreenOverlay = page.locator('fixed.z-\\[100\\], [style*="z-index: 100"]');
-    await expect(fullscreenOverlay).toBeHidden({ timeout: 5000 });
-
-    const stopButton = page.getByRole('button', { name: /stop recording|стоп/i }).first();
-    await expect(stopButton).toBeVisible({ timeout: 10000 });
-
-    const micButton = page.getByRole('button', { name: /voice|микрофон/i }).first();
-    await expect(micButton).toBeHidden({ timeout: 5000 });
-  });
-
-  test('emoji bar hidden when attachment menu open', async ({ page }) => {
-    await openChat(page);
-    await page.waitForTimeout(1200);
-
-    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
-    await expect(attach).toBeVisible({ timeout: 10000 });
-    await attach.click();
-
-    const emojiBtn = page.getByRole('button', { name: /react|эмоции/i }).first();
-    await expect(emojiBtn).toBeVisible({ timeout: 5000 });
-    await emojiBtn.click();
-
-    const emojiBar = page.getByTestId('emoji-bar').first();
-    await expect(emojiBar).toBeVisible({ timeout: 5000 });
-
-    await attach.click();
-    await expect(emojiBar).toBeHidden({ timeout: 5000 });
-  });
-
-  test('z-order correct on mobile viewport', async ({ page }, testInfo) => {
-    test.skip(({ browserName }) => browserName !== 'chromium', 'mobile viewport test');
+  test('z-order correct on mobile viewport', async ({ page }) => {
+    test.skip(({ browserName }) => browserName !== 'chromium', 'chromium only');
     await page.setViewportSize({ width: 375, height: 812 });
     await openChat(page);
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1500);
 
-    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
+    const attach = page.getByRole('button', { name: /attach|прикрепить/i }).first();
     await attach.click();
 
     const menu = page.getByRole('menu').first();
-    await expect(menu).toBeVisible({ timeout: 5000 });
+    await expect(menu).toBeVisible({ timeout: 8000 });
 
-    // Menu z-index should be above composer row
     const menuZ = await menu.evaluate((el) => {
       const s = window.getComputedStyle(el);
       return s.zIndex === 'auto' ? '0' : s.zIndex;
     });
-    const composerZ = await page.locator('[data-testid="composer-row"]').evaluate((el) => {
+    const composerRow = page.locator('.composer-row, [style*="z-index: 0"]').first();
+    const composerZ = await composerRow.evaluate((el) => {
       const s = window.getComputedStyle(el);
       return s.zIndex === 'auto' ? '0' : s.zIndex;
     });

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 import {
   IconArrowBackUp as Reply,
   IconCheck as Check,
@@ -155,7 +156,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
         <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/20 transition">
           <button
             type="button"
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg active:scale-90 transition shrink-0"
+            className="${TOUCH_TARGET.base} rounded-full bg-white/90 flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg active:scale-90 transition shrink-0"
             aria-label="Play video"
           >
             <Play className="w-5 h-5 fill-current ml-0.5" />

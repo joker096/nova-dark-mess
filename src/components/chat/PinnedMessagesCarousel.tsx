@@ -3,6 +3,7 @@ import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconP
 import { ChatMessage } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 import { LazyMedia } from '../LazyMedia';
+import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 
 interface PinnedMessagesCarouselProps {
   isPinnedCarouselOpen: boolean;
@@ -96,7 +97,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
             >
               <div className="flex items-start gap-2.5 min-w-0 flex-1">
                 {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden shrink-0 border border-white/10">
+                  <div className="${TOUCH_TARGET.base} rounded-lg overflow-hidden shrink-0 border border-white/10">
                     <LazyMedia
                       src={currentPinnedMsg.images[0]!}
                       alt=""
@@ -104,11 +105,11 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                     />
                   </div>
                 ) : currentPinnedMsg.voiceNote ? (
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                     <Mic className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 ) : (
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[#252836] border border-white/5 flex items-center justify-center text-xs font-bold text-white/80 shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-lg bg-[#252836] border border-white/5 flex items-center justify-center text-xs font-bold text-white/80 shrink-0">
                     {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                   </div>
                 )}

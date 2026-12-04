@@ -15,7 +15,6 @@ import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard, saveTextFile, type TextSaveOutcome } from '../lib/ui/download';
 import { Typography } from '../lib/ui';
 import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
-import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 interface OnboardingWizardProps {
   onDone: () => void;
