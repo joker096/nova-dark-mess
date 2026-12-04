@@ -4,6 +4,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 
 export type RepeatFrequency = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -84,7 +86,7 @@ export const ScheduleMessageModal: React.FC<ScheduleMessageModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--nova-border-color)] pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+            <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
