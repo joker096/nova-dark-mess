@@ -18,7 +18,7 @@ await page.addInitScript(() => {
   localStorage.setItem('nova_font_size', 'medium');
 });
 
-await page.goto('http://localhost:3000/');
+await page.goto(process.env.QA_URL || 'http://localhost:3000/');
 await page.waitForTimeout(10000);
 
 const before = await page.evaluate(() => ({

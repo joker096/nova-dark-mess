@@ -13,7 +13,7 @@ import {
   createOfflineIndicator,
   createInstallPrompt,
   createUpdateNotification,
-} from './pwaManager';
+} from '../pwa/pwaManager';
 
 describe('PWA Manager', () => {
   beforeEach(() => {

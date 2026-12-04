@@ -1270,7 +1270,7 @@ return () => {
               setActiveChatId('katie');
               setCurrentScreen('chat');
             }}
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
                 isDesktopChatActive
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
@@ -1278,7 +1278,7 @@ return () => {
             title={t('common.chats')}
             aria-label={t('common.chats')}
           >
-            <MessageSquare className="w-5 h-5" />
+            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
             {isDesktopChatActive && <span className="absolute inset-0 rounded-2xl bg-[var(--nova-accent-color)]/10" aria-hidden="true" />}
             {totalUnreadChats > 0 && (
               <NovaBadge value={totalUnreadChats} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
@@ -1294,7 +1294,7 @@ return () => {
           <NovaTooltip label={t('common.channels')}>
           <button
             onClick={() => openChannel()}
-              className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
               isDesktopChannelActive
                 ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
@@ -1302,7 +1302,7 @@ return () => {
             title={t('common.channels')}
             aria-label={t('common.channels')}
           >
-            <Radio className={`w-5 h-5 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+            <Radio className={`w-5 h-5 sm:w-6 sm:h-6 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
             {totalUnreadChannels > 0 && (
               <NovaBadge value={totalUnreadChannels} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
             )}
@@ -1315,11 +1315,11 @@ return () => {
           {/* Folders tab */}
           <button
             onClick={() => foldersRef.current?.openFolderModal()}
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
             title={t('folders')}
             aria-label={t('folders')}
           >
-            <Folder className="w-5 h-5" />
+            <Folder className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
 
@@ -1327,15 +1327,15 @@ return () => {
           <NovaTooltip label={t('common.contacts')}>
           <button
             onClick={() => navigate('contacts')}
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-              isDesktopContactsActive
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
-            }`}
+              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+                isDesktopContactsActive
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                  : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
+              }`}
             title={t('common.contacts')}
             aria-label={t('common.contacts')}
           >
-            <Users className={`w-5 h-5 ${isDesktopContactsActive ? 'fill-[var(--nova-text-on-accent)]' : ''}`} />
+            <Users className={`w-5 h-5 sm:w-6 sm:h-6 ${isDesktopContactsActive ? 'fill-[var(--nova-text-on-accent)]' : ''}`} />
             {totalUnreadContacts > 0 && (
               <NovaBadge value={totalUnreadContacts} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
             )}
@@ -1348,17 +1348,17 @@ return () => {
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
             onClick={() => setIsSettingsOpen(true)}
-            className="w-11 h-11 rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
             title={t('settings.title')}
             aria-label={t('settings.title')}
           >
-            <Settings className="w-5 h-5" />
+            <Settings className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
           {/* User Avatar with Status indicator */}
           <button
             onClick={() => openProfile(account.id)}
-            className="w-11 h-11 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
             aria-label={`${account.displayName} (Online)`}
           >

@@ -11,7 +11,7 @@ import { isTauri } from './lib/utils/platform';
 import { initAccessibility } from './lib/accessibility/a11y';
 import { LiveRegionProvider } from './lib/accessibility';
 import { initMemoryManager, initBuiltinCaches } from './lib/performance/memoryManager';
-import { initPWA } from './lib/performance/pwaManager';
+import { initPWA } from './lib/pwa/pwaManager';
 import { initPerformanceMonitor } from './lib/performance/performanceMonitor';
 import './index.css';
 import i18n, { loadLanguage } from './i18n';

@@ -85,7 +85,7 @@ export {
   createOfflineIndicator,
   createInstallPrompt,
   createUpdateNotification,
-} from './pwaManager';
+} from '../pwa/pwaManager';
 
 // Performance Monitor
 export {

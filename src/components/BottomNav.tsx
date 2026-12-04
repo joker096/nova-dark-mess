@@ -11,6 +11,7 @@ import {
   readFabSide,
   saveFabSide,
   type FabSide} from '../lib/ui/appearance';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 
 interface BottomNavProps {
   activeTab: BottomTab;
@@ -409,7 +410,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 }}
               >
                 <span className="relative inline-flex items-center justify-center">
-                  <tab.icon className={`w-5 h-5 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
+                  <tab.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${isActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
                   {tab.unread > 0 && (
                     <span className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] nova-caption font-bold leading-none tabular-nums flex items-center justify-center shadow-sm">
                       {tab.unread > 99 ? '99+' : tab.unread}
@@ -440,7 +441,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={handleFabClick}
-          className={`w-12 h-12 rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
+          className={`${COMPOSER_BUTTON.base} rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
             isFabMenuOpen
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/50 rotate-45'
               : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/40'

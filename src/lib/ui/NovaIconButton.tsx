@@ -30,21 +30,21 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
 }
 
 const SIZES: Record<IconButtonSize, string> = {
-  32: 'w-11 h-11 min-h-[44px]',
-  36: 'w-11 h-11 min-h-[44px]',
-  44: 'w-11 h-11 min-h-[44px]',
+  32: 'w-10 h-10 sm:w-11 sm:h-11 min-h-[44px]',
+  36: 'w-10 h-10 sm:w-11 sm:h-11 min-h-[44px]',
+  44: 'w-10 h-10 sm:w-11 sm:h-11 min-h-[44px]',
 };
 
 const ICON_SIZES: Record<IconButtonSize, string> = {
-  32: 'w-4 h-4',
-  36: 'w-5 h-5',
-  44: 'w-5 h-5',
+  32: 'w-4 h-4 sm:w-5 sm:h-5',
+  36: 'w-4 h-4 sm:w-5 sm:h-5',
+  44: 'w-5 h-5 sm:w-6 sm:h-6',
 };
 
 const ICON_WRAPPERS: Record<IconButtonSize, string> = {
-  32: '[&>svg]:w-4 [&>svg]:h-4',
-  36: '[&>svg]:w-5 [&>svg]:h-5',
-  44: '[&>svg]:w-5 [&>svg]:h-5',
+  32: '[&>svg]:w-4 [&>svg]:h-4 [&>svg]:sm:w-5 [&>svg]:sm:h-5',
+  36: '[&>svg]:w-4 [&>svg]:h-4 [&>svg]:sm:w-5 [&>svg]:sm:h-5',
+  44: '[&>svg]:w-5 [&>svg]:h-5 [&>svg]:sm:w-6 [&>svg]:sm:h-6',
 };
 
 const VARIANTS: Record<IconButtonVariant, string> = {
