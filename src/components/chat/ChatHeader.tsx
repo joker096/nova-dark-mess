@@ -363,18 +363,20 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       ) : (
         /* STANDARD TELEGRAM-STYLE CHAT HEADER */
         <>
-          {/* Mobile back button */}
-          <NovaIconButton
-            label={t('a11y.backToChats')}
-            icon={<ArrowLeft />}
-            size={36}
-            variant="ghost"
-            className="lg:hidden shrink-0"
-            onClick={onBack}
-          />
+          {/* Left group: Back button + Avatar/Profile */}
+          <div className="flex items-center gap-2 lg:gap-2.5 min-w-0 flex-1">
+            {/* Mobile back button */}
+            <NovaIconButton
+              label={t('a11y.backToChats')}
+              icon={<ArrowLeft />}
+              size={36}
+              variant="ghost"
+              className="lg:hidden shrink-0"
+              onClick={onBack}
+            />
 
-          {/* Avatar + Left-aligned 2-line identity stack */}
-          <div className={`flex items-center gap-2.5 min-w-0 flex-1 ${avatarPosition === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
+            {/* Avatar + Left-aligned 2-line identity stack */}
+            <div className={`flex items-center gap-2.5 min-w-0 flex-1 ${avatarPosition === 'left' ? 'flex-row' : 'flex-row-reverse'}`}>
             {avatarPosition === 'left' && (
               <button
                 type="button"
