@@ -153,11 +153,23 @@ export interface ChatItem {
   members?: string[];
 }
 
+export interface TranscriptionSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
 export interface VoiceNoteData {
   duration: string;
   durationSeconds: number;
   waveform: number[];
   audioUrl?: string;
+  /** Transcription text (if available) */
+  transcription?: string;
+  /** Per-word timestamps for karaoke highlight */
+  transcriptionSegments?: TranscriptionSegment[];
+  /** Language of transcription */
+  transcriptionLanguage?: string;
 }
 
 export interface VideoNoteData {

@@ -2184,9 +2184,32 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // inserts day separators ("Today", "Yesterday", DD.MM.YYYY). In search
   // mode grouping is disabled so every match keeps its full context.
   type ChatRenderItem =
-    | { type: 'message'; msg: ChatMessage; groupStart: boolean }
+    | { type: 'message'; msg: ChatMessage; groupStart: boolean; groupEnd: boolean }
     | { type: 'date'; label: string }
     | { type: 'unread'; label: string };
+
+  // Compute Telegram-style bubble border radius classes based on group position
+  const getBubbleRadius = (isMine: boolean, groupStart: boolean, groupEnd: boolean): string => {
+    const tailSide = isMine ? 'br' : 'bl';
+    const otherSide = isMine ? 'bl' : 'br';
+    const tailRadius = 'rounded-[4px]';
+    const fullRadius = 'rounded-[20px]';
+
+    if (groupStart && groupEnd) {
+      // Single message in group - full rounding with tail
+      return `${fullRadius} ${tailRadius}`;
+    }
+    if (groupStart) {
+      // First message in group - top rounded, tail on bottom
+      return `rounded-t-${fullRadius} rounded-${tailSide}-${tailRadius}`;
+    }
+    if (groupEnd) {
+      // Last message in group - bottom rounded with tail
+      return `rounded-b-${fullRadius} rounded-${tailSide}-${tailRadius}`;
+    }
+    // Middle message - no tail, flat top/bottom
+    return `rounded-t-none rounded-b-none rounded-${otherSide}-${fullRadius}`;
+  };
 
   // First message the contact sent that hasn't been read yet. Everything from
   // that point on (inclusive) is "new" for this session and gets an unread
@@ -2230,7 +2253,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     let prevDateKey: string | null = null;
     let unreadDividerShown = !firstUnreadId;
 
-    for (const msg of list) {
+    for (let i = 0; i < list.length; i++) {
+      const msg = list[i];
       const ts = msg.createdAt ?? Date.parse(msg.time);
       const dateKey = Number.isFinite(ts) ? `${new Date(ts).getFullYear()}-${new Date(ts).getMonth()}-${new Date(ts).getDate()}` : null;
 
@@ -2245,7 +2269,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       }
 
       const groupStart = prevSender !== msg.senderId;
-      items.push({ type: 'message', msg, groupStart });
+      const nextMsg = list[i + 1];
+      const groupEnd = nextMsg ? nextMsg.senderId !== msg.senderId : true;
+      items.push({ type: 'message', msg, groupStart, groupEnd });
       prevSender = msg.senderId;
     }
 
@@ -3154,7 +3180,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const dx = e.clientX - pointerStartPosRef.current.x;
     const dy = e.clientY - pointerStartPosRef.current.y;
 
-    // Detect horizontal swipe to the right
+    // Detect horizontal swipe to the right (reply)
     if (dx > 8 && Math.abs(dx) > Math.abs(dy)) {
       if (longPressTimerRef.current) {
         clearTimeout(longPressTimerRef.current);
@@ -3169,6 +3195,32 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       setSwipingMsgId(msg.id);
       swipeOffsetRef.current = dampedOffset;
       setSwipeOffset(dampedOffset);
+
+      // Trigger threshold haptic when crossing 42px
+      if (dampedOffset >= 42 && !swipeTriggeredRef.current) {
+        swipeTriggeredRef.current = true;
+        if (typeof navigator !== 'undefined' && navigator.vibrate) {
+          navigator.vibrate(35);
+        }
+      } else if (dampedOffset < 42 && swipeTriggeredRef.current) {
+        swipeTriggeredRef.current = false;
+      }
+    }
+    // Detect horizontal swipe to the left (pin)
+    else if (dx < -8 && Math.abs(dx) > Math.abs(dy)) {
+      if (longPressTimerRef.current) {
+        clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
+
+      isDraggingRef.current = true;
+      const maxOffset = 76;
+      const dampedOffset = Math.min(maxOffset, Math.max(0, -dx * 0.58));
+
+      swipingMsgIdRef.current = msg.id;
+      setSwipingMsgId(msg.id);
+      swipeOffsetRef.current = -dampedOffset;
+      setSwipeOffset(-dampedOffset);
 
       // Trigger threshold haptic when crossing 42px
       if (dampedOffset >= 42 && !swipeTriggeredRef.current) {
@@ -3207,8 +3259,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const wasDragging = isDraggingRef.current;
 
     if (wasDragging && swipedMsgId === msg.id) {
-      const shouldReply = finalOffset >= 42 && !isForwardSelecting && !fromInteractiveChild;
-      if (shouldReply) {
+      // Right swipe → reply
+      if (finalOffset >= 42 && !isForwardSelecting && !fromInteractiveChild) {
         handleReplyMessage(msg);
         triggerPinnedToast(
           msg.senderId === 'me'
@@ -3218,6 +3270,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         setTimeout(() => {
           mainInputRef.current?.focus();
         }, 80);
+      }
+      // Left swipe → pin/unpin
+      else if (finalOffset <= -42 && !isForwardSelecting && !fromInteractiveChild) {
+        handlePinMessage(msg.id);
+        triggerPinnedToast(
+          msg.isPinned
+            ? t('chat.messageUnpinned', { defaultValue: 'Message unpinned' })
+            : t('chat.messagePinned', { defaultValue: 'Message pinned' })
+        );
       }
       swipeOffsetRef.current = 0;
       setSwipeOffset(0);
@@ -5065,6 +5126,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             );
           }
 
+          // Compute bubble radius for Telegram-style grouping
+          const bubbleRadius = getBubbleRadius(isMine, item.groupStart, item.groupEnd);
+
           return (
             <div
               id={`msg-${msg.id}`}
@@ -5092,7 +5156,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   tabIndex={0}
                   role="button"
                   aria-label={t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}
-                  className="absolute inset-0 z-10 flex items-center justify-center rounded-[20px] rounded-br-[4px] bg-black/50 backdrop-blur-sm cursor-pointer transition-opacity duration-300"
+                  className={`absolute inset-0 z-10 flex items-center justify-center ${bubbleRadius} bg-black/50 backdrop-blur-sm cursor-pointer transition-opacity duration-300`}
                   style={{ pointerEvents: 'auto' }}
                 >
                   <div className="text-center p-4">
@@ -5104,30 +5168,40 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 </div>
               )}
 
-              {/* Swipe-to-reply background indicator icon */}
-              {isThisSwiping && currentOffset > 4 && (
+              {/* Swipe indicator (right: reply, left: pin) */}
+              {isThisSwiping && (currentOffset > 4 || currentOffset < -4) && (
                 <div
-                  data-testid="swipe-reply-indicator"
+                  data-testid="swipe-indicator"
                   style={{
-                    opacity: Math.min(1, currentOffset / 28),
-                    transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + currentOffset / 52)})`,
+                    opacity: Math.min(1, Math.abs(currentOffset) / 28),
+                    transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + Math.abs(currentOffset) / 52)})`,
                   }}
-                  className={`absolute left-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
+                  className={`absolute ${currentOffset > 0 ? 'left-0' : 'right-0'} top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
                     isThresholdReached
-                      ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
+                      ? currentOffset > 0
+                        ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
+                        : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/50 ring-2 ring-emerald-400'
                       : 'bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)]'
                   }`}
                 >
-                  <Reply
-                    className={`w-4 h-4 transition-transform duration-150 ${
-                      isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
-                    }`}
-                  />
+                  {currentOffset > 0 ? (
+                    <Reply
+                      className={`w-4 h-4 transition-transform duration-150 ${
+                        isThresholdReached ? 'rotate-[-12deg] scale-110' : ''
+                      }`}
+                    />
+                  ) : (
+                    <Pin
+                      className={`w-4 h-4 transition-transform duration-150 ${
+                        isThresholdReached ? 'rotate-12 scale-110' : ''
+                      }`}
+                    />
+                  )}
                 </div>
               )}
 
-              {/* Live Reply Preview during swipe (Telegram-style) */}
-              {isThisSwiping && isThresholdReached && (
+              {/* Live Preview during swipe (Telegram-style) - Right: Reply, Left: Pin */}
+              {isThisSwiping && isThresholdReached && currentOffset > 0 && (
                 <div
                   className="absolute right-0 top-1/2 -translate-y-1/2 -mr-10 w-64 bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-xl p-2 text-xs z-10 pointer-events-none animate-in fade-in slide-in-from-right-2 duration-100"
                   style={{ opacity: Math.min(1, (currentOffset - 42) / 30) }}
@@ -5135,6 +5209,24 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   <div className="flex items-center gap-1.5 text-[var(--nova-accent-color,#ff4e18)] font-bold mb-1">
                     <Reply className="w-3 h-3" />
                     <span>{t('chat.replyingTo')} {msg.senderId === 'me' ? t('chat.yourself') : profile.name}</span>
+                  </div>
+                  <p className="text-[var(--nova-text-secondary)] truncate nova-caption">
+                    {msg.text || (msg.voiceNote ? t('profile.voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
+                  </p>
+                  <div className="mt-1 flex items-center gap-1 nova-caption text-[var(--nova-text-muted)]">
+                    <X className="w-3 h-3" />
+                    <span>{t('voiceMemo.releaseToCancel')}</span>
+                  </div>
+                </div>
+              )}
+              {isThisSwiping && isThresholdReached && currentOffset < 0 && (
+                <div
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -ml-10 w-64 bg-[var(--nova-surface-raised)]/95 border border-emerald-400/40 rounded-xl p-2 text-xs z-10 pointer-events-none animate-in fade-in slide-in-from-left-2 duration-100"
+                  style={{ opacity: Math.min(1, (-currentOffset - 42) / 30) }}
+                >
+                  <div className="flex items-center gap-1.5 text-emerald-400 font-bold mb-1">
+                    <Pin className="w-3 h-3" />
+                    <span>{msg.isPinned ? t('chat.unpinning') : t('chat.pinning')}</span>
                   </div>
                   <p className="text-[var(--nova-text-secondary)] truncate nova-caption">
                     {msg.text || (msg.voiceNote ? t('profile.voiceMessage', { duration: msg.voiceNote.duration }) : t('chat.photoAttachment'))}
@@ -5483,9 +5575,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     </div>
                   )}
 
-                  {isMine ? (
-                    msg.collectibleGift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
+                    {isMine ? (
+                      msg.collectibleGift ? (
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -5524,7 +5616,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
                         <GiftBubble
                           gift={msg.gift}
                           isMine
@@ -5536,7 +5628,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} rounded-[20px] rounded-br-[4px] p-3 max-w-full shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-3 max-w-full shadow-xl ${theme.shadow}`}>
                         <div className="flex items-center gap-3 mb-2">
                           <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-5 h-5 text-orange-400" />
@@ -5638,7 +5730,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.location ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-full sm:max-w-sm shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] ${bubbleRadius} p-3 max-w-full sm:max-w-sm shadow-xl ${theme.shadow}`}>
                         <LocationBubble location={msg.location} />
                         <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
                           <span>{msg.time}</span>
@@ -5662,7 +5754,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         theme={theme}
                       />
                     ) : (
-                      <div className={`bg-gradient-to-r ${theme.grad} ${theme.text} rounded-[20px] rounded-br-[4px] px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
+                      <div className={`bg-gradient-to-r ${theme.grad} ${theme.text} ${bubbleRadius} px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
                         {msg.forwardedFrom && (
                           <div className={`mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--nova-border-strong)] nova-caption ${theme.textMuted}`}>
                             <Forward className="w-2.5 h-2.5" />
@@ -5865,9 +5957,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     )
-                  ) : (
-                    msg.collectibleGift ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
+                    ) : (
+                      msg.collectibleGift ? (
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-xl shadow-black/40`}>
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -5906,7 +5998,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-2.5 max-w-full shadow-xl shadow-black/40">
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-xl shadow-black/40`}>
                         <GiftBubble
                           gift={msg.gift}
                           isMine={false}
@@ -5918,7 +6010,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.invoice ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full shadow-xl shadow-black/40">
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3 max-w-full shadow-xl shadow-black/40`}>
                         <div className="flex items-center gap-3 mb-2">
                           <div className="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-5 h-5 text-orange-400" />
@@ -6009,14 +6101,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </div>
                     ) : msg.location ? (
 
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full sm:max-w-sm shadow-xl shadow-black/40">
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3 max-w-full sm:max-w-sm shadow-xl shadow-black/40`}>
                         <LocationBubble location={msg.location} />
                         <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
                           <span>{msg.time}</span>
                         </div>
                       </div>
-                    ) : (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3.5 max-w-full sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed">
+                      ) : (
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3.5 max-w-full sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed`}>
                       {msg.forwardedFrom && (
                         <div className="mb-2 flex items-center gap-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)]/70 nova-caption text-[var(--nova-text-muted)]">
                           <Forward className="w-2.5 h-2.5 text-[var(--nova-accent-color,#ff4e18)]/70" />
@@ -6656,7 +6748,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             <Paperclip className="w-5 h-5" />
           </button>
 
-          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0">
+           <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0">
             <ChatTextInput
               ref={mainInputRef}
               resetKey={chatId}
@@ -6675,6 +6767,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               onEnter={() => handleSendMessage()}
               onSlash={() => setCommandMenuOpen(true)}
               onEscape={() => setCommandMenuOpen(false)}
+              availableBots={getBotSession ? getBotSession().listBots().map((b) => ({ id: b.manifest.id, username: b.manifest.username, name: b.manifest.name })) : []}
+              onBotMention={(bot) => {
+                // Navigate to bot chat
+                if (bot.id !== chatId) {
+                  navigate('chat', { chatId: bot.id });
+                }
+              }}
             />
             {commandMenuOpen && botCommands?.length && (
               <CommandMenu

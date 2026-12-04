@@ -3,7 +3,7 @@ import {IconMessageCircle as MessageCircle, IconSend as Send, IconX as X} from '
 import type { ChannelComment, ChannelPost } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import { Avatar, NovaIconButton } from '../lib/ui';
+import { Avatar, NovaIconButton, Typography } from '../lib/ui';
 
 interface PostCommentsSheetProps {
   post: ChannelPost;

@@ -278,6 +278,59 @@ html.native-safe-insets {
     background-color: var(--nova-canvas);
     color: var(--nova-text-primary);
     overscroll-behavior: none;
+    /* Dynamic Type - respect system font size */
+    font-size: clamp(0.875rem, 1rem + 0.5vw, 1.125rem);
+  }
+
+  /* Dynamic Type - Font size classes */
+  [data-font-size="small"] { font-size: 0.875rem; }
+  [data-font-size="medium"] { font-size: 1rem; }
+  [data-font-size="large"] { font-size: 1.125rem; }
+  [data-font-size="xlarge"] { font-size: 1.25rem; }
+  [data-font-size="xxlarge"] { font-size: 1.5rem; }
+
+  /* High Contrast Mode */
+  [data-high-contrast="true"] {
+    --nova-text-primary: #ffffff;
+    --nova-text-secondary: #e0e0e0;
+    --nova-text-muted: #b0b0b0;
+    --nova-border-color: #ffffff;
+    --nova-border-subtle: #cccccc;
+    --nova-surface: #000000;
+    --nova-surface-raised: #1a1a1a;
+    --nova-surface-high: #333333;
+    --nova-overlay-weak: rgba(255, 255, 255, 0.1);
+    --nova-overlay-medium: rgba(255, 255, 255, 0.15);
+    --nova-overlay-strong: rgba(255, 255, 255, 0.2);
+    --nova-accent-color: #ffff00;
+    --nova-danger: #ff0000;
+    --nova-success: #00ff00;
+    --nova-warning: #ffff00;
+    --nova-online: #00ff00;
+  }
+
+  /* Screen Security - Prevent screenshots/recording on sensitive content */
+  .nova-screen-secure {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media print {
+    .nova-screen-secure {
+      display: none !important;
+    }
+  }
+
+  .nova-background {
+    filter: blur(8px);
+  }
+
+  .nova-background > * {
+    pointer-events: none;
   }
 }
 
@@ -2416,6 +2469,27 @@ html.native-safe-insets .safe-bottom-nav {
 @keyframes fabIn {
   0%   { opacity: 0;    transform: translateY(12px) scale(0.95); }
   100% { opacity: 1;    transform: translateY(0) scale(1); }
+}
+
+/* ── Screen slide transitions (KeepAlive) ─────────────────────────────────────
+   Fallback for browsers that don't support CSS animate-in / slide-in-from-*  */
+@keyframes slideInFromRight {
+  0%   { opacity: 0;    transform: translateX(100%); }
+  100% { opacity: 1;    transform: translateX(0); }
+}
+
+@keyframes slideOutToLeft {
+  0%   { opacity: 1;    transform: translateX(0); }
+  100% { opacity: 0;    transform: translateX(-100%); }
+}
+
+/* Utility classes for screen transitions */
+.animate-in.slide-in-from-right-full {
+  animation: slideInFromRight var(--motion-enter, 250ms) var(--ease-decelerate, cubic-bezier(0, 0, 0.2, 1)) forwards;
+}
+
+.animate-out.slide-out-to-left-full {
+  animation: slideOutToLeft var(--motion-exit, 200ms) var(--ease-standard, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
 }
 
 .msg-deleting {

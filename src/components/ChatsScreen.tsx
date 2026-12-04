@@ -1,4 +1,4 @@
-import { IconTrash as TrashX, IconTrash as Trash2, IconLoader2 as Loader2, IconRotate as RotateCcw, IconUserCircle as UserCircle } from '@tabler/icons-react';
+import { IconTrash as TrashX, IconTrash as Trash2, IconLoader2 as Loader2, IconRotate as RotateCcw, IconUserCircle as UserCircle, IconRobot as BotIcon } from '@tabler/icons-react';
 import React, {
   useState,
   useMemo,
@@ -1037,6 +1037,12 @@ export const ChatsScreen = forwardRef<
                       },
                     ]
                   : []),
+                {
+                  key: 'add-bot',
+                  label: t('chats.addBot', { defaultValue: 'Add Bot' }),
+                  icon: <BotIcon />,
+                  onSelect: () => onOpenSettings?.(),
+                },
               ]}
             />
           </div>

@@ -8,6 +8,13 @@
   "permissions": [
     "core:default",
     "deep-link:default",
-    "notification:default"
+    "notification:default",
+    "clipboard-manager:default",
+    "opener:default",
+    "biometric:default",
+    "store:default",
+    "tray-icon:default",
+    "updater:default",
+    "log:default"
   ]
 }

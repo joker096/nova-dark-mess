@@ -4,11 +4,13 @@ import { LanguageProvider } from './context/LanguageContext';
 import { SecurityProvider } from './context/SecurityContext';
 import { SettingsProvider } from './context/SettingsContext';
 import { NovaToastProvider } from './lib/ui';
+import { BotInstallProvider } from './context/BotInstallContext';
 import { registerForPush, isPushSupported } from './lib/notifications/push';
 import { registerBackgroundFetch } from './lib/background/backgroundFetch';
 import { isTauri } from './lib/utils/platform';
 import { initAccessibility } from './lib/accessibility/a11y';
 import { LiveRegionProvider } from './lib/accessibility';
+import { initMemoryManager, initBuiltinCaches } from './lib/performance/memoryManager';
 import './index.css';
 import i18n, { loadLanguage } from './i18n';
 
@@ -74,6 +76,10 @@ const bootstrap = async () => {
   // Initialize accessibility (reduced motion, skip link, focus styles)
   initAccessibility();
 
+  // Initialize memory manager and built-in caches
+  initMemoryManager();
+  initBuiltinCaches();
+
   const root = createRoot(document.getElementById('root')!, {
     onUncaughtError: (error, errorInfo) => {
       (window as unknown as { __novaErrs?: string[] }).__novaErrs?.push(
@@ -92,7 +98,9 @@ const bootstrap = async () => {
         <SettingsProvider>
           <LiveRegionProvider>
             <NovaToastProvider>
-              <App />
+              <BotInstallProvider>
+                <App />
+              </BotInstallProvider>
             </NovaToastProvider>
           </LiveRegionProvider>
         </SettingsProvider>

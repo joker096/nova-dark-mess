@@ -3,6 +3,7 @@ export { NovaButton } from './NovaButton';
 export { NovaInput } from './NovaInput';
 export { NovaSelect } from './NovaSelect';
 export { NovaTextarea } from './NovaTextarea';
+export { NovaSecureInput, NovaSecureTextarea } from './NovaSecureInput';
 export { NovaToggle } from './NovaToggle';
 export { NovaCard } from './NovaCard';
 export { NovaModal } from './NovaModal';

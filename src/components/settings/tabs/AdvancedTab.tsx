@@ -9,6 +9,7 @@ import { IconSpeakerphone as MegaphoneIcon, IconSend as SendIcon, IconLock as Lo
 import { loadJoinOutbox, retryJoinOutboxNow } from '../../../lib/social/joinRequestRelay';
 import { clearLocalAdPrefs, loadAdPreferences, type LocalAdPreferences } from '../../../lib/ads/localAds';
 import { useBotSession } from '../../../hooks/useBotSession';
+import { useBotInstall } from '../../../context/BotInstallContext';
 import { type BotPermission, type BotCommand } from '../../../lib/bots/types';
 import type { InstalledBot } from '../../../lib/bots/runtime';
 import { BotAnalyticsScreen } from '../BotAnalyticsScreen';
@@ -62,6 +63,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
   const { state: _state } = useSettings();
   const { pinEnabled, identity, setPin, removePin } = useSecurity();
   const { session, listBots: _listBots, installBot: _installBot, uninstallBot, setBotEnabled, setBotBlocked, setPeerFingerprint, setGatewayUrl } = useBotSession();
+  const { pendingBotInstall } = useBotInstall();
 
   const [joinOutbox, setJoinOutbox] = useState(loadJoinOutbox());
   const [isRetryingJoin, setIsRetryingJoin] = useState(false);
@@ -773,9 +775,13 @@ export const AdvancedTab = React.memo(function AdvancedTab({
 
       <BotStoreModal
         isOpen={showBotStore}
-        onClose={() => setShowBotStore(false)}
+        onClose={() => {
+          setShowBotStore(false);
+          // pendingBotInstall will be cleared by the context when modal closes
+        }}
         getBotSession={() => session}
         onInstalled={loadBots}
+        preselectedBotId={pendingBotInstall?.id}
       />
     </>
   );

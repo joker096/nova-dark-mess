@@ -46,6 +46,7 @@
     "chromatic": "chromatic --project-token=$CHROMATIC_PROJECT_TOKEN"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
     "@noble/post-quantum": "^0.7.1",
@@ -59,6 +60,7 @@
     "ai": "^7.0.166",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
+    "idb": "^8.0.2",
     "i18next": "^27.0.1",
     "leaflet": "^1.9.4",
     "motion": "^12.23.24",

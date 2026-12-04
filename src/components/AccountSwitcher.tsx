@@ -10,7 +10,7 @@ import {IconPlus as Plus,
 } from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui';
 import { removeAccount, setPrimaryAccount } from '../lib/account/multiAccount';
-import { OnboardingWizard } from './OnboardingWizard';
+import { AnonymousOnboardingWizard as OnboardingWizard } from './AnonymousOnboardingWizard';
 import { useSecurity } from '../hooks/useSecurity';
 
 interface AccountSwitcherProps {

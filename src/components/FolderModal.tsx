@@ -444,7 +444,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200"
+      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end justify-center p-0 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200"
     >
       <div
         ref={dialogRef}
@@ -452,12 +452,17 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="folder-modal-title"
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-lg text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-t-3xl sm:rounded-3xl w-full max-w-lg text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
+        {/* Drag handle for bottom sheet (mobile) */}
+        <div className="sm:hidden flex items-center justify-center pt-3 pb-2 border-b border-[var(--nova-border-subtle)] shrink-0">
+          <div className="w-10 h-1 bg-[var(--nova-border-subtle)] rounded-full" aria-hidden="true" />
+        </div>
+
         {/* Header */}
         <div
           ref={headerRef}
-          className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0"
+          className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0 sm:border-t-0"
         >
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">

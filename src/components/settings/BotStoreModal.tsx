@@ -25,6 +25,7 @@ import {
   type BotCatalogEntry,
 } from '../../lib/bots/catalog';
 import { useBotDiscovery, type DiscoveredBotEntry } from '../../hooks/useBotDiscovery';
+import { useBotInstall } from '../../context/BotInstallContext';
 
 interface BotStoreModalProps {
   isOpen: boolean;
@@ -34,6 +35,8 @@ interface BotStoreModalProps {
   catalog?: readonly BotCatalogEntry[];
   /** Optional discovery service for decentralized bot discovery */
   discovery?: import('../../lib/bots/discovery').BotDiscovery | null;
+  /** Pre-select a bot for installation (e.g., from deep link) */
+  preselectedBotId?: string;
 }
 
 type CatalogEntry = BotCatalogEntry | DiscoveredBotEntry;
@@ -63,8 +66,10 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
   onInstalled,
   catalog = BOT_CATALOG,
   discovery = null,
+  preselectedBotId,
 }) => {
   const { t } = useLanguage();
+  const { clearPendingBotInstall } = useBotInstall();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<BotCatalogCategory>('all');
   const [pending, setPending] = useState<CatalogEntry | null>(null);
@@ -104,6 +109,21 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
     }
   }, [getBotSession, version]);
 
+  // Auto-select bot for installation from deep link
+  useEffect(() => {
+    if (!isOpen || !preselectedBotId) return;
+    const session = getBotSession();
+    if (!session) return;
+    const bot = session.listBots().find((b) => b.manifest.id === preselectedBotId);
+    if (bot) return; // Already installed
+    
+    // Find in catalog
+    const entry = combinedCatalog.find((e) => e.manifest.id === preselectedBotId);
+    if (entry && !installedIds.has(preselectedBotId)) {
+      beginInstall(entry);
+    }
+  }, [isOpen, preselectedBotId, combinedCatalog, installedIds, getBotSession, beginInstall]);
+
   const resetPending = useCallback(() => {
     setPending(null);
     setGranted([]);
@@ -116,6 +136,7 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
     setQuery('');
     setCategory('all');
     setNotice(null);
+    clearPendingBotInstall();
     onClose();
   }, [onClose, resetPending]);
 
@@ -143,18 +164,21 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
     }
     setInstalling(true);
     setError(null);
-    try {
-      await session.installBot(pending.manifest, granted);
-      setVersion((value) => value + 1);
-      setNotice(
-        t('bot.storeInstalledNotice', {
-          name: pending.manifest.name,
-          defaultValue: '{{name}} installed',
-        }),
-      );
-      setPending(null);
-      setGranted([]);
-      onInstalled?.();
+      try {
+        await session.installBot(pending.manifest, granted);
+        setVersion((value) => value + 1);
+        // Auto-enable the bot after installation
+        await session.setBotEnabled(pending.manifest.id, true);
+        setVersion((value) => value + 1);
+        setNotice(
+          t('bot.storeInstalledNotice', {
+            name: pending.manifest.name,
+            defaultValue: '{{name}} installed',
+          }),
+        );
+        setPending(null);
+        setGranted([]);
+        onInstalled?.();
     } catch (err) {
       setError(
         err instanceof Error

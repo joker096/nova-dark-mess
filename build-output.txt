@@ -1,0 +1,186 @@
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[plugin rolldown:vite-resolve] Module "crypto" has been externalized for browser compatibility, imported by "F:/AISTUDIO/nova-dark-messenger/src/lib/cloud/crypto.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✗ Build failed in 1.98s
+
+PWA v2.0.0
+mode      generateSW
+precache  121 entries (7243.60 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-835c8c05.js
+
+✨ [vite-plugin-compression]:algorithm=gzip - compressed file successfully: 
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AboutTab-C2XGwNy8.js.gz                    6.71kb / gzip: 1.77kb
+dist/F:/AISTUDIO/nova-dark-messenger/advertiser.html.gz                                3.17kb / gzip: 1.30kb
+dist/F:/AISTUDIO/nova-dark-messenger/admin.html.gz                                     3.17kb / gzip: 1.30kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AIAssistant-Cmfu-MCb.js.gz                 20.20kb / gzip: 5.58kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/advertiser-BwAqFOGb.js.gz                  31.27kb / gzip: 5.96kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AnonymousOnboardingWizard-BxpamhH9.js.gz   17.58kb / gzip: 4.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/admin-CUppSxnC.js.gz                       33.82kb / gzip: 6.37kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/BotPaymentSheet-Uy1URSAW.js.gz             4.63kb / gzip: 1.59kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ChatMediaGrid-CfdoI6tu.js.gz               1.97kb / gzip: 0.97kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/browser-C2914nUO.js.gz                     23.52kb / gzip: 9.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/collectibleApi-CP1F8hmH.js.gz              1.64kb / gzip: 0.59kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/CloudMediaSettings-B2LpJkmH.js.gz          13.58kb / gzip: 3.60kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/bg-CThiRAIB.js.gz                          42.59kb / gzip: 12.39kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/CollectibleGiftBubble-BCHrx04C.js.gz       6.38kb / gzip: 1.85kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/CryptoCheckoutModal-C836gPwX.js.gz         4.42kb / gzip: 1.57kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/CollectibleGiftPicker-B-sGiw6E.js.gz       18.50kb / gzip: 4.29kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/DataTab-D6mc31YK.js.gz                     14.38kb / gzip: 4.41kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/collectibleGifts-Da5sEfwN.js.gz            5.61kb / gzip: 1.96kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/DocumentsScreen-BarG1C0v.js.gz             9.22kb / gzip: 1.96kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/cs-D223tcne.js.gz                          28.20kb / gzip: 10.82kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/FileSelectionModal-DevUgpED.js.gz          14.46kb / gzip: 4.59kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/bn-PO_GzKPc.js.gz                          49.14kb / gzip: 12.00kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/GiftPickerModal-CStVy5D7.js.gz             5.10kb / gzip: 1.67kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/el-C5uUQB3f.js.gz                          42.86kb / gzip: 12.78kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/fa-DnobH8gP.js.gz                          36.22kb / gzip: 11.38kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/GeneralTab-e9Ymx_b9.js.gz                  14.45kb / gzip: 4.08kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/he-BwjnZH7D.js.gz                          31.65kb / gzip: 10.65kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/hu-CPo3jiaA.js.gz                          29.40kb / gzip: 10.93kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/icons-BoZ0hgEe.js.gz                       51.54kb / gzip: 12.79kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/lib-collab-DcfrF7tS.js.gz                  4.87kb / gzip: 2.01kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/lib-bots-BBsYt5IW.js.gz                    22.47kb / gzip: 6.53kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/lib-crypto-txLfkVOD.js.gz                  3.27kb / gzip: 1.20kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/lib-network-DPHoiRRl.js.gz                 19.23kb / gzip: 6.34kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/LocationPickerModal-D_qq-U_i.js.gz         7.95kb / gzip: 2.36kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/MessageHoverActions-BaO-sllm.js.gz         5.26kb / gzip: 1.85kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/MiniAppIframe-CdKrz84A.js.gz               3.75kb / gzip: 1.50kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/GroupVideoCallOverlay-CPFTgYV0.js.gz       31.30kb / gzip: 6.98kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/notifications-CusGVL9g.js.gz               5.50kb / gzip: 1.70kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/NotificationsTab-8G9Akc-p.js.gz            8.30kb / gzip: 2.47kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/PhotoEditor-vJTywScW.js.gz                 26.12kb / gzip: 7.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/PollCreateModal-CRCyeNA1.js.gz             7.68kb / gzip: 2.35kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/novafather-AOSXztdC.js.gz                  16.86kb / gzip: 4.28kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/PrivacyTab-COi6IJi0.js.gz                  23.36kb / gzip: 4.49kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ReactionPicker-B8zDP3Gs.js.gz              6.09kb / gzip: 2.35kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SavedMessagesScreen-CNN95DhC.js.gz         3.84kb / gzip: 1.31kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-analytics-fiCIwiXE.js.gz            14.32kb / gzip: 3.48kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ro-Dvbxggog.js.gz                          28.25kb / gzip: 10.39kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ScheduleMessageModal-CfhGXtiI.js.gz        9.74kb / gzip: 2.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-chat-4oh3Xofz.css.gz                6.13kb / gzip: 1.78kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-meshmap-CFsHv3xw.css.gz             16.04kb / gzip: 6.47kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-profile-CvTSTEy8.js.gz              73.42kb / gzip: 14.97kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SettingsModalOptimized-Cr82bGNa.js.gz      6.75kb / gzip: 2.40kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-rewards-D6hC9s-k.js.gz              28.13kb / gzip: 6.88kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/sk-BEQv6wA5.js.gz                          28.59kb / gzip: 11.00kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SitesScreen-DMi53QJA.js.gz                 39.67kb / gzip: 8.10kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/sl-Bcev_pzQ.js.gz                          27.38kb / gzip: 10.45kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/syncEngine-CDk2SYrs.js.gz                  27.02kb / gzip: 6.90kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/SharedMediaSection-0V6VK0A9.js.gz          43.25kb / gzip: 10.65kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/VideoMemoInput-BKbYfX6E.js.gz              14.69kb / gzip: 4.44kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/VoiceMemoInput-C8kH7tH7.js.gz              17.60kb / gzip: 5.09kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/VideoMessageInput-DfqfSltL.js.gz           17.81kb / gzip: 5.11kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/VoiceBubble-DfZHdXFc.js.gz                 15.80kb / gzip: 3.82kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/WallpaperSettingsModal-BbmBq0TE.js.gz      10.94kb / gzip: 2.76kb
+dist/F:/AISTUDIO/nova-dark-messenger/index.html.gz                                     3.43kb / gzip: 1.34kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/WhisperModelDownloader-CrpMKTzu.js.gz      8.02kb / gzip: 2.61kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/zh-TW-Cel_AjpB.js.gz                       24.54kb / gzip: 10.73kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/AdvancedTab-BcUR6JBL.js.gz                 95.72kb / gzip: 18.79kb
+dist/F:/AISTUDIO/nova-dark-messenger/sw.js.gz                                          7.92kb / gzip: 2.74kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/hooks-CazL_Su1.js.gz                       78.08kb / gzip: 24.72kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/lib-ui-76fHbmfG.js.gz                      96.62kb / gzip: 27.21kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/lib-p2p-ecLRSKsR.js.gz                     80.15kb / gzip: 20.09kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/main-BSUo4ilX.js.gz                        102.16kb / gzip: 25.33kb
+dist/F:/AISTUDIO/nova-dark-messenger/workbox-835c8c05.js.gz                            21.35kb / gzip: 7.25kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/movie-catalog-BRuqjBfk.js.gz               116.96kb / gzip: 42.16kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-anon-qP55RvC6.js.gz                 122.82kb / gzip: 33.62kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-chats-CeDkJ5P5.js.gz                145.32kb / gzip: 34.20kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-meshmap-S93lKU8n.js.gz              157.86kb / gzip: 46.26kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/src-coEES5eX.css.gz                        247.11kb / gzip: 34.40kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/de-Bq8tAWdk.js.gz                          157.07kb / gzip: 54.55kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/it-CXESepO2.js.gz                          158.11kb / gzip: 54.27kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ar-Cpkaso7Z.js.gz                          179.31kb / gzip: 58.03kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/fr-Me8uyzx8.js.gz                          162.60kb / gzip: 55.62kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/es-D324rIoE.js.gz                          156.20kb / gzip: 53.68kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/id-CbZWRIEt.js.gz                          150.74kb / gzip: 52.15kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ko-D_B6Kzmd.js.gz                          158.19kb / gzip: 55.77kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ja-CD4dYaba.js.gz                          170.17kb / gzip: 58.03kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/nl-ErY47pru.js.gz                          155.73kb / gzip: 54.26kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/pt-Cm1CCetm.js.gz                          158.50kb / gzip: 54.39kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-channel-jWSPrLm0.js.gz              265.04kb / gzip: 57.52kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/react-vendor-CiNo6aK8.js.gz                203.23kb / gzip: 63.35kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/pl-Cn_lYWsR.js.gz                          159.70kb / gzip: 56.47kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/uk-lSwjSejE.js.gz                          190.67kb / gzip: 61.18kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/hi-Cl3xxRhn.js.gz                          219.82kb / gzip: 61.85kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/sv-DAFi0sNV.js.gz                          154.11kb / gzip: 53.88kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/screen-chat-D7csg6da.js.gz                 248.26kb / gzip: 58.35kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/vi-BXcCTDHK.js.gz                          163.35kb / gzip: 55.17kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/zh-CH6sEoDD.js.gz                          147.01kb / gzip: 55.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/ru-CHRisYBa.js.gz                          225.09kb / gzip: 66.37kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/th-BcTuGL1V.js.gz                          217.08kb / gzip: 60.13kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/tr-BHGD6ayc.js.gz                          153.90kb / gzip: 54.20kb
+dist/F:/AISTUDIO/nova-dark-messenger/assets/context-D1qzIPNL.js.gz                     348.58kb / gzip: 122.54kb
+
+
+
+✨ [vite-plugin-compression]:algorithm=brotliCompress - compressed file successfully: 
+
+
+error during build:
+Build failed with 1 error:
+
+[plugin vite-plugin-pwa:build]
+Error: Build failed with 3 errors:
+
+[UNRESOLVED_IMPORT] Could not resolve '../../context/LanguageContext' in src/components/settings/tabs/AccessibilityTab.tsx
+   ╭─[ src/components/settings/tabs/AccessibilityTab.tsx:2:29 ]
+   │
+ 2 │ import { useLanguage } from "../../context/LanguageContext";
+   │                             ───────────────┬───────────────  
+   │                                            ╰───────────────── Module not found.
+   │ 
+   │ Help: 'src/components/settings/tabs/AccessibilityTab.tsx' is imported by the following path:
+   │         - src/components/settings/tabs/AccessibilityTab.tsx
+   │         - src/components/settings/SettingsRegistry.tsx
+   │         - src/components/SettingsModalOptimized.tsx
+   │         - src/App.tsx
+   │         - src/main.tsx
+   │         - index.html
+───╯
+
+[UNRESOLVED_IMPORT] Could not resolve '../../context/SettingsContext' in src/components/settings/tabs/AccessibilityTab.tsx
+   ╭─[ src/components/settings/tabs/AccessibilityTab.tsx:3:29 ]
+   │
+ 3 │ import { useSettings } from "../../context/SettingsContext";
+   │                             ───────────────┬───────────────  
+   │                                            ╰───────────────── Module not found.
+   │ 
+   │ Help: 'src/components/settings/tabs/AccessibilityTab.tsx' is imported by the following path:
+   │         - src/components/settings/tabs/AccessibilityTab.tsx
+   │         - src/components/settings/SettingsRegistry.tsx
+   │         - src/components/SettingsModalOptimized.tsx
+   │         - src/App.tsx
+   │         - src/main.tsx
+   │         - index.html
+───╯
+
+[UNRESOLVED_IMPORT] Could not resolve '../../lib/ui' in src/components/settings/tabs/AccessibilityTab.tsx
+   ╭─[ src/components/settings/tabs/AccessibilityTab.tsx:4:52 ]
+   │
+ 4 │ import { NovaToggle, NovaSelect, Typography } from "../../lib/ui";
+   │                                                    ───────┬──────  
+   │                                                           ╰──────── Module not found.
+   │ 
+   │ Help: 'src/components/settings/tabs/AccessibilityTab.tsx' is imported by the following path:
+   │         - src/components/settings/tabs/AccessibilityTab.tsx
+   │         - src/components/settings/SettingsRegistry.tsx
+   │         - src/components/SettingsModalOptimized.tsx
+   │         - src/App.tsx
+   │         - src/main.tsx
+   │         - index.html
+───╯
+    at aggregateBindingErrorsIntoJsError (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:50:18)
+    at plugin (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/rolldown/dist/shared/bindingify-input-options-BjFSnI07.mjs:1670:60)
+    at file:///F:/AISTUDIO/nova-dark-messenger/node_modules/rolldown/dist/shared/bindingify-input-options-BjFSnI07.mjs:2146:21
+    at plugin.<computed> (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/rolldown/dist/shared/bindingify-input-options-BjFSnI07.mjs:2343:18)
+    at aggregateBindingErrorsIntoJsError (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:50:18)
+    at unwrapBindingResult (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:20:128)
+    at #build (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/rolldown/dist/shared/rolldown-AohEFLrh.mjs:146:34)
+    at async buildEnvironment (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/vite/dist/node/chunks/node.js:34787:66)
+    at async Object.build (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/vite/dist/node/chunks/node.js:35208:19)
+    at async Object.buildApp (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/vite/dist/node/chunks/node.js:35205:153)
+    at async CAC.<anonymous> (file:///F:/AISTUDIO/nova-dark-messenger/node_modules/vite/dist/node/cli.js:789:3) {
+  errors: [Getter/Setter]
+}

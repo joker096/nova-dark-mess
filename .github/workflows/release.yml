@@ -1,0 +1,370 @@
+name: 'Release - All Platforms'
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag (e.g., v1.0.75)'
+        required: true
+        type: string
+      platforms:
+        description: 'Platforms to build'
+        type: choice
+        options: ['all', 'desktop', 'android', 'ios']
+        default: 'all'
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+
+env:
+  TAURI_VERSION: 1.0.75
+
+jobs:
+  # =============================================================================
+  # Pre-release checks
+  # =============================================================================
+  pre-release-checks:
+    name: 'Pre-release Checks'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.extract-version.outputs.version }}
+      changelog: ${{ steps.changelog.outputs.content }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version from tag
+        id: extract-version
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          CHANGELOG=$(git log --oneline --format="* %s (%an)" $(git describe --tags --abbrev=0 HEAD^)..HEAD 2>/dev/null || echo "No previous tag found")
+          echo "content<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGELOG" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Verify version consistency
+        run: |
+          PKG_VERSION=$(jq -r .version package.json)
+          TAURI_VERSION=$(jq -r .version src-tauri/tauri.conf.json)
+          if [ "$PKG_VERSION" != "${{ steps.extract-version.outputs.version }}" ]; then
+            echo "::error::package.json version ($PKG_VERSION) doesn't match tag (${{ steps.extract-version.outputs.version }})"
+            exit 1
+          fi
+          if [ "$TAURI_VERSION" != "${{ steps.extract-version.outputs.version }}" ]; then
+            echo "::error::tauri.conf.json version ($TAURI_VERSION) doesn't match tag (${{ steps.extract-version.outputs.version }})"
+            exit 1
+          fi
+
+      - name: Run CI checks
+        run: |
+          npm ci
+          npm run lint
+          npx tsc --noEmit
+          npx vitest run --reporter=github
+
+  # =============================================================================
+  # Desktop Build (Windows, Linux, macOS)
+  # =============================================================================
+  build-desktop:
+    name: 'Build Desktop (Windows + Linux + macOS)'
+    needs: pre-release-checks
+    if: ${{ needs.pre-release-checks.outputs.version != '' && (inputs.platforms == 'all' || inputs.platforms == 'desktop') }}
+    uses: ./.github/workflows/desktop-build.yml
+    with:
+      version: ${{ needs.pre-release-checks.outputs.version }}
+    secrets: inherit
+
+  # =============================================================================
+  # Android Build
+  # =============================================================================
+  build-android:
+    name: 'Build Android (AAB + APK)'
+    needs: pre-release-checks
+    if: ${{ needs.pre-release-checks.outputs.version != '' && (inputs.platforms == 'all' || inputs.platforms == 'android') }}
+    uses: ./.github/workflows/android.yml
+    with:
+      version: ${{ needs.pre-release-checks.outputs.version }}
+      channel: 'release'
+    secrets: inherit
+
+  # =============================================================================
+  # iOS Build
+  # =============================================================================
+  build-ios:
+    name: 'Build iOS (IPA)'
+    needs: pre-release-checks
+    if: ${{ needs.pre-release-checks.outputs.version != '' && (inputs.platforms == 'all' || inputs.platforms == 'ios') }}
+    uses: ./.github/workflows/ios.yml
+    with:
+      version: ${{ needs.pre-release-checks.outputs.version }}
+    secrets: inherit
+
+  # =============================================================================
+  # Docker Images
+  # =============================================================================
+  build-docker:
+    name: 'Build Docker Images'
+    needs: pre-release-checks
+    if: ${{ inputs.platforms == 'all' || inputs.platforms == 'desktop' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Desktop runtime
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          target: desktop-runtime
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/nova-messenger:${{ needs.pre-release-checks.outputs.version }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/nova-messenger:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push Relay server
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          target: relay-server
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/nova-messenger-relay:${{ needs.pre-release-checks.outputs.version }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/nova-messenger-relay:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # =============================================================================
+  # Security Audit
+  # =============================================================================
+  security-audit:
+    name: 'Security Audit'
+    needs: pre-release-checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Run OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'Nova Dark Messenger'
+          path: '.'
+          format: 'HTML'
+          out: 'reports'
+          args: '--failOnCVSS 7'
+
+      - name: Upload security reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: reports/
+          retention-days: 30
+
+      - name: Check CSP headers
+        run: |
+          echo "Checking CSP configuration..."
+          node -e "
+            const csp = require('./src-tauri/tauri.conf.json').app.security.csp;
+            console.log('CSP:', csp);
+            if (csp.includes(\"unsafe-inline\") && !csp.includes('nonce-')) {
+              console.error('ERROR: CSP contains unsafe-inline without nonce');
+              process.exit(1);
+            }
+            if (!csp.includes('frame-ancestors') || !csp.includes('none')) {
+              console.error('ERROR: CSP missing frame-ancestors none');
+              process.exit(1);
+            }
+            console.log('CSP checks passed');
+          "
+
+  # =============================================================================
+  # Create GitHub Release
+  # =============================================================================
+  create-release:
+    name: 'Create GitHub Release'
+    needs: [pre-release-checks, build-desktop, build-android, build-ios]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Desktop artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installers
+          path: artifacts/windows
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-installers
+          path: artifacts/linux
+
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-installers
+          path: artifacts/macos
+
+      - name: Download Android artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-artifacts
+          path: artifacts/android
+
+      - name: Download iOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-artifacts
+          path: artifacts/ios
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: 'Nova Dark Messenger ${{ github.ref_name }}'
+          body: |
+            ## Nova Dark Messenger ${{ github.ref_name }}
+
+            ### Changes
+            ${{ needs.pre-release-checks.outputs.changelog }}
+
+            ### Downloads
+            - **Windows**: MSI, NSIS installers
+            - **Linux**: AppImage, DEB, RPM packages
+            - **macOS**: DMG, PKG installers
+            - **Android**: AAB (Play Store), APK (direct install)
+            - **iOS**: IPA (TestFlight/App Store)
+
+            ### Verification
+            All artifacts are signed with minisign. Verify with:
+            \`\`\`bash
+            minisign -Vm <file> -p <public_key>
+            \`\`\`
+
+            ### Security
+            - CSP hardened (no unsafe-inline)
+            - Dependencies scanned for CVEs
+            - Reproducible builds
+          files: |
+            artifacts/windows/*.msi
+            artifacts/windows/*.exe
+            artifacts/windows/*.msi.minisig
+            artifacts/windows/*.exe.minisig
+            artifacts/linux/*.AppImage
+            artifacts/linux/*.deb
+            artifacts/linux/*.rpm
+            artifacts/linux/*.AppImage.minisig
+            artifacts/linux/*.deb.minisig
+            artifacts/linux/*.rpm.minisig
+            artifacts/macos/*.dmg
+            artifacts/macos/*.pkg
+            artifacts/android/*.aab
+            artifacts/android/*.apk
+            artifacts/ios/*.ipa
+          draft: false
+          prerelease: false
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # =============================================================================
+  # Store Deployment
+  # =============================================================================
+  deploy-play-store:
+    name: 'Deploy to Google Play Store'
+    needs: [create-release, build-android]
+    if: ${{ needs.pre-release-checks.outputs.version != '' && inputs.platforms != 'desktop' && inputs.platforms != 'ios' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-artifacts
+          path: artifacts/android
+
+      - name: Upload to Play Store (Internal Testing)
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT }}
+          packageName: com.messanger.e2e
+          releaseFiles: artifacts/android/*.aab
+          track: internal
+          status: draft
+          inAppUpdatePriority: 0
+
+  deploy-app-store:
+    name: 'Deploy to Apple App Store (TestFlight)'
+    needs: [create-release, build-ios]
+    if: ${{ needs.pre-release-checks.outputs.version != '' && inputs.platforms != 'desktop' && inputs.platforms != 'android' }}
+    runs-on: macos-latest
+    steps:
+      - name: Download iOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-artifacts
+          path: artifacts/ios
+
+      - name: Upload to TestFlight
+        uses: apple-actions/upload-testflight-build@v1
+        with:
+          app-path: artifacts/ios/*.ipa
+          issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          api-key-id: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          api-private-key: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+
+  # =============================================================================
+  # Post-release notifications
+  # =============================================================================
+  notify:
+    name: 'Notify'
+    needs: [create-release, deploy-play-store, deploy-app-store]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        run: |
+          STATUS="${{ needs.create-release.result }}"
+          if [ "$STATUS" = "success" ]; then
+            echo "✅ Release ${{ github.ref_name }} published successfully!"
+            echo "📦 Artifacts: Windows, Linux, macOS, Android, iOS"
+          else
+            echo "❌ Release failed"
+            exit 1
+          fi

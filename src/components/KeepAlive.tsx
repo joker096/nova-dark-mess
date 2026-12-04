@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { usePrefersReducedMotion } from '../lib/accessibility/useA11y';
 
 export interface KeepAliveProps {
   /** Whether this screen is the one currently on show. */
@@ -6,6 +7,12 @@ export interface KeepAliveProps {
   children: React.ReactNode;
   /** Extra classes for the screen wrapper (usually sizing/layout classes). */
   className?: string;
+  /** Animation direction when this screen becomes active: 'enter' | 'exit' | 'none' */
+  animation?: 'enter' | 'exit' | 'none';
+  /** Called when enter animation completes */
+  onEnterComplete?: () => void;
+  /** Called when exit animation completes */
+  onExitComplete?: () => void;
 }
 
 /**
@@ -27,14 +34,30 @@ export interface KeepAliveProps {
  * Hidden screens are stacked (absolute, inset-0) and merely made invisible
  * rather than `display:none`: their layout stays warm, so showing one again is
  * a paint, not a full relayout of a thousand-node subtree.
+ *
+ * Slide transitions: when `animation` prop is provided, the component animates
+ * enter/exit with a slide-from-right (enter) or slide-to-left (exit) transition.
  */
-export function KeepAlive({ active, children, className }: KeepAliveProps) {
+export function KeepAlive({ 
+  active, 
+  children, 
+  className,
+  animation = 'none',
+  onEnterComplete,
+  onExitComplete,
+}: KeepAliveProps) {
   const frozenRef = useRef<React.ReactNode>(children);
   if (active) frozenRef.current = children;
   const content = active ? children : frozenRef.current;
 
-  // Blur any focused element inside before hiding to avoid aria-hidden conflict
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const shouldAnimate = animation !== 'none' && !prefersReducedMotion;
+
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Blur any focused element inside before hiding to avoid aria-hidden conflict
   useEffect(() => {
     if (!active && containerRef.current) {
       const focusedEl = containerRef.current.querySelector('[tabindex]:focus, button:focus, input:focus, a:focus, [contenteditable]:focus') as HTMLElement;
@@ -44,6 +67,51 @@ export function KeepAlive({ active, children, className }: KeepAliveProps) {
     }
   }, [active]);
 
+  // Handle enter animation
+  useEffect(() => {
+    if (!active || !shouldAnimate) return;
+    
+    setIsAnimating(true);
+    const timer = setTimeout(() => {
+      setIsAnimating(false);
+      onEnterComplete?.();
+    }, 250); // Match --motion-enter
+
+    return () => clearTimeout(timer);
+  }, [active, shouldAnimate, onEnterComplete]);
+
+  // Handle exit animation
+  useEffect(() => {
+    if (active || !shouldAnimate) {
+      setIsExiting(false);
+      return;
+    }
+    
+    setIsExiting(true);
+    const timer = setTimeout(() => {
+      setIsExiting(false);
+      onExitComplete?.();
+    }, 200); // Match --motion-exit
+
+    return () => clearTimeout(timer);
+  }, [active, shouldAnimate, onExitComplete]);
+
+  const getAnimationClasses = useCallback(() => {
+    if (!shouldAnimate) return '';
+    
+    if (active) {
+      if (isAnimating) {
+        return 'animate-in slide-in-from-right-full duration-[var(--motion-enter)] ease-[var(--ease-decelerate)]';
+      }
+      return '';
+    } else {
+      if (isExiting) {
+        return 'animate-out slide-out-to-left-full duration-[var(--motion-exit)] ease-[var(--ease-standard)]';
+      }
+      return 'pointer-events-none invisible';
+    }
+  }, [active, shouldAnimate, isAnimating, isExiting]);
+
   return (
     <div
       ref={containerRef}
@@ -51,14 +119,22 @@ export function KeepAlive({ active, children, className }: KeepAliveProps) {
       style={{
         position: 'absolute',
         inset: 0,
-        visibility: active ? 'visible' : 'hidden',
+        visibility: active || isExiting ? 'visible' : 'hidden',
         pointerEvents: active ? undefined : 'none',
       }}
       aria-hidden={active ? undefined : true}
       inert={active ? undefined : true}
-      data-keepalive={active ? 'active' : 'hidden'}
+      data-keepalive={active ? 'active' : isExiting ? 'exiting' : 'hidden'}
     >
-      {content}
+      <div
+        className={`${getAnimationClasses()} w-full h-full flex flex-col will-change-transform will-change-opacity`}
+        style={{ 
+          transformOrigin: 'center center',
+          backfaceVisibility: 'hidden',
+        }}
+      >
+        {content}
+      </div>
     </div>
   );
 }

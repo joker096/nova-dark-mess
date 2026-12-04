@@ -767,10 +767,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           👁 view once
         </div>
       )}
-      <div
-        data-testid="message-bubble"
-        className={`flex items-center max-w-full group/row relative ${isMine ? 'justify-end' : 'justify-start'}`}
-      >
+      <div className={`flex items-center max-w-full group/row relative ${isMine ? 'justify-end' : 'justify-start'}`}>
         <div
           data-testid={`bubble-${msg.id}`}
           onPointerDown={handlePointerDown}

@@ -18,14 +18,133 @@ vi.mock('../context/LanguageContext', () => ({
   }),
 }));
 
-// Mock FolderModal to keep ChatsScreen tests focused on wiring.
+vi.mock('../hooks/useAccount', () => ({
+  useAccount: () => ({
+    account: { nickname: 'Test User', displayName: 'Test User', id: 'test', version: 1, phone: '', avatar: '', status: 'Online', bio: '', createdAt: Date.now() },
+    accounts: [],
+    activeAccount: { nickname: 'Test User', displayName: 'Test User', id: 'test', version: 1, phone: '', avatar: '', status: 'Online', bio: '', createdAt: Date.now() },
+    switchAccount: vi.fn(),
+    addAccount: vi.fn(),
+    removeAccount: vi.fn(),
+    updateAccount: vi.fn(),
+  }),
+}));
+
+vi.mock('../hooks/useHiddenChats', () => ({
+  useHiddenChats: () => ({
+    hiddenChatIds: new Set(),
+    toggleHidden: vi.fn(),
+    isChatHidden: vi.fn(() => false),
+  }),
+}));
+
+vi.mock('../data/mockMessengerData', () => ({
+  MOCK_STORIES: [],
+  MOCK_CHATS: [
+    { id: 'katie', name: 'Katie Rogers', lastMessage: 'Hey!', time: '10:00', unread: 1, isGroup: false },
+    { id: 'kurt', name: 'Kurt Williamson', lastMessage: 'OK', time: '09:00', unread: 0, isGroup: false },
+  ],
+  CONVERSATION_HISTORIES: {},
+  registerCreatedGroups: vi.fn(),
+}));
+
+vi.mock('../lib/messaging/drafts', () => ({
+  getAllDrafts: vi.fn(() => ({})),
+  subscribeDraftChanges: vi.fn(),
+}));
+
+vi.mock('../lib/contacts/importedContacts', () => ({
+  addImportedContacts: vi.fn(),
+  IMPORTED_CONTACTS_CHANGED_EVENT: 'test-event',
+  loadImportedContacts: vi.fn(() => []),
+}));
+
+vi.mock('../lib/social/store', () => ({
+  getStoryFeed: vi.fn(() => []),
+  isStoryScheduled: vi.fn(() => false),
+}));
+
+vi.mock('../lib/social/groupRoles', () => ({
+  isGroupAdmin: vi.fn(() => false),
+  loadGroupRoles: vi.fn(() => ({})),
+}));
+
+vi.mock('../lib/social/joinDecisions', () => ({
+  decideJoinRequest: vi.fn(),
+}));
+
+vi.mock('../lib/social/joinRequestRelay', () => ({
+  JOIN_REQUESTS_CHANGED_EVENT: 'test-event',
+}));
+
+vi.mock('../lib/search/buildSearchIndex', () => ({
+  buildGlobalSearchIndex: vi.fn(),
+}));
+
+vi.mock('../lib/search/globalSearch', () => ({
+  searchGlobal: vi.fn(() => []),
+}));
+
+vi.mock('../context/SecurityContext', () => ({
+  useSecurity: () => ({
+    isLocked: false,
+    pinHash: null,
+    unlock: vi.fn(),
+    isDemoPeer: () => false,
+    encryptAndSendMessage: vi.fn(),
+    checkPeerKey: vi.fn(),
+    identity: { fingerprint: 'test-fingerprint' },
+  }),
+}));
+
+vi.mock('../lib/ui/useWheelScroll', () => ({
+  useWheelScroll: () => ({ ref: { current: null } }),
+}));
+
+// Mock components to keep ChatsScreen tests focused on wiring.
 vi.mock('./FolderModal', () => ({
   FolderModal: vi.fn(() => <div data-testid="folder-modal">FolderModal</div>),
 }));
 
-// GroupModal depends on SecurityProvider; keep these tests focused on wiring.
 vi.mock('./GroupModal', () => ({
   GroupModal: vi.fn(() => <div data-testid="group-modal">GroupModal</div>),
+}));
+
+vi.mock('./ContactsListModal', () => ({
+  ContactsListModal: vi.fn(() => <div data-testid="contacts-list-modal">ContactsListModal</div>),
+}));
+
+vi.mock('./CommunitiesPanel', () => ({
+  CommunitiesPanel: vi.fn(() => <div data-testid="communities-panel">CommunitiesPanel</div>),
+}));
+
+vi.mock('./StoryComposerModal', () => ({
+  StoryComposerModal: vi.fn(() => <div data-testid="story-composer-modal">StoryComposerModal</div>),
+}));
+
+vi.mock('./StoryViewer', () => ({
+  StoryViewer: vi.fn(() => <div data-testid="story-viewer">StoryViewer</div>),
+}));
+
+vi.mock('./StoryFeedWithAds', () => ({
+  StoryFeedWithAds: vi.fn(() => <div data-testid="story-feed-with-ads">StoryFeedWithAds</div>),
+}));
+
+vi.mock('./chat/NovaChatItem', () => ({
+  NovaChatItem: vi.fn(({ chat }) => <div data-testid={`chat-item-${chat.id}`}>{chat.name}</div>),
+}));
+
+vi.mock('../components/LazyMedia', () => ({
+  LazyMedia: vi.fn(({ children }) => <div data-testid="lazy-media">{children}</div>),
+}));
+
+vi.mock('../lib/ui/NovaContextMenu', () => ({
+  NovaContextMenu: vi.fn(() => <div data-testid="nova-context-menu">NovaContextMenu</div>),
+}));
+
+vi.mock('../lib/ui/haptics', () => ({
+  triggerHaptic: vi.fn(),
+  hapticLight: vi.fn(),
 }));
 
 const renderChats = (extra: Record<string, unknown> = {}) =>

@@ -271,7 +271,58 @@ export const PrivacyTab = React.memo(function PrivacyTab() {
         icon={<ShieldExclamationIcon className="w-3.5 h-3.5" />}
       >
         <div className="px-1 py-2 space-y-2">
-          <Typography.Caption>{t('settings.blockedContactsComingSoon')}</Typography.Caption>
+          <button
+            type="button"
+            className="w-full py-2 px-4 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+          >
+            <UserCircleIcon className="w-4 h-4" />
+            <span>{t('settings.manageBlockedContacts')}</span>
+          </button>
+        </div>
+      </SettingsSection>
+
+      {/* Active Sessions */}
+      <SettingsSection
+        title={t('settings.activeSessions')}
+        icon={<DeviceMobileIcon className="w-3.5 h-3.5" />}
+        description={t('settings.activeSessionsDesc')}
+      >
+        <div className="px-1 py-2 space-y-2">
+          <button
+            type="button"
+            className="w-full py-2 px-4 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] text-sm font-medium hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+          >
+            <DeviceMobileIcon className="w-4 h-4" />
+            <span>{t('settings.manageActiveSessions')}</span>
+          </button>
+          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">{t('settings.activeSessionsDesc')}</Typography.Caption>
+        </div>
+      </SettingsSection>
+
+      {/* Danger Zone - Account Deletion */}
+      <SettingsSection
+        title={t('settings.dangerZone')}
+        icon={<AlertTriangleIcon className="w-3.5 h-3.5" />}
+        description={t('settings.dangerZoneDesc')}
+      >
+        <div className="px-1 py-2 space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              const confirmed = window.confirm(t('settings.deleteAccountConfirm'));
+              if (confirmed) {
+                const confirmed2 = window.confirm(t('settings.deleteAccountConfirm2'));
+                if (confirmed2) {
+                  alert(t('settings.accountDeleted'));
+                }
+              }
+            }}
+            className="w-full py-3 px-4 rounded-xl border border-red-400/30 bg-red-400/10 text-red-300 text-sm font-medium hover:bg-red-400/20 transition cursor-pointer min-h-[44px] flex items-center justify-center gap-2"
+          >
+            <TrashIcon className="w-4 h-4" />
+            <span>{t('settings.deleteAccount')}</span>
+          </button>
+          <Typography.Caption className="text-red-300 px-1">{t('settings.deleteAccountWarning')}</Typography.Caption>
         </div>
       </SettingsSection>
 

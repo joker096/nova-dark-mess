@@ -1,0 +1,103 @@
+# Google Play Store Listing - Nova Dark Messenger
+# Language: en-US (default)
+
+# App Title (max 30 chars)
+Nova Dark Messenger
+
+# Short Description (max 80 chars)
+Anonymous, encrypted messenger with on-device transcription. No phone number required.
+
+# Full Description (max 4000 chars)
+Nova Dark Messenger is a privacy-first messaging application designed for absolute anonymity and security.
+
+🔐 **ZERO-KNOWLEDGE ARCHITECTURE**
+- No phone number, email, or username required
+- Ed25519 keypair generated on your device
+- Your identity never leaves your device unencrypted
+- No contact upload, no metadata linking
+
+🔒 **END-TO-END ENCRYPTION**
+- Double Ratchet (X25519 + AES-256-GCM)
+- Noise_NK transport protocol
+- Perfect forward secrecy
+- Safety numbers for contact verification
+- Automatic key rotation
+
+💬 **TELEGRAM-LEVEL UX**
+- Bubbles, reactions, threads, reply/forward
+- Voice/video notes with on-device transcription
+- Scheduled & disappearing messages
+- View-once media
+- Rich media gallery & player
+
+🎙️ **ON-DEVICE TRANSCRIPTION**
+- Whisper.cpp (tiny/base/small models)
+- 50+ languages, auto-detect
+- No cloud, no logs, fully offline
+- Per-word timestamps for karaoke highlight
+
+📢 **ANONYMOUS SOCIAL FEATURES**
+- Encrypted groups (same Double Ratchet as 1:1)
+- Anonymous broadcast channels
+- No member list export
+- QR-code contact verification
+
+🛡️ **ANTI-FORENSICS**
+- Secure delete (overwrite + TRIM)
+- RAM-only keys (WebCrypto non-extractable)
+- FLAG_SECURE screenshots blocked
+- Keyboard cache disabled for PIN
+
+🌐 **NETWORK PRIVACY**
+- Tor / Snowflake / Relay transport modes
+- No FCM/APNS push tokens
+- Metadata minimization
+- Domain fronting support
+
+♿ **FULL ACCESSIBILITY**
+- WCAG AAA compliant
+- Screen reader support (TalkBack)
+- Dynamic type up to 200%
+- High contrast mode
+- Reduced motion
+- Full keyboard navigation
+
+⚙️ **COMPREHENSIVE SETTINGS**
+- Privacy dashboard (active sessions, blocked contacts)
+- Per-chat notifications, sounds, vibration
+- Themes: System/Dark/Light/AMOLED
+- Custom wallpapers & bubble styles
+- Data export (encrypted JSON)
+
+🚫 **EXPLICITLY BANNED**
+- No AI assistants or smart replies
+- No contact upload
+- No server-side message indexing
+- No analytics/telemetry (opt-in only)
+- No cloud sync (unencrypted)
+- No username reservation
+- No forced read receipts
+- No online status
+- No auto link previews
+
+📱 **PLATFORM INTEGRATION**
+- Android Bubbles (chat heads)
+- Quick Settings tile (disappearing, lock, mute)
+- Share target (receive from other apps)
+- Native notifications
+- Biometric unlock
+
+Open source: AGPL-3.0
+Reproducible builds, sigstore signing
+No external CDN - all assets bundled
+
+# Recent Changes (for "What's New" - max 500 chars)
+- Android Bubbles API (chat heads)
+- Quick Settings tile (disappearing, app lock, mute)
+- Share target (receive files/text from other apps)
+- iOS configuration ready (requires macOS build)
+- Production Docker images & CI/CD
+- Hardened CSP (no unsafe-inline)
+
+# Promo Text (max 80 chars)
+Anonymous encrypted messenger. No phone. On-device transcription. Your keys, your rules.

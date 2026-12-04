@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconUserCheck as UserCheck, IconBookmark as Bookmark } from '@tabler/icons-react';
+import { IconMessage2 as MessageSquare, IconUsers as Users, IconSpeakerphone as Megaphone, IconPlus as Plus, IconUserPlus as UserPlus, IconUpload as Upload, IconHandClick as Hand, IconFolderPlus as FolderPlus, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconUserCircle as UserCircle, IconUserCheck as UserCheck, IconBookmark as Bookmark, IconRobot as BotIcon } from '@tabler/icons-react';
 import { NovaIconButton } from '../lib/ui';
 import { useLanguage } from '../context/LanguageContext';
 import { createPortal } from 'react-dom';
@@ -18,6 +18,7 @@ interface BottomNavProps {
 
   onNewChat?: () => void;
   onNewChannel?: () => void;
+  onOpenBotStore?: () => void;
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
   unreadChats?: number;
@@ -31,6 +32,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   onNewChat,
   onNewChannel,
+  onOpenBotStore,
   unreadChats = 0,
   unreadChannels = 0,
   unreadContacts = 0,
@@ -226,6 +228,20 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <Megaphone className="w-4 h-4" />
           </div>
           <span>{t('chats.newChannel', { defaultValue: 'New Channel' })}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsFabMenuOpen(false);
+            onOpenBotStore?.();
+          }}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+        >
+          <div className="w-11 h-11 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+            <BotIcon className="w-4 h-4" />
+          </div>
+          <span>{t('chats.addBot', { defaultValue: 'Add Bot' })}</span>
         </button>
 
         <button
