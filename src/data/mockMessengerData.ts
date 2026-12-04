@@ -320,6 +320,48 @@ export const KATIE_TEST_MESSAGES: ChatMessage[] = [
       waveform: [30, 40, 60, 80, 95, 70, 50, 60, 75, 85, 90, 65, 55, 70, 95, 100, 80, 60, 45, 35],
     },
   },
+  {
+    id: 'kt-video-1',
+    senderId: 'other',
+    text: '',
+    time: 'Today at 18:25',
+    videoMessage: {
+      duration: '0:12',
+      durationSeconds: 12,
+      url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      thumbnail: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=600&auto=format&fit=crop&q=80',
+      width: 1280,
+      height: 720,
+    },
+  },
+  {
+    id: 'kt-video-2',
+    senderId: 'me',
+    text: '',
+    time: 'Today at 18:27',
+    isRead: true,
+    videoMessage: {
+      duration: '0:12',
+      durationSeconds: 12,
+      url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      thumbnail: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&auto=format&fit=crop&q=80',
+      width: 1280,
+      height: 720,
+    },
+  },
+  {
+    id: 'kt-video-3',
+    senderId: 'me',
+    text: '',
+    time: 'Today at 18:28',
+    isRead: true,
+    videoNote: {
+      duration: '0:07',
+      durationSeconds: 7,
+      url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+      thumbnail: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=600&auto=format&fit=crop&q=80',
+    },
+  },
 ];
 
 // Merge test messages into katie's history for ProfileScreen tests
