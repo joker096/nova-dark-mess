@@ -3,6 +3,7 @@ import { IconActivity as Activity, IconGlobe as Globe, IconShieldExclamation as 
 import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 
 export interface MeshNode {
   id: string;
@@ -220,14 +221,14 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setViewScale(view.scale - SCALE_STEP, 400, 300)}
-            disabled={view.scale <= MIN_SCALE}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
-              view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
-            }"
-            title={t('common.zoomOut') || 'Zoom out'}
+            onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
+            disabled={view.scale >= MAX_SCALE}
+            className={`${TOUCH_TARGET.base} rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not_allowed ${
+              view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
+            }`}
+            title={t('common.zoomIn') || 'Zoom in'}
           >
-            <Minus className="w-3 h-3" />
+            <Plus className="w-3 h-3" />
           </button>
           <button
             type="button"
@@ -241,9 +242,9 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
             disabled={view.scale >= MAX_SCALE}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`${TOUCH_TARGET.base} rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not_allowed ${
               view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
-            }"
+            }"}
             title={t('common.zoomIn') || 'Zoom in'}
           >
             <Plus className="w-3 h-3" />

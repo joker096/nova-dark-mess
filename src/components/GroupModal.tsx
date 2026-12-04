@@ -1148,7 +1148,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                 if (log.length === 0) {
                   return (
                     <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] nova-caption">
-                      <Activity className="w-10 h-10 sm:w-11 sm:h-11 mb-2 text-[var(--nova-text-muted)]/50" />
+                      <Activity className="${ICON_SIZE.lg} mb-2 text-[var(--nova-text-muted)]/50" />
                       {t('group.adminLogEmpty')}
                     </div>
                   );
@@ -1218,7 +1218,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
             <div className="space-y-2 max-h-[50vh] overflow-y-auto">
               {topics.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-[var(--nova-text-muted)] nova-caption">
-                  <List className="w-10 h-10 sm:w-11 sm:h-11 mb-2 text-[var(--nova-text-muted)]/30" />
+                  <List className="${ICON_SIZE.lg} mb-2 text-[var(--nova-text-muted)]/30" />
                   {t('group.noTopics')}
                   <p className="text-xs mt-1">{t('group.noTopicsDesc')}</p>
                 </div>
@@ -1230,8 +1230,8 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                       className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)]"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        {topic.icon && (
-                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: topic.color + '20', color: topic.color }}>
+                         {topic.icon && (
+                           <div className="${TOUCH_TARGET.base} rounded-lg flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: topic.color + '20', color: topic.color }}>
                             {topic.icon}
                           </div>
                         )}
@@ -1338,7 +1338,7 @@ export const GroupModal: React.FC<GroupModalProps> = ({
                         key={color}
                         type="button"
                         onClick={() => setNewTopicColor(color)}
-                        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-lg transition cursor-pointer ${newTopicColor === color ? 'ring-2 ring-[var(--nova-accent-color)] ring-offset-2 ring-offset-[var(--nova-surface-raised)]' : ''}`}
+                        className={`${TOUCH_TARGET.base} rounded-lg transition cursor-pointer ${newTopicColor === color ? 'ring-2 ring-[var(--nova-accent-color)] ring-offset-2 ring-offset-[var(--nova-surface-raised)]' : ''}`}
                         style={{ backgroundColor: color }}
                       />
                     ))}

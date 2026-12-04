@@ -5,6 +5,8 @@ import { getLegalDocument, type LegalDocId } from '../lib/legal';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 
 interface LegalModalProps {
   docId: LegalDocId;
@@ -36,7 +38,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
       >
         <div className="flex items-center justify-between border-b border-white/5 p-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+            <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">

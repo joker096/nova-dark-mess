@@ -4,7 +4,6 @@ import {
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
 import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
-import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { IconX as X, IconCheck as Check, IconFolderPlus as FolderPlus, IconTrash as TrashX, IconFolder as Folder, IconUser as User, IconBriefcase as Briefcase, IconRadio as Radio, IconStar as Star, IconUsers as Users, IconShield as Shield, IconCrown as Crown, IconGift as Gift, IconRocket as Rocket, IconSparkles as Sparkles, IconHeart as Heart, IconLock as Lock, IconBell as Bell, IconBellOff as BellOff, IconVolumeOff as VolumeX, IconMessageCircle as MessageSquare } from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';

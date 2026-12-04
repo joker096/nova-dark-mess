@@ -9,6 +9,7 @@ import {
   NovaMenu,
   Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { IconShare2 as Share2, IconEdit as Edit, IconMessage2 as MessageSquare, IconDots as MoreHorizontal, IconPhone as Phone, IconVideo as Video, IconFileText as FileText, IconKey as Key, IconMicrophone as Mic, IconCheck as Check, IconCopy as Copy, IconPlayerPause as Pause, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconDownload as Download, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconShieldCheck as ShieldCheck, IconCamera as Camera, IconCrown as Crown, IconLink as Link2, IconPlayerPlay as Play, IconQrcode as QrCode, IconGift as Gift } from '@tabler/icons-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 import type { SharedMediaItem } from '../types/messenger';
@@ -1026,7 +1027,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {/* Nickname row */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+              <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
                 @
               </div>
               <div>
@@ -1092,7 +1093,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <div className="flex items-center justify-between">
             {isOwnProfile && ownHandle && (
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
                   @
                 </div>
                 <div>
@@ -1127,7 +1128,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {isOwnProfile && identity && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
                   <Key className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
@@ -1158,7 +1159,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {isOwnProfile && identity && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
                   <Link2 className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
@@ -1187,7 +1188,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {isOwnProfile && identity && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">
                   <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
@@ -1216,10 +1217,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           )}
           <div className="h-[1px] bg-[var(--nova-overlay-weak)]" />
 
-          {/* Additional phone (optional, not used for lookup — search by ID) */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] shrink-0">
+            {/* Additional phone (optional, not used for lookup — search by ID) */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3.5">
+                <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] shrink-0">
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div>
@@ -1434,7 +1435,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
                             {/* Center Play Icon circle */}
                             <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] group-hover:bg-[var(--nova-accent-color)] group-hover:scale-110 transition duration-200 min-w-[44px] min-h-[44px] shrink-0">
+                              <div className="${TOUCH_TARGET.base} rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] group-hover:bg-[var(--nova-accent-color)] group-hover:scale-110 transition duration-200 min-w-[44px] min-h-[44px] shrink-0">
                                 <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-[var(--nova-text-primary)] ml-0.5" />
                               </div>
                             </div>
@@ -1472,7 +1473,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
+                      <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
                       <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
@@ -1512,7 +1513,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   }}
                   className="w-full p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center gap-3 hover:border-[var(--nova-border-color)] transition cursor-pointer text-left"
                 >
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-surface-high)] text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-surface-high)] text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
                     <Link2 className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -1536,8 +1537,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               extractedVoice.map((voice, i) => (
                 <div key={i} className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)]">
                   <div className="mb-2 flex items-center gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center shrink-0">
+                      <div className="flex items-center gap-3">
+                        <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] flex items-center justify-center shrink-0">
                         <Mic className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                       <div>

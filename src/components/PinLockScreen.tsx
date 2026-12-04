@@ -3,6 +3,7 @@ import {IconLock as Lock, IconAlertCircle as AlertCircle, IconTrash as Delete, I
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { Typography } from '../lib/ui';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 function formatTimeRemaining(ms: number): string {
   if (ms <= 0) return '00:00:00';
@@ -81,7 +82,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
 
   const renderPinUI = () => (
     <div className="flex flex-col w-full gap-3">
-      <div className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30">
+      <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30">
         <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--nova-accent-color)]" />
       </div>
 
@@ -222,7 +223,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               setRecoveryError(null);
               setConfirmReset(false);
             }}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition"
+            className="${TOUCH_TARGET.base} rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition"
             aria-label={t('onboarding.back')}
           >
             <ArrowLeft className="w-4 h-4" />

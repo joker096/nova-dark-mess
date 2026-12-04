@@ -157,6 +157,132 @@ test.describe('Video recording overlay', () => {
   });
 });
 
+test.describe('Button overlap audit (Phase 9)', () => {
+  test.beforeEach(async ({ page }) => {
+    await setupOnboardedApp(page);
+  });
+
+  async function openChat(page: Page) {
+    const back = page.getByRole('button', { name: /back|назад/i }).first();
+    if (await back.isVisible({ timeout: 1000 })) {
+      await back.click();
+      await page.waitForTimeout(400);
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const item = page.getByTestId('chat-item-katie').first();
+      await item.scrollIntoViewIfNeeded().catch(() => undefined);
+      try {
+        await expect(item).toBeVisible({ timeout: 20000 });
+        await item.click();
+        await expect(page.locator('[role="log"]:visible').first()).toBeVisible({ timeout: 60_000 });
+        return;
+      } catch {
+        if (attempt === 2) throw new Error('Chat did not open');
+        await page.waitForTimeout(600);
+      }
+    }
+  }
+
+  test('no button overlap when attachment menu is open', async ({ page }) => {
+    await openChat(page);
+    await page.waitForTimeout(1200);
+
+    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
+    await expect(attach).toBeVisible({ timeout: 10000 });
+    await attach.click();
+
+    const menu = page.getByRole('menu').first();
+    await expect(menu).toBeVisible({ timeout: 5000 });
+
+    // No overlapping buttons: composer row buttons should not be under the menu
+    const composerRow = page.locator('[style*="z-index: 0"]').first();
+    const overlaps = await page.evaluate((sel) => {
+      const menuEl = document.querySelector(sel);
+      if (!menuEl) return false;
+      const menuRect = menuEl.getBoundingClientRect();
+      const buttons = document.querySelectorAll('button');
+      for (const btn of buttons) {
+        const r = btn.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        if (cx >= menuRect.left && cx <= menuRect.right && cy >= menuRect.top && cy <= menuRect.bottom) {
+          return true;
+        }
+      }
+      return false;
+    }, '[role="menu"]');
+
+    expect(overlaps).toBeFalsy();
+  });
+
+  test('voice recording replaces mic button inline, no overlay', async ({ page }) => {
+    await openChat(page);
+    await page.waitForTimeout(1200);
+
+    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
+    await expect(attach).toBeVisible({ timeout: 10000 });
+    await attach.click();
+
+    const voice = page.getByRole('button', { name: /voice/i }).first();
+    await expect(voice).toBeVisible({ timeout: 5000 });
+    await voice.click();
+
+    // Recording should start inline, no full-screen z-[100] overlay
+    const fullscreenOverlay = page.locator('fixed.z-\\[100\\], [style*="z-index: 100"]');
+    await expect(fullscreenOverlay).toBeHidden({ timeout: 5000 });
+
+    const stopButton = page.getByRole('button', { name: /stop recording|стоп/i }).first();
+    await expect(stopButton).toBeVisible({ timeout: 10000 });
+
+    const micButton = page.getByRole('button', { name: /voice|микрофон/i }).first();
+    await expect(micButton).toBeHidden({ timeout: 5000 });
+  });
+
+  test('emoji bar hidden when attachment menu open', async ({ page }) => {
+    await openChat(page);
+    await page.waitForTimeout(1200);
+
+    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
+    await expect(attach).toBeVisible({ timeout: 10000 });
+    await attach.click();
+
+    const emojiBtn = page.getByRole('button', { name: /react|эмоции/i }).first();
+    await expect(emojiBtn).toBeVisible({ timeout: 5000 });
+    await emojiBtn.click();
+
+    const emojiBar = page.getByTestId('emoji-bar').first();
+    await expect(emojiBar).toBeVisible({ timeout: 5000 });
+
+    await attach.click();
+    await expect(emojiBar).toBeHidden({ timeout: 5000 });
+  });
+
+  test('z-order correct on mobile viewport', async ({ page }, testInfo) => {
+    test.skip(({ browserName }) => browserName !== 'chromium', 'mobile viewport test');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openChat(page);
+    await page.waitForTimeout(1200);
+
+    const attach = page.getByRole('button', { name: 'Attach', exact: true }).first();
+    await attach.click();
+
+    const menu = page.getByRole('menu').first();
+    await expect(menu).toBeVisible({ timeout: 5000 });
+
+    // Menu z-index should be above composer row
+    const menuZ = await menu.evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return s.zIndex === 'auto' ? '0' : s.zIndex;
+    });
+    const composerZ = await page.locator('[data-testid="composer-row"]').evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return s.zIndex === 'auto' ? '0' : s.zIndex;
+    });
+    expect(Number(menuZ)).toBeGreaterThan(Number(composerZ));
+  });
+});
+
 test.describe('Chat scroll restore', () => {
   test.beforeEach(async ({ page }) => {
     await setupOnboardedApp(page);
