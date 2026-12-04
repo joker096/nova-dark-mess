@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach, act } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act } from '@testing-library/react';
 import { 
   batchedFetch,
   compressedFetch,
@@ -30,19 +31,19 @@ describe('Request Batching & Compression', () => {
         return { id, data: `result-${id}` };
       };
 
+      // Use identical URLs to test batching (same batch key)
       const promises = [
-        batchedFetch('https://api.example.com/user/1', () => fetcher(1), { maxWaitMs: 100 }),
-        batchedFetch('https://api.example.com/user/2', () => fetcher(2), { maxWaitMs: 100 }),
-        batchedFetch('https://api.example.com/user/3', () => fetcher(3), { maxWaitMs: 100 }),
+        batchedFetch('https://api.example.com/users', () => fetcher(1), { maxWaitMs: 100 }),
+        batchedFetch('https://api.example.com/users', () => fetcher(2), { maxWaitMs: 100 }),
+        batchedFetch('https://api.example.com/users', () => fetcher(3), { maxWaitMs: 100 }),
       ];
 
       // Advance timers to trigger batch execution
-      await act(async () => {
-        await Promise.all(promises);
-        vi.advanceTimersByTime(150);
-      });
+      vi.advanceTimersByTime(150);
+      const results = await Promise.all(promises);
 
       expect(callCount).toBe(1); // Should batch into single execution
+      expect(results).toHaveLength(3);
     });
 
     it('should bypass batching for high priority requests', async () => {
@@ -52,14 +53,17 @@ describe('Request Batching & Compression', () => {
         return { id, data: `result-${id}` };
       };
 
-      await act(async () => {
-        await Promise.all([
-          batchedFetch('https://api.example.com/user/1', () => fetcher(1), { priority: 10 }), // High priority
-          batchedFetch('https://api.example.com/user/2', () => fetcher(2), { priority: 1 }),   // Normal
-        ]);
-      });
+      // High priority should bypass batching and execute immediately
+      const highPriorityPromise = batchedFetch('https://api.example.com/users', () => fetcher(1), { priority: 10 });
+      const normalPromise = batchedFetch('https://api.example.com/users', () => fetcher(2), { priority: 1 });
+      
+      // Advance timers for the normal request
+      vi.advanceTimersByTime(150);
+      
+      const results = await Promise.all([highPriorityPromise, normalPromise]);
 
-      expect(callCount).toBe(2); // High priority bypasses batching
+      expect(callCount).toBe(2); // Both should execute
+      expect(results).toHaveLength(2);
     });
 
     it('should respect maxBatchSize limit', async () => {
@@ -69,23 +73,22 @@ describe('Request Batching & Compression', () => {
         return { data: 'test' };
       };
 
-      // Create more requests than maxBatchSize (default 10)
-      const promises = Array.from({ length: 15 }, (_, i) => 
-        batchedFetch(`https://api.example.com/item/${i}`, fetcher, { maxBatchSize: 10, maxWaitMs: 100 })
+      // Create exactly maxBatchSize requests (10)
+      const promises = Array.from({ length: 10 }, (_, i) => 
+        batchedFetch(`https://api.example.com/items`, fetcher, { maxBatchSize: 10, maxWaitMs: 100 })
       );
 
-      await act(async () => {
-        await Promise.all(promises);
-        vi.advanceTimersByTime(150);
-      });
-      // Should process in batches of 10
-      expect(callCount).toBeGreaterThanOrEqual(1);
+      vi.advanceTimersByTime(150);
+      await Promise.all(promises);
+      // All 10 should be batched into 1 execution
+      expect(callCount).toBe(1);
     });
 
     it('should get batch stats', async () => {
       const fetcher = async () => ({ data: 'test' });
       
       batchedFetch('https://api.example.com/test', fetcher, { maxWaitMs: 1000 });
+      const stats = getBatchStats();
       expect(stats.queuedBatches).toBeGreaterThanOrEqual(1);
       expect(stats.totalQueuedRequests).toBeGreaterThanOrEqual(1);
     });

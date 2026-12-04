@@ -216,9 +216,11 @@ export async function decompressResponseBody(response: Response): Promise<unknow
   const contentEncoding = response.headers.get('content-encoding');
   
   if (contentEncoding?.includes('gzip') || contentEncoding?.includes('deflate')) {
-    if ('DecompressionStream' in window) {
-      const stream = new DecompressionStream(contentEncoding.includes('gzip') ? 'gzip' : 'deflate');
-      const reader = response.body!.pipeThrough(stream).getReader();
+    // Check for DecompressionStream support (not available in all environments)
+    const DecompressionStreamCtor = typeof window !== 'undefined' ? (window as any).DecompressionStream : undefined;
+    if (DecompressionStreamCtor && response.body) {
+      const stream = new DecompressionStreamCtor(contentEncoding.includes('gzip') ? 'gzip' : 'deflate');
+      const reader = response.body.pipeThrough(stream).getReader();
       
       const chunks: Uint8Array[] = [];
       while (true) {
