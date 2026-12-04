@@ -297,12 +297,15 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
                 <div
                   className={`w-full rounded-full transition-colors duration-100 ${
                     isPlayed
-                      ? `bg-[${accentColor}] shadow-[0_0_6px_rgba(255,78,24,0.35)]`
+                      ? 'shadow-[0_0_6px_rgba(255,78,24,0.35)]'
                       : isMe
                         ? 'bg-[var(--nova-wave-idle-on-accent,rgba(255,255,255,0.18))]'
                         : 'bg-[var(--nova-wave-idle,#2b2d38)]'
                   }`}
-                  style={{ height: `${normalizedHeight}%` }}
+                  style={{
+                    height: `${normalizedHeight}%`,
+                    ...(isPlayed ? { backgroundColor: accentColor } : null),
+                  }}
                 />
               </div>
             );

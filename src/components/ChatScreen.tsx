@@ -56,6 +56,8 @@ import { FirstContactWarning, PhishingWarning } from './FirstContactWarning';
 import { analyzeMessageForPhishing } from '../lib/security/socialEngineering';
 import { PollBubble } from './chat/PollBubble';
 import { LocationBubble } from './chat/LocationBubble';
+import { VideoMessageBubble } from './chat/VideoMessageBubble';
+import { VideoNoteBubble } from './chat/VideoNoteBubble';
 import { StickerMedia } from './chat/StickerMedia';
 import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
 import { CollectibleGiftBubble } from './chat/CollectibleGiftBubble';
@@ -5741,6 +5743,31 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           )}
                         </div>
                       </div>
+                    ) : msg.videoMessage ? (
+                      <VideoMessageBubble
+                        msg={msg}
+                        isMe={true}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        onAddReaction={handleAddReaction}
+                      />
+                    ) : msg.videoNote ? (
+                      <VideoNoteBubble
+                        msg={msg}
+                        isMe={true}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                      />
                     ) : msg.voiceNote ? (
                       <VoiceBubble
                         msg={msg}
@@ -5752,6 +5779,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         setActiveReactionMsgId={setActiveReactionMsgId}
                         t={t}
                         theme={theme}
+                        bubbleRadius={bubbleRadius}
                       />
                     ) : (
                       <div className={`bg-gradient-to-r ${theme.grad} ${theme.text} ${bubbleRadius} px-4 py-2.5 max-w-[82%] sm:max-w-lg shadow-lg ${theme.shadow} text-[0.9375rem] leading-relaxed`}>
@@ -6107,6 +6135,46 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           <span>{msg.time}</span>
                         </div>
                       </div>
+                    ) : msg.videoMessage ? (
+                      <VideoMessageBubble
+                        msg={msg}
+                        isMe={false}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                        onAddReaction={handleAddReaction}
+                      />
+                    ) : msg.videoNote ? (
+                      <VideoNoteBubble
+                        msg={msg}
+                        isMe={false}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                      />
+                    ) : msg.voiceNote ? (
+                      <VoiceBubble
+                        msg={msg}
+                        isMe={false}
+                        onReplyMessage={handleReplyMessage}
+                        onJumpToMessage={handleJumpToMessage}
+                        onRetrySend={handleRetrySend}
+                        activeReactionMsgId={activeReactionMsgId}
+                        setActiveReactionMsgId={setActiveReactionMsgId}
+                        t={t}
+                        theme={theme}
+                        bubbleRadius={bubbleRadius}
+                      />
                       ) : (
                         <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3.5 max-w-full sm:max-w-lg shadow-md shadow-black/40 text-[0.9375rem] leading-relaxed`}>
                       {msg.forwardedFrom && (
@@ -6135,20 +6203,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       )}
                       {renderMessageMedia(msg)}
-
-                      {msg.voiceNote && (
-                        <VoiceBubble
-                          msg={msg}
-                          isMe={false}
-                          embedded
-                          onReplyMessage={handleReplyMessage}
-                          onJumpToMessage={handleJumpToMessage}
-                          activeReactionMsgId={activeReactionMsgId}
-                          setActiveReactionMsgId={setActiveReactionMsgId}
-                          t={t}
-                          theme={theme}
-                        />
-                      )}
 
                       {msg.document && (
                         <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
