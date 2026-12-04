@@ -19,6 +19,7 @@ import {
 import { useChatFoldersStore } from "../hooks/useChatFoldersStore";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
 import { Avatar, NovaButton, NovaIconButton, NovaMenu, NovaSearchField, Typography } from "../lib/ui";
+import { TOUCH_TARGET } from "../lib/ui/designTokens";
 import { useAccount } from "../hooks/useAccount";
 import {
   IconSearch as Search,
@@ -1328,7 +1329,7 @@ export const ChatsScreen = forwardRef<
                 className="w-[76px] h-[104px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
-                <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center shrink-0">
+                <span className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center shrink-0">
                   <Plus className="w-4 h-4" />
                 </span>
               </button>

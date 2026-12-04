@@ -25,11 +25,12 @@ export interface VideoMessageInputHandle {
 export interface VideoMessageInputProps {
   onSendVideoMessage: (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => void;
   onScheduleVideoMessage?: (videoMessage: { url: string; thumbnail?: string; duration: string; durationSeconds: number; width?: number; height?: number }) => void;
+  onActiveChange?: (isActive: boolean) => void;
   disabled?: boolean;
 }
 
 export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessageInputProps>(
-  ({ onSendVideoMessage, onScheduleVideoMessage, disabled = false }, ref) => {
+  ({ onSendVideoMessage, onScheduleVideoMessage, onActiveChange, disabled = false }, ref) => {
     const [isRecording, setIsRecording] = useState(false);
     const [isStarting, setIsStarting] = useState(false);
     const [isLocked, setIsLocked] = useState(false);
@@ -123,6 +124,10 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
         cleanupMedia();
       };
     }, [cleanupMedia]);
+
+    useEffect(() => {
+      onActiveChange?.(isRecording || stagedVideo !== null);
+    }, [isRecording, stagedVideo, onActiveChange]);
 
     const startRecording = useCallback(async () => {
       cleanupMedia();

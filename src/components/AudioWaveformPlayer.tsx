@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { TOUCH_TARGET } from '../lib/ui/designTokens';
 import {IconCirclePlay as Play, IconPlayerPause as Pause} from '@tabler/icons-react';
 import { VoiceNoteData, TranscriptionSegment } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
@@ -253,7 +254,7 @@ export const AudioWaveformPlayer: React.FC<AudioWaveformPlayerProps> = ({
       {/* Circular Play/Pause Button */}
       <button
         onClick={togglePlay}
-        className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-sm ${
+        className={`${TOUCH_TARGET.base} rounded-full flex items-center justify-center shrink-0 transition active:scale-90 cursor-pointer shadow-sm ${
           isMe
             ? 'bg-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white shadow-[var(--nova-accent-color)]/20'
             : 'bg-[var(--nova-surface-raised)] hover:bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)] shadow-sm'

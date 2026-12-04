@@ -1821,6 +1821,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState(false);
   const [showVideoMemo, setShowVideoMemo] = useState(false);
   const [showVideoMessage, setShowVideoMessage] = useState(false);
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [isRecordingVideo, setIsRecordingVideo] = useState(false);
 
   // Forward / Multi-select state
   const [isForwardSelecting, setIsForwardSelecting] = useState(false);
@@ -3698,6 +3700,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video' | 'ai') => {
     setIsAttachmentMenuOpen(false);
+    setIsEmojiPickerOpen(false);
+    setIsRecordingVoice(false);
+    setIsRecordingVideo(false);
+    voiceMemoRef.current?.cancelRecording();
+    videoMemoRef.current?.cancelRecording();
     if (type === 'voice') {
       voiceMemoRef.current?.startRecording();
       return;
@@ -6726,7 +6733,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         )}
 
         {/* EMOJI QUICK BAR */}
-        {isEmojiPickerOpen && (
+        {isEmojiPickerOpen && !isRecordingVoice && !isRecordingVideo && !isAttachmentMenuOpen && (
           <div
             ref={emojiBarRef}
             className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
@@ -6968,75 +6975,98 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
           {/* Right: Send button (has text) OR Voice / Video memo input (no text) */}
           <div className="relative shrink-0">
-            {hasInputText ? (
+            {/* Recording active → stop button replaces mic/video input */}
+            {(isRecordingVoice || isRecordingVideo) && (
               <>
-                {scheduledMessages.length > 0 && (
-                  <span
-                    className={`absolute -top-1.5 -left-1 z-[${COMPOSER_ZINDEX.stagingTooltip}] min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md`}
-                    title={`${scheduledMessages.length} scheduled`}
-                  >
-                    {scheduledMessages.length}
-                  </span>
-                )}
                 <button
                   type="button"
-                  onPointerDown={handleSendPointerDown}
-                  onPointerUp={handleSendPointerUp}
-                  onPointerLeave={handleSendPointerCancel}
-                  onPointerCancel={handleSendPointerCancel}
-                  onClick={(e) => {
-                    if (e.detail === 0) handleSendMessage();
-                    else openSendOptions(e.currentTarget);
+                  onClick={() => {
+                    if (isRecordingVoice) voiceMemoRef.current?.stopAndPreview();
+                    else videoMemoRef.current?.stopAndPreview();
                   }}
-                  style={{ touchAction: 'manipulation' }}
-                  className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
-                  title={t('common.send')}
-                  aria-label={t('common.send')}
-                  aria-haspopup="menu"
-                  aria-expanded={isSendOptionsOpen}
+                  className={`${COMPOSER_BUTTON.secondary} rounded-full bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-90 transition cursor-pointer shadow-md shrink-0 animate-in fade-in duration-150`}
+                  title={isRecordingVoice ? t('voiceMemo.stopAndPreview', 'Stop recording') : t('videoMemo.stopAndPreview', 'Stop recording')}
+                  aria-label={isRecordingVoice ? t('voiceMemo.stopAndPreview', 'Stop recording') : t('videoMemo.stopAndPreview', 'Stop recording')}
                 >
-                  <Send className="w-5 h-5 ml-0.5" />
-                  {/* Hold hint badge */}
-                  <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
-                    {t('chat.sendOptions.hold')}
-                  </div>
+                  <Square className="w-3 h-3 fill-[var(--nova-text-primary)] text-[var(--nova-text-primary)]" />
                 </button>
               </>
-            ) : (
+            )}
+            {!isRecordingVoice && !isRecordingVideo && !isAttachmentMenuOpen && (
               <>
-                {showVideoMessage ? (
-                  <VideoMessageInput
-                    ref={videoMessageInputRef}
-                    onSendVideoMessage={handleSendVideoMessage}
-                    onScheduleVideoMessage={(videoMessage) => {
-                      setShowVideoMessage(false);
-                    }}
-                    disabled={isSearchOpen}
-                  />
-                ) : showVideoMemo ? (
-                  <VideoMemoInput
-                    ref={videoMemoRef}
-                    onSendVideoMemo={(note) => {
-                      setRecordedVideoNote(note);
-                      setShowVideoMemo(false);
-                    }}
-                    onScheduleVideoMemo={(note) => {
-                      setRecordedVideoNote(note);
-                      setIsScheduleModalOpen(true);
-                      setShowVideoMemo(false);
-                    }}
-                    disabled={isSearchOpen}
-                  />
+                {hasInputText ? (
+                  <>
+                    {scheduledMessages.length > 0 && (
+                      <span
+                        className={`absolute -top-1.5 -left-1 z-[${COMPOSER_ZINDEX.stagingTooltip}] min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md`}
+                        title={`${scheduledMessages.length} scheduled`}
+                      >
+                        {scheduledMessages.length}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onPointerDown={handleSendPointerDown}
+                      onPointerUp={handleSendPointerUp}
+                      onPointerLeave={handleSendPointerCancel}
+                      onPointerCancel={handleSendPointerCancel}
+                      onClick={(e) => {
+                        if (e.detail === 0) handleSendMessage();
+                        else openSendOptions(e.currentTarget);
+                      }}
+                      style={{ touchAction: 'manipulation' }}
+                      className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
+                      title={t('common.send')}
+                      aria-label={t('common.send')}
+                      aria-haspopup="menu"
+                      aria-expanded={isSendOptionsOpen}
+                    >
+                      <Send className="w-5 h-5 ml-0.5" />
+                      {/* Hold hint badge */}
+                      <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
+                        {t('chat.sendOptions.hold')}
+                      </div>
+                    </button>
+                  </>
                 ) : (
-                  <VoiceMemoInput
-                    ref={voiceMemoRef}
-                    onSendVoiceMemo={handleSendVoiceNote}
-                    onScheduleVoiceMemo={(note) => {
-                      setRecordedVoiceNote(note);
-                      setIsScheduleModalOpen(true);
-                    }}
-                    disabled={isSearchOpen}
-                  />
+                  <>
+                    {showVideoMessage ? (
+                      <VideoMessageInput
+                        ref={videoMessageInputRef}
+                        onSendVideoMessage={handleSendVideoMessage}
+                        onScheduleVideoMessage={(videoMessage) => {
+                          setShowVideoMessage(false);
+                        }}
+                        disabled={isSearchOpen}
+                      />
+                    ) : showVideoMemo ? (
+                      <VideoMemoInput
+                        ref={videoMemoRef}
+                        onSendVideoMemo={(note) => {
+                          setRecordedVideoNote(note);
+                          setShowVideoMemo(false);
+                        }}
+                        onScheduleVideoMemo={(note) => {
+                          setRecordedVideoNote(note);
+                          setIsScheduleModalOpen(true);
+                          setShowVideoMemo(false);
+                        }}
+                        onActiveChange={setIsRecordingVideo}
+                        disabled={isSearchOpen}
+                      />
+                    ) : (
+                      <VoiceMemoInput
+                        ref={voiceMemoRef}
+                        onSendVoiceMemo={handleSendVoiceNote}
+                        onScheduleVoiceMemo={(note) => {
+                          setRecordedVoiceNote(note);
+                          setIsScheduleModalOpen(true);
+                        }}
+                        onActiveChange={setIsRecordingVoice}
+                        disabled={isSearchOpen}
+                      />
+                    )}
+                  </>
                 )}
               </>
             )}
@@ -7741,7 +7771,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="${TOUCH_TARGET.base} rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>
@@ -7764,7 +7794,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         <LazyMedia
                           src={chat.avatar}
                           alt=""
-                          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
+                          className="${TOUCH_TARGET.base} rounded-full object-cover ring-1 ring-[var(--nova-border-subtle)]"
                         />
                         <div className="text-left min-w-0 flex-1">
                           <p className="text-sm font-semibold text-[var(--nova-text-primary)] truncate">{chat.name}</p>

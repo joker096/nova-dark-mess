@@ -22,6 +22,7 @@ export interface VideoMemoInputHandle {
 export interface VideoMemoInputProps {
   onSendVideoMemo: (note: VideoNoteData) => void;
   onScheduleVideoMemo?: (note: VideoNoteData) => void;
+  onActiveChange?: (isActive: boolean) => void;
   disabled?: boolean;
 }
 
@@ -83,9 +84,9 @@ export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputPro
 
     useEffect(() => {
       const _active = isRecording || stagedVideoNote !== null;
-      // no parent callback for video: kept for symmetry with voice
+      onActiveChange?.(_active);
       return () => {};
-    }, [isRecording, stagedVideoNote]);
+    }, [isRecording, stagedVideoNote, onActiveChange]);
 
     // Format mm:ss
     const formatTime = (secs: number) => {

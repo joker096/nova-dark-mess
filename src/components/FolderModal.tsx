@@ -3,6 +3,8 @@ import {
   useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { IconX as X, IconCheck as Check, IconFolderPlus as FolderPlus, IconTrash as TrashX, IconFolder as Folder, IconUser as User, IconBriefcase as Briefcase, IconRadio as Radio, IconStar as Star, IconUsers as Users, IconShield as Shield, IconCrown as Crown, IconGift as Gift, IconRocket as Rocket, IconSparkles as Sparkles, IconHeart as Heart, IconLock as Lock, IconBell as Bell, IconBellOff as BellOff, IconVolumeOff as VolumeX, IconMessageCircle as MessageSquare } from '@tabler/icons-react';
 import { usePremium } from '../hooks/usePremium';
 import { ChatFolder, ChatItem } from '../types/messenger';
@@ -328,7 +330,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                     onClick={() => onDelete(f.id)}
                     title={t('foldersObj.deleteFolder')}
                     aria-label={t('foldersObj.deleteFolder')}
-                    className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center justify-center transition cursor-pointer"
+                    className="${TOUCH_TARGET.base} shrink-0 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center justify-center transition cursor-pointer"
                   >
                     <TrashX className="w-4 h-4" />
                   </button>

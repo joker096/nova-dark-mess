@@ -2,6 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { IconAlertCircle, IconX, IconRefresh, IconWifiOff, IconServerOff } from '@tabler/icons-react';
+import { ICON_SIZE } from './designTokens';
 
 export type ErrorSeverity = 'inline' | 'fullscreen' | 'banner';
 export type ErrorType = 'generic' | 'network' | 'permission' | 'not-found' | 'server' | 'auth';
@@ -19,12 +20,12 @@ interface ErrorStateProps {
 }
 
 const ERROR_DEFAULTS: Record<ErrorType, { icon: React.ReactNode; titleKey: string; messageKey: string }> = {
-  generic: { icon: <IconAlertCircle className="w-10 h-10 sm:w-11 sm:h-11" />, titleKey: 'errorState.generic.title', messageKey: 'errorState.generic.message' },
-  network: { icon: <IconWifiOff className="w-10 h-10 sm:w-11 sm:h-11" />, titleKey: 'errorState.network.title', messageKey: 'errorState.network.message' },
-  permission: { icon: <IconAlertCircle className="w-10 h-10 sm:w-11 sm:h-11" />, titleKey: 'errorState.permission.title', messageKey: 'errorState.permission.message' },
-  'not-found': { icon: <IconAlertCircle className="w-10 h-10 sm:w-11 sm:h-11" />, titleKey: 'errorState.notFound.title', messageKey: 'errorState.notFound.message' },
-  server: { icon: <IconServerOff className="w-10 h-10 sm:w-11 sm:h-11" />, titleKey: 'errorState.server.title', messageKey: 'errorState.server.message' },
-  auth: { icon: <IconAlertCircle className="w-10 h-10 sm:w-11 sm:h-11" />, titleKey: 'errorState.auth.title', messageKey: 'errorState.auth.message' },
+  generic: { icon: <IconAlertCircle className={ICON_SIZE.base} />, titleKey: 'errorState.generic.title', messageKey: 'errorState.generic.message' },
+  network: { icon: <IconWifiOff className={ICON_SIZE.base} />, titleKey: 'errorState.network.title', messageKey: 'errorState.network.message' },
+  permission: { icon: <IconAlertCircle className={ICON_SIZE.base} />, titleKey: 'errorState.permission.title', messageKey: 'errorState.permission.message' },
+  'not-found': { icon: <IconAlertCircle className={ICON_SIZE.base} />, titleKey: 'errorState.notFound.title', messageKey: 'errorState.notFound.message' },
+  server: { icon: <IconServerOff className={ICON_SIZE.base} />, titleKey: 'errorState.server.title', messageKey: 'errorState.server.message' },
+  auth: { icon: <IconAlertCircle className={ICON_SIZE.base} />, titleKey: 'errorState.auth.title', messageKey: 'errorState.auth.message' },
 };
 
 export function ErrorState({
