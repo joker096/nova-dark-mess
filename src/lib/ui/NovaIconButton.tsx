@@ -5,6 +5,7 @@ import { useShortcutLabel } from '../../hooks/useShortcuts';
 import { formatCount } from './formatCount';
 import { haptics } from './haptics';
 import { TOUCH_TARGET, ICON_SIZE, TRANSITION } from './designTokens';
+import { Ripple } from './Ripple';
 
 export type IconButtonSize = 32 | 36 | 44;
 export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger';
@@ -59,6 +60,9 @@ const VARIANTS: Record<IconButtonVariant, string> = {
     'bg-transparent text-[var(--nova-danger)] hover:text-[var(--nova-danger)] hover:bg-[var(--nova-danger-soft)]',
 };
 
+// Transition for all variants
+const VARIANT_TRANSITION = TRANSITION.colors;
+
 export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>(function NovaIconButton(
   {
     label,
@@ -102,7 +106,8 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       onTouchStart={handlePress}
       className={[
         'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full',
-        'transition cursor-pointer active:scale-95',
+        'cursor-pointer active:scale-95',
+        TRANSITION.colors,
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         SIZES[size],
@@ -114,22 +119,24 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
         .filter(Boolean)
         .join(' ')}
     >
-      <span className={`inline-flex items-center justify-center ${ICON_WRAPPERS[size]} ${loading ? 'opacity-0' : ''}`}>
-        {icon}
-      </span>
-      {showShortcut && shortcutLabel && (
-        <span className="nova-caption font-semibold text-[var(--nova-text-secondary)]">{shortcutLabel}</span>
-      )}
-      {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
-      {badge !== undefined && badge > 0 && (
-        <span
-          data-testid={badgeTestId}
-          className="absolute -top-0.5 -right-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] nova-caption font-bold leading-[1.125rem] text-center shadow-sm"
-          aria-hidden="true"
-        >
-          {formatCount(badge, { max: 99 })}
+      <Ripple centered color="currentColor" disabled={isDisabled} duration={200} opacity={0.12}>
+        <span className={`inline-flex items-center justify-center ${ICON_WRAPPERS[size]} ${loading ? 'opacity-0' : ''}`}>
+          {icon}
         </span>
-      )}
+        {showShortcut && shortcutLabel && (
+          <span className="nova-caption font-semibold text-[var(--nova-text-secondary)]">{shortcutLabel}</span>
+        )}
+        {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
+        {badge !== undefined && badge > 0 && (
+          <span
+            data-testid={badgeTestId}
+            className="absolute -top-0.5 -right-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] nova-caption font-bold leading-[1.125rem] text-center shadow-sm"
+            aria-hidden="true"
+          >
+            {formatCount(badge, { max: 99 })}
+          </span>
+        )}
+      </Ripple>
     </button>
   );
 });

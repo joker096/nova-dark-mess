@@ -1,3 +1,5 @@
+import { TOUCH_TARGET, ICON_SIZE } from './designTokens';
+
 /**
  * Адаптивные размеры кнопок компоузера по аналогии с Telegram.
  * Минимальная зона касания ≥44×44px (wcag).
@@ -7,13 +9,16 @@
  */
 export const COMPOSER_BUTTON = {
   // Базовый размер кнопки (w/h)
-  base: 'w-10 h-10 sm:w-11 sm:h-11',
+  base: TOUCH_TARGET.base,
   // Кнопка отправки (акцент)
-  send: 'w-10 h-10 sm:w-11 sm:h-11',
+  send: TOUCH_TARGET.base,
   // Микрофон / вложения / эмодзи / часы
-  secondary: 'w-10 h-10 sm:w-11 sm:h-11',
+  secondary: TOUCH_TARGET.base,
   // Зона касания для тач-устройств (минимальная 44×44)
   touchTarget: 'min-w-[44px] min-h-[44px]',
+  // Размеры иконок
+  icon: ICON_SIZE.base,
+  iconLg: ICON_SIZE.lg,
 } as const;
 
 /**

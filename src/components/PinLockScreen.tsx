@@ -81,8 +81,8 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
 
   const renderPinUI = () => (
     <div className="flex flex-col w-full gap-3">
-      <div className="flex items-center justify-center w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30">
-        <Lock className="w-4 h-4 text-[var(--nova-accent-color)]" />
+      <div className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30">
+        <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--nova-accent-color)]" />
       </div>
 
       <div className="flex flex-col items-center gap-1 text-center">
@@ -222,7 +222,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({ onUnlock, onSetPin
               setRecoveryError(null);
               setConfirmReset(false);
             }}
-            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition"
             aria-label={t('onboarding.back')}
           >
             <ArrowLeft className="w-4 h-4" />

@@ -18,6 +18,7 @@ import {
   NovaBadge,
   Typography} from './lib/ui';
 import { useFocusVisible } from './lib/accessibility';
+import { TOUCH_TARGET, ICON_SIZE } from './lib/ui/designTokens';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -1270,7 +1271,7 @@ return () => {
               setActiveChatId('katie');
               setCurrentScreen('chat');
             }}
-              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
                 isDesktopChatActive
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
@@ -1294,11 +1295,11 @@ return () => {
           <NovaTooltip label={t('common.channels')}>
           <button
             onClick={() => openChannel()}
-              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-              isDesktopChannelActive
-                ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
-            }`}
+              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+                isDesktopChannelActive
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
+                  : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
+              }`}
             title={t('common.channels')}
             aria-label={t('common.channels')}
           >
@@ -1315,7 +1316,7 @@ return () => {
           {/* Folders tab */}
           <button
             onClick={() => foldersRef.current?.openFolderModal()}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
+            className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
             title={t('folders')}
             aria-label={t('folders')}
           >
@@ -1327,7 +1328,7 @@ return () => {
           <NovaTooltip label={t('common.contacts')}>
           <button
             onClick={() => navigate('contacts')}
-              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
+              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
                 isDesktopContactsActive
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
@@ -1348,7 +1349,7 @@ return () => {
           {/* Settings Trigger (language switch moved into Settings) */}
           <button
             onClick={() => setIsSettingsOpen(true)}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+            className={`${TOUCH_TARGET.base} rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]`}
             title={t('settings.title')}
             aria-label={t('settings.title')}
           >
@@ -1358,7 +1359,7 @@ return () => {
           {/* User Avatar with Status indicator */}
           <button
             onClick={() => openProfile(account.id)}
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
+            className="${TOUCH_TARGET.base} rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
             title={`${account.displayName} (Online)`}
             aria-label={`${account.displayName} (Online)`}
           >
@@ -1569,7 +1570,7 @@ return () => {
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
+              <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                 <Users className="w-5 h-5" />
               </div>
               <div className="min-w-0">

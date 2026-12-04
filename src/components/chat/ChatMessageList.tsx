@@ -404,6 +404,8 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
     t,
   ]);
 
+  const [focusedMessageIndex, setFocusedMessageIndex] = useState(-1);
+
   return (
     <VirtualizedList
       items={renderedMessages}
@@ -412,12 +414,25 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
       containerRef={messagesScrollRef}
       onScroll={handleScroll}
       onClick={() => setActiveReactionMsgId(null)}
+      onKeyDown={(e, idx) => {
+        // Enter/Space to open context menu for focused message
+        if ((e.key === 'Enter' || e.key === ' ') && idx >= 0) {
+          e.preventDefault();
+          const msg = renderedMessages[idx];
+          if (msg) {
+            setActiveReactionMsgId(msg.id);
+          }
+        }
+      }
       className="flex-1 px-4 py-2 space-y-3 no-scrollbar"
       role="log"
       aria-live="polite"
       aria-label={t('a11y.messageList', { defaultValue: 'Messages' })}
       getItemKey={getItemKey}
       renderItem={renderItem}
+      keyboardNavigation
+      focusedIndex={focusedMessageIndex}
+      onFocusedIndexChange={setFocusedMessageIndex}
     />
   );
 };

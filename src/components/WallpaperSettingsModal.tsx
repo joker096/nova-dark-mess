@@ -10,6 +10,7 @@ import { usePremium } from '../hooks/usePremium';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 
 interface WallpaperSettingsModalProps {
   isOpen: boolean;
@@ -71,8 +72,8 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-[var(--nova-border-subtle)] pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
-              <Palette className="w-4 h-4" />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
               <Typography.Title size="sm" as="h3" id="wallpaper-modal-title" className="leading-tight">
@@ -97,7 +98,7 @@ export const WallpaperSettingsModal: React.FC<WallpaperSettingsModalProps> = ({
 
             <button
               onClick={onClose}
-              className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+              className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer`}
               title={t('wallpaper.closeAria', { defaultValue: 'Close menu' })}
             >
               <X className="w-4 h-4" />

@@ -507,12 +507,12 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
                 {stagedAttachment.images.slice(0, 3).map((url, i) => (
-                  <img
-                    key={i}
-                    src={url}
-                    alt=""
-                    className="w-11 h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
-                  />
+                    <img
+                      key={i}
+                      src={url}
+                      alt=""
+                      className={`${COMPOSER_BUTTON.base} rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md`}
+                    />
                 ))}
               </div>
               <div className="flex flex-col min-w-0">
@@ -526,7 +526,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
 
           {stagedAttachment.document && (
             <div className="flex items-center gap-2.5 pl-1 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+              <div className={`${COMPOSER_BUTTON.base} rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0`}>
                 <span role="img" aria-label={t('common.document')}>📄</span>
               </div>
               <div className="flex flex-col min-w-0">

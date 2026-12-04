@@ -76,7 +76,7 @@ export const ReactionNotificationsPanel: React.FC<ReactionNotificationsPanelProp
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
               <Bell className="w-4 h-4" />
             </div>
             <div>

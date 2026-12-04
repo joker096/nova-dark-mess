@@ -322,8 +322,66 @@ html.native-safe-insets {
   @media print {
     .nova-screen-secure {
       display: none !important;
-    }
   }
+}
+
+/* Ripple effect animation */
+@keyframes nova-ripple {
+  0% {
+    transform: scale(0);
+    opacity: var(--ripple-opacity, 0.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.animate-ripple {
+  animation: nova-ripple var(--ripple-duration, 400ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Ripple CSS custom properties for dynamic control */
+:root {
+  --ripple-duration: 400ms;
+  --ripple-opacity: 0.15;
+  --ripple-color: currentColor;
+}
+
+/* Ripple utility */
+.nova-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.nova-ripple::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  background-color: var(--ripple-color, currentColor);
+  opacity: var(--ripple-opacity, 0.15);
+  pointer-events: none;
+  animation: nova-ripple var(--ripple-duration, 400ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.nova-ripple:active::before {
+  animation-play-state: running;
+}
+
+/* Focus ring utilities */
+.nova-focus-ring {
+  outline: none;
+  ring: 2px solid var(--nova-focus-ring, var(--nova-accent-color));
+  ring-offset: var(--nova-focus-ring-offset, 2px);
+  ring-offset-color: var(--nova-canvas);
+}
+
+.nova-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--nova-focus-ring-width, 2px) var(--nova-canvas),
+              0 0 0 calc(var(--nova-focus-ring-width, 2px) + var(--nova-focus-ring-offset, 2px)) var(--nova-focus-ring, var(--nova-accent-color));
+}
 
   .nova-background {
     filter: blur(8px);

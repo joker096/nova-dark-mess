@@ -278,10 +278,27 @@ export const ChatsScreen = forwardRef<
     if (pullDistance > 60 && !isPullRefreshing) {
       setIsPullRefreshing(true);
       triggerHaptic("medium");
-      setTimeout(() => {
-        setIsPullRefreshing(false);
-        setPullDistance(0);
-      }, 1000);
+      
+      // Actual refresh logic - reload chats, messages, unread counts
+      const doRefresh = async () => {
+        try {
+          // Refresh unread counts
+          const { loadUnreadCounts } = await import('../lib/messaging/unread');
+          await loadUnreadCounts();
+          
+          // Refresh folders if any
+          const { loadFolders } = await import('../lib/chat/folders');
+          await loadFolders();
+          
+        } catch (error) {
+          console.warn('[PullToRefresh] Refresh failed:', error);
+        } finally {
+          setIsPullRefreshing(false);
+          setPullDistance(0);
+        }
+      };
+      
+      doRefresh();
     } else {
       setPullDistance(0);
     }
@@ -1311,7 +1328,7 @@ export const ChatsScreen = forwardRef<
                 className="w-[76px] h-[104px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
-                <span className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
+                <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center shrink-0">
                   <Plus className="w-4 h-4" />
                 </span>
               </button>

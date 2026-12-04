@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import {
   IconX as X,
   IconSparkles as Sparkles,
@@ -244,7 +245,7 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
         <div className="w-full max-w-2xl max-h-[90vh] bg-[var(--nova-surface)]/98 backdrop-blur-xl border border-[var(--nova-border-color)] rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-2 duration-200" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-color)]">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center shrink-0">
                 {isInitialized ? (
                   <Brain className="w-5 h-5 text-[var(--nova-accent-color)]" />
                 ) : (

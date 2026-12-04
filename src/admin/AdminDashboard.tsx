@@ -172,7 +172,7 @@ const MetricCard: React.FC<{
 }> = ({ label, value, icon }) => (
   <div className="p-4 rounded-xl bg-[var(--nova-surface)] border border-[var(--nova-border-color)]/50">
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center">
+      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
         {icon}
       </div>
       <div>
@@ -899,8 +899,8 @@ export const AdminDashboard: React.FC = () => {
     <div className="flex h-screen bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
       <aside className="w-64 flex flex-col border-r border-[var(--nova-border-color)] bg-[var(--nova-surface)] shrink-0">
         <div className="flex items-center gap-2 px-4 py-4 border-b border-[var(--nova-border-color)]">
-          <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)] flex items-center justify-center">
-            <DashboardIcon className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
+            <DashboardIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </div>
           <Typography.Title size="lg" className="text-[var(--nova-text-primary)]">
             Nova Admin

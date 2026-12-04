@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Typography } from '../lib/ui';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { IconX as X, IconBell as Bell, IconLock as Lock, IconDatabase as Database, IconPalette as Palette, IconInfoCircle as Info, IconLanguage as Language, IconDownload as Download, IconUpload as Upload, IconFileText as FileText, IconMoon as Moon, IconDeviceDesktop as Monitor, IconSun as Sun, IconCopy as Copy, IconAlertTriangle as AlertTriangle, IconSparkles as Sparkles, IconCurrencyDollar as DollarSign, IconSend as Send, IconChevronRight as ChevronRight, IconSpeakerphone as Megaphone, IconSettings as Settings, IconHandClick as Hand, IconMapPin as MapPin, IconRobot as Bot, IconCloud as Cloud, IconGlobe as Globe, IconUsers as Users, IconPhone as Phone, IconClock as Clock, IconShieldCheck as ShieldCheck, IconVolumeOff as VolumeX, IconStar as Star, IconKey as Key, IconBug as Bug, IconChecks as CheckCheck2, IconChartBar as BarChart3, IconMessageCircle as MessageSquare, IconRotate as RotateCcw, IconShieldExclamation as ShieldExclamation, IconTrash as TrashX, IconUserCircle as UserCircle, IconSearch as Search, IconPhoto as Photo, IconCheck as Check } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
@@ -144,7 +145,7 @@ function ChatColorOption({
       onClick={handleClick}
       className={className}
     >
-      <div className="relative w-11 h-11 rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden">
+      <div className={`relative ${TOUCH_TARGET.base} rounded-full border border-[var(--nova-border-color)] shadow-sm overflow-hidden`}>
         <div className={`absolute inset-0 bg-gradient-to-tr ${opt.grad}`} />
         <div className="absolute inset-1 rounded-full bg-[var(--nova-overlay-strong)]" />
         {isPremiumLocked && (
@@ -590,7 +591,7 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
     <div onClick={onClose} className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 pt-[max(0.75rem,var(--nova-safe-top))] pb-[max(0.75rem,var(--nova-safe-bottom))] animate-in fade-in duration-200">
       <div ref={dialogRef} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="settings-title" className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300">
         <div className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0">
-          <div className="flex items-center gap-2.5 flex-1"><div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]"><Palette className="w-4 h-4" /></div><div><Typography.Title size="sm" as="h3" id="settings-title" className="leading-tight">{t('settings.title')}</Typography.Title><p className="nova-caption text-[var(--nova-text-muted)]">{t('app.name')}</p></div></div>
+          <div className="flex items-center gap-2.5 flex-1"><div className={`${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]`}><Palette className="w-4 h-4" /></div><div><Typography.Title size="sm" as="h3" id="settings-title" className="leading-tight">{t('settings.title')}</Typography.Title><p className="nova-caption text-[var(--nova-text-muted)]">{t('app.name')}</p></div></div>
           <div className="flex gap-1 overflow-x-auto no-scrollbar pb-1 -mb-1" role="tablist">
             {TAB_CONFIG.map((tab) => (
               <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex flex-col items-center gap-1 px-3 py-2 rounded-xl transition cursor-pointer min-h-[44px] shrink-0 ${activeTab === tab.id ? 'bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] font-semibold' : 'text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'}`} title={tab.shortcut} data-testid={`settings-tab-${tab.id}`} role="tab" aria-selected={activeTab === tab.id} aria-controls={`settings-panel-${tab.id}`}>{tab.icon}<span className="nova-caption whitespace-nowrap">{t(`settings.tab${tab.id.charAt(0).toUpperCase() + tab.id.slice(1)}`)}</span><kbd className="nova-settings-tab-shortcut whitespace-nowrap">{tab.shortcut}</kbd></button>
@@ -650,7 +651,7 @@ export const SettingsModalTabbed: React.FC<SettingsModalTabbedProps> = ({
                   {contacts.map((contact) => (
                     <div key={contact.id} className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02]">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full overflow-hidden bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
+                        <div className={`${TOUCH_TARGET.base} rounded-full overflow-hidden bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0`}>
                           {contact.avatar ? (
                             <img src={contact.avatar} alt={contact.name} className="w-full h-full object-cover" />
                           ) : (

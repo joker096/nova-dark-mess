@@ -25,12 +25,20 @@ export interface VirtualizedListProps<T> {
   /** Extra scroll handler (in addition to the internal windowing one). */
   onScroll?: (event: React.UIEvent<HTMLDivElement>) => void;
   onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+  /** Keyboard navigation callback for arrow key navigation */
+  onKeyDown?: (event: React.KeyboardEvent<HTMLDivElement>, focusedIndex: number) => void;
   /** ARIA role for the list container (e.g., 'log' for message lists) */
   role?: 'log' | 'list' | 'listbox' | 'menu' | 'tree' | 'grid';
   /** ARIA live region politeness for dynamic lists */
   'aria-live'?: 'polite' | 'assertive' | 'off';
   /** Accessible label for the list */
   'aria-label'?: string;
+  /** Enable keyboard navigation within the list */
+  keyboardNavigation?: boolean;
+  /** Currently focused item index (for keyboard navigation) */
+  focusedIndex?: number;
+  /** Callback when focused index changes */
+  onFocusedIndexChange?: (index: number) => void;
 }
 
 /**
@@ -53,9 +61,13 @@ export function VirtualizedList<T>({
   containerRef,
   onScroll,
   onClick,
+  onKeyDown,
   role,
   'aria-live': ariaLive,
   'aria-label': ariaLabel,
+  keyboardNavigation = false,
+  focusedIndex,
+  onFocusedIndexChange,
 }: VirtualizedListProps<T>) {
   const innerContainerRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -75,6 +87,68 @@ export function VirtualizedList<T>({
   useLayoutEffect(() => {
     onScrollRef.current = onScroll;
   });
+
+  const [focusedItemIndex, setFocusedItemIndex] = useState(-1);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (!keyboardNavigation || items.length === 0) return;
+
+      let newIndex = focusedItemIndex;
+      const maxIndex = items.length - 1;
+
+      switch (e.key) {
+        case 'ArrowDown':
+          e.preventDefault();
+          newIndex = Math.min(focusedItemIndex + 1, maxIndex);
+          break;
+        case 'ArrowUp':
+          e.preventDefault();
+          newIndex = Math.max(focusedItemIndex - 1, 0);
+          break;
+        case 'Home':
+          e.preventDefault();
+          newIndex = 0;
+          break;
+        case 'End':
+          e.preventDefault();
+          newIndex = maxIndex;
+          break;
+        case 'PageDown':
+          e.preventDefault();
+          newIndex = Math.min(focusedItemIndex + 10, maxIndex);
+          break;
+        case 'PageUp':
+          e.preventDefault();
+          newIndex = Math.max(focusedItemIndex - 10, 0);
+          break;
+      }
+
+      if (newIndex !== focusedItemIndex) {
+        setFocusedItemIndex(newIndex);
+        onFocusedIndexChange?.(newIndex);
+        
+        // Scroll the focused item into view
+        requestAnimationFrame(() => {
+          const node = innerContainerRef.current;
+          const rowNode = rowRefs.current.get(newIndex);
+          if (node && rowNode) {
+            const rowTop = rowNode.offsetTop;
+            const rowBottom = rowTop + rowNode.offsetHeight;
+            const scrollTop = node.scrollTop;
+            const clientHeight = node.clientHeight;
+            
+            if (rowTop < scrollTop) {
+              node.scrollTop = rowTop;
+            } else if (rowBottom > scrollTop + clientHeight) {
+              node.scrollTop = rowBottom - clientHeight;
+            }
+          }
+        });
+      }
+
+      onKeyDown?.(e, newIndex);
+    }, [keyboardNavigation, focusedItemIndex, items.length, onFocusedIndexChange]);
 
   const handleScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>) => {
@@ -193,6 +267,8 @@ export function VirtualizedList<T>({
     });
   }, [items, startIndex, endIndex, renderItem, getItemKey]);
 
+  const effectiveFocusedIndex = focusedIndex ?? focusedItemIndex;
+
   return (
     <div
       ref={(node) => {
@@ -203,9 +279,11 @@ export function VirtualizedList<T>({
       style={{ overflow: 'auto' }}
       onScroll={handleScroll}
       onClick={onClick}
+      onKeyDown={handleKeyDown}
       role={role}
       aria-live={ariaLive}
       aria-label={ariaLabel}
+      tabIndex={keyboardNavigation ? 0 : undefined}
     >
       <div style={{ height: totalHeight, position: 'relative' }}>
         <div style={{ transform: `translateY(${offsetY}px)` }}>{rows}</div>

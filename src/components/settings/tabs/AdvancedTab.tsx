@@ -296,7 +296,7 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             </div>
           ) : bots.length === 0 ? (
             <div className="text-center py-4">
-              <BugIcon className="w-11 h-11 mx-auto text-[var(--nova-text-muted)]" />
+              <BugIcon className="w-10 h-10 sm:w-11 sm:h-11 mx-auto text-[var(--nova-text-muted)]" />
               <Typography.Caption className="mt-2">
                 {t('bot.noBotsInstalled')}
               </Typography.Caption>
@@ -327,8 +327,8 @@ export const AdvancedTab = React.memo(function AdvancedTab({
             <div className="mt-4 p-3 rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/10 animate-in slide-in-from-bottom-2">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)]">
-                    <BugIcon className="w-4 h-4" />
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                    <BugIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>
                     <Typography.Title size="sm" className="font-semibold">

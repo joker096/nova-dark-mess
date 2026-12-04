@@ -139,8 +139,8 @@ export const BotsModal: React.FC<BotsModalProps> = ({
                     className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02]"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
-                        <Settings className="w-4 h-4" />
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
+                        <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{bot.manifest.name}</p>
@@ -227,9 +227,9 @@ export const BotsModal: React.FC<BotsModalProps> = ({
                     className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02]"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                        {manifest.id === 'movie_catalog' && <Movie className="w-4 h-4" />}
-                        {manifest.id === 'novafather' && <Bot className="w-4 h-4" />}
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                        {manifest.id === 'movie_catalog' && <Movie className="w-4 h-4 sm:w-5 sm:h-5" />}
+                        {manifest.id === 'novafather' && <Bot className="w-4 h-4 sm:w-5 sm:h-5" />}
                         {manifest.id === 'echo' && <Settings className="w-4 h-4" />}
                       </div>
                       <div className="min-w-0 flex-1">

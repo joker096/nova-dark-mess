@@ -23,6 +23,7 @@ export { NovaNavButton } from './NovaNavButton';
 export type { NovaColorChipProps } from './NovaColorChip';
 export type { NovaNavButtonProps } from './NovaNavButton';
 export { NovaIconButton } from './NovaIconButton';
+export { Ripple, useRipple, rippleStyles } from './Ripple';
 export { NovaTooltip } from './NovaTooltip';
 export { NovaMenu } from './NovaMenu';
 export { NovaToastProvider, useToast } from './NovaToast';

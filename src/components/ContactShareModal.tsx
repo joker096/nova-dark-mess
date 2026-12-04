@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {IconCheck as Check, IconCopy as Copy, IconShieldCheck as ShieldCheck, IconShare2 as Share2} from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui/NovaModal';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { useLanguage } from '../context/LanguageContext';
 
 interface ContactShareModalProps {
@@ -107,7 +108,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyContactId()}
-                className="w-11 h-11 rounded-lg flex items-center justify-center border border-white/10 bg-white/5 nova-caption font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center border border-white/10 bg-white/5 nova-caption font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer`}
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >
@@ -131,7 +132,7 @@ export const ContactShareModal: React.FC<ContactShareModalProps> = ({
               <button
                 type="button"
                 onClick={() => void copyNovaLink()}
-                className="w-11 h-11 rounded-lg flex items-center justify-center border border-white/10 bg-white/5 nova-caption font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer"
+                className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center border border-white/10 bg-white/5 nova-caption font-semibold text-white transition hover:bg-white/10 active:scale-95 cursor-pointer`}
                 title={t('common.copy')}
                 aria-label={t('common.copy')}
               >

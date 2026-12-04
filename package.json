@@ -34,6 +34,7 @@
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
+    "test:visual": "playwright test --config=playwright.visual.config.ts",
     "server": "node server.js",
     "server:dev": "node --watch server.js",
     "deploy:landing": "npm run build && node scripts/publish-landing.js",

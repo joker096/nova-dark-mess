@@ -34,7 +34,7 @@ export const JoinRequestNotice: React.FC<JoinRequestNoticeProps> = ({
       className="fixed top-3 inset-x-0 z-[70] flex justify-center px-3 pointer-events-none"
     >
       <div className="pointer-events-auto w-full max-w-sm bg-[#151621]/95 border border-amber-400/40 backdrop-blur-md rounded-2xl shadow-2xl shadow-black/70 px-3.5 py-2.5 flex items-center gap-2.5">
-        <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
           <Users className="w-4 h-4" />
         </div>
         <div className="min-w-0 flex-1">

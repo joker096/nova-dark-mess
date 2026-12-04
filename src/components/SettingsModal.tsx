@@ -127,6 +127,7 @@ import {
   type MuteDurationKey} from '../lib/notifications/notificationPrefs';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
@@ -1570,8 +1571,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Header */}
         <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[var(--nova-border-subtle)] px-4">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-              <Palette className="w-4 h-4" />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
               <h3 id="settings-title" className="font-bold text-sm text-[var(--nova-text-primary)] leading-tight truncate">{t('settings.title')}</h3>
@@ -1838,8 +1839,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onClick={() => applyPrivacyPreset(p as 'basic' | 'enhanced' | 'maximum')}
                 className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl border transition cursor-pointer ${currentPrivacyPreset === p ? 'bg-[var(--nova-accent-color)]/15 border-[var(--nova-accent-color)]/40' : 'bg-[var(--nova-overlay-weak)] border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)]'}`}
               >
-                <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                  {p === 'basic' ? <Shield className="w-5 h-5" /> : p === 'enhanced' ? <ShieldHalf className="w-5 h-5" /> : <ShieldCheck className="w-5 h-5" />}
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  {p === 'basic' ? (
+                    <Shield className="w-5 h-5 sm:w-6 sm:h-6" />
+                  ) : p === 'enhanced' ? (
+                    <ShieldHalf className="w-5 h-5 sm:w-6 sm:h-6" />
+                  ) : (
+                    <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[0.8125rem] font-medium text-[var(--nova-text-primary)] truncate">{t(`settings.preset${p.charAt(0).toUpperCase() + p.slice(1)}`)}</p>
@@ -1853,8 +1860,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onClick={() => { setPrivacyPresetSheetOpen(false); showToast(t('settings.presetCustomInfo')); }}
               className="w-full flex items-center gap-3 px-3 py-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
             >
-              <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] shrink-0">
-                <HelpCircle className="w-5 h-5" />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] shrink-0">
+                <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[0.8125rem] font-medium text-[var(--nova-text-primary)] truncate">{t('settings.presetCustom')}</p>
@@ -1945,8 +1952,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         >
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                {privacyPrefs.torEnabled ? <Check className="w-5 h-5" /> : <X className="w-5 h-5" />}
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                {privacyPrefs.torEnabled ? <Check className="w-5 h-5 sm:w-6 sm:h-6" /> : <X className="w-5 h-5 sm:w-6 sm:h-6" />}
               </div>
               <div className="flex-1">
                 <p className="text-[0.8125rem] font-medium text-[var(--nova-text-primary)]">{t('settings.torMode')}</p>
@@ -2269,7 +2276,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   {contacts.map((contact) => (
                     <div key={contact.id} className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02]">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-full overflow-hidden bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
                           {contact.avatar ? (
                             <img src={contact.avatar} alt={contact.name} className="w-full h-full object-cover" />
                           ) : (
@@ -2586,7 +2593,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02]"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-11 h-11 rounded-full overflow-hidden bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
+                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
                             {contact.avatar ? (
                               <img src={contact.avatar} alt={contact.name} className="w-full h-full object-cover" />
                             ) : (
@@ -2665,8 +2672,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
-                            <Settings className="w-4 h-4" />
+                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-overlay-weak)] flex items-center justify-center shrink-0">
+                            <Settings className="w-4 h-4 sm:w-5 sm:h-5" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{bot.manifest.name}</p>
@@ -2754,9 +2761,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="flex items-center justify-between px-2 py-2 rounded-xl border border-[var(--nova-border-subtle)] bg-white/[0.02]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                            {manifest.id === 'movie_catalog' && <Movie className="w-4 h-4" />}
-                            {manifest.id === 'novafather' && <Bot className="w-4 h-4" />}
+                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                            {manifest.id === 'movie_catalog' && <Movie className="w-4 h-4 sm:w-5 sm:h-5" />}
+                            {manifest.id === 'novafather' && <Bot className="w-4 h-4 sm:w-5 sm:h-5" />}
                             {manifest.id === 'echo' && <Settings className="w-4 h-4" />}
                           </div>
                           <div className="min-w-0 flex-1">

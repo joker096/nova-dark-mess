@@ -587,14 +587,14 @@ export const VideoPlayer: ForwardRefExoticComponent<
 
         {state.isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10">
-            <Loader className="w-11 h-11 text-white animate-spin" aria-hidden="true" />
+            <Loader className="w-10 h-10 sm:w-11 sm:h-11 text-white animate-spin" aria-hidden="true" />
             <span className="sr-only">Loading video...</span>
           </div>
         )}
 
         {state.error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 z-20 p-4 text-white text-center">
-            <X className="w-11 h-11 text-red-400" />
+            <X className="w-10 h-10 sm:w-11 sm:h-11 text-red-400" />
             <p className="text-sm">{t('settings.videoPlayer.failedToLoad')}</p>
             <p className="text-xs text-white/60 max-w-xs">{state.error.message}</p>
             <button
@@ -621,21 +621,21 @@ export const VideoPlayer: ForwardRefExoticComponent<
                 <button
                   onClick={togglePlay}
                   aria-label={state.isPlaying ? t('settings.videoPlayer.pause') : t('settings.videoPlayer.play')}
-                  className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
+className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                 >
                   {state.isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
                 </button>
                 <button
                   onClick={() => seekBy(-SEEK_STEP)}
                   aria-label={t('settings.videoPlayer.rewind10s')}
-                  className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
+className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                 >
                   <SkipBack className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => seekBy(SEEK_STEP)}
                   aria-label={t('settings.videoPlayer.forward10s')}
-                  className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
+className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                 >
                   <SkipForward className="w-5 h-5" />
                 </button>
@@ -709,7 +709,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
                   <button
                     onClick={toggleMute}
                     aria-label={state.isMuted || state.volume === 0 ? t('settings.videoPlayer.unmute') : t('settings.videoPlayer.mute')}
-                    className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
+className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                   >
                     {state.isMuted || state.volume === 0 ? <VolumeOff className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
                   </button>
@@ -760,7 +760,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
                     onClick={handleSettingsClick}
                     aria-label={t('settings.videoPlayer.settings')}
                     aria-expanded={state.showSettings}
-                    className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
+className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                   >
                     <Settings className="w-5 h-5" />
                   </button>
@@ -798,7 +798,7 @@ export const VideoPlayer: ForwardRefExoticComponent<
                 <button
                   onClick={toggleFullscreen}
                   aria-label={state.isFullscreen ? t('settings.videoPlayer.exitFullscreen') : t('settings.videoPlayer.enterFullscreen')}
-                  className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
+className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors active:scale-95"
                 >
                   {state.isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
                 </button>

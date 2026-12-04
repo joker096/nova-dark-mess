@@ -3,6 +3,7 @@ import { IconArrowLeft as ArrowLeft, IconSearch as Search, IconShare2 as Share2,
 import { MOCK_CHANNEL_POSTS } from '../data/mockMessengerData';
 import { NovaIconButton, NovaMenu, NovaReactionPill, NovaReactionPicker, NovaSearchField, Avatar, Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 import { isSubscribed, setSubscribed, isNotificationsEnabled, setNotificationsEnabledForChannel } from '../lib/social/channelSubscriptions';
 import { buildDeepLink } from '../lib/network/deepLinks';
 import { formatCount } from '../lib/ui';
@@ -2507,7 +2508,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     <PhotoVideo className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 <div>
@@ -2613,7 +2614,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                         )}
                         {item.type === 'video' && (
                           <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
-                            <Play className="w-10 h-10 sm:w-11 sm:h-11 text-white/90 drop-shadow-lg" />
+                            <Play className="${ICON_SIZE.base} text-white/90 drop-shadow-lg" />
                           </div>
                         )}
                       </button>
@@ -2767,7 +2768,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {topPosts.slice(0, 5).map((post) => (
                   <div key={post.id} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
+                    <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
                       <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -2851,7 +2852,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play className="w-10 h-10 sm:w-11 sm:h-11 text-[var(--nova-text-primary)]" />
+                          <Play className="${ICON_SIZE.base} text-[var(--nova-text-primary)]" />
                         </div>
                       </>
                     )}
@@ -2906,7 +2907,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 return (
                 <div key={adminId} className="flex items-center justify-between p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold shrink-0">
+                      <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] font-bold shrink-0">
                       {adminId.slice(0, 2).toUpperCase()}
                     </div>
                     <div>
@@ -2976,7 +2977,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
             <div className="space-y-3">
               <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--nova-canvas)] border border-[var(--nova-border)]">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-tertiary)] shrink-0">
                   <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="flex-1 min-w-0">

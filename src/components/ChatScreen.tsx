@@ -68,6 +68,8 @@ import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
 import { getOccasionEffect } from './chat/OccasionEffect';
 import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../lib/ui/composerSizes';
+import { haptics } from '../lib/ui/haptics';
+import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 // Heavy components - lazy loaded to reduce ChatScreen chunk size
 const VoiceMemoInput = React.lazy(() => import('./VoiceMemoInput').then(m => ({ default: m.VoiceMemoInput })));
@@ -470,10 +472,12 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           system: false,
         } as ChatMessage,
       ]);
-      playSound('incoming');
-      vibrate();
-      setTimeout(() => setBotTyping(false), 800);
-    };
+        playSound('incoming');
+        vibrate();
+        // Announce bot message for screen readers
+        announce(`${botId}: ${msg.text.length > 100 ? msg.text.slice(0, 100) + '…' : msg.text}`, 'polite');
+        setTimeout(() => setBotTyping(false), 800);
+      };
     const onEdit = (event: Event) => {
       const edit = (event as CustomEvent<BotMessageEdit>).detail;
       if (edit.chat.id !== chatId) return;
@@ -1216,6 +1220,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         );
         appendConversationHistory(chatId, [giftMessage]);
 
+        // Announce gift for screen readers
+        const senderName = chatItem?.name ?? t('common.unknownContact');
+        announce(`${senderName}: ${t('chat.giftReceived', '🎁 Gift received')}`, 'polite');
+
         // Send native notification for gift if chat is not active
         if (!isChatActive || !isWindowFocused) {
           const senderName = chatItem?.name ?? 'Unknown';
@@ -1256,6 +1264,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           prev.some((message) => message.id === collectibleGiftMessage.id) ? prev : [...prev, collectibleGiftMessage],
         );
         appendConversationHistory(chatId, [collectibleGiftMessage]);
+
+        // Announce collectible gift for screen readers
+        const senderName = chatItem?.name ?? t('common.unknownContact');
+        announce(`${senderName}: ${t('chat.collectibleGiftReceived', '🎁 Collectible gift received')}`, 'polite');
 
         // Send native notification for collectible gift if chat is not active
         if (!isChatActive || !isWindowFocused) {
@@ -1304,6 +1316,10 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           isRead: false,
         },
       ]);
+      
+      // Announce incoming message for screen readers
+      const senderName = chatItem?.name ?? t('common.unknownContact');
+      announce(`${senderName}: ${text.length > 100 ? text.slice(0, 100) + '…' : text}`, 'polite');
       
       // Notify tray of unread count change
       notifyUnreadCountChanged();
@@ -2999,18 +3015,17 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    // Optimistic update for voice note
-    startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
-    });
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
+    setMessages((prev) => [...prev, newMessage]);
     appendConversationHistory(chatId, [newMessage]);
 
     // Confirm after a short delay (voice notes are sent via P2P)
     setTimeout(() => {
-      confirmOptimisticMessage(messageId);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
+      );
     }, 600);
   };
 
@@ -3038,19 +3053,18 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    // Optimistic update for video note
-    startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
-    });
     setRecordedVideoNote(null);
     setShowVideoMemo(false);
     setReplyingTo(null);
 
+    setMessages((prev) => [...prev, newMessage]);
     appendConversationHistory(chatId, [newMessage]);
 
     // Confirm after a short delay (video notes are sent via P2P)
     setTimeout(() => {
-      confirmOptimisticMessage(messageId);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
+      );
     }, 600);
   };
 
@@ -3083,15 +3097,15 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         : undefined,
     };
 
-    startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
-    });
     setReplyingTo(null);
 
+    setMessages((prev) => [...prev, newMessage]);
     appendConversationHistory(chatId, [newMessage]);
 
     setTimeout(() => {
-      confirmOptimisticMessage(messageId);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
+      );
     }, 600);
   };
 
@@ -4549,7 +4563,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       {edgeSwipeOffset > 10 && (
         <div
           style={{ opacity: Math.min(1, edgeSwipeOffset / 50) }}
-          className="fixed left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
+          className="fixed left-3 top-1/2 -translate-y-1/2 z-10 ${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-2xl flex items-center justify-center pointer-events-none transition-opacity"
         >
           <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
         </div>
@@ -4711,7 +4725,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* End-to-end encryption status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
+              <div className="${TOUCH_TARGET.base} rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-300 shrink-0">
                 <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
@@ -4726,7 +4740,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Contact verification */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] mb-2">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+              <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                 <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0 flex-1">
@@ -4800,7 +4814,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {/* Disappearing messages / key status */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
+              <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -4880,7 +4894,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               >
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   {currentPinnedMsg.images && currentPinnedMsg.images.length > 0 ? (
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
+                    <div className="${TOUCH_TARGET.base} rounded-lg overflow-hidden shrink-0 border border-[var(--nova-border-subtle)]">
                       <LazyMedia
                         src={currentPinnedMsg.images[0]}
                         alt=""
@@ -4888,11 +4902,11 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       />
                     </div>
                   ) : currentPinnedMsg.voiceNote ? (
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                    <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/30 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                       <Mic className="w-4 h-4" />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
+                    <div className="${TOUCH_TARGET.base} rounded-lg bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)] shrink-0">
                       {currentPinnedMsg.senderId === 'me' ? t('common.you') : profile.name}
                     </div>
                   )}
@@ -5162,7 +5176,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   style={{ pointerEvents: 'auto' }}
                 >
                   <div className="text-center p-4">
-                    <Eye className="w-10 h-10 sm:w-11 sm:h-11 text-white/80 mx-auto mb-2" />
+                    <Eye className="${ICON_SIZE.base} text-white/80 mx-auto mb-2" />
                     <p className="text-white text-lg font-medium">{t('chat.viewOnce.tapToView', { defaultValue: 'Tap to view once' })}</p>
                     <p className="text-white/60 text-sm mt-1">{t('chat.viewOnce.disappearsAfterView', { defaultValue: 'Disappears after viewing' })}</p>
                   </div>
@@ -5178,7 +5192,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     opacity: Math.min(1, Math.abs(currentOffset) / 28),
                     transform: `translateY(-50%) scale(${Math.min(1.18, 0.6 + Math.abs(currentOffset) / 52)})`,
                   }}
-                  className={`absolute ${currentOffset > 0 ? 'left-0' : 'right-0'} top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
+                  className={`absolute ${currentOffset > 0 ? 'left-0' : 'right-0'} top-1/2 -translate-y-1/2 ${TOUCH_TARGET.base} rounded-full flex items-center justify-center transition-colors pointer-events-none z-0 ${
                     isThresholdReached
                       ? currentOffset > 0
                         ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/50 ring-2 ring-[var(--nova-border-color)]'
@@ -5424,6 +5438,49 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     e.preventDefault();
                     setActiveReactionMsgId(msg.id);
                   }}
+                  onDoubleClick={(e) => {
+                    // Double-tap → quick ❤️ reaction
+                    if (!msg.reactions?.some(r => r.emoji === '❤️' && r.fromMe)) {
+                      handleSelectReaction(msg.id, '❤️');
+                    }
+                    // Trigger haptic feedback for double-tap
+                    haptics.medium?.();
+                  }}
+                  onMouseDown={(e) => {
+                    // Long-press detection for desktop (context menu)
+                    const holdTimer = setTimeout(() => {
+                      e.preventDefault();
+                      setActiveReactionMsgId(msg.id);
+                      haptics.heavy?.();
+                    }, 500);
+                    e.currentTarget.dataset.holdTimer = String(holdTimer);
+                  }}
+                  onMouseUp={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onMouseLeave={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onTouchStart={(e) => {
+                    // Long-press detection for mobile (context menu)
+                    const holdTimer = setTimeout(() => {
+                      e.preventDefault();
+                      setActiveReactionMsgId(msg.id);
+                      haptics.heavy?.();
+                    }, 500);
+                    e.currentTarget.dataset.holdTimer = String(holdTimer);
+                  }}
+                  onTouchEnd={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onTouchCancel={(e) => {
+                    clearTimeout(Number(e.currentTarget.dataset.holdTimer || 0));
+                  }}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setActiveReactionMsgId(msg.id);
+                    haptics.heavy?.();
+                  }}
                   style={{
                     transform: isThisSwiping ? `translateX(${currentOffset}px)` : 'translateX(0px)',
                     transition:
@@ -5644,7 +5701,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         padding="p-3"
                       >
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                          <div className="${TOUCH_TARGET.base} rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -6050,7 +6107,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         padding="p-3"
                       >
                         <div className="flex items-center gap-3 mb-2">
-                          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500/10 flex items-center justify-center">
+                          <div className="${TOUCH_TARGET.base} rounded-xl bg-orange-500/10 flex items-center justify-center">
                             <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -6734,12 +6791,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">
                   {stagedAttachment.images.slice(0, 3).map((url, i) => (
-                    <LazyMedia
-                      key={i}
-                      src={url}
-                      alt=""
-                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
-                    />
+                      <LazyMedia
+                        key={i}
+                        src={url}
+                        alt=""
+                        className="${TOUCH_TARGET.base} rounded-xl object-cover border-2 border-[var(--nova-border-color)] shadow-md"
+                      />
                   ))}
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -6754,7 +6811,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
             {stagedAttachment.document && (
               <div className="flex items-center gap-2.5 pl-1 min-w-0">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
+                <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="flex flex-col min-w-0">

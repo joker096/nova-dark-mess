@@ -2,6 +2,7 @@ import React, { ReactNode, useEffect, useRef, useCallback, useState } from 'reac
 import { createPortal } from 'react-dom';
 import {IconX as X, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMaximize as Maximize, IconMinimize as Minimize, IconDownload as Download} from '@tabler/icons-react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { LazyMedia } from './LazyMedia';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -212,7 +213,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onPrev?.();
               }}
-              className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className={`${COMPOSER_BUTTON.base} rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors`}
               aria-label={t('common.previous')}
             >
               <ChevronLeft className="w-5 h-5" />
@@ -224,7 +225,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onDownload();
               }}
-              className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className={`${COMPOSER_BUTTON.base} rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors`}
               aria-label={t('common.download') || 'Download'}
             >
               <Download className="w-5 h-5" />
@@ -237,7 +238,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   e.stopPropagation();
                   onZoomOut?.();
                 }}
-                className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors`}
                 aria-label={t('common.zoomOut') || 'Zoom out'}
               >
                 <Minimize className="w-5 h-5" />
@@ -247,7 +248,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                   e.stopPropagation();
                   onZoomIn?.();
                 }}
-                className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+                className={`${COMPOSER_BUTTON.base} rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors`}
                 aria-label={t('common.zoomIn') || 'Zoom in'}
               >
                 <Maximize className="w-5 h-5" />
@@ -260,7 +261,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
                 e.stopPropagation();
                 onNext?.();
               }}
-              className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
+              className={`${COMPOSER_BUTTON.base} rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors`}
               aria-label={t('common.next')}
             >
               <ChevronRight className="w-5 h-5" />

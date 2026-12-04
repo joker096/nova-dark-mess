@@ -22,6 +22,7 @@ import { cachedFetch, invalidateCachePrefix } from '../../lib/api';
 import { x25519 } from '@noble/curves/ed25519.js';
 import { HandoffPrompt, type SiteHandoff } from './HandoffPrompt';
 import { Typography } from '../../lib/ui';
+import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
 
 function b64u(bytes: Uint8Array): string {
   return btoa(String.fromCharCode.apply(null, Array.from(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -517,11 +518,11 @@ export default function SitesScreen({
         )}
         <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
           <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
-            <button onClick={onBack} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
+            <button onClick={onBack} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`} aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
             <Typography.Title size="md">{t('sites.title')}</Typography.Title>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
@@ -584,18 +585,18 @@ export default function SitesScreen({
       <>
       <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
         <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
-          <button onClick={() => { setSelectedSite(null); setView('sites'); }} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
+          <button onClick={() => { setSelectedSite(null); setView('sites'); }} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`} aria-label={t('common.back')}>
               <ArrowLeft size={18} />
             </button>
             <Typography.Title size="md" className="truncate flex-1">{selectedSite?.name}</Typography.Title>
-            <button onClick={openWizard} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.connectSite')}>
+            <button onClick={openWizard} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`} aria-label={t('sites.connectSite')}>
               <Plus size={16} />
             </button>
-            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
+            <button onClick={() => setNotifPanelOpen(!notifPanelOpen)} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] relative ${unreadCount > 0 ? 'text-[var(--nova-accent-color)]' : ''}`} aria-label={t('sites.notifications')}>
               <Bell size={18} />
               {unreadCount > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#ff4e18]" aria-hidden="true" />}
             </button>
-              <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.analytics')}>
+              <button onClick={() => { setStatsPanelOpen(!statsPanelOpen); }} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`} aria-label={t('sites.analytics')}>
               <BarChart3 size={18} />
             </button>
           </header>
@@ -789,7 +790,7 @@ export default function SitesScreen({
     <>
       <div className="h-full flex flex-col bg-[var(--nova-canvas)] text-[var(--nova-text-primary)]">
         <header className="flex items-center gap-2 px-4 py-3 border-b border-[var(--nova-border-strong)] shrink-0">
-          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('common.back')}>
+          <button onClick={() => { setSelectedThread(null); setView('threads'); }} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`} aria-label={t('common.back')}>
             <ArrowLeft size={18} />
           </button>
           <div className="flex-1 min-w-0">
@@ -797,7 +798,7 @@ export default function SitesScreen({
             <Typography.Caption className="text-[var(--nova-text-tertiary)]">{online ? t('sites.online') : t('sites.offline')}</Typography.Caption>
           </div>
           {!online && <ShieldExclamation className="w-5 h-5 text-[var(--nova-text-tertiary)]" />}
-          <button onClick={() => setActionsOpen(!actionsOpen)} className="w-11 h-11 rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]" aria-label={t('sites.threadActions')}>
+          <button onClick={() => setActionsOpen(!actionsOpen)} className={`${COMPOSER_BUTTON.base} rounded-lg flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`} aria-label={t('sites.threadActions')}>
             <MoreVertical size={18} />
           </button>
           {actionsOpen && (

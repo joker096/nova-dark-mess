@@ -23,6 +23,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ChatTheme } from './chatTheme';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
 import { Avatar, NovaIconButton } from '../../lib/ui';
+import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
 import { getUnreadReactionNotificationCount } from '../../lib/notifications/reactionNotifications';
 
 interface ChatHeaderProps {
@@ -381,7 +382,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenProfile}
-                className="relative w-11 h-11 rounded-full transition-all duration-200 cursor-pointer active:scale-95 shrink-0"
+                className={`relative rounded-full transition-all duration-200 cursor-pointer active:scale-95 shrink-0 ${COMPOSER_BUTTON.base}`}
                 aria-label={t('common.profile')}
               >
                 <Avatar src={profile.avatar} name={profile.name} size={40} />

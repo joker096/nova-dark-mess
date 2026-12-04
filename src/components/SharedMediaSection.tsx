@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { IconX as X, IconCirclePlay as Play, IconPhoto as Photo, IconMovie as Movie, IconCalendar as Calendar, IconMessage2 as MessageSquare, IconSearch as Search, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMaximize as Maximize, IconShare2 as Share2, IconSparkles as Sparkles, IconDownload as Download, IconCheck as Check, IconTrash as Trash, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconPictureInPicture as IconPictureInPicture } from '@tabler/icons-react';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { ChatMessage, SharedMediaItem } from '../types/messenger';
 import { KATIE_SHARED_MEDIA, CONTACT_PROFILES } from '../data/mockMessengerData';
 import { LazyMedia } from './LazyMedia';
@@ -559,7 +560,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                 <Trash className="w-3.5 h-3.5" />
                 Delete
               </button>
-              <button onClick={clearSelection} className="w-11 h-11 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Close selection">
+              <button onClick={clearSelection} className={`${COMPOSER_BUTTON.base} rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors`} aria-label="Close selection">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -570,8 +571,8 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
           <div className="bg-[var(--nova-surface-raised)]/90 backdrop-blur-xl border border-[var(--nova-border-color)] rounded-2xl p-3 flex flex-col gap-2.5 shadow-xl shadow-black/60">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-11 h-11 rounded-xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)]">
-                  <Photo className="w-4 h-4" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <Photo className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
                   <Typography.Title size="md" as="h2" className="leading-tight">Shared Media</Typography.Title>
@@ -587,7 +588,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                     Done
                   </button>
                 )}
-                <button onClick={onClose} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:scale-95" title={t('a11y.returnToChat')}>
+                <button onClick={onClose} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)]/70 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer active:scale-95`} title={t('a11y.returnToChat')}>
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -681,8 +682,8 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                           <>
                             <div className="absolute inset-0 bg-[var(--nova-canvas)]/30 group-hover:bg-[var(--nova-canvas)]/10 transition-colors" />
                             <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="w-11 h-11 rounded-full bg-[var(--nova-canvas)]/60 group-hover:bg-[var(--nova-accent-color)] backdrop-blur-md flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg transition-colors">
-                                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-canvas)]/60 group-hover:bg-[var(--nova-accent-color)] backdrop-blur-md flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg transition-colors shrink-0">
+                                <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current ml-0.5" />
                               </div>
                             </div>
                             {item.duration && (
@@ -699,8 +700,8 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
 
                         {item.type === 'image' && (
                           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                            <div className="w-11 h-11 rounded-full bg-[var(--nova-canvas)]/60 backdrop-blur-md flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg">
-                              <Maximize className="w-4 h-4" />
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-canvas)]/60 backdrop-blur-md flex items-center justify-center text-[var(--nova-text-primary)] shadow-lg shrink-0">
+                              <Maximize className="w-4 h-4 sm:w-5 sm:h-5" />
                             </div>
                           </div>
                         )}
@@ -732,25 +733,25 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
               </div>
 
               <div className="flex items-center gap-2">
-                <button onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(activeLightboxItem.url); showToast('Media link copied to clipboard'); }} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer" title={t('a11y.copyMediaUrl')}>
+                <button onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(activeLightboxItem.url); showToast('Media link copied to clipboard'); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`} title={t('a11y.copyMediaUrl')}>
                   <Share2 className="w-3.5 h-3.5" />
                 </button>
-                <button onClick={(e) => { e.stopPropagation(); const a = document.createElement('a'); a.href = activeLightboxItem.url; a.download = `media-${Date.now()}`; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); showToast('Download started'); }} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer" title="Download">
+                <button onClick={(e) => { e.stopPropagation(); const a = document.createElement('a'); a.href = activeLightboxItem.url; a.download = `media-${Date.now()}`; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); showToast('Download started'); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`} title="Download">
                   <Download className="w-3.5 h-3.5" />
                 </button>
                 {selectionMode ? null : (
-                  <button onClick={(e) => { e.stopPropagation(); setSelectionMode(true); toggleSelection(activeLightboxItem.id); }} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer" title="Select" aria-label="Select">
+                  <button onClick={(e) => { e.stopPropagation(); setSelectionMode(true); toggleSelection(activeLightboxItem.id); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`} title="Select" aria-label="Select">
                     <Check className="w-3.5 h-3.5" />
                   </button>
                 )}
-                <button onClick={(e) => { e.stopPropagation(); setLightboxIndex(null); setZoom({ scale: 1, x: 0, y: 0, velocityX: 0, velocityY: 0 }); }} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer" title={t('a11y.closeLightbox')}>
+                <button onClick={(e) => { e.stopPropagation(); setLightboxIndex(null); setZoom({ scale: 1, x: 0, y: 0, velocityX: 0, velocityY: 0 }); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`} title={t('a11y.closeLightbox')}>
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
             <div onClick={(e) => e.stopPropagation()} className="flex-1 relative flex items-center justify-center p-4 overflow-hidden">
-              <button onClick={handlePrev} className="absolute left-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl" title={t('a11y.previousMediaArrow')}>
+              <button onClick={handlePrev} className={`absolute left-4 z-20 ${COMPOSER_BUTTON.base} rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl`} title={t('a11y.previousMediaArrow')}>
                 <ChevronLeft className="w-6 h-6" />
               </button>
 
@@ -778,7 +779,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
                 )}
               </div>
 
-              <button onClick={handleNext} className="absolute right-4 z-20 w-11 h-11 rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl" title={t('a11y.nextMediaArrow')}>
+              <button onClick={handleNext} className={`absolute right-4 z-20 ${COMPOSER_BUTTON.base} rounded-full bg-black/60 hover:bg-[var(--nova-accent-color)] text-white flex items-center justify-center backdrop-blur-md border border-white/10 transition active:scale-95 cursor-pointer shadow-xl`} title={t('a11y.nextMediaArrow')}>
                 <ChevronRight className="w-6 h-6" />
               </button>
             </div>
@@ -787,13 +788,13 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 {activeLightboxItem.type === 'image' && (
                   <div className="flex items-center gap-2">
-                    <button onClick={(e) => { e.stopPropagation(); setZoomScale(zoom.scale - 0.25); }} disabled={zoom.scale <= 1} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title={t('a11y.zoomOut')}>
+                    <button onClick={(e) => { e.stopPropagation(); setZoomScale(zoom.scale - 0.25); }} disabled={zoom.scale <= 1} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`} title={t('a11y.zoomOut')}>
                       <ZoomOut className="w-3 h-3" />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); setZoomScale(zoom.scale + 0.25); }} disabled={zoom.scale >= 4} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title={t('a11y.zoomIn')}>
+                    <button onClick={(e) => { e.stopPropagation(); setZoomScale(zoom.scale + 0.25); }} disabled={zoom.scale >= 4} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed`} title={t('a11y.zoomIn')}>
                       <ZoomIn className="w-3 h-3" />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); setZoomScale(1); }} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer" title={t('a11y.resetZoom')}>
+                    <button onClick={(e) => { e.stopPropagation(); setZoomScale(1); }} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer`} title={t('a11y.resetZoom')}>
                       <Maximize className="w-3 h-3" />
                     </button>
                     <span className="nova-caption text-[var(--nova-text-primary)]/50">{Math.round(zoom.scale * 100)}%</span>
@@ -816,7 +817,7 @@ export const SharedMediaSection = forwardRef<SharedMediaSectionHandle, SharedMed
 
                 {activeLightboxItem.type === 'video' && videoPlayerRef.current && (
                   <div className="flex items-center gap-2 shrink-0">
-                    <button onClick={() => { void videoPlayerRef.current?.requestPictureInPicture?.().catch(() => {}); }} disabled={!document.pictureInPictureEnabled} className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40" title="Picture-in-Picture">
+                    <button onClick={() => { void videoPlayerRef.current?.requestPictureInPicture?.().catch(() => {}); }} disabled={!document.pictureInPictureEnabled} className={`${COMPOSER_BUTTON.base} rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition cursor-pointer disabled:opacity-40`} title="Picture-in-Picture">
                       <IconPictureInPicture className="w-4 h-4" />
                     </button>
                   </div>

@@ -9,6 +9,7 @@ import {IconPlus as Plus,
   IconTrash as TrashX,
 } from '@tabler/icons-react';
 import { NovaModal } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { removeAccount, setPrimaryAccount } from '../lib/account/multiAccount';
 import { AnonymousOnboardingWizard as OnboardingWizard } from './AnonymousOnboardingWizard';
 import { useSecurity } from '../hooks/useSecurity';
@@ -73,7 +74,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             {/* Current Account Indicator */}
             <div className="p-3 rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/20">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white font-bold">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-white font-bold shrink-0">
                   {activeAccount?.displayName?.slice(0, 2).toUpperCase() ?? '?'}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -97,7 +98,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
                       : 'bg-[var(--nova-surface)] hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)]'
                   }`}
                 >
-                  <div className="w-11 h-11 rounded-full bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-primary)] font-bold shrink-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-surface-raised)] flex items-center justify-center text-[var(--nova-text-primary)] font-bold shrink-0">
                     {acc.displayName?.slice(0, 2).toUpperCase() ?? '?'}
                   </div>
                   <div className="flex-1 min-w-0">

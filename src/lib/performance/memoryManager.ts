@@ -9,6 +9,10 @@
  * - Cross-tab coordination via BroadcastChannel
  */
 
+import { mediaCache } from '../media/mediaCache';
+import { getCacheStats, clearCache, invalidateCachePrefix } from '../api/cache';
+import { getPersistentCacheStats, clearPersistentCache } from '../api/persistentCache';
+
 interface CacheBudget {
   maxEntries: number;
   maxBytes: number;
@@ -242,8 +246,6 @@ export async function forceCleanup(percent = 0.3): Promise<number> {
  * Register the built-in media cache
  */
 export function registerMediaCache(): void {
-  const { mediaCache } = require('../media/mediaCache');
-  
   registerCacheManager({
     name: 'media',
     getBudget: () => {
@@ -269,8 +271,6 @@ export function registerMediaCache(): void {
  * Register the API cache
  */
 export function registerApiCache(): void {
-  const { getCacheStats, clearCache, invalidateCachePrefix } = require('../api/cache');
-  
   registerCacheManager({
     name: 'api',
     getBudget: () => {
@@ -304,8 +304,6 @@ export function registerApiCache(): void {
  * Register the persistent API cache
  */
 export function registerPersistentApiCache(): void {
-  const { getPersistentCacheStats, clearPersistentCache } = require('../api/persistentCache');
-  
   registerCacheManager({
     name: 'persistent-api',
     getBudget: async () => {

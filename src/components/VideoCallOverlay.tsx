@@ -464,7 +464,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   setShowRecordingConsent(false);
                   setRecordingConsent(false);
                 }}
-                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0"
                 title={t('common.cancel')}
               >
                 <Close className="w-4 h-4" />
@@ -588,7 +588,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                 e.stopPropagation();
                 onMinimize();
               }}
-              className="w-11 h-11 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-95 cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
               title={t('settings.videoCall.minimizePiP')}
             >
               <Minimize className="w-4 h-4" />
@@ -723,7 +723,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
           ) : (
             /* Camera Off State */
             <div className="w-full h-full flex flex-col items-center justify-center p-2 bg-[var(--nova-canvas)]/90 text-[var(--nova-text-primary)]/60 text-center">
-              <div className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center mb-1 text-[var(--nova-text-primary)]/40">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center mb-1 text-[var(--nova-text-primary)]/40 shrink-0">
                 <VideoOff className="w-4 h-4 text-[var(--nova-accent-color)]" />
               </div>
               <span className="nova-caption font-semibold text-[var(--nova-text-primary)]/70">Camera Off</span>

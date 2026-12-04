@@ -328,7 +328,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
                     onClick={() => onDelete(f.id)}
                     title={t('foldersObj.deleteFolder')}
                     aria-label={t('foldersObj.deleteFolder')}
-                    className="w-11 h-11 shrink-0 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center justify-center transition cursor-pointer"
+                    className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center justify-center transition cursor-pointer"
                   >
                     <TrashX className="w-4 h-4" />
                   </button>
@@ -368,8 +368,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           return (
             <div key={folder.id} className="p-3 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                  <FolderIconComp className="w-4 h-4" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-[var(--nova-accent-color)]/15 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <FolderIconComp className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-[var(--nova-text-primary)] truncate">{folder.name}</p>
@@ -465,8 +465,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)] shrink-0 sm:border-t-0"
         >
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-              <FolderPlus className="w-4 h-4" />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <FolderPlus className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
               <Typography.Title size="sm" as="h3" id="folder-modal-title" className="leading-tight truncate">
@@ -477,7 +477,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-11 h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
             aria-label={t('common.close')}
             title={t('common.close')}
           >

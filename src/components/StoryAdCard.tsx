@@ -82,7 +82,7 @@ export const StoryAdCard: React.FC<StoryAdCardProps> = ({
         {/* Top bar */}
         <div className="relative z-10 flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/20 backdrop-blur flex items-center justify-center">
               <span className="text-white font-bold text-sm">{campaign.advertiserName.charAt(0)}</span>
             </div>
             <div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { IconActivity as Activity, IconGlobe as Globe, IconShieldExclamation as ShieldExclamation, IconLink as Link, IconMinus as Minus, IconPlus as Plus } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 
 export interface MeshNode {
   id: string;
@@ -221,7 +222,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale - SCALE_STEP, 400, 300)}
             disabled={view.scale <= MIN_SCALE}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
               view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
             }"
             title={t('common.zoomOut') || 'Zoom out'}
@@ -231,7 +232,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
           <button
             type="button"
             onClick={() => setView({ scale: 1, x: 0, y: 0 })}
-            className="w-11 h-11 rounded-full flex items-center justify-center nova-caption font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20"
+            className={`${COMPOSER_BUTTON.base} rounded-full flex items-center justify-center nova-caption font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20`}
             title={t('common.zoomReset') || 'Reset zoom'}
           >
             {Math.round(view.scale * 100)}%
@@ -240,7 +241,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
             disabled={view.scale >= MAX_SCALE}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${
               view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20'
             }"
             title={t('common.zoomIn') || 'Zoom in'}

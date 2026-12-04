@@ -131,7 +131,7 @@ export const NotificationsTab = React.memo(function NotificationsTab() {
                       className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group"
                       data-testid={`${testIdPrefix}-contact-${c.id}`}
                     >
-                      <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] overflow-hidden">
+                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)] overflow-hidden shrink-0">
                         {avatar ? (
                           <img src={avatar} alt="" className="w-full h-full object-cover" />
                         ) : (

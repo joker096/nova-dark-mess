@@ -158,7 +158,7 @@ function SettingsModalInner({
           subtitle={t('settings.subtitle')}
           className="bg-[var(--nova-surface)]"
           left={
-            <div className="w-11 h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <SettingsIcon className="w-5 h-5" />
             </div>
           }

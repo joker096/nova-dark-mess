@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getLegalDocument, type LegalDocId } from '../lib/legal';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { Typography } from '../lib/ui';
+import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 
 interface LegalModalProps {
   docId: LegalDocId;
@@ -35,8 +36,8 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
       >
         <div className="flex items-center justify-between border-b border-white/5 p-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-11 h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-              <ShieldCheck className="w-4 h-4" />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
               <Typography.Title size="sm" as="h3" className="leading-tight truncate">{doc.title}</Typography.Title>
@@ -47,7 +48,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ docId, onClose }) => {
           </div>
           <button
             onClick={onClose}
-            className="w-11 h-11 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer shrink-0"
+            className={`${COMPOSER_BUTTON.base} rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer shrink-0`}
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />

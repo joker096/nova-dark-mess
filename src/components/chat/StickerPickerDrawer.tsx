@@ -656,7 +656,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                     title={`${pack.name} — ${pack.description}`}
                     aria-label={pack.name}
                     aria-pressed={isActivePack}
-                    className={`relative flex flex-col items-center justify-center w-11 h-11 rounded-2xl shrink-0 border transition cursor-pointer active:scale-95 ${
+                    className={`relative flex flex-col items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-2xl shrink-0 border transition cursor-pointer active:scale-95 ${
                       isActivePack
                         ? 'border-[var(--nova-accent-color,#ff4e18)]/80 bg-[var(--nova-accent-color,#ff4e18)]/20 text-white'
                         : 'border-white/5 bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
@@ -964,7 +964,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <div className="flex-1 overflow-y-auto p-3">
             {customEmojiStickers.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-white/40 text-sm">
-                <Crown className="w-11 h-11 mb-2 text-white/20" />
+                <Crown className="w-10 h-10 sm:w-11 sm:h-11 mb-2 text-white/20" />
                 <p>{t('stickers.noCustom', 'No custom emoji yet. Add your first one above!')}</p>
               </div>
             ) : (
@@ -1000,7 +1000,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                     <LazyMedia
                       src={entry.imageUrl || ''}
                       alt={entry.name}
-                      className="w-11 h-11 rounded-lg object-cover mb-1"
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-cover mb-1"
                     />
                     <span className="nova-caption text-white/70 truncate text-center leading-tight">
                       :{entry.name}:
@@ -1046,7 +1046,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           <div className="flex-1 overflow-y-auto p-3">
             {sponsoredPacks.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-white/40 text-sm">
-                <Crown className="w-11 h-11 mb-2 text-white/20" />
+                <Crown className="w-10 h-10 sm:w-11 sm:h-11 mb-2 text-white/20" />
                 <p>{t('stickers.noSponsored', 'No sponsored packs available. Check back later!')}</p>
               </div>
             ) : (
