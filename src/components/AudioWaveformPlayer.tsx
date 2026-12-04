@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import {IconCirclePlay as Play, IconPlayerPause as Pause} from '@tabler/icons-react';
 import { VoiceNoteData, TranscriptionSegment } from '../types/messenger';
 import { useLanguage } from '../context/LanguageContext';
-import { Typography } from '../lib/ui';
 
 interface AudioWaveformPlayerProps {
   voiceNote: VoiceNoteData;

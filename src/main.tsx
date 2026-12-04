@@ -11,6 +11,8 @@ import { isTauri } from './lib/utils/platform';
 import { initAccessibility } from './lib/accessibility/a11y';
 import { LiveRegionProvider } from './lib/accessibility';
 import { initMemoryManager, initBuiltinCaches } from './lib/performance/memoryManager';
+import { initPWA } from './lib/performance/pwaManager';
+import { initPerformanceMonitor } from './lib/performance/performanceMonitor';
 import './index.css';
 import i18n, { loadLanguage } from './i18n';
 
@@ -79,6 +81,24 @@ const bootstrap = async () => {
   // Initialize memory manager and built-in caches
   initMemoryManager();
   initBuiltinCaches();
+
+  // Initialize PWA (install prompt, offline detection, SW updates)
+  if (!isTauri()) {
+    initPWA();
+  }
+
+  // Initialize performance monitoring
+  if (import.meta.env.PROD) {
+    initPerformanceMonitor({
+      trackCoreWebVitals: true,
+      trackResources: true,
+      trackNavigation: true,
+      trackMemory: true,
+      trackReactRenders: true,
+      sampleRate: 0.1,
+      debug: false,
+    });
+  }
 
   const root = createRoot(document.getElementById('root')!, {
     onUncaughtError: (error, errorInfo) => {

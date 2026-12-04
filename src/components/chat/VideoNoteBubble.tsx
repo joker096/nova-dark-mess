@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   IconPlayerPlay as Play,
@@ -44,20 +44,17 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
 
-  const formatMsgTime = useCallback(
-    (message: ChatMessage): string => {
-      if (message.createdAt) {
-        return formatRelativeTime(message.createdAt, tLocal);
-      }
-      return message.time;
-    },
-    [tLocal],
-  );
+  const formatMsgTime = (message: ChatMessage): string => {
+    if (message.createdAt) {
+      return formatRelativeTime(message.createdAt, tLocal);
+    }
+    return message.time;
+  };
 
   const { videoNote } = msg;
   if (!videoNote) return null;
 
-  const togglePlay = useCallback((e?: React.MouseEvent) => {
+  const togglePlay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
@@ -66,15 +63,15 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
     } else {
       video.pause();
     }
-  }, []);
+  };
 
-  const toggleMute = useCallback((e: React.MouseEvent) => {
+  const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
     video.muted = !video.muted;
     setIsMuted(video.muted);
-  }, []);
+  };
 
   const media = (
     <div className="relative mx-auto h-40 w-40 overflow-hidden rounded-full bg-black select-none sm:h-48 sm:w-48">

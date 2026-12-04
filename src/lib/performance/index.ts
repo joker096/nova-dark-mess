@@ -69,3 +69,37 @@ export {
   closePersistentCache,
   type PersistentCacheOptions,
 } from './persistentCache';
+
+// PWA Manager
+export {
+  initPWA,
+  promptInstall,
+  skipWaiting,
+  subscribeToPWAState,
+  getPWAState,
+  registerAppShortcuts,
+  registerPeriodicSync,
+  registerBackgroundSync,
+  isPWA,
+  canInstall,
+  createOfflineIndicator,
+  createInstallPrompt,
+  createUpdateNotification,
+} from './pwaManager';
+
+// Performance Monitor
+export {
+  initPerformanceMonitor,
+  trackMetric,
+  trackRender,
+  trackApiRequest,
+  trackInteraction,
+  getMetricsBuffer,
+  flushMetrics,
+  setPerformanceConfig,
+  getPerformanceConfig,
+  generateReport,
+  useRenderTracking,
+  type MetricData,
+  type PerformanceConfig,
+} from './performanceMonitor';

@@ -5,7 +5,6 @@ import {
   IconCheck as Check,
   IconChecks as CheckCheck2,
   IconClock as Clock,
-  IconLoader2 as Loader2,
   IconRefresh as Refresh,
 } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';

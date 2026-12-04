@@ -6,6 +6,7 @@ import {
   useEffect,
   useImperativeHandle } from 'react';
 import { IconPaperclip as Paperclip, IconSend as Send, IconMicrophone as Mic, IconX as X, IconChevronDown as ChevronDown, IconMoodSmile as MoodSmile } from '@tabler/icons-react';
+import { COMPOSER_BUTTON } from './composerSizes';
 
 interface NovaComposerHandle {
   focus: () => void;
@@ -145,7 +146,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
             type="button"
             onClick={onAttach}
             disabled={disabled}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] transition-colors active:scale-95 shrink-0"
+            className={`${COMPOSER_BUTTON.secondary} rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] transition-colors active:scale-95 shrink-0`}
             aria-label="Attach"
           >
             <Paperclip className="w-5 h-5" />
@@ -186,7 +187,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               type="button"
               onClick={onSend}
               disabled={disabled || !hasText}
-              className="w-11 h-11 rounded-full bg-[var(--nova-brand-primary)] text-[var(--nova-text-on-accent)] flex items-center justify-center transition-all duration-200 active:scale-95 shrink-0"
+              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-brand-primary)] text-[var(--nova-text-on-accent)] flex items-center justify-center transition-all duration-200 active:scale-95 shrink-0`}
               aria-label="Send"
             >
               <Send className="w-5 h-5" />
@@ -200,7 +201,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
               onTouchStart={handleVoiceStart}
               onTouchEnd={handleVoiceEnd}
               disabled={disabled}
-              className="w-11 h-11 rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] transition-colors active:scale-95 shrink-0"
+              className={`${COMPOSER_BUTTON.secondary} rounded-full flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)] transition-colors active:scale-95 shrink-0`}
               aria-label="Voice message"
             >
               <Mic className="w-5 h-5" />

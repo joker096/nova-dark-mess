@@ -5,6 +5,7 @@ import { hapticLight } from '../../lib/ui/haptics';
 import { NovaIconButton } from '../../lib/ui';
 import { IconClock as Clock, IconEye as Eye, IconMoodSmile as MoodSmile, IconMicrophone as MicIcon, IconPaperclip as PaperclipIcon, IconSend as SendIcon, IconVolumeOff as VolumeX, IconCheck as Check } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../../lib/ui/composerSizes';
 
 const ScheduleMessageModal = lazy(() => import('../ScheduleMessageModal').then(m => ({ default: m.ScheduleMessageModal })));
 
@@ -231,7 +232,7 @@ export const Composer: React.FC<ComposerProps> = ({
               onContextMenu={handleSendContextMenu}
               onMouseDown={handleSendMouseDown}
               disabled={disabled}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50"
+              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50`}
               aria-label={t('chat.send')}
               aria-haspopup="menu"
               aria-expanded={showSendOptions}
@@ -249,7 +250,7 @@ export const Composer: React.FC<ComposerProps> = ({
             onTouchStart={onVoiceStart}
             onTouchEnd={onVoiceEnd}
             disabled={disabled || isRecording}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50"
+            className={`${COMPOSER_BUTTON.secondary} rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50`}
             aria-label={t('chat.voiceMessage')}
           >
             <MicIcon className="w-5 h-5" />

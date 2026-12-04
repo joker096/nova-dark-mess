@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -103,15 +103,12 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [mediaDuration, setMediaDuration] = useState(0);
 
-  const formatMsgTime = useCallback(
-    (message: ChatMessage): string => {
-      if (message.createdAt) {
-        return formatRelativeTime(message.createdAt, tLocal);
-      }
-      return message.time;
-    },
-    [tLocal],
-  );
+  const formatMsgTime = (message: ChatMessage): string => {
+    if (message.createdAt) {
+      return formatRelativeTime(message.createdAt, tLocal);
+    }
+    return message.time;
+  };
 
   const { videoMessage } = msg;
   if (!videoMessage) return null;
@@ -131,7 +128,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
       ? `${videoMessage.width} / ${videoMessage.height}`
       : '16 / 9';
 
-  const togglePlay = useCallback((e?: React.MouseEvent) => {
+  const togglePlay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
@@ -140,30 +137,27 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
     } else {
       video.pause();
     }
-  }, []);
+  };
 
-  const toggleMute = useCallback((e: React.MouseEvent) => {
+  const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
     const video = videoRef.current;
     if (!video) return;
     video.muted = !video.muted;
     setIsMuted(video.muted);
-  }, []);
+  };
 
-  const handleProgressClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      e.stopPropagation();
-      const video = videoRef.current;
-      if (!video || !totalSeconds) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-      video.currentTime = ratio * totalSeconds;
-      setCurrentTime(ratio * totalSeconds);
-    },
-    [totalSeconds],
-  );
+  const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (!video || !totalSeconds) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    video.currentTime = ratio * totalSeconds;
+    setCurrentTime(ratio * totalSeconds);
+  };
 
-  const openReactionPicker = useCallback((e: React.MouseEvent) => {
+  const openReactionPicker = (e: React.MouseEvent) => {
     e.stopPropagation();
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     setReactionPickerPos({
@@ -171,7 +165,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
       y: Math.max(8, rect.top - 56),
     });
     setShowReactionPicker(true);
-  }, []);
+  };
 
   const reactions = videoMessage.reactions || [];
 

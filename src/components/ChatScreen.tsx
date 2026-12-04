@@ -66,6 +66,7 @@ import { ReactionNotificationsPanel } from './notifications';
 import { LocationPickerModal } from './LocationPickerModal';
 import { MessageHoverActions } from './chat/MessageHoverActions';
 import { getOccasionEffect } from './chat/OccasionEffect';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../lib/ui/composerSizes';
 
 // Heavy components - lazy loaded to reduce ChatScreen chunk size
 const VoiceMemoInput = React.lazy(() => import('./VoiceMemoInput').then(m => ({ default: m.VoiceMemoInput })));
@@ -2192,25 +2193,23 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Compute Telegram-style bubble border radius classes based on group position
   const getBubbleRadius = (isMine: boolean, groupStart: boolean, groupEnd: boolean): string => {
-    const tailSide = isMine ? 'br' : 'bl';
-    const otherSide = isMine ? 'bl' : 'br';
-    const tailRadius = 'rounded-[4px]';
-    const fullRadius = 'rounded-[20px]';
+    // Static classes only: Tailwind cannot generate `rounded-t-${'rounded-[20px]'}`.
+    const tail = isMine ? 'rounded-br-[4px]' : 'rounded-bl-[4px]';
 
     if (groupStart && groupEnd) {
       // Single message in group - full rounding with tail
-      return `${fullRadius} ${tailRadius}`;
+      return `rounded-[20px] ${tail}`;
     }
     if (groupStart) {
       // First message in group - top rounded, tail on bottom
-      return `rounded-t-${fullRadius} rounded-${tailSide}-${tailRadius}`;
+      return `rounded-t-[20px] ${tail}`;
     }
     if (groupEnd) {
       // Last message in group - bottom rounded with tail
-      return `rounded-b-${fullRadius} rounded-${tailSide}-${tailRadius}`;
+      return `rounded-b-[20px] ${tail}`;
     }
-    // Middle message - no tail, flat top/bottom
-    return `rounded-t-none rounded-b-none rounded-${otherSide}-${fullRadius}`;
+    // Middle message - flat top/bottom so the group reads as one stack
+    return 'rounded-[10px]';
   };
 
   // First message the contact sent that hasn't been read yet. Everything from
@@ -5698,7 +5697,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-4 max-w-full sm:max-w-md shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] ${bubbleRadius} p-3.5 max-w-full sm:max-w-md shadow-xl ${theme.shadow}`}>
                         {msg.replyTo && (
                           <div
                             onPointerDown={(e) => e.stopPropagation()}
@@ -5810,21 +5809,21 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         )}
                         {renderMessageMedia(msg)}
                         {msg.document && (
-                          <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                            <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                              <FileText className={`w-5 h-5 ${theme.text}`} />
+                          <div className="mb-2 flex items-center gap-3 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] p-2.5">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-overlay-medium)]">
+                              <FileText className="h-5 w-5 text-[var(--nova-accent-color,#ff4e18)]" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className={`text-xs font-semibold ${theme.text} truncate`}>{msg.document.name}</p>
-                              <p className={`nova-caption ${theme.textMuted} mt-0.5`}>{msg.document.size}</p>
+                              <p className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">{msg.document.name}</p>
+                              <p className="mt-0.5 nova-caption text-[var(--nova-text-muted)]">{msg.document.size}</p>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleDownloadDocument(msg.document!.name)}
-                              className={`p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] ${theme.text} transition cursor-pointer active:scale-95`}
+                              className="rounded-md p-1.5 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 cursor-pointer"
                               title={t('a11y.downloadDocument')}
                             >
-                              <Download className="w-3.5 h-3.5" />
+                              <Download className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         )}
@@ -6100,7 +6099,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.poll ? (
-                      <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-4 max-w-full sm:max-w-md shadow-xl shadow-black/40">
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-3.5 max-w-full sm:max-w-md shadow-xl shadow-black/40`}>
                         {msg.replyTo && (
                           <div
                             onPointerDown={(e) => e.stopPropagation()}
@@ -6205,21 +6204,21 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       {renderMessageMedia(msg)}
 
                       {msg.document && (
-                        <div className="flex items-center gap-3 p-3 bg-[var(--nova-overlay-weak)] rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
-                          <div className="w-11 h-11 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
-                            <FileText className="w-5 h-5 text-[var(--nova-accent-color,#ff4e18)]" />
+                        <div className="mb-2 flex items-center gap-3 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] p-2.5">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-overlay-medium)]">
+                            <FileText className="h-5 w-5 text-[var(--nova-accent-color,#ff4e18)]" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-[var(--nova-text-primary)] truncate">{msg.document.name}</p>
-                            <p className="nova-caption text-[var(--nova-text-muted)] mt-0.5">{msg.document.size}</p>
+                            <p className="truncate text-xs font-semibold text-[var(--nova-text-primary)]">{msg.document.name}</p>
+                            <p className="mt-0.5 nova-caption text-[var(--nova-text-muted)]">{msg.document.size}</p>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleDownloadDocument(msg.document!.name)}
-                            className="p-1.5 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95"
+                            className="rounded-md p-1.5 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95 cursor-pointer"
                             title={t('a11y.downloadDocument')}
                           >
-                            <Download className="w-3.5 h-3.5" />
+                            <Download className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       )}
@@ -6548,9 +6547,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       {/* BOTTOM INPUT AREA — pinned to the bottom of the column, carries the
           bottom safe area so it never sits under the gesture bar. */}
       <div className="chat-composer p-2 pt-0.5 space-y-1.5">
-        {/* ATTACHMENT MENU DRAWER */}
+        {/* ATTACHMENT MENU DRAWER — horizontal scrollable tape above composer input */}
         {isAttachmentMenuOpen && (
-          <div ref={attachmentMenuRef} className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x">
+          <div
+            ref={attachmentMenuRef}
+            className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
+            style={{ zIndex: COMPOSER_ZINDEX.attachmentMenu }}
+          >
             <button
               type="button"
               onClick={() => handleAttachItem('photo')}
@@ -6659,7 +6662,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
         {/* EMOJI QUICK BAR */}
         {isEmojiPickerOpen && (
-          <div ref={emojiBarRef} className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar" data-testid="emoji-bar">
+          <div
+            ref={emojiBarRef}
+            className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
+            data-testid="emoji-bar"
+            style={{ zIndex: COMPOSER_ZINDEX.emojiPicker }}
+          >
             <span className="nova-caption text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">Insert:</span>
             {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
               <button
@@ -6762,13 +6770,19 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           </div>
         )}
 
-        <div className="relative flex items-center gap-1.5 sm:gap-2">
-          {/* The row keeps a single left control: attachments. Disappearing
-              messages and view-once live in the send options menu. */}
+        {/* COMPOSER ROW — Telegram-style button layout
+             [Schedule] [Attach] [Text input flex-1] [Mic/Send]
+             All buttons use COMPOSER_BUTTON base size (adaptive w-10/w-11).
+             z-index layers from COMPOSER_ZINDEX prevent overlap. */}
+        <div
+          className="relative flex items-center gap-1.5 sm:gap-2"
+          style={{ zIndex: COMPOSER_ZINDEX.composerRow }}
+        >
+          {/* Left: Schedule / send-options button */}
           <button
             type="button"
             onClick={(event) => openSendOptions(event.currentTarget)}
-            className={`relative w-11 h-11 sm:w-11 sm:h-11 shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+            className={`${COMPOSER_BUTTON.secondary} shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
               disappearAfter > 0 || viewOnceMode
                 ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -6783,7 +6797,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] shadow" />
             )}
           </button>
-          {/* Paperclip Button opening Simulated File Selection Menu */}
+
+          {/* Left: Attachment (paperclip) button */}
           <button
             type="button"
             onClick={() => {
@@ -6791,7 +6806,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               setIsEmojiPickerOpen(false);
               setIsFileModalOpen(false);
             }}
-            className={`w-11 h-11 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`${COMPOSER_BUTTON.secondary} rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -6802,7 +6817,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             <Paperclip className="w-5 h-5" />
           </button>
 
-           <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0">
+          {/* Center: Text input (flex-1 fills available space) */}
+          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0">
             <ChatTextInput
               ref={mainInputRef}
               resetKey={chatId}
@@ -6842,8 +6858,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               />
             )}
 
-            {/* Bot commands: makes the slash menu discoverable instead of
-                requiring people to guess that typing "/" does something. */}
+            {/* Bot commands button */}
             {botId && (
               <button
                 type="button"
@@ -6886,78 +6901,81 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </button>
           </div>
 
-          {hasInputText ? (
-            <div className="relative shrink-0">
-              {scheduledMessages.length > 0 && (
-                <span
-                  className="absolute -top-1.5 -left-1 z-10 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md"
-                  title={`${scheduledMessages.length} scheduled`}
+          {/* Right: Send button (has text) OR Voice / Video memo input (no text) */}
+          <div className="relative shrink-0">
+            {hasInputText ? (
+              <>
+                {scheduledMessages.length > 0 && (
+                  <span
+                    className={`absolute -top-1.5 -left-1 z-[${COMPOSER_ZINDEX.stagingTooltip}] min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md`}
+                    title={`${scheduledMessages.length} scheduled`}
+                  >
+                    {scheduledMessages.length}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onPointerDown={handleSendPointerDown}
+                  onPointerUp={handleSendPointerUp}
+                  onPointerLeave={handleSendPointerCancel}
+                  onPointerCancel={handleSendPointerCancel}
+                  onClick={(e) => {
+                    if (e.detail === 0) handleSendMessage();
+                    else openSendOptions(e.currentTarget);
+                  }}
+                  style={{ touchAction: 'manipulation' }}
+                  className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
+                  title={t('common.send')}
+                  aria-label={t('common.send')}
+                  aria-haspopup="menu"
+                  aria-expanded={isSendOptionsOpen}
                 >
-                  {scheduledMessages.length}
-                </span>
-              )}
-              <button
-                type="button"
-                onPointerDown={handleSendPointerDown}
-                onPointerUp={handleSendPointerUp}
-                onPointerLeave={handleSendPointerCancel}
-                onPointerCancel={handleSendPointerCancel}
-                onClick={(e) => {
-                  if (e.detail === 0) handleSendMessage();
-                  else openSendOptions(e.currentTarget);
-                }}
-                style={{ touchAction: 'manipulation' }}
-                className="w-11 h-11 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150"
-                title={t('common.send')}
-                aria-label={t('common.send')}
-                aria-haspopup="menu"
-                aria-expanded={isSendOptionsOpen}
-              >
-                <Send className="w-5 h-5 ml-0.5" />
-                {/* Hold hint badge */}
-                <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
-                  {t('chat.sendOptions.hold')}
-                </div>
-              </button>
-
-            </div>
-          ) : (
-            showVideoMessage ? (
-              <VideoMessageInput
-                ref={videoMessageInputRef}
-                onSendVideoMessage={handleSendVideoMessage}
-                onScheduleVideoMessage={(videoMessage) => {
-                  // Handle scheduling video message
-                  setShowVideoMessage(false);
-                }}
-                disabled={isSearchOpen}
-              />
-            ) : showVideoMemo ? (
-              <VideoMemoInput
-                ref={videoMemoRef}
-                onSendVideoMemo={(note) => {
-                  setRecordedVideoNote(note);
-                  setShowVideoMemo(false);
-                }}
-                onScheduleVideoMemo={(note) => {
-                  setRecordedVideoNote(note);
-                  setIsScheduleModalOpen(true);
-                  setShowVideoMemo(false);
-                }}
-                disabled={isSearchOpen}
-              />
+                  <Send className="w-5 h-5 ml-0.5" />
+                  {/* Hold hint badge */}
+                  <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
+                    {t('chat.sendOptions.hold')}
+                  </div>
+                </button>
+              </>
             ) : (
-              <VoiceMemoInput
-                ref={voiceMemoRef}
-                onSendVoiceMemo={handleSendVoiceNote}
-                onScheduleVoiceMemo={(note) => {
-                  setRecordedVoiceNote(note);
-                  setIsScheduleModalOpen(true);
-                }}
-                disabled={isSearchOpen}
-              />
-            )
-          )}
+              <>
+                {showVideoMessage ? (
+                  <VideoMessageInput
+                    ref={videoMessageInputRef}
+                    onSendVideoMessage={handleSendVideoMessage}
+                    onScheduleVideoMessage={(videoMessage) => {
+                      setShowVideoMessage(false);
+                    }}
+                    disabled={isSearchOpen}
+                  />
+                ) : showVideoMemo ? (
+                  <VideoMemoInput
+                    ref={videoMemoRef}
+                    onSendVideoMemo={(note) => {
+                      setRecordedVideoNote(note);
+                      setShowVideoMemo(false);
+                    }}
+                    onScheduleVideoMemo={(note) => {
+                      setRecordedVideoNote(note);
+                      setIsScheduleModalOpen(true);
+                      setShowVideoMemo(false);
+                    }}
+                    disabled={isSearchOpen}
+                  />
+                ) : (
+                  <VoiceMemoInput
+                    ref={voiceMemoRef}
+                    onSendVoiceMemo={handleSendVoiceNote}
+                    onScheduleVoiceMemo={(note) => {
+                      setRecordedVoiceNote(note);
+                      setIsScheduleModalOpen(true);
+                    }}
+                    disabled={isSearchOpen}
+                  />
+                )}
+              </>
+            )}
+          </div>
         </div>
 
         {/* One send-options sheet for both the clock button and the send
@@ -6965,7 +6983,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         {isSendOptionsOpen &&
           createPortal(
           <>
-            <div className="fixed inset-0 z-[70]" onClick={() => setIsSendOptionsOpen(false)} />
+            <div className="fixed inset-0" style={{ zIndex: COMPOSER_ZINDEX.sendOptionsBackdrop }} onClick={() => setIsSendOptionsOpen(false)} />
             <div
               ref={sendOptionsPanelRef}
               role="menu"
@@ -6974,8 +6992,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 top: sendOptionsPosition?.top,
                 bottom: sendOptionsPosition?.bottom,
                 left: sendOptionsPosition?.left ?? 8,
+                zIndex: COMPOSER_ZINDEX.sendOptionsPanel,
               }}
-              className="fixed z-[75] w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
+              className="fixed w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
             >
               <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
                 {t('chat.sendOptions.title')}
