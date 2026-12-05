@@ -2217,18 +2217,18 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     if (groupStart && groupEnd) {
       // Single message in group - full rounding with tail
-      return `rounded-[20px] ${tail}`;
+      return `rounded-[var(--nova-bubble-radius)] ${tail}`;
     }
     if (groupStart) {
       // First message in group - top rounded, tail on bottom
-      return `rounded-t-[20px] ${tail}`;
+      return `rounded-t-[var(--nova-bubble-radius)] ${tail}`;
     }
     if (groupEnd) {
       // Last message in group - bottom rounded with tail
-      return `rounded-b-[20px] ${tail}`;
+      return `rounded-b-[var(--nova-bubble-radius)]`;
     }
     // Middle message - flat top/bottom so the group reads as one stack
-    return 'rounded-[10px]';
+    return '';
   };
 
   // First message the contact sent that hasn't been read yet. Everything from
@@ -5108,7 +5108,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   isMine ? 'items-end' : 'items-start'
                 } ${isDeleting ? 'msg-deleting' : ''}`}
               >
-                <div className="px-3.5 py-2 rounded-2xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[0.9375rem] max-w-[80%]">
+                <div className="px-3.5 py-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-muted)] italic text-[0.9375rem] max-w-[80%]">
                   {t('chat.messageDeleted', 'This message was deleted')}
                   <span className="ml-2 nova-caption not-italic text-[var(--nova-text-muted)]">{msg.time}</span>
                 </div>
@@ -5606,7 +5606,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
                     {isMine ? (
                       msg.collectibleGift ? (
-                        <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-lg ${theme.shadow}`}>
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -5645,7 +5645,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-xl ${theme.shadow}`}>
+                      <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} ${bubbleRadius} p-2.5 max-w-full shadow-lg ${theme.shadow}`}>
                         <GiftBubble
                           gift={msg.gift}
                           isMine
@@ -6012,7 +6012,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                     )
                     ) : (
                       msg.collectibleGift ? (
-                        <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-xl shadow-black/40`}>
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-md shadow-black/40`}>
                         <CollectibleGiftBubble
                           gift={{
                             id: msg.id,
@@ -6051,7 +6051,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                         </div>
                       </div>
                     ) : msg.gift ? (
-                      <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-xl shadow-black/40`}>
+                        <div className={`bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] ${bubbleRadius} p-2.5 max-w-full shadow-md shadow-black/40`}>
                         <GiftBubble
                           gift={msg.gift}
                           isMine={false}

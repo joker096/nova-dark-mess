@@ -386,7 +386,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
       />
 
       {stagedAttachment && (
-        <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-2xl shadow-xl animate-in slide-in-from-bottom-2 duration-150">
+        <div className="flex items-center justify-between gap-2.5 p-2 bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150">
           {stagedAttachment.images && stagedAttachment.images.length > 0 && (
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="flex items-center -space-x-2.5 overflow-hidden py-0.5 pl-1 shrink-0">

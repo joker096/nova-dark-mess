@@ -195,7 +195,7 @@ export const MessageHoverActions: React.FC<MessageHoverActionsProps> = ({
       ref={menuRef}
       role="menu"
       aria-label={t('chat.messageActions.title')}
-      className="fixed z-[80] max-h-[calc(100dvh-1rem)] overflow-y-auto bg-[var(--nova-surface)]/96 border border-[var(--nova-border-color)]/80 backdrop-blur-[12px] rounded-2xl px-2 py-1.5 shadow-2xl shadow-black/85 select-none animate-in fade-in-10 zoom-in-95 duration-200"
+      className="fixed z-[80] max-h-[calc(100dvh-1rem)] overflow-y-auto bg-[var(--nova-surface)]/96 border border-[var(--nova-border-color)]/80 backdrop-blur-[12px] rounded-xl px-2 py-1.5 shadow-lg select-none animate-in fade-in-10 zoom-in-95 duration-200"
       style={{ top: position.top, left: position.left }}
     >
       <div className="flex items-center gap-0.5">

@@ -61,7 +61,7 @@ export const CallOverlay: React.FC<CallOverlayProps> = ({
 
       {/* Local video preview */}
       {localStream && (
-        <div className="absolute top-4 right-4 w-32 h-32 md:w-48 md:h-48 rounded-2xl overflow-hidden border border-[var(--nova-border-color)] shadow-2xl shadow-black/80">
+        <div className="absolute top-4 right-4 w-32 h-32 md:w-48 md:h-48 rounded-xl overflow-hidden border border-[var(--nova-border-color)] shadow-lg shadow-black/60">
           <video
             ref={(el) => { if (el) el.srcObject = localStream; }}
             autoPlay

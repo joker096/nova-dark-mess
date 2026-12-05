@@ -70,7 +70,7 @@ export function MediaLightbox({
               </button>
             )}
             {isVideoMediaUrl(currentImage) ? (
-              <div className="relative max-h-[80vh] max-w-[90vw] rounded-xl overflow-hidden bg-black border border-white/10 shadow-2xl shadow-black/60">
+              <div className="relative max-h-[80vh] max-w-[90vw] rounded-xl overflow-hidden bg-black border border-white/10 shadow-lg shadow-black/40">
                 <video
                   src={currentImage}
                   controls
