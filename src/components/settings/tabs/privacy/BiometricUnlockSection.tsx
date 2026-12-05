@@ -36,6 +36,7 @@ export const BiometricUnlockSection: React.FC<BiometricUnlockSectionProps> = ({
       <Typography.Body size="sm" className="text-[var(--nova-text-muted)]">
         Use biometric authentication (fingerprint, face ID) to unlock the app
       </Typography.Body>
+    </div>
     </SettingsSection>
   );
 };

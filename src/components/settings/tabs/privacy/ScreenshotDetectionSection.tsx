@@ -52,6 +52,7 @@ export const ScreenshotDetectionSection: React.FC<ScreenshotDetectionSectionProp
           <Typography.Caption className="text-[var(--nova-text-muted)] px-1">Notify the sender when a screenshot is taken</Typography.Caption>
         </div>
       )}
+    </div>
     </SettingsSection>
   );
 };

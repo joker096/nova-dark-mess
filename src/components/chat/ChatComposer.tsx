@@ -472,7 +472,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           <PaperclipIcon className="${ICON_SIZE.sm}" />
         </button>
 
-        <div className="flex-1 bg-[var(--nova-surface-raised)]/60 focus-within:bg-[var(--nova-surface-raised)]/80 rounded-2xl pl-3 pr-1.5 py-1 flex items-center transition min-w-0 duration-200">
+        <div className="flex-1 bg-[var(--nova-surface-raised)]/60 focus-within:bg-[var(--nova-surface-raised)]/80 rounded-xl pl-3 pr-1.5 py-1 flex items-center transition min-w-0 duration-200">
           <ChatTextInput
             ref={mainInputRef}
             resetKey={chatId}

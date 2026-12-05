@@ -173,18 +173,18 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
  }`;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 md:p-6 animate-in fade-in">
+    <div className="fixed inset-0 z-50 bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-3 md:p-6 animate-in fade-in">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t('designTokens.subtitle')}
-        className="bg-[#121319] border border-white/10 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-lg"
       >
         {/* Header */}
         <div className="p-5 border-b border-white/10 flex items-center justify-between bg-[#15161f]">
           <div className="flex items-center gap-3">
-            <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color)] flex items-center justify-center text-white shadow-lg shadow-[var(--nova-accent-color)]/30 shrink-0">
+            <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)] flex items-center justify-center text-white shadow-lg shadow-[var(--nova-accent-color)]/30 shrink-0">
               <Sparkles className="${ICON_SIZE.lg}" />
             </div>
             <div>
@@ -251,7 +251,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
         <div className="flex-1 overflow-y-auto p-5 md:p-6 space-y-6">
           {activeTab === 'repo' && (
             <div className="space-y-6">
-              <div className="p-4 bg-[#181922] border border-white/10 rounded-2xl flex items-start gap-3">
+              <div className="p-4 bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl flex items-start gap-3">
                 <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0 mt-0.5">
                   <FileCode2 className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
@@ -277,7 +277,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
                     <span>{copiedKey === 'msg-css' ? t('designTokens.copied') : t('designTokens.copyCode')}</span>
                   </button>
                 </div>
-                <pre className="bg-[#090a0e] p-4 rounded-2xl border border-white/5 text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
+                <pre className="bg-[var(--nova-overlay-weak)] p-4 rounded-xl border border-[var(--nova-border-subtle)] text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
                   <code>{repoMessengerCssReplacement}</code>
                 </pre>
               </div>
@@ -297,7 +297,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
                     <span>{copiedKey === 'tokens-css' ? t('designTokens.copied') : t('designTokens.copyCode')}</span>
                   </button>
                 </div>
-                <pre className="bg-[#090a0e] p-4 rounded-2xl border border-white/5 text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
+                <pre className="bg-[var(--nova-overlay-weak)] p-4 rounded-xl border border-[var(--nova-border-subtle)] text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
                   <code>{repoTokensReplacement}</code>
                 </pre>
               </div>
@@ -329,7 +329,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
                     <span>{copiedKey === 'patch-file' ? t('designTokens.copied') : t('designTokens.copyPatch')}</span>
                 </button>
               </div>
-              <pre className="bg-[#090a0e] p-4 rounded-2xl border border-white/5 text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
+              <pre className="bg-[var(--nova-overlay-weak)] p-4 rounded-xl border border-[var(--nova-border-subtle)] text-[11px] text-[#a0a5b2] overflow-x-auto font-mono">
                 <code>{gitPatchSnippet}</code>
               </pre>
             </div>
@@ -346,7 +346,7 @@ diff --git a/src/styles/messenger.css b/src/styles/messenger.css
                   {tokens.map((tok, i) => (
                     <div
                       key={i}
-                      className="bg-[#181920] border border-white/5 p-3 rounded-2xl flex flex-col justify-between"
+                      className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] p-3 rounded-xl flex flex-col justify-between"
                     >
                       <div className="flex items-center gap-3 mb-2">
                          <div

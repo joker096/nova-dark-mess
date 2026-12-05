@@ -14,7 +14,7 @@ describe('NovaCard', () => {
     const { container } = render(<NovaCard>Content</NovaCard>);
     const card = container.firstChild as HTMLElement;
     expect(card).toBeInTheDocument();
-    expect(card.className).toContain('rounded-2xl');
+    expect(card.className).toContain('rounded-xl');
     expect(card.className).toContain('bg-[var(--nova-surface)]');
     expect(card.className).toContain('border-[var(--nova-border)]');
     expect(card.className).toContain('p-5');

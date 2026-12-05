@@ -61,6 +61,7 @@ export const TransportSection: React.FC<TransportSectionProps> = ({
         torEnabled={false}
         t={t}
       />
+    </div>
     </SettingsSection>
   );
 };

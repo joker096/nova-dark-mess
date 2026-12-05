@@ -65,7 +65,7 @@ export function EmptyState({
     >
       <div className="nova-empty-state space-y-4 max-w-sm w-full">
         <div
-          className="nova-empty-state-illustration flex items-center justify-center w-20 h-20 mx-auto rounded-2xl bg-[var(--nova-overlay-medium)] text-[var(--nova-text-tertiary)]"
+          className="nova-empty-state-illustration flex items-center justify-center w-20 h-20 mx-auto rounded-xl bg-[var(--nova-overlay-medium)] text-[var(--nova-text-tertiary)]"
           aria-hidden="true"
         >
           {illustration ?? defaults.icon}
@@ -115,7 +115,7 @@ export function EmptyState({
 
 export function EmptyStateIllustration({ variant = 'default', className = '' }: { variant?: EmptyStateVariant; className?: string }) {
   const defaults = VARIANT_DEFAULTS[variant];
-  return <div className={`w-20 h-20 mx-auto rounded-2xl bg-[var(--nova-overlay-medium)] text-[var(--nova-text-tertiary)] flex items-center justify-center ${className}`} aria-hidden="true">{defaults.icon}</div>;
+  return <div className={`w-20 h-20 mx-auto rounded-xl bg-[var(--nova-overlay-medium)] text-[var(--nova-text-tertiary)] flex items-center justify-center ${className}`} aria-hidden="true">{defaults.icon}</div>;
 }
 
 import { useLanguage } from '../../context/LanguageContext';

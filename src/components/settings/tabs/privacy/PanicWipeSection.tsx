@@ -73,6 +73,7 @@ export const PanicWipeSection: React.FC<PanicWipeSectionProps> = ({
           </button>
         </div>
       )}
+    </div>
     </SettingsSection>
   );
 };

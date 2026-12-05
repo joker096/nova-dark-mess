@@ -96,6 +96,7 @@ export const TransportSelector: React.FC<TransportSelectorProps> = ({
           )}
         </button>
       ))}
+    </div>
     </SettingsSection>
   );
 };
