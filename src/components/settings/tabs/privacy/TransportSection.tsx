@@ -30,38 +30,39 @@ export const TransportSection: React.FC<TransportSectionProps> = ({
   snowflakeConfig,
   onSnowflakeConfigChange,
   t,
-}) => (
-  <SettingsSection
-    title="Transport Selector"
-    icon={<span className="w-3.5 h-3.5">📡</span>}
-    description="Configure how your traffic is routed"
-  >
-    <div className="space-y-3 px-1">
-      <TransportSelector
-        transportMode="direct"
-        onModeChange={onModeChange}
-        t={t}
-      />
-      {false && (
-        <CustomTransportConfigSection
-          config={customTransportConfig}
-          onChange={onCustomConfigChange}
+}) => {
+  return (
+    <SettingsSection
+      title="Transport Selector"
+      icon={<span className="w-3.5 h-3.5">📡</span>}
+      description="Configure how your traffic is routed"
+    >
+      <div className="space-y-3 px-1">
+        <TransportSelector
+          transportMode="direct"
+          onModeChange={onModeChange}
           t={t}
         />
-      )}
-      {false && (
-        <SnowflakeConfigSection
-          config={snowflakeConfig}
-          onChange={onSnowflakeConfigChange}
+        {false && (
+          <CustomTransportConfigSection
+            config={customTransportConfig}
+            onChange={onCustomConfigChange}
+            t={t}
+          />
+        )}
+        {false && (
+          <SnowflakeConfigSection
+            config={snowflakeConfig}
+            onChange={onSnowflakeConfigChange}
+            t={t}
+          />
+        )}
+        <TransportStatusIndicator
+          transportMode="direct"
+          torEnabled={false}
           t={t}
         />
-      )}
-      <TransportStatusIndicator
-        transportMode="direct"
-        torEnabled={false}
-        t={t}
-      />
-    </div>
+      </div>
     </SettingsSection>
   );
 };

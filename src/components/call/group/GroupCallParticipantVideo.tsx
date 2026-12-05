@@ -41,14 +41,6 @@ export const GroupCallParticipantVideo: React.FC<GroupCallParticipantVideoProps>
 
   const borderStyle = isMain ? 'border-2 border-[var(--nova-accent-color)]' : 'border border-white/20';
 
-  const getBackgroundBlurStyle = (blur: string) => {
-    switch (blur) {
-      case 'blur': return 'blur-[12px] brightness-[1.1]';
-      case 'portrait': return 'blur-[8px] brightness-[1.05] saturate-[1.1]';
-      default: return '';
-    }
-  };
-
   return (
     <div
       key={p.fingerprint}
