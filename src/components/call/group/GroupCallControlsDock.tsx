@@ -135,7 +135,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
   t,
 }) => {
   return (
-    <div className="bg-[#12131c]/90 border border-white/15 backdrop-blur-xl rounded-full px-4 py-2.5 flex items-center gap-3 shadow-2xl shadow-black/80">
+    <div className="bg-[var(--nova-surface-high)]/90 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-full px-4 py-2.5 flex items-center gap-3 shadow-lg shadow-black/40">
       {/* Camera Toggle */}
       {!isVoiceCall && (
         <button

@@ -35,7 +35,7 @@ export const GroupCallRecordingConsentModal: React.FC<GroupCallRecordingConsentM
       aria-labelledby="group-recording-consent-title"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#12131c] p-5 shadow-2xl text-white">
+      <div className="w-full max-w-sm rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] p-5 shadow-lg text-[var(--nova-text-primary)]">
         <div className="flex items-start justify-between gap-4">
           <h2 id="group-recording-consent-title" className="text-lg font-bold">
             {t('call.recordingConsentTitle')}

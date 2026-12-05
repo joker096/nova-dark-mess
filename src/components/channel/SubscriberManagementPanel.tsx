@@ -43,7 +43,7 @@ export const SubscriberManagementPanel: React.FC<SubscriberManagementPanelProps>
 
   if (loading && subscribers.length === 0) {
     return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
         {t('channel.paid.loadingSubscribers', 'Loading subscribers...')}
       </div>
     );
@@ -51,7 +51,7 @@ export const SubscriberManagementPanel: React.FC<SubscriberManagementPanelProps>
 
   if (error === 'Authentication required') {
     return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-warning)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-warning)]">
         {t('channel.paid.authRequired', 'Please authenticate to manage subscribers')}
       </div>
     );
@@ -60,7 +60,7 @@ export const SubscriberManagementPanel: React.FC<SubscriberManagementPanelProps>
   return (
     <div
       data-testid="channel-subscriber-management"
-      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+      className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-lg shadow-black/40"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
         <span className="font-semibold">

@@ -23,7 +23,7 @@ export const OwnerGrantPanel: React.FC<OwnerGrantPanelProps> = ({ channelId, t }
   return (
     <div
       data-testid="channel-grant-status"
-      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+      className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-lg shadow-black/40"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span data-testid="channel-grant-pending" className="font-semibold">

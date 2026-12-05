@@ -20,7 +20,7 @@ export const ReactionsPanel: React.FC<ReactionsPanelProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="bg-[var(--nova-canvas)]/90 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-2xl px-4 py-3 flex items-center gap-2 shadow-2xl shadow-black/80 animate-in slide-in-from-bottom-4 duration-200">
+    <div className="bg-[var(--nova-canvas)]/90 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-xl px-4 py-3 flex items-center gap-2 shadow-lg shadow-black/40 animate-in slide-in-from-bottom-4 duration-200">
       {['❤️', '🔥', '😂', '😮', '👏', '🎉'].map((emoji) => (
         <button
           key={emoji}

@@ -235,7 +235,7 @@ export const AnonymousOnboardingWizard: React.FC<{ onDone: () => void }> = ({ on
           {/* WELCOME */}
           {step === 'welcome' && (
             <div className="text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mx-auto">
                 <Sparkles className="w-8 h-8 text-[var(--nova-accent-color)]" />
               </div>
               <div>

@@ -58,7 +58,7 @@ export const SelfView: React.FC<SelfViewProps> = ({
       <div
         data-testid="self-view"
         aria-label="Camera Preview"
-        className="absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-2xl border-2 border-[var(--nova-border-color)] shadow-2xl overflow-hidden backdrop-blur-md transition-all duration-300"
+        className="absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-xl border-2 border-[var(--nova-border-color)] shadow-lg overflow-hidden backdrop-blur-md transition-all duration-300"
       >
         <div className="w-full h-full flex flex-col items-center justify-center p-2 bg-[var(--nova-canvas)]/90 text-[var(--nova-text-primary)]/60 text-center">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--nova-overlay-weak)] flex items-center justify-center mb-1 text-[var(--nova-text-primary)]/40 shrink-0">
@@ -75,7 +75,7 @@ export const SelfView: React.FC<SelfViewProps> = ({
     <div
       data-testid="self-view"
       aria-label="Camera Preview"
-      className="absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-2xl border-2 border-[var(--nova-border-color)] shadow-2xl overflow-hidden backdrop-blur-md transition-all duration-300"
+      className="absolute top-16 right-4 z-30 w-28 h-40 bg-[var(--nova-canvas)]/90 rounded-xl border-2 border-[var(--nova-border-color)] shadow-lg overflow-hidden backdrop-blur-md transition-all duration-300"
     >
       <div className="w-full h-full relative group">
         {/* Local camera preview (real stream) or simulated selfie fallback */}

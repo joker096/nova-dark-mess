@@ -33,7 +33,7 @@ export const RecordingConsentModal: React.FC<RecordingConsentModalProps> = ({
       aria-modal="true"
       aria-labelledby="call-recording-consent-title"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-[var(--nova-border-color)] bg-[var(--nova-canvas)] p-5 shadow-2xl">
+      <div className="w-full max-w-sm rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] p-5 shadow-lg">
         <div className="flex items-start justify-between gap-4">
           <h2 id="call-recording-consent-title" className="text-lg font-bold">
             {t('videoCall.recordingConsentTitle')}

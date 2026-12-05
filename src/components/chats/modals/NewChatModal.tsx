@@ -29,14 +29,14 @@ export const NewChatModal: React.FC<NewChatModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
-    >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4"
+        className="fixed inset-0 z-50 bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
       >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl p-5 max-w-xs w-full shadow-lg space-y-4"
+        >
         <Typography.Title size="md" as="h3">
           {t('chats.startNewConversation')}
         </Typography.Title>

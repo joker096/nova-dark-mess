@@ -128,7 +128,7 @@ export function CommunitiesPanel({
     <section
       aria-label={t('communities.title')}
       data-testid="communities-panel"
-      className="rounded-2xl border border-white/[0.06] bg-[#12131a] px-3 py-2.5 space-y-2"
+      className="rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] px-3 py-2.5 space-y-2"
     >
       <header className="flex items-center justify-between gap-2">
         <div className="min-w-0">

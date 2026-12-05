@@ -211,7 +211,7 @@ export const ChannelPostCard: React.FC<ChannelPostCardProps> = ({
   return (
     <React.Fragment key={post.id}>
       <div
-        className="relative flex items-start gap-2.5 p-4 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 shadow-md shadow-black/40 transition hover:shadow-lg hover:shadow-black/50"
+        className="relative flex items-start gap-2.5 p-4 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 shadow-lg shadow-black/40 transition hover:shadow-xl hover:shadow-black/60"
         data-testid={`channel-post-${post.id}`}
       >
         <div className="flex-1 min-w-0">
@@ -533,7 +533,7 @@ export const ChannelPostCard: React.FC<ChannelPostCardProps> = ({
                 }}
                 aria-haspopup="dialog"
                 aria-expanded={commentingPostId === post.id}
-                className="flex items-center gap-1.5 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-2.5 py-1 nova-caption font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:scale-95"
+                className="flex items-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-2.5 py-1 nova-caption font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:scale-95"
               >
                 <MessageCircle className="h-3.5 w-3.5 text-[var(--nova-text-muted)]" />
                 <span>{t('channel.commentsCount', { count: post.commentsCount })}</span>

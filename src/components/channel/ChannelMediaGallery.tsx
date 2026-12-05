@@ -54,7 +54,7 @@ export const ChannelMediaGallery: React.FC<ChannelMediaGalleryProps> = ({
       >
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
           <div className="flex items-center gap-3">
-            <div className={`${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0`}>
+            <div className={`${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0`}>
               <PhotoVideo className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>

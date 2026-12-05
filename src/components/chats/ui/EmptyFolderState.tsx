@@ -35,7 +35,7 @@ export const EmptyFolderState: React.FC<EmptyFolderStateProps> = ({
       </p>
       <button
         onClick={onManageFolderChats}
-        className="mt-3 px-3.5 py-1.5 rounded-2xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:bg-[var(--nova-accent-color, ff5d2b)] transition shadow-md shadow-[var(--nova-accent-color)]/25 cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+        className="mt-3 px-3.5 py-1.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:bg-[var(--nova-accent-color, ff5d2b)] transition shadow-lg shadow-[var(--nova-accent-color)]/25 cursor-pointer active:bg-[var(--nova-overlay-strong)]"
         aria-label={t('chats.manageFolderChats', { name: currentFolder.name })}
       >
         {t('chats.manageFolderChats', { name: currentFolder.name })}
@@ -43,21 +43,21 @@ export const EmptyFolderState: React.FC<EmptyFolderStateProps> = ({
       <div className="mt-4 flex flex-col gap-2 w-full max-w-xs">
         <button
           onClick={onNewChat}
-          className="px-4 py-2 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+          className="px-4 py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           {t('chats.createNewChat')}
         </button>
         <button
           onClick={onOpenAnonymous}
-          className="inline-flex items-center px-4 py-2.5 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+          className="inline-flex items-center px-4 py-2.5 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
         >
           <Users className="w-4 h-4 mr-1.5" />
           {t('chats.inviteContact')}
         </button>
         <button
           onClick={onOpenContacts}
-          className="inline-flex items-center px-4 py-2.5 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+          className="inline-flex items-center px-4 py-2.5 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
         >
           <Users className="w-4 h-4 mr-1.5" />
           {t('chats.myContacts', { defaultValue: 'My contacts' })}

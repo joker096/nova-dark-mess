@@ -120,7 +120,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                       onClick={() => onChatClick(chat.id, chat.isChannel)}
                       role="button"
                       tabIndex={0}
-                      className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-center gap-3 shadow-sm"
+                      className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-xl p-3 transition cursor-pointer flex items-center gap-3 shadow-lg"
                     >
                       <Avatar
                         src={chat.isChannel ? undefined : chat.avatar}
@@ -160,7 +160,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                       role="button"
                       aria-label={t('chats.messageFrom', { chatName: match.chatName, senderName: match.senderName })}
                       tabIndex={0}
-                      className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
+                      className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-xl p-3 transition cursor-pointer flex items-start gap-3 shadow-lg"
                     >
                       <div className="shrink-0 mt-0.5">
                         <Avatar
