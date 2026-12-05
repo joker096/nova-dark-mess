@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconUserX as UserX, IconShieldCheck as ShieldCheck, IconMonitor as Monitor, IconMicOff as MicOff, IconVideoOff as VideoOff, IconBan as Ban, IconMicOff as MicOffIcon } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { LazyMedia } from '../../LazyMedia';
 import { Typography } from '../../../lib/ui';
 import { COMPOSER_BUTTON } from '../../../lib/ui/composerSizes';
 import type { TFunction } from 'i18next';

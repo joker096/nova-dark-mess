@@ -16,7 +16,7 @@ import { useScreenSharing } from '../hooks/useScreenSharing';
 import { usePictureInPicture } from '../hooks/usePictureInPicture';
 import { useAudioLevel } from '../hooks/useAudioLevel';
 import { useReactions } from '../hooks/useReactions';
-import { LazyMedia } from '../../../LazyMedia';
+import { LazyMedia } from '../../LazyMedia';
 import type { TFunction } from 'i18next';
 
 declare global {

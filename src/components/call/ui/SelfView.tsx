@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconRefresh as Refresh, IconVideo as Video, IconVideoOff as VideoOff, IconFlipHorizontal as Flip } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { LazyMedia } from '../../LazyMedia';
 import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconMaximize as Maximize } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { LazyMedia } from '../../LazyMedia';
 import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 
