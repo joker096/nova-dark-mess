@@ -42,14 +42,14 @@ export const ChannelMediaGallery: React.FC<ChannelMediaGalleryProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--nova-surface-overlay)] backdrop-blur-sm p-4 animate-in fade-in"
       onClick={() => setMediaGalleryOpen(false)}
       role="dialog"
       aria-modal="true"
       aria-labelledby="media-gallery-title"
     >
       <div
-        className="w-full max-w-5xl max-h-[90vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 flex flex-col"
+        className="w-full max-w-5xl max-h-[90vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg overflow-hidden animate-in zoom-in-95 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">

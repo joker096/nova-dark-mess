@@ -52,7 +52,7 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
       ref={advancedSettingsRef}
       open={advancedOpen}
       onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
-      className="rounded-2xl border border-white/10 bg-[#11131a] p-3"
+      className="rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-3"
     >
       <summary
         ref={advancedSummaryRef}
@@ -153,4 +153,5 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
 
 function handleClose() {
   // This is a placeholder - the actual close logic is in the component
+} is in the component
 }

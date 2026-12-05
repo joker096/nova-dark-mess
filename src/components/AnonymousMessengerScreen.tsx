@@ -2087,7 +2087,7 @@ export const AnonymousMessengerScreen: React.FC<{
             <p className="text-xs leading-relaxed text-white/60 break-words">{t('anonymous.pairingGuide')}</p>
             <Typography.Caption className="pt-1 leading-relaxed text-amber-200/75 break-words">{t('anonymous.privacyNote')}</Typography.Caption>
           </div>
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-[#11131a] p-3">
+          <div className="space-y-3 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-3">
             {usesLocalMode ? (
               <div
                 ref={localModePanelRef}
@@ -2717,6 +2717,21 @@ export const AnonymousMessengerScreen: React.FC<{
     </main>
   );
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -17,9 +17,9 @@ export const BiometricUnlockSection: React.FC<BiometricUnlockSectionProps> = ({
   t,
 }) => (
   <SettingsSection
-    title="Biometric Unlock"
+    title={t('settings.biometricUnlock', 'Biometric Unlock')}
     icon={<span className="w-3.5 h-3.5">👆</span>}
-    description="Use biometric authentication to unlock the app"
+    description={t('settings.biometricHint', 'Use biometric authentication to unlock the app')}
   >
     <div className="space-y-2 px-1">
       <button

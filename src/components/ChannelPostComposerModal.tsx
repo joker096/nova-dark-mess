@@ -177,7 +177,7 @@ export const ChannelPostComposerModal: React.FC<ChannelPostComposerModalProps> =
       maxWidth="sm"
     >
       <div className="space-y-3">
-        <div className="flex items-center gap-2 rounded-2xl border border-[var(--nova-accent-color)]/20 bg-[var(--nova-accent-color)]/10 p-3">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--nova-accent-color)]/20 bg-[var(--nova-accent-color)]/10 p-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
             <PenSquare className="h-4 w-4" />
           </div>

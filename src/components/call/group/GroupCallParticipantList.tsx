@@ -27,7 +27,7 @@ export const GroupCallParticipantList: React.FC<GroupCallParticipantListProps> =
   if (!showParticipantList) return null;
 
   return (
-    <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[90vw] bg-[#12131c] border-l border-white/10 shadow-2xl shadow-black/80 animate-in slide-in-from-right-4 duration-300 flex flex-col">
+    <div className="fixed inset-y-0 right-0 z-40 w-72 max-w-[90vw] bg-[var(--nova-surface)] border-l border-[var(--nova-border-color)] shadow-lg shadow-black/40 animate-in slide-in-from-right-4 duration-300 flex flex-col">
       <div className="p-4 border-b border-white/10 flex items-center justify-between">
         <Typography.Title size="sm" as="h3" className="text-white">
           Participants ({participants.size})

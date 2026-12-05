@@ -194,9 +194,9 @@ export const AnonymousOnboardingWizard: React.FC<{ onDone: () => void }> = ({ on
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--nova-surface-overlay)] backdrop-blur-sm animate-in fade-in duration-200"
     >
-      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl shadow-2xl animate-in slide-in-from-bottom-4 duration-300">
+      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg animate-in slide-in-from-bottom-4 duration-300">
         {/* Progress indicator */}
         {step !== 'welcome' && step !== 'done' && (
           <div className="px-6 py-4 border-b border-[var(--nova-border-subtle)]">

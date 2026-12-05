@@ -119,7 +119,7 @@ export const ChannelLightbox: React.FC<ChannelLightboxProps> = ({
               src={currentImage!}
               alt={`Media ${lightbox.index + 1}`}
               eager
-              className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
+              className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-lg"
               style={{
                 transform: `translate(${mediaPosition.x}px, ${mediaPosition.y}px) scale(${mediaScale})`,
                 transformOrigin: 'center center',

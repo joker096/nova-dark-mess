@@ -185,7 +185,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         ref={fabMenuRef}
         role="dialog"
         aria-label={t('chats.quickActions', { defaultValue: 'Quick Actions' })}
-        className="fixed z-40 bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-fab-in space-y-1"
+        className="fixed z-40 bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-56 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-lg backdrop-blur-xl animate-fab-in space-y-1"
         style={{
           animation: 'fabIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         }}
@@ -442,7 +442,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={handleFabClick}
-          className={`${COMPOSER_BUTTON.base} rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
+          className={`${COMPOSER_BUTTON.base} rounded-full flex items-center justify-center shadow-lg transition-all duration-200 active:scale-90 cursor-pointer ${
             isFabMenuOpen
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/50 rotate-45'
               : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/40'

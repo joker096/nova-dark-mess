@@ -1280,7 +1280,7 @@ export const ChatsScreen = forwardRef<
                           role="button"
                           aria-label={t('chats.messageFrom', { chatName: match.chatName, senderName: match.senderName })}
                           tabIndex={0}
-                          className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
+                          className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-xl p-3 transition cursor-pointer flex items-start gap-3 shadow-lg"
                         >
                           <div className="shrink-0 mt-0.5">
                             <Avatar
@@ -1328,7 +1328,7 @@ export const ChatsScreen = forwardRef<
             >
               <button
                 onClick={() => setIsStoryComposerOpen(true)}
-                className="w-[76px] h-[104px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
+              className="w-[76px] h-[104px] rounded-xl shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
                 <span className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center shrink-0">
@@ -1339,7 +1339,7 @@ export const ChatsScreen = forwardRef<
                 <button
                   key={story.id}
                   onClick={() => setStoryViewerIndex(index)}
-                  className="w-[76px] h-[104px] rounded-[20px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
+              className="w-[76px] h-[104px] rounded-xl relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-lg shadow-black/40"
                   aria-label={t('chats.storyFrom', { name: story.name })}
                 >
                   <LazyMedia
@@ -1563,7 +1563,7 @@ export const ChatsScreen = forwardRef<
                     setEditingFolder(currentFolder);
                     setIsFolderModalOpen(true);
                   }}
-                  className="mt-3 px-3.5 py-1.5 rounded-2xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:bg-[var(--nova-accent-color, ff5d2b)] transition shadow-md shadow-[var(--nova-accent-color)]/25 cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+                  className="mt-3 px-3.5 py-1.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:bg-[var(--nova-accent-color, ff5d2b)] transition shadow-lg shadow-[var(--nova-accent-color)]/25 cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   aria-label={t('chats.manageFolderChats', { name: currentFolder.name })}
                 >
                   Manage Folder Chats
@@ -1571,7 +1571,7 @@ export const ChatsScreen = forwardRef<
                 <div className="mt-4 flex flex-col gap-2 w-full max-w-xs">
 <button
                     onClick={() => setNewChatModalOpen(true)}
-                    className="px-4 py-2 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
+                    className="px-4 py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   >
                     <Plus className="w-4 h-4 mr-1.5" />
                     Create New Chat
@@ -1581,7 +1581,7 @@ export const ChatsScreen = forwardRef<
                       haptics.light();
                       onOpenAnonymous?.();
                     }}
-                    className="inline-flex items-center px-4 py-2.5 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+                    className="inline-flex items-center px-4 py-2.5 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   >
                     <Users className="w-4 h-4 mr-1.5" />
                     Invite Contact
@@ -1696,11 +1696,11 @@ export const ChatsScreen = forwardRef<
       {newChatModalOpen && (
         <div
           onClick={() => setNewChatModalOpen(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl p-5 max-w-xs w-full shadow-lg space-y-4"
           >
             <Typography.Title size="md" as="h3">
               {t('chats.startNewConversation')}

@@ -253,7 +253,7 @@ export const ChannelPostCard: React.FC<ChannelPostCardProps> = ({
 
             {postMenuId === post.id && (
               <div
-                className="absolute right-0 top-7 z-20 w-40 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-1 shadow-2xl shadow-black/60 animate-in fade-in zoom-in-95"
+                className="absolute right-0 top-7 z-20 w-40 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-1 shadow-lg shadow-black/40 animate-in fade-in zoom-in-95"
                 onClick={(event) => event.stopPropagation()}
               >
                 <button

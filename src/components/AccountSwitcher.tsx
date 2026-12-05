@@ -153,7 +153,7 @@ export const AccountSwitcher: React.FC<AccountSwitcherProps> = ({
             {/* Add Account Button */}
             <button
               onClick={handleAddAccount}
-              className="w-full py-3 rounded-2xl bg-[var(--nova-accent-color)] hover:brightness-110 text-white text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[var(--nova-accent-color)] hover:brightness-110 text-white text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4" />
               {t('settings.accounts.addAccount')}
