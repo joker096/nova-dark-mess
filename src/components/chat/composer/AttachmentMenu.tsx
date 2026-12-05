@@ -34,7 +34,7 @@ export const AttachmentMenu: React.FC<AttachmentMenuProps> = ({
 
   return (
     <div
-      className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
+      className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
       style={{ zIndex: 50 }}
     >
       {items.map((item) => (
@@ -85,7 +85,7 @@ export const AttachmentMenu: React.FC<AttachmentMenuProps> = ({
 
   return (
     <div
-      className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
+      className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
       style={{ zIndex: 50 }}
     >
       {items.map((item) => (

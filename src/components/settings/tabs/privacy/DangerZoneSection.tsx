@@ -1,6 +1,6 @@
 import React from 'react';
 import { Trash, AlertTriangle, X, Check } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography, Button } from '../../settingsPrimitives";
+import { SettingsSection, SettingsTile, Typography, Button } from '../../settingsPrimitives';
 import type { TFunction } from 'i18next';
 
 interface DangerZoneSectionProps {

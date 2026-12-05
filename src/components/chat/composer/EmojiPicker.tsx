@@ -24,7 +24,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
 
   return (
     <div
-      className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
+      className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
       data-testid="emoji-bar"
       style={{ zIndex: COMPOSER_ZINDEX.emojiPicker }}
     >

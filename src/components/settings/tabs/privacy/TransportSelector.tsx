@@ -1,6 +1,6 @@
 import React from 'react';
 import { Globe, Route, DeviceMobile, Snowflake, Settings, Check } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives";
+import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives';
 import type { TFunction } from 'i18next';
 
 interface TransportSelectorProps {

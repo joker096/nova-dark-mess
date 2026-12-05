@@ -237,7 +237,7 @@ export const CollectibleGiftPicker: React.FC<CollectibleGiftPickerProps> = ({
         aria-modal="true"
         aria-labelledby={view === 'catalog' ? 'catalog-title' : view === 'series' ? 'series-title' : 'claim-title'}
         data-testid="collectible-gift-picker"
-        className="w-full max-w-2xl max-h-[90vh] space-y-4 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] p-4 text-[var(--nova-text-primary)] shadow-2xl animate-in slide-in-from-bottom-3 duration-250 flex flex-col"
+        className="w-full max-w-2xl max-h-[90vh] space-y-4 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] p-4 text-[var(--nova-text-primary)] shadow-lg animate-in slide-in-from-bottom-3 duration-250 flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--nova-border-color)] pb-3 flex-shrink-0">

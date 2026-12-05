@@ -99,7 +99,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
             left: sendOptionsPosition.left ?? 8,
             zIndex: COMPOSER_ZINDEX.sendOptionsPanel,
           }}
-          className="fixed w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
+          className="fixed w-64 overflow-hidden rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-lg backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
         >
           <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
             {t('chat.sendOptions.title')}

@@ -42,7 +42,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
     {/* DISMISSIBLE PINNED MESSAGES CAROUSEL */}
     {isPinnedCarouselOpen && (
       <div className="px-3 -mt-1 mb-2 shrink-0 relative z-30 animate-in slide-in-from-top-2 fade-in duration-200">
-        <div className="bg-[#151622]/95 backdrop-blur-xl border border-white/10 rounded-2xl p-2.5 shadow-2xl shadow-black/70">
+        <div className="bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-xl p-2.5 shadow-lg">
           {/* Header row of carousel */}
           <div className="flex items-center justify-between pb-1.5 border-b border-white/5 px-1">
             <div className="flex items-center gap-1.5">

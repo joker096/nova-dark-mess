@@ -88,7 +88,7 @@ export const ReactionPicker: React.FC<ReactionPickerProps> = ({
   return (
     <div
       ref={pickerRef}
-      className="fixed z-50 bg-[#141520]/98 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl animate-in zoom-in-95 max-w-sm w-full overflow-hidden no-scrollbar"
+      className="fixed z-50 bg-[var(--nova-surface-overlay)]/98 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-xl shadow-lg animate-in zoom-in-95 max-w-sm w-full overflow-hidden no-scrollbar"
       role="dialog"
       aria-label={t('chat.reactions', 'Reactions')}
     >

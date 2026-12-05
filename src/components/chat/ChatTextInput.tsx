@@ -235,7 +235,7 @@ export const ChatTextInput = forwardRef<ChatTextInputHandle, ChatTextInputProps>
         />
 
         {showBotMentions && filteredBots.length > 0 && (
-          <div className="absolute bottom-full left-1 right-1 mb-1 z-50 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute bottom-full left-1 right-1 mb-1 z-50 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {filteredBots.map((bot, index) => (
               <button
                 key={bot.id}

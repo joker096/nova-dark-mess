@@ -123,7 +123,7 @@ export const Composer: React.FC<ComposerProps> = ({
   // Send options menu portal
   const sendOptionsMenu = showSendOptions && sendButtonRef.current && createPortal(
 <div
-      className="fixed z-[80] bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-2xl px-1 py-1.5 shadow-xl shadow-black/80 animate-in fade-in-10 zoom-in-95 duration-150 min-w-[180px]"
+      className="fixed z-[80] bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-xl px-1 py-1.5 shadow-lg animate-in fade-in-10 zoom-in-95 duration-150 min-w-[180px]"
       style={{
         bottom: sendButtonRef.current.getBoundingClientRect().bottom + 8,
         left: sendButtonRef.current.getBoundingClientRect().left - 160,

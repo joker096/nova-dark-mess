@@ -45,7 +45,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       ref={menuRef}
       role="menu"
       aria-label={t('bot.commandMenu', { defaultValue: 'Bot commands' })}
-      className="z-50 w-[260px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/95 p-1.5 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-90 duration-150"
+      className="z-50 w-[260px] rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/95 p-1.5 shadow-lg backdrop-blur-xl animate-in fade-in zoom-in-90 duration-150"
     >
       {commands.map((cmd) => (
         <button

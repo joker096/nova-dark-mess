@@ -1,6 +1,6 @@
 import React from 'react';
 import { Brain, Lock, AlertCircle } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography, Button } from '../../settingsPrimitives";
+import { SettingsSection, SettingsTile, Typography, Button } from '../../settingsPrimitives';
 import type { TFunction } from 'i18next';
 
 interface PlausibleDeniabilitySectionProps {

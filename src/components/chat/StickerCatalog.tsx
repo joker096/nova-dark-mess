@@ -71,7 +71,7 @@ export const StickerCatalog: React.FC<StickerCatalogProps> = ({
   return (
     <div
       data-testid="sticker-catalog"
-      className="p-2.5 bg-[#141520]/98 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 select-none overflow-hidden max-w-full no-scrollbar max-h-[80vh]"
+      className="p-2.5 bg-[var(--nova-surface-overlay)]/98 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-xl shadow-lg animate-in slide-in-from-bottom-2 duration-150 select-none overflow-hidden max-w-full no-scrollbar max-h-[80vh]"
     >
       {/* Header */}
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 gap-2">

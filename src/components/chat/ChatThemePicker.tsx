@@ -121,7 +121,7 @@ export const ChatThemePicker: React.FC<ChatThemePickerProps> = ({
       aria-label={t('chat.themePicker', 'Chat theme')}
     >
       <div
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-2xl shadow-xl p-4 min-w-[280px] max-w-[320px]"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-xl shadow-lg p-4 min-w-[280px] max-w-[320px]"
         style={{
           ...(position === 'bottom' && anchorRef.current
             ? { bottom: anchorRef.current.getBoundingClientRect().bottom + 8, left: anchorRef.current.getBoundingClientRect().left - 160 }

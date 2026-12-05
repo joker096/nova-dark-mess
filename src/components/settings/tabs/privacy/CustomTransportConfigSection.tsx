@@ -1,5 +1,5 @@
 import React from 'react';
-import { SettingsSection, Typography, NovaTextarea } from '../../settingsPrimitives";
+import { SettingsSection, Typography, NovaTextarea } from '../../settingsPrimitives';
 import type { TFunction } from 'i18next';
 
 interface CustomTransportConfigSectionProps {

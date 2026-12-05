@@ -49,8 +49,8 @@ export const ChecklistCreateModal: React.FC<ChecklistCreateModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
-      <form onSubmit={handleSubmit} className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-sm w-full shadow-2xl animate-in zoom-in-95 fade-in duration-200" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-[var(--nova-surface-overlay)] backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <form onSubmit={handleSubmit} className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl p-5 max-w-sm w-full shadow-lg animate-in zoom-in-95 fade-in duration-200" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <Typography.Title size="md" as="h3">{t('chat.sendOptions.createChecklist', { defaultValue: 'Create Checklist' })}</Typography.Title>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition" aria-label={t('common.close')}>
