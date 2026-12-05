@@ -499,7 +499,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               setIsEmojiPickerOpen((prev) => !prev);
               setIsAttachmentMenuOpen(false);
             }}
-            className={`p-1.5 rounded-full transition cursor-pointer shrink-0 active:scale-90 ${
+            className={`p-1.5 rounded-lg transition cursor-pointer shrink-0 active:scale-90 ${
               isEmojiPickerOpen
                 ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-overlay-medium)]'
                 : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)]'

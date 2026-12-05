@@ -112,7 +112,7 @@ export const SendOptionsSheet: React.FC<SendOptionsSheetProps> = ({
                 onClose();
               }}
               aria-pressed={disappearAfter === option.value}
-              className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
+              className={`rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
                 disappearAfter === option.value
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                   : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'

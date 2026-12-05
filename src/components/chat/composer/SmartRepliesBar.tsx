@@ -24,7 +24,7 @@ export const SmartRepliesBar: React.FC<SmartRepliesBarProps> = ({
           key={reply}
           type="button"
           onClick={() => onSelect(reply)}
-          className="shrink-0 rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-3 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-text-primary)] active:scale-95"
+          className="shrink-0 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-3 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-text-primary)] active:scale-95"
         >
           {reply}
         </button>

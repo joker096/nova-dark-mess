@@ -45,7 +45,7 @@ export const EmojiBar: React.FC<EmojiBarProps> = ({
       <button
         type="button"
         onClick={onClose}
-        className="p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
+        className="p-1 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
         aria-label={t('a11y.closeEmojiPicker')}
       >
         <X className="w-3.5 h-3.5" />

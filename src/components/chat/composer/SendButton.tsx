@@ -74,7 +74,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
           else openSendOptions(e.currentTarget);
         }}
         style={{ touchAction: 'manipulation' }}
-        className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
+        className={`${COMPOSER_BUTTON.send} rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
         title={t('common.send')}
         aria-label={t('common.send')}
         aria-haspopup="menu"
@@ -158,7 +158,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
                   setIsSendOptionsOpen(false);
                 }}
                 aria-pressed={disappearAfter === option.value}
-                className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
+                className={`rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
                   disappearAfter === option.value
                     ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                     : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -188,7 +188,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
                   setIsSendOptionsOpen(false);
                 }}
                 aria-pressed={messageEffect === option.value}
-                className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
+                className={`rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
                   messageEffect === option.value
                     ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
                     : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
@@ -210,7 +210,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
                 setIsChecklistModalOpen(true);
                 setIsSendOptionsOpen(false);
               }}
-              className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              className="rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
             >
               <ListCheck className="h-3.5 w-3.5" />
               <span>{t('chat.sendOptions.createChecklist', { defaultValue: 'Create Checklist' })}</span>
@@ -227,7 +227,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
                 setShowVideoMessage(true);
                 setIsSendOptionsOpen(false);
               }}
-              className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              className="rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
             >
               <VideoIcon className="h-3.5 w-3.5" />
               <span>{t('chat.sendOptions.videoMessage', { defaultValue: 'Video Message' })}</span>
@@ -238,7 +238,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
                 window.dispatchEvent(new CustomEvent('open-ai-assistant'));
                 setIsSendOptionsOpen(false);
               }}
-              className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              className="rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>{t('aiAssistant.title')}</span>
@@ -255,7 +255,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
                 setIsQuickRepliesOpen(true);
                 setIsSendOptionsOpen(false);
               }}
-              className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
+              className="rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
             >
               <IconClipboardText className="h-3.5 w-3.5" />
               <span>{t('chat.sendOptions.quickReplies', { defaultValue: 'Quick Replies' })}</span>

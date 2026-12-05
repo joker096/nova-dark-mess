@@ -48,7 +48,7 @@ export const QuickRepliesPicker: React.FC<QuickRepliesPickerProps> = ({
           </h3>
           <button
             onClick={onClose}
-            className="p-2 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition"
+            className="p-2 rounded-lg text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
