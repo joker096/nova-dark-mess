@@ -1,7 +1,7 @@
 import React from 'react';
 import { IconMonitor as Monitor, IconMicOff as MicOff, IconVideoOff as VideoOff, IconRadio as Radio, IconHand as Hand } from '@tabler/icons-react';
 import { LazyMedia } from '../../LazyMedia';
-import { Typography } from '../../../lib/ui";
+import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface GroupCallParticipantVideoProps {

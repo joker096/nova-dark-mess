@@ -22,15 +22,15 @@ export const PanicWipeSection: React.FC<PanicWipeSectionProps> = ({
   t,
 }) => (
   <SettingsSection
-    title="Panic Wipe"
+    title={t('settings.panicWipe', 'Panic Wipe')}
     icon={<span className="w-3.5 h-3.5">🗑️</span>}
-    description="Emergency data wipe configuration"
+    description={t('settings.panicWipeDesc', 'Emergency data wipe configuration')}
   >
     <div className="space-y-2 px-1">
       <SettingsTile
         icon={<span className="w-4 h-4">🗑️</span>}
-        label="Panic Wipe Enabled"
-        description="Enable emergency data wipe"
+        label={t('settings.panicWipeEnabled', 'Panic Wipe Enabled')}
+        description={t('settings.panicWipeEnabledDesc', 'Enable emergency data wipe')}
         onClick={() => {}}
         badge={<span className="w-4 h-4">✅</span>}
         testId="settings-panic-wipe-enabled"
@@ -40,28 +40,34 @@ export const PanicWipeSection: React.FC<PanicWipeSectionProps> = ({
         <div className="px-1 py-1 space-y-2">
           <SettingsTile
             icon={<span className="w-4 h-4">🔄</span>}
-            label="Trigger on Shake"
+            label={t('settings.panicWipeShake', 'Trigger on Shake')}
             onClick={() => {}}
             badge={<span className="w-4 h-4">✅</span>}
             testId="settings-panic-wipe-shake"
           />
-          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">Shake device to trigger wipe</Typography.Caption>
+          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">
+            {t('settings.panicWipeShakeDesc', 'Shake device to trigger wipe')}
+          </Typography.Caption>
           <SettingsTile
             icon={<span className="w-4 h-4">⌨️</span>}
-            label="Shortcut Trigger"
+            label={t('settings.panicWipeShortcut', 'Shortcut Trigger')}
             onClick={() => {}}
             badge={<span className="w-4 h-4">✅</span>}
             testId="settings-panic-wipe-shortcut"
           />
-          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">Keyboard shortcut to trigger wipe</Typography.Caption>
+          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">
+            {t('settings.panicWipeShortcutDesc', 'Keyboard shortcut to trigger wipe')}
+          </Typography.Caption>
           <SettingsTile
             icon={<span className="w-4 h-4">👁️</span>}
-            label="Confirm Dialog"
+            label={t('settings.panicWipeConfirm', 'Confirm Dialog')}
             onClick={() => {}}
             badge={<span className="w-4 h-4">✅</span>}
             testId="settings-panic-wipe-confirm"
           />
-          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">Require confirmation before wipe</Typography.Caption>
+          <Typography.Caption className="text-[var(--nova-text-muted)] px-1">
+            {t('settings.panicWipeConfirmDesc', 'Require confirmation before wipe')}
+          </Typography.Caption>
           <button
             type="button"
             onClick={() => {}}
@@ -69,7 +75,7 @@ export const PanicWipeSection: React.FC<PanicWipeSectionProps> = ({
             data-testid="settings-panic-wipe-trigger"
           >
             <span className="w-4 h-4">🗑️</span>
-            <span>Trigger Panic Wipe Now</span>
+            <span>{t('settings.panicWipeTrigger', 'Trigger Panic Wipe Now')}</span>
           </button>
         </div>
       )}

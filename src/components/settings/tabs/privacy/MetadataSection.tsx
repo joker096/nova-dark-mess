@@ -6,7 +6,7 @@ import type { PrivacyState } from '../../../lib/settings/types';
 
 interface MetadataSectionProps {
   state: PrivacyState;
-  updatePrivacySetting: (key: keyof PrivacyState, value: boolean | (prev: boolean) => boolean) => void;
+  updatePrivacySetting: (key: keyof PrivacyState, value: boolean | ((prev: boolean) => boolean)) => void;
   t: TFunction<'translation', undefined>;
 }
 
