@@ -325,12 +325,13 @@ export function SimpleLazyMedia({
   imgRef, 
   style: inlineStyle 
 }: LazyMediaProps) {
+  const mergedStyle = { ...style, ...inlineStyle };
   return (
     <LazyMedia
       src={src}
       alt={alt}
       className={className}
-      style={style}
+      style={mergedStyle}
       placeholder={placeholder}
       eager={eager}
       onError={onError}
@@ -338,7 +339,6 @@ export function SimpleLazyMedia({
       draggable={draggable}
       data-testid={dataTestid}
       imgRef={imgRef}
-      style={inlineStyle}
     />
   );
 }

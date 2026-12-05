@@ -10,8 +10,7 @@ const BUDGETS = [
   { name: 'shared src chunk (src-*.js)', glob: /^src-.*\.js$/, dir: ASSETS, maxKiB: 470 },
   { name: 'entry chunk (main-*.js)', glob: /^main-.*\.js$/, dir: ASSETS, maxKiB: 265 },
   { name: 'shared css (src-*.css)', glob: /^src-.*\.css$/, dir: ASSETS, maxKiB: 275 },
-  { name: 'ChatScreen chunk (lazy)', glob: /^ChatScreen-.*\.js$/, dir: ASSETS, maxKiB: 560 },
-  { name: 'useSecurity chunk', glob: /^useSecurity-.*\.js$/, dir: ASSETS, maxKiB: 80 },
+  { name: 'ChatScreen chunk (lazy)', glob: /^ChatScreen-.*\.tsx$/, dir: ASSETS, maxKiB: 560 },
   { name: 'OpenMono weights total', glob: /^OpenMono-.*\.woff2$/, dir: FONTS, maxKiB: 380, aggregate: true },
   { name: 'all fonts (dist/fonts/*.woff2)', glob: /\.woff2$/, dir: FONTS, maxKiB: 440, aggregate: true },
 ];

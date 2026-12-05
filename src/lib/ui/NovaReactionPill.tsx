@@ -1,7 +1,7 @@
 import { forwardRef, useState, useEffect, useRef } from 'react';
 import type { ButtonHTMLAttributes } from 'react';
 import { formatCount } from './formatCount';
-import { haptics } from './haptics';
+import { haptics, HapticPattern } from './haptics';
 import { ReactionBurst } from './ReactionBurst';
 
 export interface NovaReactionPillProps
@@ -13,7 +13,7 @@ export interface NovaReactionPillProps
   selected?: boolean;
   className?: string;
   /** Haptic type on press. Default: 'light' */
-  haptic?: keyof typeof haptics;
+  haptic?: keyof HapticPattern;
 }
 
 /**
@@ -64,7 +64,8 @@ export const NovaReactionPill = forwardRef<HTMLButtonElement, NovaReactionPillPr
     }, [count, displayCount]);
 
     const handlePress = () => {
-      haptics[haptic]?.();
+      const hapticFn = haptics[haptic as keyof HapticPattern];
+      hapticFn?.();
     };
 
     return (

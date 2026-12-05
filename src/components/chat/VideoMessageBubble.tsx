@@ -82,7 +82,7 @@ interface VideoMessageBubbleProps {
   onAddReaction?: (messageId: string, emoji: string) => void;
 }
 
-export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
+export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = React.memo(({
   msg,
   isMe,
   onReplyMessage,
@@ -339,6 +339,6 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
       )}
     </AttachmentBubble>
   );
-};
+});
 
 export default VideoMessageBubble;

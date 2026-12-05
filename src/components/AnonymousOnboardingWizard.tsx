@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUserCircle as UserCircle, IconLock as Lock, IconUnlock as Unlock, IconEye as Eye, IconEyeOff as EyeOff, IconAlertTriangle as AlertTriangle } from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUserCircle as UserCircle, IconLock as Lock, IconLockOpen as Unlock, IconEye as Eye, IconEyeOff as EyeOff, IconAlertTriangle as AlertTriangle } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
@@ -165,7 +165,8 @@ export const AnonymousOnboardingWizard: React.FC<{ onDone: () => void }> = ({ on
 
   const copyMnemonic = async () => {
     if (!identity?.mnemonic) return;
-    const outcome = await copyTextToClipboard(identity.mnemonic);
+    const copied = await copyTextToClipboard(identity.mnemonic);
+    const outcome: TextSaveOutcome = copied ? 'saved' : 'failed';
     setPhraseSaveNotice({ outcome, copied: true });
     setTimeout(() => setPhraseSaveNotice(null), 3000);
   };

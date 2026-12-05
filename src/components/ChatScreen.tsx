@@ -5,7 +5,8 @@ import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useLiveRegion } from '../lib/accessibility';
 import { useNativeNotifications, notifyUnreadCountChanged } from '../hooks/useTauriTray';
-import { IconArrowBackUp as Reply, IconArrowForward as Forward, IconArrowLeft as ArrowLeft, IconBell as Bell, IconCamera as Camera, IconChartBar as BarChart2, IconCheck as Check, IconChecks as CheckCheck2, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronUp as ChevronUp, IconClock as Clock, IconCopy as Copy, IconDots as MoreHorizontal, IconDownload as Download, IconEye as Eye, IconFileText as FileText, IconFlag as Flag, IconGift as Gift, IconHeart as Heart, IconLanguage as Language, IconLoader2 as Loader2, IconLock as Lock, IconMapPin as MapPin, IconMicrophone as Mic, IconMoodSmile as MoodSmile, IconPalette as Palette, IconPaperclip as Paperclip, IconPencil as Pencil, IconPhoto as ImageIcon, IconPhone as Phone, IconPin as Pin, IconPinnedOff as PinOff, IconRefresh as Refresh, IconRobot as Bot, IconRotate as Rotate, IconSearch as Search, IconSend as Send, IconShieldCheck as ShieldCheck, IconShieldExclamation as ShieldExclamation, IconSparkles as Sparkles, IconUserMinus as UserMinus, IconUsers as Users, IconVideo as Video, IconVolumeOff as VolumeX, IconX as X, IconAward } from '@tabler/icons-react';
+import { IconArrowBackUp as Reply, IconArrowForward as Forward, IconArrowLeft as ArrowLeft, IconBell as Bell, IconCamera as Camera, IconChartBar as BarChart2, IconCheck as Check, IconChecks as CheckCheck2, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconChevronUp as ChevronUp, IconClock as Clock, IconCopy as Copy, IconDots as MoreHorizontal, IconDownload as Download, IconEye as Eye, IconFileText as FileText, IconFlag as Flag, IconGift as Gift, IconHeart as Heart, IconLanguage as Language, IconLoader2 as Loader2, IconLock as Lock, IconMapPin as MapPin, IconMicrophone as Mic, IconMoodSmile as MoodSmile, IconPalette as Palette, IconPaperclip as Paperclip, IconPencil as Pencil, IconPhoto as ImageIcon, IconPhone as Phone, IconPin as Pin, IconPinnedOff as PinOff, IconRefresh as Refresh, IconRobot as Bot, IconRotate as Rotate, IconSearch as Search, IconSend as Send, IconShieldCheck as ShieldCheck, IconShieldExclamation as ShieldExclamation, IconSparkles as Sparkles, IconSquare as Square, IconUserMinus as UserMinus, IconUsers as Users, IconVideo as Video, IconVolumeOff as VolumeX, IconX as X, IconAward } from '@tabler/icons-react';
+import { highlightMatchedText } from '../lib/ui/highlightSearch';
 import {
   CONVERSATION_HISTORIES,
   appendConversationHistory,
@@ -31,7 +32,6 @@ import type { BotCommand, BotMessageEdit, BotOutgoingMessage } from '../lib/bots
 import { BotSession } from '../lib/bots/session';
 import { identityPrivateKeys } from '../lib/crypto/identity';
 import { bufferToBase64 } from '../lib/crypto/aes';
-import { ChatMediaGrid } from './chat/ChatMediaGrid';
 
 import { ChatThemePicker } from './chat/ChatThemePicker';
 import MediaLightbox from './chat/MediaLightbox';
@@ -54,21 +54,19 @@ import { ChatTextInput, type ChatTextInputHandle } from './chat/ChatTextInput';
 import { ChatHeader } from './chat/ChatHeader';
 import { FirstContactWarning, PhishingWarning } from './FirstContactWarning';
 import { analyzeMessageForPhishing } from '../lib/security/socialEngineering';
-import { PollBubble } from './chat/PollBubble';
 import { LocationBubble } from './chat/LocationBubble';
 import { VideoMessageBubble } from './chat/VideoMessageBubble';
 import { VideoNoteBubble } from './chat/VideoNoteBubble';
 import { AttachmentBubble } from './chat/AttachmentBubble';
-import { StickerMedia } from './chat/StickerMedia';
-import { StickerPickerDrawer } from './chat/StickerPickerDrawer';
-import { CollectibleGiftBubble } from './chat/CollectibleGiftBubble';
-import ReactionPicker from './chat/ReactionPicker';
-import { ReactionNotificationsPanel } from './notifications';
-import { LocationPickerModal } from './LocationPickerModal';
-import { MessageHoverActions } from './chat/MessageHoverActions';
 import { getOccasionEffect } from './chat/OccasionEffect';
 import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../lib/ui/composerSizes';
 import { haptics } from '../lib/ui/haptics';
+import { useAppState } from '../hooks/useAppState';
+import type { VoiceMemoInputHandle } from './VoiceMemoInput';
+import type { VideoMemoInputHandle } from './VideoMemoInput';
+import type { VideoMessageInputHandle } from './VideoMessageInput';
+import type { PhotoEditorHandle } from './photo-editor/types';
+import type { AIAssistantHandle } from './AIAssistant';
 import { TOUCH_TARGET, ICON_SIZE } from '../lib/ui/designTokens';
 
 // Heavy components - lazy loaded to reduce ChatScreen chunk size
@@ -121,7 +119,7 @@ import {
 import { markMessageViewed } from '../lib/messaging/messageLifecycle';
 import { ACCENT_COLORS, applyAccentColor } from '../lib/ui/appearance';
 import { useSettings } from '../context/SettingsContext';
-import { Avatar } from '../lib/ui';
+import { Avatar, NovaIconButton } from '../lib/ui';
 import { useAccount } from '../hooks/useAccount';
 import {
   MEDIA_PREFERENCES_EVENT,
@@ -233,8 +231,7 @@ interface ScheduledMessageItem {
 
 const EMOJI_OPTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉'];
 const QUICK_SEARCH_CHIPS = ["Harry's", 'Sunday', 'hang out', 'Rebecca', 'photos', 'dinner', 'voice', 'remember'];
-export const isVideoMediaUrl = (url: string) =>
-  /^data:video\//i.test(url) || /\.(mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(url);
+// isVideoMediaUrl moved to src/lib/ui/mediaUtils.ts
 
 // Premium outgoing bubble themes (additive — default theme keeps the current design untouched)
 const PREMIUM_THEMES: Record<
@@ -285,6 +282,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
   const { checkout, canUse, refresh: refreshPremium } = usePremium();
   const { account } = useAccount();
+  const { updateChatUnreadCount } = useAppState();
   const { state: settingsState, updateAppSetting } = useSettings();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
@@ -1398,9 +1396,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     startTransition(() => {
       addOptimisticMessage({ type: 'markAsRead', messageIds: unreadIds });
     });
+    // Update chat unread count in global state
+    updateChatUnreadCount(chatId, 0);
     // Notify tray of unread count change
     notifyUnreadCountChanged();
-  }, [chatId, loadedMessagesChatId, baseMergedMessages]);
+  }, [chatId, loadedMessagesChatId, baseMergedMessages, updateChatUnreadCount]);
 
   useEffect(() => {
     let active = true;
@@ -2384,40 +2384,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
   }, [searchQuery, isSearchOpen]);
 
-  // Highlight matched search terms inside message text and captions
-  const highlightMatchedText = (
-    text?: string,
-    query?: string,
-    isActiveMessageMatch?: boolean
-  ): React.ReactNode => {
-    if (!text) return null;
-    if (!query || !query.trim()) return text;
-
-    const q = query.trim().toLowerCase();
-    const index = text.toLowerCase().indexOf(q);
-    if (index === -1) return text;
-
-    const before = text.substring(0, index);
-    const match = text.substring(index, index + q.length);
-    const after = text.substring(index + q.length);
-
-    return (
-      <>
-        {before}
-        <mark
-          className={
-            isActiveMessageMatch
-              ? 'bg-gradient-to-r from-[var(--nova-accent-gradient-from)] to-[var(--nova-accent-gradient-to)] text-[var(--nova-on-accent)] font-bold rounded px-1.5 py-0.5 shadow-[0_0_14px_rgba(255,78,24,0.9)] ring-1 ring-[var(--nova-text-primary)] scale-105 inline-block transition-transform duration-200'
-              : 'bg-[var(--nova-accent-color,#ff4e18)]/35 text-[var(--nova-text-primary)] font-semibold rounded px-1 py-0.5 border border-[var(--nova-accent-color,#ff4e18)]/40'
-          }
-        >
-          {match}
-        </mark>
-        {highlightMatchedText(after, query, isActiveMessageMatch)}
-      </>
-    );
-  };
-
   // Wallpaper Handlers
   const handleSelectWallpaper = (id: WallpaperId) => {
     updateAppSetting('wallpaperId', id);
@@ -3020,14 +2986,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setRecordedVoiceNote(null);
     setReplyingTo(null);
 
-    setMessages((prev) => [...prev, newMessage]);
-    appendConversationHistory(chatId, [newMessage]);
+    // Optimistic update for voice note
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
 
     // Confirm after a short delay (voice notes are sent via P2P)
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
-      );
+      confirmOptimisticMessage(messageId);
     }, 600);
   };
 
@@ -3059,14 +3025,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setShowVideoMemo(false);
     setReplyingTo(null);
 
-    setMessages((prev) => [...prev, newMessage]);
-    appendConversationHistory(chatId, [newMessage]);
+    // Optimistic update for video note
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
 
     // Confirm after a short delay (video notes are sent via P2P)
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
-      );
+      confirmOptimisticMessage(messageId);
     }, 600);
   };
 
@@ -3101,13 +3067,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     setReplyingTo(null);
 
-    setMessages((prev) => [...prev, newMessage]);
-    appendConversationHistory(chatId, [newMessage]);
+    // Optimistic update for video message
+    startTransition(() => {
+      addOptimisticMessage({ type: 'add', message: newMessage });
+    });
 
+    // Confirm after a short delay (video messages are sent via P2P)
     setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m)),
-      );
+      confirmOptimisticMessage(messageId);
     }, 600);
   };
 
@@ -3698,7 +3665,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setForwardSelectedIds(new Set());
   };
 
-  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video' | 'ai') => {
+  const handleAttachItem = (type: 'photo' | 'location' | 'document' | 'voice' | 'poll' | 'stickers' | 'video') => {
     setIsAttachmentMenuOpen(false);
     setIsEmojiPickerOpen(false);
     setIsRecordingVoice(false);
@@ -5441,10 +5408,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   onPointerMove={(e) => handlePointerMove(e, msg)}
                   onPointerUp={(e) => handlePointerUp(e, msg)}
                   onPointerCancel={handlePointerCancel}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    setActiveReactionMsgId(msg.id);
-                  }}
                   onDoubleClick={(e) => {
                     // Double-tap → quick ❤️ reaction
                     if (!msg.reactions?.some(r => r.emoji === '❤️' && r.fromMe)) {
@@ -6672,7 +6635,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
             >
               <Video className="w-3.5 h-3.5 text-blue-400" />
-              <span>{t('common.videoMemo')}</span>
+              <span>{t('chat.sendOptions.videoNote', { defaultValue: 'Video Note' })}</span>
             </button>
             <button
               type="button"
@@ -6680,7 +6643,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
             >
               <Mic className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span>{t('common.voiceMemo')}</span>
+              <span>{t('chat.sendOptions.voiceNote', { defaultValue: 'Voice Note' })}</span>
             </button>
             <button
               type="button"
@@ -6692,14 +6655,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             >
               <Video className="w-3.5 h-3.5 text-blue-400" />
               <span>{t('chat.sendOptions.videoMessage', { defaultValue: 'Video Message' })}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAttachItem('ai')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-              <span>{t('aiAssistant.title')}</span>
             </button>
             <button
               type="button"
@@ -6890,7 +6845,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           </button>
 
           {/* Center: Text input (flex-1 fills available space) */}
-          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0">
+          <div className="flex-1 bg-[var(--nova-surface-raised)]/60 focus-within:bg-[var(--nova-surface-raised)]/80 rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1 flex items-center transition min-w-0 duration-200">
             <ChatTextInput
               ref={mainInputRef}
               resetKey={chatId}
@@ -6913,7 +6868,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               onBotMention={(bot) => {
                 // Navigate to bot chat
                 if (bot.id !== chatId) {
-                  navigate('chat', { chatId: bot.id });
+                  // navigate unavailable in this context
                 }
               }}
             />

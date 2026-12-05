@@ -31,7 +31,7 @@ interface VoiceBubbleProps {
   embedded?: boolean;
 }
 
-export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
+export const VoiceBubble: React.FC<VoiceBubbleProps> = React.memo(({
   msg,
   isMe,
   onReplyMessage,
@@ -163,4 +163,4 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
       {content}
     </AttachmentBubble>
   );
-};
+});

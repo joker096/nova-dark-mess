@@ -3,12 +3,13 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import {IconLoader2 as Loader2} from '@tabler/icons-react';
 import { useShortcutLabel } from '../../hooks/useShortcuts';
 import { formatCount } from './formatCount';
-import { haptics } from './haptics';
+import { haptics, HapticPattern } from './haptics';
 import { TOUCH_TARGET, ICON_SIZE, TRANSITION } from './designTokens';
 import { Ripple } from './Ripple';
 
 export type IconButtonSize = 32 | 36 | 44;
 export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger';
+export type HapticType = keyof HapticPattern;
 
 export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   /** Required: icon-only buttons must be announced. */
@@ -28,7 +29,7 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
   /** Renders the shortcut text next to the icon (wide layouts only). */
   showShortcut?: boolean;
   /** Haptic feedback type on press. Default: 'light' */
-  haptic?: keyof typeof haptics;
+  haptic?: HapticType;
 }
 
 const SIZES: Record<IconButtonSize, string> = {
@@ -88,7 +89,8 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
 
   const handlePress = () => {
     if (!isDisabled) {
-      haptics[haptic]?.();
+      const hapticFn = haptics[haptic as HapticType];
+      hapticFn?.();
     }
   };
 

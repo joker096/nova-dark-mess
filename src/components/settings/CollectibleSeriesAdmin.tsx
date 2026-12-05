@@ -3,7 +3,6 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSecurity } from '../../hooks/useSecurity';
 import { Typography, NovaButton as Button, NovaInput as Input, NovaModal as Modal } from '../../lib/ui';
 import { TOUCH_TARGET } from '../../lib/ui/designTokens';
-import { TOUCH_TARGET } from '../../lib/ui/designTokens';
 import {
   IconPlus as PlusIcon,
   IconTrash as TrashIcon,

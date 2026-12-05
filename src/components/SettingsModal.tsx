@@ -161,7 +161,8 @@ import {
   readAppTheme,
   readFabSide,
   saveFabSide,
-  type FabSide} from '../lib/ui/appearance';
+  type FabSide,
+  type AppTheme} from '../lib/ui/appearance';
 
 import type { BotSession } from '../lib/bots/session';
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
@@ -394,7 +395,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     secureStorage,
     dbAvailable,
   } = useSecurity();
-  const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(readAppTheme);
+  const appTheme = state?.app?.appTheme ?? 'system';
+  const setAppTheme = useCallback((value: 'light' | 'dark' | 'system') => {
+    updateAppSetting('appTheme', value);
+  }, [updateAppSetting]);
   const [chatColorTheme, setChatColorTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => {
     try {
       const saved = localStorage.getItem(CHAT_THEME_KEY);
@@ -703,14 +707,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   }, [isOpen, backupModal, showSeedPhraseModal, botsOpen, installOpen, onClose]);
 
   useEffect(() => {
-    applyAppTheme(appTheme);
+    const currentTheme = state?.app?.appTheme ?? appTheme;
+    applyAppTheme(currentTheme);
     applyFontSize(prefs.fontSize);
     applyAccentColor(ACCENT_COLORS[chatColorTheme]);
     try {
-      localStorage.setItem(APP_THEME_KEY, appTheme);
+      localStorage.setItem(APP_THEME_KEY, currentTheme);
       localStorage.setItem(FONT_SIZE_KEY, prefs.fontSize);
     } catch { void 0; }
-  }, [appTheme, chatColorTheme, prefs.fontSize]);
+  }, [state, chatColorTheme, prefs.fontSize]);
 
   useEffect(() => {
     if (!isOpen || !privacyPrefs.metadataMinimization) return;

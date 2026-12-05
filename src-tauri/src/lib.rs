@@ -2,9 +2,6 @@ mod anon_net;
 mod keychain;
 mod push;
 
-#[cfg(target_os = "android")]
-mod android;
-
 /// Bring the hidden main window back from the tray.
 #[cfg(desktop)]
 fn show_main_window(app: &tauri::AppHandle) {
@@ -351,7 +348,7 @@ mod android {
                 &[JValue::Object(&context)]
             ).unwrap().z().unwrap();
 
-            *result_clone.lock().unwrap() = can_draw != 0;
+            *result_clone.lock().unwrap() = can_draw;
         });
 
         Ok(*result.lock().unwrap())
@@ -370,7 +367,9 @@ mod android {
             };
 
             let action = env.new_string("android.settings.action.MANAGE_OVERLAY_PERMISSION").unwrap();
-            let package = env.new_string(&format!("package:{}", context.get_package_name().unwrap())).unwrap();
+            let package_name = env.call_method(&context, "getPackageName", "()Ljava/lang/String;", &[]).unwrap().l().unwrap();
+            let package_str: String = env.get_string(&package_name.into()).unwrap().into();
+            let package = env.new_string(&format!("package:{}", package_str)).unwrap();
             let uri = env.call_static_method(
                 "android/net/Uri",
                 "parse",
@@ -535,18 +534,27 @@ mod android {
 
         Ok(())
     }
-}
-  use tauri::{Emitter, Manager};
-  let window = app.get_webview_window("main").ok_or("No main window")?;
-  
-  // Emit event to trigger the revocation in the frontend
-  window.emit("channel:revoke:subscriber", serde_json::json!({
-    "channelId": channel_id,
-    "fingerprint": fingerprint,
-    "rotate": rotate,
-  })).map_err(|e| e.to_string())?;
-  
-  Ok(())
+
+    /// Revoke channel subscriber
+    #[tauri::command]
+    pub async fn channel_revoke_subscriber(
+        app: AppHandle,
+        channel_id: String,
+        fingerprint: String,
+        rotate: bool,
+    ) -> Result<(), String> {
+        use tauri::{Emitter, Manager};
+        let window = app.get_webview_window("main").ok_or("No main window")?;
+        
+        // Emit event to trigger the revocation in the frontend
+        window.emit("channel:revoke:subscriber", serde_json::json!({
+            "channelId": channel_id,
+            "fingerprint": fingerprint,
+            "rotate": rotate,
+        })).map_err(|e| e.to_string())?;
+        
+        Ok(())
+    }
 }
 
 /// Rotate channel epoch (called via invoke)
@@ -687,7 +695,6 @@ pub fn run() {
           push::get_push_token,
           set_unread_count,
           send_native_notification,
-          channel_revoke_subscriber,
           channel_rotate_epoch,
           show_chat_context_menu,
           show_message_context_menu,
@@ -722,6 +729,8 @@ pub fn run() {
           android::get_pending_share,
           #[cfg(target_os = "android")]
           android::clear_pending_share,
+          #[cfg(target_os = "android")]
+          android::channel_revoke_subscriber,
       ])
       .on_permission_request(|_, kind| match kind {
         tauri::webview::PermissionKind::Camera
@@ -732,7 +741,7 @@ pub fn run() {
         _ => tauri::webview::PermissionResponse::Default,
       })
       .plugin(tauri_plugin_deep_link::init())
-      .plugin(tauri_plugin_notification::init())
+      // .plugin(tauri_plugin_notification::init())
       .plugin(tauri_plugin_clipboard_manager::init())
       .plugin(tauri_plugin_opener::init())
       .plugin(tauri_plugin_biometric::init())

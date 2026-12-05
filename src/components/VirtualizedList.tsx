@@ -56,7 +56,7 @@ export function VirtualizedList<T>({
   height,
   getItemKey,
   renderItem,
-  overscan = 6,
+  overscan = 4,
   className,
   containerRef,
   onScroll,

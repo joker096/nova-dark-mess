@@ -12,6 +12,7 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 
 interface PersistentCacheEntry<T> {
+  key: string;
   data: T;
   timestamp: number;
   accessCount: number;
@@ -27,7 +28,7 @@ interface PersistentCacheDB extends DBSchema {
   };
   meta: {
     key: string;
-    value: { totalSize: number; entryCount: number; lastCleanup: number };
+    value: { key: string; totalSize: number; entryCount: number; lastCleanup: number };
   };
 }
 
@@ -70,9 +71,9 @@ function estimateSize(data: unknown): number {
   return new TextEncoder().encode(JSON.stringify(data)).length;
 }
 
-async function getMeta() {
+async function getMeta(): Promise<{ key: string; totalSize: number; entryCount: number; lastCleanup: number }> {
   const db = await getDB();
-  return db.get(STORE_META, META_KEY) || { 
+  return (db.get(STORE_META, META_KEY) as unknown as { key: string; totalSize: number; entryCount: number; lastCleanup: number } | undefined) || { 
     key: META_KEY, 
     totalSize: 0, 
     entryCount: 0, 
@@ -142,13 +143,14 @@ export async function persistentCachedFetch<T>(
       const promise = fetcher()
         .then(async (data) => {
           const newEntry: PersistentCacheEntry<T> = {
+            key,
             data,
             timestamp: Date.now(),
             accessCount: 1,
             lastAccessed: Date.now(),
             size: estimateSize(data),
           };
-          await db.put(STORE_CACHE, { key, ...newEntry });
+          await db.put(STORE_CACHE, newEntry);
           await updateMetaStats(1, newEntry.size);
           inflight.delete(key);
           return data;
@@ -175,13 +177,14 @@ export async function persistentCachedFetch<T>(
   const promise = fetcher()
     .then(async (data) => {
       const newEntry: PersistentCacheEntry<T> = {
+        key,
         data,
         timestamp: Date.now(),
         accessCount: 1,
         lastAccessed: Date.now(),
         size: estimateSize(data),
       };
-      await db.put(STORE_CACHE, { key, ...newEntry });
+      await db.put(STORE_CACHE, newEntry);
       await updateMetaStats(1, newEntry.size);
       inflight.delete(key);
       return data;
@@ -226,7 +229,8 @@ export async function invalidatePersistentCachePrefix(prefix: string): Promise<v
   let deletedSize = 0;
   let deletedCount = 0;
   
-  for await (const cursor of db.iterate(STORE_CACHE)) {
+  const tx = db.transaction(STORE_CACHE, 'readwrite');
+  for await (const cursor of tx.store) {
     if (cursor.key.startsWith(prefix)) {
       deletedSize += cursor.value.size;
       deletedCount++;
@@ -311,7 +315,8 @@ export function startPersistentCacheCleanup(intervalMs = CLEANUP_INTERVAL): () =
     let deletedCount = 0;
     
     // Delete expired entries
-    for await (const cursor of db.iterate(STORE_CACHE)) {
+    const tx2 = db.transaction(STORE_CACHE, 'readwrite');
+    for await (const cursor of tx2.store) {
       if (now - cursor.value.timestamp > DEFAULT_TTL * 2) { // Double TTL for hard expiry
         deletedSize += cursor.value.size;
         deletedCount++;
@@ -338,7 +343,7 @@ export function startPersistentCacheCleanup(intervalMs = CLEANUP_INTERVAL): () =
       
       for (let i = 0; i < toDelete && i < entries.length; i++) {
         const entry = entries[i];
-        await db.delete(STORE_CACHE, entry.key);
+        await db.delete(STORE_CACHE, entry.key as string);
         deletedSize += entry.size;
         deletedCount++;
       }

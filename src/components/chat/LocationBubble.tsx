@@ -9,7 +9,7 @@ interface LocationBubbleProps {
 
 }
 
-export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
+export const LocationBubble: React.FC<LocationBubbleProps> = React.memo(({ location }) => {
   const { t } = useLanguage();
 
   const mapUrl = `https://www.google.com/maps?q=${location.latitude},${location.longitude}`;
@@ -105,7 +105,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({ location }) => {
       </div>
     </div>
   );
-};
+});
 
 
 

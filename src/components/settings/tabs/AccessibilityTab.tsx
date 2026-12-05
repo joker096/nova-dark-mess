@@ -13,7 +13,7 @@ export const AccessibilityTab: React.FC = () => {
   const dynamicType = state.app?.dynamicType !== false;
 
   const handleFontSizeChange = useCallback((value: string) => {
-    updateAppSetting('fontSize', value);
+    updateAppSetting('fontSize', value as 'small' | 'medium' | 'large' | 'xlarge' | 'xxlarge');
   }, [updateAppSetting]);
 
   const handleHighContrastChange = useCallback((value: boolean) => {

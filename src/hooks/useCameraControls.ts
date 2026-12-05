@@ -47,7 +47,8 @@ export function useCameraControls(streamRef: RefObject<MediaStream | null>) {
     if (!track) return;
     const next = !torchOn;
     try {
-      await track.applyConstraints({ advanced: [{ torch: next }] } as MediaTrackConstraints);
+      // @ts-expect-error - torch is a non-standard constraint but widely supported
+      await track.applyConstraints({ advanced: [{ torch: next }] });
       setTorchOn(next);
     } catch {
       setTorchAvailable(false);

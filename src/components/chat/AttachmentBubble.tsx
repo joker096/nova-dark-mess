@@ -40,7 +40,7 @@ interface AttachmentBubbleProps {
  * content looked different depending on who sent it. Everything now shares the
  * forwarded/reply header, padding, radius, and time + delivery footer.
  */
-export const AttachmentBubble: React.FC<AttachmentBubbleProps> = ({
+export const AttachmentBubble: React.FC<AttachmentBubbleProps> = React.memo(({
   msg,
   isMine,
   t,
@@ -173,6 +173,6 @@ export const AttachmentBubble: React.FC<AttachmentBubbleProps> = ({
       </div>
     </div>
   );
-};
+});
 
 export default AttachmentBubble;

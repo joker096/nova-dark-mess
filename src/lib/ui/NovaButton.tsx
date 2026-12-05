@@ -12,6 +12,7 @@ interface NovaButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string;
   children?: React.ReactNode;
   loading?: boolean;
+  haptic?: 'light' | 'medium' | 'heavy' | 'soft' | 'rigid';
 }
 
 const SIZE_CONFIG: Record<string, { btn: string; icon: string; gap: string }> = {

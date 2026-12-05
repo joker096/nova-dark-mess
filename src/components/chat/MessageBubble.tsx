@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import type { TFunction } from 'i18next';
 import {
   IconArrowBackUp as Reply,
   IconArrowForward as ForwardIcon,
@@ -38,7 +39,6 @@ import {
   IconLanguage as Language,
 } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
-import type { TFunction } from 'i18next';
 import { hapticLight } from '../../lib/ui/haptics';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
 import { TOUCH_TARGET, ICON_SIZE } from '../../lib/ui/designTokens';
@@ -67,6 +67,7 @@ import { markMessageViewed } from '../../lib/messaging/messageLifecycle';
 import { dbInstance } from '../../lib/storage/db';
 import { PREMIUM_THEMES, EMOJI_OPTIONS } from './constants';
 import { ReactionBurst } from '../../lib/ui/ReactionBurst';
+import { highlightMatchedText } from '../../lib/ui/highlightSearch';
 
 interface MessageBubbleProps {
   msg: ChatMessage;
@@ -154,7 +155,7 @@ interface MessageBubbleProps {
   t: TFunction;
 }
 
-export const MessageBubble: React.FC<MessageBubbleProps> = ({
+export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
   msg,
   isMine,
   groupStart,
@@ -506,36 +507,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         className="mb-2.5"
         msgId={message.id}
       />
-    );
-  };
-
-  const highlightMatchedText = (
-    text?: string,
-    query?: string,
-    isActiveMessageMatch?: boolean
-  ): React.ReactNode => {
-    if (!text) return null;
-    if (!query || !query.trim()) return text;
-    const q = query.trim().toLowerCase();
-    const index = text.toLowerCase().indexOf(q);
-    if (index === -1) return text;
-    const before = text.substring(0, index);
-    const match = text.substring(index, index + q.length);
-    const after = text.substring(index + q.length);
-    return (
-      <>
-        {before}
-        <mark
-          className={
-            isActiveMessageMatch
-              ? 'bg-gradient-to-r from-[var(--nova-accent-gradient-from)] to-[var(--nova-accent-gradient-to)] text-[var(--nova-on-accent)] font-bold rounded px-1.5 py-0.5 shadow-[0_0_14px_rgba(255,78,24,0.9)] ring-1 ring-[var(--nova-text-primary)] scale-105 inline-block transition-transform duration-200'
-              : 'bg-[var(--nova-accent-color,#ff4e18)]/35 text-[var(--nova-text-primary)] font-semibold rounded px-1 py-0.5 border border-[var(--nova-accent-color,#ff4e18)]/40'
-          }
-        >
-          {match}
-        </mark>
-        {highlightMatchedText(after, query, isActiveMessageMatch)}
-      </>
     );
   };
 
@@ -1915,6 +1886,6 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
     )}
     </>
   );
-};
+});
 
 export default MessageBubble;

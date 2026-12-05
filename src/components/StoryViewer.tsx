@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconClock as Clock, IconX as X, IconTrash as TrashX } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { isStoryScheduled, storyPublishAt } from '../lib/social/store';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import type { Story } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';
+import { haptics } from '../lib/ui/haptics';
 
 interface StoryViewerProps {
   stories: Story[];
@@ -20,6 +21,7 @@ const STORY_DURATION_MS = 6000;
 const TICK_MS = 60;
 const PROGRESS_STEP = (TICK_MS / STORY_DURATION_MS) * 100;
 const STORY_REACTIONS = ['❤️', '🔥', '😂', '😮', '👏', '🎉'];
+const SWIPE_THRESHOLD_PX = 60;
 
 export const StoryViewer: React.FC<StoryViewerProps> = ({
   stories,
@@ -40,6 +42,10 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
 
   const activeStory = stories[index];
 
+  const touchStartX = useRef<number | null>(null);
+  const touchStartTime = useRef<number>(0);
+  const isSwiping = useRef(false);
+
   useEffect(() => {
     if (stories.length === 0) {
       onClose();
@@ -58,6 +64,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       return;
     }
     setIndex((current) => current + 1);
+    haptics.light();
   }, [index, stories.length, onClose]);
 
   const goPrev = useCallback(() => {
@@ -66,6 +73,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       return;
     }
     setIndex((current) => current - 1);
+    haptics.light();
   }, [index]);
 
   useEffect(() => {
@@ -103,6 +111,43 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
     return () => window.removeEventListener('keydown', handler);
   }, [advance, goPrev, onClose]);
 
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartTime.current = Date.now();
+    isSwiping.current = false;
+    setPaused(true);
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const deltaX = e.touches[0].clientX - touchStartX.current;
+    if (Math.abs(deltaX) > 10) {
+      isSwiping.current = true;
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    const deltaTime = Date.now() - touchStartTime.current;
+    const isQuickSwipe = deltaTime < 300 && Math.abs(deltaX) > SWIPE_THRESHOLD_PX;
+
+    if (isQuickSwipe || Math.abs(deltaX) > SWIPE_THRESHOLD_PX * 1.5) {
+      if (deltaX > 0) {
+        goPrev();
+      } else {
+        advance();
+      }
+    }
+    touchStartX.current = null;
+    setPaused(false);
+  }, [advance, goPrev]);
+
+  const handleTouchCancel = useCallback(() => {
+    touchStartX.current = null;
+    setPaused(false);
+  }, []);
+
   if (!activeStory) return null;
 
   const scheduled = isStoryScheduled(activeStory, now);
@@ -137,7 +182,13 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       aria-modal="true"
       aria-label={t('stories.viewStory')}
     >
-      <div className="relative flex h-full w-full max-w-md flex-col overflow-hidden sm:h-[92vh] sm:rounded-[28px] sm:border sm:border-[var(--nova-border-color)] sm:shadow-2xl sm:shadow-black/80">
+      <div
+        className="relative flex h-full w-full max-w-md flex-col overflow-hidden sm:h-[92vh] sm:rounded-[28px] sm:border sm:border-[var(--nova-border-color)] sm:shadow-2xl sm:shadow-black/80"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
+      >
         <LazyMedia
           src={activeStory.coverImage}
           alt=""
@@ -151,13 +202,18 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
           {stories.map((story, storyIndex) => {
             const width =
               storyIndex < index ? 100 : storyIndex > index ? 0 : progress;
+            const isActive = storyIndex === index;
             return (
               <div
                 key={story.id}
                 className="h-[3px] flex-1 overflow-hidden rounded-full bg-[var(--nova-text-primary)]/25"
               >
                 <div
-                  className="h-full rounded-full bg-[var(--nova-text-primary)] transition-[width] duration-100 ease-linear"
+                  className={`h-full rounded-full transition-[width] duration-100 ease-linear ${
+                    isActive && paused
+                      ? 'bg-[var(--nova-accent-color)] animate-pulse'
+                      : 'bg-[var(--nova-text-primary)]'
+                  }`}
                   style={{ width: `${width}%` }}
                 />
               </div>

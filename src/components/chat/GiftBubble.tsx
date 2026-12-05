@@ -24,7 +24,7 @@ const OCCASION_ICONS: Record<string, React.ReactNode> = {
  * encrypted payload or this card: the sender only sees a masked tail, and the
  * code is erased from the message as soon as the recipient activates it.
  */
-export const GiftBubble: React.FC<GiftBubbleProps> = ({ gift, isMine, busy, onOpen }) => {
+export const GiftBubble: React.FC<GiftBubbleProps> = React.memo(({ gift, isMine, busy, onOpen }) => {
   const { t } = useLanguage();
   const claimed = gift.status === 'claimed';
 
@@ -93,4 +93,4 @@ export const GiftBubble: React.FC<GiftBubbleProps> = ({ gift, isMine, busy, onOp
       </div>
     </div>
   );
-};
+});

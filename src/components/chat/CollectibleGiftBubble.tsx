@@ -23,7 +23,7 @@ interface CollectibleGiftBubbleProps {
   onOpen?: () => void;
 }
 
-export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
+export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = React.memo(({
   gift,
   series,
   isMine,
@@ -204,6 +204,6 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = ({
       </div>
     </div>
   );
-};
+});
 
 import { IconKey } from '@tabler/icons-react';

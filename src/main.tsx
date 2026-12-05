@@ -13,6 +13,7 @@ import { LiveRegionProvider } from './lib/accessibility';
 import { initMemoryManager, initBuiltinCaches } from './lib/performance/memoryManager';
 import { initPWA } from './lib/pwa/pwaManager';
 import { initPerformanceMonitor } from './lib/performance/performanceMonitor';
+import { initPrefetching, addResourceHints } from './lib/network';
 import './index.css';
 import i18n, { loadLanguage } from './i18n';
 
@@ -81,6 +82,12 @@ const bootstrap = async () => {
   // Initialize memory manager and built-in caches
   initMemoryManager();
   initBuiltinCaches();
+
+  // Add resource hints for critical chunks
+  addResourceHints();
+
+  // Initialize prefetching based on current route
+  initPrefetching(window.location.pathname);
 
   // Initialize PWA (install prompt, offline detection, SW updates)
   if (!isTauri()) {

@@ -10,12 +10,14 @@ import {
   type PremiumFeature,
   type CheckoutResult,
 } from '../lib/premium';
+import { usePremiumStore } from './usePremiumStore';
 
 export type { PremiumFeature, CheckoutResult };
 
 export function usePremium() {
   const [premium, setPremiumState] = useState<boolean>(isPremium());
   const [loading, setLoading] = useState(false);
+  const { state: premiumStoreState } = usePremiumStore();
 
   const refresh = useCallback(async () => {
     ensureFirstMonthFree();
@@ -63,5 +65,6 @@ export function usePremium() {
     refresh,
     freeDaysRemaining,
     minSubscriptionCost: getMinSubscriptionCost(),
+    expiresAt: premiumStoreState?.expiresAt ?? null,
   };
 }

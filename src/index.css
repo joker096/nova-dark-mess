@@ -4,9 +4,6 @@
 @source "../index.html";
 @source "../src";
 
-@import "./lib/accessibility/a11y.css";
-@import "./styles/rtl.css";
-
 /* OpenMono — SIL OFL 1.1, bundled locally in public/fonts (see
    public/fonts/OpenMono-OFL.txt). Self-hosted so the Tauri WebView and
    Play build do not depend on Google Fonts. */
@@ -53,6 +50,7 @@
 
 :root {
   --nova-accent-color: #ff4e18;
+  --nova-accent-text: #ffffff;
   --nova-canvas: #0c0d11;
   --nova-text-primary: #f3f4f6;
   --nova-warning-text: #fcd34d;
@@ -394,6 +392,8 @@ html.native-safe-insets {
 
 html[data-theme='light'] {
   color-scheme: light;
+  --nova-accent-color: #e8450d;
+  --nova-accent-text: #ffffff;
   --nova-canvas: #f4f6fa;
   --nova-surface: #ffffff;
   --nova-surface-raised: #edf2f7;
@@ -468,17 +468,17 @@ html[data-theme='light'] {
   --nova-avatar-m: 40px;
   --nova-avatar-l: 100px;
 
-  --nova-chat-theme-default-from: #ff6b35;
-  --nova-chat-theme-default-to: #ff8c42;
-  --nova-chat-theme-sapphire-from: #1e3a8a;
-  --nova-chat-theme-sapphire-to: #2563eb;
-  --nova-chat-theme-amethyst-from: #4c1d95;
-  --nova-chat-theme-amethyst-to: #7c3aed;
-  --nova-chat-theme-emerald-from: #055a3c;
-  --nova-chat-theme-emerald-to: #047857;
+  --nova-chat-theme-default-from: #e8450d;
+  --nova-chat-theme-default-to: #f97316;
+  --nova-chat-theme-sapphire-from: #0891b2;
+  --nova-chat-theme-sapphire-to: #06b6d4;
+  --nova-chat-theme-amethyst-from: #c026d3;
+  --nova-chat-theme-amethyst-to: #d946ef;
+  --nova-chat-theme-emerald-from: #059669;
+  --nova-chat-theme-emerald-to: #10b981;
 
   /* Chat theme text colors (light) — WCAG AA compliant */
-  --nova-chat-theme-default-text: #1a0d04;
+  --nova-chat-theme-default-text: #ffffff;
   --nova-chat-theme-sapphire-text: #ffffff;
   --nova-chat-theme-amethyst-text: #ffffff;
   --nova-chat-theme-emerald-text: #ffffff;

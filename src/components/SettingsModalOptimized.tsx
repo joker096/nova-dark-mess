@@ -8,6 +8,7 @@ import { NovaIconButton, NovaNavBar, NovaSearchField, Typography } from '../lib/
 import { useLanguage } from '../context/LanguageContext';
 import { IconX as X, IconSettings as SettingsIcon } from '@tabler/icons-react';
 import type { ScreenId } from '../types/navigation';
+import type { BotSession } from '../lib/bots/session';
 
 const SearchFilter: React.FC<{ children: React.ReactNode; searchKey: string; query: string }> = ({
   children,

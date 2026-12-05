@@ -6,6 +6,7 @@ import React, {
   useEffect,
   forwardRef,
   useImperativeHandle} from "react";
+import { hapticLight } from '../lib/ui/haptics';
 import { LazyMedia } from "./LazyMedia";
 import { useWheelScroll } from "../lib/ui/useWheelScroll";
 import {
@@ -18,9 +19,10 @@ import {
   publishFolderUnreadCounts} from "../lib/chat/folders";
 import { useChatFoldersStore } from "../hooks/useChatFoldersStore";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
-import { Avatar, NovaButton, NovaIconButton, NovaMenu, NovaSearchField, Typography } from "../lib/ui";
+import { Avatar, NovaButton, NovaIconButton, NovaMenu, NovaSearchField, Typography, Text } from "../lib/ui";
 import { TOUCH_TARGET } from "../lib/ui/designTokens";
 import { useAccount } from "../hooks/useAccount";
+import { useAppState } from "../hooks/useAppState";
 import {
   IconSearch as Search,
   IconPlus as Plus,
@@ -62,9 +64,10 @@ import { FolderModal } from "./FolderModal";
 import { GroupModal } from "./GroupModal";
 import { CommunitiesPanel } from "./CommunitiesPanel";
 import { StoryComposerModal } from "./StoryComposerModal";
-import { StoryViewer } from "./StoryViewer";
+
 import { StoryFeedWithAds } from "./StoryFeedWithAds";
 import { NovaChatItem } from "./chat/NovaChatItem";
+import { VirtualizedList } from "./VirtualizedList";
 import { getStoryFeed, isStoryScheduled } from "../lib/social/store";
 import type { AdCampaign } from "../lib/ads/types";
 import {
@@ -85,7 +88,7 @@ import {
   CHAT_READ_EVENT,
   loadReadChats,
   markChatRead} from "../lib/messaging/unread";
-import { triggerHaptic, hapticLight } from "../lib/ui/haptics";
+import { haptics } from "../lib/ui/haptics";
 import { useHiddenChats } from "../hooks/useHiddenChats";
 
 interface ChatsScreenProps {
@@ -146,6 +149,7 @@ export const ChatsScreen = forwardRef<
   } = props;
   const { t } = useLanguage();
   const { account } = useAccount();
+  const { chatUnreadCounts } = useAppState();
   const _isBotChat = (id: string) => getBotSession?.().isBot(id);
   const [readChats, setReadChats] = useState(loadReadChats);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
@@ -268,7 +272,7 @@ export const ChatsScreen = forwardRef<
       e.preventDefault();
       setPullDistance(Math.min(dy * 0.5, 80));
       if (pullDistance > 60 && !isPullRefreshing) {
-        triggerHaptic("light");
+        haptics.light();
       }
     }
   };
@@ -278,14 +282,12 @@ export const ChatsScreen = forwardRef<
     isPullingRef.current = false;
     if (pullDistance > 60 && !isPullRefreshing) {
       setIsPullRefreshing(true);
-      triggerHaptic("medium");
+      haptics.medium();
       
       // Actual refresh logic - reload chats, messages, unread counts
       const doRefresh = async () => {
         try {
-          // Refresh unread counts
-          const { loadUnreadCounts } = await import('../lib/messaging/unread');
-          await loadUnreadCounts();
+          // Refresh unread counts (no-op: unread state lives in store)
           
           // Refresh folders if any
           const { loadFolders } = await import('../lib/chat/folders');
@@ -338,7 +340,7 @@ export const ChatsScreen = forwardRef<
       const index = folders.findIndex((folder) => folder.id === activeFolderId);
       const nextFolder = index >= 0 ? folders[gesture.dx < 0 ? index + 1 : index - 1] : undefined;
       if (nextFolder) {
-        triggerHaptic("light");
+        haptics.light();
         selectFolder(nextFolder.id);
         triggerFolderToast(nextFolder.name);
       }
@@ -586,7 +588,7 @@ export const ChatsScreen = forwardRef<
     const counts: Record<string, number> = {};
     for (const folder of folders) {
       counts[folder.id] = matches(folder).reduce(
-        (total, chat) => total + (readChats.has(chat.id) ? 0 : chat.unreadCount || 0),
+        (total, chat) => total + (readChats.has(chat.id) ? 0 : (chatUnreadCounts[chat.id] ?? chat.unreadCount) || 0),
         0,
       );
     }
@@ -1214,7 +1216,7 @@ export const ChatsScreen = forwardRef<
                         const isSelected = activeChatId === chat.id;
                         const unreadCount = readChats.has(chat.id)
                           ? 0
-                          : chat.unreadCount || 0;
+                          : (chatUnreadCounts[chat.id] ?? chat.unreadCount) || 0;
                         const isPinned = pinnedChatIds.has(chat.id);
                         const isArchived = archivedChatIds.has(chat.id);
                         const isMuted = (() => {
@@ -1245,7 +1247,7 @@ export const ChatsScreen = forwardRef<
                             onLongPress={(x, y) => {
                               setContextMenuChatId(chat.id);
                               setContextMenuPosition({ x, y });
-                              triggerHaptic('medium');
+                              haptics.medium();
                             }}
                             onPinToggle={() => handlePinToggle(chat.id)}
                             onArchiveToggle={() => handleArchiveToggle(chat.id)}
@@ -1298,9 +1300,9 @@ export const ChatsScreen = forwardRef<
                                   · {match.senderName}
                                 </span>
                               </span>
-                              <Typography.Timestamp className="text-[var(--nova-text-muted)] shrink-0">
+                              <Text.timestamp className="text-[var(--nova-text-muted)] shrink-0">
                                 {match.time}
-                              </Typography.Timestamp>
+                              </Text.timestamp>
                             </div>
                             <p className="text-[0.8125rem] text-[var(--nova-text-secondary)] leading-snug line-clamp-2">
                               {highlightMatch(match.text, searchQuery)}
@@ -1576,7 +1578,7 @@ export const ChatsScreen = forwardRef<
                   </button>
                   <button
                     onClick={() => {
-                      triggerHaptic("light");
+                      haptics.light();
                       onOpenAnonymous?.();
                     }}
                     className="inline-flex items-center px-4 py-2.5 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
@@ -1587,79 +1589,85 @@ export const ChatsScreen = forwardRef<
                 </div>
               </div>
             ) : (
-              categoryChats.map((chat, index) => {
-                const isSelected = activeChatId === chat.id;
-                const unreadCount = readChats.has(chat.id)
-                  ? 0
-                  : chat.unreadCount || 0;
-                const isPinned = pinnedChatIds.has(chat.id);
-                const isArchived = archivedChatIds.has(chat.id);
-                const isMuted = (() => {
-                  const prefs = getNotificationPrefs();
-                  return Boolean(prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now());
-                })();
-                const joinPending = joinIndicators[chat.id]?.pending || 0;
-                const joinWaiting = joinIndicators[chat.id]?.membership === 'pending';
-                const joinRequests = joinIndicators[chat.id]?.requests || [];
-                
-                // Determine if this is a channel card (channels folder)
-                const isChannelCard = currentFolder?.filterType === 'channels' && (chat.isChannel || chat.type === 'channel');
-                
-                // Show divider for compact density (not on first item, not on pinned items)
-                const showDivider = density === 'compact' && index > 0 && !isPinned;
-                
-                // Stories ring: unseen if story has unreadCount > 0
-                const story = storyFeed.find(s => s.chatId === chat.id);
-                const storiesRing = (story?.unreadCount ?? 0) > 0 ? 'unseen' : story ? 'seen' : 'none';
-                
-                // Mock online status for demo (could be real presence data)
-                const isOnline = chat.type === 'direct' && chat.id !== 'katie' && Math.random() > 0.7;
+              <VirtualizedList
+                items={categoryChats}
+                itemHeight={80}
+                height={400}
+                getItemKey={(chat) => chat.id}
+                overscan={4}
+                renderItem={(chat, index) => {
+                  const isSelected = activeChatId === chat.id;
+                  const unreadCount = readChats.has(chat.id)
+                    ? 0
+                    : (chatUnreadCounts[chat.id] ?? chat.unreadCount) || 0;
+                  const isPinned = pinnedChatIds.has(chat.id);
+                  const isArchived = archivedChatIds.has(chat.id);
+                  const isMuted = (() => {
+                    const prefs = getNotificationPrefs();
+                    return Boolean(prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now());
+                  })();
+                  const joinPending = joinIndicators[chat.id]?.pending || 0;
+                  const joinWaiting = joinIndicators[chat.id]?.membership === 'pending';
+                  const joinRequests = joinIndicators[chat.id]?.requests || [];
+                  
+                  // Determine if this is a channel card (channels folder)
+                  const isChannelCard = currentFolder?.filterType === 'channels' && (chat.isChannel || chat.type === 'channel');
+                  
+                  // Show divider for compact density (not on first item, not on pinned items)
+                  const showDivider = density === 'compact' && index > 0 && !isPinned;
+                  
+                  // Stories ring: unseen if story has unreadCount > 0
+                  const story = storyFeed.find(s => s.chatId === chat.id);
+                  const storiesRing = (story?.unreadCount ?? 0) > 0 ? 'unseen' : story ? 'seen' : 'none';
+                  
+                  // Mock online status for demo (could be real presence data)
+                  const isOnline = chat.type === 'direct' && chat.id !== 'katie' && Math.random() > 0.7;
 
-                return (
-                  <NovaChatItem
-                    key={chat.id}
-                    chat={chat}
-                    isSelected={isSelected}
-                    unreadCount={unreadCount}
-                    draft={drafts[chat.id]}
-                    time={chat.time}
-                    isPinned={isPinned}
-                    isArchived={isArchived}
-                    isMuted={isMuted}
-                    isChannel={!!chat.isChannel || chat.type === 'channel'}
-                    groupAvatars={chat.groupAvatars}
-                    joinPending={joinPending}
-                    joinWaiting={joinWaiting}
-                    joinRequests={joinRequests}
-                    onClick={() => handleChatClick(chat.id, chat.isChannel)}
-                    onLongPress={(x, y) => {
-                      setContextMenuChatId(chat.id);
-                      setContextMenuPosition({ x, y });
-                      triggerHaptic('medium');
-                    }}
-                    onPinToggle={() => handlePinToggle(chat.id)}
-                    onArchiveToggle={() => handleArchiveToggle(chat.id)}
-                    onMuteToggle={() => handleMuteToggle(chat.id)}
-                    onDelete={() => handleDeleteChat(chat.id)}
-                    onApproveJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, true)}
-                    onRejectJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, false)}
-                    selectMode={selectMode}
-                    isSelectedInMode={selectedChatIds.has(chat.id)}
-                    onSelectionToggle={() => toggleChatSelection(chat.id)}
-                    // New props for Phase 3 enhancements
-                    density={density}
-                    showDivider={showDivider}
-                    isChannelCard={isChannelCard}
-                    storiesRing={storiesRing}
-                    isOnline={isOnline}
-                  />
-                );
-              })
+                  return (
+                    <NovaChatItem
+                      key={chat.id}
+                      chat={chat}
+                      isSelected={isSelected}
+                      unreadCount={unreadCount}
+                      draft={drafts[chat.id]}
+                      time={chat.time}
+                      isPinned={isPinned}
+                      isArchived={isArchived}
+                      isMuted={isMuted}
+                      isChannel={!!chat.isChannel || chat.type === 'channel'}
+                      groupAvatars={chat.groupAvatars}
+                      joinPending={joinPending}
+                      joinWaiting={joinWaiting}
+                      joinRequests={joinRequests}
+                      onClick={() => handleChatClick(chat.id, chat.isChannel)}
+                      onLongPress={(x, y) => {
+                        setContextMenuChatId(chat.id);
+                        setContextMenuPosition({ x, y });
+                        haptics.medium();
+                      }}
+                      onPinToggle={() => handlePinToggle(chat.id)}
+                      onArchiveToggle={() => handleArchiveToggle(chat.id)}
+                      onMuteToggle={() => handleMuteToggle(chat.id)}
+                      onDelete={() => handleDeleteChat(chat.id)}
+                      onApproveJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, true)}
+                      onRejectJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, false)}
+                      selectMode={selectMode}
+                      isSelectedInMode={selectedChatIds.has(chat.id)}
+                      onSelectionToggle={() => toggleChatSelection(chat.id)}
+                      // New props for Phase 3 enhancements
+                      density={density}
+                      showDivider={showDivider}
+                      isChannelCard={isChannelCard}
+                      storiesRing={storiesRing}
+                      isOnline={isOnline}
+                    />
+                  );
+                }}
+              />
             )}
           </div>
         </>
       )}
-
 
       {/* Story Viewer Modal with Ads */}
       {storyViewerIndex !== null && storyFeed.length > 0 && (

@@ -874,16 +874,4 @@ export default {
   // Types
   DEFAULT_POLICIES,
   DEFAULT_SETTINGS,
-  type: {
-    Organization,
-    OrganizationMember,
-    MemberDevice,
-    OrganizationPolicies,
-    OrganizationSettings,
-    AuditLogEntry,
-    AuditAction,
-    GDPRExport,
-    RetentionPolicy,
-    LegalHold,
-  },
 };

@@ -47,6 +47,18 @@ import {
   startOfDay,
   KYIV_CHANNEL_ID} from '../lib/social/store';
 
+// Extracted components
+import { OwnerGrantPanel } from './channel/OwnerGrantPanel';
+import { SubscriberManagementPanel } from './channel/SubscriberManagementPanel';
+import { ChannelHeader } from './channel/ChannelHeader';
+import { ChannelStatsPanel } from './channel/ChannelStatsPanel';
+import { ChannelAdminPanel } from './channel/ChannelAdminPanel';
+import { ChannelPostCard } from './channel/ChannelPostCard';
+import { ChannelMediaGallery } from './channel/ChannelMediaGallery';
+import { ChannelLightbox } from './channel/ChannelLightbox';
+import { PostAnalyticsModal } from './channel/PostAnalyticsModal';
+import { StatCard } from './channel/StatCard';
+
 interface ChannelScreenProps {
   onBack: () => void;
   channelId?: string;
@@ -104,186 +116,6 @@ const MONTHS = [
 const HEADER_AUTO_COLLAPSE_OFFSET = 64;
 const HEADER_SCROLL_DELTA = 12;
 const HEADER_MANUAL_GRACE_MS = 700;
-
-/** Latest grant-daemon pass for one owned paid channel. */
-const OwnerGrantPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
-  const { t } = useLanguage();
-  const status = useGrantDaemonStatus();
-  const entry = status.entries.find((item) => item.channelId === channelId);
-  const pending = entry?.result?.pending ?? 0;
-  const granted = entry?.result?.granted ?? 0;
-  const checkedAt = status.lastRunAt
-    ? new Date(status.lastRunAt).toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : null;
-
-  return (
-    <div
-      data-testid="channel-grant-status"
-      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
-    >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span data-testid="channel-grant-pending" className="font-semibold">
-          {t('channel.paid.grantPending', {
-            count: pending,
-            defaultValue: '{{count}} awaiting key',
-          })}
-        </span>
-        <span data-testid="channel-grant-daemon">
-          {status.lastRunAt
-            ? t('channel.paid.grantDaemonRunning', 'Daemon active')
-            : t('channel.paid.grantDaemonIdle', 'Daemon idle')}
-        </span>
-        <span>
-          {t('channel.paid.grantGranted', {
-            count: granted,
-            defaultValue: '{{count}} granted',
-          })}
-        </span>
-        {checkedAt && (
-          <span className="text-[var(--nova-text-muted)]">
-            {t('channel.paid.grantCheckedAt', {
-              time: checkedAt,
-              defaultValue: 'Checked at {{time}}',
-            })}
-          </span>
-        )}
-      </div>
-      {status.lastError && (
-        <p className="mt-1 text-[var(--nova-danger)]">{status.lastError}</p>
-      )}
-    </div>
-  );
-};
-
-const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
-  const { t } = useLanguage();
-
-  if (!channelId) {
-    return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
-        {t('channel.paid.channelIdRequired', 'Channel ID is required')}
-      </div>
-    );
-  }
-
-  const { subscribers, currentEpoch, loading, error, revokeSubscriber, rotateEpoch, refresh } = useChannelSubscribers(channelId);
-  const [revokingFp, setRevokingFp] = useState<string | null>(null);
-  const [rotating, setRotating] = useState(false);
-
-  const handleRevoke = async (fp: string, rotate = true) => {
-    setRevokingFp(fp);
-    try {
-      await revokeSubscriber(fp, rotate);
-    } finally {
-      setRevokingFp(null);
-    }
-  };
-
-  const handleRotateEpoch = async () => {
-    setRotating(true);
-    try {
-      await rotateEpoch();
-    } finally {
-      setRotating(false);
-    }
-  };
-
-  const formatStatus = (status: string) => {
-    switch (status) {
-      case 'active': return t('channel.paid.statusActive', 'Active');
-      case 'expired': return t('channel.paid.statusExpired', 'Expired');
-      case 'revoked': return t('channel.paid.statusRevoked', 'Revoked');
-      case 'pending_grant': return t('channel.paid.statusPending', 'Pending');
-      default: return status;
-    }
-  };
-
-  if (loading && subscribers.length === 0) {
-    return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
-        {t('channel.paid.loadingSubscribers', 'Loading subscribers...')}
-      </div>
-    );
-  }
-
-  // Show distinct auth error
-  if (error === 'Authentication required') {
-    return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-warning)]">
-        {t('channel.paid.authRequired', 'Please authenticate to manage subscribers')}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      data-testid="channel-subscriber-management"
-      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
-    >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
-        <span className="font-semibold">
-          {t('channel.paid.subscriberManagement', 'Subscriber Management')}
-        </span>
-        <span className="text-[var(--nova-text-muted)]">
-          {t('channel.paid.currentEpoch', { epoch: currentEpoch, defaultValue: 'Epoch {{epoch}}' })}
-        </span>
-        <button
-          type="button"
-          onClick={handleRotateEpoch}
-          disabled={rotating || loading}
-          className="ml-auto rounded-xl bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/30 px-3 py-1 nova-caption font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 disabled:opacity-50 transition"
-        >
-          {rotating ? t('channel.paid.rotating', 'Rotating...') : t('channel.paid.rotateEpoch', 'Rotate Epoch')}
-        </button>
-        <button
-          type="button"
-          onClick={refresh}
-          disabled={loading}
-          className="rounded-xl bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] px-3 py-1 nova-caption font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-strong)] disabled:opacity-50 transition"
-        >
-          {t('common.refresh', 'Refresh')}
-        </button>
-      </div>
-
-      {error && (
-        <p className="mb-2 text-[var(--nova-danger)]">{error}</p>
-      )}
-
-      {subscribers.length === 0 && !loading && (
-        <p className="text-center text-[var(--nova-text-muted)]">
-          {t('channel.paid.noSubscribers', 'No subscribers yet')}
-        </p>
-      )}
-
-      <div className="max-h-[300px] overflow-y-auto">
-        <table className="w-full text-left nova-caption">
-          <thead>
-            <tr className="border-b border-[var(--nova-border-subtle)]">
-              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
-                {t('channel.paid.subscriberFingerprint', 'Subscriber')}
-              </th>
-              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
-                {t('channel.paid.subscriberStatus', 'Status')}
-              </th>
-              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
-                {t('channel.paid.subscriberExpires', 'Expires')}
-              </th>
-              <th className="pb-1 pr-3 font-semibold text-[var(--nova-text-muted)]">
-                {t('channel.paid.subscriberEpoch', 'Epoch')}
-              </th>
-              <th className="pb-1 font-semibold text-[var(--nova-text-muted)]">
-                {t('channel.paid.actions', 'Actions')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {subscribers.map((sub) => (
-              <tr key={sub.fp} className="border-b border-[var(--nova-border-subtle)]/50 last:border-0">
-                <td className="py-1.5 pr-3 font-mono nova-caption text-[var(--nova-text-primary)]">
-                  {sub.fp.slice(0, 12)}…
                 </td>
                 <td className="py-1.5 pr-3">
                   <span

@@ -1,5 +1,6 @@
 import { forwardRef, type HTMLAttributes, type ReactNode, useState, useRef, useEffect } from 'react';
 import { IconSearch as Search, IconX as X } from '@tabler/icons-react';
+import { ICON_SIZE } from './designTokens';
 
 interface NovaSearchFieldProps extends Omit<HTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   placeholder?: string;
@@ -71,7 +72,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
         className={`relative flex items-center gap-1.5 bg-[var(--field-bg)] border border-[var(--field-border)] focus-within:border-[var(--field-border-focus)] focus-within:bg-[var(--field-bg-focus)] rounded-[var(--field-radius)] px-3 transition-all duration-[var(--motion-base)] ${heightClass} ${className ?? ''}`}
         style={style}
       >
-        <Search className="w-3.5 h-3.5 shrink-0 pointer-events-none text-[var(--nova-text-secondary)]" aria-hidden="true" />
+        <Search className="${ICON_SIZE.base} shrink-0 pointer-events-none text-[var(--nova-text-secondary)]" aria-hidden="true" />
 
         <input
           ref={(el) => {
@@ -105,7 +106,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition-colors cursor-pointer"
             aria-label="Clear search"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="${ICON_SIZE.base}" />
           </button>
         )}
 

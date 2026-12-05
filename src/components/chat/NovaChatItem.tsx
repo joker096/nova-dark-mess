@@ -1,6 +1,6 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
-import { triggerHaptic } from '../../lib/ui/haptics';
+import { haptics } from '../../lib/ui/haptics';
 import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconTrash as Trash, IconBellCancel as BellOff, IconUsers as Users, IconClock as Clock, IconGripVertical as GripVertical, IconCheck as Check } from '@tabler/icons-react';
 import { NovaTooltip } from '../../lib/ui';
 import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
@@ -47,7 +47,7 @@ interface NovaChatItemProps {
 
 const NOVA_CHAT_ITEM = 'nova-chat-item';
 
-export const NovaChatItem: React.FC<NovaChatItemProps> = ({
+export const NovaChatItem: React.FC<NovaChatItemProps> = React.memo(({
   chat,
   isSelected = false,
   unreadCount = 0,
@@ -98,7 +98,7 @@ export const NovaChatItem: React.FC<NovaChatItemProps> = ({
     setTouchStart({ x: touch.clientX, y: touch.clientY });
 longPressTimerRef.current = window.setTimeout(() => {
       onLongPress?.(touch.clientX, touch.clientY);
-      triggerHaptic('medium');
+      haptics.medium();
     }, 500) as unknown as ReturnType<typeof setTimeout>;
   }, [onLongPress]);
 
@@ -143,11 +143,11 @@ longPressTimerRef.current = window.setTimeout(() => {
     if (swipeOffset < -SWIPE_THRESHOLD) {
       setSwipeOffset(-FULL_SWIPE);
       setShowSwipeActions(true);
-      triggerHaptic('light');
+      haptics.light();
     } else if (swipeOffset > SWIPE_THRESHOLD && unreadCount > 0) {
       // Mark as read on left swipe
       onMarkRead?.();
-      triggerHaptic('light');
+      haptics.light();
       setSwipeOffset(0);
       setShowMarkRead(false);
     } else {
@@ -173,7 +173,7 @@ longPressTimerRef.current = window.setTimeout(() => {
     setTouchStart({ x: e.clientX, y: e.clientY });
 longPressTimerRef.current = window.setTimeout(() => {
       onLongPress?.(e.clientX, e.clientY);
-      triggerHaptic('medium');
+      haptics.medium();
     }, 500) as unknown as ReturnType<typeof setTimeout>;
   }, [onLongPress]);
 
@@ -212,10 +212,10 @@ longPressTimerRef.current = window.setTimeout(() => {
     if (swipeOffset < -SWIPE_THRESHOLD) {
       setSwipeOffset(-FULL_SWIPE);
       setShowSwipeActions(true);
-      triggerHaptic('light');
+      haptics.light();
     } else if (swipeOffset > SWIPE_THRESHOLD && unreadCount > 0) {
       onMarkRead?.();
-      triggerHaptic('light');
+      haptics.light();
       setSwipeOffset(0);
       setShowMarkRead(false);
     } else {
@@ -257,17 +257,17 @@ longPressTimerRef.current = window.setTimeout(() => {
         onMarkRead?.();
         break;
     }
-    triggerHaptic('light');
+    haptics.light();
   }, [onPinToggle, onArchiveToggle, onMuteToggle, onDelete, onMarkRead]);
 
   const handleJoinApprove = useCallback((fingerprint: string) => {
     onApproveJoin?.(fingerprint);
-    triggerHaptic('light');
+    haptics.light();
   }, [onApproveJoin]);
 
   const handleJoinReject = useCallback((fingerprint: string) => {
     onRejectJoin?.(fingerprint);
-    triggerHaptic('light');
+    haptics.light();
   }, [onRejectJoin]);
 
 const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement> | React.MouseEvent) => {
@@ -636,6 +636,6 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
       )}
     </div>
   );
-};
+});
 
 export default NovaChatItem;

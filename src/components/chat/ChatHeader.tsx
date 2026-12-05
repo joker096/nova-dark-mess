@@ -91,7 +91,7 @@ type ActionItem = {
   variant?: 'default' | 'danger';
 };
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
+export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
   onBack,
   onOpenProfile,
   profile,
@@ -269,7 +269,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             onClick={handleCloseSearch}
           />
 
-          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)] rounded-full px-3 py-1.5 flex items-center gap-1.5 min-w-0 relative transition-colors">
+          <div className="flex-1 bg-[var(--nova-surface-raised)]/60 focus-within:bg-[var(--nova-surface-raised)]/80 rounded-full px-3 py-1.5 flex items-center gap-1.5 min-w-0 relative transition-colors duration-200">
             <Search className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0 pointer-events-none" />
             <input
               ref={searchInputRef}
@@ -676,4 +676,4 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       )}
     </header>
   );
-};
+});

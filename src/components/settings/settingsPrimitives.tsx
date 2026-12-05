@@ -311,6 +311,22 @@ export const SettingsTile: React.FC<{
   </button>
 );
 
+export const SettingsRow: React.FC<{
+  label: string;
+  value?: ReactNode;
+  icon?: ReactNode;
+  badge?: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}> = ({ label, value, icon, badge, onClick, className = '' }) => (
+  <div className={`flex items-center gap-3 px-2 py-1.5 ${className}`.trim()} onClick={onClick}>
+    {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}
+    <span className="flex-1 text-sm">{label}</span>
+    {value !== undefined && value !== null && <span className="text-sm text-[var(--nova-text-muted)]">{value}</span>}
+    {badge}
+  </div>
+);
+
 export const InfoHint: React.FC<{ label: string; onClick?: () => void; className?: string }> = ({ label, onClick, className = '' }) => (
   <button
     type="button"

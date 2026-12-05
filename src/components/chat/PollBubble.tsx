@@ -9,7 +9,7 @@ interface PollBubbleProps {
   onRetractVote?: (pollId: string) => void;
 }
 
-export const PollBubble: React.FC<PollBubbleProps> = ({
+export const PollBubble: React.FC<PollBubbleProps> = React.memo(({
   poll,
   onVote,
   onRetractVote,
@@ -186,7 +186,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
       </div>
     </div>
   );
-};
+});
 
 
 

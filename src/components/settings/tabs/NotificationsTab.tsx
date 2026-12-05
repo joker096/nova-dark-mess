@@ -9,7 +9,6 @@ import {
 } from '../settingsPrimitives';
 import { Typography } from '../../../lib/ui';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
-import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import { IconBell as BellIcon, IconVolumeOff as VolumeXIcon, IconDeviceMobileVibration as VibrationIcon, IconMessage2 as MessageSquareIcon, IconUsers as UsersIcon, IconSpeakerphone as MegaphoneIcon, IconRobot as BotIcon, IconVolume2 as Volume2Icon, IconX as XIcon, IconUser as UserIcon } from '@tabler/icons-react';
 import { SOUND_IDS, SOUNDS, playSound, saveSoundId, loadSoundId, type SoundId } from '../../../lib/notifications/sounds';
 import { getMutedContacts, getPriorityContacts, setNotificationException, getNotificationExceptions, type NotificationLevel } from '../../../lib/notifications/notificationPrefs';

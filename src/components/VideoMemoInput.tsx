@@ -27,7 +27,7 @@ export interface VideoMemoInputProps {
 }
 
 export const VideoMemoInput = forwardRef<VideoMemoInputHandle, VideoMemoInputProps>(
-  ({ onSendVideoMemo, onScheduleVideoMemo, disabled = false }, ref) => {
+  ({ onSendVideoMemo, onScheduleVideoMemo, onActiveChange, disabled = false }, ref) => {
     const [isRecording, setIsRecording] = useState(false);
     const [isStarting, setIsStarting] = useState(false);
     const [_isPushToTalk, setIsPushToTalk] = useState(false);

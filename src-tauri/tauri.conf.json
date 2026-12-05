@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Nova Dark Messenger",
-  "version": "1.0.75",
+  "version": "1.0.80",
   "identifier": "com.messanger.e2e",
   "build": {
     "frontendDist": "../dist",
@@ -60,43 +60,11 @@
       "iOS": {
         "allowDowngrade": false
       }
-    },
-    "notification": {
-      "permissionRequestOnAppLaunch": false
-    },
-    "biometric": {
-      "android": {
-        "allowDeviceCredential": false
-      }
-    },
-    "tray-icon": {
-      "iconPath": "icons/tray-icon.png",
-      "iconAsTemplate": true,
-      "menu": [
-        { "id": "show", "label": "Show Nova", "accelerator": "CmdOrCtrl+Shift+N" },
-        { "id": "new_chat", "label": "New Chat", "accelerator": "CmdOrCtrl+N" },
-        { "id": "new_private_chat", "label": "New Private Chat", "accelerator": "CmdOrCtrl+Shift+N" },
-        { "id": "settings", "label": "Settings", "accelerator": "CmdOrCtrl+," },
-        { "type": "separator" },
-        { "id": "toggle_lock", "label": "Lock App", "accelerator": "CmdOrCtrl+L" },
-        { "id": "toggle_mute", "label": "Mute Notifications", "accelerator": "CmdOrCtrl+M" },
-        { "id": "toggle_disappearing", "label": "Enable Disappearing", "accelerator": "CmdOrCtrl+D" },
-        { "type": "separator" },
-        { "id": "quit", "label": "Quit Nova" }
-      ]
     }
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "msi",
-      "nsis",
-      "appimage",
-      "deb",
-      "rpm",
-      "app",
-      "ipa"
-    ],
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -120,7 +88,6 @@
       "icons/ios/AppIcon-512@2x.png"
     ],
     "resources": [
-      "models/*",
       "icons/tray-icon.png",
       "icons/tray-icon@2x.png"
     ],
@@ -147,33 +114,11 @@
     },
     "android": {
       "minSdkVersion": 24,
-      "debugApplicationIdSuffix": ".debug",
-      "permissions": [
-        "INTERNET",
-        "CAMERA",
-        "RECORD_AUDIO",
-        "MODIFY_AUDIO_SETTINGS",
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION",
-        "POST_NOTIFICATIONS",
-        "USE_BIOMETRIC",
-        "USE_FINGERPRINT",
-        "SYSTEM_ALERT_WINDOW",
-        "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-        "BIND_QUICK_SETTINGS_TILE"
-      ]
+      "debugApplicationIdSuffix": ".debug"
     },
     "iOS": {
       "minimumSystemVersion": "15.0",
-      "infoPlist": "gen/ios/NovaMessenger/Info.plist",
-      "entitlements": "gen/ios/NovaMessenger/NovaMessenger.entitlements",
-      "appStoreIcon": "icons/ios/AppIcon-512@2x.png",
-      "buildConfig": {
-        "CODE_SIGN_STYLE": "Automatic",
-        "DEVELOPMENT_TEAM": "",
-        "PROVISIONING_PROFILE_SPECIFIER": ""
-      }
+      "infoPlist": "gen/ios/NovaMessenger/Info.plist"
     }
   }
 }

@@ -1,10 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {IconArrowLeft as ArrowLeft, IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconBlur as Blur, IconBlurOff as BlurOff, IconPlayerRecord as Record, IconPlayerStop as StopRecording, IconX as Close, IconScreenShare as ScreenShare, IconScreenShareOff as ScreenShareOff} from '@tabler/icons-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {IconArrowLeft as ArrowLeft, IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconBlur as Blur, IconBlurOff as BlurOff, IconPlayerRecord as Record, IconPlayerStop as StopRecording, IconX as Close, IconScreenShare as ScreenShare, IconScreenShareOff as ScreenShareOff, IconHeart as Heart, IconHeartFilled as HeartFilled, IconTrophy as Trophy} from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
+
+declare global {
+  const documentPictureInPicture: any;
+}
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
 import { Typography } from '../lib/ui';
 import { buildCallRecordingStream, CallRecorder, downloadCallRecording } from '../lib/callRecording';
+import { haptics } from '../lib/ui/haptics';
 
 interface VideoCallOverlayProps {
   isOpen: boolean;
@@ -57,6 +62,9 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   hidesIp = false,
   qualityStats,
 }) => {
+  // Early return if not open - must be before any hooks to satisfy Rules of Hooks
+  if (!isOpen) return null;
+
   const { account } = useAccount();
   const { t } = useLanguage();
   const name = contactName || 'Contact';
@@ -78,6 +86,15 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const [showRecordingConsent, setShowRecordingConsent] = useState(false);
   const [recordingConsent, setRecordingConsent] = useState(false);
   const [recordingError, setRecordingError] = useState('');
+
+  // Phase 14: Swipe-up controls, PiP, Reactions
+  const [swipeStartY, setSwipeStartY] = useState<number | null>(null);
+  const [isSwiping, setIsSwiping] = useState(false);
+  const pipWindow = useRef<Window | null>(null);
+  const [isPipMode, setIsPipMode] = useState(false);
+  const [reactions, setReactions] = useState<{ emoji: string; x: number; y: number; id: number }[]>([]);
+  const [showReactionsPanel, setShowReactionsPanel] = useState(false);
+  const reactionIdRef = useRef(0);
 
   const isCameraOn = controlledCameraOn ?? internalCameraOn;
   const isMicOn = controlledMicOn ?? internalMicOn;
@@ -205,8 +222,6 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     };
   }, [isOpen, isMinimized]);
 
-  if (!isOpen) return null;
-
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
     const s = secs % 60;
@@ -257,6 +272,116 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     setBackgroundBlur(nextBlur);
     resetControlsTimeout();
   };
+
+  // Phase 14: Swipe-up gesture to show/hide controls
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    setSwipeStartY(e.touches[0].clientY);
+    setIsSwiping(false);
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (swipeStartY === null) return;
+    const deltaY = swipeStartY - e.touches[0].clientY;
+    if (deltaY > 20) {
+      setIsSwiping(true);
+      setShowControls(true);
+    } else if (deltaY < -50) {
+      // Swipe down to hide
+      setShowControls(false);
+    }
+  }, [swipeStartY]);
+
+  const handleTouchEnd = useCallback(() => {
+    setSwipeStartY(null);
+    setIsSwiping(false);
+  }, []);
+
+  // Phase 14: Picture-in-Picture (documentPictureInPicture API)
+  const togglePip = useCallback(async () => {
+    if (!documentPictureInPicture || isVoiceCall) return;
+
+    try {
+      if (isPipMode) {
+        // Exit PiP
+        pipWindow.current?.close();
+        setIsPipMode(false);
+        pipWindow.current = null;
+      } else {
+        // Enter PiP
+        const pip = await documentPictureInPicture.requestWindow({
+          width: 320,
+          height: 568,
+          disallowReturnToOpener: true,
+        });
+
+        pipWindow.current = pip;
+
+        // Clone the remote video to PiP window
+        const remoteVideo = remoteVideoRef.current;
+        if (remoteVideo) {
+          const pipVideo = pip.document.createElement('video');
+          pipVideo.srcObject = remoteVideo.srcObject;
+          pipVideo.autoPlay = true;
+          pipVideo.playsInline = true;
+          pipVideo.style.width = '100%';
+          pipVideo.style.height = '100%';
+          pipVideo.style.objectFit = 'cover';
+          pip.document.body.style.margin = '0';
+          pip.document.body.style.background = '#000';
+          pip.document.body.appendChild(pipVideo);
+
+          // Add basic styles
+          const style = pip.document.createElement('style');
+          style.textContent = `
+            body { margin: 0; background: #000; overflow: hidden; }
+            video { width: 100%; height: 100%; object-fit: cover; }
+          `;
+          pip.document.head.appendChild(style);
+        }
+
+        pip.addEventListener('pagehide', () => {
+          setIsPipMode(false);
+          pipWindow.current = null;
+        });
+
+        setIsPipMode(true);
+      }
+      haptics.light();
+    } catch (err) {
+      console.warn('PiP failed:', err);
+    }
+  }, [isPipMode, isVoiceCall, remoteStream]);
+
+  // Phase 14: Reactions
+  const REACTION_EMOJIS = ['❤️', '🔥', '😂', '😮', '👏', '🎉'];
+
+  const addReaction = useCallback((emoji: string, x: number, y: number) => {
+    const id = ++reactionIdRef.current;
+    setReactions((prev) => [...prev, { emoji, x, y, id }]);
+    haptics.medium();
+
+    // Auto-remove after animation
+    setTimeout(() => {
+      setReactions((prev) => prev.filter((r) => r.id !== id));
+    }, 2000);
+  }, []);
+
+  const handleDoubleClick = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (isVoiceCall) return;
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    addReaction('❤️', clientX, clientY);
+  }, [addReaction, isVoiceCall]);
+
+  const toggleReactionsPanel = useCallback(() => {
+    setShowReactionsPanel((prev) => !prev);
+    haptics.light();
+  }, []);
+
+  const handleReactionClick = useCallback((emoji: string) => {
+    // For panel click, show at center
+    addReaction(emoji, window.innerWidth / 2, window.innerHeight / 2);
+  }, [addReaction]);
 
   const handleToggleScreenShare = async () => {
     if (isScreenSharing) {
@@ -509,7 +634,13 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       )}
 
       {/* BACKGROUND / MAIN REMOTE VIDEO FEED */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div
+        className="absolute inset-0 overflow-hidden"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onDoubleClick={handleDoubleClick}
+      >
         {remoteStream && !isVoiceCall ? (
           <video
             ref={remoteVideoRef}
@@ -536,6 +667,21 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
         {/* Simulated subtle screen scanlines / high-tech overlay */}
         <div className="absolute inset-0 opacity-[0.025] pointer-events-none bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
+
+        {/* Reactions animations */}
+        {reactions.map((reaction) => (
+          <div
+            key={reaction.id}
+            className="absolute pointer-events-none animate-in fade-in zoom-in-150 duration-500 animate-out fade-out zoom-out-90 duration-500"
+            style={{
+              left: `${reaction.x}px`,
+              top: `${reaction.y}px`,
+              transform: 'translate(-50%, -50%)',
+            }}
+          >
+            <span className="text-5xl filter drop-shadow-lg">{reaction.emoji}</span>
+          </div>
+        ))}
 
         {/* Live Audio Reaction Wave Indicator on remote video */}
         {callStatus === 'connected' && (
@@ -626,24 +772,43 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
 
         {/* Right: Call Quality Indicators */}
         {callStatus === 'connected' && qualityStats && (
-          <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-primary)]/80 font-mono">
-            <Signal className="w-3 h-3 text-emerald-400" />
-            <span className="text-emerald-300">{Math.round(qualityStats.sendBitrateBps / 1000)} kbps ↑</span>
-            <span className="text-emerald-300">{Math.round(qualityStats.receiveBitrateBps / 1000)} kbps ↓</span>
-            {qualityStats.rttMs > 0 && (
-              <>
-                <span className="text-amber-300">{Math.round(qualityStats.rttMs)} ms RTT</span>
-                {(qualityStats.sendPacketLoss > 0.05 || qualityStats.receivePacketLoss > 0.05) && (
-                  <span className="text-red-400">Loss: {Math.max(qualityStats.sendPacketLoss, qualityStats.receivePacketLoss) * 100}%</span>
-                )}
-              </>
-            )}
+          <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-primary)]/80">
+            <div className="flex items-end gap-0.5 h-4 mr-1">
+              {[1, 2, 3, 4, 5].map((bar) => {
+                const rtt = qualityStats.rttMs;
+                const loss = Math.max(qualityStats.sendPacketLoss, qualityStats.receivePacketLoss);
+                let activeBars = 5;
+                if (rtt > 300 || loss > 0.1) activeBars = 2;
+                else if (rtt > 150 || loss > 0.05) activeBars = 3;
+                else if (rtt > 100) activeBars = 4;
+                const isActive = bar <= activeBars;
+                const color = activeBars >= 4 ? 'text-emerald-400' : activeBars >= 3 ? 'text-amber-400' : 'text-red-400';
+                return (
+                  <span
+                    key={bar}
+                    className={`w-1 rounded transition-all duration-200 ${isActive ? color : 'text-[var(--nova-text-primary)]/20'}`}
+                    style={{ height: `${4 + bar * 3}px` }}
+                  />
+                );
+              })}
+            </div>
+            <span className="font-mono text-xs">
+              {qualityStats.rttMs > 0 ? `${Math.round(qualityStats.rttMs)}ms` : 'HD'}
+            </span>
           </div>
         )}
         {callStatus === 'connected' && !qualityStats && (
           <div className="flex items-center gap-1.5 bg-[var(--nova-canvas)]/40 backdrop-blur-md border border-[var(--nova-border-color)] px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-primary)]/80">
-            <Signal className="w-3 h-3 text-emerald-400" />
-            <span className="font-mono nova-caption">{isVoiceCall ? 'HD Audio' : '1080p 60fps'}</span>
+            <div className="flex items-end gap-0.5 h-4 mr-1">
+              {[1, 2, 3, 4, 5].map((bar) => (
+                <span
+                  key={bar}
+                  className="w-1 rounded bg-emerald-400 transition-all duration-200"
+                  style={{ height: `${4 + bar * 3}px` }}
+                />
+              ))}
+            </div>
+            <span className="font-mono nova-caption">{isVoiceCall ? 'HD Audio' : '1080p'}</span>
           </div>
         )}
         {isRecording && (
@@ -660,6 +825,42 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
             {recordingError}
           </div>
         )}
+
+        {/* Right: PiP & Reactions Panel Toggle */}
+        <div className="flex items-center gap-1.5">
+          {!isVoiceCall && documentPictureInPicture && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                togglePip();
+              }}
+              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition active:scale-95 ${
+                isPipMode
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/40'
+                  : 'bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)]'
+              }`}
+              title={isPipMode ? t('settings.videoCall.exitPiP') : t('settings.videoCall.enterPiP')}
+            >
+              {isPipMode ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+            </button>
+          )}
+          {!isVoiceCall && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleReactionsPanel();
+              }}
+              className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition active:scale-95 ${
+                showReactionsPanel
+                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/40'
+                  : 'bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)]'
+              }`}
+              title={t('videoCall.reactions')}
+            >
+              <Heart className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* TOP RIGHT: SELF VIEW / PICTURE-IN-PICTURE (PIP) CAMERA */}
@@ -766,6 +967,25 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
                   : 'Connected • HD Audio & Video'}
           </p>
         </div>
+
+        {/* Reactions Panel */}
+        {!isVoiceCall && showReactionsPanel && (
+          <div className="bg-[var(--nova-canvas)]/90 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-2xl px-4 py-3 flex items-center gap-2 shadow-2xl shadow-black/80 animate-in slide-in-from-bottom-4 duration-200">
+            {REACTION_EMOJIS.map((emoji) => (
+              <button
+                key={emoji}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleReactionClick(emoji);
+                }}
+                className="w-11 h-11 rounded-full bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-2xl flex items-center justify-center transition active:scale-110"
+                title={emoji}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Floating Action Controls Dock */}
         <div className="bg-[var(--nova-canvas)]/90 border border-[var(--nova-border-color)] backdrop-blur-xl rounded-full px-4 py-2.5 flex items-center gap-3 shadow-2xl shadow-black/80">

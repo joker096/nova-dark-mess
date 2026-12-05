@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard } from '../lib/ui/download';
+import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
 import { IconCopy as Copy, IconShare as Share, IconX as X, IconCheck as Check, IconDownload as Download } from '@tabler/icons-react';
 
@@ -18,6 +19,7 @@ export const ContactInviteModal: React.FC<ContactInviteModalProps> = ({
   displayName,
 }) => {
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
+  const { t } = useLanguage();
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [qrError, setQrError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export const ContactInviteModal: React.FC<ContactInviteModalProps> = ({
 
   const handleCopy = async () => {
     const outcome = await copyTextToClipboard(inviteUrl);
-    if (outcome.success) {
+    if (outcome) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

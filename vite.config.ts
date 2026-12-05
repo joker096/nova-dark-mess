@@ -400,6 +400,11 @@ export default defineConfig(({ mode, command }) => {
             if (/src[\\/]hooks/.test(id)) {
               return 'hooks';
             }
+            // Security context is crypto-heavy; keep it in its own chunk so the
+            // rest of the context bundle (settings, language, bots) stays small.
+            if (/src[\\/]context[\\/]SecurityContext\.tsx/.test(id)) {
+              return 'context-security';
+            }
             // Context
             if (/src[\\/]context/.test(id)) {
               return 'context';
@@ -415,6 +420,8 @@ export default defineConfig(({ mode, command }) => {
         drop: ['console', 'debugger'],
         pure: ['console.log'],
       },
+      // Speed up builds: size reporting is duplicated by vite-plugin-compression.
+      reportCompressedSize: false,
       // Reduce chunk size warnings
       chunkSizeWarningLimit: 300,
     },
@@ -439,6 +446,32 @@ export default defineConfig(({ mode, command }) => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': { target: 'http://127.0.0.1:8080', changeOrigin: true },
+      },
+      // SPA fallback: serve index.html for all non-asset routes
+      fs: {
+        strict: false,
+      },
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          // Skip API routes, assets, and Vite internal requests
+          if (
+            req.url?.startsWith('/api') ||
+            req.url?.startsWith('/@') ||
+            req.url?.startsWith('/src') ||
+            req.url?.includes('.') ||
+            req.url?.startsWith('/node_modules') ||
+            req.url?.startsWith('/icons') ||
+            req.url?.startsWith('/fonts') ||
+            req.url?.startsWith('/manifest') ||
+            req.url?.startsWith('/robots') ||
+            req.url?.startsWith('/favicon')
+          ) {
+            return next();
+          }
+          // For all other routes (SPA routes), serve index.html
+          req.url = '/';
+          next();
+        });
       },
     },
     test: {

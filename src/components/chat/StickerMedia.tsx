@@ -19,7 +19,7 @@ interface StickerMediaProps {
  * to the static image and then to the emoji. Video stickers are always muted
  * and looped so they behave like a regular sticker in the picker and bubbles.
  */
-export const StickerMedia: React.FC<StickerMediaProps> = ({
+export const StickerMedia: React.FC<StickerMediaProps> = React.memo(({
   sticker,
   className = '',
   emojiClassName = '',
@@ -67,4 +67,4 @@ export const StickerMedia: React.FC<StickerMediaProps> = ({
       {sticker.emoji}
     </span>
   );
-};
+});

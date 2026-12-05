@@ -326,7 +326,9 @@ export interface ContactsState extends Record<string, unknown> {
 /** Settings state - matches SettingsContext */
 export interface SettingsState extends Record<string, unknown> {
   app: {
-    fontSize: 'small' | 'medium' | 'large';
+    fontSize: 'small' | 'medium' | 'large' | 'xlarge' | 'xxlarge';
+    highContrast: boolean;
+    dynamicType: boolean;
     appTheme: 'light' | 'dark' | 'system';
     chatColorTheme: 'default' | 'sapphire' | 'amethyst' | 'emerald';
     fabSide: 'left' | 'right';
@@ -481,6 +483,8 @@ export const createSettingsStore = () => createStateStore<SettingsState>({
   initialState: {
     app: {
       fontSize: 'medium',
+      highContrast: false,
+      dynamicType: true,
       appTheme: 'system',
       chatColorTheme: 'default',
       fabSide: 'right',
@@ -576,7 +580,7 @@ export const createIdentityStore = () => createStateStore<IdentityState>({
   persist: true,
 });
 
-export type Language = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'ja' | 'ko' | 'hi';
+export type Language = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'hi' | 'he' | 'fa' | 'bn' | 'hu' | 'cs' | 'sk' | 'ro' | 'el' | 'bg' | 'sl';
 
 export interface LanguageState extends Record<string, unknown> {
   language: Language;

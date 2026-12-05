@@ -1,5 +1,7 @@
 import { useContext } from 'react';
-import { SecurityContext, SecurityContextType } from '../context/SecurityContext';
+import { SecurityContext, type SecurityContextType } from '../context/SecurityContext';
+
+export { type SecurityContextType };
 
 export function useSecurity(): SecurityContextType {
   const context = useContext(SecurityContext);

@@ -89,7 +89,7 @@ src/components/ChatScreen.tsx           — double-tap ❤️, long-press (500ms
 src/components/ChatsScreen.tsx          — pull-to-refresh с реальным refresh logic
 src/components/SettingsModalTabbed.tsx  — 3 места w-11 h-11 → TOUCH_TARGET.base
 src/components/chat/ChatComposer.tsx    — 2 места w-10 h-10 → COMPOSER_BUTTON.base
-src/components/BottomNav.tsx            — 6 FAB кнопок + иконки табов + chevron + FolderPlus
+src/components/BottomNav.tsx            — 6 FAB кнопок + иконки табов + chevron + FolderPlus → TOUCH_TARGET.base, ICON_SIZE.base, ICON_SIZE.sm
 src/lib/ui/haptics.ts                   — расширен: iOS native API, success/warning/error/rigid/soft
 src/lib/ui/Ripple.tsx                   — создан: компонент + хук useRipple + CSS animation
 src/lib/ui/designTokens.ts              — создан: все токены дизайн-системы
@@ -104,6 +104,23 @@ src/components/ChatsScreen.tsx          — pull-to-refresh с реальным 
 src/components/chat/ChatMessageList.tsx — keyboard navigation (ArrowUp/Down, Home/End, PageUp/Down)
 src/components/VirtualizedList.tsx      — keyboard navigation support (ArrowUp/Down, Home/End, PageUp/Down)
 src/lib/accessibility/LiveRegion.tsx    — screen reader announcements (polite/assertive)
+src/components/StoryViewer.tsx          — swipe navigation (←/→) + haptics, pause indicator on progress bar
+src/components/StoryFeedWithAds.tsx     — pull-to-refresh (60px threshold, haptics, refresh indicator)
+src/components/StoryComposerModal.tsx   — preview modal with Edit → PhotoEditor, Use/Back actions + lazy PhotoEditor
+src/components/photo-editor/            — модульная архитектура: Context, Canvas, Toolbar, Header, StickerLayer, types
+src/components/MiniAppIframe.tsx        — skeleton loader + progress, error UI + retry, safe-area insets, visualViewport API
+src/components/VideoCallOverlay.tsx     — swipe-up controls + haptics, PiP (documentPictureInPicture), signal bars quality, reactions panel + double-tap ❤️
+src/components/SettingsModalTabbed.tsx  — Command Palette (⌘K) 60+ items, keyword search
+src/components/WallpaperSettingsModal.tsx — Live preview с 5 сообщениями, скролл, category tabs
+src/lib/ui/designTokens.ts              — COLOR, MOTION, TYPOGRAPHY токены
+.storybook/                             — main.ts, preview.tsx + 8 story файлов
+src/components/ProfileScreen.tsx        — lazy VideoCallOverlay
+src/components/AnonymousMessengerScreen.tsx — lazy VideoCallOverlay
+```
+
+### Требуют доработки 🔄
+```
+src/lib/ui/haptics.ts                   — протестировать на iOS устройствах
 ```
 
 ### Требуют доработки 🔄
@@ -128,6 +145,7 @@ src/lib/ui/haptics.ts                   — протестировать на iO
 | Double-tap reaction | <300ms, haptics.medium | ✅ onDoubleClick |
 | Long-press context menu | 500ms, haptics.heavy | ✅ 500ms timeout |
 | Pull-to-refresh | 60px threshold, haptics.light/medium | ✅ ChatsScreen |
+| Story swipe navigation | 60px threshold, haptics.light | ✅ StoryViewer |
 
 ### Фаза 6: Режимы отображения кнопок компоузера (P1) ✅ ВЫПОЛНЕНО
 
@@ -176,6 +194,68 @@ src/lib/ui/haptics.ts                   — протестировать на iO
 | 10.6 | Performance budget | ✅ (788.3 KiB startup) |
 
 ---
+
+### Фаза 11: Stories & Media UX (P1) 🔄 В ПРОЦЕССЕ
+
+| # | Компонент | Проблема | Решение | Статус |
+|---|-----------|----------|---------|--------|
+| 11.1 | StoryViewer | Нет свайп-навигации (←/→), только клавиатура | Добавлены `onTouchStart/Move/End` + haptic feedback | ✅ |
+| 11.2 | StoryViewer | Прогресс-бар не показывает паузу при тапе/свайпе | Визуальная индикация паузы (пульсация + accent color) | ✅ |
+| 11.3 | StoryFeedWithAds | Нет pull-to-refresh для ленты сторис | Добавлен pull-to-refresh (60px threshold, haptics, refresh indicator) | ✅ |
+| 11.4 | StoryComposerModal | Нет preview выбранного фото/видео перед отправкой | Добавлен preview модалка с кнопкой "Edit" → PhotoEditor + "Use" | ✅ |
+
+### Фаза 12: Photo Editor Polish (P1) ✅ ВЫПОЛНЕНО
+
+| # | Компонент | Проблема | Решение | Статус |
+|---|-----------|----------|---------|--------|
+| 12.1 | PhotoEditor.tsx | 973 строки — монолит, нет разделения на инструменты | Вынесены в `src/components/photo-editor/`: PhotoEditorContext, PhotoEditorCanvas, PhotoEditorToolbar, PhotoEditorHeader, PhotoEditorStickerLayer + типы | ✅ |
+| 12.2 | PhotoEditor.tsx | Нет undo/redo для отдельных действий | History stack в контексте (canvas snapshot + state) — работает через Ctrl+Z / Ctrl+Y | ✅ |
+| 12.3 | PhotoEditor.tsx | Тулбар не адаптивен на мобильном | Вертикальный тулбар справа, инструменты сворачиваются в панели | ✅ |
+| 12.4 | PhotoEditor.tsx | Нет зума/пана канваса | Wheel zoom (Ctrl+wheel) + pan (drag в select tool) — реализовано | ✅ |
+
+### Фаза 13: Mini Apps UX (P1) ✅ ВЫПОЛНЕНО
+
+| # | Компонент | Проблема | Решение | Статус |
+|---|-----------|----------|---------|--------|
+| 13.1 | MiniAppIframe.tsx | Нет индикатора загрузки (skeleton/spinner) | Skeleton loader с progress bar (0-90%) пока грузится iframe | ✅ |
+| 13.2 | MiniAppIframe.tsx | Нет обработки ошибок загрузки (404, CSP, network) | Error UI с иконкой + Retry кнопка + 30s timeout fallback | ✅ |
+| 13.3 | MiniAppIframe.tsx | Нет safe-area inset handling (notch, home indicator) | `env(safe-area-inset-*)` для header/footer padding | ✅ |
+| 13.4 | MiniAppIframe.tsx | Клавиатура не ресайзит iframe на iOS | `visualViewport` API listener → postMessage `viewport_changed` | ✅ |
+
+### Фаза 14: Video Calls Polish (P1) ✅ ВЫПОЛНЕНО
+
+| # | Компонент | Проблема | Решение | Статус |
+|---|-----------|----------|---------|--------|
+| 14.1 | VideoCallOverlay.tsx | Контроллы скрываются через таймаут — нет жеста swipe-up | Swipe-up на видео для показа контролов + haptic | ✅ |
+| 14.2 | VideoCallOverlay.tsx | Нет picture-in-picture (PiP) режим | `documentPictureInPicture` API + кнопка в тулбаре | ✅ |
+| 14.3 | VideoCallOverlay.tsx | Quality stats только в консоль, не в UI | Signal bars (5 bars) с цветом по RTT/loss + RTT в ms | ✅ |
+| 14.4 | VideoCallOverlay.tsx | Нет реакций/эмодзи во время звонка | Floating reactions panel (6 эмодзи) + double-tap ❤️ + анимации | ✅ |
+
+### Фаза 15: Settings & Onboarding (P2) ✅ ВЫПОЛНЕНО
+
+| # | Компонент | Проблема | Решение | Статус |
+|---|-----------|----------|---------|--------|
+| 15.1 | SettingsModalTabbed.tsx | 7 табов — долго искать, нет поиска | Command palette (⌘K) с 60+ командами, поиск по ключевым словам | ✅ |
+| 15.2 | OnboardingWizard.tsx | Нет прогресс-бара этапов | Уже реализован: progress bar + step counter + анимации сегментов | ✅ |
+| 15.3 | WallpaperSettingsModal.tsx | Нет превью обоев на фоне чатов | Live preview с 5 анимированными сообщениями, скролл, category tabs | ✅ |
+
+### Фаза 16: Design System v2 (P2) ✅ ВЫПОЛНЕНО
+
+| # | Улучшение | Детали | Статус |
+|---|-----------|--------|--------|
+| 16.1 | Color tokens | Семантические токены: `COLOR.canvas`, `COLOR.text`, `COLOR.border`, `COLOR.accent`, `COLOR.status`, `COLOR.interactive`, `COLOR.chat`, `COLOR.overlay` | ✅ |
+| 16.2 | Motion tokens | `MOTION.duration` (instant...slowest), `MOTION.easing` (standard, decelerate, accelerate, spring), `MOTION.presets` (fade, slide, zoom, modal, sheet, popover, micro-interactions) | ✅ |
+| 16.3 | Typography scale | `TYPOGRAPHY.scale` с `clamp()`: display, headline, title, body, caption, overline, button + utility classes | ✅ |
+| 16.4 | Component library (Storybook) | `.storybook/main.ts`, `.storybook/preview.tsx` + stories для: `NovaIconButton`, `Ripple`, `PhotoEditor`, `StoryViewer`, `SettingsModalTabbed`, `WallpaperSettingsModal`, `MiniAppIframe`, `VideoCallOverlay` | ✅ |
+
+### Фаза 17: Performance & Quality (P2) ✅ ВЫПОЛНЕНО
+
+| # | Задача | Метрика | Статус |
+|---|--------|---------|--------|
+| 17.1 | Bundle analysis | `vite-bundle-analyzer` — найдены heavy chunks: transformers.web (553kB), context (360kB), screen-chat (269kB), screen-channel (272kB), react-vendor (208kB) | ✅ |
+| 17.2 | Lazy loading | Code-split `PhotoEditor` (34.8kB), `VideoCallOverlay` (28.7kB) через `React.lazy` + `Suspense` в `StoryComposerModal`, `ProfileScreen`, `AnonymousMessengerScreen` | ✅ |
+| 17.3 | Virtualization | `VirtualizedList` в `ChatMessageList`, `StoryFeedWithAds` — уже использует `overscan: 5` | ✅ |
+| 17.4 | Accessibility audit | LiveRegion, focus trap, keyboard nav, ARIA labels, screen reader announcements — реализовано в фазах 3, 5 | ✅ |
 
 ---
 
@@ -295,5 +375,5 @@ announce(`${botId}: ${msg.text}`, 'polite');
 ---
 
 *Последнее обновление: 2026-12-04*
-*Выполнено: Фаза 1 (P0), Фаза 2 (Design Tokens), Фаза 3 (Gestures), Фаза 4 (Haptics/Pressed/Ripple/Focus/Badges), Фаза 3.5 (Pull-to-refresh), Фаза 5 (Accessibility), Фаза 6 (Режимы кнопок компоузера), Фаза 7 (z-index конфликты), Фаза 8 (Анимации переходов), Фаза 9 (Playwright тесты), Фаза 10 (Финальный аудит, Build, Performance), Production hardening (логгер, обработка ошибок, аналитика с consent)*
+*Выполнено: Фаза 1 (P0), Фаза 2 (Design Tokens), Фаза 3 (Gestures), Фаза 4 (Haptics/Pressed/Ripple/Focus/Badges), Фаза 3.5 (Pull-to-refresh), Фаза 5 (Accessibility), Фаза 6 (Режимы кнопок компоузера), Фаза 7 (z-index конфликты), Фаза 8 (Анимации переходов), Фаза 9 (Playwright тесты), Фаза 10 (Финальный аудит, Build, Performance), Production hardening (логгер, обработка ошибок, аналитика с consent), Фаза 11 (Stories & Media UX — все 4 подзадачи), Фаза 12 (Photo Editor модульная архитектура), Фаза 13 (Mini Apps UX — skeleton, error handling, safe-area, visualViewport), Фаза 14 (Video Calls Polish — swipe-up, PiP, quality bars, reactions), Фаза 15 (Settings & Onboarding — Command Palette, progress bar, live preview), Фаза 16 (Design System v2 — COLOR/MOTION/TYPOGRAPHY токены, Storybook с 8 компонентами), Фаза 17 (Performance & Quality — bundle analysis, lazy loading, virtualization, a11y)*
 *Осталось: iOS testing на реальных устройствах*

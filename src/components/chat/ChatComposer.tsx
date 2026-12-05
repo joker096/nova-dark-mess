@@ -22,6 +22,16 @@ import { MediaPreferences, loadMediaPreferences, resolveStickerSize, MEDIA_PREFE
 import { playSound, vibrate } from '../../lib/notifications/sounds';
 import { getDraft, setDraft, clearDraft } from '../../lib/messaging/drafts';
 import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../../lib/ui/composerSizes';
+import { ICON_SIZE } from '../../lib/ui/designTokens';
+
+// Extracted composer components
+import { SendOptionsSheet } from './composer/SendOptionsSheet';
+import { AttachmentMenu } from './composer/AttachmentMenu';
+import { SendButton } from './composer/SendButton';
+import { EmojiPicker } from './composer/EmojiPicker';
+import { VoiceVideoInputs } from './composer/VoiceVideoInputs';
+import { QuickRepliesPicker } from './composer/QuickRepliesPicker';
+import { ChecklistCreateModal } from './composer/ChecklistCreateModal';
 
 interface ChatComposerProps {
   chatId: string;
@@ -275,197 +285,71 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
     return () => window.removeEventListener(MEDIA_PREFERENCES_EVENT, onPreferences);
   }, []);
 
-  const sendOptionsMenu = showSendOptions && sendButtonRef.current && createPortal(
-    <div
-      className="fixed z-[80] bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-2xl px-1 py-1.5 shadow-xl shadow-black/80 animate-in fade-in-10 zoom-in-95 duration-150 min-w-[180px]"
-      style={{
-        bottom: sendButtonRef.current.getBoundingClientRect().bottom + 8,
-        left: sendButtonRef.current.getBoundingClientRect().left - 160,
-      }}
-      role="menu"
-      aria-label={t('chat.sendOptions')}
-    >
-      <button
-        role="menuitem"
-        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
-        onClick={() => {
-          setShowSendOptions(false);
-        }}
-      >
-        <VolumeX className="w-5 h-5 text-[var(--nova-text-secondary)]" />
-        <span>{t('chat.sendSilent')}</span>
-      </button>
-      <button
-        role="menuitem"
-        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
-        onClick={() => {
-          setShowSendOptions(false);
-        }}
-      >
-        <Clock className="w-5 h-5 text-[var(--nova-text-secondary)]" />
-        <span>{t('chat.scheduleSend')}</span>
-      </button>
-      <button
-        role="menuitem"
-        className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:bg-[var(--nova-overlay-strong)] transition cursor-pointer"
-        onClick={() => {
-          setShowSendOptions(false);
-        }}
-      >
-        <Eye className="w-5 h-5 text-[var(--nova-text-secondary)]" />
-        <span>{t('chat.viewOnce')}</span>
-      </button>
-    </div>,
-    document.body,
+  const sendOptionsMenu = showSendOptions && sendButtonRef.current && (
+    <SendOptionsSheet
+      isOpen={showSendOptions}
+      onClose={() => setShowSendOptions(false)}
+      position={{ bottom: sendButtonRef.current?.getBoundingClientRect().bottom + 8, left: sendButtonRef.current?.getBoundingClientRect().left - 160 }}
+      disappearAfter={disappearAfter}
+      setDisappearAfter={setDisappearAfter}
+      viewOnceMode={viewOnceMode}
+      setViewOnceMode={setViewOnceMode}
+      sendSilently={sendSilently}
+      setSendSilently={setSendSilently}
+      setIsScheduleModalOpen={setIsScheduleModalOpen}
+      t={tLocal}
+    />
   );
 
   return (
     <div className="chat-composer p-2 pt-0.5 space-y-1.5">
       {isAttachmentMenuOpen && (
-        <div
-          ref={attachmentMenuRef}
-          className="flex items-center gap-2 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/30 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto scrollbar-x"
-          style={{ zIndex: COMPOSER_ZINDEX.attachmentMenu }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setIsFileModalOpen(true);
-              setIsAttachmentMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-          >
-            <PaperclipIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span>{t('common.photo')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsLocationModalOpen(true);
-              setIsAttachmentMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-          >
-            <span role="img" aria-label={t('common.location')}>📍</span>
-            <span>{t('common.location')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsFileModalOpen(true);
-              setIsAttachmentMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-          >
-            <span role="img" aria-label={t('common.document')}>📄</span>
-            <span>{t('common.document')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsPollModalOpen(true);
-              setIsAttachmentMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-          >
-            <span role="img" aria-label={t('common.poll')}>📊</span>
-            <span>{t('common.poll')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsEmojiPickerOpen(false);
-              setIsStickerDrawerOpen(true);
-              setIsAttachmentMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-          >
-            <MoodSmile className="w-3.5 h-3.5 text-purple-400" />
-            <span>{t('stickers.title', { defaultValue: 'Stickers' })}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              voiceMemoRef.current?.startRecording();
-              setIsAttachmentMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-          >
-            <MicIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span>{t('common.voiceMemo')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setShowVideoMemo(true);
-              setIsAttachmentMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer text-xs font-semibold shrink-0 active:scale-95 border border-[var(--nova-border-subtle)]"
-          >
-            <VideoIcon className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-            <span>{t('videoMemo')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAttachmentMenuOpen(false)}
-            className="p-1.5 rounded-xl text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
-            aria-label={t('common.close')}
-            title={t('common.close')}
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <AttachmentMenu
+          isOpen={isAttachmentMenuOpen}
+          onClose={() => setIsAttachmentMenuOpen(false)}
+          onAttachItem={(type) => {
+            switch (type) {
+              case 'photo': setIsFileModalOpen(true); break;
+              case 'location': setIsLocationModalOpen(true); break;
+              case 'document': setIsFileModalOpen(true); break;
+              case 'poll': setIsPollModalOpen(true); break;
+              case 'stickers': setIsStickerDrawerOpen(true); setIsEmojiPickerOpen(false); break;
+              case 'video': setShowVideoMemo(true); break;
+              case 'voice': voiceMemoRef.current?.startRecording(); break;
+            }
+            setIsAttachmentMenuOpen(false);
+          }}
+          isFileModalOpen={isFileModalOpen}
+          stagedAttachment={stagedAttachment}
+          t={tLocal}
+        />
       )}
 
       {smartReplySuggestions.length > 0 && (
-        <div
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar animate-in fade-in slide-in-from-bottom-1 duration-150"
-          data-testid="smart-replies"
-        >
-          {smartReplySuggestions.map((reply) => (
-            <button
-              key={reply}
-              type="button"
-              onClick={() => handleSendSmartReply(reply)}
-              className="shrink-0 rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-3 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-text-primary)] active:scale-95"
-            >
-              {reply}
-            </button>
-          ))}
-        </div>
+        <SmartRepliesBar
+          suggestions={smartReplySuggestions}
+          onSelect={handleSendSmartReply}
+          t={tLocal}
+        />
       )}
 
       {isEmojiPickerOpen && (
-        <div
-          ref={emojiBarRef}
-          className="flex items-center gap-1.5 p-2 bg-[var(--nova-surface)]/95 backdrop-blur-xl border border-[var(--nova-border-subtle)] rounded-2xl shadow-2xl animate-in slide-in-from-bottom-2 duration-150 overflow-x-auto no-scrollbar"
-          data-testid="emoji-bar"
-          style={{ zIndex: COMPOSER_ZINDEX.emojiPicker }}
-        >
-          <span className="nova-caption text-[var(--nova-text-muted)] font-semibold px-1 shrink-0">{t('message.insert')}</span>
-          {['😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏'].map((emoji) => (
-            <button
-              key={emoji}
-              type="button"
-              onClick={() => {
-                setInputText((prev) => prev + emoji);
-                mainInputRef.current?.focus();
-              }}
-              className="text-lg p-1 rounded-xl hover:bg-[var(--nova-overlay-medium)] hover:scale-125 transition active:scale-90 cursor-pointer shrink-0"
-              title={`Insert ${emoji}`}
-            >
-              {emoji}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setIsEmojiPickerOpen(false)}
-            className="p-1 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition ml-auto shrink-0"
-            aria-label={t('a11y.closeEmojiPicker')}
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <EmojiPicker
+          isOpen={isEmojiPickerOpen}
+          onClose={() => setIsEmojiPickerOpen(false)}
+          onSelectEmoji={(emoji) => {
+            setInputText((prev) => prev + emoji);
+            mainInputRef.current?.focus();
+          }}
+          onInsertStickerText={(sticker) => {
+            const snippet = `${sticker.emoji} ${sticker.name}`;
+            setInputText((prev) => (prev.trim() ? `${prev} ${snippet}` : snippet));
+            setIsStickerDrawerOpen(false);
+            setIsEmojiPickerOpen(false);
+            mainInputRef.current?.focus();
+          }}
+          t={tLocal}
+        />
       )}
 
       <StickerPickerDrawer
@@ -545,7 +429,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             aria-label={t('a11y.removeAttachment')}
             title={t('a11y.removeAttachment')}
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="${ICON_SIZE.base}" />
           </button>
         </div>
       )}
@@ -564,7 +448,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           aria-haspopup="menu"
           aria-expanded={isSendOptionsOpen}
         >
-          <Clock className="w-4 h-4" />
+          <Clock className="${ICON_SIZE.sm}" />
           {(disappearAfter > 0 || viewOnceMode) && (
             <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] shadow" />
           )}
@@ -585,10 +469,10 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
           aria-label={t('common.attach')}
           title={t('common.attach')}
         >
-          <PaperclipIcon className="w-4 h-4" />
+          <PaperclipIcon className="${ICON_SIZE.sm}" />
         </button>
 
-        <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)]/50 rounded-2xl pl-3 pr-1.5 py-1 flex items-center transition min-w-0">
+        <div className="flex-1 bg-[var(--nova-surface-raised)]/60 focus-within:bg-[var(--nova-surface-raised)]/80 rounded-2xl pl-3 pr-1.5 py-1 flex items-center transition min-w-0 duration-200">
           <ChatTextInput
             ref={mainInputRef}
             resetKey={chatId}
@@ -623,44 +507,47 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             aria-label={t('common.react')}
             title={t('common.react')}
           >
-            <MoodSmile className="w-4 h-4" />
+            <MoodSmile className="${ICON_SIZE.sm}" />
           </button>
         </div>
 
-        {hasContent ? (
-          <div className="relative shrink-0">
-            {scheduledMessages.length > 0 && (
-              <span
-                className="absolute -top-1.5 -left-1 z-10 w-4 h-4 rounded-full bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] nova-caption font-bold flex items-center justify-center shadow-md"
-                title={`${scheduledMessages.length} scheduled`}
-              >
-                {scheduledMessages.length}
-              </span>
+{hasContent ? (
+          <>
+            <SendButton
+              hasContent={hasContent}
+              onSend={handleSend}
+              onOpenOptions={openSendOptions}
+              isSendOptionsOpen={isSendOptionsOpen}
+              sendOptionsPosition={sendOptionsPosition}
+              sendOptionsAnchorRef={sendOptionsAnchorRef}
+              sendOptionsPanelRef={sendOptionsPanelRef}
+              handleSendPointerDown={handleSendPointerDown}
+              handleSendPointerUp={handleSendPointerUp}
+              handleSendPointerCancel={handleSendPointerCancel}
+              sendLongPressTimerRef={sendLongPressTimerRef}
+              isSendLongPressTriggeredRef={isSendLongPressTriggeredRef}
+              triggerPinnedToast={triggerPinnedToast}
+              setInputText={setInputText}
+              setHasInputText={setHasInputText}
+              inputTextRef={inputTextRef}
+              t={tLocal}
+            />
+            {isSendOptionsOpen && (
+              <SendOptionsSheet
+                isOpen={isSendOptionsOpen}
+                onClose={() => setIsSendOptionsOpen(false)}
+                position={sendOptionsPosition}
+                disappearAfter={disappearAfter}
+                setDisappearAfter={setDisappearAfter}
+                viewOnceMode={viewOnceMode}
+                setViewOnceMode={setViewOnceMode}
+                sendSilently={sendSilently}
+                setSendSilently={setSendSilently}
+                setIsScheduleModalOpen={setIsScheduleModalOpen}
+                t={tLocal}
+              />
             )}
-            <button
-              type="button"
-              ref={sendButtonRef}
-              onPointerDown={handleSendPointerDown}
-              onPointerUp={handleSendPointerUp}
-              onPointerLeave={handleSendPointerCancel}
-              onPointerCancel={handleSendPointerCancel}
-              onClick={(e) => {
-                if (e.detail === 0) handleSend();
-                else openSendOptions(e.currentTarget);
-              }}
-              style={{ touchAction: 'manipulation' }}
-              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
-              title={t('common.send')}
-              aria-label={t('common.send')}
-              aria-haspopup="menu"
-              aria-expanded={isSendOptionsOpen}
-            >
-              <SendIcon className="w-4 h-4 ml-0.5" />
-              <div className="absolute -top-7 right-0 bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] nova-caption px-2 py-0.5 rounded-full border border-[var(--nova-border-subtle)] opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none shadow-md">
-                {t('chat.sendOptions.hold')}
-              </div>
-            </button>
-          </div>
+          </>
         ) : (
           <>
             <VoiceMemoInput
@@ -674,233 +561,54 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               }}
               disabled={false}
             />
-            {showVideoMemo && (
-              <VideoMemoInput
-                ref={videoMemoRef}
-                onSendVideoMemo={(note) => {
-                  setRecordedVideoNote(note);
-                  setIsScheduleModalOpen(true);
-                  setShowVideoMemo(false);
-                }}
-                onScheduleVideoMemo={(note) => {
-                  setRecordedVideoNote(note);
-                  setIsScheduleModalOpen(true);
-                  setShowVideoMemo(false);
-                }}
-                disabled={false}
-              />
-            )}
-            {showVideoMessage && (
-              <VideoMessageInput
-                ref={videoMessageInputRef}
-                onSendVideoMessage={(videoMessage) => {
-                  onSendVideoMessage(videoMessage);
-                  setShowVideoMessage(false);
-                }}
-                onScheduleVideoMessage={(videoMessage) => {
-                  setRecordedVideoMessage(videoMessage);
-                  setIsScheduleModalOpen(true);
-                  setShowVideoMessage(false);
-                }}
-                disabled={false}
-              />
-            )}
+            <VoiceVideoInputs
+              showVideoMemo={showVideoMemo}
+              setShowVideoMemo={setShowVideoMemo}
+              showVideoMessage={showVideoMessage}
+              setShowVideoMessage={setShowVideoMessage}
+              voiceMemoRef={voiceMemoRef}
+              videoMemoRef={videoMemoRef}
+              videoMessageInputRef={videoMessageInputRef}
+              onSendVoiceMemo={(note) => {
+                // This would be handled by parent
+              }}
+              onScheduleVoiceMemo={(note) => {
+                setRecordedVoiceNote(note);
+                setIsScheduleModalOpen(true);
+              }}
+              onSendVideoMemo={(note) => {
+                setRecordedVideoNote(note);
+                setIsScheduleModalOpen(true);
+                setShowVideoMemo(false);
+              }}
+              onScheduleVideoMemo={(note) => {
+                setRecordedVideoNote(note);
+                setIsScheduleModalOpen(true);
+                setShowVideoMemo(false);
+              }}
+              onSendVideoMessage={(videoMessage) => {
+                onSendVideoMessage(videoMessage);
+                setShowVideoMessage(false);
+              }}
+              onScheduleVideoMessage={(videoMessage) => {
+                setRecordedVideoMessage(videoMessage);
+                setIsScheduleModalOpen(true);
+                setShowVideoMessage(false);
+              }}
+              recordedVoiceNote={recordedVoiceNote}
+              setRecordedVoiceNote={setRecordedVoiceNote}
+              recordedVideoNote={recordedVideoNote}
+              setRecordedVideoNote={setRecordedVideoNote}
+              recordedVideoMessage={recordedVideoMessage}
+              setRecordedVideoMessage={setRecordedVideoMessage}
+              isScheduleModalOpen={isScheduleModalOpen}
+              setIsScheduleModalOpen={setIsScheduleModalOpen}
+              disabled={false}
+            />
           </>
         )}
 
-        {isSendOptionsOpen &&
-          createPortal(
-            <>
-              <div className="fixed inset-0" style={{ zIndex: COMPOSER_ZINDEX.sendOptionsBackdrop }} onClick={() => setIsSendOptionsOpen(false)} />
-              <div
-                ref={sendOptionsPanelRef}
-                role="menu"
-                aria-label={t('chat.sendOptions.title')}
-                style={{
-                  top: sendOptionsPosition?.top,
-                  bottom: sendOptionsPosition?.bottom,
-                  left: sendOptionsPosition?.left ?? 8,
-                  zIndex: COMPOSER_ZINDEX.sendOptionsPanel,
-                }}
-                className="fixed w-64 overflow-hidden rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/98 shadow-2xl shadow-black/80 backdrop-blur-xl animate-in fade-in slide-in-from-bottom-1 duration-150"
-              >
-                <div className="border-b border-[var(--nova-border-subtle)] px-3 py-2 nova-caption font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">
-                  {t('chat.sendOptions.title')}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSendSilently((prev) => !prev);
-                    triggerPinnedToast(sendSilently ? t('chat.sendOptions.silentOff') : t('chat.sendOptions.silentOn'));
-                    setIsSendOptionsOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between gap-2.5 px-3 py-3 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer min-h-[44px]"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <VolumeX className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
-                    <span>{t('chat.sendOptions.silent')}</span>
-                  </span>
-                  {sendSilently && <Check className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSendOptionsOpen(false);
-                    setIsScheduleModalOpen(true);
-                  }}
-                  className="flex w-full items-center gap-2.5 px-3 py-3 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer min-h-[44px]"
-                >
-                  <Clock className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
-                  <span>{t('chat.sendOptions.schedule')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setViewOnceMode((prev) => !prev);
-                    setIsSendOptionsOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between gap-2.5 px-3 py-3 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer min-h-[44px]"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Eye className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />
-                    <span>{t('chat.sendOptions.viewOnce')}</span>
-                  </span>
-                  {viewOnceMode && <Check className="h-3.5 w-3.5 text-[var(--nova-accent-color)]" />}
-                </button>
-                <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-                <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-                  {t('chat.sendOptions.disappearing')}
-                </div>
-                <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
-                  {[
-                    { value: 0, label: t('chat.sendOptions.off') },
-                    { value: 5, label: t('chat.sendOptions.seconds', { defaultValue: '5 seconds' }) },
-                    { value: 10, label: t('chat.sendOptions.seconds', { defaultValue: '10 seconds' }) },
-                    { value: 30, label: t('chat.sendOptions.seconds', { defaultValue: '30 seconds' }) },
-                    { value: 60, label: t('chat.sendOptions.minute') },
-                  ].map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => {
-                        setDisappearAfter(option.value);
-                        setIsSendOptionsOpen(false);
-                      }}
-                      aria-pressed={disappearAfter === option.value}
-                      className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center ${
-                        disappearAfter === option.value
-                          ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
-                          : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-              <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-                {t('chat.sendOptions.effects')}
-              </div>
-              <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
-                {[
-                  { value: null, label: t('chat.sendOptions.off'), icon: <X className="h-3.5 w-3.5" /> },
-                  { value: 'confetti', label: t('chat.sendOptions.confetti'), icon: <Sparkles className="h-3.5 w-3.5" /> },
-                  { value: 'hearts', label: t('chat.sendOptions.hearts'), icon: <Heart className="h-3.5 w-3.5" /> },
-                  { value: 'explode', label: t('chat.sendOptions.explode'), icon: <Fire className="h-3.5 w-3.5" /> },
-                  { value: 'love', label: t('chat.sendOptions.love'), icon: <Magic className="h-3.5 w-3.5" /> },
-                ].map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => {
-                      setMessageEffect(option.value);
-                      setIsSendOptionsOpen(false);
-                    }}
-                    aria-pressed={messageEffect === option.value}
-                    className={`rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 ${
-                      messageEffect === option.value
-                        ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)]'
-                        : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
-                    }`}
-                  >
-                    {option.icon}
-                    <span>{option.label}</span>
-                  </button>
-                ))}
-              </div>
-
-            <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-            <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-              {t('chat.sendOptions.checklist', { defaultValue: 'Checklist' })}
-            </div>
-            <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsChecklistModalOpen(true);
-                  setIsSendOptionsOpen(false);
-                }}
-                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
-              >
-                <ListCheck className="h-3.5 w-3.5" />
-                <span>{t('chat.sendOptions.createChecklist', { defaultValue: 'Create Checklist' })}</span>
-              </button>
-            </div>
-
-            <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-            <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-              {t('chat.sendOptions.media', { defaultValue: 'Media' })}
-            </div>
-            <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowVideoMessage(true);
-                  setIsSendOptionsOpen(false);
-                }}
-                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
-              >
-                <VideoIcon className="h-3.5 w-3.5" />
-                <span>{t('chat.sendOptions.videoMessage', { defaultValue: 'Video Message' })}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  // Open AI Assistant via parent ChatScreen
-                  window.dispatchEvent(new CustomEvent('open-ai-assistant'));
-                  setIsSendOptionsOpen(false);
-                }}
-                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{t('aiAssistant.title')}</span>
-              </button>
-            </div>
-
-            <div className="my-1 h-px bg-[var(--nova-overlay-medium)]" role="separator" />
-            <div className="px-3 py-1 nova-caption font-semibold uppercase tracking-wider text-[var(--nova-text-muted)]">
-              {t('chat.sendOptions.quickReplies', { defaultValue: 'Quick Replies' })}
-            </div>
-            <div className="flex flex-wrap gap-1.5 px-3 pb-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsQuickRepliesOpen(true);
-                  setIsSendOptionsOpen(false);
-                }}
-                className="rounded-full px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
-              >
-                <IconClipboardText className="h-3.5 w-3.5" />
-                <span>{t('chat.sendOptions.quickReplies', { defaultValue: 'Quick Replies' })}</span>
-              </button>
-            </div>
-            </>,
-            document.body,
-          )}
-
-          {isChecklistModalOpen && (
+{isChecklistModalOpen && (
             <ChecklistCreateModal
               onClose={() => setIsChecklistModalOpen(false)}
               onCreate={(checklist) => {
@@ -931,7 +639,6 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             />
           )}
         </div>
-    </div>
   );
 }
 

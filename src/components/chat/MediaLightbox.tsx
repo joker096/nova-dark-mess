@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconZoomOut as ZoomOut, IconZoomIn as ZoomIn, IconDownload as Download, IconX as X } from '@tabler/icons-react';
 
-import { isVideoMediaUrl } from '../../components/ChatScreen';
+import { isVideoMediaUrl } from '../../lib/ui/mediaUtils';
 import { TFunction } from 'i18next';
 
 interface MediaLightboxProps {

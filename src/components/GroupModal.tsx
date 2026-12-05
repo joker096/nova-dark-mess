@@ -48,6 +48,13 @@ import {
   type GroupTopic
 } from '../lib/social/groupTopics';
 
+// Extracted tab components
+import { GroupCreateTab } from './group/GroupCreateTab';
+import { GroupManageTab } from './group/GroupManageTab';
+import { GroupMembersTab } from './group/GroupMembersTab';
+import { GroupAdminLogTab } from './group/GroupAdminLogTab';
+import { GroupTopicsTab } from './group/GroupTopicsTab';
+
 interface GroupMember {
   memberId: string;
   queueId: string;
