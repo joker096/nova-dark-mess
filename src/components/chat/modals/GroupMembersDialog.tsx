@@ -90,7 +90,7 @@ export const GroupMembersDialog: React.FC<GroupMembersDialogProps> = ({
             </span>
             {pendingJoinRequests.map((request) => (
               <div key={request.fingerprint} className="flex items-center gap-2">
-                <span className="flex-1 min-w-0 truncate text-xs text-[var(--nova-text-primary)] font-mono">
+<span className="flex-1 min-w-0 truncate text-xs text-[var(--nova-text-primary)]">
                   {request.name || request.fingerprint}
                 </span>
                 <button
@@ -125,7 +125,7 @@ export const GroupMembersDialog: React.FC<GroupMembersDialogProps> = ({
                 key={member}
                 className="flex items-center gap-2 px-4 py-2.5 border-b border-[var(--nova-border-subtle)] last:border-0"
               >
-                <span className="flex-1 min-w-0 truncate text-xs text-[var(--nova-text-primary)] font-mono">
+<span className="flex-1 min-w-0 truncate text-xs text-[var(--nova-text-primary)]">
                   {member}
                 </span>
                 <span

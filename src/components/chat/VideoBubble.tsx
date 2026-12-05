@@ -59,7 +59,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
     const isRead = status === 'read';
     return (
       <span
-        className="flex items-center gap-1.5 nova-caption font-mono select-none"
+        className="flex items-center gap-1.5 nova-caption select-none"
         title={
           isError
             ? t('common.failed')
@@ -182,7 +182,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
             <span className="nova-caption">{t('message.reply')}</span>
           </button>
           <div className="flex items-center gap-1.5">
-            <span className="nova-caption text-[var(--nova-text-secondary)] font-mono">{displayTime}</span>
+            <span className="nova-caption text-[var(--nova-text-secondary)]">{displayTime}</span>
             {renderMessageStatus()}
           </div>
         </div>
@@ -214,7 +214,7 @@ export const VideoBubble: React.FC<VideoBubbleProps> = ({
               </button>
             )}
           </div>
-          <span className="nova-caption text-[var(--nova-text-muted)] font-mono">{displayTime}</span>
+          <span className="nova-caption text-[var(--nova-text-muted)]">{displayTime}</span>
         </div>
       )}
     </div>

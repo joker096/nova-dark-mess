@@ -449,7 +449,7 @@ const handleSelectionToggle = useCallback((e: React.ChangeEvent<HTMLInputElement
     >
       {joinRequests.slice(0, 3).map((request) => (
         <div key={request.fingerprint} className="flex items-center gap-1.5">
-          <span className="flex-1 min-w-0 truncate text-xs font-mono text-amber-200/80">
+          <span className="flex-1 min-w-0 truncate text-xs text-amber-200/80">
             {request.name || request.fingerprint}
           </span>
           <button

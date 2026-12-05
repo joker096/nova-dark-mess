@@ -58,7 +58,7 @@ export const StickerBubble: React.FC<StickerBubbleProps> = ({
         />
       </div>
       <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md nova-caption text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-        <span className="font-mono">{msg.time}</span>
+        <span>{msg.time}</span>
         {isMe && (
           <>
             {msg.isRead ? (

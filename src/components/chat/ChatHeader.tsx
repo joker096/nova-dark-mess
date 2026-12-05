@@ -312,7 +312,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
 
             {/* Match counter badge */}
             {searchQuery.trim() && (
-              <span className="nova-caption font-mono px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] shrink-0 font-semibold whitespace-nowrap">
+              <span className="nova-caption px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] shrink-0 font-semibold whitespace-nowrap">
                 {matchingMessages.length > 0
                   ? `${activeMatchIndex + 1}/${matchingMessages.length}`
                   : '0/0'}
@@ -491,7 +491,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
                   <span>{t('chat.tabGallery')}</span>
-                  <span className="nova-caption opacity-80 font-mono">({sharedMediaCount})</span>
+                  <span className="nova-caption opacity-80">({sharedMediaCount})</span>
                 </button>
               </div>
             </div>

@@ -165,7 +165,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               className="flex-1 h-1.5 appearance-none bg-[var(--nova-border-subtle)] rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--nova-accent-color)] [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[var(--nova-accent-color)]"
             />
             <div className="flex items-center gap-2 shrink-0">
-              <span className="nova-caption font-mono tabular-nums text-[var(--nova-text-muted)]">{formatTime(currentTime)} / {formatTime(duration)}</span>
+              <span className="nova-caption tabular-nums text-[var(--nova-text-muted)]">{formatTime(currentTime)} / {formatTime(duration)}</span>
               <NovaIconButton
                 onClick={handleDownload}
                 label={t('voiceNote.download')}
@@ -186,7 +186,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l6 6.5-6 6.5z" /></svg>
             </button>
             {voiceNote?.duration && (
-              <span className="nova-caption text-[var(--nova-text-muted)] font-mono">
+              <span className="nova-caption text-[var(--nova-text-muted)]">
                 {t('voiceNote.duration', { duration: voiceNote.duration })}
               )}
             )}
@@ -239,7 +239,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
           </button>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className={`nova-caption ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'} font-mono`}>{msg.time}</span>
+          <span className={`nova-caption ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'}`}>{msg.time}</span>
           {isMe && (
             <>
               {msg.isRead ? (

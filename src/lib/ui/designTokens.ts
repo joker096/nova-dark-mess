@@ -415,9 +415,9 @@ export const MOTION = {
 export const TYPOGRAPHY = {
   // Font families
   fontFamily: {
-    sans: 'var(--font-sans, "Inter", system-ui, -apple-system, sans-serif)',
-    mono: 'var(--font-mono, "JetBrains Mono", "Fira Code", monospace)',
-    display: 'var(--font-display, "Inter", system-ui, sans-serif)',
+    sans: 'var(--font-sans)',
+    mono: 'var(--font-mono)',
+    display: 'var(--font-display)',
   },
 
   // Font weights

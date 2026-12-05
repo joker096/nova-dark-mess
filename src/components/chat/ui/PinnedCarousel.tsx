@@ -53,7 +53,7 @@ export const PinnedCarousel: React.FC<PinnedCarouselProps> = ({
             <span className="text-xs font-bold text-[var(--nova-text-primary)] tracking-wide">
               {t('chat.pinnedMessages', { defaultValue: 'Pinned Messages' })}
             </span>
-            <span className="nova-caption text-[var(--nova-text-muted)] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] font-mono">
+            <span className="nova-caption text-[var(--nova-text-muted)] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)]">
               {currentPinIndex + 1}/{pinnedMessages.length}
             </span>
           </div>

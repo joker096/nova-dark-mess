@@ -107,7 +107,7 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
                         {t('gift.premiumNote')}
                       </div>
                     </div>
-                    <span className="font-mono text-xs font-semibold">
+                    <span className="nova-caption font-semibold">
                       ${plan.priceUsd.toFixed(2)}
                     </span>
                   </button>

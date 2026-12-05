@@ -62,7 +62,7 @@ export const GiftBubble: React.FC<GiftBubbleProps> = React.memo(({ gift, isMine,
       )}
 
       <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--nova-border-subtle)] pt-2">
-        <span className="flex items-center gap-1 font-mono nova-caption text-[var(--nova-text-muted)]">
+        <span className="flex items-center gap-1 nova-caption text-[var(--nova-text-muted)]">
           <Lock className="h-2.5 w-2.5" />
           {claimed ? t('gift.claimed') : maskGiftCode(gift.code)}
         </span>

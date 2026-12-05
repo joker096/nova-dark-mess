@@ -288,7 +288,7 @@ export const GiftShelf: React.FC<GiftShelfProps> = ({
                 {selectedGift.claimedAt && (
                   <div className="flex items-center justify-between p-3 rounded-xl bg-white/5">
                     <span className="text-white/60 text-sm">{t('gift.giftClaimedAt', { defaultValue: 'Claimed' })}</span>
-                    <span className="text-white font-mono text-sm">
+                    <span className="text-white font-semibold text-sm">
                       {new Date(selectedGift.claimedAt).toLocaleDateString()}
                     </span>
                   </div>

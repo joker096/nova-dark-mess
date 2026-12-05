@@ -134,7 +134,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = React
             {isClaimed ? (
               <>
                 <Lock className="h-3 w-3 flex-shrink-0" />
-                <span className="font-mono nova-caption truncate">
+<span className="nova-caption truncate">
                   {isOwned ? gift.code : t('collectibleGift.claimedByOther', { defaultValue: 'Claimed' })}
                 </span>
               </>

@@ -192,7 +192,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
               className="bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)]"
             />
             <div className="flex-1 flex items-center gap-2">
-              <span className="nova-caption text-white/80 font-mono shrink-0">{formatTime(currentTime)}</span>
+              <span className="nova-caption text-white/80 shrink-0">{formatTime(currentTime)}</span>
               <input
                 type="range"
                 min={0}
@@ -201,7 +201,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
                 onChange={handleSeek}
                 className="flex-1 h-1.5 appearance-none bg-white/30 rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--nova-accent-color)] [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[var(--nova-accent-color)]"
               />
-              <span className="nova-caption text-white/80 font-mono shrink-0">{formatTime(duration)}</span>
+              <span className="nova-caption text-white/80 shrink-0">{formatTime(duration)}</span>
             </div>
           </div>
         </div>
@@ -243,7 +243,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
           </button>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className={`nova-caption ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'} font-mono`}>{msg.time}</span>
+          <span className={`nova-caption ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'}`}>{msg.time}</span>
           {isMe && (
             <>
               {msg.isRead ? (

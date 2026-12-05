@@ -53,7 +53,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                     style={{ width: totalVotes > 0 ? `${(option.votes / totalVotes) * 100}%` : '0%' }}
                   />
                 </div>
-                <span className="nova-caption font-mono tabular-nums text-[var(--nova-text-muted)] shrink-0">
+                <span className="nova-caption tabular-nums text-[var(--nova-text-muted)] shrink-0">
                   {option.votes} {t('poll.votes', { count: option.votes })}
                   {totalVotes > 0 && (
                     <span className="text-[var(--nova-text-tertiary)]">({((option.votes / totalVotes) * 100).toFixed(0)}%)</span>

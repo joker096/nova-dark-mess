@@ -207,7 +207,7 @@ export const TextMessageBubble: React.FC<TextMessageBubbleProps> = ({
           </button>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className={`nova-caption ${theme.textMuted} font-mono`}>{msg.time}</span>
+          <span className={`nova-caption ${theme.textMuted}`}>{msg.time}</span>
           {renderMessageStatus(msg)}
         </div>
       </div>

@@ -53,7 +53,7 @@ export const PinnedMessagesCarousel: React.FC<PinnedMessagesCarouselProps> = ({
                 Pinned Messages
               </span>
               {pinnedMessages.length > 0 && (
-                <span className="nova-caption text-white/50 px-1.5 py-0.2 rounded-full bg-white/5 font-mono">
+                <span className="nova-caption text-white/50 px-1.5 py-0.2 rounded-full bg-white/5">
                   {currentPinIndex + 1}/{pinnedMessages.length}
                 </span>
               )}
