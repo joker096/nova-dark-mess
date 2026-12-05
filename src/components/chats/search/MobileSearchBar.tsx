@@ -29,7 +29,7 @@ export const MobileSearchBar: React.FC<MobileSearchBarProps> = ({
           onChange={(e) => onSearchQueryChange(e.target.value)}
           onKeyDown={onSearchKeyDown}
           placeholder={t('chats.searchPlaceholderMobile', { defaultValue: 'Search chats...' })}
-          className="w-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] text-xs rounded-full pl-9 pr-9 py-2 transition-all shadow-inner focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--nova-accent-color)]/50 focus-visible:ring-offset-0 data-[inline-focus]:focus-visible:ring-0"
+          className="w-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] text-xs rounded-lg pl-9 pr-9 py-2 transition-all shadow-inner focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--nova-accent-color)]/50 focus-visible:ring-offset-0 data-[inline-focus]:focus-visible:ring-0"
           data-inline-focus
         />
         {searchQuery && (

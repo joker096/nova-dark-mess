@@ -152,10 +152,10 @@
 
   /* Spacing & radius (dark) */
   --nova-space-screen: 16px;
-  --nova-radius-card: 24px;
-  --nova-radius-field: 9999px;
+  --nova-radius-card: 16px;
+  --nova-radius-field: 10px;
   --nova-radius-media: 8px;
-  --nova-radius-sheet: 24px;
+  --nova-radius-sheet: 16px;
 
   /* Motion tokens */
   --motion-fast: 100ms;
@@ -437,8 +437,8 @@ html[data-theme='light'] {
   --nova-bubble-in-highlight: rgba(255, 255, 255, 0.3);
   --nova-bubble-group-gap: 2px;
   --nova-bubble-gap: 8px;
-  --nova-bubble-radius: 16px;
-  --nova-bubble-tail-radius: 16px;
+  --nova-bubble-radius: 12px;
+  --nova-bubble-tail-radius: 12px;
   --nova-unread-badge-bg: #0087fd;
   --nova-unread-badge-text: #ffffff;
   --nova-name-1: #9b6bd1;
@@ -458,10 +458,10 @@ html[data-theme='light'] {
 
   /* Spacing & radius (light) */
   --nova-space-screen: 16px;
-  --nova-radius-card: 24px;
-  --nova-radius-field: 9999px;
+  --nova-radius-card: 16px;
+  --nova-radius-field: 10px;
   --nova-radius-media: 8px;
-  --nova-radius-sheet: 24px;
+  --nova-radius-sheet: 16px;
 
   /* Avatar sizes (light) */
   --nova-avatar-s: 36px;
@@ -705,8 +705,8 @@ html[data-theme='dark'] {
   --nova-bubble-in-highlight: rgba(255, 255, 255, 0.05);
   --nova-bubble-group-gap: 2px;
   --nova-bubble-gap: 8px;
-  --nova-bubble-radius: 16px;
-  --nova-bubble-tail-radius: 16px;
+  --nova-bubble-radius: 12px;
+  --nova-bubble-tail-radius: 12px;
   --nova-unread-badge-bg: #339ffd;
   --nova-unread-badge-text: #ffffff;
   --nova-name-1: #bf8fff;

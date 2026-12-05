@@ -24,7 +24,7 @@ const MAX_HEIGHT_CONFIG: Record<string, string> = {
 };
 
 const SHEET_CONTENT =
-  'bg-[var(--nova-surface)] border-t border-[var(--nova-border-subtle)] rounded-t-3xl shadow-[var(--nova-shadow-2)] flex flex-col animate-in slide-in-from-bottom-4 duration-300';
+  'bg-[var(--nova-surface)] border-t border-[var(--nova-border-subtle)] rounded-t-2xl shadow-[var(--nova-shadow-2)] flex flex-col animate-in slide-in-from-bottom-4 duration-300';
 
 const SHEET_HANDLE = 'w-11 h-1 bg-[var(--nova-border-subtle)] rounded-full mx-auto mt-3 mb-2';
 

@@ -117,7 +117,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleOpenForwardModal}
-            className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
           >
             <Forward className="w-3.5 h-3.5" />
             <span>{t('common.forward')}</span>

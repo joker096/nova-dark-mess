@@ -72,7 +72,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             <button
               key={chip}
               onClick={() => onSearchQueryChange(chip)}
-              className={`min-h-7 px-2.5 py-1 rounded-full nova-caption font-medium transition cursor-pointer shrink-0 ${
+              className={`min-h-7 px-2.5 py-1 rounded-lg nova-caption font-medium transition cursor-pointer shrink-0 ${
                 searchQuery.toLowerCase() === chip.toLowerCase()
                   ? "bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/30 font-semibold"
                   : "bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-strong)]"
@@ -87,7 +87,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               onSearchQueryChange("");
               onClose();
             }}
-            className="min-h-7 px-2.5 py-1 rounded-full nova-caption text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-surface-raised)]/40 transition cursor-pointer shrink-0"
+            className="min-h-7 px-2.5 py-1 rounded-lg nova-caption text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] bg-[var(--nova-surface-raised)]/40 transition cursor-pointer shrink-0"
             aria-label={t("common.reset")}
           >
             Reset

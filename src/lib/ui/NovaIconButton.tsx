@@ -107,7 +107,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       onMouseDown={handlePress}
       onTouchStart={handlePress}
       className={[
-        'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full',
+        'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg',
         'cursor-pointer active:scale-95',
         TRANSITION.colors,
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]',

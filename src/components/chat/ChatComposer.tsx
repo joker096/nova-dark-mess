@@ -438,7 +438,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
         <button
           type="button"
           onClick={(event) => openSendOptions(event.currentTarget)}
-          className={`relative ${COMPOSER_BUTTON.secondary} shrink-0 rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
+          className={`relative ${COMPOSER_BUTTON.secondary} shrink-0 rounded-lg border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md ${
             disappearAfter > 0 || viewOnceMode
               ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)]'
               : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -461,7 +461,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               setIsEmojiPickerOpen(false);
               setIsFileModalOpen(false);
             }}
-            className={`${COMPOSER_BUTTON.secondary} rounded-full border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`${COMPOSER_BUTTON.secondary} rounded-lg border flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               isFileModalOpen || stagedAttachment
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)] shadow-[var(--nova-accent-color,#ff4e18)]/30'
                 : 'bg-[var(--nova-surface-raised)]/95 hover:bg-[var(--nova-surface-high)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'

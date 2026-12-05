@@ -22,7 +22,7 @@ const MAX_WIDTH_CONFIG: Record<string, string> = {
 };
 
 const MODAL_CONTENT =
-  'w-full bg-[var(--nova-surface)]/[0.95] backdrop-blur-xl border border-[var(--nova-border)] rounded-2xl shadow-[var(--nova-shadow-2)] flex flex-col max-h-[90dvh] overflow-hidden animate-in zoom-in-95 duration-[var(--motion-enter)] will-change-transform will-change-opacity';
+  'w-full bg-[var(--nova-surface)]/[0.95] backdrop-blur-xl border border-[var(--nova-border)] rounded-xl shadow-[var(--nova-shadow-2)] flex flex-col max-h-[90dvh] overflow-hidden animate-in zoom-in-95 duration-[var(--motion-enter)] will-change-transform will-change-opacity';
 
 const MODAL_HEADER =
   'flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-[var(--nova-border-strong)] shrink-0';

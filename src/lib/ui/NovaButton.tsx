@@ -63,7 +63,7 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
     const isDisabled = disabled || loading;
     const blockClasses = block
       ? 'w-full rounded-xl px-4 py-2.5 text-left min-w-[88px]'
-      : 'rounded-full';
+      : 'rounded-lg';
 
     const handlePress = () => {
       if (!isDisabled) {
