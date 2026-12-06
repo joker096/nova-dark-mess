@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Clock, Eye, VolumeX } from '@tabler/icons-react';
+import { IconClock as Clock, IconEye as Eye, IconVolumeOff as VolumeX } from '@tabler/icons-react';
 import { NovaIconButton, TOUCH_TARGET } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 import { COMPOSER_ZINDEX } from '../../../lib/ui/composerSizes';
@@ -62,7 +62,7 @@ export const SendOptionsSheet: React.FC<SendOptionsSheetProps> = ({
         <button
           type="button"
           onClick={() => {
-            setSendSilently((prev) => !prev);
+            setSendSilently(!sendSilently);
             onClose();
           }}
           className="flex w-full items-center justify-between gap-2.5 px-3 py-3 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer min-h-[44px]"
@@ -87,7 +87,7 @@ export const SendOptionsSheet: React.FC<SendOptionsSheetProps> = ({
         <button
           type="button"
           onClick={() => {
-            setViewOnceMode((prev) => !prev);
+            setViewOnceMode(!viewOnceMode);
             onClose();
           }}
           className="flex w-full items-center justify-between gap-2.5 px-3 py-3 text-xs text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] cursor-pointer min-h-[44px]"

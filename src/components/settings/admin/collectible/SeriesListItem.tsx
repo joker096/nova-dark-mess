@@ -1,9 +1,9 @@
 import React from 'react';
-import { Plus, Edit, Trash, ShieldCheck, Lock } from '@tabler/icons-react';
-import { Typography, Button as NovaButton } from '../../../lib/ui';
-import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
+import { IconPlus as Plus, IconEdit as Edit, IconTrash as Trash, IconShieldCheck as ShieldCheck, IconLock as Lock } from '@tabler/icons-react';
+import { Typography } from '../../../../lib/ui';
+import { TOUCH_TARGET } from '../../../../lib/ui/designTokens';
 import type { TFunction } from 'i18next';
-import type { CollectibleGiftSeries } from '../../../lib/collectibleGifts';
+import type { CollectibleGiftSeries } from '../../../../lib/collectibleGifts';
 
 interface SeriesListItemProps {
   series: {

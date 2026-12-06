@@ -1,6 +1,6 @@
 import React from 'react';
-import { Gift } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconGift as Gift } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import type { TFunction } from 'i18next';
 
 interface CollectibleGiftBubbleProps {

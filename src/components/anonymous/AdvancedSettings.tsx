@@ -65,7 +65,7 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
         <button
           type="button"
           onClick={() => {
-            setSettingsForm((current) => ({
+            setSettingsForm((current: RelaySettings) => ({
               ...current,
               relayUrl: defaultRelayUrl(),
               extraRelays: '',
@@ -92,10 +92,10 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
             <span>{label}</span>
             <input
               ref={field === 'relayUrl' ? { current: null } : undefined}
-              value={settingsForm[field as keyof typeof settingsForm]}
-              onChange={(event) => {
-                setSettingsForm((current) => ({ ...current, [field]: event.target.value }));
-              }}
+              value={String(settingsForm[field as keyof typeof settingsForm])}
+                onChange={(event) => {
+                  setSettingsForm((current: RelaySettings) => ({ ...current, [field]: event.target.value }));
+                }}
               placeholder={placeholder}
               autoComplete="off"
               spellCheck={false}
@@ -109,7 +109,7 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
             type="checkbox"
             checked={settingsForm.tor}
             onChange={(event) => {
-              setSettingsForm((current) => ({ ...current, tor: event.target.checked }));
+              setSettingsForm((current: RelaySettings) => ({ ...current, tor: event.target.checked }));
             }}
             className="h-4 w-4 rounded border-white/20 bg-black/30"
           />
@@ -153,5 +153,4 @@ export const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({
 
 function handleClose() {
   // This is a placeholder - the actual close logic is in the component
-} is in the component
 }

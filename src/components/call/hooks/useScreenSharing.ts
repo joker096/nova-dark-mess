@@ -10,7 +10,7 @@ export function useScreenSharing({ localStream, localVideoRef }: UseScreenSharin
   const [screenStream, setScreenStream] = useState<MediaStream | null>(null);
   const screenTrackEndedRef = useRef<() => void>(null);
 
-  const handleToggleScreenShare = useCallback(async () => {
+  const handleToggleScreenShare = useCallback(async function() {
     if (isScreenSharing) {
       // Stop screen sharing
       if (screenStream) {
@@ -46,7 +46,8 @@ export function useScreenSharing({ localStream, localVideoRef }: UseScreenSharin
       } catch (err) {
         console.warn('Screen share cancelled or failed:', err);
       }
-    }, [isScreenSharing, screenStream, localStream, localVideoRef]);
+    }
+  }, [isScreenSharing, screenStream, localStream, localVideoRef]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -63,3 +64,5 @@ export function useScreenSharing({ localStream, localVideoRef }: UseScreenSharin
     handleToggleScreenShare,
   };
 }
+
+export default useScreenSharing;

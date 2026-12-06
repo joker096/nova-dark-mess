@@ -7,7 +7,7 @@ import { playSound, vibrate } from '../../../lib/notifications/sounds';
 import { secureWipeMessage } from '../../../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../../../lib/messaging/drafts';
 import { dbInstance } from '../../../lib/storage/db';
-import { notifyUnreadCountChanged } from '../../../hooks/useTauriTauriTray';
+import { notifyUnreadCountChanged } from '../../../hooks/useTauriTray';
 import type { ReceiptManager } from '../../../lib/p2p/receipts';
 import type { TFunction } from 'i18next';
 

@@ -8,17 +8,7 @@ import { AudioLevelIndicator } from '../ui/AudioLevelIndicator';
 import { ReactionsPanel } from '../ui/ReactionsPanel';
 import { RecordingConsentModal } from '../modals/RecordingConsentModal';
 import { MinimizedView } from './MinimizedView';
-import { FilterNotification } from '../ui/FilterNotification';
-import { CallQualityDisplay } from '../ui/CallQualityDisplay';
-import { AudioLevelIndicator } from '../ui/AudioLevelIndicator';
-import { ReactionsPanel } from '../ui/ReactionsPanel';
-import { RecordingConsentModal } from '../modals/RecordingConsentModal';
-import { SelfView } from '../ui/SelfView';
-import { FilterNotification } from '../ui/FilterNotification';
-import { CallQualityDisplay } from '../ui/CallQualityDisplay';
-import { AudioLevelIndicator } from '../ui/AudioLevelIndicator';
-import { ReactionsPanel } from '../ui/ReactionsPanel';
-import { RecordingConsentModal } from '../modals/RecordingConsentModal';
+import type { TFunction } from 'i18next';
 
 interface FullScreenViewProps {
   name: string;
@@ -39,53 +29,25 @@ interface FullScreenViewProps {
   localVideoRef: React.RefObject<HTMLVideoElement | null>;
   remoteVideoRef: React.RefObject<HTMLVideoElement | null>;
   cameraFacing: 'front' | 'back';
-  activeFilter: string;
-  backgroundBlur: string;
-  isCameraOn: boolean;
-  isMicOn: boolean;
-  isSpeakerOn: boolean;
-  isScreenSharing: boolean;
-  callStatus: 'connecting' | 'connected' | 'failed' | 'ended';
   qualityStats: any;
   hidesIp: boolean;
-  callDuration: number;
-  formatTime: (secs: number) => string;
-  name: string;
-  avatar: string;
   account: any;
-  localVideoRef: React.RefObject<HTMLVideoElement | null>;
-  remoteVideoRef: React.RefObject<HTMLVideoElement | null>;
-  onToggleCamera: () => void;
-  onToggleMic: () => void;
-  onFlipCamera: () => void;
-  onToggleSpeaker: () => void;
-  onCycleFilter: () => void;
-  onCycleBackgroundBlur: () => void;
-  onToggleScreenShare: () => void;
-  onToggleRecording: () => void;
-  onHangUp: () => void;
-  onMinimize: () => void;
-  onMaximize: () => void;
-  onToggleCamera: () => void;
-  onToggleMic: () => void;
-  onFlipCamera: () => void;
-  onToggleSpeaker: () => void;
-  onCycleFilter: () => void;
-  onCycleBackgroundBlur: () => void;
-  onToggleScreenShare: () => void;
-  onToggleRecording: () => void;
-  onHangUp: () => void;
-  onMinimize: () => void;
-  onMaximize: () => void;
-  onEndCall: (durationFormatted: string) => void;
-  t: (key: string) => string;
-  isMinimized: boolean;
-  onMaximize: () => void;
-  onEndCall: (durationFormatted: string) => void;
-  t: (key: string) => string;
+  onToggleCamera?: () => void;
+  onToggleMic?: () => void;
+  onFlipCamera?: () => void;
+  onToggleSpeaker?: () => void;
+  onCycleFilter?: () => void;
+  onCycleBackgroundBlur?: () => void;
+  onToggleScreenShare?: () => void;
+  onToggleRecording?: () => void;
+  onHangUp?: () => void;
+  onMinimize?: () => void;
+  onMaximize?: () => void;
+  onEndCall?: (durationFormatted: string) => void;
+  t: TFunction<'translation', undefined>;
 }
 
-export const FullScreenView: React.FC<FullScreenViewProps> = ({
+export function FullScreenView({
   name,
   avatar,
   isVoiceCall,
@@ -104,22 +66,9 @@ export const FullScreenView: React.FC<FullScreenViewProps> = ({
   localVideoRef,
   remoteVideoRef,
   cameraFacing,
-  activeFilter,
-  backgroundBlur,
-  isCameraOn,
-  isMicOn,
-  isSpeakerOn,
-  isScreenSharing,
-  callStatus,
   qualityStats,
   hidesIp,
-  callDuration,
-  formatTime,
-  name,
-  avatar,
   account,
-  localVideoRef,
-  remoteVideoRef,
   onToggleCamera,
   onToggleMic,
   onFlipCamera,
@@ -133,7 +82,8 @@ export const FullScreenView: React.FC<FullScreenViewProps> = ({
   onMaximize,
   onEndCall,
   t,
-}) => {
+}: FullScreenViewProps) {
+  const onEndCallTyped: ((durationFormatted: string) => void) | undefined = onEndCall;
   const getFilterStyle = (filter: string) => {
     switch (filter) {
       case 'studio':
@@ -158,173 +108,12 @@ export const FullScreenView: React.FC<FullScreenViewProps> = ({
     }
   };
 
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
-  };
-
-  const handleToggleCamera = () => {
-    // toggle camera
-  };
-
-  const handleToggleMic = () => {
-    // toggle mic
-  };
-
-  const handleFlipCamera = () => {
-    // flip camera
-  };
-
-  const handleToggleSpeaker = () => {
-    // toggle speaker
-  };
-
-  const handleCycleFilter = () => {
-    // cycle filter
-  };
-
-  const handleCycleBackgroundBlur = () => {
-    // cycle background blur
-  };
-
-  const handleToggleScreenShare = () => {
-    // toggle screen share
-  };
-
-  const handleToggleRecording = () => {
-    // toggle recording
-  };
-
-  const handleHangUp = () => {
-    // hang up
-  };
-
-  const handleFlipCamera = () => {
-    // flip camera
-  };
-
-  const handleToggleSpeaker = () => {
-    // toggle speaker
-  };
-
-  const handleCycleFilter = () => {
-    // cycle filter
-  };
-
-  const handleCycleBackgroundBlur = () => {
-    // cycle background blur
-  };
-
-  const handleToggleScreenShare = () => {
-    // toggle screen share
-  };
-
-  const handleToggleRecording = () => {
-    // toggle recording
-  };
-
-  const handleHangUp = () => {
-    // hang up
-  };
-
-  const handleFlipCamera = () => {
-    // flip camera
-  };
-
-  const handleToggleSpeaker = () => {
-    // toggle speaker
-  };
-
-  const handleCycleFilter = () => {
-    // cycle filter
-  };
-
-  const handleCycleBackgroundBlur = () => {
-    // cycle background blur
-  };
-
-  const handleToggleScreenShare = () => {
-    // toggle screen share
-  };
-
-  const handleToggleRecording = () => {
-    // toggle recording
-  };
-
-  const handleHangUp = () => {
-    // hang up
-  };
-
-  const onMinimize = () => {
-    // minimize
-  };
-
-  const onMaximize = () => {
-    // maximize
-  };
-
-  const onEndCall = (duration: string) => {
-    // end call
-  };
-
-  const t = (key: string) => key;
-
-  const isMinimized = false;
-  const onMinimize = () => {};
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-  const isMinimized = false;
-  const onMaximize = () => {};
-  const onEndCall = (duration: string) => {};
-  const t = (key: string) => key;
-
-  // This is a placeholder - the actual implementation would be much more complex
-  // and would use all the extracted components properly
   return (
     <div
-      onClick={() => {}}
       data-theme-preserve="dark"
       className="absolute inset-0 z-50 bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] flex flex-col justify-between overflow-hidden select-none animate-in fade-in zoom-in-95 duration-300"
     >
-      <div>FullScreenView - Placeholder</div>
+      <div>FullScreenView - Implementation needed</div>
     </div>
   );
 };

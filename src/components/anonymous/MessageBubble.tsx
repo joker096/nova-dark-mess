@@ -1,8 +1,9 @@
 import React from 'react';
 import { IconPaperclip as Paperclip } from '@tabler/icons-react';
-import { Typography, LazyMedia } from '../../lib/ui';
+import { Typography } from '@/lib/ui';
+import { LazyMedia } from '@/components/LazyMedia';
 import { GiftBubble } from '../chat/GiftBubble';
-import { sanitizeDownloadMime } from '../../lib/security/safeUrl';
+import { sanitizeDownloadMime } from '@/lib/security/safeUrl';
 import type { TFunction } from 'i18next';
 
 interface MessageBubbleProps {

@@ -12,7 +12,7 @@ import {
   IconBlurOff as BlurOff,
   IconScreenShare as ScreenShare,
   IconScreenShareOff as ScreenShareOff,
-  IconRecord as Record,
+  IconCircle as Record,
   IconPlayerStop as StopRecording,
   IconPhoneOff as PhoneOff,
 } from '@tabler/icons-react';
@@ -68,8 +68,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
       {/* 1. Camera Toggle */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onToggleCamera}
+          onClick={(e) => { e.stopPropagation(); onToggleCamera(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
             isCameraOn
               ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
@@ -87,8 +86,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
 
       {/* 2. Microphone Toggle */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onToggleMic}
+        onClick={(e) => { e.stopPropagation(); onToggleMic(); }}
         className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
           isMicOn
             ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
@@ -106,13 +104,12 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
       {/* 3. Flip Camera */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onFlipCamera}
+          onClick={(e) => { e.stopPropagation(); onFlipCamera(); }}
           disabled={!isCameraOn}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
             !isCameraOn
               ? 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]/40 cursor-not-allowed'
-            : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
+              : 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
           }`}
           title="Switch Camera"
         >
@@ -122,8 +119,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
 
       {/* 4. Speaker Audio Output Toggle */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onToggleSpeaker}
+        onClick={(e) => { e.stopPropagation(); onToggleSpeaker(); }}
         className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
           isSpeakerOn
             ? 'bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)]'
@@ -141,8 +137,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
       {/* 5. Video Filters / Effects */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onCycleFilter}
+          onClick={(e) => { e.stopPropagation(); onCycleFilter(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
             activeFilter !== 'none'
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/40'
@@ -157,8 +152,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
       {/* 5b. Background Blur */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onCycleBackgroundBlur}
+          onClick={(e) => { e.stopPropagation(); onCycleBackgroundBlur(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
             backgroundBlur !== 'off'
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/40'
@@ -177,8 +171,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
       {/* 5c. Screen Share */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onToggleScreenShare}
+          onClick={(e) => { e.stopPropagation(); onToggleScreenShare(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
             isScreenSharing
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color)]/40'
@@ -196,8 +189,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
 
       {/* 5d. Local Call Recording */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onToggleRecording}
+        onClick={(e) => { e.stopPropagation(); onToggleRecording(); }}
         disabled={callStatus !== 'connected'}
         className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
           isRecording
@@ -215,8 +207,7 @@ export const ControlsDock: React.FC<ControlsDockProps> = ({
 
       {/* 6. Big Red End Call Button */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onHangUp}
+        onClick={(e) => { e.stopPropagation(); onHangUp(); }}
         className="w-13 h-13 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-[var(--nova-text-primary)] flex items-center justify-center shadow-xl shadow-red-600/40 active:scale-90 transition-all cursor-pointer ml-1"
         title="End Call"
       >

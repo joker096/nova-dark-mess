@@ -1,7 +1,7 @@
 import React from 'react';
-import { X, Clock, Rotate } from '@tabler/icons-react';
+import { IconX as X, IconClock as Clock, IconRotate as Rotate } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
-import type { ScheduledMessageItem } from '../../../components/ChatScreen';
+import type { ScheduledMessageItem } from '../../../types/messenger';
 
 interface ScheduledMessagesBannerProps {
   scheduledMessages: ScheduledMessageItem[];

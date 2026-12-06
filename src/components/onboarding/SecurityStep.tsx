@@ -1,7 +1,6 @@
 import React from 'react';
 import { IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
 
 interface SecurityStepProps {
   pin: string;
@@ -13,7 +12,7 @@ interface SecurityStepProps {
   ghostBtnClass: string;
   onContinue: () => void;
   onSkip: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const SecurityStep: React.FC<SecurityStepProps> = ({

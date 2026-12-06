@@ -1,6 +1,7 @@
 import React from 'react';
-import { DeviceMobile, X, Refresh } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives';
+import { IconDeviceMobile as DeviceMobile, IconX as X, IconRefresh as Refresh } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile } from '../../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface ActiveSessionsSectionProps {

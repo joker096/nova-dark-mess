@@ -35,7 +35,7 @@ interface OnboardingWizardProps {
   onDone: () => void;
 }
 
-type Step =
+export type Step =
   | 'welcome'
   | 'language'
   | 'choice'
@@ -444,6 +444,20 @@ export const OnboardingWizard: React.FC<{ onDone: () => void }> = ({ onDone }) =
     setStep('done');
   };
 
+  const startRestorePhrase = () => {
+    setPath('restore');
+    setRestoreMethod('phrase');
+    setError('');
+    setStep('phrase');
+  };
+
+  const startRestoreBackup = () => {
+    setPath('restore');
+    setRestoreMethod('backup');
+    setError('');
+    setStep('restoreBackup');
+  };
+
   const primaryBtnClass =
     'w-full py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
   const ghostBtnClass =
@@ -453,87 +467,9 @@ export const OnboardingWizard: React.FC<{ onDone: () => void }> = ({ onDone }) =
   const optionCardClass =
     'w-full text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition cursor-pointer flex gap-3 items-start';
 
-  const words = [];
-  const quiz = [];
-
-  const [step, setStep] = useState('welcome');
-  const [path, setPath] = useState<'create' | 'restore' | null>(null);
-  const [restoreMethod, setRestoreMethod] = useState<'phrase' | 'backup'>('phrase');
-  const [nickname, setNickname] = useState('');
-  const [phraseInput, setPhraseInput] = useState('');
-  const [pin, setPinValue] = useState('');
-  const [pinConfirm, setPinConfirm] = useState('');
-  const [backupFile, setBackupFile] = useState<File | null>(null);
-  const [backupPassphrase, setBackupPassphrase] = useState('');
-  const [backupPassphraseConfirm, setBackupPassphraseConfirm] = useState('');
-  const [backupCreated, setBackupCreated] = useState(false);
-  const [error, setError] = useState('');
-  const [afterNickname, setAfterNickname] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [shortNicknamePending, setShortNicknamePending] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [phraseSaveNotice, setPhraseSaveNotice] = useState<any>(null);
-  const [quizRound, setQuizRound] = useState(0);
-
-  const currentLanguage = languages.find((item) => item.code === language);
-
-  const sequence: string[] =
-    path === 'restore'
-      ? [
-          'choice',
-          restoreMethod === 'backup' ? 'restoreBackup' : 'phrase',
-          'nickname',
-          'security',
-          'done',
-        ]
-      : path === 'create'
-        ? ['nickname', 'phrase', 'phraseCheck', 'security', 'backup', 'done']
-        : [];
-  const stepIndex = sequence.indexOf(step) + 1;
-  const showProgress = sequence.length > 0 && stepIndex > 0;
-
-  const goBack = () => {
-    setError('');
-    switch (step) {
-      case 'language':
-      case 'choice':
-        setStep('welcome');
-        break;
-      case 'nickname':
-        setStep(
-          path === 'restore'
-            ? restoreMethod === 'backup'
-              ? 'restoreBackup'
-              : 'choice'
-            : 'welcome',
-        );
-        break;
-      case 'shortNicknamePayment':
-        setStep('nickname');
-        break;
-      case 'phrase':
-        setStep(path === 'restore' ? 'choice' : 'nickname');
-        break;
-      case 'phraseCheck':
-        setStep('phrase');
-        break;
-      case 'restoreBackup':
-        setStep('choice');
-        break;
-      case 'security':
-        setStep(path === 'restore' ? 'nickname' : 'phraseCheck');
-        break;
-      case 'backup':
-        setStep('security');
-        break;
-      default:
-        break;
-    }
-  };
-
   return (
     <div
-      ref={React.useRef<HTMLDivElement>(null)}
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Nova Dark Messenger"
@@ -554,7 +490,7 @@ export const OnboardingWizard: React.FC<{ onDone: () => void }> = ({ onDone }) =
             </button>
           )}
           {showProgress ? (
-            <OnboardingProgress sequence={sequence} stepIndex={sequence.indexOf(step) + 1} t={(k: string) => k} />
+            <OnboardingProgress sequence={sequence} stepIndex={sequence.indexOf(step) + 1} t={t} />
           ) : (
             <div className="flex-1" />
           )}
@@ -665,6 +601,7 @@ export const OnboardingWizard: React.FC<{ onDone: () => void }> = ({ onDone }) =
             <PhraseStep
               words={words}
               copied={copied}
+              setCopied={setCopied}
               phraseSaveMessage={phraseSaveMessage}
               error={error}
               primaryBtnClass="w-full py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer"

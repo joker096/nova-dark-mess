@@ -7,10 +7,8 @@ import React, {
   forwardRef,
 } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { VoiceNoteData } from '../../types/messenger';
-import { AudioWaveformPlayer } from '../../AudioWaveformPlayer';
+import type { VoiceNoteData } from '../../types/messenger';
 import { loadMediaPreferences } from '../../lib/ui/mediaPreferences';
-import { transcribeVoiceMessage } from '../../lib/voice/voiceTranscription';
 import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../../lib/ui/composerSizes';
 import { VoiceRecordingUI } from './VoiceRecordingUI';
 import { useVoiceRecordingEngine } from './useVoiceRecordingEngine';
@@ -171,4 +169,4 @@ export const VoiceMemoInput = forwardRef<VoiceMemoInputHandle, VoiceMemoInputPro
 
 VoiceMemoInput.displayName = 'VoiceMemoInput';
 
-export { VoiceMemoInputHandle, VoiceMemoInputProps };
+export type { VoiceMemoInputHandle, VoiceMemoInputProps };

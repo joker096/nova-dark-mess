@@ -1,7 +1,7 @@
 import React from 'react';
-import { ShieldCheck, Users, Clock, UserCircle, Phone, MapPin, X } from '@tabler/icons-react';
+import { IconShieldCheck as ShieldCheck, IconUsers as Users, IconClock as Clock, IconUserCircle as UserCircle, IconPhone as Phone, IconMapPin as MapPin, IconX as X } from '@tabler/icons-react';
 import { SettingsSection, SettingsTile, IconSegmented } from '../../settingsPrimitives';
-import { Typography } from '../../../lib/ui';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface SocialPrivacySectionProps {

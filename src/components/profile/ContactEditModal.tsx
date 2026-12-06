@@ -1,5 +1,5 @@
 import React from 'react';
-import { NovaModal, Typography } from '../../../lib/ui';
+import { NovaModal, Typography } from '../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface ContactEditModalProps {

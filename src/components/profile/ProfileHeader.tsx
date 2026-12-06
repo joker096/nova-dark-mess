@@ -1,7 +1,7 @@
 import React from 'react';
-import { IconEdit as Edit, IconMessage2 as MessageSquare, IconPhone as Phone, IconVideo as Video, IconShare2 as Share2, IconDots as MoreHorizontal, IconCrown as Crown } from '@tabler/icons-react';
-import { NovaIconButton, NovaNavBar, NovaMenu, Typography, TOUCH_TARGET, COMPOSER_BUTTON } from '../../../lib/ui';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconEdit as Edit, IconMessage2 as MessageSquare, IconPhone as Phone, IconVideo as Video, IconShare2 as Share2, IconDots as MoreHorizontal, IconCrown as Crown, IconCopy as Copy } from '@tabler/icons-react';
+import { NovaIconButton, NovaNavBar, NovaMenu, Typography, TOUCH_TARGET, COMPOSER_BUTTON } from '../../lib/ui';
+import { LazyMedia } from '../LazyMedia';
 import type { TFunction } from 'i18next';
 
 interface ProfileHeaderProps {
@@ -33,7 +33,6 @@ interface ProfileHeaderProps {
   onOpenSettings: () => void;
   setShareContactOpen: (value: boolean) => void;
   openContactEdit: () => void;
-  onOpenSettings: () => void;
   t: TFunction<'translation', undefined>;
 }
 

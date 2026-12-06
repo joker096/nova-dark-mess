@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import React, { useState } from 'react';
-import { IconPalette as Palette, IconImage as Image, IconRotate as Rotate } from '@tabler/icons-react';
+import { IconPalette as Palette, IconPhoto as Image, IconRotate as Rotate } from '@tabler/icons-react';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
 const meta: Meta<typeof WallpaperSettingsModal> = {
@@ -48,7 +48,7 @@ export const Default: Story = {
 export const GradientWallpaper: Story = {
   args: {
     isOpen: true,
-    currentWallpaper: 'aurora-borealis',
+    currentWallpaper: 'emerald-aurora',
     intensity: 60,
     onSelect: (id) => console.log('Selected:', id),
     onIntensityChange: (val) => console.log('Intensity:', val),
@@ -60,7 +60,7 @@ export const GradientWallpaper: Story = {
 export const GeometricWallpaper: Story = {
   args: {
     isOpen: true,
-    currentWallpaper: 'hexagonal-grid',
+    currentWallpaper: 'honeycomb',
     intensity: 50,
     onSelect: (id) => console.log('Selected:', id),
     onIntensityChange: (val) => console.log('Intensity:', val),
@@ -72,7 +72,7 @@ export const GeometricWallpaper: Story = {
 export const LowIntensity: Story = {
   args: {
     isOpen: true,
-    currentWallpaper: 'cosmic-dust',
+    currentWallpaper: 'amethyst-void',
     intensity: 20,
     onSelect: (id) => console.log('Selected:', id),
     onIntensityChange: (val) => console.log('Intensity:', val),
@@ -84,7 +84,7 @@ export const LowIntensity: Story = {
 export const HighIntensity: Story = {
   args: {
     isOpen: true,
-    currentWallpaper: 'neon-grid',
+    currentWallpaper: 'circuit',
     intensity: 90,
     onSelect: (id) => console.log('Selected:', id),
     onIntensityChange: (val) => console.log('Intensity:', val),

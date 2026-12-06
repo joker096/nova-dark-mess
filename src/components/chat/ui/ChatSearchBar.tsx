@@ -1,8 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { Search, ChevronUp, ChevronDown } from '@tabler/icons-react';
+import { IconSearch as Search, IconChevronUp as ChevronUp, IconChevronDown as ChevronDown } from '@tabler/icons-react';
 import { NovaIconButton } from '../../../lib/ui';
-import { QUICK_SEARCH_CHIPS } from '../../../components/ChatScreen';
 import type { TFunction } from 'i18next';
 
 interface ChatSearchBarProps {

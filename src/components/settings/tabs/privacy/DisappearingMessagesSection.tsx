@@ -1,6 +1,7 @@
 import React from 'react';
-import { Clock, X, Check } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives';
+import { IconClock as Clock, IconX as X, IconCheck as Check } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile } from '../../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface DisappearingMessagesSectionProps {

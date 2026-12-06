@@ -1,6 +1,6 @@
 import React from 'react';
-import { MapPin, Navigation, Share2 } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconMapPin as MapPin, IconNavigation as Navigation, IconShare2 as Share2 } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import type { TFunction } from 'i18next';
 import type { LocationData } from '../../../types/messenger';
 
@@ -13,7 +13,7 @@ export const LocationBubble: React.FC<LocationBubbleProps> = ({
   location,
   t,
 }) => {
-  const staticMapUrl = location.thumbnail || 
+  const staticMapUrl = (location as any).thumbnail || 
     `https://static-maps.yandex.ru/1.x/?ll=${location.longitude},${location.latitude}&size=400,200&z=15&l=map&pt=${location.longitude},${location.latitude},pm2rdm`;
 
   return (

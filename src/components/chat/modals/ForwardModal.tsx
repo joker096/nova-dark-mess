@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { LazyMedia } from '../../LazyMedia';
-import { X, Forward } from '@tabler/icons-react';
+import { IconX as X, IconMessageForward as Forward } from '@tabler/icons-react';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import { MOCK_CHATS } from '../../../data/mockMessengerData';
 import type { TFunction } from 'i18next';

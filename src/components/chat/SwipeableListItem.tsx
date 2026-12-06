@@ -220,6 +220,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
     <div
       ref={itemRef}
       className={className}
+      data-swipeable="true"
       style={{ transform: `translateX(${swipeOffset}px)`, transition: 'transform 200ms ease-out' }}
     >
       <div

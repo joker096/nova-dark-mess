@@ -6,8 +6,10 @@ import {
   IconShield as Shield,
   IconBan as Ban,
   IconX as X,
+  IconUserX as UserX,
 } from '@tabler/icons-react';
-import { Typography } from '../../../lib/ui';
+import { Typography } from '@/lib/ui';
+import { COMPOSER_BUTTON } from '@/lib/ui/composerSizes';
 import type { TFunction } from 'i18next';
 
 interface GroupCallSettingsPanelProps {

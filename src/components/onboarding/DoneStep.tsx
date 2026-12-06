@@ -1,7 +1,6 @@
 import React from 'react';
 import { IconShieldCheck as ShieldCheck, IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
 
 interface DoneStepProps {
   identity: any;
@@ -10,7 +9,7 @@ interface DoneStepProps {
   primaryBtnClass: string;
   onBackupNow: () => void;
   onFinish: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const DoneStep: React.FC<DoneStepProps> = ({
@@ -29,10 +28,10 @@ export const DoneStep: React.FC<DoneStepProps> = ({
       </div>
       <Typography.Display size="md" as="h2" className="tracking-tight">{t('onboarding.doneTitle')}</Typography.Display>
       <p className="text-xs leading-relaxed text-white/60">{t('onboarding.doneBody')}</p>
-      {"" && (
+      {false && (
         <p className="nova-caption font-mono text-white/40 break-all">fingerprint</p>
       )}
-      {!false && (
+      {true && (
         <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-3 text-left space-y-2">
           <p className="nova-caption leading-relaxed text-amber-200/85">
             {t('onboarding.backupReminder')}
@@ -46,7 +45,7 @@ export const DoneStep: React.FC<DoneStepProps> = ({
           </button>
         </div>
       )}
-      {"" && (
+      {false && (
         <p className="nova-caption text-red-400" role="alert" aria-live="assertive">
           error
         </p>

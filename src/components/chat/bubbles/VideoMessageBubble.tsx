@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Volume2, VolumeX, Maximize, Download, ChevronLeft, ChevronRight } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconPlayerPlay as Play, IconPlayerPause as Pause, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconMaximize as Maximize, IconDownload as Download, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMessageForward as Forward } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import { NovaIconButton } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
@@ -187,7 +187,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
               onClick={handleTogglePlay}
               label={isPlaying ? t('videoMessage.pause') : t('videoMessage.play')}
               icon={isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-              size={48}
+              size={44}
               variant="solid"
               className="bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)]"
             />
@@ -213,7 +213,7 @@ export const VideoMessageBubble: React.FC<VideoMessageBubbleProps> = ({
             onClick={handleTogglePlay}
             label={t('videoMessage.play')}
             icon={<Play className="w-10 h-10 text-white/90" />}
-            size={64}
+            size={44}
             variant="ghost"
             className="bg-black/40 backdrop-blur-sm"
           />

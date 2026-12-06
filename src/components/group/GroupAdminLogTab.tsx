@@ -64,7 +64,7 @@ export const GroupAdminLogTab: React.FC<GroupAdminLogTabProps> = ({ groupId, t }
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-[var(--nova-text-primary)] truncate">
-                      {formatAdminAction(log.action, log.metadata)}
+                      {formatAdminAction(log.action, (key: string) => t(key))}
                     </p>
                     <p className="nova-caption text-[var(--nova-text-muted)] truncate">
                       {log.actorName || log.actor}
@@ -73,9 +73,9 @@ export const GroupAdminLogTab: React.FC<GroupAdminLogTabProps> = ({ groupId, t }
                     </p>
                   </div>
                 </div>
-                <Typography.Timestamp className="shrink-0 text-[var(--nova-text-muted)]">
+                <Typography.Caption className="shrink-0 text-[var(--nova-text-muted)]">
                   {formatAdminLogTime(log.timestamp)}
-                </Typography.Timestamp>
+                </Typography.Caption>
               </div>
               {log.metadata && Object.keys(log.metadata).length > 0 && (
                 <div className="mt-2 p-2 rounded-lg bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)]">

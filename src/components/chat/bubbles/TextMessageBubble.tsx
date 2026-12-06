@@ -1,6 +1,6 @@
 import React from 'react';
-import { Forward, Reply, Check, Pencil, Language, X } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconMessageForward as Forward, IconMessageReply as Reply, IconCheck as Check, IconPencil as Pencil, IconLanguage as Language, IconX as X, IconFileText as FileText, IconDownload as Download } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
 
@@ -216,7 +216,7 @@ export const TextMessageBubble: React.FC<TextMessageBubbleProps> = ({
 };
 
 const renderMessageStatus = (msg: ChatMessage) => {
-  if (!msg.isMe) return null;
+  if (msg.senderId !== 'me') return null;
   if (msg.isRead) {
     return (
       <svg className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

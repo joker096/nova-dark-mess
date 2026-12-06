@@ -6,7 +6,7 @@ import {
   IconBell as Bell,
   IconBellOff as BellOff,
   IconFlag as Flag,
-  IconBlock as Block,
+  IconBlocks as Block,
   IconReport as Report,
 } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';

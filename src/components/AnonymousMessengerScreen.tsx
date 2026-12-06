@@ -126,7 +126,7 @@ const BUILD_RELAY_FALLBACK_URLS = relayEndpointsFromEnv(
 /** Marker used inside local invitations; never contacted over the network. */
 const LOCAL_RELAY_URL = 'https://local.invalid';
 
-interface RelaySettings {
+export interface RelaySettings {
   relayUrl: string;
   /** Extra relays, one per line or comma-separated; queues rotate across them. */
   extraRelays?: string;
@@ -168,7 +168,7 @@ interface StoredMessage {
   gift?: GiftData;
 }
 
-interface StoredContact {
+export interface StoredContact {
   id: string;
   contact: Contact;
   messages: StoredMessage[];

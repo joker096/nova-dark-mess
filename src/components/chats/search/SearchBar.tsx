@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, ChevronDown } from '@tabler/icons-react';
+import { IconSearch as Search, IconX as X, IconChevronDown as ChevronDown } from '@tabler/icons-react';
 import { NovaSearchField, Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 

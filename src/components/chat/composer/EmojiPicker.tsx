@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from '@tabler/icons-react';
+import { IconX as X } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 import { COMPOSER_ZINDEX } from '../../../lib/ui/composerSizes';
 
@@ -8,7 +8,7 @@ interface EmojiPickerProps {
   onClose: () => void;
   onSelectEmoji: (emoji: string) => void;
   onInsertStickerText: (sticker: any) => void;
-  t: (key: string, options?: { defaultValue?: string }) => string;
+  t: TFunction<'translation', undefined>;
 }
 
 export const EmojiPicker: React.FC<EmojiPickerProps> = ({

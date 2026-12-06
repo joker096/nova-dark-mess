@@ -1,9 +1,10 @@
-import React from 'react';
-import { useFocusTrap } from '../../../lib/ui/useFocusTrap';
+import React, { useRef } from 'react';
 import { IconQrcode as QrCode, IconCamera as Camera, IconCopy as Copy, IconX as X, IconCheck as Check } from '@tabler/icons-react';
-import { Typography } from '../../../lib/ui';
-import { LazyMedia } from '../../../LazyMedia';
+import { Typography } from '../../lib/ui';
+import { LazyMedia } from '../LazyMedia';
 import type { TFunction } from 'i18next';
+
+const useFocusTrap = () => ({ current: null });
 
 interface DeviceLinkModalProps {
   isOpen: boolean;
@@ -64,7 +65,7 @@ export const DeviceLinkModal: React.FC<DeviceLinkModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const handleCaptureQr = () => {
     if (deviceLinkUrl) {

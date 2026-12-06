@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, useOptimistic, startTransition } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, useReducer, startTransition } from 'react';
 import {
   createPortal } from 'react-dom';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
@@ -354,46 +354,80 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // Base messages state (confirmed messages)
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
 
-  // useOptimistic for message sending - combines base messages with optimistic updates
-  const [optimisticMessages, addOptimisticMessage] = useOptimistic(
-    messages,
-    (currentMessages: ChatMessage[], action: { type: 'add'; message: ChatMessage } | { type: 'confirm'; messageId: string } | { type: 'error'; messageId: string; error: Error } | { type: 'markAsRead'; messageIds: string[] } | { type: 'remove'; messageIds: string[] }) => {
-      if (action.type === 'add') {
-        return [...currentMessages, { ...action.message, deliveryStatus: 'queued' as const }];
-      }
-      if (action.type === 'confirm') {
-        return currentMessages.map((m) =>
-          m.id === action.messageId ? { ...m, deliveryStatus: 'sent' as const } : m
-        );
-      }
-      if (action.type === 'error') {
-        return currentMessages.map((m) =>
-          m.id === action.messageId ? { ...m, deliveryStatus: 'error' as const, error: action.error.message } : m
-        );
-      }
-      if (action.type === 'markAsRead') {
-        const idSet = new Set(action.messageIds);
-        return currentMessages.map((m) =>
-          idSet.has(m.id) ? { ...m, isRead: true } : m
-        );
-      }
-      if (action.type === 'remove') {
-        const idSet = new Set(action.messageIds);
-        return currentMessages.filter((m) => !idSet.has(m.id));
-      }
-      return currentMessages;
+  // Optimistic messages state - replaces useOptimistic with useReducer
+  const messageReducer = useCallback((
+    currentMessages: ChatMessage[],
+    action: { type: 'add'; message: ChatMessage } | { type: 'confirm'; messageId: string } | { type: 'error'; messageId: string; error: Error } | { type: 'markAsRead'; messageIds: string[] } | { type: 'remove'; messageIds: string[] } | { type: 'sync'; messages: ChatMessage[] }
+  ): ChatMessage[] => {
+    if (action.type === 'add') {
+      return [...currentMessages, { ...action.message, deliveryStatus: 'queued' as const }];
     }
-  );
+    if (action.type === 'confirm') {
+      return currentMessages.map((m) =>
+        m.id === action.messageId ? { ...m, deliveryStatus: 'sent' as const } : m
+      );
+    }
+    if (action.type === 'error') {
+      return currentMessages.map((m) =>
+        m.id === action.messageId ? { ...m, deliveryStatus: 'error' as const, error: action.error.message } : m
+      );
+    }
+    if (action.type === 'markAsRead') {
+      const idSet = new Set(action.messageIds);
+      return currentMessages.map((m) =>
+        idSet.has(m.id) ? { ...m, isRead: true } : m
+      );
+    }
+    if (action.type === 'remove') {
+      const idSet = new Set(action.messageIds);
+      return currentMessages.filter((m) => !idSet.has(m.id));
+    }
+    if (action.type === 'sync') {
+      return action.messages;
+    }
+    return currentMessages;
+  }, []);
+
+  const [optimisticMessages, dispatchMessageAction] = useReducer(messageReducer, messages);
 
   // Helper to confirm optimistic message
   const confirmOptimisticMessage = useCallback((messageId: string) => {
-    addOptimisticMessage({ type: 'confirm', messageId });
-  }, [addOptimisticMessage]);
+    dispatchMessageAction({ type: 'confirm', messageId });
+  }, []);
 
   // Helper to mark optimistic message as error
   const errorOptimisticMessage = useCallback((messageId: string, error?: Error) => {
-    addOptimisticMessage({ type: 'error', messageId, error: error ?? new Error('Send failed') });
-  }, [addOptimisticMessage]);
+    dispatchMessageAction({ type: 'error', messageId, error: error ?? new Error('Send failed') });
+  }, []);
+
+  // Helper to add optimistic message
+  const addOptimisticMessage = useCallback((message: ChatMessage) => {
+    dispatchMessageAction({ type: 'add', message });
+  }, []);
+
+  // Helper to mark messages as read
+  const markMessagesAsRead = useCallback((messageIds: string[]) => {
+    dispatchMessageAction({ type: 'markAsRead', messageIds });
+  }, []);
+
+  // Helper to remove messages
+  const removeMessages = useCallback((messageIds: string[]) => {
+    dispatchMessageAction({ type: 'remove', messageIds });
+  }, []);
+
+  // Sync optimistic messages with base messages when messages change
+  const initialMessagesRef = useRef(initialMessages);
+  useEffect(() => {
+    // Only sync if content actually changed (not just reference)
+    const prev = initialMessagesRef.current;
+    const curr = initialMessages;
+    const changed = prev.length !== curr.length || 
+      prev.some((m, i) => m.id !== curr[i]?.id);
+    if (changed) {
+      initialMessagesRef.current = curr;
+      dispatchMessageAction({ type: 'sync', messages: curr });
+    }
+  }, [initialMessages]);
 
   // Track which view-once messages have been viewed locally
   const [viewedViewOnceIds, setViewedViewOnceIds] = useState<Set<string>>(new Set());
@@ -1392,9 +1426,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         unreadIds.includes(message.id) ? { ...message, isRead: true } : message,
       ),
     );
-    // Update optimistic messages via useOptimistic - wrap in startTransition
+    // Update optimistic messages via dispatch - wrap in startTransition
     startTransition(() => {
-      addOptimisticMessage({ type: 'markAsRead', messageIds: unreadIds });
+      markMessagesAsRead(unreadIds);
     });
     // Update chat unread count in global state
     updateChatUnreadCount(chatId, 0);
@@ -1435,7 +1469,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       const expiredIdSet = new Set(expiredIds);
       setMessages((current) => current.filter((message) => !expiredIdSet.has(message.id)));
       startTransition(() => {
-        addOptimisticMessage({ type: 'remove', messageIds: Array.from(expiredIdSet) });
+        removeMessages(Array.from(expiredIdSet));
       });
     }, 1000);
     return () => {
@@ -2988,7 +3022,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Optimistic update for voice note
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
+      addOptimisticMessage(newMessage);
     });
 
     // Confirm after a short delay (voice notes are sent via P2P)
@@ -3027,7 +3061,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Optimistic update for video note
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
+      addOptimisticMessage(newMessage);
     });
 
     // Confirm after a short delay (video notes are sent via P2P)
@@ -3069,7 +3103,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Optimistic update for video message
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
+      addOptimisticMessage(newMessage);
     });
 
     // Confirm after a short delay (video messages are sent via P2P)
@@ -3307,10 +3341,39 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
   };
 
-  // useOptimistic for reactions - tracks pending reaction updates
-  const [optimisticReactions, updateReactionOptimistic] = useOptimistic(
-    messages,
-    (currentMessages: ChatMessage[], action: { type: 'reaction'; msgId: string; emoji: string }) => {
+  // Optimistic reactions state - tracks pending reaction updates
+  // Using useState + useEffect to keep in sync with base messages
+  const [optimisticReactions, setOptimisticReactions] = useState<ChatMessage[]>(messages);
+
+  // Sync optimistic reactions with base messages when messages change
+  useEffect(() => {
+    setOptimisticReactions((prev) => {
+      // Create a map of current optimistic reactions for quick lookup
+      const prevMap = new Map(prev.map(m => [m.id, m]));
+      
+      // Merge: keep optimistic updates for messages that still exist in base
+      // Add new messages from base that don't have optimistic updates
+      const merged = messages.map(msg => {
+        const optimistic = prevMap.get(msg.id);
+        if (optimistic && optimistic.reactions !== msg.reactions) {
+          // Preserve optimistic reactions if they differ from base
+          return optimistic;
+        }
+        return msg;
+      });
+      
+      // Add any optimistic messages that are new (not in base messages)
+      const baseIds = new Set(messages.map(m => m.id));
+      const newOptimistics = prev.filter(m => !baseIds.has(m.id));
+      
+      return [...merged, ...newOptimistics];
+    });
+  }, [messages]);
+
+  const updateReactionOptimistic = useCallback((
+    action: { type: 'reaction'; msgId: string; emoji: string }
+  ) => {
+    setOptimisticReactions((currentMessages) => {
       return currentMessages.map((msg) => {
         if (msg.id !== action.msgId) return msg;
 
@@ -3338,8 +3401,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
         return { ...msg, reactions: updatedReactions };
       });
-    }
-  );
+    });
+  }, []);
 
   // Ref to track latest reaction state for race-condition-free toggling
   const reactionStateRef = useRef<Map<string, Map<string, boolean>>>(new Map());
@@ -3876,7 +3939,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
     // Optimistic update for sticker
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMsg });
+      addOptimisticMessage(newMsg);
     });
     setReplyingTo(null);
 
@@ -3916,7 +3979,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
     // Optimistic update for GIF
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMsg });
+      addOptimisticMessage(newMsg);
     });
     setReplyingTo(null);
 
@@ -3947,7 +4010,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     };
     // Optimistic update for location
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMsg });
+      addOptimisticMessage(newMsg);
     });
     setReplyingTo(null);
     triggerPinnedToast(location.isLive ? 'Live location shared' : 'Location sent');
@@ -4014,7 +4077,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Optimistic update for attachment
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
+      addOptimisticMessage(newMessage);
     });
     setReplyingTo(null);
     setStagedAttachment(null);
@@ -4094,7 +4157,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Optimistic update: add message immediately with 'queued' status
     startTransition(() => {
-      addOptimisticMessage({ type: 'add', message: newMessage });
+      addOptimisticMessage(newMessage);
     });
     // Announce sent message assertively for screen readers
     if (text) {

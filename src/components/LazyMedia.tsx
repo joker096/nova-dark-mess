@@ -202,7 +202,11 @@ export function LazyMedia({
   }, [srcSet, optimalFormat]);
 
   const handleLoad = useCallback(async () => {
-    setIsLoaded(true);
+    // Guard: only set loaded once to prevent infinite loops if image reloads
+    setIsLoaded((prev) => {
+      if (prev) return prev;
+      return true;
+    });
     if (cached) return;
     if (src.startsWith('data:') || src.startsWith('blob:')) return;
     const el = ref.current;

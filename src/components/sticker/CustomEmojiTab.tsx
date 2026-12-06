@@ -1,7 +1,7 @@
 import React from 'react';
-import { IconCrown as Crown, IconTrash as TrashX, IconType as Type } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
-import { CustomEmojiUploader } from '../../CustomEmojiUploader';
+import { IconCrown as Crown, IconTrash as TrashX, IconPencil as Type } from '@tabler/icons-react';
+import { LazyMedia } from '../LazyMedia';
+import { CustomEmojiUploader } from '../chat/CustomEmojiUploader';
 import type { TFunction } from 'i18next';
 
 interface CustomEmojiTabProps {
@@ -37,9 +37,9 @@ export const CustomEmojiTab: React.FC<CustomEmojiTabProps> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto p-3">
-        {[] /* customEmojiStickers */.length === 0 ? (
+        {customEmojiStickers.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-white/40 text-sm">
-            <span className="w-10 h-10 sm:w-11 sm:h-11 mb-2 text-white/20">👑</span>
+            <Crown className="w-10 h-10 sm:w-11 sm:h-11 mb-2 text-white/20" />
             <p>{t('stickers.noCustom', 'No custom emoji yet. Add your first one above!')}</p>
           </div>
         ) : (
@@ -48,23 +48,27 @@ export const CustomEmojiTab: React.FC<CustomEmojiTabProps> = ({
             role="list"
             aria-label={t('stickers.customEmojiList', 'Custom Emoji')}
           >
-            {[] /* customEmojiStickers */.map((entry) => (
+            {customEmojiStickers.map((entry) => (
               <button
                 key={entry.id}
                 type="button"
                 role="listitem"
                 onClick={() => {
                   if (insertMode) {
-                    /* onSelectStickerText */
+                    onSelectStickerText(entry);
                   } else {
-                    /* onSendSticker */
+                    onSendSticker(entry);
                   }
                 }}
                 onContextMenu={(e) => {
                   e.preventDefault();
-                  /* setActionsForId */
+                  setActionsForId(entry.id);
                 }}
-                className={`relative flex flex-col items-center justify-center p-2 rounded-xl transition cursor-pointer group ${false ? 'bg-white/10 ring-2 ring-[var(--nova-accent-color)]' : 'hover:bg-white/5'}`}
+                className={`relative flex flex-col items-center justify-center p-2 rounded-xl transition cursor-pointer group ${
+                  actionsTargetIdRef.current === entry.id
+                    ? 'bg-white/10 ring-2 ring-[var(--nova-accent-color)]'
+                    : 'hover:bg-white/5'
+                }`}
                 aria-label={entry.name}
                 title={entry.name}
               >
@@ -76,21 +80,21 @@ export const CustomEmojiTab: React.FC<CustomEmojiTabProps> = ({
                 <span className="nova-caption text-white/70 truncate text-center leading-tight">
                   :{entry.name}:
                 </span>
-                {false && ( // actionsTargetIdRef.current === entry.id
+                {actionsTargetIdRef.current === entry.id && (
                   <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 flex gap-1 bg-[#10111a] border border-white/10 rounded-xl p-1.5 shadow-2xl z-10">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (confirm('Delete this custom emoji?')) {
-                          /* removeCustomEmoji */
+                          onRemoveCustomEmoji(entry.id);
                         }
                       }}
                       className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/20 transition cursor-pointer"
                       aria-label="Delete"
                       title="Delete"
                     >
-                      <span className="w-4 h-4">🗑️</span>
+                      <TrashX className="w-4 h-4" />
                     </button>
                   </div>
                 )}

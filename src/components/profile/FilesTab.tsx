@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconFileText as FileText } from '@tabler/icons-react';
-import { Typography, TOUCH_TARGET } from '../../../lib/ui';
+import { Typography, TOUCH_TARGET } from '../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface FilesTabProps {
@@ -15,7 +15,7 @@ export const FilesTab: React.FC<FilesTabProps> = ({ extractedFiles, t }) => {
         extractedFiles.map((file, i) => (
           <div key={i} className="p-3 bg-[var(--nova-surface-raised)] rounded-2xl border border-[var(--nova-border-subtle)] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0">
+              <div className={`${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0`}>
                 <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div>

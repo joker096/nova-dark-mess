@@ -1,5 +1,5 @@
 import React from 'react';
-import { Edit, Search, MoreVertical } from '@tabler/icons-react';
+import { IconEdit as Edit, IconSearch as Search, IconDotsVertical as MoreVertical, IconX as X, IconPin as Pin, IconBellOff as BellOff, IconArchive as Archive, IconTrash as Trash2, IconCheck as Check, IconPlus as Plus, IconFolderPlus as FolderPlus, IconUsers as Users, IconFolder as Folder } from '@tabler/icons-react';
 import { NovaIconButton, NovaMenu, TOUCH_TARGET } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 
@@ -10,6 +10,7 @@ interface HeaderProps {
   onNewChat: () => void;
   onSearchToggle: () => void;
   onMenuOpen: () => void;
+  onSelectMode: () => void;
   accountNickname: string;
   t: TFunction<'translation', undefined>;
 }
@@ -21,6 +22,7 @@ export const Header: React.FC<HeaderProps> = ({
   onNewChat,
   onSearchToggle,
   onMenuOpen,
+  onSelectMode,
   accountNickname,
   t,
 }) => {

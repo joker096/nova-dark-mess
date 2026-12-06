@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { StoryViewer } from './StoryViewer';
 import React, { useState } from 'react';
-import { IconImage as Image, IconPlay as Play } from '@tabler/icons-react';
+import { IconPhoto as Image, IconPlayerPlay as Play } from '@tabler/icons-react';
 
 const mockStories = [
   {

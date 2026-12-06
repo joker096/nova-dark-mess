@@ -14,7 +14,7 @@ interface VideoProgressBarProps {
   onProgressMouseDown: (e: React.MouseEvent<HTMLDivElement>) => void;
   onTouchStart: (e: React.TouchEvent<HTMLDivElement>) => void;
   onTouchMove: (e: React.TouchEvent<HTMLDivElement>) => void;
-  onTouchEnd: () => void;
+  onTouchEnd: (e: React.TouchEvent<HTMLDivElement>) => void;
   formatTime: (seconds: number) => string;
   formatDuration: (seconds: number) => string;
 }

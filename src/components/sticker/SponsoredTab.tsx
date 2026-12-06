@@ -1,15 +1,16 @@
 import React from 'react';
 import { IconCrown as Crown } from '@tabler/icons-react';
-import { Typography } from '../../lib/ui';
+import { Typography } from '@/lib/ui';
 import type { TFunction } from 'i18next';
+import type { SponsoredStickerPack } from '../../lib/stickers/sponsoredStickers';
 
 interface SponsoredTabProps {
-  sponsoredPacks: any[];
+  sponsoredPacks: SponsoredStickerPack[];
   isSubscribedToPack: (id: string) => boolean;
   hasClaimedReward: (id: string) => boolean;
   subscribeToSponsoredPack: (packId: string, brandChannelId: string) => any;
-  getSponsoredStickerPacks: () => any[];
-  setSponsoredPacks: (packs: any[]) => void;
+  getSponsoredStickerPacks: () => SponsoredStickerPack[];
+  setSponsoredPacks: React.Dispatch<React.SetStateAction<SponsoredStickerPack[]>>;
   refreshSponsored: number;
   setRefreshSponsored: (value: number) => void;
   t: TFunction<'translation', undefined>;
@@ -37,14 +38,14 @@ export const SponsoredTab: React.FC<SponsoredTabProps> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto p-3">
-        {[] /* sponsoredPacks */.length === 0 ? (
+        {sponsoredPacks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-white/40 text-sm">
             <span className="w-10 h-10 sm:w-11 sm:h-11 mb-2 text-white/20">👑</span>
             <p>{t('stickers.noSponsored', 'No sponsored packs available. Check back later!')}</p>
           </div>
         ) : (
           <div className="space-y-3">
-            {[] /* sponsoredPacks */.map((pack) => (
+            {sponsoredPacks.map((pack) => (
               <div key={pack.id} className="p-3 bg-[#10111a]/80 border border-white/10 rounded-2xl">
                 <div className="flex items-start gap-3">
                   <div className="w-12 h-12 rounded-xl bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center flex-shrink-0">
@@ -63,8 +64,8 @@ export const SponsoredTab: React.FC<SponsoredTabProps> = ({
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    {false ? ( // subscribed
-                      false ? ( // claimed
+                    {isSubscribedToPack(pack.id) ? (
+                      hasClaimedReward(pack.id) ? (
                         <button
                           type="button"
                           className="w-full px-3 py-1.5 rounded-xl border border-white/20 bg-white/5 text-white/50 text-xs font-medium cursor-not-allowed"
@@ -75,7 +76,7 @@ export const SponsoredTab: React.FC<SponsoredTabProps> = ({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => { /* subscribeToSponsoredPack */ }}
+                          onClick={() => subscribeToSponsoredPack(pack.id, '')}
                           className="w-full px-3 py-1.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-medium hover:bg-[var(--nova-accent-color,#ff4e18)]/90 active:scale-[0.98] transition cursor-pointer"
                         >
                           {t('stickers.claimReward', 'Claim {stars} ⭐', { stars: pack.subscribeRewardStars })}
@@ -84,7 +85,7 @@ export const SponsoredTab: React.FC<SponsoredTabProps> = ({
                     ) : (
                       <button
                         type="button"
-                        onClick={() => { /* subscribeToSponsoredPack */ }}
+                        onClick={() => subscribeToSponsoredPack(pack.id, '')}
                         className="w-full px-3 py-1.5 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-white text-xs font-medium hover:bg-[var(--nova-accent-color,#ff4e18)]/90 active:scale-[0.98] transition cursor-pointer"
                       >
                         {t('stickers.subscribeAndGet', 'Subscribe & Get {stars} ⭐', { stars: pack.subscribeRewardStars })}
@@ -100,3 +101,5 @@ export const SponsoredTab: React.FC<SponsoredTabProps> = ({
     </div>
   );
 };
+
+export default SponsoredTab;

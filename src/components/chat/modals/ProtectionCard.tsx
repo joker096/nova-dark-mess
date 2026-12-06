@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { X, Lock, ShieldCheck, Clock } from '@tabler/icons-react';
+import { IconX as X, IconLock as Lock, IconShieldCheck as ShieldCheck, IconClock as Clock } from '@tabler/icons-react';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import type { TFunction } from 'i18next';
 import type { PeerKeyChange } from '../../../lib/security/peerKeyJournal';

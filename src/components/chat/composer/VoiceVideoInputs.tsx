@@ -1,10 +1,10 @@
 import React from 'react';
-import { VoiceMemoInput } from '../VoiceMemoInput';
-import { VideoMemoInput } from '../VideoMemoInput';
-import { VideoMessageInput } from '../VideoMessageInput';
-import type { VoiceMemoInputHandle } from '../VoiceMemoInput';
-import type { VideoMemoInputHandle } from '../VideoMemoInput';
-import type { VideoMessageInputHandle } from '../VideoMessageInput';
+import { VoiceMemoInput } from '../../VoiceMemoInput';
+import { VideoMemoInput } from '../../VideoMemoInput';
+import { VideoMessageInput } from '../../VideoMessageInput';
+import type { VoiceMemoInputHandle } from '../../VoiceMemoInput';
+import type { VideoMemoInputHandle } from '../../VideoMemoInput';
+import type { VideoMessageInputHandle } from '../../VideoMessageInput';
 
 interface VoiceVideoInputsProps {
   showVideoMemo: boolean;
@@ -60,10 +60,10 @@ export const VoiceVideoInputs: React.FC<VoiceVideoInputsProps> = ({
       <>
         <VoiceMemoInput
           ref={voiceMemoRef}
-          onSendVoiceMemo={(note) => {
+          onSendVoiceMemo={(note: any) => {
             // This would be handled by parent
           }}
-          onScheduleVoiceMemo={(note) => {
+          onScheduleVoiceMemo={(note: any) => {
             setRecordedVoiceNote(note);
             setIsScheduleModalOpen(true);
           }}
@@ -78,12 +78,12 @@ export const VoiceVideoInputs: React.FC<VoiceVideoInputsProps> = ({
       {showVideoMemo && (
         <VideoMemoInput
           ref={videoMemoRef}
-          onSendVideoMemo={(note) => {
+          onSendVideoMemo={(note: any) => {
             setRecordedVideoNote(note);
             setIsScheduleModalOpen(true);
             setShowVideoMemo(false);
           }}
-          onScheduleVideoMemo={(note) => {
+          onScheduleVideoMemo={(note: any) => {
             setRecordedVideoNote(note);
             setIsScheduleModalOpen(true);
             setShowVideoMemo(false);
@@ -94,10 +94,10 @@ export const VoiceVideoInputs: React.FC<VoiceVideoInputsProps> = ({
       {showVideoMessage && (
         <VideoMessageInput
           ref={videoMessageInputRef}
-          onSendVideoMessage={(videoMessage) => {
+          onSendVideoMessage={(videoMessage: any) => {
             // This would be handled by parent
           }}
-          onScheduleVideoMessage={(videoMessage) => {
+          onScheduleVideoMessage={(videoMessage: any) => {
             setRecordedVideoMessage(videoMessage);
             setIsScheduleModalOpen(true);
             setShowVideoMessage(false);

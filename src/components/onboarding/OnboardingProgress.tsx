@@ -26,7 +26,7 @@ export const OnboardingProgress: React.FC<OnboardingProgressProps> = ({
         ))}
       </div>
       <span className="nova-caption text-white/40 font-mono">
-        {t('onboarding.stepOf', { current: stepIndex, total: sequence.length })}
+        {t('onboarding.stepOf', { defaultValue: `${stepIndex}/${sequence.length}` })}
       </span>
     </div>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { UserCircle, Users, Cloud, X, Plus } from '@tabler/icons-react';
+import { IconUserCircle as UserCircle, IconUsers as Users, IconCloud as Cloud, IconX as X, IconPlus as Plus } from '@tabler/icons-react';
 import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 

@@ -1,5 +1,6 @@
 import React from 'react';
-import { SettingsSection, Typography } from '../../settingsPrimitives';
+import { SettingsSection } from '../../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import { TransportSelector } from './TransportSelector';
 import { CustomTransportConfigSection } from './CustomTransportConfigSection';
 import { SnowflakeConfigSection } from './SnowflakeConfigSection';
@@ -10,7 +11,6 @@ interface TransportSectionProps {
   transportMode: 'direct' | 'tor' | 'relay' | 'snowflake' | 'custom';
   torEnabled: boolean;
   onModeChange: (mode: 'direct' | 'tor' | 'relay' | 'snowflake' | 'custom') => void;
-  torEnabled: boolean;
   setTorEnabled: (enabled: boolean) => void;
   customTransportConfig: Record<string, any>;
   onCustomConfigChange: (config: Record<string, any>) => void;
@@ -23,7 +23,6 @@ export const TransportSection: React.FC<TransportSectionProps> = ({
   transportMode,
   torEnabled,
   onModeChange,
-  torEnabled,
   setTorEnabled,
   customTransportConfig,
   onCustomConfigChange,
@@ -39,8 +38,14 @@ export const TransportSection: React.FC<TransportSectionProps> = ({
     >
       <div className="space-y-3 px-1">
         <TransportSelector
-          transportMode="direct"
+          transportMode={transportMode}
+          torEnabled={torEnabled}
           onModeChange={onModeChange}
+          setTorEnabled={setTorEnabled}
+          customTransportConfig={customTransportConfig}
+          onCustomConfigChange={onCustomConfigChange}
+          snowflakeConfig={snowflakeConfig}
+          onSnowflakeConfigChange={onSnowflakeConfigChange}
           t={t}
         />
         {false && (

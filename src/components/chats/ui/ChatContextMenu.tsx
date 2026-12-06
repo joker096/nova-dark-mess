@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pin, Archive, VolumeX, Lock, Unlock, Trash } from '@tabler/icons-react';
+import { IconPin as Pin, IconArchive as Archive, IconVolumeOff as VolumeX, IconLock as Lock, IconLockOpen as Unlock, IconTrash as Trash } from '@tabler/icons-react';
 import { NovaContextMenu } from '../../../lib/ui/NovaContextMenu';
 import type { TFunction } from 'i18next';
 

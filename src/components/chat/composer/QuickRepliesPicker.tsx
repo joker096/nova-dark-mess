@@ -1,4 +1,5 @@
 import React from 'react';
+import { IconX as X } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 
 interface QuickRepliesPickerProps {

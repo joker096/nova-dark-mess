@@ -64,15 +64,15 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
       inputRef.current?.focus();
     };
 
-    const heightClass = size === 'sm' ? 'h-[var(--field-height-sm)]' : 'h-[var(--field-height-md)]';
+    const heightClass = size === 'sm' ? 'h-9' : 'h-11';
 
     return (
       <div
         ref={wrapperRef}
-        className={`relative flex items-center gap-1.5 bg-[var(--field-bg)] border border-[var(--field-border)] focus-within:border-[var(--field-border-focus)] focus-within:bg-[var(--field-bg-focus)] rounded-[var(--field-radius)] px-3 transition-all duration-[var(--motion-base)] ${heightClass} ${className ?? ''}`}
+        className={`relative flex items-center gap-1.5 bg-[var(--nova-surface-raised)] border border-[var(--nova-border)] focus-within:border-[var(--nova-accent-color)] focus-within:bg-[var(--nova-surface-high)] rounded-xl px-3 transition-all duration-200 ${heightClass} ${className ?? ''}`}
         style={style}
       >
-        <Search className="${ICON_SIZE.base} shrink-0 pointer-events-none text-[var(--nova-text-secondary)]" aria-hidden="true" />
+        <Search className={`${ICON_SIZE.base} shrink-0 pointer-events-none text-[var(--nova-text-secondary)]`} aria-hidden="true" />
 
         <input
           ref={(el) => {
@@ -89,7 +89,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           onBlur={handleBlur}
           placeholder={placeholder}
           data-inline-focus="true"
-          className={`min-w-0 flex-1 bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-secondary)] text-sm sm:text-base leading-snug outline-none ${inputClassName ?? ''}`}
+          className={`min-w-0 flex-1 bg-transparent text-[var(--nova-text-primary)] placeholder-[var(--nova-text-tertiary)] text-sm sm:text-base leading-snug outline-none ${inputClassName ?? ''}`}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
@@ -106,7 +106,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition-colors cursor-pointer"
             aria-label="Clear search"
           >
-            <X className="${ICON_SIZE.base}" />
+            <X className={`${ICON_SIZE.base}`} />
           </button>
         )}
 
@@ -114,7 +114,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           <button
             type="button"
             onClick={onCancel}
-            className="ml-1 px-2 py-1 text-sm font-medium text-[var(--nova-brand-accent)] transition-colors hover:opacity-70 shrink-0 cursor-pointer"
+            className="ml-1 px-2 py-1 text-sm font-medium text-[var(--nova-accent-color)] transition-colors hover:opacity-70 shrink-0 cursor-pointer"
           >
             {cancelLabel}
           </button>

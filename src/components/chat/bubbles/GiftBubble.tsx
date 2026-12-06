@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gift } from '@tabler/icons-react';
+import { IconGift as Gift } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 
 interface GiftBubbleProps {

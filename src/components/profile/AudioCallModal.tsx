@@ -1,6 +1,7 @@
 import React from 'react';
 import { IconPhone as Phone, IconX as X } from '@tabler/icons-react';
-import { Typography, LazyMedia } from '../../../lib/ui';
+import { Typography } from '../../lib/ui';
+import { LazyMedia } from '../LazyMedia';
 import type { TFunction } from 'i18next';
 
 interface AudioCallModalProps {

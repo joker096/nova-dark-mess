@@ -1,6 +1,5 @@
 import React from 'react';
-import { Reply } from '@tabler/icons-react';
-import { StickerMedia } from '../../../StickerMedia';
+import { StickerMedia } from '../StickerMedia';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
 

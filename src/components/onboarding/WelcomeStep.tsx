@@ -1,7 +1,6 @@
 import React from 'react';
 import { IconSparkles as Sparkles, IconUserCircle as UserCircle, IconKey as KeyRound, IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
 
 interface WelcomeStepProps {
   currentLanguage: { flag: string; nativeName: string } | undefined;
@@ -10,7 +9,7 @@ interface WelcomeStepProps {
   onStartCreate: () => void;
   onStartRestore: () => void;
   onLanguageChange: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const WelcomeStep: React.FC<WelcomeStepProps> = ({

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { IconPlus as Plus, IconX as X, IconCheck as Check } from '@tabler/icons-react';
-import { Typography } from '../../../lib/ui";
+import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 import type { ChecklistData } from '../../../types/messenger';
 
@@ -40,7 +40,7 @@ export const ChecklistCreateModal: React.FC<ChecklistCreateModalProps> = ({
       items: validItems.map((text) => ({
         id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         text,
-        completed: false,
+        checked: false,
       })),
     };
 

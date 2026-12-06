@@ -13,7 +13,6 @@ interface StickerPickerHeaderProps {
   initDemoSponsoredPacks: () => void;
   refreshSponsored: number;
   setRefreshSponsored: (value: number) => void;
-  setActiveTab: (tab: string) => void;
   t: TFunction<'translation', undefined>;
 }
 

@@ -1,7 +1,7 @@
-import React from 'react';
-import { IconMaximize as Maximize } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
-import { Typography } from '../../../lib/ui';
+import React, { useRef } from 'react';
+import { IconMaximize as Maximize, IconPhoneOff as PhoneOff } from '@tabler/icons-react';
+import { LazyMedia } from '@/components/LazyMedia';
+import { Typography } from '@/lib/ui';
 import type { TFunction } from 'i18next';
 
 interface MinimizedViewProps {
@@ -13,7 +13,8 @@ interface MinimizedViewProps {
   isVoiceCall: boolean;
   activeFilter: string;
   getFilterStyle: (filter: string) => string;
-  onMaximize: () => void;
+  onMaximize?: () => void;
+  onHangUp?: () => void;
   t: (key: string) => string;
 }
 
@@ -27,11 +28,13 @@ export const MinimizedView: React.FC<MinimizedViewProps> = ({
   activeFilter,
   getFilterStyle,
   onMaximize,
+  onHangUp,
   t,
 }) => {
+  const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
   return (
     <div
-      onClick={() => onMaximize()}
+      onClick={() => onMaximize?.()}
       className="fixed bottom-20 right-4 z-50 w-36 h-52 bg-[var(--nova-surface)] rounded-xl border-2 border-[var(--nova-accent-color)] shadow-lg shadow-black/40 overflow-hidden cursor-pointer group animate-in slide-in-from-bottom-5 duration-300 select-none"
     >
       {/* Remote Video Thumbnail */}
@@ -64,7 +67,7 @@ export const MinimizedView: React.FC<MinimizedViewProps> = ({
         <button
           onClick={(e) => {
             e.stopPropagation();
-            onMaximize();
+            onMaximize?.();
           }}
           className="w-5 h-5 rounded-full bg-[var(--nova-canvas)]/60 hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] flex items-center justify-center transition"
           title="Expand"
@@ -87,7 +90,7 @@ export const MinimizedView: React.FC<MinimizedViewProps> = ({
         <button
           onClick={(e) => {
             e.stopPropagation();
-            handleHangUp();
+            onHangUp?.();
           }}
           className="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-[var(--nova-text-primary)] flex items-center justify-center shadow-md active:scale-90 transition shrink-0"
           title="End Call"

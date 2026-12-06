@@ -13,6 +13,7 @@ interface NovaButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: React.ReactNode;
   loading?: boolean;
   haptic?: 'light' | 'medium' | 'heavy' | 'soft' | 'rigid';
+  tone?: 'default' | 'danger';
 }
 
 const SIZE_CONFIG: Record<string, { btn: string; icon: string; gap: string }> = {
@@ -25,18 +26,26 @@ const SIZE_CONFIG: Record<string, { btn: string; icon: string; gap: string }> = 
 const FOCUS =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]';
 
-const VARIANT_CONFIG: Record<string, string> = {
-  ghost:
-    'bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]',
+const VARIANT_CONFIG: Record<string, Record<string, string>> = {
+  ghost: {
+    default: 'bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]',
+    danger: 'bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-white/70 hover:text-red-400',
+  },
   // `text-[#ffffff]` (not `text-white`) on purpose: the light theme remaps
   // `text-white` to dark ink, and the accent-fill exception only matches the
   // accent class without its fallback value.
-  accent:
-    'bg-[var(--nova-accent-color,#ff4e18)] text-[#ffffff] border border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 hover:brightness-110 hover:shadow-lg active:brightness-95',
-  'accent-ghost':
-    'bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30',
-  danger:
-    'bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30 hover:border-red-500/50',
+  accent: {
+    default: 'bg-[var(--nova-accent-color,#ff4e18)] text-[#ffffff] border border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 hover:brightness-110 hover:shadow-lg active:brightness-95',
+    danger: 'bg-red-500 text-white border border-red-500 shadow-md shadow-red-500/30 hover:brightness-110 hover:shadow-lg active:brightness-95',
+  },
+  'accent-ghost': {
+    default: 'bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30',
+    danger: 'bg-red-500/20 border border-red-500/50 text-red-400 hover:bg-red-500/30',
+  },
+  danger: {
+    default: 'bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30 hover:border-red-500/50',
+    danger: 'bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30 hover:border-red-500/50',
+  },
 };
 
 const BASE =
@@ -56,10 +65,11 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
     type = 'button',
     disabled,
     haptic = 'light',
+    tone = 'default',
     ...props
   }, ref) => {
     const { btn, gap } = SIZE_CONFIG[size];
-    const variantClasses = VARIANT_CONFIG[variant];
+    const variantClasses = VARIANT_CONFIG[variant]?.[tone] || VARIANT_CONFIG[variant]?.default || '';
     const isDisabled = disabled || loading;
     const blockClasses = block
       ? 'w-full rounded-xl px-4 py-2.5 text-left min-w-[88px]'

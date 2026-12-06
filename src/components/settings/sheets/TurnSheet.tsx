@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { SettingsSheet } from '../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import { loadPrivacyPrefs, savePrivacyPrefs, type PrivacyPrefs } from '../../../lib/network/privacyMode';
 import type { TFunction } from 'i18next';
 

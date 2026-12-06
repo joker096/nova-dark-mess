@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2 } from '@tabler/icons-react';
+import { IconVolume2 as Volume2 } from '@tabler/icons-react';
 import { SettingsSheet } from '../settingsPrimitives';
 import { SOUND_IDS, SOUNDS } from '../../../lib/notifications/sounds';
 import { playSound, saveSoundId } from '../../../lib/notifications/sounds';

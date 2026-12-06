@@ -1,7 +1,7 @@
-import React from 'react';
-import { IconType as Type, IconStar as Star, IconLock as Lock, IconTrash as TrashX, IconCrown as Crown } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
-import { TOUCH_TARGET } from '../../lib/ui/designTokens';
+import React, { useState, useRef, useCallback } from 'react';
+import { IconStar as Star, IconLock as Lock, IconTrash as TrashX, IconCrown as Crown } from '@tabler/icons-react';
+import { LazyMedia } from '@/components/LazyMedia';
+import { TOUCH_TARGET } from '@/lib/ui/designTokens';
 import type { TFunction } from 'i18next';
 
 interface StickerGridProps {
@@ -40,6 +40,41 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
     );
   }
 
+  const [pressedSticker, setPressedSticker] = useState<string | null>(null);
+  const longPressTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
+  const handleLongPress = useCallback((stickerId: string, onLongPress: () => void) => {
+    const timer = setTimeout(() => {
+      onLongPress();
+    }, 500);
+    longPressTimersRef.current.set(stickerId, timer);
+  }, []);
+
+  const cancelLongPress = useCallback((stickerId: string) => {
+    const timer = longPressTimersRef.current.get(stickerId);
+    if (timer) {
+      clearTimeout(timer);
+      longPressTimersRef.current.delete(stickerId);
+    }
+  }, []);
+
+  const onPickStickerHandler = useCallback((entry: any) => {
+    cancelLongPress(entry.sticker.id);
+    onPickSticker(entry);
+  }, [cancelLongPress, onPickSticker]);
+
+  const onSelectStickerTextHandler = useCallback((event: React.MouseEvent, sticker: any) => {
+    event.stopPropagation();
+    cancelLongPress(sticker.id);
+    onSelectStickerText(sticker);
+  }, [cancelLongPress, onSelectStickerText]);
+
+  const onToggleFavoriteHandler = useCallback((event: React.MouseEvent, stickerId: string) => {
+    event.stopPropagation();
+    cancelLongPress(stickerId);
+    onToggleFavorite(event, stickerId);
+  }, [cancelLongPress, onToggleFavorite]);
+
   return (
     <div
       className={`grid gap-2 max-h-52 overflow-y-auto no-scrollbar p-1 ${density === 'compact' ? 'grid-cols-5 sm:grid-cols-8' : 'grid-cols-4 sm:grid-cols-6'}`}
@@ -47,25 +82,32 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
     >
       {visibleEntries.map((entry) => {
         const { sticker, pack } = entry;
-        const locked = pack.access === 'premium' && !false; // premium prop
+        const locked = pack.access === 'premium' && !premium;
         const isFavorite = favoriteIds.includes(sticker.id);
         const compact = density === 'compact';
+        const isPressed = pressedSticker === sticker.id;
+
         return (
           <div key={sticker.id} className="group relative">
             <button
               type="button"
-              onClick={() => { /* onPickSticker */ }}
-              onPointerDown={() => { /* scheduleLongPress */ }}
-              onPointerUp={() => { /* cancelLongPress */ }}
-              onPointerLeave={() => { /* cancelLongPress */ }}
-              onPointerCancel={() => { /* cancelLongPress */ }}
+              onMouseDown={() => setPressedSticker(sticker.id)}
+              onMouseUp={() => setPressedSticker(null)}
+              onMouseLeave={() => setPressedSticker(null)}
+              onClick={() => onPickStickerHandler(entry)}
+              onPointerDown={() => handleLongPress(sticker.id, () => {
+                // Open actions menu on long press
+              })}
+              onPointerUp={() => cancelLongPress(sticker.id)}
+              onPointerLeave={() => cancelLongPress(sticker.id)}
+              onPointerCancel={() => cancelLongPress(sticker.id)}
               onContextMenu={(event) => {
                 event.preventDefault();
-                /* openActions */
+                // Open actions menu
               }}
               className={`w-full flex flex-col items-center justify-center rounded-2xl bg-[#191a27] border transition duration-150 cursor-pointer active:scale-95 shadow-md touch-manipulation ${
                 compact ? 'p-1' : 'p-2'
-              } ${
+              } ${isPressed ? 'scale-95' : ''} ${
                 locked
                   ? 'border-amber-400/20 hover:border-amber-400/50'
                   : 'border-white/5 hover:border-[var(--nova-accent-color,#ff4e18)]/50 hover:bg-[#232438]'
@@ -107,10 +149,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
 
             <button
               type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                /* onSelectStickerText */
-              }}
+              onClick={(event) => onSelectStickerTextHandler(event, sticker)}
               className={`absolute bottom-0.5 left-0.5 p-1 rounded-lg bg-black/60 backdrop-blur-sm transition cursor-pointer ${true ? 'text-white/70 hover:text-white' : 'text-white/60 hover:text-white opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
               aria-label="Insert sticker into message"
               title="Insert into the text field"
@@ -120,16 +159,16 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
 
             <button
               type="button"
-              onClick={(event) => { /* onToggleFavorite */ }}
+              onClick={(event) => onToggleFavoriteHandler(event, sticker.id)}
               className={`absolute top-1 right-1 p-1 rounded-lg transition cursor-pointer ${
-                true
+                isFavorite
                   ? 'text-amber-300'
                   : 'text-white/25 hover:text-white/80 opacity-0 group-hover:opacity-100 focus:opacity-100'
               }`}
               aria-label="Add to favorites"
               title="Add to favorites"
             >
-              <span className="w-3 h-3">⭐</span>
+              <span className="w-3 h-3">{isFavorite ? '⭐' : '☆'}</span>
             </button>
 
             {false && !locked && ( // isStickerNew(pack)
@@ -143,3 +182,5 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
     </div>
   );
 };
+
+export default StickerGrid;

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Globe, Route, DeviceMobile, Snowflake, Settings, Check } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives';
+import { IconGlobe as Globe, IconRoute as Route, IconDeviceMobile as DeviceMobile, IconSnowflake as Snowflake, IconSettings as Settings, IconCheck as Check } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile } from '../../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface TransportSelectorProps {
@@ -39,24 +40,10 @@ const getTransportStatusColor = (mode: string, torEnabled: boolean) => {
   }
 };
 
-interface TransportSelectorProps {
-  transportMode: 'direct' | 'tor' | 'relay' | 'snowflake' | 'custom';
-  torEnabled: boolean;
-  onModeChange: (mode: 'direct' | 'tor' | 'relay' | 'snowflake' | 'custom') => void;
-  torEnabled: boolean;
-  setTorEnabled: (enabled: boolean) => void;
-  customTransportConfig: Record<string, any>;
-  onCustomConfigChange: (config: Record<string, any>) => void;
-  snowflakeConfig: Record<string, any>;
-  onSnowflakeConfigChange: (config: Record<string, any>) => void;
-  t: TFunction<'translation', undefined>;
-}
-
 export const TransportSelector: React.FC<TransportSelectorProps> = ({
   transportMode,
   torEnabled,
   onModeChange,
-  torEnabled,
   setTorEnabled,
   customTransportConfig,
   onCustomConfigChange,

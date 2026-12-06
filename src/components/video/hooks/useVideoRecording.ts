@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { trimVideoBlob } from '../../../lib/media/videoTrim';
-import { formatTime } from '../VideoPlayerProps';
 
 interface UseVideoRecordingProps {
   onSendVideoMessage: (videoMessage: any) => void;
@@ -19,7 +18,7 @@ export function useVideoRecording({
   t,
 }: UseVideoRecordingProps) {
   const { t: tLang } = useLanguage();
-  
+
   const [isRecording, setIsRecording] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
@@ -48,12 +47,8 @@ export function useVideoRecording({
   const isRecordingRef = useRef(false);
   const isStartingRef = useRef(false);
   const isLockedRef = useRef(false);
-  const isRecordingRef = useRef(false);
-  const isStartingRef = useRef(false);
-  const isLockedRef = useRef(false);
   const isCancelingRef = useRef(false);
-  const recordingRequestRef = useRef(0);
-  const isRecordingRef = useRef(false);
+  const recordingSecondsRef = useRef(0);
 
   const CANCEL_DRAG_THRESHOLD = 80;
   const LOCK_DRAG_THRESHOLD = 50;
@@ -115,32 +110,6 @@ export function useVideoRecording({
     };
   }, [cleanupMedia]);
 
-  const stopCapture = useCallback(() => {
-    if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current);
-      timerIntervalRef.current = null;
-    }
-
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      try {
-        mediaRecorderRef.current.stop();
-      } catch { /* ignore */ }
-    }
-
-    if (micStreamRef.current) {
-      micStreamRef.current.getTracks().forEach((track) => track.stop());
-      micStreamRef.current = null;
-    }
-    videoStreamRef.current = null;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      recordingRequestRef.current += 1;
-      cleanupMedia();
-    };
-  }, [cleanupMedia]);
-
   const stopMediaRecorder = useCallback(async () => {
     const recorder = mediaRecorderRef.current;
     if (!recorder) throw new Error('No active recorder');
@@ -170,12 +139,6 @@ export function useVideoRecording({
     }
     stopCapture();
   }, [stopCapture]);
-
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  };
 
   const finalizeVideoData = useCallback(
     (durationSecs: number) => {
@@ -229,36 +192,6 @@ export function useVideoRecording({
     }, []
   );
 
-  const stopMediaRecorder = useCallback(async () => {
-    const recorder = mediaRecorderRef.current;
-    if (!recorder) throw new Error('No active recorder');
-    if (recorder.state !== 'inactive') {
-      await new Promise<void>((resolve, reject) => {
-        const onStop = () => {
-          recorder.removeEventListener('error', onError);
-          resolve();
-        };
-        const onError = () => {
-          recorder.removeEventListener('stop', onError);
-          reject(new Error('Video recording failed'));
-        };
-        recorder.addEventListener('stop', onStop, { once: true });
-        recorder.addEventListener('error', onError, { once: true });
-        try {
-          recorder.stop();
-        } catch (error) {
-          recorder.removeEventListener('stop', onStop);
-          recorder.removeEventListener('error', onError);
-          reject(error);
-        }
-      });
-    }
-    if (!videoChunksRef.current.some((chunk) => chunk.size > 0)) {
-      throw new Error('Recording empty');
-    }
-    stopCapture();
-  }, [stopCapture]);
-
   const stopAndPreview = useCallback(async () => {
     try {
       await stopMediaRecorder();
@@ -288,6 +221,66 @@ export function useVideoRecording({
     setStagedVideo(null);
   }, [cleanupMedia]);
 
+  const startRecording = useCallback(async () => {
+    if (disabled || isStartingRef.current || isRecordingRef.current) return;
+    
+    isStartingRef.current = true;
+    setIsStarting(true);
+    setRecordingError(false);
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+
+      videoStreamRef.current = stream;
+      micStreamRef.current = stream;
+
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+          ? 'video/webm;codecs=vp8'
+          : 'video/webm';
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorderRef.current = recorder;
+      videoChunksRef.current = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          videoChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        // Handled by stopMediaRecorder
+      };
+
+      recorder.start(100);
+      isRecordingRef.current = true;
+      setIsRecording(true);
+      setIsStarting(false);
+      isStartingRef.current = false;
+
+      if (onActiveChange) onActiveChange(true);
+
+      const startTime = Date.now();
+      timerIntervalRef.current = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        setRecordingSeconds(elapsed);
+        recordingSecondsRef.current = elapsed;
+      }, 200);
+
+    } catch (error) {
+      console.error('Failed to start video recording:', error);
+      setRecordingError(true);
+      setIsStarting(false);
+      isStartingRef.current = false;
+      cleanupMedia();
+    }
+  }, [disabled, cleanupMedia, onActiveChange]);
+
   return {
     // State
     isRecording,
@@ -310,17 +303,7 @@ export function useVideoRecording({
     setTrimEnd,
     isTrimming,
     setIsTrimming,
-    recordingError,
-    setRecordingError,
-    stagedVideo,
-    setStagedVideo,
-    trimStart,
-    setTrimStart,
-    trimEnd,
-    setTrimEnd,
-    isTrimming,
-    setIsTrimming,
-    
+
     // Refs
     videoStreamRef,
     micStreamRef,
@@ -336,25 +319,22 @@ export function useVideoRecording({
     isRecordingRef,
     isStartingRef,
     isLockedRef,
-    isRecordingRef,
-    isStartingRef,
-    isLockedRef,
     isCancelingRef,
-    recordingRequestRef,
-    
+    recordingSecondsRef,
+
     // Constants
-    CANCEL_DRAG_THRESHOLD: 80,
-    LOCK_DRAG_THRESHOLD: 50,
-    
+    CANCEL_DRAG_THRESHOLD,
+    LOCK_DRAG_THRESHOLD,
+
     // Functions
     formatTime,
     cleanupMedia,
     stopCapture,
     stopMediaRecorder,
     finalizeVideoData,
-    stopMediaRecorder,
     stopAndPreview,
     sendRecordingDirectly,
     cancelRecording,
+    startRecording,
   };
 };

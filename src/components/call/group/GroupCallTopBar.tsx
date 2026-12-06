@@ -28,9 +28,7 @@ interface GroupCallTopBarProps {
   setShowParticipantList: (value: boolean) => void;
   showSettings: boolean;
   setShowSettings: (value: boolean) => void;
-  onMinimize?: () => void;
   setLayout: (value: 'grid' | 'speaker') => void;
-  setShowSettings: (value: boolean) => void;
   t: (key: string) => string;
 }
 
@@ -51,9 +49,7 @@ export const GroupCallTopBar: React.FC<GroupCallTopBarProps> = ({
   setShowParticipantList,
   showSettings,
   setShowSettings,
-  onMinimize,
   setLayout,
-  setShowSettings,
   t,
 }) => {
   if (!showControls) return null;

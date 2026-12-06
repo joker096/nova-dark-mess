@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
-import { Refresh, Loader2, Check, X, AlertCircle } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives';
+import { IconRefresh as Refresh, IconLoader2 as Loader2, IconCheck as Check, IconX as X, IconAlertCircle as AlertCircle } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile } from '../../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface TorSectionProps {

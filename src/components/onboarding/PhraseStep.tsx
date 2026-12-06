@@ -1,7 +1,6 @@
 import React from 'react';
 import { IconCopy as Copy, IconDownload as Download, IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
 
 interface PhraseStepProps {
   words: string[];
@@ -15,7 +14,7 @@ interface PhraseStepProps {
   onDownloadPhrase: () => void;
   onContinue: () => void;
   onSkipPhraseCheck: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const PhraseStep: React.FC<PhraseStepProps> = ({

@@ -1,9 +1,9 @@
 import React from 'react';
 import { SettingsSheet } from '../settingsPrimitives';
-import { AVAILABLE_BUILTIN_BOTS } from '../../SettingsModal';
+import { AVAILABLE_BUILTIN_BOTS } from '../../../components/SettingsModal';
 import { BotSession } from '../../../lib/bots/session';
 import { sanitizeManifest } from '../../../lib/bots/runtime';
-import type { InstalledBot, BotManifest, BotPermission } from '../../../lib/bots/types';
+import type { InstalledBot, BotManifest, BotPermission } from '../../../lib/bots/runtime';
 import { pendingConsent } from '../../../lib/bots/runtime';
 import { Typography, Avatar, NovaIconButton } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
@@ -65,7 +65,7 @@ export const BotsSheet: React.FC<BotsSheetProps> = ({
           <div className="text-center py-8">
             <Typography.Caption className="text-[var(--nova-text-muted)]">{t('settings.noBotsInstalled')}</Typography.Caption>
             <div className="mt-4 flex flex-col gap-2">
-              {AVAILABLE_BUILTIN_BOTS.map((manifest) => (
+              {AVAILABLE_BUILTIN_BOTS.map((manifest: BotManifest) => (
                 <button
                   key={manifest.id}
                   type="button"
@@ -84,7 +84,7 @@ export const BotsSheet: React.FC<BotsSheetProps> = ({
                 const manifest = bot.manifest;
                 return (
                   <div
-                    key={bot.id}
+                    key={bot.manifest.id}
                     className="flex items-center justify-between p-2 rounded-xl bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)]"
                   >
                     <div className="flex items-center gap-3">
@@ -100,28 +100,28 @@ export const BotsSheet: React.FC<BotsSheetProps> = ({
                         icon={bot.enabled ? <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> : <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>}
                         size={32}
                         variant="ghost"
-                        onClick={() => toggleBot(bot.id, !bot.enabled)}
+                        onClick={() => toggleBot(bot.manifest.id, !bot.enabled)}
                       />
                       <NovaIconButton
                         label={bot.blocked ? t('settings.unblock') : t('settings.block')}
                         icon={bot.blocked ? <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7z" /></svg> : <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>}
                         size={32}
                         variant="ghost"
-                        onClick={() => setBotBlocked(bot.id, !bot.blocked)}
+                        onClick={() => setBotBlocked(bot.manifest.id, !bot.blocked)}
                       />
                       <NovaIconButton
                         label={t('settings.openChat')}
                         icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>}
                         size={32}
                         variant="ghost"
-                        onClick={() => onOpenBotChat(bot.id)}
+                        onClick={() => onOpenBotChat(bot.manifest.id)}
                       />
                       <NovaIconButton
                         label={t('settings.uninstall')}
                         icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>}
                         size={32}
                         variant="ghost"
-                        onClick={() => uninstallBot(bot.id)}
+                        onClick={() => uninstallBot(bot.manifest.id)}
                         className="text-red-400 hover:bg-red-500/20"
                       />
                     </div>

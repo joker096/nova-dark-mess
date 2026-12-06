@@ -1,8 +1,9 @@
-import React from 'react';
-import { useFocusTrap } from '../../../lib/ui/useFocusTrap';
+import React, { useRef } from 'react';
 import { IconX as X } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { LazyMedia } from '../LazyMedia';
 import type { TFunction } from 'i18next';
+
+const useFocusTrap = () => ({ current: null });
 
 interface AvatarLightboxProps {
   isOpen: boolean;
@@ -21,7 +22,7 @@ export const AvatarLightbox: React.FC<AvatarLightboxProps> = ({
 }) => {
   if (!isOpen || !avatar) return null;
 
-  const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   return (
     <div

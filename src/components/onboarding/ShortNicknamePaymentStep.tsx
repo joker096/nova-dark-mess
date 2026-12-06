@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { IconAlertTriangle as AlertTriangle, IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
+import type { Step } from './OnboardingWizard';
 
 interface ShortNicknamePaymentStepProps {
   normalizedNickname: string;
@@ -11,10 +11,10 @@ interface ShortNicknamePaymentStepProps {
   setShortNicknamePending: (value: boolean) => void;
   setError: (error: string) => void;
   setBusy: (value: boolean) => void;
-  setStep: (step: string) => void;
+  setStep: (step: Step) => void;
   primaryBtnClass: string;
   ghostBtnClass: string;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const ShortNicknamePaymentStep: React.FC<ShortNicknamePaymentStepProps> = ({

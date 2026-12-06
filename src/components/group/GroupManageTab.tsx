@@ -1,9 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { IconSend as Send, IconKey as Key, IconTrash as TrashX, IconVolumeOff as VolumeX, IconVolume2 as Volume2, IconClock as Clock, IconUsers as Users, IconRefresh as Refresh, IconCopy as Copy, IconSearch as Search, IconList as List, IconActivity as Activity, IconPlus as Plus, IconPin as Pin, IconLock as Lock, IconEdit as Edit } from '@tabler/icons-react';
-import { Typography, NovaIconButton, TOUCH_TARGET } from '../../lib/ui';
-import { LazyMedia } from '../../LazyMedia';
+import { Typography, NovaIconButton, TOUCH_TARGET } from '@/lib/ui';
+import { LazyMedia } from '@/components/LazyMedia';
 import type { TFunction } from 'i18next';
-import type { GroupMember } from '../../components/GroupModal';
+
+interface GroupMember {
+  id: string;
+  name: string;
+  avatar?: string;
+  isAdmin?: boolean;
+  isOwner?: boolean;
+  joinedAt?: number;
+}
 
 interface GroupManageTabProps {
   members: GroupMember[];
@@ -194,5 +202,6 @@ export const GroupManageTab: React.FC<GroupManageTabProps> = ({
         </div>
       </div>
     </div>
+  </div>
   );
 };

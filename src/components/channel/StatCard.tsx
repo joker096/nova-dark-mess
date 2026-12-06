@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, TrendingDown } from '@tabler/icons-react';
+import { IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 
 interface StatCardProps {

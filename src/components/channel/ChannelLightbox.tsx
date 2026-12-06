@@ -1,6 +1,6 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut, Share2, Download } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
+import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconZoomIn as ZoomIn, IconZoomOut as ZoomOut, IconShare2 as Share2, IconDownload as Download } from '@tabler/icons-react';
+import { LazyMedia } from '@/components/LazyMedia';
 import { isVideoMediaUrl } from '../../lib/ui/mediaUtils';
 import type { TFunction } from 'i18next';
 

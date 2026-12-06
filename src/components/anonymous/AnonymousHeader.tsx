@@ -7,7 +7,7 @@ interface AnonymousHeaderProps {
   onBack: () => void;
   usesLocalMode: boolean;
   localContactsOpen: boolean;
-  setLocalContactsOpen: (open: boolean) => void;
+  setLocalContactsOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   localOnlyContactsCount: number;
   localPendingInvitesCount: number;
   t: TFunction<'translation', undefined>;
@@ -40,7 +40,7 @@ export const AnonymousHeader: React.FC<AnonymousHeaderProps> = ({
       {usesLocalMode && (
         <button
           type="button"
-          onClick={() => setLocalContactsOpen((open) => !open)}
+          onClick={() => setLocalContactsOpen((open: boolean) => !open)}
           aria-expanded={localContactsOpen}
           aria-controls="local-contacts-panel"
           aria-label={t('anonymous.localModeTitle')}

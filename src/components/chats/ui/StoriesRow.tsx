@@ -1,6 +1,6 @@
 import React from 'react';
-import { Plus, Clock } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconPlus as Plus, IconClock as Clock } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import type { TFunction } from 'i18next';
 import type { Story } from '../../../types/messenger';

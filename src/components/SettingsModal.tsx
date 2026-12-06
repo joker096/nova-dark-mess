@@ -169,7 +169,7 @@ import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manif
 import { novafatherManifest } from '../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../examples/bots/echo/manifest';
 
-const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
+export const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
   novafatherManifest,
   echoBotManifest,

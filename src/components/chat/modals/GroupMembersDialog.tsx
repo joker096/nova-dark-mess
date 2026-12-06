@@ -1,11 +1,11 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { X, Users, ShieldCheck, UserMinus, Clock, Search } from '@tabler/icons-react';
+import { IconX as X, IconUsers as Users, IconShieldCheck as ShieldCheck, IconUserMinus as UserMinus, IconClock as Clock, IconSearch as Search } from '@tabler/icons-react';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import type { TFunction } from 'i18next';
-import type { GroupRoles, GroupJoinRequest } from '../../../lib/social/groupJoinRequests';
-import { getMemberRole, t as tHelper } from '../../../lib/social/groupRoles';
-import { t as tHelper2 } from '../../../lib/social/groupJoinRequests';
+import type { GroupRoles } from '../../../lib/social/groupRoles';
+import type { GroupJoinRequest } from '../../../lib/social/groupJoinRequests';
+import { getMemberRole } from '../../../lib/social/groupRoles';
 
 interface GroupMembersDialogProps {
   isOpen: boolean;

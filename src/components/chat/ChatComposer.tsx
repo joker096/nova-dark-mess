@@ -30,8 +30,7 @@ import { AttachmentMenu } from './composer/AttachmentMenu';
 import { SendButton } from './composer/SendButton';
 import { EmojiPicker } from './composer/EmojiPicker';
 import { VoiceVideoInputs } from './composer/VoiceVideoInputs';
-import { QuickRepliesPicker } from './composer/QuickRepliesPicker';
-import { ChecklistCreateModal } from './composer/ChecklistCreateModal';
+import { SmartRepliesBar } from './composer/SmartRepliesBar';
 
 interface ChatComposerProps {
   chatId: string;
@@ -97,7 +96,7 @@ interface ChatComposerProps {
   isSendOptionsOpen: boolean;
   setIsSendOptionsOpen: (open: boolean) => void;
   sendOptionsPosition: { top?: number; bottom?: number; left: number } | null;
-  sendOptionsAnchorRef: React.RefObject<HTMLElement | null>;
+  sendOptionsAnchorRef: React.RefObject<HTMLButtonElement | null>;
   sendOptionsPanelRef: React.RefObject<HTMLDivElement | null>;
   handleSendPointerDown: (e: React.PointerEvent) => void;
   handleSendPointerUp: (e: React.PointerEvent) => void;
@@ -194,13 +193,24 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showSendOptions, setShowSendOptions] = useState(false);
   const [showVideoMemo, setShowVideoMemo] = useState(false);
-const [showVideoMessage, setShowVideoMessage] = useState(false);
+  const [showVideoMessage, setShowVideoMessage] = useState(false);
   const [isChecklistModalOpen, setIsChecklistModalOpen] = useState(false);
   const [isQuickRepliesOpen, setIsQuickRepliesOpen] = useState(false);
   const [mediaPreferences, setMediaPreferences] = useState<MediaPreferences>(loadMediaPreferences);
   const stickerPx = resolveStickerSize(mediaPreferences.stickerSize);
   const attachmentMenuRef = useRef<HTMLDivElement>(null);
   const emojiBarRef = useRef<HTMLDivElement>(null);
+
+  const disappearingOptions = [
+    { value: 0, label: tLocal('chat.disappearingOff', { defaultValue: 'Off' }) },
+    { value: 86400, label: tLocal('chat.disappearing1d', { defaultValue: '1 Day' }) },
+    { value: 604800, label: tLocal('chat.disappearing7d', { defaultValue: '7 Days' }) },
+    { value: 2592000, label: tLocal('chat.disappearing30d', { defaultValue: '30 Days' }) },
+  ];
+
+  const onOpenAiAssistant = () => {
+    window.dispatchEvent(new CustomEvent('open-ai-assistant'));
+  };
 
   const hasContent = draft.trim().length > 0 || hasAttachment;
 
@@ -518,6 +528,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               onSend={handleSend}
               onOpenOptions={openSendOptions}
               isSendOptionsOpen={isSendOptionsOpen}
+              setIsSendOptionsOpen={setIsSendOptionsOpen}
               sendOptionsPosition={sendOptionsPosition}
               sendOptionsAnchorRef={sendOptionsAnchorRef}
               sendOptionsPanelRef={sendOptionsPanelRef}
@@ -531,22 +542,21 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
               setHasInputText={setHasInputText}
               inputTextRef={inputTextRef}
               t={tLocal}
+              scheduledMessages={scheduledMessages}
+              sendSilently={sendSilently}
+              setSendSilently={setSendSilently}
+              viewOnceMode={viewOnceMode}
+              setViewOnceMode={setViewOnceMode}
+              disappearAfter={disappearAfter}
+              setDisappearAfter={setDisappearAfter}
+              messageEffect={messageEffect}
+              setMessageEffect={setMessageEffect}
+              disappearingOptions={disappearingOptions}
+              setIsScheduleModalOpen={setIsScheduleModalOpen}
+              setIsChecklistModalOpen={setIsChecklistModalOpen}
+              setShowVideoMessage={setShowVideoMessage}
+              onOpenAiAssistant={onOpenAiAssistant}
             />
-            {isSendOptionsOpen && (
-              <SendOptionsSheet
-                isOpen={isSendOptionsOpen}
-                onClose={() => setIsSendOptionsOpen(false)}
-                position={sendOptionsPosition}
-                disappearAfter={disappearAfter}
-                setDisappearAfter={setDisappearAfter}
-                viewOnceMode={viewOnceMode}
-                setViewOnceMode={setViewOnceMode}
-                sendSilently={sendSilently}
-                setSendSilently={setSendSilently}
-                setIsScheduleModalOpen={setIsScheduleModalOpen}
-                t={tLocal}
-              />
-            )}
           </>
         ) : (
           <>
@@ -639,6 +649,7 @@ const [showVideoMessage, setShowVideoMessage] = useState(false);
             />
           )}
         </div>
+      </div>
   );
 }
 

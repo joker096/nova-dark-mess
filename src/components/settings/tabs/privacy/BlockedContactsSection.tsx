@@ -1,6 +1,7 @@
 import React from 'react';
-import { UserCircle, Plus, X } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography, Button } from '../../settingsPrimitives';
+import { IconUserCircle as UserCircle, IconPlus as Plus, IconX as X } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile } from '../../settingsPrimitives';
+import { Typography, NovaButton } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface BlockedContactsSectionProps {

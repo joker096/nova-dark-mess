@@ -1,6 +1,6 @@
 import React from 'react';
-import { X, Grid, Photo, Video, Play, PhotoVideo, ChevronLeft, ChevronRight } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
+import { IconX as X, IconLayoutGrid as Grid, IconPhoto as Photo, IconVideo as Video, IconPlayerPlay as Play, IconPhotoVideo as PhotoVideo, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight } from '@tabler/icons-react';
+import { LazyMedia } from '@/components/LazyMedia';
 import { TOUCH_TARGET, ICON_SIZE } from '../../lib/ui/designTokens';
 import type { TFunction } from 'i18next';
 

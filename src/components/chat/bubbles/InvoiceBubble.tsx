@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock } from '@tabler/icons-react';
+import { IconLock as Lock } from '@tabler/icons-react';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import type { TFunction } from 'i18next';
 

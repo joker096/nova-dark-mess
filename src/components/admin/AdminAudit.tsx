@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { IconSearch as SearchIcon, IconFilter as FilterIcon, IconRefresh as RefreshIcon, IconDownload as DownloadIcon, IconFileExport as ExportIcon, IconFileText as FileTextIcon } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, SettingsRow } from '../../settings/settingsPrimitives';
-import { Typography, NovaInput, NovaSelect, NovaButton } from '../../../lib/ui';
+import { SettingsSection, SettingsTile, SettingsRow } from '@/components/settings/settingsPrimitives';
+import { Typography, NovaInput, NovaSelect, NovaButton } from '@/lib/ui';
 import type { TFunction } from 'i18next';
-import type { AuditLogEntry } from '../../../lib/admin/adminControls';
+import type { AuditLogEntry } from '@/lib/admin/adminControls';
 
 const AUDIT_ACTION_LABELS: Record<string, string> = {
   'member.invited': 'Member invited',
@@ -75,13 +75,12 @@ export const AdminAudit: React.FC<AdminAuditProps> = ({
           <NovaInput
             placeholder={t('admin.searchLogs', 'Search logs...')}
             value={filters.action}
-            onChange={(e) => setFilters(prev => ({ ...prev, action: e.target.value }))}
-            leftIcon={<SearchIcon className="w-4 h-4" />}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilters(prev => ({ ...prev, action: e.target.value }))}
             className="w-full sm:w-64"
           />
           <NovaSelect
             value={filters.resourceType}
-            onChange={(e) => setFilters(prev => ({ ...prev, resourceType: e.target.value }))}
+            onChange={(value: string) => setFilters(prev => ({ ...prev, resourceType: value }))}
             options={[
               { value: '', label: 'All Types' },
               { value: 'member', label: 'Member' },
@@ -99,31 +98,31 @@ export const AdminAudit: React.FC<AdminAuditProps> = ({
           <NovaInput
             type="date"
             value={filters.startDate}
-            onChange={(e) => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilters(prev => ({ ...prev, startDate: e.target.value }))}
             className="w-full sm:w-40"
           />
           <NovaInput
             type="date"
             value={filters.endDate}
-            onChange={(e) => setFilters(prev => ({ ...prev, endDate: e.target.value }))}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFilters(prev => ({ ...prev, endDate: e.target.value }))}
             className="w-full sm:w-40"
           />
           <NovaSelect
-            value={filters.limit}
-            onChange={(e) => setFilters(prev => ({ ...prev, limit: parseInt(e.target.value) }))}
+            value={String(filters.limit)}
+            onChange={(value: string) => setFilters(prev => ({ ...prev, limit: parseInt(value) }))}
             options={[
-              { value: 50, label: '50' },
-              { value: 100, label: '100' },
-              { value: 500, label: '500' },
-              { value: 1000, label: '1000' },
+              { value: '50', label: '50' },
+              { value: '100', label: '100' },
+              { value: '500', label: '500' },
+              { value: '1000', label: '1000' },
             ]}
             className="w-full sm:w-32"
           />
-          <NovaButton variant="primary" onClick={onLoadLogs} disabled={loading} className="whitespace-nowrap">
+          <NovaButton variant="accent" onClick={onLoadLogs} disabled={loading} className="whitespace-nowrap">
             <RefreshIcon className="w-4 h-4 mr-1" />
             {t('common.refresh', 'Refresh')}
           </NovaButton>
-          <NovaButton variant="secondary" onClick={onExportLogs} className="whitespace-nowrap">
+          <NovaButton variant="ghost" onClick={onExportLogs} className="whitespace-nowrap">
             <DownloadIcon className="w-4 h-4 mr-1" />
             {t('admin.export', 'Export')}
           </NovaButton>

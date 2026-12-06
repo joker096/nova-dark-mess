@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search } from '@tabler/icons-react';
+import { IconSearch as Search } from '@tabler/icons-react';
 import { Avatar, Typography, Text } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 import type { MessageSearchResult } from '../../../types/messenger';
@@ -143,7 +143,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({
                         </p>
                       </div>
                     </div>
-                  )}
+                  ))}
                 </div>
               )}
 

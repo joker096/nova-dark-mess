@@ -29,8 +29,7 @@ export const GroupTopicsTab: React.FC<GroupTopicsTabProps> = ({ groupId, t }) =>
 
   const handleCreateTopic = () => {
     if (!newTopicTitle.trim()) return;
-    const topic = createGroupTopic(groupId, {
-      title: newTopicTitle.trim(),
+    const topic = createGroupTopic(groupId, newTopicTitle.trim(), 'current-user', {
       icon: newTopicIcon || getRandomTopicIcon(),
       color: newTopicColor || getRandomTopicColor(),
     });
@@ -63,8 +62,8 @@ export const GroupTopicsTab: React.FC<GroupTopicsTabProps> = ({ groupId, t }) =>
   const openEditModal = (topic: GroupTopic) => {
     setEditingTopic(topic);
     setNewTopicTitle(topic.title);
-    setNewTopicIcon(topic.icon);
-    setNewTopicColor(topic.color);
+    setNewTopicIcon(topic.icon || '');
+    setNewTopicColor(topic.color || '');
   };
 
   return (

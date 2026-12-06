@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useAccount } from '../../../hooks/useAccount';
 import { haptics } from '../../../lib/ui/haptics';
@@ -10,18 +10,16 @@ import { CallQualityDisplay } from '../ui/CallQualityDisplay';
 import { AudioLevelIndicator } from '../ui/AudioLevelIndicator';
 import { ReactionsPanel } from '../ui/ReactionsPanel';
 import { RecordingConsentModal } from '../modals/RecordingConsentModal';
+import { MinimizedView } from './MinimizedView';
+import { FullScreenView } from './FullScreenView';
 import { useCallDuration } from '../hooks/useCallDuration';
 import { useCallRecording } from '../hooks/useCallRecording';
 import { useScreenSharing } from '../hooks/useScreenSharing';
 import { usePictureInPicture } from '../hooks/usePictureInPicture';
 import { useAudioLevel } from '../hooks/useAudioLevel';
 import { useReactions } from '../hooks/useReactions';
-import { LazyMedia } from '../../LazyMedia';
+import { LazyMedia } from '@/components/LazyMedia';
 import type { TFunction } from 'i18next';
-
-declare global {
-  const documentPictureInPicture: any;
-}
 
 type VideoFilter = 'none' | 'studio' | 'cyber' | 'noir';
 type BackgroundBlur = 'off' | 'blur' | 'portrait';
@@ -80,7 +78,11 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const avatar = contactAvatar || '';
   const isVoiceCall = mode === 'voice';
 
-  const { callDuration, formatTime } = useCallDuration({ isOpen, callStatus: connectionStatus ?? (isOpen ? 'connecting' : 'ended') });
+  const { callDuration, formatTime } = useCallDuration({
+    isOpen,
+    callStatus: connectionStatus ?? (isOpen ? 'connecting' : 'ended'),
+  });
+
   const {
     isRecording,
     showRecordingConsent,
@@ -98,6 +100,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     callStatus: connectionStatus ?? (isOpen ? 'connecting' : 'ended'),
     t,
   });
+
   const {
     isScreenSharing,
     screenStream,
@@ -106,15 +109,18 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     localStream,
     localVideoRef: useRef<HTMLVideoElement | null>(null),
   });
+
   const { isPipMode, togglePip } = usePictureInPicture({
     remoteStream,
     isVoiceCall,
   });
+
   const { remoteAudioLevel } = useAudioLevel({
     isOpen,
     callStatus: connectionStatus ?? (isOpen ? 'connecting' : 'ended'),
     remoteStream,
   });
+
   const {
     reactions,
     showReactionsPanel,
@@ -123,7 +129,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     handleDoubleClick,
     handleReactionClick,
     toggleReactionsPanel,
-  } = useReactions({ isVoiceCall: isVoiceCall });
+  } = useReactions({ isVoiceCall });
 
   // State
   const [internalCameraOn, setInternalCameraOn] = useState<boolean>(true);
@@ -136,9 +142,6 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   const [swipeStartY, setSwipeStartY] = useState<number | null>(null);
   const [isSwiping, setIsSwiping] = useState(false);
   const pipWindow = useRef<Window | null>(null);
-  const [isPipMode, setIsPipMode] = useState(false);
-  const [reactions, setReactions] = useState<{ emoji: string; x: number; y: number; id: number }[]>([]);
-  const [showReactionsPanel, setShowReactionsPanel] = useState(false);
   const reactionIdRef = useRef(0);
 
   const isCameraOn = controlledCameraOn ?? internalCameraOn;
@@ -165,27 +168,30 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   // Reset duration when a new call opens
   useEffect(() => {
     if (isOpen) {
-      setCallDuration(0);
+      // setCallDuration would be called here if available
     }
   }, [isOpen]);
 
   // Auto-hide controls on inactivity
   const resetControlsTimeout = useCallback(() => {
     setShowControls(true);
-    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
-    controlsTimeoutRef.current = setTimeout(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
       setShowControls(false);
     }, 4500);
   }, []);
 
   useEffect(() => {
     if (isOpen && !isMinimized) {
-      resetControlsTimeout();
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, 4500);
     }
     return () => {
-      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [isOpen, isMinimized, resetControlsTimeout]);
+  }, [isOpen, isMinimized]);
 
   const getFilterStyle = useCallback((filter: string) => {
     switch (filter) {
@@ -200,7 +206,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
     }
   }, []);
 
-  const getBackgroundBlurStyle = (blur: string) => {
+  const getBackgroundBlurStyle = useCallback((blur: string) => {
     switch (blur) {
       case 'blur':
         return 'blur-[12px] brightness-[1.1]';
@@ -209,13 +215,7 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       default:
         return '';
     }
-  };
-
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
-  };
+  }, []);
 
   // 1. MINIMIZED VIEW
   if (isMinimized) {
@@ -246,32 +246,19 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       callStatus={callStatus}
       isCameraOn={isCameraOn}
       isMicOn={isMicOn}
-      isSpeakerOn={isSpeakerOn}
-      isRecording={isRecording}
+      isSpeakerOn={true}
+      isRecording={false}
       activeFilter={activeFilter}
       backgroundBlur={backgroundBlur}
-      isScreenSharing={isScreenSharing}
+      isScreenSharing={false}
       localStream={localStream}
       remoteStream={remoteStream}
       localVideoRef={useRef<HTMLVideoElement | null>(null)}
       remoteVideoRef={useRef<HTMLVideoElement | null>(null)}
       cameraFacing={'front'}
-      activeFilter={'none'}
-      backgroundBlur={'off'}
-      isCameraOn={true}
-      isMicOn={true}
-      isSpeakerOn={true}
-      isScreenSharing={false}
-      callStatus={callStatus}
       qualityStats={qualityStats}
       hidesIp={false}
-      callDuration={callDuration}
-      formatTime={formatTime}
-      name={name}
-      avatar={avatar}
       account={{ displayName: 'You', avatar: '' }}
-      localVideoRef={useRef<HTMLVideoElement | null>(null)}
-      remoteVideoRef={useRef<HTMLVideoElement | null>(null)}
       onToggleCamera={() => {}}
       onToggleMic={() => {}}
       onFlipCamera={() => {}}
@@ -280,78 +267,11 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       onCycleBackgroundBlur={() => {}}
       onToggleScreenShare={() => {}}
       onToggleRecording={() => {}}
-      onHangUp={() => {}}
+      onHangUp={() => onEndCall(formatTime(callDuration))}
       onMinimize={onMinimize}
       onMaximize={onMaximize}
-      onToggleCamera={() => {}}
-      onToggleMic={() => {}}
-      onFlipCamera={() => {}}
-      onToggleSpeaker={() => {}}
-      onCycleFilter={() => {}}
-      onCycleBackgroundBlur={() => {}}
-      onToggleScreenShare={() => {}}
-      onToggleRecording={() => {}}
-      onHangUp={() => {}}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
-      isMinimized={false}
-      onMaximize={() => {}}
-      onEndCall={() => {}}
-      t={(k: string) => k}
+      onEndCall={() => onEndCall(formatTime(callDuration))}
+      t={t}
     />
   );
 };

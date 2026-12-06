@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown } from '@tabler/icons-react';
+import { IconCrown as Crown } from '@tabler/icons-react';
 import { SettingsSheet } from '../settingsPrimitives';
 import { CryptoCheckoutModal } from '../../CryptoCheckoutModal';
 import type { TFunction } from 'i18next';

@@ -1,6 +1,6 @@
 import React from 'react';
-import { IconMonitor as Monitor, IconMicOff as MicOff, IconVideoOff as VideoOff, IconRadio as Radio, IconHand as Hand } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
+import { IconDeviceDesktop as Monitor, IconMicrophoneOff as MicOff, IconVideoOff as VideoOff, IconRadio as Radio, IconHandClick as Hand } from '@tabler/icons-react';
+import { LazyMedia } from '@/components/LazyMedia';
 import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 
@@ -14,7 +14,8 @@ interface GroupCallParticipantVideoProps {
   backgroundBlur: string;
   expandedVideoRef?: React.RefObject<HTMLVideoElement | null>;
   audioLevels: Map<string, number>;
-  t: (key: string) => string;
+  handleParticipantClick: (fp: string) => void;
+  t: (key: string, options?: Record<string, unknown>) => string;
 }
 
 export const GroupCallParticipantVideo: React.FC<GroupCallParticipantVideoProps> = ({
@@ -27,6 +28,7 @@ export const GroupCallParticipantVideo: React.FC<GroupCallParticipantVideoProps>
   backgroundBlur,
   expandedVideoRef,
   audioLevels,
+  handleParticipantClick,
   t,
 }) => {
   const isLocal = p.isLocal;

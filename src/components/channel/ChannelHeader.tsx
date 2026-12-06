@@ -249,9 +249,9 @@ export const ChannelHeader: React.FC<ChannelHeaderProps> = ({
                 variant="ghost"
                 onClick={() => {
                   if (navigator.share) {
-                    navigator.share({ title: channel.name, url: buildDeepLink({ channel: channel.id }) });
+                    navigator.share({ title: channel.name, url: buildDeepLink({ type: 'channel', id: channel.id }) });
                   } else {
-                    navigator.clipboard.writeText(buildDeepLink({ channel: channel.id }));
+                    navigator.clipboard.writeText(buildDeepLink({ type: 'channel', id: channel.id }));
                     showToast(t('channel.linkCopied'));
                   }
                 }}

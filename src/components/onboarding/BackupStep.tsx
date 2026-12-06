@@ -1,7 +1,6 @@
 import React from 'react';
 import { IconDownload as Download, IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
 
 interface BackupStepProps {
   backupPassphrase: string;
@@ -13,7 +12,7 @@ interface BackupStepProps {
   ghostBtnClass: string;
   onSave: () => void;
   onSkip: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const BackupStep: React.FC<BackupStepProps> = ({

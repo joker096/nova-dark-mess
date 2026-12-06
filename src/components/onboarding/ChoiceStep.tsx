@@ -1,14 +1,15 @@
 import React from 'react';
 import { IconKey as KeyRound, IconUpload as Upload } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
+
+import type { Step } from './OnboardingWizard';
 
 interface ChoiceStepProps {
   setRestoreMethod: (method: 'phrase' | 'backup') => void;
   setError: (error: string) => void;
-  setStep: (step: string) => void;
+  setStep: (step: Step) => void;
   optionCardClass: string;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const ChoiceStep: React.FC<ChoiceStepProps> = ({

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, ShieldHalf, ShieldExclamation } from '@tabler/icons-react';
+import { IconShield as Shield, IconShieldHalf as ShieldHalf, IconShieldExclamation as ShieldExclamation } from '@tabler/icons-react';
 import { SettingsSheet } from '../settingsPrimitives';
 import type { TFunction } from 'i18next';
 

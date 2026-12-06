@@ -1,7 +1,7 @@
 import React from 'react';
-import { X, Reply } from '@tabler/icons-react';
+import { IconX as X, IconMessageReply as Reply } from '@tabler/icons-react';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
-import { LazyMedia } from '../../../LazyMedia';
+import { LazyMedia } from '../../LazyMedia';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
 

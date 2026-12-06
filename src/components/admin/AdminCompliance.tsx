@@ -1,7 +1,7 @@
 import React from 'react';
 import { IconShieldCheck as ShieldCheckIcon, IconAlertTriangle as AlertTriangleIcon, IconFileCheck as FileCheckIcon, IconRefresh as RefreshIcon, IconCheck as CheckIcon, IconX as XIcon, IconInfoCircle as InfoCircleIcon } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, SettingsRow } from '../../settings/settingsPrimitives';
-import { Typography } from '../../../lib/ui';
+import { SettingsSection, SettingsTile } from '@/components/settings/settingsPrimitives';
+import { Typography, NovaButton } from '@/lib/ui';
 import type { TFunction } from 'i18next';
 
 interface AdminComplianceProps {
@@ -64,10 +64,10 @@ export const AdminCompliance: React.FC<AdminComplianceProps> = ({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'pass': return <CheckIcon className="w-5 h-5 text-green-400" />;
-      case 'warn': return <AlertTriangleIcon className="w-5 h-5 text-amber-400" />;
-      case 'fail': return <XIcon className="w-5 h-5 text-red-400" />;
-      default: return <InfoCircleIcon className="w-5 h-5 text-blue-400" />;
+      case 'pass': return '✓';
+      case 'warn': return '⚠';
+      case 'fail': return '✗';
+      default: return 'ℹ';
     }
   };
 
@@ -93,28 +93,25 @@ export const AdminCompliance: React.FC<AdminComplianceProps> = ({
     <div className="space-y-6">
       <Typography.Title size="lg">{t('admin.compliance', 'Compliance Status')}</Typography.Title>
 
-      <SettingsSection>
-        <Typography.Caption className="text-[var(--nova-text-muted)] mb-4">
-          {t('admin.complianceDesc', 'Real-time compliance status based on current organization settings and policies')}
-        </Typography.Caption>
+      <SettingsSection
+        title={t('admin.compliance', 'Compliance Status')}
+        description={t('admin.complianceDesc', 'Real-time compliance status based on current organization settings and policies')}
+      >
         <div className="space-y-3">
           {checks.map((check) => (
             <SettingsTile
               key={check.id}
               icon={check.icon}
-              iconColor={getStatusColor(check.status)}
-            >
-              <div className="flex-1">
-                <Typography.Title size="sm">{check.label}</Typography.Title>
-                <Typography.Caption className="text-[var(--nova-text-muted)]">{check.description}</Typography.Caption>
-              </div>
-              <div className="flex items-center gap-2">
+              label={check.label}
+              description={check.description}
+              badge={
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(check.status)}/20 ${getStatusColor(check.status)}`}>
                   {getStatusIcon(check.status)}
-                  <span className="ml-1">{getStatusLabel(check.status)}</span>
+                  <span className="ml-1">{check.status === 'pass' ? 'Compliant' : check.status === 'warn' ? 'Warning' : check.status === 'fail' ? 'Non-Compliant' : 'Info'}</span>
                 </span>
-              </div>
-            </SettingsTile>
+              }
+              onClick={() => {}}
+            />
           ))}
         </div>
       </SettingsSection>
@@ -123,50 +120,43 @@ export const AdminCompliance: React.FC<AdminComplianceProps> = ({
         <div className="space-y-2">
           <SettingsTile
             icon={<AlertTriangleIcon className="w-5 h-5 text-amber-400" />}
-            iconColor="text-amber-400"
-          >
-            <div className="flex-1">
-              <Typography.Title size="sm">{t('admin.recommendE2EE', 'Enable E2EE Required')}</Typography.Title>
-              <Typography.Caption className="text-[var(--nova-text-muted)]">
-                {t('admin.recommendE2EEDesc', 'Require end-to-end encryption for all chats to ensure maximum privacy')}
-              </Typography.Caption>
-            </div>
-            <NovaButton size="sm" variant="outline" className="whitespace-nowrap">
-              {t('admin.enable', 'Enable')}
-            </NovaButton>
-          </SettingsTile>
+            label={t('admin.recommendE2EE', 'Enable E2EE Required')}
+            description={t('admin.recommendE2EEDesc', 'Require end-to-end encryption for all chats to ensure maximum privacy')}
+            badge={
+              <NovaButton size="sm" variant="ghost">
+                {t('admin.enable', 'Enable')}
+              </NovaButton>
+            }
+            onClick={() => {}}
+          />
 
           <SettingsTile
             icon={<InfoCircleIcon className="w-5 h-5 text-blue-400" />}
-            iconColor="text-blue-400"
-          >
-            <div className="flex-1">
-              <Typography.Title size="sm">{t('admin.recommendRetention', 'Configure Retention Policies')}</Typography.Title>
-              <Typography.Caption className="text-[var(--nova-text-muted)]">
-                {t('admin.recommendRetentionDesc', 'Set up data retention policies to automatically manage data lifecycle')}
-              </Typography.Caption>
-            </div>
-            <NovaButton size="sm" variant="outline" className="whitespace-nowrap">
-              {t('admin.configure', 'Configure')}
-            </NovaButton>
-          </SettingsTile>
+            label={t('admin.recommendRetention', 'Configure Retention Policies')}
+            description={t('admin.recommendRetentionDesc', 'Set up data retention policies to automatically manage data lifecycle')}
+            badge={
+              <NovaButton size="sm" variant="ghost">
+                {t('admin.configure', 'Configure')}
+              </NovaButton>
+            }
+            onClick={() => {}}
+          />
 
           <SettingsTile
             icon={<InfoCircleIcon className="w-5 h-5 text-blue-400" />}
-            iconColor="text-blue-400"
-          >
-            <div className="flex-1">
-              <Typography.Title size="sm">{t('admin.recommendAudit', 'Review Audit Logs')}</Typography.Title
-              <Typography.Caption className="text-[var(--nova-text-muted)]">
-                {t('admin.recommendAuditDesc', 'Regularly review audit logs for suspicious activity')}
-              </Typography.Caption>
-            </div>
-            <NovaButton size="sm" variant="outline" className="whitespace-nowrap">
-              {t('admin.viewLogs', 'View Logs')}
-            </NovaButton>
-          </SettingsTile>
+            label={t('admin.recommendAudit', 'Review Audit Logs')}
+            description={t('admin.recommendAuditDesc', 'Regularly review audit logs for suspicious activity')}
+            badge={
+              <NovaButton size="sm" variant="ghost">
+                {t('admin.viewLogs', 'View Logs')}
+              </NovaButton>
+            }
+            onClick={() => {}}
+          />
         </div>
       </SettingsSection>
     </div>
   );
 };
+
+export default AdminCompliance;

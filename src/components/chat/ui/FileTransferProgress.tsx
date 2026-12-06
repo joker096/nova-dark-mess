@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from '@tabler/icons-react';
+import { IconX as X } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 
 interface FileTransferProgressProps {

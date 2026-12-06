@@ -10,12 +10,12 @@ import {
   IconSparkles as Sparkles,
   IconBlur as Blur,
   IconBlurOff as BlurOff,
-  IconMonitor as Monitor,
-  IconMonitorOff as MonitorOff,
-  IconRecord as RecordIcon,
+  IconDeviceDesktop as Monitor,
+  IconDeviceDesktopOff as MonitorOff,
+  IconCircle as RecordIcon,
   IconSquare as StopIcon,
   IconPhoneOff as PhoneOff,
-  IconHand as Hand,
+  IconHandClick as Hand,
   IconUserX as UserX,
   IconShieldCheck as ShieldCheck,
   IconLayoutGrid as LayoutGrid,
@@ -39,11 +39,7 @@ interface GroupCallControlsDockProps {
   recording: { isRecording: boolean };
   recordingBusy: boolean;
   myHandRaised: boolean;
-  internalCameraOn: boolean;
   cameraFacing: 'front' | 'back';
-  activeFilter: string;
-  backgroundBlur: string;
-  screenSharePreview: MediaStream | null;
   onToggleCamera: () => void;
   onToggleMic: () => void;
   onToggleHand: () => void;
@@ -55,33 +51,6 @@ interface GroupCallControlsDockProps {
   onStopScreenShare: () => void;
   onToggleRecording: () => void;
   onHangUp: () => void;
-  onFlipCamera: () => void;
-  onToggleSpeaker: () => void;
-  onCycleFilter: () => void;
-  onCycleBackgroundBlur: () => void;
-  onStartScreenShare: () => void;
-  onStopScreenShare: () => void;
-  onToggleRecording: () => void;
-  onHangUp: () => void;
-  onToggleHand: () => void;
-  isVoiceCall: boolean;
-  internalCameraOn: boolean;
-  internalMicOn: boolean;
-  isSpeakerOn: boolean;
-  isScreenSharing: boolean;
-  screenSharePreview: MediaStream | null;
-  activeFilter: string;
-  backgroundBlur: string;
-  callStatus: string;
-  isHost: boolean;
-  recording: { isRecording: boolean };
-  recordingBusy: boolean;
-  myHandRaised: boolean;
-  internalCameraOn: boolean;
-  cameraFacing: 'front' | 'back';
-  activeFilter: string;
-  backgroundBlur: string;
-  screenSharePreview: MediaStream | null;
   t: (key: string) => string;
 }
 
@@ -110,28 +79,6 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
   onStopScreenShare,
   onToggleRecording,
   onHangUp,
-  onFlipCamera,
-  onToggleSpeaker,
-  onCycleFilter,
-  onCycleBackgroundBlur,
-  onStartScreenShare,
-  onStopScreenShare,
-  onToggleRecording,
-  onHangUp,
-  onToggleHand,
-  isVoiceCall,
-  internalCameraOn,
-  internalMicOn,
-  isSpeakerOn,
-  isScreenSharing,
-  screenSharePreview,
-  activeFilter,
-  backgroundBlur,
-  callStatus,
-  isHost,
-  recording,
-  recordingBusy,
-  myHandRaised,
   t,
 }) => {
   return (
@@ -139,8 +86,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
       {/* Camera Toggle */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onToggleCamera}
+          onClick={(e) => { e.stopPropagation(); onToggleCamera(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${internalCameraOn ? 'bg-white/15 hover:bg-white/25 text-white' : 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35'}`}
           title={internalCameraOn ? 'Turn camera off' : 'Turn camera on'}
         >
@@ -154,8 +100,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
 
       {/* Mic Toggle */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onToggleMic}
+        onClick={(e) => { e.stopPropagation(); onToggleMic(); }}
         className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${internalMicOn ? 'bg-white/15 hover:bg-white/25 text-white' : 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35'}`}
         title={internalMicOn ? 'Mute microphone' : 'Unmute microphone'}
       >
@@ -168,8 +113,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
 
       {/* Raise hand */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onToggleHand}
+        onClick={(e) => { e.stopPropagation(); onToggleHand(); }}
         className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${myHandRaised ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`}
         title={myHandRaised ? 'Lower hand' : 'Raise hand'}
       >
@@ -184,8 +128,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
       {isHost && (
         <button
           data-testid="record-call-button"
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onToggleRecording}
+          onClick={(e) => { e.stopPropagation(); onToggleRecording(); }}
           disabled={recordingBusy || (!recording.isRecording && callStatus !== 'connected')}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 disabled:opacity-50 ${recording.isRecording ? 'bg-red-500/25 border border-red-500/50 text-red-400 hover:bg-red-500/35' : 'bg-white/15 hover:bg-white/25 text-white'}`}
           title={recording.isRecording ? 'Stop Recording' : 'Record Call'}
@@ -202,8 +145,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
       {/* Flip Camera */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onFlipCamera}
+          onClick={(e) => { e.stopPropagation(); onFlipCamera(); }}
           disabled={!internalCameraOn}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${internalCameraOn ? 'bg-white/15 hover:bg-white/25 text-white' : 'bg-white/5 text-white/30 cursor-not-allowed'}`}
           title="Switch Camera"
@@ -214,8 +156,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
 
       {/* Speaker */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onToggleSpeaker}
+        onClick={(e) => { e.stopPropagation(); onToggleSpeaker(); }}
         className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${isSpeakerOn ? 'bg-white/15 hover:bg-white/25 text-white' : 'bg-white/5 text-white/40'}`}
         title={isSpeakerOn ? 'Mute speaker' : 'Enable speaker'}
       >
@@ -229,8 +170,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
       {/* Video Filters */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onCycleFilter}
+          onClick={(e) => { e.stopPropagation(); onCycleFilter(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${activeFilter !== 'none' ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`}
           title="Video Filter"
         >
@@ -241,8 +181,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
       {/* Background Blur */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={onCycleBackgroundBlur}
+          onClick={(e) => { e.stopPropagation(); onCycleBackgroundBlur(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${backgroundBlur !== 'off' ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`}
           title="Background Blur"
         >
@@ -257,8 +196,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
       {/* Screen Share */}
       {!isVoiceCall && (
         <button
-          onClick={(e) => { e.stopPropagation(); }}
-          onClick={screenSharePreview ? onStopScreenShare : onStartScreenShare}
+          onClick={(e) => { e.stopPropagation(); screenSharePreview ? onStopScreenShare() : onStartScreenShare(); }}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${screenSharePreview ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-white/15 hover:bg-white/25 text-white'}`}
           title={screenSharePreview ? 'Stop screen share' : 'Share screen'}
         >
@@ -272,8 +210,7 @@ export const GroupCallControlsDock: React.FC<GroupCallControlsDockProps> = ({
 
       {/* End Call */}
       <button
-        onClick={(e) => { e.stopPropagation(); }}
-        onClick={onHangUp}
+        onClick={(e) => { e.stopPropagation(); onHangUp(); }}
         className="w-13 h-13 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white flex items-center justify-center shadow-xl shadow-red-600/40 active:scale-90 transition-all cursor-pointer ml-1"
         title="End Call"
       >

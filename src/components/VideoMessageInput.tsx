@@ -14,14 +14,13 @@ import { useRecordingPortal } from '../hooks/useRecordingPortal';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { useCameraControls } from '../hooks/useCameraControls';
 import { trimVideoBlob } from '../lib/media/videoTrim';
-import { LazyMedia } from '../LazyMedia';
+import { LazyMedia } from '@/components/LazyMedia';
 
 // Extracted components
-import { useVideoRecording } from '../video/hooks/useVideoRecording';
-import { VideoTrimEditor } from '../video/editor/VideoTrimEditor';
-import { StagedVideoPreview } from '../video/editor/StagedVideoPreview';
-import { CameraControls } from '../video/editor/CameraControls';
-import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
+import { useVideoRecording } from './video/hooks/useVideoRecording';
+import { VideoTrimEditor } from './video/editor/VideoTrimEditor';
+import { StagedVideoPreview } from './video/editor/StagedVideoPreview';
+import { CameraControls } from './video/editor/CameraControls';
 import { TOUCH_TARGET } from '../lib/ui/designTokens';
 
 export interface VideoMessageInputHandle {
@@ -65,29 +64,7 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
       setTrimEnd,
       isTrimming,
       setIsTrimming,
-      recordingError,
-      setRecordingError,
-      stagedVideo,
-      setStagedVideo,
-      trimStart,
-      setTrimStart,
-      trimEnd,
-      setTrimEnd,
-      isTrimming,
-      setIsTrimming,
-      recordingError,
-      setRecordingError,
-      stagedVideo,
-      setStagedVideo,
-      trimStart,
-      setTrimStart,
-      trimEnd,
-      setTrimEnd,
-      isTrimming,
-      setIsTrimming,
-      recordingError,
-      setRecordingError,
-      
+
       // Refs
       videoStreamRef,
       micStreamRef,
@@ -103,23 +80,18 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
       isRecordingRef,
       isStartingRef,
       isLockedRef,
-      isRecordingRef,
-      isStartingRef,
-      isLockedRef,
       isCancelingRef,
-      recordingRequestRef,
-      
+
       // Constants
       CANCEL_DRAG_THRESHOLD,
       LOCK_DRAG_THRESHOLD,
-      
+
       // Functions
       formatTime,
       cleanupMedia,
       stopCapture,
       stopMediaRecorder,
       finalizeVideoData,
-      stopMediaRecorder,
       stopAndPreview,
       sendRecordingDirectly,
       cancelRecording,
@@ -146,165 +118,15 @@ export const VideoMessageInput = forwardRef<VideoMessageInputHandle, VideoMessag
     // Recording portal
     const portalContainer = useRecordingPortal('video-message-recording-portal');
 
-    // State
-    const [isRecording, setIsRecording] = useState(false);
-    const [isStarting, setIsStarting] = useState(false);
-    const [isLocked, setIsLocked] = useState(false);
-    const [isCanceling, setIsCanceling] = useState(false);
-    const [recordingSeconds, setRecordingSeconds] = useState(0);
-    const [recordingError, setRecordingError] = useState(false);
-    const [stagedVideo, setStagedVideo] = useState<{
-      url: string;
-      thumbnail?: string;
-      duration: string;
-      durationSeconds: number;
-      width?: number;
-      height?: number;
-    } | null>(null);
-    const [trimStart, setTrimStart] = useState(0);
-    const [trimEnd, setTrimEnd] = useState(0);
-    const [isTrimming, setIsTrimming] = useState(false);
-    const [recordingError, setRecordingError] = useState(false);
-    const [stagedVideo, setStagedVideo] = useState<{
-      url: string;
-      thumbnail?: string;
-      duration: string;
-      durationSeconds: number;
-      width?: number;
-      height?: number;
-    } | null>(null);
-    const [trimStart, setTrimStart] = useState(0);
-    const [trimEnd, setTrimEnd] = useState(0);
-    const [isTrimming, setIsTrimming] = useState(false);
     const [isScreenSharing, setIsScreenSharing] = useState(false);
     const [screenSharePreview, setScreenSharePreview] = useState<MediaStream | null>(null);
 
-    // Recording refs
-    const portalContainer = useRecordingPortal('video-message-recording-portal');
-    const videoStreamRef = useRef<MediaStream | null>(null);
-    const micStreamRef = useRef<MediaStream | null>(null);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const videoUrlRef = useRef<string | null>(null);
-    const videoChunksRef = useRef<Blob[]>([]);
-    const stagedBlobRef = useRef<Blob | null>(null);
-    const videoElementRef = useRef<HTMLVideoElement | null>(null);
-    const trimTrackRef = useRef<HTMLDivElement | null>(null);
-    const trimPreviewRef = useRef<HTMLVideoElement | null>(null);
-
-    const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-    const recordingRequestRef = useRef(0);
-    const isRecordingRef = useRef(false);
-    const isStartingRef = useRef(false);
-    const isLockedRef = useRef(false);
-    const isCancelingRef = useRef(false);
-    const recordingRequestRef = useRef(0);
-
-    const { t } = useLanguage();
-
-    // Camera controls
-    const {
-      facing: cameraFacing,
-      torchAvailable,
-      torchOn,
-      syncCapabilities,
-      switchCamera,
-      toggleTorch,
-      resetCamera,
-    } = useCameraControls(videoStreamRef);
-
-    // Recording refs
-    const micStreamRef = useRef<MediaStream | null>(null);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const videoUrlRef = useRef<string | null>(null);
-    const videoChunksRef = useRef<Blob[]>([]);
-    const stagedBlobRef = useRef<Blob | null>(null);
-    const videoElementRef = useRef<HTMLVideoElement | null>(null);
-    const trimTrackRef = useRef<HTMLDivElement | null>(null);
-    const trimPreviewRef = useRef<HTMLVideoElement | null>(null);
-
-    const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-    const recordingRequestRef = useRef(0);
-    const isRecordingRef = useRef(false);
-    const isStartingRef = useRef(false);
-    const isLockedRef = useRef(false);
-    const isCancelingRef = useRef(false);
-    const recordingRequestRef = useRef(0);
-
-    const { t } = useLanguage();
-
-    // Camera controls
-    const {
-      facing: cameraFacing,
-      torchAvailable,
-      torchOn,
-      syncCapabilities,
-      switchCamera,
-      toggleTorch,
-      resetCamera,
-    } = useCameraControls(videoStreamRef);
-
-    // Recording portal
-    const portalContainer = useRecordingPortal('video-message-recording-portal');
-
-    // Recording refs
-    const micStreamRef = useRef<MediaStream | null>(null);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const videoUrlRef = useRef<string | null>(null);
-    const videoChunksRef = useRef<Blob[]>([]);
-    const stagedBlobRef = useRef<Blob | null>(null);
-    const videoElementRef = useRef<HTMLVideoElement | null>(null);
-    const trimTrackRef = useRef<HTMLDivElement | null>(null);
-    const trimPreviewRef = useRef<HTMLVideoElement | null>(null);
-
-    const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-    const recordingRequestRef = useRef(0);
-    const isRecordingRef = useRef(false);
-    const isStartingRef = useRef(false);
-    const isLockedRef = useRef(false);
-    const isCancelingRef = useRef(false);
-    const recordingRequestRef = useRef(0);
-
-    const { t } = useLanguage();
-
-    // Camera controls
-    const {
-      facing: cameraFacing,
-      torchAvailable,
-      torchOn,
-      syncCapabilities,
-      switchCamera,
-      toggleTorch,
-      resetCamera,
-    } = useCameraControls(videoStreamRef);
-
-    // Recording portal
-    const portalContainer = useRecordingPortal('video-message-recording-portal');
-
-    // Recording refs
-    const micStreamRef = useRef<MediaStream | null>(null);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const videoUrlRef = useRef<string | null>(null);
-    const videoChunksRef = useRef<Blob[]>([]);
-    const stagedBlobRef = useRef<Blob | null>(null);
-    const videoElementRef = useRef<HTMLVideoElement | null>(null);
-    const trimTrackRef = useRef<HTMLDivElement | null>(null);
-    const trimPreviewRef = useRef<HTMLVideoElement | null>(null);
-
-    const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-    const recordingRequestRef = useRef(0);
-    const isRecordingRef = useRef(false);
-    const isStartingRef = useRef(false);
-    const isLockedRef = useRef(false);
-    const isCancelingRef = useRef(false);
-    const recordingRequestRef = useRef(0);
-
-    // This is a placeholder - the actual component is too large to fully refactor here
-    // The extracted components are available for use:
-    // - useVideoRecording hook
-    // - VideoTrimEditor component
-    // - StagedVideoPreview component
-    // - CameraControls component
-    // - VideoTrimEditor component
+    useImperativeHandle(ref, () => ({
+      startRecording,
+      stopAndPreview,
+      sendRecordingDirectly,
+      cancelRecording,
+    }), [startRecording, stopAndPreview, sendRecordingDirectly, cancelRecording]);
 
     return (
       <div className="relative shrink-0">

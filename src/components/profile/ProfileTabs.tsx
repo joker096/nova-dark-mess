@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollableRow, NovaSelectableButton, Typography } from '../../../lib/ui';
+import { ScrollableRow, NovaSelectableButton, Typography } from '../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface ProfileTabsProps {

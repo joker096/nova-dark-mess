@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect, startTransition } from 'react';
 import { getDraft, setDraft, clearDraft } from '../../../lib/messaging/drafts';
-import type { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId, CollectibleGiftData, RepeatFrequency } from '../../../types/messenger';
+import type { ChatMessage, VoiceNoteData, VideoNoteData, DocumentAttachment, PollData, StickerData, LocationData, GiftData, GiftPlanId, CollectibleGiftData, RepeatFrequency, ScheduledMessageItem } from '../../../types/messenger';
 import { CONVERSATION_HISTORIES, appendConversationHistory } from '../../../data/mockMessengerData';
 import { playSound, vibrate } from '../../../lib/notifications/sounds';
 import { suggestSmartReplies } from '../../../lib/chat/smartReplies';
@@ -13,8 +13,8 @@ import { secureWipeMessage } from '../../../lib/security/secureWipe';
 import { editMessage } from '../../../lib/messaging/messageLifecycle';
 import { markChatRead } from '../../../lib/messaging/unread';
 import { notifyUnreadCountChanged } from '../../../hooks/useTauriTray';
-import { RecordedVoiceNote, RecordedVideoNote } from '../../../components/VoiceMemoInput';
-import { encryptAndSendMessage } from '../../../hooks/useSecurity';
+import { useSecurity } from '../../../hooks/useSecurity';
+import { useChatMessages } from './useChatMessages';
 import type { TFunction } from 'i18next';
 
 interface UseChatComposerProps {
@@ -45,6 +45,14 @@ interface UseChatComposerProps {
   announce: (message: string, priority: 'polite' | 'assertive') => void;
   updateChatUnreadCount: (chatId: string, count: number) => void;
   t: TFunction<'translation', undefined>;
+  setBotTyping: (value: boolean) => void;
+  markGiftClaimed: (messageId: string) => void;
+  refreshPremium: () => void;
+  setOccasionEffect: (effect: { occasion: string; messageId: string } | null) => void;
+  setIsEmojiPickerOpen: (value: boolean) => void;
+  setIsStickerDrawerOpen: (value: boolean) => void;
+  mainInputRef: React.RefObject<any>;
+  setShowVideoMemo: (value: boolean) => void;
 }
 
 export const useChatComposer = ({
@@ -75,7 +83,18 @@ export const useChatComposer = ({
   announce,
   updateChatUnreadCount,
   t,
+  setBotTyping,
+  markGiftClaimed,
+  refreshPremium,
+  setOccasionEffect,
+  setIsEmojiPickerOpen,
+  setIsStickerDrawerOpen,
+  mainInputRef,
+  setShowVideoMemo,
 }: UseChatComposerProps) => {
+  const { encryptAndSendMessage } = useSecurity();
+  const { addOptimisticMessage, confirmOptimisticMessage, errorOptimisticMessage } = useChatMessages({} as any);
+  
   const inputTextRef = useRef(getDraft(chatId));
   const [hasInputText, setHasInputText] = useState(() => getDraft(chatId).trim().length > 0);
   const typingReceiptAtRef = useRef(0);
@@ -607,7 +626,7 @@ export const useChatComposer = ({
           });
       void promise.then(() => {
         confirmOptimisticMessage(messageId);
-      }).catch((err) => {
+      }).catch((err: unknown) => {
         console.warn('Message send failed:', err);
         errorOptimisticMessage(messageId, err instanceof Error ? err : new Error(String(err)));
       });

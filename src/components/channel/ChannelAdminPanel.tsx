@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Users, UserPlus, Trash, ShieldCheck } from '@tabler/icons-react';
+import { IconX as X, IconUsers as Users, IconUserPlus as UserPlus, IconTrash as Trash, IconShieldCheck as ShieldCheck } from '@tabler/icons-react';
 import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
 import type { TFunction } from 'i18next';
 
@@ -39,7 +39,7 @@ export const ChannelAdminPanel: React.FC<ChannelAdminPanelProps> = ({
         <p className="text-[0.8125rem] text-[var(--nova-text-secondary)]">{t('channel.adminsDesc', 'Add or remove channel administrators.')}</p>
 
         <div className="space-y-2">
-          {(channel?.admins ?? []).map((admin) => {
+          {(channel?.admins ?? []).map((admin: { id: string; isOwner?: boolean }) => {
             const adminId = admin.id;
             const isOwner = admin.isOwner === true || adminId === channel?.ownerFingerprint;
             return (

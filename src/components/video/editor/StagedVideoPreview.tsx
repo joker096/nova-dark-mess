@@ -1,7 +1,8 @@
 import React from 'react';
 import { IconTrash as Trash2, IconRefresh as Refresh, IconSend as Send, IconVideo as Video, IconRotate as Rotate } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
-import { Typography, COMPOSER_BUTTON } from '../../../lib/ui";
+import { LazyMedia } from '@/components/LazyMedia';
+import { Typography } from '@/lib/ui';
+import { COMPOSER_BUTTON } from '@/lib/ui/composerSizes';
 import type { TFunction } from 'i18next';
 
 interface StagedVideoPreviewProps {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X } from '@tabler/icons-react';
+import { IconSearch as Search, IconX as X } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 
 interface MobileSearchBarProps {

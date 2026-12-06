@@ -1,6 +1,6 @@
 import React from 'react';
-import { Key } from '@tabler/icons-react';
-import { Typography, Input } from '../../../lib/ui';
+import { IconKey as Key } from '@tabler/icons-react';
+import { Typography, NovaInput } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface AdminTokenInputProps {
@@ -22,10 +22,10 @@ export const AdminTokenInput: React.FC<AdminTokenInputProps> = ({
         Required for server-side series creation. Set ADMIN_TOKEN env var on server.
       </Typography.Caption>
     </div>
-    <Input
+    <NovaInput
       type="password"
       value={adminToken}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
       placeholder="Enter admin token..."
       className="w-full"
     />

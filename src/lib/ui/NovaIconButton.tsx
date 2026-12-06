@@ -8,7 +8,7 @@ import { TOUCH_TARGET, ICON_SIZE, TRANSITION } from './designTokens';
 import { Ripple } from './Ripple';
 
 export type IconButtonSize = 32 | 36 | 44;
-export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger';
+export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger' | 'solid';
 export type HapticType = keyof HapticPattern;
 
 export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {

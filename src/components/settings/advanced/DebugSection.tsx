@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconTrash as TrashIcon, IconBarChart as BarChart3Icon, IconGlobe as GlobeIcon, IconFile as FileTextIcon, IconBug as BugIcon, IconLock as LockIcon } from '@tabler/icons-react';
-import { Typography } from '../../../lib/ui';
+import { IconChevronDown as ChevronDownIcon, IconCopy as CopyIcon, IconTrash as TrashIcon, IconChartBar as BarChart3Icon, IconGlobe as GlobeIcon, IconFile as FileTextIcon, IconBug as BugIcon, IconLock as LockIcon } from '@tabler/icons-react';
+import { Typography } from '@/lib/ui';
+import { SettingsSection } from '@/components/settings/settingsPrimitives';
 import type { TFunction } from 'i18next';
 
 const mockLogs = [
@@ -21,7 +22,7 @@ const mockLogs = [
 ];
 
 interface DebugSectionProps {
-  t: (key: string) => string;
+  t: (key: string, options?: Record<string, unknown>) => string;
 }
 
 export const DebugSection: React.FC<DebugSectionProps> = ({ t }) => {
@@ -85,63 +86,62 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ t }) => {
                 )}
               </div>
             )}
+          )}
+        </div>
+      </div>
+
+      <div className="border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between p-3 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
+              <span className="w-4 h-4">📋</span>
+            </div>
+            <Typography.Label>{t('settings.debugLogs')}</Typography.Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value="all"
+              onChange={(e) => { /* setLogLevelFilter */ }}
+              className="px-2 py-1 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] focus:border-[var(--nova-accent-color)] focus:outline-none"
+            >
+              <option value="all">All</option>
+              <option value="debug">Debug</option>
+              <option value="info">Info</option>
+              <option value="warn">Warn</option>
+              <option value="error">Error</option>
+            </select>
+            <button
+              onClick={() => { /* copy logs */ }}
+              className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
+              aria-label="Copy logs"
+            >
+              <span className="w-4 h-4">📋</span>
+            </button>
+            <button
+              className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
+              aria-label="Clear logs"
+            >
+              <span className="w-4 h-4">🗑️</span>
+            </button>
           </div>
         </div>
-
-        <div className="border border-[var(--nova-border-subtle)] rounded-xl overflow-hidden">
-          <div className="flex items-center justify-between p-3 border-b border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)]">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
-                <span className="w-4 h-4">📋</span>
+        <div className="max-h-64 overflow-y-auto p-2 font-mono bg-[var(--nova-canvas)]">
+          {mockLogs
+            .filter((l) => true)
+            .map((log, idx) => (
+              <div key={idx} className={`py-0.5 px-2 select-all ${log.level === 'error' ? 'text-red-400' : log.level === 'warn' ? 'text-amber-400' : log.level === 'info' ? 'text-blue-400' : log.level === 'debug' ? 'text-[var(--nova-text-muted)]' : ''}`}>
+                <span className="text-[var(--nova-text-muted)]">[{log.time}]</span>
+                <span className="ml-2 px-1.5 py-0.5 rounded nova-caption font-normal {
+                  log.level === 'error' ? 'bg-red-500/15 text-red-400' :
+                  log.level === 'warn' ? 'bg-amber-500/15 text-amber-400' :
+                  log.level === 'info' ? 'bg-blue-500/15 text-blue-400' :
+                  'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]'
+                }">
+                  {log.level.toUpperCase()}
+                </span>
+                <span className="ml-2">{log.msg}</span>
               </div>
-              <Typography.Label>{t('settings.debugLogs')}</Typography.Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <select
-                value="all"
-                onChange={(e) => { /* setLogLevelFilter */ }}
-                className="px-2 py-1 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] focus:border-[var(--nova-accent-color)] focus:outline-none"
-              >
-                <option value="all">All</option>
-                <option value="debug">Debug</option>
-                <option value="info">Info</option>
-                <option value="warn">Warn</option>
-                <option value="error">Error</option>
-              </select>
-              <button
-                onClick={() => { /* copy logs */ }}
-                className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
-                aria-label="Copy logs"
-              >
-                <span className="w-4 h-4">📋</span>
-              </button>
-              <button
-                className="p-1.5 rounded-lg border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition"
-                aria-label="Clear logs"
-              >
-                <span className="w-4 h-4">🗑️</span>
-              </button>
-            </div>
-          </div>
-          <div className="max-h-64 overflow-y-auto p-2 font-mono bg-[var(--nova-canvas)]">
-            {mockLogs
-              .filter((l) => true)
-              .map((log, idx) => (
-                <div key={idx} className={`py-0.5 px-2 select-all ${log.level === 'error' ? 'text-red-400' : log.level === 'warn' ? 'text-amber-400' : log.level === 'info' ? 'text-blue-400' : log.level === 'debug' ? 'text-[var(--nova-text-muted)]' : ''}`}>
-                  <span className="text-[var(--nova-text-muted)]">[{log.time}]</span>
-                  <span className="ml-2 px-1.5 py-0.5 rounded nova-caption font-normal {
-                    log.level === 'error' ? 'bg-red-500/15 text-red-400' :
-                    log.level === 'warn' ? 'bg-amber-500/15 text-amber-400' :
-                    log.level === 'info' ? 'bg-blue-500/15 text-blue-400' :
-                    'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)]'
-                  }">
-                    {log.level.toUpperCase()}
-                  </span>
-                  <span className="ml-2">{log.msg}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+            ))}
         </div>
       </div>
     </SettingsSection>

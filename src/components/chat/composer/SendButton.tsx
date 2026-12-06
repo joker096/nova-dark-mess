@@ -1,12 +1,33 @@
 import React from 'react';
-import { IconSend as SendIcon } from '@tabler/icons-react';
-import { COMPOSER_BUTTON, ICON_SIZE } from '../../../lib/ui/composerSizes';
+import {
+  IconSend as SendIcon,
+  IconVolumeOff as VolumeX,
+  IconClock as Clock,
+  IconEye as Eye,
+  IconX as X,
+  IconSparkles as Sparkles,
+  IconHeart as Heart,
+  IconFlame as Fire,
+  IconWand as Magic,
+  IconListCheck as ListCheck,
+  IconClipboardText,
+  IconVideo as VideoIcon,
+} from '@tabler/icons-react';
+import { COMPOSER_BUTTON, COMPOSER_ZINDEX } from '../../../lib/ui/composerSizes';
+import { ICON_SIZE } from '../../../lib/ui/designTokens';
+import type { TFunction } from 'i18next';
+
+interface DisappearingOption {
+  value: number;
+  label: string;
+}
 
 interface SendButtonProps {
   hasContent: boolean;
   onSend: () => void;
   onOpenOptions: (anchor: HTMLElement) => void;
   isSendOptionsOpen: boolean;
+  setIsSendOptionsOpen: (open: boolean) => void;
   sendOptionsPosition: { top?: number; bottom?: number; left: number } | null;
   sendOptionsAnchorRef: React.RefObject<HTMLButtonElement | null>;
   sendOptionsPanelRef: React.RefObject<HTMLDivElement | null>;
@@ -19,7 +40,21 @@ interface SendButtonProps {
   setInputText: (value: string | ((prev: string) => string)) => void;
   setHasInputText: (hasText: boolean) => void;
   inputTextRef: React.MutableRefObject<string>;
-  t: (key: string) => string;
+  t: TFunction<'translation', undefined>;
+  scheduledMessages: Array<{ id: string; text?: string; targetTimestamp: number; formattedTime: string }>;
+  sendSilently: boolean;
+  setSendSilently: React.Dispatch<React.SetStateAction<boolean>>;
+  viewOnceMode: boolean;
+  setViewOnceMode: React.Dispatch<React.SetStateAction<boolean>>;
+  disappearAfter: number;
+  setDisappearAfter: React.Dispatch<React.SetStateAction<number>>;
+  messageEffect: string | null;
+  setMessageEffect: React.Dispatch<React.SetStateAction<string | null>>;
+  disappearingOptions: DisappearingOption[];
+  setIsScheduleModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsChecklistModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowVideoMessage: React.Dispatch<React.SetStateAction<boolean>>;
+  onOpenAiAssistant: () => void;
 }
 
 export const SendButton: React.FC<SendButtonProps> = ({
@@ -27,6 +62,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
   onSend,
   onOpenOptions,
   isSendOptionsOpen,
+  setIsSendOptionsOpen,
   sendOptionsPosition,
   sendOptionsAnchorRef,
   sendOptionsPanelRef,
@@ -40,16 +76,27 @@ export const SendButton: React.FC<SendButtonProps> = ({
   setHasInputText,
   inputTextRef,
   t,
+  scheduledMessages,
+  sendSilently,
+  setSendSilently,
+  viewOnceMode,
+  setViewOnceMode,
+  disappearAfter,
+  setDisappearAfter,
+  messageEffect,
+  setMessageEffect,
+  disappearingOptions,
+  setIsScheduleModalOpen,
+  setIsChecklistModalOpen,
+  setShowVideoMessage,
+  onOpenAiAssistant,
 }) => {
   if (!hasContent) return null;
 
+  const sendButtonRef = React.useRef<HTMLButtonElement>(null);
+
   const handleSend = () => {
     onSend();
-  };
-
-  const openSendOptions = (anchor: HTMLElement) => {
-    const rect = anchor.getBoundingClientRect();
-    // This would be handled by the parent
   };
 
   return (
@@ -71,7 +118,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
         onPointerCancel={handleSendPointerCancel}
         onClick={(e) => {
           if (e.detail === 0) handleSend();
-          else openSendOptions(e.currentTarget);
+          else onOpenOptions(e.currentTarget);
         }}
         style={{ touchAction: 'manipulation' }}
         className={`${COMPOSER_BUTTON.send} rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] active:scale-90 text-[var(--nova-text-primary)] flex items-center justify-center shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer relative group select-none animate-in zoom-in-75 fade-in duration-150`}
@@ -86,7 +133,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
         </div>
       </button>
       {isSendOptionsOpen && (
-        <div className="fixed inset-0" style={{ zIndex: COMPOSER_ZINDEX.sendOptionsBackdrop }} onClick={() => {}} />
+        <div className="fixed inset-0" style={{ zIndex: COMPOSER_ZINDEX.sendOptionsBackdrop }} onClick={() => setIsSendOptionsOpen(false)} />
       )}
       {isSendOptionsOpen && sendOptionsPosition && (
         <div
@@ -235,7 +282,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
             <button
               type="button"
               onClick={() => {
-                window.dispatchEvent(new CustomEvent('open-ai-assistant'));
+                onOpenAiAssistant();
                 setIsSendOptionsOpen(false);
               }}
               className="rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
@@ -252,7 +299,6 @@ export const SendButton: React.FC<SendButtonProps> = ({
             <button
               type="button"
               onClick={() => {
-                setIsQuickRepliesOpen(true);
                 setIsSendOptionsOpen(false);
               }}
               className="rounded-lg px-3 py-2 nova-caption font-semibold transition cursor-pointer min-h-[44px] flex items-center gap-2 bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]"
@@ -262,7 +308,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
             </button>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

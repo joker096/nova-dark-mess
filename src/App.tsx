@@ -115,6 +115,7 @@ import type { TransportBackend } from './lib/network/TransportManager';
 import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
 import { useChannelGrantDaemon } from './hooks/useChannelGrantDaemon';
+import { useUnreadCounters } from './hooks/useUnreadCounters';
 import { KYIV_CHANNEL_ID } from './lib/social/store';
 import {
   ACCENT_COLORS,
@@ -934,19 +935,33 @@ return () => {
         : mobileScreen === 'anonymous'
           ? 'contacts'
           : mobileScreen;
-  const mobileScreenSlots = useSeenScreens<string>(mobileScreenSlot, ['chats']);   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat' || currentScreen === 'anonymous';
-   const isDesktopChannelActive = currentScreen === 'channel';
-   const isDesktopContactsActive = currentScreen === 'contacts';
-   const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
-   const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
-   const totalUnreadContacts = 0; // contacts don't have unread counts in current mock data
-   const totalUnread = totalUnreadChats + totalUnreadChannels + totalUnreadContacts;
+  const mobileScreenSlots = useSeenScreens<string>(mobileScreenSlot, ['chats']);
+  const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat' || currentScreen === 'anonymous';
+  const isDesktopChannelActive = currentScreen === 'channel';
+  const isDesktopContactsActive = currentScreen === 'contacts';
+  
+  const { getTotal: getTotalUnreadContacts } = useUnreadCounters();
+  
+  const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
+  const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
+  const totalUnreadContacts = getTotalUnreadContacts();
+  const totalUnread = totalUnreadChats + totalUnreadChannels + totalUnreadContacts;
 
-   // Tauri tray integration for unread badge and native notifications
-   useTauriTray(() => totalUnread);
-   
-   // Native notifications for new messages
-   const { notifyNewMessage, notifyMention } = useNativeNotifications();
+  // Tauri tray integration for unread badge and native notifications
+  useTauriTray(() => totalUnread);
+  
+  // Native notifications for new messages
+  const { notifyNewMessage, notifyMention } = useNativeNotifications();
+
+  // Sync unread counts from MOCK_CHATS to unread counters store
+  const { set: setUnreadCount } = useUnreadCounters();
+  useEffect(() => {
+    MOCK_CHATS.forEach((chat) => {
+      if (chat.type === 'direct' && chat.unreadCount) {
+        setUnreadCount(chat.id, chat.unreadCount);
+      }
+    });
+  }, [setUnreadCount, MOCK_CHATS]);
 
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.

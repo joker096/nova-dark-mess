@@ -1,9 +1,9 @@
 import React, { useRef } from 'react';
-import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconShare2 as Share2, IconDownload as Download, IconPlayerPlay as Play, IconPause as Pause, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMessageCircle as MessageCircle } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
-import { Typography, COMPOSER_BUTTON, TOUCH_TARGET } from '../../../lib/ui';
+import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconX as X, IconShare2 as Share2, IconDownload as Download, IconPlayerPlay as Play, IconPlayerPause as Pause, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMessageCircle as MessageCircle } from '@tabler/icons-react';
+import { LazyMedia } from '../LazyMedia';
+import { Typography, COMPOSER_BUTTON, TOUCH_TARGET } from '../../lib/ui';
 import type { TFunction } from 'i18next';
-import type { SharedMediaItem } from '../../../types/messenger';
+import type { SharedMediaItem } from '../../types/messenger';
 
 interface MediaLightboxProps {
   activeMediaItem: SharedMediaItem | null;
@@ -97,7 +97,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             poster={activeMediaItem.thumbnail}
             controls
             playsInline
-            aria-label={`Media ${selectedMediaIndex + 1}`}
+            aria-label={`Media ${selectedMediaIndex !== null ? selectedMediaIndex + 1 : 1}`}
             className="max-h-[85vh] max-w-[85vw] rounded-xl bg-black"
           />
         ) : (
@@ -106,7 +106,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
             onWheel={(e) => {
               e.preventDefault();
               if (e.ctrlKey || e.metaKey) {
-                setMediaScale((s) => Math.max(0.5, Math.min(4, s - e.deltaY * 0.005)));
+                setMediaScale(Math.max(0.5, Math.min(4, mediaScale - e.deltaY * 0.005)));
               }
             }}
             onTouchStart={(e) => {
@@ -138,7 +138,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
                 if (!touch) return;
                 const dx = touch.clientX - mediaTouchStartRef.current.x;
                 const dy = touch.clientY - mediaTouchStartRef.current.y;
-                setMediaPosition((p) => ({ x: p.x + dx, y: p.y + dy }));
+                setMediaPosition({ x: mediaPosition.x + dx, y: mediaPosition.y + dy });
                 mediaTouchStartRef.current = { ...mediaTouchStartRef.current, x: touch.clientX, y: touch.clientY };
               }
             }}
@@ -148,7 +148,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
           >
             <LazyMedia
               src={activeMediaItem.url}
-              alt={`Media ${selectedMediaIndex + 1}`}
+              alt={`Media ${selectedMediaIndex !== null ? selectedMediaIndex + 1 : 1}`}
               eager
               className="max-h-[85vh] max-w-[85vw] rounded-xl object-contain shadow-2xl"
               style={{
@@ -172,7 +172,7 @@ export const MediaLightbox: React.FC<MediaLightboxProps> = ({
       </div>
       {filteredMedia.length > 1 && (
         <span className="absolute bottom-5 z-20 text-xs text-[var(--nova-text-secondary)]">
-          {selectedMediaIndex + 1} / {filteredMedia.length}
+          {selectedMediaIndex !== null ? selectedMediaIndex + 1 : 1} / {filteredMedia.length}
         </span>
       )}
 

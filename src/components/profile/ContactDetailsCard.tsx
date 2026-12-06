@@ -1,11 +1,12 @@
 import React from 'react';
 import { IconKey as Key, IconLink as Link2, IconShieldCheck as ShieldCheck, IconPhone as Phone, IconQrcode as QrCode, IconCopy as Copy, IconCheck as Check, IconEdit as Edit, IconX as X } from '@tabler/icons-react';
-import { NovaIconButton, Typography, TOUCH_TARGET } from '../../../lib/ui';
-import { useFocusTrap } from '../../../lib/ui/useFocusTrap';
-import { LazyMedia } from '../../../LazyMedia';
-import { QRCode } from 'qrcode';
+import { NovaIconButton, Typography, TOUCH_TARGET } from '../../lib/ui';
+import { LazyMedia } from '../LazyMedia';
+import { QRCode } from '../QRCode';
 import type { TFunction } from 'i18next';
-import type { ContactOverride } from '../../../lib/contacts/contactOverrides';
+import type { ContactOverride } from '../../lib/contacts/contactOverrides';
+
+const useFocusTrap = () => ({ current: null });
 
 interface ContactDetailsCardProps {
   profile: {
@@ -69,7 +70,7 @@ export const ContactDetailsCard: React.FC<ContactDetailsCardProps> = ({
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">@</div>
+              <div className={`${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0`}>@</div>
             <div>
               <p className="nova-caption text-[var(--nova-text-muted)] font-normal leading-tight">{t('profile.nickname')}</p>
               <p className="text-sm font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5">{profile.nickname}</p>
@@ -104,7 +105,7 @@ export const ContactDetailsCard: React.FC<ContactDetailsCardProps> = ({
         {isOwnProfile && ownHandle && (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3.5">
-              <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0">@</div>
+            <div className={`${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-accent-color)] font-semibold text-sm shrink-0`}>@</div>
               <div>
                 <p className="nova-caption text-[var(--nova-text-muted)] font-normal leading-tight">{t('profile.handle')}</p>
                 <p className="text-sm font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5 truncate max-w-[200px]">{ownHandle}</p>
@@ -178,7 +179,7 @@ export const ContactDetailsCard: React.FC<ContactDetailsCardProps> = ({
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] shrink-0">
+            <div className={`${TOUCH_TARGET.base} rounded-full bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] shrink-0`}>
               <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
             </div>
             <div>

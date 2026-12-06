@@ -9,7 +9,7 @@ import {
   IconMessageCircle as MessageCircle,
   IconHeart as Heart,
   IconEye as Eye,
-  IconMousePointerClick as MousePointerClick,
+  IconClick as MousePointerClick,
   IconTrendingUp as TrendingUp,
   IconTrendingDown as TrendingDown,
   IconCurrencyDollar as DollarSign,
@@ -79,7 +79,7 @@ import type {
   ChannelPostDraft,
 } from '../../types/messenger';
 import type { AdCampaign } from '../../lib/ads/types';
-import { DoodleBackground } from '../../DoodleBackground';
+import { DoodleBackground } from '../DoodleBackground';
 import type { WallpaperId } from '../../data/wallpapers';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSettings } from '../../context/SettingsContext';
@@ -88,17 +88,17 @@ import { useChannelAccess } from '../../hooks/useChannelAccess';
 import { useChannelFeed } from '../../hooks/useChannelFeed';
 import { useGrantDaemonStatus } from '../../hooks/useChannelGrantDaemon';
 import { useChannelSubscribers } from '../../hooks/useChannelSubscribers';
-import { PaidChannelPaywall } from '../../PaidChannelPaywall';
+import { PaidChannelPaywall } from '../PaidChannelPaywall';
 
-import { ChannelSwitcherModal } from '../../ChannelSwitcherModal';
-import { ChannelCreateModal } from '../../ChannelCreateModal';
-import { ChannelPostComposerModal } from '../../ChannelPostComposerModal';
-import { PostCommentsSheet } from '../../PostCommentsSheet';
-import { ReportSheet } from '../../ReportSheet';
-import { SponsoredPostCard } from '../../SponsoredPostCard';
+import { ChannelSwitcherModal } from '../ChannelSwitcherModal';
+import { ChannelCreateModal } from '../ChannelCreateModal';
+import { ChannelPostComposerModal } from '../ChannelPostComposerModal';
+import { PostCommentsSheet } from '../PostCommentsSheet';
+import { ReportSheet } from '../ReportSheet';
+import { SponsoredPostCard } from '../SponsoredPostCard';
 import { fetchAd, recordImpression, fetchAdStats, type AdStats } from '../../lib/ads/adClient';
 import { getDemoCampaign } from '../../lib/ads/demoCampaign';
-import { LazyMedia } from '../../LazyMedia';
+import { LazyMedia } from '../LazyMedia';
 import {
   AD_PREFS_CHANGED_EVENT,
   isAdDismissed,
@@ -329,11 +329,11 @@ export const ChannelPostCard: React.FC<ChannelPostCardProps> = ({
                   <Flag className="h-4 w-4" />
                   {t('channel.report', 'Report')}
                 </button>
-                {channel.isOwned && onEditPost && (
+                {channel.isOwned && typeof onEditPost === 'function' && (
                   <button
                     type="button"
                     onClick={() => {
-                      setEditingPost(post);
+                      onEditPost(post.id, { title: post.title, text: post.text, image: post.image, sticker: post.sticker, poll: post.poll });
                       setPostMenuId(null);
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-3 nova-caption text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] min-h-[44px]"
@@ -342,7 +342,7 @@ export const ChannelPostCard: React.FC<ChannelPostCardProps> = ({
                     {t('channel.editPost', 'Edit post')}
                   </button>
                 )}
-                {channel.isOwned && onDeletePost && (
+                {channel.isOwned && typeof onDeletePost === 'function' && (
                   <button
                     type="button"
                     onClick={() => {
@@ -356,7 +356,7 @@ export const ChannelPostCard: React.FC<ChannelPostCardProps> = ({
                     {t('channel.deletePost')}
                   </button>
                 )}
-                {channel.isOwned && onPinPost && onUnpinPost && (
+                {channel.isOwned && typeof onPinPost === 'function' && typeof onUnpinPost === 'function' && (
                   <>
                     {!post.isPinned && (
                       <button

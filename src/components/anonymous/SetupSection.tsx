@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { IconCopy as Copy, IconShare2 as Share2, IconLink as LinkIcon } from '@tabler/icons-react';
-import { Typography, LazyMedia } from '../../lib/ui';
-import { QRCode } from 'qrcode';
+import { Typography } from '@/lib/ui';
+import { LazyMedia } from '@/components/LazyMedia';
+import QRCode from 'qrcode';
 import type { TFunction } from 'i18next';
 
 interface SetupSectionProps {
@@ -18,7 +19,6 @@ interface SetupSectionProps {
   copyInvite: () => Promise<void>;
   copyWebInvite: () => Promise<void>;
   checkInbox: () => Promise<void>;
-  isBusy: boolean;
   onGenerateQr: (code: string) => Promise<void>;
   t: TFunction<'translation', undefined>;
 }

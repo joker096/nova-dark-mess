@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconLayoutGrid as LayoutGrid, IconGrid3x3 as Rows3, IconTypography as Type } from '@tabler/icons-react';
-import { STICKER_SIZE_OPTIONS } from '../../lib/ui/mediaPreferences';
+import { STICKER_SIZE_OPTIONS } from '@/lib/ui/mediaPreferences';
 import type { TFunction } from 'i18next';
 
 interface ViewSettingsProps {
@@ -12,14 +12,14 @@ interface ViewSettingsProps {
   t: TFunction<'translation', undefined>;
 }
 
-export const renderViewSettings = ({
+export const ViewSettings: React.FC<ViewSettingsProps> = ({
   stickerSize,
   insertMode,
   density,
   updatePrefs,
   setDensity,
   t,
-}: ViewSettingsProps) => {
+}) => {
   const segButtonClass = (active: boolean) =>
     `px-2 py-1 rounded-lg nova-caption font-bold transition cursor-pointer ${active ? 'bg-[var(--nova-accent-color,#ff4e18)] text-white' : 'text-white/55 hover:text-white'}`;
 
@@ -74,12 +74,10 @@ export const renderViewSettings = ({
         title={t('stickers.insertModeHint', 'Tap a sticker to put it in the text field instead of sending it')}
       >
         <span className="w-3 h-3">📝</span>
-        {t('stickers.insertMode', 'Insert, don\'t send')}
+        {t('stickers.insertMode', "Insert, don't send")}
       </button>
     </div>
   );
 };
 
-export const renderViewSettings = (props: ViewSettingsProps) => {
-  return <ViewSettings {...props} />;
-};
+export default ViewSettings;

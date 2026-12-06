@@ -1,5 +1,5 @@
 import React from 'react';
-import { FolderPlus, Plus, Users, Folder } from '@tabler/icons-react';
+import { IconFolderPlus as FolderPlus, IconPlus as Plus, IconUsers as Users, IconFolder as Folder } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 import type { ChatFolder } from '../../../types/messenger';
 

@@ -1,6 +1,6 @@
 import React from 'react';
-import { X, Pin, ChevronLeft, ChevronRight } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconX as X, IconPin as Pin, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import { NovaIconButton, TOUCH_TARGET } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
@@ -10,7 +10,7 @@ interface PinnedCarouselProps {
   onClose: () => void;
   pinnedMessages: ChatMessage[];
   currentPinIndex: number;
-  setCurrentPinIndex: (index: number) => void;
+  setCurrentPinIndex: React.Dispatch<React.SetStateAction<number>>;
   handleJumpToMessage: (msgId: string) => void;
   handleUnpinMessage: (msgId: string, e: React.MouseEvent) => void;
   profile: { name: string; avatar?: string };
@@ -34,12 +34,12 @@ export const PinnedCarousel: React.FC<PinnedCarouselProps> = ({
 
   const handlePrevPin = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentPinIndex((prev) => (prev > 0 ? prev - 1 : pinnedMessages.length - 1));
+    setCurrentPinIndex((prev: number) => (prev > 0 ? prev - 1 : pinnedMessages.length - 1));
   };
 
   const handleNextPin = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setCurrentPinIndex((prev) => (prev < pinnedMessages.length - 1 ? prev + 1 : 0));
+    setCurrentPinIndex((prev: number) => (prev < pinnedMessages.length - 1 ? prev + 1 : 0));
   };
 
   return (

@@ -1,6 +1,14 @@
 import React from 'react';
-import { IconSwitchCamera as SwitchCamera, IconFlashlight as Flashlight, IconRefresh as Refresh } from '@tabler/icons-react';
-import { Typography } from '../../../lib/ui';
+import {
+  IconCameraRotate as SwitchCamera,
+  IconFlashlight as Flashlight,
+  IconRefresh as Refresh,
+  IconSparkles as Sparkles,
+  IconBlur as Blur,
+  IconBlurOff as BlurOff,
+  IconLockOpen as LockOpen,
+} from '@tabler/icons-react';
+import { Typography } from '@/lib/ui';
 import type { TFunction } from 'i18next';
 
 interface CameraControlsProps {
@@ -14,6 +22,7 @@ interface CameraControlsProps {
   backgroundBlur: string;
   onCycleBackgroundBlur: () => void;
   isLocked: boolean;
+  onUnlock: () => void;
   isRecording: boolean;
   t: TFunction<'translation', undefined>;
 }
@@ -29,6 +38,7 @@ export const CameraControls: React.FC<CameraControlsProps> = ({
   backgroundBlur,
   onCycleBackgroundBlur,
   isLocked,
+  onUnlock,
   isRecording,
   t,
 }) => {
@@ -91,7 +101,7 @@ export const CameraControls: React.FC<CameraControlsProps> = ({
       <div className="absolute top-2 right-2 z-10 flex flex-col gap-1.5">
         <button
           type="button"
-          onClick={() => { /* onFlipCamera */ }}
+          onClick={onFlipCamera}
           className="w-10 h-10 rounded-full bg-[var(--nova-surface-high)]/95 hover:bg-[var(--nova-overlay-medium)] border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] flex items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0"
           title="Switch Camera"
         >
@@ -101,7 +111,7 @@ export const CameraControls: React.FC<CameraControlsProps> = ({
         {torchAvailable && (
           <button
             type="button"
-            onClick={() => { /* onToggleTorch */ }}
+            onClick={onToggleTorch}
             className={`w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer ${torchOn ? 'bg-amber-500/20 text-amber-400' : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)]'}`}
             title="Toggle Torch"
           >
@@ -111,7 +121,7 @@ export const CameraControls: React.FC<CameraControlsProps> = ({
 
         <button
           type="button"
-          onClick={() => { /* onCycleFilter */ }}
+          onClick={onCycleFilter}
           className={`w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer active:scale-90 ${activeFilter !== 'none' ? 'bg-[var(--nova-accent-color)] text-white shadow-md shadow-[var(--nova-accent-color)]/40' : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)]'}`}
           title="Video Filter"
         >
@@ -120,7 +130,7 @@ export const CameraControls: React.FC<CameraControlsProps> = ({
 
         <button
           type="button"
-          onClick={() => { /* onCycleBackgroundBlur */ }}
+          onClick={onCycleBackgroundBlur}
           className={`w-10 h-10 rounded-full flex items-center justify-center transition cursor-pointer ${backgroundBlur !== 'off' ? 'bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]' : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)]'}`}
           title="Background Blur"
         >
@@ -136,7 +146,7 @@ export const CameraControls: React.FC<CameraControlsProps> = ({
         <div className="absolute bottom-16 right-2 z-20 flex flex-col gap-2">
           <button
             type="button"
-            onClick={() => { /* onUnlock */ }}
+            onClick={onUnlock}
             className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 hover:bg-emerald-500/30 transition cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
             title="Unlock"
           >

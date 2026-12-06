@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check } from '@tabler/icons-react';
+import { IconCheck as Check } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 import type { PollData } from '../../../types/messenger';
 
@@ -20,6 +20,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
   const showRetract = poll.options.some((opt) => opt.votedByMe);
   const hasVoted = poll.options.some((opt) => opt.votedByMe);
   const totalVotes = poll.totalVotes || poll.options.reduce((sum, opt) => sum + opt.votes, 0);
+  const isOpen = !poll.closed;
 
   return (
     <div className="space-y-2">
@@ -37,12 +38,12 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
                 onVote(poll.id, option.id);
               }
             }}
-            disabled={!poll.isOpen && !option.votedByMe}
+            disabled={!isOpen && !option.votedByMe}
             className={`w-full flex items-center gap-3 p-3 rounded-xl transition cursor-pointer text-left ${
               option.votedByMe
                 ? 'bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 text-[var(--nova-text-primary)]'
                 : 'bg-[var(--nova-surface-raised)]/50 border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
-            } ${!poll.isOpen && !option.votedByMe ? 'opacity-50 cursor-not-allowed' : ''}`}
+            } ${!isOpen && !option.votedByMe ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{option.text}</p>
@@ -81,7 +82,7 @@ export const PollBubble: React.FC<PollBubbleProps> = ({
             {t('poll.retractVote', 'Retract vote')}
           </button>
         )}
-        {!poll.isOpen && !hasVoted && (
+        {!isOpen && !hasVoted && (
           <span className="nova-caption text-[var(--nova-text-muted)]">
             {t('poll.closed', 'Poll closed')}
           </span>

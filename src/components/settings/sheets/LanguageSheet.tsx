@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check } from '@tabler/icons-react';
+import { IconCheck as Check } from '@tabler/icons-react';
 import { SettingsSheet } from '../settingsPrimitives';
 import type { TFunction } from 'i18next';
 

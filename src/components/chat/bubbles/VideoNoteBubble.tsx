@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Volume2, VolumeX, Download } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconPlayerPlay as Play, IconPlayerPause as Pause, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconDownload as Download } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import { NovaIconButton } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
@@ -196,7 +196,7 @@ export const VideoNoteBubble: React.FC<VideoNoteBubbleProps> = ({
             onClick={handleTogglePlay}
             label={t('videoNote.play')}
             icon={<Play className="w-8 h-8 text-white/90" />}
-            size={56}
+            size={44}
             variant="ghost"
             className="bg-black/40 backdrop-blur-sm"
           />

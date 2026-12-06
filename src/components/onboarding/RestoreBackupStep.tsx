@@ -1,6 +1,5 @@
 import React from 'react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
 
 interface RestoreBackupStepProps {
   backupFile: File | null;
@@ -10,7 +9,7 @@ interface RestoreBackupStepProps {
   error: string;
   primaryBtnClass: string;
   onRestore: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const RestoreBackupStep: React.FC<RestoreBackupStepProps> = ({

@@ -80,6 +80,8 @@ export type { NovaSegmentedTabsProps, TabItem as NovaSegmentedTabItem } from './
 
 export { Typography } from './Typography';
 export * from './designTokens';
+export { COMPOSER_BUTTON, COMPOSER_ZINDEX } from './composerSizes';
+export { useFocusTrap } from './useFocusTrap';
 export type { DisplayProps, HeadingProps, TitleProps, SubtitleProps, BodyProps, CaptionProps, LabelProps, OverlineProps, CodeProps, LinkProps, ListProps } from './Typography';
 
 export { Text } from './Text';

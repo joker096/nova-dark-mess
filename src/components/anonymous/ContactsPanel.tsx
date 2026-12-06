@@ -11,6 +11,7 @@ interface ContactsPanelProps {
   inviteInput: string;
   setInviteInput: (value: string) => void;
   inviteError: string;
+  setInviteError: (error: string) => void;
   selectedContactId: string | null;
   setSelectedContactId: (id: string) => void;
   setContactPendingDeleteId: (id: string | null) => void;
@@ -25,6 +26,7 @@ export const ContactsPanel: React.FC<ContactsPanelProps> = ({
   inviteInput,
   setInviteInput,
   inviteError,
+  setInviteError,
   selectedContactId,
   setSelectedContactId,
   setContactPendingDeleteId,

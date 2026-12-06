@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { IconShieldCheck as ShieldCheckIcon, IconLock as LockIcon, IconGlobe as GlobeIcon, IconShield as ShieldIcon, IconRoute as RouteIcon, IconBot as BotIcon, IconVideo as VideoIcon, IconMicrophone as MicrophoneIcon, IconRecordMail as RecordIcon, IconShieldLock as TorIcon, IconRobot as RobotIcon, IconEdit as EditIcon, IconPlus as PlusIcon, IconTrash as TrashIcon } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, SettingsRow, IconSegmented } from '../../settings/settingsPrimitives';
-import { Typography, NovaButton, NovaInput, NovaSelect, NovaToggle } from '../../../lib/ui';
+import { IconShieldCheck as ShieldCheckIcon, IconLock as LockIcon, IconGlobe as GlobeIcon, IconShield as ShieldIcon, IconRoute as RouteIcon, IconBolt as BotIcon, IconVideo as VideoIcon, IconMicrophone as MicrophoneIcon, IconRecordMail as RecordIcon, IconShieldLock as TorIcon, IconRobot as RobotIcon, IconEdit as EditIcon, IconPlus as PlusIcon, IconTrash as TrashIcon } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile, SettingsRow, IconSegmented } from '@/components/settings/settingsPrimitives';
+import { Typography, NovaButton, NovaInput, NovaSelect, NovaToggle } from '@/lib/ui';
 import type { TFunction } from 'i18next';
-import type { OrganizationPolicies } from '../../../lib/admin/adminControls';
+import type { OrganizationPolicies } from '@/lib/admin/adminControls';
 
 const POLICY_CATEGORIES = [
   { key: 'feature', label: 'Features', icon: <ShieldCheckIcon className="w-5 h-5" /> },
@@ -68,23 +68,22 @@ export const AdminPolicies: React.FC<AdminPoliciesProps> = ({
 }) => {
   const [activeCategory, setActiveCategory] = useState('feature');
 
-  const renderPolicyList = (items: any[], prefix: string) => (
-    <SettingsSection>
+  const renderPolicyList = (items: any[], prefix: string, title: string) => (
+    <SettingsSection title={title}>
       {items.map((item) => (
-        <SettingsRow
+        <SettingsTile
           key={item.key}
           icon={item.icon}
-          iconColor="text-[var(--nova-text-muted)]"
-        >
-          <div className="flex-1">
-            <Typography.Title size="sm">{t(`admin.policy.${item.key}`, { defaultValue: item.label })}</Typography.Title>
-            <Typography.Caption className="text-[var(--nova-text-muted)]">{t(`admin.policy.${item.key}.desc`, { defaultValue: item.description })}</Typography.Caption>
-          </div>
-          <NovaToggle
-            checked={policies[`${prefix}.${item.key}`] || false}
-            onChange={(checked) => onPolicyChange(`${prefix}.${item.key}`, checked)}
-          />
-        </SettingsRow>
+          label={t(`admin.policy.${item.key}`, { defaultValue: item.label })}
+          description={t(`admin.policy.${item.key}.desc`, { defaultValue: item.description })}
+          badge={
+            <NovaToggle
+              checked={policies[`${prefix}.${item.key}`] || false}
+              onChange={(checked: boolean) => onPolicyChange(`${prefix}.${item.key}`, checked)}
+            />
+          }
+          onClick={() => {}}
+        />
       ))}
     </SettingsSection>
   );
@@ -95,18 +94,21 @@ export const AdminPolicies: React.FC<AdminPoliciesProps> = ({
         value={activeCategory}
         onChange={setActiveCategory}
         options={POLICY_CATEGORIES.map(c => ({ value: c.key, label: c.label, icon: c.icon }))}
+        ariaLabel={t('admin.policyCategories', 'Policy Categories')}
       />
 
-      {activeCategory === 'feature' && renderPolicyList(FEATURE_POLICIES, 'features')}
+      {activeCategory === 'feature' && renderPolicyList(FEATURE_POLICIES, 'features', t('admin.policyFeatures', 'Features'))}
       {activeCategory === 'retention' && (
-        <SettingsSection>
+        <SettingsSection title={t('admin.policyRetention', 'Retention')}>
           <Typography.Caption className="text-[var(--nova-text-muted)]">Retention policies are managed in the Retention section.</Typography.Caption>
         </SettingsSection>
       )}
-      {activeCategory === 'security' && renderPolicyList(SECURITY_POLICIES, 'security')}
-      {activeCategory === 'network' && renderPolicyList(NETWORK_POLICIES, 'network')}
-      {activeCategory === 'bots' && renderPolicyList(BOT_POLICIES, 'bots')}
-      {activeCategory === 'calls' && renderPolicyList(CALL_POLICIES, 'calls')}
+      {activeCategory === 'security' && renderPolicyList(SECURITY_POLICIES, 'security', t('admin.policySecurity', 'Security'))}
+      {activeCategory === 'network' && renderPolicyList(NETWORK_POLICIES, 'network', t('admin.policyNetwork', 'Network'))}
+      {activeCategory === 'bots' && renderPolicyList(BOT_POLICIES, 'bots', t('admin.policyBots', 'Bots'))}
+      {activeCategory === 'calls' && renderPolicyList(CALL_POLICIES, 'calls', t('admin.policyCalls', 'Calls'))}
     </div>
   );
 };
+
+export default AdminPolicies;

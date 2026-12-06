@@ -1,9 +1,9 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { IconPlay as Play } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
-import { Typography, TOUCH_TARGET } from '../../../lib/ui';
+import { IconPlayerPlay as Play } from '@tabler/icons-react';
+import { LazyMedia } from '../LazyMedia';
+import { Typography, TOUCH_TARGET } from '../../lib/ui';
 import type { TFunction } from 'i18next';
-import type { SharedMediaItem } from '../../../types/messenger';
+import type { SharedMediaItem } from '../../types/messenger';
 
 interface MediaTabProps {
   allMediaItems: SharedMediaItem[];
@@ -12,7 +12,7 @@ interface MediaTabProps {
   mediaFilter: 'all' | 'photos' | 'videos';
   setMediaFilter: (filter: 'all' | 'photos' | 'videos') => void;
   selectedMediaIndex: number | null;
-  setSelectedMediaIndex: (index: number | null) => void;
+  setSelectedMediaIndex: React.Dispatch<React.SetStateAction<number | null>>;
   setIsVideoPlaying: (value: boolean) => void;
   isVideoPlaying: boolean;
   photosCount: number;
@@ -48,8 +48,8 @@ export const MediaTab: React.FC<MediaTabProps> = ({
     const end = e.changedTouches[0]?.clientX ?? start;
     const delta = end - start;
     if (Math.abs(delta) < 50) return;
-    setSelectedMediaIndex((prev) => {
-      if (prev === null) return prev;
+    setSelectedMediaIndex((prev: number | null) => {
+      if (prev === null) return null;
       if (delta > 0) return prev > 0 ? prev - 1 : filteredMedia.length - 1;
       return prev < filteredMedia.length - 1 ? prev + 1 : 0;
     });
@@ -59,14 +59,14 @@ export const MediaTab: React.FC<MediaTabProps> = ({
   const handlePrevMedia = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (selectedMediaIndex === null) return;
-    setSelectedMediaIndex((prev) => (prev! > 0 ? prev! - 1 : filteredMedia.length - 1));
+    setSelectedMediaIndex((prev: number | null) => (prev !== null && prev > 0 ? prev - 1 : filteredMedia.length - 1));
     setIsVideoPlaying(true);
   };
 
   const handleNextMedia = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (selectedMediaIndex === null) return;
-    setSelectedMediaIndex((prev) => (prev! < filteredMedia.length - 1 ? prev! + 1 : 0));
+    setSelectedMediaIndex((prev: number | null) => (prev !== null && prev < filteredMedia.length - 1 ? prev + 1 : 0));
     setIsVideoPlaying(true);
   };
 
@@ -128,7 +128,7 @@ export const MediaTab: React.FC<MediaTabProps> = ({
                     <>
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="${TOUCH_TARGET.base} rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] group-hover:bg-[var(--nova-accent-color)] group-hover:scale-110 transition duration-200 min-w-[44px] min-h-[44px] shrink-0">
+                        <div className={`${TOUCH_TARGET.base} rounded-full bg-black/50 backdrop-blur-xs flex items-center justify-center text-[var(--nova-on-accent)] border border-[var(--nova-border-color)] group-hover:bg-[var(--nova-accent-color)] group-hover:scale-110 transition duration-200 min-w-[44px] min-h-[44px] shrink-0`}>
                           <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-[var(--nova-text-primary)] ml-0.5" />
                         </div>
                       </div>

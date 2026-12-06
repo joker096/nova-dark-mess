@@ -1,5 +1,5 @@
 import React from 'react';
-import { Typography } from '../../lib/ui';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface TransportStatusIndicatorProps {

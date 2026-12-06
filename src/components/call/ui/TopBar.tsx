@@ -50,7 +50,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             className={COMPOSER_BUTTON.base + ' rounded-full bg-[var(--nova-canvas)]/40 hover:bg-[var(--nova-canvas)]/60 backdrop-blur-md border border-[var(--nova-border-color)] text-[var(--nova-text-primary)]/80 hover:text-[var(--nova-text-primary)] transition active:scale-95 cursor-pointer'}
             title={t('common.backToChat')}
           >
-            <IconArrowLeft as ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
             <span className="text-xs font-medium">{t('common.backToChat')}</span>
           </button>
         )}

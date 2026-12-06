@@ -1,7 +1,7 @@
 import React from 'react';
 import { IconClock as Clock, IconStar as Star, IconLock as Lock } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
-import { TOUCH_TARGET } from '../../lib/ui/designTokens';
+import { LazyMedia } from '@/components/LazyMedia';
+import { TOUCH_TARGET } from '@/lib/ui/designTokens';
 import type { TFunction } from 'i18next';
 
 interface StickerPackSelectorProps {

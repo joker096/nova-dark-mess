@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, Rotate, ArrowDown } from '@tabler/icons-react';
+import { IconLoader2 as Loader2, IconRotate as Rotate, IconArrowDown as ArrowDown } from '@tabler/icons-react';
 import type { TFunction } from 'i18next';
 
 interface PullToRefreshProps {

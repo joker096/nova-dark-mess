@@ -1,5 +1,5 @@
 import React from 'react';
-import { VirtualizedList } from '../../../VirtualizedList';
+import { VirtualizedList } from '../../VirtualizedList';
 import { NovaChatItem } from '../../chat/NovaChatItem';
 import type { ChatItem } from '../../../types/messenger';
 import type { TFunction } from 'i18next';
@@ -68,7 +68,7 @@ export const ChatList: React.FC<ChatListProps> = ({
       height={400}
       getItemKey={(chat) => chat.id}
       overscan={4}
-      renderItem={(chat, index) => {
+      renderItem={(chat: ChatItem, index: number) => {
         const isSelected = activeChatId === chat.id;
         const unreadCount = readChats.has(chat.id)
           ? 0

@@ -10,7 +10,7 @@ import { LocationBubble } from './LocationBubble';
 import { VideoMessageBubble } from './VideoMessageBubble';
 import { VideoNoteBubble } from './VideoNoteBubble';
 import { VoiceBubble } from './VoiceBubble';
-import { AttachmentBubble } from '../../../AttachmentBubble';
+import { AttachmentBubble } from '../AttachmentBubble';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
 
@@ -85,7 +85,7 @@ export const MessageRenderer: React.FC<MessageRendererProps> = ({
         gift={{
           id: msg.id,
           seriesId: msg.collectibleGift.seriesId,
-          serialNumber: msg.collectibleGift.serialNumber,
+          serialNumber: String(msg.collectibleGift.serialNumber),
           code: msg.collectibleGift.code || '',
           plan: msg.collectibleGift.plan,
           claimedBy: msg.collectibleGift.status === 'claimed' ? (isMe ? 'me' : 'other') : undefined,
@@ -121,7 +121,11 @@ export const MessageRenderer: React.FC<MessageRendererProps> = ({
   if (msg.gift) {
     return (
       <GiftBubble
-        gift={msg.gift}
+        gift={{
+          ...msg.gift,
+          code: msg.gift.code || '',
+          occasion: msg.gift.occasion || 'just-because',
+        }}
         isMine={isMe}
         busy={false}
         onOpen={msg.gift.status === 'unclaimed' && msg.gift.code ? () => { /* handleOpenGift */ } : undefined}

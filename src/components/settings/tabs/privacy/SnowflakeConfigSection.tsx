@@ -1,5 +1,6 @@
 import React from 'react';
-import { SettingsSection, Typography, NovaTextarea } from '../../settingsPrimitives';
+import { SettingsSection } from '../../settingsPrimitives';
+import { Typography, NovaTextarea } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface SnowflakeConfigSectionProps {

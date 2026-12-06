@@ -1,8 +1,8 @@
 import React from 'react';
-import { useFocusTrap } from '../../../lib/ui/useFocusTrap';
+import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { IconQrcode as QrCode } from '@tabler/icons-react';
-import { Typography } from '../../../lib/ui';
-import { LazyMedia } from '../../../LazyMedia';
+import { Typography } from '../../lib/ui';
+import { LazyMedia } from '../LazyMedia';
 import type { TFunction } from 'i18next';
 
 interface SafetyNumberModalProps {

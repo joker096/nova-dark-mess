@@ -1,6 +1,6 @@
 import React from 'react';
-import { Forward, Reply, Heart, FileText, Download } from '@tabler/icons-react';
-import { LazyMedia } from '../../../LazyMedia';
+import { IconMessageForward as Forward, IconMessageReply as Reply, IconHeart as Heart, IconFileText as FileText, IconDownload as Download } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
 import type { TFunction } from 'i18next';
 import type { ChatMessage } from '../../../types/messenger';
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { IconMicrophone as Mic } from '@tabler/icons-react';
-import { AudioWaveformPlayer } from '../../../AudioWaveformPlayer';
-import { Typography, TOUCH_TARGET } from '../../../lib/ui';
+import { AudioWaveformPlayer } from '../AudioWaveformPlayer';
+import { Typography, TOUCH_TARGET } from '../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface VoiceTabProps {

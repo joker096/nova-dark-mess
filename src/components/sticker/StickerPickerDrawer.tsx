@@ -20,17 +20,17 @@ import {
   removeImportedStickerPack,
   sortStickerPacks,
   toggleStickerFavorite,
-  STICKER_PACKS,
 } from '../../lib/stickers';
+import { STICKER_PACKS } from '../../data/stickers';
 import { Typography } from '../../lib/ui';
 import { getSponsoredStickerPacks, isSubscribedToPack, hasClaimedReward, subscribeToSponsoredPack, initDemoSponsoredPacks, type SponsoredStickerPack } from '../../lib/stickers/sponsoredStickers';
 import { earnStars } from '../../lib/rewards/stars';
 import { getCustomEmojiAsStickers, getCustomEmoji, addCustomEmoji, removeCustomEmoji, type CustomEmoji } from '../../lib/customEmoji';
 import type { StickerEntry } from '../../lib/stickers';
-import { CustomEmojiUploader } from '../CustomEmojiUploader';
+import { CustomEmojiUploader } from '../chat/CustomEmojiUploader';
 import { StickerMedia } from '../chat/StickerMedia';
 import { searchGifs, getTrendingGifs, GIF_CATEGORIES, type GifResult } from '../../lib/gif/gifSearch';
-import { StickerCatalog } from './StickerCatalog';
+import { StickerCatalog } from '../chat/StickerCatalog';
 
 // Extracted components
 import { StickerPickerHeader } from './StickerPickerHeader';
@@ -41,7 +41,7 @@ import { StickerGrid } from './StickerGrid';
 import { GifTab } from './GifTab';
 import { CustomEmojiTab } from './CustomEmojiTab';
 import { SponsoredTab } from './SponsoredTab';
-import { renderViewSettings } from './ViewSettings';
+import { ViewSettings } from './ViewSettings';
 
 const EXTENDED_EMOJIS = [
   '😊', '❤️', '🔥', '👍', '😂', '🎉', '🏖️', '✨', '🙌', '🍹', '😍', '👏',
@@ -77,7 +77,7 @@ export const StickerPickerDrawer: React.FC<{
   const { t } = useLanguage();
   const { premium, checkout } = usePremium();
   const [localPrefs, setLocalPrefs] = useState(loadMediaPreferences);
-  const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs' | 'catalog' | 'custom' | 'sponsored'>('stickers');
+  const [activeTab, setActiveTab] = useState<string>('stickers');
   const [activePackId, setActivePackId] = useState<string>(STICKER_PACKS[0]?.id || 'cyber');
   const [filter, setFilter] = useState<string>('all');
   const [stickerSearch, setStickerSearch] = useState('');
@@ -109,7 +109,7 @@ export const StickerPickerDrawer: React.FC<{
     return () => window.removeEventListener('custom-emoji-updated', handleUpdate);
   }, []);
 
-  const [, setActionsForId] = useState<string | null>(null);
+  const [actionsTargetId, setActionsForId] = useState<string | null>(null);
   const actionsTargetIdRef = useRef<string | null>(null);
   const actionsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -250,10 +250,6 @@ export const StickerPickerDrawer: React.FC<{
     setFavoriteIds(toggleStickerFavorite(stickerId));
   };
 
-  const [, setActionsForId] = useState<string | null>(null);
-  const actionsTargetIdRef = useRef<string | null>(null);
-  const actionsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const openActions = (stickerId: string) => {
     if (actionsTimerRef.current) clearTimeout(actionsTimerRef.current);
     actionsTargetIdRef.current = stickerId;
@@ -340,7 +336,7 @@ export const StickerPickerDrawer: React.FC<{
         initDemoSponsoredPacks={() => {}}
         refreshSponsored={0}
         setRefreshSponsored={() => {}}
-        t={(key: string) => key}
+        t={t}
       />
 
       <input
@@ -356,7 +352,7 @@ export const StickerPickerDrawer: React.FC<{
         stickerSearch={stickerSearch}
         setStickerSearch={setStickerSearch}
         onClear={() => setStickerSearch('')}
-        t={(key: string) => key}
+        t={t}
       />
 
       <StickerFilterChips
@@ -365,7 +361,7 @@ export const StickerPickerDrawer: React.FC<{
         favoriteIds={favoriteIds}
         categories={categories}
         CATEGORY_PREFIX="category:"
-        t={(key: string) => key}
+        t={t}
       />
 
       <StickerPackSelector
@@ -375,7 +371,7 @@ export const StickerPickerDrawer: React.FC<{
         premium={premium}
         highlightedPacks={highlightedPacks}
         setFilter={setFilter}
-        t={(key: string) => key}
+        t={t}
       />
 
       {selectedPack?.imported && (
@@ -405,8 +401,8 @@ export const StickerPickerDrawer: React.FC<{
         premium={premium}
         onPickSticker={handlePickSticker}
         onToggleFavorite={() => {}}
-        onSelectStickerText={onSelectStickerText}
-        t={(key: string) => key}
+        onSelectStickerText={onSelectStickerText ?? (() => {})}
+        t={t}
       />
 
       <GifTab
@@ -419,27 +415,35 @@ export const StickerPickerDrawer: React.FC<{
         gifHasMore={gifHasMore}
         gifOffset={gifOffset}
         loadMoreGifs={() => {}}
-        onSendGif={() => {}}
+        onSendGif={onSendGif}
         gifObserverRef={{ current: null }}
         gifListRef={gifListRef}
-        t={(key: string, params?: any) => key}
+        t={t}
       />
 
       <CustomEmojiTab
-        customEmojiStickers={[]}
-        insertMode={false}
-        onSelectStickerText={() => {}}
-        onSendSticker={() => {}}
-        actionsTargetIdRef={{ current: null }}
-        setActionsForId={() => {}}
-        actionsTimerRef={{ current: null }}
-        onRemoveCustomEmoji={() => {}}
-        t={(key: string) => key}
+        customEmojiStickers={customEmojiStickers}
+        insertMode={insertMode}
+        onSelectStickerText={onSelectStickerText ?? (() => {})}
+        onSendSticker={onSendSticker}
+        actionsTargetIdRef={actionsTargetIdRef}
+        setActionsForId={setActionsForId}
+        actionsTimerRef={actionsTimerRef}
+        onRemoveCustomEmoji={removeCustomEmoji}
+        t={t}
       />
 
-      <div>
-        {SponsoredTab}
-      </div>
+      <SponsoredTab
+        sponsoredPacks={sponsoredPacks}
+        isSubscribedToPack={isSubscribedToPack}
+        hasClaimedReward={hasClaimedReward}
+        subscribeToSponsoredPack={subscribeToSponsoredPack}
+        getSponsoredStickerPacks={getSponsoredStickerPacks}
+        setSponsoredPacks={setSponsoredPacks}
+        refreshSponsored={refreshSponsored}
+        setRefreshSponsored={setRefreshSponsored}
+        t={t}
+      />
     </div>
   );
 };

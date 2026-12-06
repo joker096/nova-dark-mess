@@ -9,8 +9,9 @@ import { GroupChatManager, type GroupPayload } from '../../../lib/p2p/groupManag
 import { wrapGroupPayload } from '../../../lib/p2p/groupWire';
 import { RoomDataChannel, isRoomChannelSupported } from '../../../lib/p2p/roomChannel';
 import { enqueueJoinPayload, JOIN_REQUESTS_CHANGED_EVENT } from '../../../lib/social/joinRequestRelay';
-import { botGroupPeersRef, loadBotGroupPeers, registerBotGroupPeer, syncBotGroupPeers, unregisterBotGroupPeer } from '../../../lib/bots/groupPeers';
-import { getBotSession } from '../../../lib/bots/session';
+import { loadBotGroupPeers, registerBotGroupPeer, syncBotGroupPeers, unregisterBotGroupPeer } from '../../../lib/bots/groupPeers';
+import { BotSession, botSession } from '../../../lib/bots/session';
+import { playSound, vibrate } from '../../../lib/notifications/sounds';
 import type { TFunction } from 'i18next';
 
 interface UseGroupChatProps {
@@ -19,7 +20,6 @@ interface UseGroupChatProps {
   localFingerprint: string;
   identity: any;
   p2pManager: any,
-  getBotSession: (() => any) | undefined,
   sendEnvelope: (envelope: any) => boolean,
   appendSystemMessage: (text: string) => void,
   triggerPinnedToast: (text: string) => void,
@@ -32,7 +32,6 @@ export const useGroupChat = ({
   localFingerprint,
   identity,
   p2pManager,
-  getBotSession,
   sendEnvelope,
   appendSystemMessage,
   triggerPinnedToast,
@@ -52,10 +51,12 @@ export const useGroupChat = ({
     chatItem?.type === 'group' ? getGroupMembership(chatId) : null,
   );
   const [roomPeerCount, setRoomPeerCount] = useState(0);
+  const [messages, setMessages] = useState<any[]>([]);
   const joinRequestSentRef = useRef<string | null>(null);
   const roomChannelRef = useRef<any>(null);
   const groupManagerRef = useRef<any>(null);
   const fileManagerRef = useRef<any>(null);
+  const botGroupPeersRef = useRef<string[]>([]);
 
   const isGroupChat = chatItem?.type === 'group';
   const groupMembersKey = isGroupChat ? (chatItem?.members ?? []).join('|') : '';
@@ -268,7 +269,7 @@ export const useGroupChat = ({
     botGroupPeersRef.current = registerBotGroupPeer(
       chatId,
       member,
-      getBotSession?.().listBots() ?? [],
+      botSession.listBots() ?? [],
     );
     await groupManager.addMember(member);
     const nextRoles = setMemberRole(chatId, member, 'member');
@@ -280,7 +281,7 @@ export const useGroupChat = ({
     persistGroupMembers(members);
     setNewMemberFingerprint('');
     triggerPinnedToast(t('chat.memberAdded'));
-  }, [chatId, groupMembers, groupManager, currentUserIsGroupAdmin, getBotSession, newMemberFingerprint, persistGroupMembers, appendSystemMessage, t, triggerPinnedToast]);
+  }, [chatId, groupMembers, groupManager, currentUserIsGroupAdmin, newMemberFingerprint, persistGroupMembers, appendSystemMessage, t, triggerPinnedToast]);
 
   const handleApproveJoinRequest = useCallback(async (member: string) => {
     if (!currentUserIsGroupAdmin) {
@@ -290,7 +291,7 @@ export const useGroupChat = ({
     botGroupPeersRef.current = registerBotGroupPeer(
       chatId,
       member,
-      getBotSession?.().listBots() ?? [],
+      botSession.listBots() ?? [],
     );
     await groupManager.addMember(member);
     const nextRoles = setMemberRole(chatId, member, 'member');
@@ -303,7 +304,7 @@ export const useGroupChat = ({
     setGroupMembers(members);
     persistGroupMembers(members);
     triggerPinnedToast(t('chat.joinRequestApproved'));
-  }, [chatId, groupMembers, groupManager, currentUserIsGroupAdmin, getBotSession, persistGroupMembers, appendSystemMessage, t, triggerPinnedToast]);
+  }, [chatId, groupMembers, groupManager, currentUserIsGroupAdmin, persistGroupMembers, appendSystemMessage, t, triggerPinnedToast]);
 
   const handleRejectJoinRequest = useCallback((member: string) => {
     if (!currentUserIsGroupAdmin) {

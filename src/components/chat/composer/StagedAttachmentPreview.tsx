@@ -1,6 +1,6 @@
 import React from 'react';
-import { LazyMedia } from '../../../LazyMedia';
-import { X, FileText } from '@tabler/icons-react';
+import { LazyMedia } from '../../LazyMedia';
+import { IconX as X, IconFileText as FileText } from '@tabler/icons-react';
 import { TOUCH_TARGET } from '../../../lib/ui/designTokens';
 import type { TFunction } from 'i18next';
 

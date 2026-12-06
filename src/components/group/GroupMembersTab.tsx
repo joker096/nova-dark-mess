@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { IconUserPlus as UserPlus, IconCrown as Crown, IconTrash as TrashX, IconVolumeOff as VolumeX, IconVolume2 as Volume2, IconClock as Clock, IconUsers as Users, IconRefresh as Refresh, IconCopy as Copy, IconSearch as Search, IconList as List, IconActivity as Activity, IconPlus as Plus, IconPin as Pin, IconLock as Lock, IconEdit as Edit, IconX as X, IconSend as Send, IconKey as Key } from '@tabler/icons-react';
 import { Typography, NovaIconButton, TOUCH_TARGET } from '../../lib/ui';
-import { LazyMedia } from '../../LazyMedia';
+import { LazyMedia } from '../LazyMedia';
 import type { TFunction } from 'i18next';
-import type { GroupMember } from '../../components/GroupModal';
+import type { GroupMember } from './GroupManageTab';
 
 interface GroupMembersTabProps {
   members: GroupMember[];

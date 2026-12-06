@@ -1,5 +1,6 @@
-import React from 'react';
-import { Lock, Fingerprint, Loader2 } from '@tabler/icons-react';
+import React, { useState } from 'react';
+import { IconLock as Lock, IconFingerprint as Fingerprint, IconLoader2 as Loader2 } from '@tabler/icons-react';
+import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface HiddenChatsUnlockProps {
@@ -15,6 +16,7 @@ interface HiddenChatsUnlockProps {
   showHiddenPinPrompt: boolean;
   setShowHiddenPinPrompt: (value: boolean) => void;
   hiddenPinError: boolean;
+  setHiddenPinError: (value: boolean) => void;
   onUnlockHiddenChats: () => Promise<void>;
   onUnlockHiddenChatsWithPin: (pin: string) => Promise<boolean>;
   t: TFunction<'translation', undefined>;
@@ -33,6 +35,7 @@ export const HiddenChatsUnlock: React.FC<HiddenChatsUnlockProps> = ({
   showHiddenPinPrompt,
   setShowHiddenPinPrompt,
   hiddenPinError,
+  setHiddenPinError,
   onUnlockHiddenChats,
   onUnlockHiddenChatsWithPin,
   t,

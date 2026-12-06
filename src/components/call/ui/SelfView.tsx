@@ -1,6 +1,6 @@
 import React from 'react';
 import { IconRefresh as Refresh, IconVideo as Video, IconVideoOff as VideoOff, IconFlipHorizontal as Flip } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
+import { LazyMedia } from '@/components/LazyMedia';
 import { Typography } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 
@@ -14,6 +14,7 @@ interface SelfViewProps {
   localVideoRef: React.RefObject<HTMLVideoElement | null>;
   account: { displayName: string; avatar?: string };
   onFlipCamera: () => void;
+  isScreenSharing: boolean;
   t: (key: string) => string;
 }
 
@@ -38,20 +39,10 @@ export const SelfView: React.FC<SelfViewProps> = ({
   localVideoRef,
   account,
   onFlipCamera,
+  isScreenSharing,
   t,
 }) => {
   if (isVoiceCall) return null;
-
-  const getBackgroundBlurStyle = (blur: string) => {
-    switch (blur) {
-      case 'blur':
-        return 'blur-[12px] brightness-[1.1]';
-      case 'portrait':
-        return 'blur-[8px] brightness-[1.05] saturate-[1.1]';
-      default:
-        return '';
-    }
-  };
 
   if (!isCameraOn) {
     return (
@@ -129,17 +120,6 @@ export const SelfView: React.FC<SelfViewProps> = ({
       </div>
     </div>
   );
-};
-
-const getBackgroundBlurStyle = (blur: string) => {
-  switch (blur) {
-    case 'blur':
-      return 'blur-[12px] brightness-[1.1]';
-    case 'portrait':
-      return 'blur-[8px] brightness-[1.05] saturate-[1.1]';
-    default:
-      return '';
-  }
 };
 
 export { getBackgroundBlurStyle };

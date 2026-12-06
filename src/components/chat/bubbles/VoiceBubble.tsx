@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Download } from '@tabler/icons-react';
+import { IconPlayerPlay as Play, IconPlayerPause as Pause, IconDownload as Download } from '@tabler/icons-react';
 import { NovaIconButton } from '../../../lib/ui';
 import type { TFunction } from 'i18next';
 import type { ChatMessage, VoiceNoteData } from '../../../types/messenger';
@@ -34,7 +34,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [showWaveform, setShowWaveform] = useState(false);
-  const animationFrameRef = useRef<number>();
+  const animationFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -49,7 +49,6 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
       audio.removeEventListener('loadedmetadata', onLoadedMetadata);
       audio.removeEventListener('timeupdate', onTimeUpdate);
       audio.removeEventListener('ended', onEnded);
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
     };
   }, []);
 
@@ -94,7 +93,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
   };
 
   const handleDownload = () => {
-    const url = msg.voiceNote?.url;
+    const url = msg.voiceNote?.audioUrl;
     if (url) {
       const a = document.createElement('a');
       a.href = url;
@@ -117,7 +116,6 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
         </div>
       )}
-
       {msg.replyTo && (
         <div
           onPointerDown={(e) => e.stopPropagation()}
@@ -134,16 +132,16 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
           </p>
         </div>
       )}
-
       <audio
         ref={audioRef}
-        src={voiceNote?.url}
+        src={voiceNote?.audioUrl}
         preload="metadata"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => setIsPlaying(false)}
+        onLoadedMetadata={() => setDuration(audioRef.current!.duration)}
+        onTimeUpdate={() => setCurrentTime(audioRef.current!.currentTime)}
       />
-
       <div className="flex items-center gap-3 p-3">
         <NovaIconButton
           onClick={handleTogglePlay}
@@ -153,7 +151,6 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
           variant="solid"
           className="bg-[var(--nova-accent-color)] text-[var(--nova-text-primary)] shrink-0"
         />
-
         <div className="flex-1 min-w-0 flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
             <input
@@ -165,7 +162,7 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               className="flex-1 h-1.5 appearance-none bg-[var(--nova-border-subtle)] rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--nova-accent-color)] [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[var(--nova-accent-color)]"
             />
             <div className="flex items-center gap-2 shrink-0">
-              <span className="nova-caption tabular-nums text-[var(--nova-text-muted)]">{formatTime(currentTime)} / {formatTime(duration)}</span>
+              <span className="nova-caption font-mono tabular-nums text-[var(--nova-text-muted)]">{formatTime(currentTime)} / {formatTime(duration)}</span>
               <NovaIconButton
                 onClick={handleDownload}
                 label={t('voiceNote.download')}
@@ -175,7 +172,6 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
               />
             </div>
           </div>
-
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -188,70 +184,33 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
             {voiceNote?.duration && (
               <span className="nova-caption text-[var(--nova-text-muted)]">
                 {t('voiceNote.duration', { duration: voiceNote.duration })}
-              )}
-            )}
-            {voiceNote?.isLive && (
-              <span className="nova-caption text-emerald-400 animate-pulse flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                {t('voiceNote.live', 'Live')}
               </span>
             )}
           </div>
         </div>
       </div>
-
-      {showWaveform && (
-        <div className="px-3 pb-3 flex items-end gap-0.5 h-16">
-          {waveData.map((value, i) => (
-            <div
-              key={i}
-              className="flex-1 h-full transition-all duration-100 bg-[var(--nova-accent-color)]/50"
-              style={{
-                height: `${Math.max(4, value * 100)}%`,
-                animationDelay: `${i * 20}ms`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      <div className={`flex items-center justify-between gap-1.5 nova-caption ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'} mt-1.5 font-medium select-none px-2 pb-2`}>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => { e.stopPropagation(); onReplyMessage(msg); }}
-            className={`min-h-7 ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'} ${isMe ? theme.textHover : 'hover:text-[var(--nova-accent-color)]'} flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90`}
-            title={t('common.reply')}
-          >
-            <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-            <span className="nova-caption">{t('common.reply')}</span>
-          </button>
-          <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={(e) => { e.stopPropagation(); setActiveReactionMsgId(activeReactionMsgId === msg.id ? null : msg.id); }}
-            className={`min-w-6 min-h-6 ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'} hover:text-rose-400 p-1 rounded-md hover:bg-black/20 transition active:scale-90 cursor-pointer`}
-            title={t('a11y.addReaction')}
-          >
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
-          </button>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className={`nova-caption ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'}`}>{msg.time}</span>
-          {isMe && (
-            <>
-              {msg.isRead ? (
-                <svg className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.82 8.18l-4.6 4.6a.5.5 0 01-.7 0l-2.3-2.3a.5.5 0 01.7-.7L12 10.29l4.12-4.12a.5.5 0 01.7.7z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.18 15.82l4.6-4.6a.5.5 0 01.7 0l2.3 2.3a.5.5 0 01-.7.7L12 13.71l-4.12 4.12a.5.5 0 01-.7-.7z" /></svg>
-              ) : (
-                <svg className="w-3.5 h-3.5 inline {isMe ? theme.textMuted : 'text-[var(--nova-text-secondary)]'} stroke-[2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.82 8.18l-4.6 4.6a.5.5 0 01-.7 0l-2.3-2.3a.5.5 0 01.7-.7L12 10.29l4.12-4.12a.5.5 0 01.7.7z" /></svg>
-              )}
-            </>
-          )}
-        </div>
+      <div className={`flex items-center gap-1.5 -mt-2.5 mb-2 ${isMe ? 'justify-end pr-2' : 'justify-start pl-2'}`}>
+        <button
+          type="button"
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={(e) => { e.stopPropagation(); onReplyMessage(msg); }}
+          className={`min-h-7 ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'} ${isMe ? theme.textHover : 'hover:text-[var(--nova-accent-color)]'} flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-black/20 cursor-pointer transition active:scale-90`}
+          title={t('common.reply')}
+        >
+          <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+          <span className="nova-caption">{t('common.reply')}</span>
+        </button>
+        <button
+          type="button"
+          onPointerDown={(event) => event.preventDefault()}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={(e) => { e.stopPropagation(); setActiveReactionMsgId(activeReactionMsgId === msg.id ? null : msg.id); }}
+          className={`min-w-6 min-h-6 ${isMe ? theme.textMuted : 'text-[var(--nova-text-muted)]'} hover:text-rose-400 p-1 rounded-md hover:bg-black/20 transition active:scale-90 cursor-pointer`}
+          title={t('a11y.addReaction')}
+        >
+          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+        </button>
       </div>
-
       {msg.reactions && msg.reactions.length > 0 && (
         <div
           className={`flex items-center gap-1.5 -mt-2.5 relative z-10 animate-in zoom-in-90 fade-in duration-150 ${isMe ? 'justify-end pr-2' : 'justify-start pl-2'}`}
@@ -276,3 +235,5 @@ export const VoiceBubble: React.FC<VoiceBubbleProps> = ({
     </div>
   );
 };
+
+export default VoiceBubble;

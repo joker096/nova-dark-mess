@@ -1,6 +1,7 @@
 import React from 'react';
-import { Eye, EyeOff, Flag, Users, Check, X } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives';
+import { IconEye as Eye, IconEyeOff as EyeOff, IconFlag as Flag, IconUsers as Users, IconCheck as Check, IconX as X } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile } from '../../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface ScreenshotDetectionSectionProps {

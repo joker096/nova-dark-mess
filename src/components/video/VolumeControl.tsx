@@ -14,7 +14,6 @@ interface VolumeControlProps {
   handleTouchMove: (e: React.TouchEvent<HTMLDivElement>) => void;
   handleTouchEnd: (e: React.TouchEvent<HTMLDivElement>) => void;
   isDraggingVolumeRef: React.MutableRefObject<boolean>;
-  t: (key: string) => string;
 }
 
 export const VolumeControl: React.FC<VolumeControlProps> = ({
@@ -26,7 +25,6 @@ export const VolumeControl: React.FC<VolumeControlProps> = ({
   handleTouchMove,
   handleTouchEnd,
   isDraggingVolumeRef,
-  t,
 }) => {
   const { t } = useLanguage();
 

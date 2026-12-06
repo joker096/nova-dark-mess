@@ -1,6 +1,5 @@
 import React from 'react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
 
 interface PhraseCheckStepProps {
   quiz: { index: number; correct: string; options: string[] }[];
@@ -9,7 +8,7 @@ interface PhraseCheckStepProps {
   ghostBtnClass: string;
   onAnswer: (answer: string) => void;
   onSkip: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string, options?: { defaultValue?: string }) => string;
 }
 
 export const PhraseCheckStep: React.FC<PhraseCheckStepProps> = ({
@@ -26,26 +25,26 @@ export const PhraseCheckStep: React.FC<PhraseCheckStepProps> = ({
       <div className="space-y-1.5">
         <Typography.Title size="md" as="h2">{t('onboarding.phraseCheckTitle')}</Typography.Title>
         <p className="text-xs leading-relaxed text-white/60">
-          {t('onboarding.phraseCheckPrompt', { position: 1 })}
+          {t('onboarding.phraseCheckPrompt', { defaultValue: 'Select the correct word for position 1' })}
         </p>
       </div>
       <div className="flex items-center gap-1.5">
-        {[] /* quiz */.map((question, index) => (
+        {quiz.map((question, index) => (
           <span
             key={question.index}
             className={`h-1 flex-1 rounded-full transition ${
-              index < 0 ? 'bg-[var(--nova-accent-color,#ff4e18)]' : 'bg-white/10'
+              index < quizRound ? 'bg-[var(--nova-accent-color,#ff4e18)]' : 'bg-white/10'
             }`}
           />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-2">
-        {[] /* quiz[quizRound]?.options */.map((option) => (
+        {quiz[quizRound]?.options.map((option) => (
           <button
             key={option}
             type="button"
             data-testid="phrase-check-option"
-            onClick={() => { /* onAnswer(option) */ }}
+            onClick={() => onAnswer(option)}
             className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-mono text-white/85 transition hover:bg-white/[0.08] active:scale-95"
           >
             {option}

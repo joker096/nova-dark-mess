@@ -1,8 +1,8 @@
 import React from 'react';
-import { X, Eye, Heart, MessageShare, Share2, TrendingUp, TrendingDown, DollarSign, MousePointerClick, ChevronLeft, ChevronRight, MessageCircle } from '@tabler/icons-react';
+import { IconX as X, IconEye as Eye, IconHeart as Heart, IconMessageShare as MessageShare, IconShare2 as Share2, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconClick as MousePointerClick, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMessageCircle as MessageCircle } from '@tabler/icons-react';
 import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
 import { formatCount } from '../../lib/ui';
-import { LazyMedia } from '../../LazyMedia';
+import { LazyMedia } from '../LazyMedia';
 import { StatCard } from './StatCard';
 import type { TFunction } from 'i18next';
 

@@ -15,14 +15,12 @@ import {
 import { useLanguage } from '../../context/LanguageContext';
 import { VideoProgressBar } from './VideoProgressBar';
 import type { VideoPlayerState } from './VideoPlayerProps';
-import { SEEK_STEP } from './VideoPlayerProps';
+import { SEEK_STEP, PLAYBACK_RATES } from './VideoPlayerProps';
 
 interface VideoControlsProps {
   videoRef: React.RefObject<HTMLVideoElement>;
   containerRef: React.RefObject<HTMLDivElement>;
-  state: any;
-  videoRef: React.RefObject<HTMLVideoElement>;
-  containerRef: React.RefObject<HTMLDivElement>;
+  state: VideoPlayerState;
   controlsTimeoutRef: React.MutableRefObject<ReturnType<typeof setTimeout> | undefined>;
   rafRef: React.MutableRefObject<number | undefined>;
   isDraggingProgressRef: React.MutableRefObject<boolean>;
@@ -46,34 +44,7 @@ interface VideoControlsProps {
   handleRateChange: () => void;
   handleFullscreenChange: () => void;
   handleKeyDown: (e: React.KeyboardEvent) => void;
-  handleError: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
   togglePlay: () => void;
-  handleTimeUpdate: () => void;
-  handleProgress: () => void;
-  handleLoadedMetadata: () => void;
-  handleWaiting: () => void;
-  handleCanPlay: () => void;
-  handleEnded: () => void;
-  handlePlay: () => void;
-  handlePause: () => void;
-  handleVolumeChange: () => void;
-  handleRateChange: () => void;
-  handleFullscreenChange: () => void;
-  handleKeyDown: (e: React.KeyboardEvent) => void;
-  handleError: (e: React.SyntheticEvent<HTMLVideoElement>) => void;
-  togglePlay: () => void;
-  handleTimeUpdate: () => void;
-  handleProgress: () => void;
-  handleLoadedMetadata: () => void;
-  handleWaiting: () => void;
-  handleCanPlay: () => void;
-  handleEnded: () => void;
-  handlePlay: () => void;
-  handlePause: () => void;
-  handleVolumeChange: () => void;
-  handleRateChange: () => void;
-  handleFullscreenChange: () => void;
-  handleKeyDown: (e: React.KeyboardEvent) => void;
   toggleFullscreen: () => void;
   togglePiP: () => void;
   setPlaybackRate: (rate: number) => void;
@@ -89,36 +60,12 @@ interface VideoControlsProps {
   handleDoubleClick: (e: React.MouseEvent<HTMLDivElement>) => void;
   showControls: () => void;
   hideControls: () => void;
-  toggleFullscreen: () => void;
-  togglePiP: () => void;
-  setPlaybackRate: (rate: number) => void;
-  _seekTo: (time: number) => void;
-  seekBy: (delta: number) => void;
-  setVolume: (volume: number) => void;
-  toggleMute: () => void;
-  handleProgressMouseDown: (e: React.MouseEvent<HTMLDivElement>) => void;
-  handleVolumeMouseDown: (e: React.MouseEvent<HTMLDivElement>) => void;
-  handleTouchStart: (e: React.TouchEvent<HTMLDivElement>) => void;
-  handleTouchMove: (e: React.TouchEvent<HTMLDivElement>) => void;
-  handleTouchEnd: (e: React.TouchEvent<HTMLDivElement>) => void;
-  handleDoubleClick: (e: React.MouseEvent<HTMLDivElement>) => void;
-  showControls: () => void;
-  hideControls: () => void;
-  toggleFullscreen: () => void;
-  togglePiP: () => void;
-  setPlaybackRate: (rate: number) => void;
-  _seekTo: (time: number) => void;
-  seekBy: (delta: number) => void;
-  setVolume: (volume: number) => void;
-  toggleMute: () => void;
 }
 
 export const VideoControls: React.FC<VideoControlsProps> = ({
   videoRef,
   containerRef,
   state,
-  videoRef,
-  containerRef,
   controlsTimeoutRef,
   rafRef,
   isDraggingProgressRef,
@@ -142,49 +89,7 @@ export const VideoControls: React.FC<VideoControlsProps> = ({
   handleRateChange,
   handleFullscreenChange,
   handleKeyDown,
-  handleError,
   togglePlay,
-  handleTimeUpdate,
-  handleProgress,
-  handleLoadedMetadata,
-  handleWaiting,
-  handleCanPlay,
-  handleEnded,
-  handlePlay,
-  handlePause,
-  handleVolumeChange,
-  handleRateChange,
-  handleFullscreenChange,
-  handleKeyDown,
-  handleError,
-  togglePlay,
-  handleTimeUpdate,
-  handleProgress,
-  handleLoadedMetadata,
-  handleWaiting,
-  handleCanPlay,
-  handleEnded,
-  handlePlay,
-  handlePause,
-  handleVolumeChange,
-  handleRateChange,
-  handleFullscreenChange,
-  handleKeyDown,
-  handleError,
-  togglePlay,
-  handleTimeUpdate,
-  handleProgress,
-  handleLoadedMetadata,
-  handleWaiting,
-  handleCanPlay,
-  handleEnded,
-  handlePlay,
-  handlePause,
-  handleVolumeChange,
-  handleRateChange,
-  handleFullscreenChange,
-  handleKeyDown,
-  handleError,
   toggleFullscreen,
   togglePiP,
   setPlaybackRate,
@@ -200,58 +105,6 @@ export const VideoControls: React.FC<VideoControlsProps> = ({
   handleDoubleClick,
   showControls,
   hideControls,
-  toggleFullscreen,
-  togglePiP,
-  setPlaybackRate,
-  _seekTo,
-  seekBy,
-  setVolume,
-  toggleMute,
-  handleProgressMouseDown,
-  handleVolumeMouseDown,
-  handleTouchStart,
-  handleTouchMove,
-  handleTouchEnd,
-  handleDoubleClick,
-  showControls,
-  hideControls,
-  toggleFullscreen,
-  togglePiP,
-  setPlaybackRate,
-  _seekTo,
-  seekBy,
-  setVolume,
-  toggleMute,
-  handleProgressMouseDown,
-  handleVolumeMouseDown,
-  handleTouchStart,
-  handleTouchMove,
-  handleTouchEnd,
-  handleDoubleClick,
-  showControls,
-  hideControls,
-  toggleFullscreen,
-  togglePiP,
-  setPlaybackRate,
-  _seekTo,
-  seekBy,
-  setVolume,
-  toggleMute,
-  handleProgressMouseDown,
-  handleVolumeMouseDown,
-  handleTouchStart,
-  handleTouchMove,
-  handleTouchEnd,
-  handleDoubleClick,
-  showControls,
-  hideControls,
-  toggleFullscreen,
-  togglePiP,
-  setPlaybackRate,
-  _seekTo,
-  seekBy,
-  setVolume,
-  toggleMute,
 }) => {
   const { t } = useLanguage();
 
@@ -271,11 +124,16 @@ export const VideoControls: React.FC<VideoControlsProps> = ({
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const handleSettingsClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // Settings menu toggle is handled by state.showSettings
+  };
+
   return (
     <div
       className={`absolute bottom-0 left-0 right-0 z-20 transition-opacity duration-200 ${
         state.showControls || state.isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none'
-      } ${prefersReducedMotion ? 'transition-none' : ''}`}
+      }`}
       style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%)' }}
     >
       <div className="p-3 space-y-2">

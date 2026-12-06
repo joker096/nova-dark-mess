@@ -1,7 +1,7 @@
-import React from 'react';
-import { IconMaximize as Maximize } from '@tabler/icons-react';
-import { LazyMedia } from '../../LazyMedia';
-import { Typography } from '../../../lib/ui';
+import React, { useRef } from 'react';
+import { IconMaximize as Maximize, IconPhoneOff as PhoneOff } from '@tabler/icons-react';
+import { LazyMedia } from '@/components/LazyMedia';
+import { Typography } from '@/lib/ui';
 import type { TFunction } from 'i18next';
 
 interface GroupCallMinimizedViewProps {
@@ -12,6 +12,7 @@ interface GroupCallMinimizedViewProps {
   activeFilter: string;
   getFilterStyle: (filter: string) => string;
   onMaximize: () => void;
+  onHangUp: () => void;
   t: (key: string) => string;
 }
 
@@ -23,9 +24,11 @@ export const GroupCallMinimizedView: React.FC<GroupCallMinimizedViewProps> = ({
   activeFilter,
   getFilterStyle,
   onMaximize,
+  onHangUp,
   t,
 }) => {
   const mp = mainParticipant;
+  const expandedVideoRef = useRef<HTMLVideoElement | null>(null);
 
   return (
     <div
@@ -80,7 +83,7 @@ export const GroupCallMinimizedView: React.FC<GroupCallMinimizedViewProps> = ({
         <button
           onClick={(e) => {
             e.stopPropagation();
-            handleHangUp();
+            onHangUp();
           }}
           className="w-6 h-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-md active:scale-90 transition shrink-0"
           title={t('a11y.call.endCall')}

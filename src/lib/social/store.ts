@@ -8,6 +8,7 @@ import type {
   ChannelInfo,
   ChannelPost,
   ChannelPostDraft,
+  ChatMessage,
   PollData,
   Story,
   StoryDraft,
@@ -374,6 +375,42 @@ export function toggleReactionInStory(story: Story, emoji: string): Story {
   return {
     ...story,
     reactions: toggleReactionState(story.reactions ?? [], emoji),
+  };
+}
+
+/** Toggle a reaction on a chat message */
+export function toggleReactionInMessage(message: ChatMessage, emoji: string): ChatMessage {
+  const reactions = message.reactions ?? [];
+  const existing = reactions.find((reaction) => reaction.emoji === emoji);
+  const wasReacted = existing?.fromMe ?? false;
+
+  let nextReactions: typeof reactions;
+
+  if (!existing) {
+    // Add new reaction
+    nextReactions = [...reactions, { emoji, count: 1, fromMe: true }];
+  } else if (wasReacted) {
+    // Remove reaction
+    const nextCount = Math.max(0, existing.count - 1);
+    nextReactions = nextCount > 0
+      ? reactions.map((reaction) =>
+          reaction.emoji === emoji
+            ? { ...reaction, count: nextCount, fromMe: false }
+            : reaction,
+        )
+      : reactions.filter((reaction) => reaction.emoji !== emoji);
+  } else {
+    // Add reaction (user was not the one who reacted)
+    nextReactions = reactions.map((reaction) =>
+      reaction.emoji === emoji
+        ? { ...reaction, count: reaction.count + 1, fromMe: true }
+        : reaction,
+    );
+  }
+
+  return {
+    ...message,
+    reactions: nextReactions,
   };
 }
 

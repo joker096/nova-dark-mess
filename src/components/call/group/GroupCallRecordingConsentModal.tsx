@@ -1,7 +1,7 @@
 import React from 'react';
-import { IconClose as Close } from '@tabler/icons-react';
-import { Typography } from '../../../lib/ui';
-import { COMPOSER_BUTTON } from '../../../lib/ui/composerSizes';
+import { IconX as X } from '@tabler/icons-react';
+import { Typography } from '@/lib/ui';
+import { COMPOSER_BUTTON } from '@/lib/ui/composerSizes';
 import type { TFunction } from 'i18next';
 
 interface GroupCallRecordingConsentModalProps {

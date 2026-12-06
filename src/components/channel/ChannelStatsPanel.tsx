@@ -1,8 +1,8 @@
 import React from 'react';
-import { X, Eye, Users, MessageCircle, Heart, Share2, TrendingUp, TrendingDown, DollarSign, MousePointerClick, ChevronLeft, ChevronRight } from '@tabler/icons-react';
+import { IconX as X, IconEye as Eye, IconUsers as Users, IconMessageCircle as MessageCircle, IconHeart as Heart, IconShare2 as Share2, IconTrendingUp as TrendingUp, IconTrendingDown as TrendingDown, IconCurrencyDollar as DollarSign, IconClick as MousePointerClick, IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconMessageShare as MessageShare, IconPlayerPlay as Play } from '@tabler/icons-react';
 import { COMPOSER_BUTTON } from '../../lib/ui/composerSizes';
 import { formatCount } from '../../lib/ui';
-import { LazyMedia } from '../../LazyMedia';
+import { LazyMedia } from '../LazyMedia';
 import { StatCard } from './StatCard';
 import type { TFunction } from 'i18next';
 
@@ -123,9 +123,9 @@ export const ChannelStatsPanel: React.FC<ChannelStatsPanelProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-[var(--nova-text-primary)] truncate">{post.title}</p>
-                  <p className="nova-caption text-[var(--nova-text-tertiary)]">
-                    {formatCount(post.views ?? 0)} views · {formatCount(post.reactions?.reduce((acc, r) => acc + r.count, 0) ?? 0)} reactions
-                  </p>
+                    <p className="nova-caption text-[var(--nova-text-tertiary)]">
+                      {formatCount(post.views ?? 0)} views · {formatCount(post.reactions?.reduce((acc: number, r: { count: number }) => acc + r.count, 0) ?? 0)} reactions
+                    </p>
                 </div>
                 <button
                   type="button"

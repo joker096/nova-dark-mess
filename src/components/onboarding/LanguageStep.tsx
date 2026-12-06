@@ -1,15 +1,15 @@
 import React from 'react';
 import { IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { Typography } from '../../lib/ui';
-import type { TFunction } from 'i18next';
+import type { Language } from '../../lib/state';
 
 interface LanguageStepProps {
   languages: { code: string; flag: string; nativeName: string }[];
   language: string;
-  changeLanguage: (code: string) => void;
+  changeLanguage: (lang: Language) => void;
   primaryBtnClass: string;
   onContinue: () => void;
-  t: TFunction<'translation', undefined>;
+  t: (key: string) => string;
 }
 
 export const LanguageStep: React.FC<LanguageStepProps> = ({
@@ -35,7 +35,7 @@ export const LanguageStep: React.FC<LanguageStepProps> = ({
           <button
             key={item.code}
             type="button"
-            onClick={() => changeLanguage(item.code)}
+            onClick={() => changeLanguage(item.code as Language)}
             className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${
               'en' === item.code
                 ? 'bg-[var(--nova-accent-color,#ff4e18)]/15 border-[var(--nova-accent-color,#ff4e18)]/60 text-white'

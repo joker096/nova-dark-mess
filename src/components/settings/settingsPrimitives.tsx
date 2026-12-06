@@ -276,7 +276,7 @@ export function IconSegmented<T extends string>({
 export const SettingsTile: React.FC<{
   icon: ReactNode;
   label: string;
-  description?: string;
+  description?: ReactNode;
   badge?: string | number | ReactNode;
   onClick: () => void;
   disabled?: boolean;

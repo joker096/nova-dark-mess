@@ -1,6 +1,7 @@
 import React from 'react';
-import { Fingerprint, Check, X } from '@tabler/icons-react';
-import { SettingsSection, SettingsTile, Typography } from '../../settingsPrimitives';
+import { IconFingerprint as Fingerprint, IconCheck as Check, IconX as X } from '@tabler/icons-react';
+import { SettingsSection, SettingsTile } from '../../settingsPrimitives';
+import { Typography } from '../../../../lib/ui';
 import type { TFunction } from 'i18next';
 
 interface BiometricUnlockSectionProps {
