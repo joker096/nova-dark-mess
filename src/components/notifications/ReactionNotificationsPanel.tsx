@@ -66,12 +66,12 @@ export const ReactionNotificationsPanel: React.FC<ReactionNotificationsPanelProp
 
   const panelContent = (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm animate-in fade-in"
       onClick={onClose}
       role="presentation"
     >
       <div
-        className="w-full max-w-md max-h-[85vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-2 flex flex-col"
+        className="w-full max-w-md max-h-[90vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-2 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

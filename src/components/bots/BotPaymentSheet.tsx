@@ -73,10 +73,10 @@ export const BotPaymentSheet: React.FC<BotPaymentSheetProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--nova-surface-overlay)] backdrop-blur-sm">
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[var(--nova-surface)] rounded-2xl p-6 max-w-md w-full max-h-[85vh] overflow-y-auto border border-[var(--nova-border-subtle)] shadow-2xl"
+        className="bg-[var(--nova-surface)] rounded-xl p-6 max-w-md w-full max-h-[85vh] overflow-y-auto border border-[var(--nova-border-subtle)] shadow-lg"
       >
         <div className="flex items-center justify-between mb-6">
           <Typography.Title size="sm" as="h2" className="font-semibold">

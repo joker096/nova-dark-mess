@@ -21,7 +21,7 @@ const PADDING_CONFIG: Record<string, string> = {
   lg: 'p-6',
 };
 
-const BASE = 'rounded-2xl transition-colors duration-200';
+const BASE = 'rounded-xl transition-colors duration-200';
 
 export const NovaCard = forwardRef<HTMLDivElement, NovaCardProps>(
   ({ variant = 'default', padding = 'md', hover = false, className, children, ...props }, ref) => {

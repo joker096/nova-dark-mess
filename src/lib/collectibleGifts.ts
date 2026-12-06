@@ -184,12 +184,12 @@ export function deleteSeries(seriesId: string) {
 }
 
 /** @deprecated Use useCollectibleGiftsStore instead */
-export function getGiftsForSeries(seriesId: string) {
+export function getGiftsForSeries(seriesId: string): CollectibleGift[] {
   if (typeof window === 'undefined') return [];
   try {
     const data = localStorage.getItem(`nova_collectible_gift_${seriesId}`);
     if (!data) return [];
-    return JSON.parse(data);
+    return JSON.parse(data) as CollectibleGift[];
   } catch {
     return [];
   }

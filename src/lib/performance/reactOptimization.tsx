@@ -28,7 +28,7 @@ export function createMemoComponent<T extends React.ComponentType<any>>(
   Component: T,
   arePropsEqual?: (prev: React.ComponentProps<T>, next: React.ComponentProps<T>) => boolean
 ): MemoExoticComponent<T> {
-  return memo(Component, arePropsEqual);
+  return (memo as any)(Component, arePropsEqual) as MemoExoticComponent<T>;
 }
 
 /**
@@ -42,7 +42,7 @@ export function shallowEqual<T extends object>(prev: T, next: T): boolean {
   
   for (const key of prevKeys) {
     if (!nextKeys.includes(key)) return false;
-    if (!Object.is(prev[key], next[key])) return false;
+    if (!Object.is((prev as any)[key], (next as any)[key])) return false;
   }
   
   return true;
@@ -165,7 +165,7 @@ export function useDebouncedState<T>(
 ): [T, React.Dispatch<React.SetStateAction<T>>] {
   const [value, setValue] = useState(initialValue);
   const [debouncedValue, setDebouncedValue] = useState(value);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   
   useEffect(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -191,21 +191,21 @@ export function useThrottledState<T>(
   const [throttledValue, setThrottledValue] = useState(value);
   const lastUpdateRef = useRef(0);
   const pendingValueRef = useRef<T | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   
   const setThrottled = useCallback((newValue: React.SetStateAction<T>) => {
-    const value = newValue instanceof Function ? newValue(value) : newValue;
-    pendingValueRef.current = value;
+    const nextValue = newValue instanceof Function ? newValue(value) : newValue;
+    pendingValueRef.current = nextValue;
     
     const now = Date.now();
     const timeSinceLastUpdate = now - lastUpdateRef.current;
     
     if (timeSinceLastUpdate >= limit) {
       lastUpdateRef.current = now;
-      setThrottledValue(value);
-      setValue(value);
+      setThrottledValue(nextValue);
+      setValue(nextValue);
     } else {
-      setValue(value);
+      setValue(nextValue);
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
         if (pendingValueRef.current !== null) {
@@ -215,7 +215,7 @@ export function useThrottledState<T>(
         }
       }, limit - timeSinceLastUpdate);
     }
-  }, [limit]);
+  }, [limit, value]);
   
   useEffect(() => {
     return () => {
@@ -261,7 +261,7 @@ export function VirtualizedItem<T>({
  */
 export function useIntersectionObserver(
   options: IntersectionObserverInit = {}
-): [React.RefObject<HTMLDivElement>, boolean] {
+): [React.RefObject<HTMLDivElement | null>, boolean] {
   const ref = useRef<HTMLDivElement>(null);
   const [isIntersecting, setIsIntersecting] = useState(false);
   
@@ -308,7 +308,7 @@ export function RenderProfiler<P extends object>(
           prevProps: lastProps.current, 
           nextProps: props,
           changed: lastProps.current 
-            ? Object.keys(props).filter(key => !Object.is(props[key], (lastProps.current as any)[key]))
+            ? Object.keys(props).filter(key => !Object.is((props as any)[key], (lastProps.current as any)[key]))
             : 'initial'
         }
       );

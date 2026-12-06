@@ -45,7 +45,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
       ref={menuRef}
       role="menu"
       aria-label={t('bot.commandMenu', { defaultValue: 'Bot commands' })}
-      className="z-50 w-[260px] rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/95 p-1.5 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-90 duration-150"
+      className="z-50 w-[260px] rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)]/95 p-1.5 shadow-lg backdrop-blur-xl animate-in fade-in zoom-in-90 duration-150"
     >
       {commands.map((cmd) => (
         <button
@@ -58,7 +58,7 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
           }}
           className="flex w-full items-center gap-2 rounded-xl border border-transparent px-3 py-2 text-sm text-[var(--nova-text-primary)] transition hover:border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-medium)] cursor-pointer active:scale-95"
         >
-          <span className="shrink-0 text-[var(--nova-accent-color,#ff4e18)] font-mono text-xs">{`/${cmd.command}`}</span>
+          <span className="shrink-0 text-[var(--nova-accent-color,#ff4e18)] nova-caption font-semibold">{`/${cmd.command}`}</span>
           <span className="flex-1 truncate text-xs text-[var(--nova-text-secondary)]">{cmd.description}</span>
         </button>
       ))}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { copyTextToClipboard } from '../lib/ui/download';
+import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
 import { IconCopy as Copy, IconShare as Share, IconX as X, IconCheck as Check, IconDownload as Download } from '@tabler/icons-react';
 
@@ -18,6 +19,7 @@ export const ContactInviteModal: React.FC<ContactInviteModalProps> = ({
   displayName,
 }) => {
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen);
+  const { t } = useLanguage();
   const [qrUrl, setQrUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [qrError, setQrError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ export const ContactInviteModal: React.FC<ContactInviteModalProps> = ({
 
   const handleCopy = async () => {
     const outcome = await copyTextToClipboard(inviteUrl);
-    if (outcome.success) {
+    if (outcome) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -85,18 +87,18 @@ export const ContactInviteModal: React.FC<ContactInviteModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
-    >
       <div
-        ref={dialogRef}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="contact-invite-title"
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-300"
+        onClick={onClose}
+        className="fixed inset-0 z-[80] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
       >
+        <div
+          ref={dialogRef}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="contact-invite-title"
+          className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md text-[var(--nova-text-primary)] shadow-lg overflow-hidden animate-in slide-in-from-bottom-4 duration-300"
+        >
         {/* Header */}
         <div className="flex items-center justify-between p-4 pb-3 border-b border-[var(--nova-border-subtle)]">
           <div className="flex items-center gap-3">

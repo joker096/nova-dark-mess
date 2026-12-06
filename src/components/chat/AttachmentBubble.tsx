@@ -66,7 +66,7 @@ export const AttachmentBubble: React.FC<AttachmentBubbleProps> = React.memo(({
     if (!isMine) return null;
     return (
       <span
-        className="flex items-center gap-1 nova-caption font-mono select-none"
+        className="flex items-center gap-1 nova-caption select-none"
         title={
           isError
             ? t('common.failed')
@@ -166,7 +166,7 @@ export const AttachmentBubble: React.FC<AttachmentBubbleProps> = React.memo(({
           </button>
           {actions}
         </div>
-        <div className="flex shrink-0 items-center gap-1 font-mono">
+        <div className="flex shrink-0 items-center gap-1">
           <span>{timeLabel}</span>
           {renderStatus()}
         </div>

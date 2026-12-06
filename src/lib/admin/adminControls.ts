@@ -24,8 +24,11 @@ export interface Organization {
 }
 
 export interface OrganizationMember {
+  id: string;
   fingerprint: string;
   name: string;
+  email: string;
+  avatar?: string;
   role: 'owner' | 'admin' | 'member';
   joinedAt: number;
   status: 'active' | 'invited' | 'suspended';
@@ -129,8 +132,10 @@ export type AuditAction =
   | 'emergency_wipe';
 
 export interface GDPRExport {
+  id: string;
   userId: string;
   requestedAt: number;
+  completedAt?: number;
   data: {
     profile: unknown;
     messages: unknown[];
@@ -172,9 +177,11 @@ export interface LegalHold {
   specificIds: string[];
   issuedBy: string;
   issuedAt: number;
+  createdAt: number;
   expiresAt?: number;
   status: 'active' | 'expired' | 'released';
-  custodianFingerprints: string[];
+  custodians: string[];
+  custodianFingerprints?: string[];
 }
 
 // Default policies
@@ -239,8 +246,10 @@ export function createOrganization(
     createdAt: Date.now(),
     createdBy: creatorFingerprint,
     members: [{
+      id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
       fingerprint: creatorFingerprint,
       name: creatorName,
+      email: '',
       role: 'owner',
       joinedAt: Date.now(),
       status: 'active',
@@ -327,8 +336,10 @@ export function inviteMember(
   }
   
   const member: OrganizationMember = {
+    id: `mem_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
     fingerprint,
     name,
+    email: '',
     role,
     joinedAt: Date.now(),
     status: 'invited',
@@ -511,8 +522,10 @@ export async function requestGDPRExport(
   format: 'json' | 'encrypted_json' = 'json'
 ): Promise<GDPRExport> {
   const export_: GDPRExport = {
+    id: `gdpr_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
     userId,
     requestedAt: Date.now(),
+    completedAt: undefined,
     data: {
       profile: {},
       messages: [],
@@ -536,6 +549,7 @@ export async function requestGDPRExport(
     await new Promise(resolve => setTimeout(resolve, 100));
     
     export_.status = 'completed';
+    export_.completedAt = Date.now();
     export_.downloadUrl = `data:application/json;base64,${btoa(JSON.stringify(export_.data))}`;
     saveGDPRExport(export_);
     
@@ -699,12 +713,15 @@ export function getLegalHolds(): LegalHold[] {
   }
 }
 
-export function createLegalHold(hold: Omit<LegalHold, 'id' | 'issuedAt' | 'status'>): LegalHold {
+export function createLegalHold(hold: Omit<LegalHold, 'id' | 'issuedAt' | 'createdAt' | 'status'>): LegalHold {
+  const now = Date.now();
   const hold_: LegalHold = {
     ...hold,
     id: `legalhold_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
-    issuedAt: Date.now(),
+    issuedAt: now,
+    createdAt: now,
     status: 'active',
+    custodians: hold.custodianFingerprints || [],
   };
   
   const holds = getLegalHolds();
@@ -874,16 +891,4 @@ export default {
   // Types
   DEFAULT_POLICIES,
   DEFAULT_SETTINGS,
-  type: {
-    Organization,
-    OrganizationMember,
-    MemberDevice,
-    OrganizationPolicies,
-    OrganizationSettings,
-    AuditLogEntry,
-    AuditAction,
-    GDPRExport,
-    RetentionPolicy,
-    LegalHold,
-  },
 };

@@ -17,12 +17,12 @@ const meta: Meta<typeof NovaIconButton> = {
   argTypes: {
     size: {
       control: 'select',
-      options: ['xs', 'sm', 'base', 'lg', 'xl'],
+      options: [32, 36, 44],
       description: 'Button size using TOUCH_TARGET tokens',
     },
     variant: {
       control: 'select',
-      options: ['default', 'primary', 'ghost', 'danger'],
+      options: ['ghost', 'subtle', 'primary', 'danger', 'solid'],
       description: 'Visual variant',
     },
     disabled: {
@@ -41,67 +41,67 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    children: <Search className="w-5 h-5" />,
-    'aria-label': 'Search',
+    icon: <Search className="w-5 h-5" />,
+    label: 'Search',
   },
 };
 
 export const Primary: Story = {
   args: {
     variant: 'primary',
-    children: <Heart className="w-5 h-5" />,
-    'aria-label': 'Like',
+    icon: <Heart className="w-5 h-5" />,
+    label: 'Like',
   },
 };
 
 export const Ghost: Story = {
   args: {
     variant: 'ghost',
-    children: <Bell className="w-5 h-5" />,
-    'aria-label': 'Notifications',
+    icon: <Bell className="w-5 h-5" />,
+    label: 'Notifications',
   },
 };
 
 export const Danger: Story = {
   args: {
     variant: 'danger',
-    children: <X className="w-5 h-5" />,
-    'aria-label': 'Close',
+    icon: <X className="w-5 h-5" />,
+    label: 'Close',
   },
 };
 
 export const Small: Story = {
   args: {
-    size: 'sm',
-    children: <Check className="w-4 h-4" />,
-    'aria-label': 'Confirm',
+    size: 32,
+    icon: <Check className="w-4 h-4" />,
+    label: 'Confirm',
   },
 };
 
 export const Large: Story = {
   args: {
-    size: 'lg',
-    children: <Download className="w-6 h-6" />,
-    'aria-label': 'Download',
+    size: 44,
+    icon: <Download className="w-6 h-6" />,
+    label: 'Download',
   },
 };
 
 export const Disabled: Story = {
   args: {
     disabled: true,
-    children: <Settings className="w-5 h-5" />,
-    'aria-label': 'Settings (disabled)',
+    icon: <Settings className="w-5 h-5" />,
+    label: 'Settings (disabled)',
   },
 };
 
 export const AllSizes: Story = {
   render: () => (
     <div className="flex items-center gap-4 flex-wrap">
-      <NovaIconButton size="xs" aria-label="Extra small"><X className="w-3.5 h-3.5" /></NovaIconButton>
-      <NovaIconButton size="sm" aria-label="Small"><X className="w-4 h-4" /></NovaIconButton>
-      <NovaIconButton size="base" aria-label="Base"><X className="w-5 h-5" /></NovaIconButton>
-      <NovaIconButton size="lg" aria-label="Large"><X className="w-6 h-6" /></NovaIconButton>
-      <NovaIconButton size="xl" aria-label="Extra large"><X className="w-7 h-7" /></NovaIconButton>
+      <NovaIconButton size={32} label="Extra small" icon={<X className="w-3.5 h-3.5" />} />
+      <NovaIconButton size={32} label="Small" icon={<X className="w-4 h-4" />} />
+      <NovaIconButton size={36} label="Base" icon={<X className="w-5 h-5" />} />
+      <NovaIconButton size={44} label="Large" icon={<X className="w-6 h-6" />} />
+      <NovaIconButton size={44} label="Extra large" icon={<X className="w-7 h-7" />} />
     </div>
   ),
 };
@@ -109,10 +109,10 @@ export const AllSizes: Story = {
 export const AllVariants: Story = {
   render: () => (
     <div className="flex items-center gap-4 flex-wrap">
-      <NovaIconButton variant="default" aria-label="Default"><Search className="w-5 h-5" /></NovaIconButton>
-      <NovaIconButton variant="primary" aria-label="Primary"><Heart className="w-5 h-5" /></NovaIconButton>
-      <NovaIconButton variant="ghost" aria-label="Ghost"><Bell className="w-5 h-5" /></NovaIconButton>
-      <NovaIconButton variant="danger" aria-label="Danger"><X className="w-5 h-5" /></NovaIconButton>
+      <NovaIconButton variant="ghost" label="Default" icon={<Search className="w-5 h-5" />} />
+      <NovaIconButton variant="primary" label="Primary" icon={<Heart className="w-5 h-5" />} />
+      <NovaIconButton variant="ghost" label="Ghost" icon={<Bell className="w-5 h-5" />} />
+      <NovaIconButton variant="danger" label="Danger" icon={<X className="w-5 h-5" />} />
     </div>
   ),
 };

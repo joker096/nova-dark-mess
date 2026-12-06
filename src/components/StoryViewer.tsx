@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { isStoryScheduled, storyPublishAt } from '../lib/social/store';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import type { Story } from '../types/messenger';
-import { LazyMedia } from './LazyMedia';
+import { LazyMedia } from '@/components/LazyMedia';
 import { haptics } from '../lib/ui/haptics';
 
 interface StoryViewerProps {

@@ -58,6 +58,16 @@ export class EncryptedDatabase {
     this.masterKey = null;
   }
 
+  /** Access the underlying IDBDatabase for advanced operations */
+  public getRawDatabase(): IDBDatabase | null {
+    return this.db;
+  }
+
+  /** Create a transaction on the underlying database */
+  public transaction(storeNames: string | string[], mode: IDBTransactionMode): IDBTransaction | null {
+    return this.db?.transaction(storeNames, mode) ?? null;
+  }
+
   public async initialize(passphrase: string, salt?: Uint8Array): Promise<void> {
     const saltValue = salt ?? crypto.getRandomValues(new Uint8Array(16));
     const masterKey = await deriveKeyFromPassphrase(passphrase, saltValue);
@@ -85,7 +95,7 @@ export class EncryptedDatabase {
           store.createIndex('chatId_timestamp_desc', ['chatId', 'timestamp'], { unique: false });
         } else if (oldVersion < 4) {
           // Migration: add new indexes to existing store
-          const tx = event.target.transaction;
+          const tx = (event.target as IDBOpenDBRequest).transaction;
           if (tx) {
             const store = tx.objectStore(STORE_MESSAGES);
             if (!store.indexNames.contains('chatId_expiresAt')) {

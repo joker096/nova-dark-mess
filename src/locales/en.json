@@ -1455,6 +1455,8 @@
       "poll": "Poll",
       "stickers": "Stickers",
       "videoMessage": "Video Message",
+      "videoNote": "Video Note",
+      "voiceNote": "Voice Note",
       "voiceMemo": "Voice Memo",
       "quickReplies": "Quick Replies",
       "schedule": "Schedule send…",

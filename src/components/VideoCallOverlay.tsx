@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {IconArrowLeft as ArrowLeft, IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconBlur as Blur, IconBlurOff as BlurOff, IconPlayerRecord as Record, IconPlayerStop as StopRecording, IconX as Close, IconScreenShare as ScreenShare, IconScreenShareOff as ScreenShareOff, IconHeart as Heart, IconHeartFilled as HeartFilled, IconFire as Fire, IconMoodLaugh as MoodLaugh, IconMoodSurprise as MoodSurprise, IconApplause as Applause, IconTrophy as Trophy} from '@tabler/icons-react';
+import {IconArrowLeft as ArrowLeft, IconVideo as Video, IconVideoOff as VideoOff, IconMicrophone as Mic, IconMicrophoneOff as MicOff, IconPhoneOff as PhoneOff, IconRefresh as Refresh, IconVolume2 as Volume2, IconVolumeOff as VolumeX, IconSparkles as Sparkles, IconMaximize as Maximize, IconMinimize as Minimize, IconShieldCheck as ShieldCheck, IconSignal5g as Signal, IconRadio as Radio, IconBlur as Blur, IconBlurOff as BlurOff, IconPlayerRecord as Record, IconPlayerStop as StopRecording, IconX as Close, IconScreenShare as ScreenShare, IconScreenShareOff as ScreenShareOff, IconHeart as Heart, IconHeartFilled as HeartFilled, IconTrophy as Trophy} from '@tabler/icons-react';
 import { useAccount } from '../hooks/useAccount';
+
+declare global {
+  const documentPictureInPicture: any;
+}
 import { useLanguage } from '../context/LanguageContext';
 import { LazyMedia } from './LazyMedia';
 import { Typography } from '../lib/ui';
@@ -58,6 +62,9 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
   hidesIp = false,
   qualityStats,
 }) => {
+  // Early return if not open - must be before any hooks to satisfy Rules of Hooks
+  if (!isOpen) return null;
+
   const { account } = useAccount();
   const { t } = useLanguage();
   const name = contactName || 'Contact';
@@ -214,8 +221,6 @@ export const VideoCallOverlay: React.FC<VideoCallOverlayProps> = ({
       if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     };
   }, [isOpen, isMinimized]);
-
-  if (!isOpen) return null;
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);

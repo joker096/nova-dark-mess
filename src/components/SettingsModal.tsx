@@ -161,14 +161,15 @@ import {
   readAppTheme,
   readFabSide,
   saveFabSide,
-  type FabSide} from '../lib/ui/appearance';
+  type FabSide,
+  type AppTheme} from '../lib/ui/appearance';
 
 import type { BotSession } from '../lib/bots/session';
 import { movieCatalogBotManifest } from '../../examples/bots/movie-catalog/manifest';
 import { novafatherManifest } from '../../examples/bots/novafather/manifest';
 import { echoBotManifest } from '../../examples/bots/echo/manifest';
 
-const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
+export const AVAILABLE_BUILTIN_BOTS: BotManifest[] = [
   movieCatalogBotManifest,
   novafatherManifest,
   echoBotManifest,
@@ -394,7 +395,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     secureStorage,
     dbAvailable,
   } = useSecurity();
-  const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'system'>(readAppTheme);
+  const appTheme = state?.app?.appTheme ?? 'system';
+  const setAppTheme = useCallback((value: 'light' | 'dark' | 'system') => {
+    updateAppSetting('appTheme', value);
+  }, [updateAppSetting]);
   const [chatColorTheme, setChatColorTheme] = useState<'default' | 'sapphire' | 'amethyst' | 'emerald'>(() => {
     try {
       const saved = localStorage.getItem(CHAT_THEME_KEY);
@@ -703,14 +707,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   }, [isOpen, backupModal, showSeedPhraseModal, botsOpen, installOpen, onClose]);
 
   useEffect(() => {
-    applyAppTheme(appTheme);
+    const currentTheme = state?.app?.appTheme ?? appTheme;
+    applyAppTheme(currentTheme);
     applyFontSize(prefs.fontSize);
     applyAccentColor(ACCENT_COLORS[chatColorTheme]);
     try {
-      localStorage.setItem(APP_THEME_KEY, appTheme);
+      localStorage.setItem(APP_THEME_KEY, currentTheme);
       localStorage.setItem(FONT_SIZE_KEY, prefs.fontSize);
     } catch { void 0; }
-  }, [appTheme, chatColorTheme, prefs.fontSize]);
+  }, [state, chatColorTheme, prefs.fontSize]);
 
   useEffect(() => {
     if (!isOpen || !privacyPrefs.metadataMinimization) return;
@@ -1566,12 +1571,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
-        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md text-[var(--nova-text-primary)] shadow-2xl max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md text-[var(--nova-text-primary)] shadow-lg max-h-[calc(100dvh-2rem-var(--nova-safe-top)-var(--nova-safe-bottom))] sm:max-h-[88vh] flex flex-col animate-in slide-in-from-bottom-4 duration-300 overflow-hidden"
       >
         {/* Header */}
         <div className="flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-[var(--nova-border-subtle)] px-4">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
               <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
@@ -1584,7 +1589,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               type="button"
               onClick={() => setPremiumSheetOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-2xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] nova-caption font-medium transition hover:bg-[var(--nova-accent-color)]/25 hover:border-[var(--nova-accent-color)]/50 cursor-pointer active:scale-[0.98]"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/30 text-[var(--nova-accent-color)] nova-caption font-medium transition hover:bg-[var(--nova-accent-color)]/25 hover:border-[var(--nova-accent-color)]/50 cursor-pointer active:scale-[0.98]"
               aria-label={t('settings.premiumChipAria', { status: premiumChipLabel })}
             >
               <Crown className="w-3 h-3" />
@@ -2337,9 +2342,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {backupModal && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md shadow-lg flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">
                 {backupModal.mode === 'export' ? t('settings.exportBackup') : t('settings.importBackup')}
@@ -2497,9 +2502,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {showSeedPhraseModal && identity && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md shadow-lg flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.showSeedPhrase')}</h3>
               <button
@@ -2562,9 +2567,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {blockedUsersOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md shadow-lg flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('settings.blockedUsers')}</h3>
               <button
@@ -2643,9 +2648,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {botsOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md shadow-lg flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.title')}</h3>
               <button
@@ -2822,9 +2827,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {installOpen && installingBot && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md shadow-lg flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.install')}</h3>
               <button
@@ -2910,9 +2915,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {devRegistryOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md shadow-lg flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.devRegistryTitle', { defaultValue: 'Developer registry' })}</h3>
               <button
@@ -2987,9 +2992,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       {installFromFile && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-[90] bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
-          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl w-full max-w-md shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md shadow-lg flex flex-col overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)] shrink-0">
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('bot.installFileTitle', { defaultValue: 'Install from file' })}</h3>
               <button
@@ -3050,7 +3055,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       )}
     {toastMessage && (
       <div
-        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs px-3.5 py-2 rounded-full shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2"
+        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[var(--nova-surface-high)]/95 border border-[var(--nova-border-subtle)] text-[var(--nova-text-primary)] text-xs px-3.5 py-2 rounded-full shadow-lg backdrop-blur-md animate-in fade-in slide-in-from-bottom-2"
         role="status"
         aria-live="polite"
       >

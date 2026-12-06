@@ -447,6 +447,32 @@ export default defineConfig(({ mode, command }) => {
       proxy: {
         '/api': { target: 'http://127.0.0.1:8080', changeOrigin: true },
       },
+      // SPA fallback: serve index.html for all non-asset routes
+      fs: {
+        strict: false,
+      },
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          // Skip API routes, assets, and Vite internal requests
+          if (
+            req.url?.startsWith('/api') ||
+            req.url?.startsWith('/@') ||
+            req.url?.startsWith('/src') ||
+            req.url?.includes('.') ||
+            req.url?.startsWith('/node_modules') ||
+            req.url?.startsWith('/icons') ||
+            req.url?.startsWith('/fonts') ||
+            req.url?.startsWith('/manifest') ||
+            req.url?.startsWith('/robots') ||
+            req.url?.startsWith('/favicon')
+          ) {
+            return next();
+          }
+          // For all other routes (SPA routes), serve index.html
+          req.url = '/';
+          next();
+        });
+      },
     },
     test: {
       environment: 'jsdom',

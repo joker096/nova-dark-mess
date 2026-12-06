@@ -95,7 +95,7 @@ export function NovaCalendar({
 
   return (
     <div
-      className={`rounded-2xl border border-[var(--nova-border-strong)] bg-[var(--nova-surface)] p-3 ${className ?? ''}`.trim()}
+      className={`rounded-xl border border-[var(--nova-border-strong)] bg-[var(--nova-surface)] p-3 ${className ?? ''}`.trim()}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <button

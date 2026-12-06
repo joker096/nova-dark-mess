@@ -741,7 +741,7 @@ pub fn run() {
         _ => tauri::webview::PermissionResponse::Default,
       })
       .plugin(tauri_plugin_deep_link::init())
-      .plugin(tauri_plugin_notification::init())
+      // .plugin(tauri_plugin_notification::init())
       .plugin(tauri_plugin_clipboard_manager::init())
       .plugin(tauri_plugin_opener::init())
       .plugin(tauri_plugin_biometric::init())

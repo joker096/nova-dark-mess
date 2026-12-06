@@ -10,13 +10,19 @@ interface PhotoEditorStickerLayerProps {
 export const PhotoEditorStickerLayer = forwardRef<StickerLayerHandle, PhotoEditorStickerLayerProps>(
   ({ backgroundImage, aspectRatio }, ref) => {
     const { stickerLayers, setStickerLayers } = usePhotoEditor();
+    const stickerLayerRef = useRef<StickerLayerHandle>(null);
 
     useImperativeHandle(ref, () => ({
-      // StickerLayerHandle methods would go here if needed
+      addSticker: (sticker) => stickerLayerRef.current?.addSticker(sticker),
+      removeSticker: (id) => stickerLayerRef.current?.removeSticker(id),
+      clearStickers: () => stickerLayerRef.current?.clearStickers(),
+      getStickerLayers: () => stickerLayerRef.current?.getStickerLayers() ?? [],
+      setStickerLayers: (layers) => stickerLayerRef.current?.setStickerLayers(layers),
     }), []);
 
     return (
       <StickerLayer
+        ref={stickerLayerRef}
         backgroundImage={backgroundImage}
         stickers={stickerLayers}
         onStickersChange={setStickerLayers}

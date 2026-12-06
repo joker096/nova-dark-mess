@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUserCircle as UserCircle, IconLock as Lock, IconUnlock as Unlock, IconEye as Eye, IconEyeOff as EyeOff, IconAlertTriangle as AlertTriangle } from '@tabler/icons-react';
+import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconCheck as Check, IconCopy as Copy, IconDownload as Download, IconKey as KeyRound, IconShieldCheck as ShieldCheck, IconSparkles as Sparkles, IconUserCircle as UserCircle, IconLock as Lock, IconLockOpen as Unlock, IconEye as Eye, IconEyeOff as EyeOff, IconAlertTriangle as AlertTriangle } from '@tabler/icons-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
@@ -165,7 +165,8 @@ export const AnonymousOnboardingWizard: React.FC<{ onDone: () => void }> = ({ on
 
   const copyMnemonic = async () => {
     if (!identity?.mnemonic) return;
-    const outcome = await copyTextToClipboard(identity.mnemonic);
+    const copied = await copyTextToClipboard(identity.mnemonic);
+    const outcome: TextSaveOutcome = copied ? 'saved' : 'failed';
     setPhraseSaveNotice({ outcome, copied: true });
     setTimeout(() => setPhraseSaveNotice(null), 3000);
   };
@@ -193,9 +194,9 @@ export const AnonymousOnboardingWizard: React.FC<{ onDone: () => void }> = ({ on
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--nova-surface-overlay)] backdrop-blur-sm animate-in fade-in duration-200"
     >
-      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl shadow-2xl animate-in slide-in-from-bottom-4 duration-300">
+      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg animate-in slide-in-from-bottom-4 duration-300">
         {/* Progress indicator */}
         {step !== 'welcome' && step !== 'done' && (
           <div className="px-6 py-4 border-b border-[var(--nova-border-subtle)]">
@@ -234,7 +235,7 @@ export const AnonymousOnboardingWizard: React.FC<{ onDone: () => void }> = ({ on
           {/* WELCOME */}
           {step === 'welcome' && (
             <div className="text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-xl bg-[var(--nova-accent-color)]/15 flex items-center justify-center mx-auto">
                 <Sparkles className="w-8 h-8 text-[var(--nova-accent-color)]" />
               </div>
               <div>

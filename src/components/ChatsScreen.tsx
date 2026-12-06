@@ -6,6 +6,7 @@ import React, {
   useEffect,
   forwardRef,
   useImperativeHandle} from "react";
+import { hapticLight } from '../lib/ui/haptics';
 import { LazyMedia } from "./LazyMedia";
 import { useWheelScroll } from "../lib/ui/useWheelScroll";
 import {
@@ -18,9 +19,10 @@ import {
   publishFolderUnreadCounts} from "../lib/chat/folders";
 import { useChatFoldersStore } from "../hooks/useChatFoldersStore";
 import { NovaContextMenu } from "../lib/ui/NovaContextMenu";
-import { Avatar, NovaButton, NovaIconButton, NovaMenu, NovaSearchField, Typography } from "../lib/ui";
+import { Avatar, NovaButton, NovaIconButton, NovaMenu, NovaSearchField, Typography, Text } from "../lib/ui";
 import { TOUCH_TARGET } from "../lib/ui/designTokens";
 import { useAccount } from "../hooks/useAccount";
+import { useAppState } from "../hooks/useAppState";
 import {
   IconSearch as Search,
   IconPlus as Plus,
@@ -65,6 +67,7 @@ import { StoryComposerModal } from "./StoryComposerModal";
 
 import { StoryFeedWithAds } from "./StoryFeedWithAds";
 import { NovaChatItem } from "./chat/NovaChatItem";
+import { VirtualizedList } from "./VirtualizedList";
 import { getStoryFeed, isStoryScheduled } from "../lib/social/store";
 import type { AdCampaign } from "../lib/ads/types";
 import {
@@ -85,7 +88,7 @@ import {
   CHAT_READ_EVENT,
   loadReadChats,
   markChatRead} from "../lib/messaging/unread";
-import { triggerHaptic, hapticLight } from "../lib/ui/haptics";
+import { haptics } from "../lib/ui/haptics";
 import { useHiddenChats } from "../hooks/useHiddenChats";
 
 interface ChatsScreenProps {
@@ -146,6 +149,7 @@ export const ChatsScreen = forwardRef<
   } = props;
   const { t } = useLanguage();
   const { account } = useAccount();
+  const { chatUnreadCounts } = useAppState();
   const _isBotChat = (id: string) => getBotSession?.().isBot(id);
   const [readChats, setReadChats] = useState(loadReadChats);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
@@ -268,7 +272,7 @@ export const ChatsScreen = forwardRef<
       e.preventDefault();
       setPullDistance(Math.min(dy * 0.5, 80));
       if (pullDistance > 60 && !isPullRefreshing) {
-        triggerHaptic("light");
+        haptics.light();
       }
     }
   };
@@ -278,14 +282,12 @@ export const ChatsScreen = forwardRef<
     isPullingRef.current = false;
     if (pullDistance > 60 && !isPullRefreshing) {
       setIsPullRefreshing(true);
-      triggerHaptic("medium");
+      haptics.medium();
       
       // Actual refresh logic - reload chats, messages, unread counts
       const doRefresh = async () => {
         try {
-          // Refresh unread counts
-          const { loadUnreadCounts } = await import('../lib/messaging/unread');
-          await loadUnreadCounts();
+          // Refresh unread counts (no-op: unread state lives in store)
           
           // Refresh folders if any
           const { loadFolders } = await import('../lib/chat/folders');
@@ -338,7 +340,7 @@ export const ChatsScreen = forwardRef<
       const index = folders.findIndex((folder) => folder.id === activeFolderId);
       const nextFolder = index >= 0 ? folders[gesture.dx < 0 ? index + 1 : index - 1] : undefined;
       if (nextFolder) {
-        triggerHaptic("light");
+        haptics.light();
         selectFolder(nextFolder.id);
         triggerFolderToast(nextFolder.name);
       }
@@ -586,7 +588,7 @@ export const ChatsScreen = forwardRef<
     const counts: Record<string, number> = {};
     for (const folder of folders) {
       counts[folder.id] = matches(folder).reduce(
-        (total, chat) => total + (readChats.has(chat.id) ? 0 : chat.unreadCount || 0),
+        (total, chat) => total + (readChats.has(chat.id) ? 0 : (chatUnreadCounts[chat.id] ?? chat.unreadCount) || 0),
         0,
       );
     }
@@ -1214,7 +1216,7 @@ export const ChatsScreen = forwardRef<
                         const isSelected = activeChatId === chat.id;
                         const unreadCount = readChats.has(chat.id)
                           ? 0
-                          : chat.unreadCount || 0;
+                          : (chatUnreadCounts[chat.id] ?? chat.unreadCount) || 0;
                         const isPinned = pinnedChatIds.has(chat.id);
                         const isArchived = archivedChatIds.has(chat.id);
                         const isMuted = (() => {
@@ -1245,7 +1247,7 @@ export const ChatsScreen = forwardRef<
                             onLongPress={(x, y) => {
                               setContextMenuChatId(chat.id);
                               setContextMenuPosition({ x, y });
-                              triggerHaptic('medium');
+                              haptics.medium();
                             }}
                             onPinToggle={() => handlePinToggle(chat.id)}
                             onArchiveToggle={() => handleArchiveToggle(chat.id)}
@@ -1278,7 +1280,7 @@ export const ChatsScreen = forwardRef<
                           role="button"
                           aria-label={t('chats.messageFrom', { chatName: match.chatName, senderName: match.senderName })}
                           tabIndex={0}
-                          className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-2xl p-3 transition cursor-pointer flex items-start gap-3 shadow-sm"
+                          className="group bg-[var(--nova-surface-raised)]/90 hover:bg-[var(--nova-surface-raised)] active:bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] rounded-xl p-3 transition cursor-pointer flex items-start gap-3 shadow-lg"
                         >
                           <div className="shrink-0 mt-0.5">
                             <Avatar
@@ -1298,9 +1300,9 @@ export const ChatsScreen = forwardRef<
                                   · {match.senderName}
                                 </span>
                               </span>
-                              <Typography.Timestamp className="text-[var(--nova-text-muted)] shrink-0">
+                              <Text.timestamp className="text-[var(--nova-text-muted)] shrink-0">
                                 {match.time}
-                              </Typography.Timestamp>
+                              </Text.timestamp>
                             </div>
                             <p className="text-[0.8125rem] text-[var(--nova-text-secondary)] leading-snug line-clamp-2">
                               {highlightMatch(match.text, searchQuery)}
@@ -1326,7 +1328,7 @@ export const ChatsScreen = forwardRef<
             >
               <button
                 onClick={() => setIsStoryComposerOpen(true)}
-                className="w-[76px] h-[104px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
+              className="w-[76px] h-[104px] rounded-xl shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-1.5 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
                 aria-label={t("stories.addStory")}
               >
                 <span className="${TOUCH_TARGET.base} rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center shrink-0">
@@ -1337,7 +1339,7 @@ export const ChatsScreen = forwardRef<
                 <button
                   key={story.id}
                   onClick={() => setStoryViewerIndex(index)}
-                  className="w-[76px] h-[104px] rounded-[20px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
+              className="w-[76px] h-[104px] rounded-xl relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-lg shadow-black/40"
                   aria-label={t('chats.storyFrom', { name: story.name })}
                 >
                   <LazyMedia
@@ -1561,7 +1563,7 @@ export const ChatsScreen = forwardRef<
                     setEditingFolder(currentFolder);
                     setIsFolderModalOpen(true);
                   }}
-                  className="mt-3 px-3.5 py-1.5 rounded-2xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:bg-[var(--nova-accent-color, ff5d2b)] transition shadow-md shadow-[var(--nova-accent-color)]/25 cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+                  className="mt-3 px-3.5 py-1.5 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:bg-[var(--nova-accent-color, ff5d2b)] transition shadow-lg shadow-[var(--nova-accent-color)]/25 cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   aria-label={t('chats.manageFolderChats', { name: currentFolder.name })}
                 >
                   Manage Folder Chats
@@ -1569,17 +1571,17 @@ export const ChatsScreen = forwardRef<
                 <div className="mt-4 flex flex-col gap-2 w-full max-w-xs">
 <button
                     onClick={() => setNewChatModalOpen(true)}
-                    className="px-4 py-2 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)] active:bg-[var(--nova-overlay-strong)]"
+                    className="px-4 py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   >
                     <Plus className="w-4 h-4 mr-1.5" />
                     Create New Chat
                   </button>
                   <button
                     onClick={() => {
-                      triggerHaptic("light");
+                      haptics.light();
                       onOpenAnonymous?.();
                     }}
-                    className="inline-flex items-center px-4 py-2.5 rounded-2xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
+                    className="inline-flex items-center px-4 py-2.5 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] text-xs font-semibold hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
                   >
                     <Users className="w-4 h-4 mr-1.5" />
                     Invite Contact
@@ -1587,79 +1589,85 @@ export const ChatsScreen = forwardRef<
                 </div>
               </div>
             ) : (
-              categoryChats.map((chat, index) => {
-                const isSelected = activeChatId === chat.id;
-                const unreadCount = readChats.has(chat.id)
-                  ? 0
-                  : chat.unreadCount || 0;
-                const isPinned = pinnedChatIds.has(chat.id);
-                const isArchived = archivedChatIds.has(chat.id);
-                const isMuted = (() => {
-                  const prefs = getNotificationPrefs();
-                  return Boolean(prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now());
-                })();
-                const joinPending = joinIndicators[chat.id]?.pending || 0;
-                const joinWaiting = joinIndicators[chat.id]?.membership === 'pending';
-                const joinRequests = joinIndicators[chat.id]?.requests || [];
-                
-                // Determine if this is a channel card (channels folder)
-                const isChannelCard = currentFolder?.filterType === 'channels' && (chat.isChannel || chat.type === 'channel');
-                
-                // Show divider for compact density (not on first item, not on pinned items)
-                const showDivider = density === 'compact' && index > 0 && !isPinned;
-                
-                // Stories ring: unseen if story has unreadCount > 0
-                const story = storyFeed.find(s => s.chatId === chat.id);
-                const storiesRing = (story?.unreadCount ?? 0) > 0 ? 'unseen' : story ? 'seen' : 'none';
-                
-                // Mock online status for demo (could be real presence data)
-                const isOnline = chat.type === 'direct' && chat.id !== 'katie' && Math.random() > 0.7;
+              <VirtualizedList
+                items={categoryChats}
+                itemHeight={80}
+                height={400}
+                getItemKey={(chat) => chat.id}
+                overscan={4}
+                renderItem={(chat, index) => {
+                  const isSelected = activeChatId === chat.id;
+                  const unreadCount = readChats.has(chat.id)
+                    ? 0
+                    : (chatUnreadCounts[chat.id] ?? chat.unreadCount) || 0;
+                  const isPinned = pinnedChatIds.has(chat.id);
+                  const isArchived = archivedChatIds.has(chat.id);
+                  const isMuted = (() => {
+                    const prefs = getNotificationPrefs();
+                    return Boolean(prefs.muteUntil[chat.id] && prefs.muteUntil[chat.id] > Date.now());
+                  })();
+                  const joinPending = joinIndicators[chat.id]?.pending || 0;
+                  const joinWaiting = joinIndicators[chat.id]?.membership === 'pending';
+                  const joinRequests = joinIndicators[chat.id]?.requests || [];
+                  
+                  // Determine if this is a channel card (channels folder)
+                  const isChannelCard = currentFolder?.filterType === 'channels' && (chat.isChannel || chat.type === 'channel');
+                  
+                  // Show divider for compact density (not on first item, not on pinned items)
+                  const showDivider = density === 'compact' && index > 0 && !isPinned;
+                  
+                  // Stories ring: unseen if story has unreadCount > 0
+                  const story = storyFeed.find(s => s.chatId === chat.id);
+                  const storiesRing = (story?.unreadCount ?? 0) > 0 ? 'unseen' : story ? 'seen' : 'none';
+                  
+                  // Mock online status for demo (could be real presence data)
+                  const isOnline = chat.type === 'direct' && chat.id !== 'katie' && Math.random() > 0.7;
 
-                return (
-                  <NovaChatItem
-                    key={chat.id}
-                    chat={chat}
-                    isSelected={isSelected}
-                    unreadCount={unreadCount}
-                    draft={drafts[chat.id]}
-                    time={chat.time}
-                    isPinned={isPinned}
-                    isArchived={isArchived}
-                    isMuted={isMuted}
-                    isChannel={!!chat.isChannel || chat.type === 'channel'}
-                    groupAvatars={chat.groupAvatars}
-                    joinPending={joinPending}
-                    joinWaiting={joinWaiting}
-                    joinRequests={joinRequests}
-                    onClick={() => handleChatClick(chat.id, chat.isChannel)}
-                    onLongPress={(x, y) => {
-                      setContextMenuChatId(chat.id);
-                      setContextMenuPosition({ x, y });
-                      triggerHaptic('medium');
-                    }}
-                    onPinToggle={() => handlePinToggle(chat.id)}
-                    onArchiveToggle={() => handleArchiveToggle(chat.id)}
-                    onMuteToggle={() => handleMuteToggle(chat.id)}
-                    onDelete={() => handleDeleteChat(chat.id)}
-                    onApproveJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, true)}
-                    onRejectJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, false)}
-                    selectMode={selectMode}
-                    isSelectedInMode={selectedChatIds.has(chat.id)}
-                    onSelectionToggle={() => toggleChatSelection(chat.id)}
-                    // New props for Phase 3 enhancements
-                    density={density}
-                    showDivider={showDivider}
-                    isChannelCard={isChannelCard}
-                    storiesRing={storiesRing}
-                    isOnline={isOnline}
-                  />
-                );
-              })
+                  return (
+                    <NovaChatItem
+                      key={chat.id}
+                      chat={chat}
+                      isSelected={isSelected}
+                      unreadCount={unreadCount}
+                      draft={drafts[chat.id]}
+                      time={chat.time}
+                      isPinned={isPinned}
+                      isArchived={isArchived}
+                      isMuted={isMuted}
+                      isChannel={!!chat.isChannel || chat.type === 'channel'}
+                      groupAvatars={chat.groupAvatars}
+                      joinPending={joinPending}
+                      joinWaiting={joinWaiting}
+                      joinRequests={joinRequests}
+                      onClick={() => handleChatClick(chat.id, chat.isChannel)}
+                      onLongPress={(x, y) => {
+                        setContextMenuChatId(chat.id);
+                        setContextMenuPosition({ x, y });
+                        haptics.medium();
+                      }}
+                      onPinToggle={() => handlePinToggle(chat.id)}
+                      onArchiveToggle={() => handleArchiveToggle(chat.id)}
+                      onMuteToggle={() => handleMuteToggle(chat.id)}
+                      onDelete={() => handleDeleteChat(chat.id)}
+                      onApproveJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, true)}
+                      onRejectJoin={(fingerprint) => handleJoinDecision(chat.id, fingerprint, false)}
+                      selectMode={selectMode}
+                      isSelectedInMode={selectedChatIds.has(chat.id)}
+                      onSelectionToggle={() => toggleChatSelection(chat.id)}
+                      // New props for Phase 3 enhancements
+                      density={density}
+                      showDivider={showDivider}
+                      isChannelCard={isChannelCard}
+                      storiesRing={storiesRing}
+                      isOnline={isOnline}
+                    />
+                  );
+                }}
+              />
             )}
           </div>
         </>
       )}
-
 
       {/* Story Viewer Modal with Ads */}
       {storyViewerIndex !== null && storyFeed.length > 0 && (
@@ -1688,11 +1696,11 @@ export const ChatsScreen = forwardRef<
       {newChatModalOpen && (
         <div
           onClick={() => setNewChatModalOpen(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-[var(--nova-surface-overlay)] backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4"
+            className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl p-5 max-w-xs w-full shadow-lg space-y-4"
           >
             <Typography.Title size="md" as="h3">
               {t('chats.startNewConversation')}

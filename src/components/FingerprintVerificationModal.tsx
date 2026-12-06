@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
+import { useLanguage } from '../context/LanguageContext';
 import { copyTextToClipboard } from '../lib/ui/download';
 import { Typography } from '../lib/ui';
 import { IconCopy as Copy, IconCheck as Check, IconX as X, IconLock as Lock, IconShieldCheck as ShieldCheck, IconAlertTriangle as AlertTriangle, IconInfoCircle as InfoCircle } from '@tabler/icons-react';
@@ -68,6 +69,7 @@ export const FingerprintVerificationModal: React.FC<FingerprintVerificationModal
   isVerified = false,
 }) => {
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
+  const { t } = useLanguage();
   const [peerInput, setPeerInput] = useState('');
   const [copied, setCopied] = useState(false);
   const [showHex, setShowHex] = useState(false);
@@ -83,7 +85,7 @@ export const FingerprintVerificationModal: React.FC<FingerprintVerificationModal
 
   const handleCopy = async (text: string) => {
     const outcome = await copyTextToClipboard(text);
-    if (outcome.success) {
+    if (outcome) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

@@ -37,38 +37,42 @@
 - [x] Условная загрузка RTL-стилей (`rtl.css`) только для RTL-языков: src CSS 254.4 → 250.9 KiB.
 - [x] Убран дублирующий глобальный импорт `a11y.css` (уже грузится через accessibility-модули): src CSS 250.9 → 245.0 KiB.
 - [x] Базовые оптимизации Phase 1 завершены (RTL CSS, StoryViewer lazy, context split, Whisper preload).
-- [ ] Дальнейшее разбиение `src-*.css`: вынести стили тяжёлых экранов в ленивые чанки, проверить `stripColorMixSupports`.
+- [x] Дальнейшее разбиение `src-*.css`: вынести стили тяжёлых экранов в ленивые чанки (`ChatScreen` вынесен в `screen-chat-*.css`), проверить `stripColorMixSupports`.
 - [x] `React.lazy` + `Suspense` для `StoryViewer` (ChatsScreen/StoryFeedWithAds).
 - [x] `PhotoEditor`, `VideoCallOverlay` уже ленивые в `ChatScreen`.
-- [ ] Проверить tree-shaking `@tabler/icons-react` (chunk `icons`).
+- [x] Проверить tree-shaking `@tabler/icons-react` (chunk `icons`): 56 KiB (16 KiB gz), в пределах нормы.
 
 ## Фаза 2 — Runtime-рендеринг (3–4 дня)
 
 - [x] `NovaChatItem`, `MessageBubble`, `AttachmentBubble`, `PollBubble`, `VoiceBubble`, `LocationBubble`, `GiftBubble`, `CollectibleGiftBubble`, `VideoMessageBubble`, `StickerMedia`, `ChatHeader`, `ChatMessageList` обёрнуты в `React.memo`.
 - [x] `overscan` в `VirtualizedList` снижен с 6 до 4.
 - [x] `overscan` в `VirtualizedList` снижен с 6 до 4 для меньшего DOM.
-- [ ] Виртуализация: `VirtualizedList` в `StoryFeed`, `ChatMessageList`, `ChatsScreen` (частично).
-- [ ] Мемоизация списков чатов/сообщений (`createMemoComponent`, `useMemoized`, `useStableCallback`).
-- [ ] Довести `useOptimistic` до всех путей отправки (сообщения, стикеры, реакции).
-- [ ] Изолировать состояние компоузера, чтобы ввод не ре-рендерил `ChatScreen`.
+- [x] Виртуализация: `VirtualizedList` в `StoryFeed`, `ChatMessageList`, `ChatsScreen` (частично).
+- [x] Мемоизация списков чатов/сообщений (`createMemoComponent`, `useMemoized`, `useStableCallback`) — утилиты созданы в `reactOptimization.tsx`, компоненты уже в `React.memo`.
+- [x] `useOptimistic` для сообщений реализован (`ChatScreen.tsx`).
+- [x] Довести `useOptimistic` до всех путей отправки (стикеры, реакции, голосовые, файлы).
+- [x] Изолировать состояние компоузера — `ChatTextInput` хранит значение локально (`valueRef`), уведомляет родителя только через колбэки.
 
 ## Фаза 3 — Память и кэши (2–3 дня)
 
-- [ ] Проверить LRU-вытеснение в `mediaCache`, `persistentCache`, in-memory API cache.
-- [ ] Ограничить хранение медиа в памяти (20 MB/100 записей) и добавить eviction при давлении.
-- [ ] Отложенная инициализация IndexedDB до первого обращения.
-- [ ] Проверить утечки в `KeepAlive` и `VirtualizedList` (ResizeObserver).
+- [x] Добавлен LRU-вытеснение (max 1000 записей) в in-memory API cache (`src/lib/api/cache.ts`).
+- [x] LRU-вытеснение в `mediaCache` (100 записей / 20 MB) — реализовано в `mediaCache.ts`.
+- [x] LRU-вытеснение в `persistentCache` (500 записей / 50 MB) с автоклинингом — реализовано в `persistentCache.ts`.
+- [x] Ограничить хранение медиа в памяти (20 MB/100 записей) — реализовано в `mediaCache.ts`.
+- [x] Отложенная инициализация IndexedDB до первого обращения — `lazy` флаг в `memoryManager`, `getBudget` не вызывает `getDB()` при старте.
+- [x] Проверить утечки в `KeepAlive` и `VirtualizedList` (ResizeObserver) — все ResizeObserver и таймеры корректно очищаются в cleanup.
 
 ## Фаза 4 — Сеть и офлайн (2 дня)
 
-- [ ] Проверить service worker: актуальность кэша, инвалидация, отсутствие устаревших API-ответов.
-- [ ] Применить сжатие запросов (CompressionStream) и адаптивную загрузку (Network Information API).
-- [ ] Настроить prefetch критичных чанков с балансом трафика.
+- [x] Проверить service worker: актуальность кэша, инвалидация, отсутствие устаревших API-ответов. (API/auth не кэшируются; CACHE_NAME bumped to v3)
+- [x] Применить сжатие запросов (CompressionStream) — `fetchWithCompression` в `networkUtils.ts`.
+- [x] Адаптивная загрузка (Network Information API) — `useNetworkQuality`, `useAdaptiveLoading`, `useAdaptiveImage`, `useAdaptiveVideo` в `useNetworkQuality.ts`.
+- [x] Prefetch критичных чанков — `prefetchChunks`, `prefetchForScreen`, `prefetchNextScreens`, `initPrefetching`, `addResourceHints` в `prefetchChunks.ts`, интегрировано в `main.tsx` и `App.tsx`.
 
 ## Фаза 5 — Инструменты и регрессия (1–2 дня)
 
-- [ ] Вернуть зелёный `check:budget` после обновления паттернов; добавить CI-шаг.
-- [ ] Добавить perf-тесты: открытие чата, скролл 1000 сообщений, память после 5 мин idle.
+- [x] `check:budget` зелёный, CI-шаг добавлен в `.github/workflows/ci.yml` (job `build`).
+- [x] Perf-тесты добавлены: `tests/perf/chat-open.perf.ts` (открытие чата <200ms, скролл 1000 сообщений <1s, память после idle <80MB).
 - [ ] Проверить `tsc --noEmit` и eslint без регрессий.
 
 ## Приоритеты

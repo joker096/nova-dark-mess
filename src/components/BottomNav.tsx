@@ -185,7 +185,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         ref={fabMenuRef}
         role="dialog"
         aria-label={t('chats.quickActions', { defaultValue: 'Quick Actions' })}
-        className="fixed z-40 bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-56 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-2xl backdrop-blur-2xl animate-fab-in space-y-1"
+        className="fixed z-40 bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-56 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface-raised)]/98 p-2 shadow-lg backdrop-blur-xl animate-fab-in space-y-1"
         style={{
           animation: 'fabIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         }}
@@ -196,7 +196,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             onNewChat?.();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
           <div className={`${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] flex items-center justify-center shrink-0`}>
             <UserPlus className={ICON_SIZE.base} />
@@ -210,7 +210,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             onNewChat?.();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
           <div className={`${TOUCH_TARGET.base} rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0`}>
             <Users className={ICON_SIZE.base} />
@@ -224,7 +224,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             onNewChannel?.();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
           <div className="${TOUCH_TARGET.base} rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center shrink-0">
             <Megaphone className={ICON_SIZE.base} />
@@ -238,7 +238,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             onOpenBotStore?.();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
           <div className="${TOUCH_TARGET.base} rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
             <BotIcon className={ICON_SIZE.base} />
@@ -252,7 +252,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             document.getElementById('vcf-file-input')?.click();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
         >
           <div className="${TOUCH_TARGET.base} rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
             <Upload className={ICON_SIZE.base} />
@@ -266,7 +266,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             setIsFabMenuOpen(false);
             moveFabToOtherSide();
           }}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] active:scale-95 transition cursor-pointer"
           aria-label={t('chats.fabOtherSide', { defaultValue: 'Move button to the other side' })}
         >
           <div className="${TOUCH_TARGET.base} rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
@@ -442,7 +442,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={handleFabClick}
-          className={`${COMPOSER_BUTTON.base} rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
+          className={`${COMPOSER_BUTTON.base} rounded-full flex items-center justify-center shadow-lg transition-all duration-200 active:scale-90 cursor-pointer ${
             isFabMenuOpen
               ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/50 rotate-45'
               : 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-[var(--nova-accent-color)]/40'

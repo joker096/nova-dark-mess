@@ -15,7 +15,7 @@
 // ============================================================================
 // AES-GCM and Key Derivation (Web Crypto API)
 // ============================================================================
-export {
+import {
   bufferToBase64,
   base64ToBuffer,
   bufferToHex,
@@ -27,11 +27,22 @@ export {
   type EncryptedData,
 } from './aes';
 
+export {
+  bufferToBase64,
+  base64ToBuffer,
+  bufferToHex,
+  hexToBuffer,
+  deriveKeyFromSecret,
+  encryptAESGCM,
+  decryptAESGCM,
+  sha256Hex,
+  type EncryptedData,
+};
+
 // ============================================================================
 // Ed25519 Signing (using @noble/curves)
 // ============================================================================
 import { ed25519 } from '@noble/curves/ed25519.js';
-import { bufferToBase64, base64ToBuffer } from './aes';
 
 /** Generate Ed25519 key pair */
 export function generateEd25519KeyPair(): { privateKey: string; publicKey: string } {

@@ -53,7 +53,7 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
         aria-modal="true"
         aria-labelledby="gift-picker-title"
         data-testid="gift-picker"
-        className="w-full max-w-sm space-y-4 rounded-3xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] p-4 text-[var(--nova-text-primary)] shadow-2xl animate-in slide-in-from-bottom-3 duration-250"
+        className="w-full max-w-sm space-y-4 rounded-xl border border-[var(--nova-border-color)] bg-[var(--nova-surface)] p-4 text-[var(--nova-text-primary)] shadow-lg animate-in slide-in-from-bottom-3 duration-250"
       >
         <div className="flex items-center justify-between border-b border-[var(--nova-border-color)] pb-3">
           <div className="flex items-center gap-2">
@@ -107,7 +107,7 @@ export const GiftPickerModal: React.FC<GiftPickerModalProps> = ({
                         {t('gift.premiumNote')}
                       </div>
                     </div>
-                    <span className="font-mono text-xs font-semibold">
+                    <span className="nova-caption font-semibold">
                       ${plan.priceUsd.toFixed(2)}
                     </span>
                   </button>

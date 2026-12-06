@@ -268,7 +268,11 @@ export function createAutoTransport(config: {
     },
     async submitAbuseReport(report) {
       await checkRemote();
-      return useLocal ? localTransport.submitAbuseReport(report) : remoteTransport.submitAbuseReport(report);
+      const transport = useLocal ? localTransport : remoteTransport;
+      if (transport.submitAbuseReport) {
+        return transport.submitAbuseReport(report);
+      }
+      return false;
     },
     isLocalMode: () => useLocal,
     forceLocal: () => { useLocal = true; },

@@ -32,7 +32,7 @@ export const GiftBubble: React.FC<GiftBubbleProps> = React.memo(({ gift, isMine,
     <div
       data-testid="gift-bubble"
       data-gift-status={gift.status}
-      className="w-[270px] max-w-full rounded-2xl border border-[var(--nova-border-subtle)] bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25"
+      className="w-[270px] max-w-full rounded-xl border border-[var(--nova-border-subtle)] bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25"
     >
       <div className="flex items-center gap-2">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/40">
@@ -62,7 +62,7 @@ export const GiftBubble: React.FC<GiftBubbleProps> = React.memo(({ gift, isMine,
       )}
 
       <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--nova-border-subtle)] pt-2">
-        <span className="flex items-center gap-1 font-mono nova-caption text-[var(--nova-text-muted)]">
+        <span className="flex items-center gap-1 nova-caption text-[var(--nova-text-muted)]">
           <Lock className="h-2.5 w-2.5" />
           {claimed ? t('gift.claimed') : maskGiftCode(gift.code)}
         </span>

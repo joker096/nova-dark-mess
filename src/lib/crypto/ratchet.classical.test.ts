@@ -15,8 +15,9 @@ import {
   createInboundRatchetSession,
   ratchetEncryptMessage,
   ratchetDecryptMessage,
-  type PreKeyBundle,
+  type RatchetMessagePayload,
 } from './ratchet';
+import { type PreKeyBundle } from './identity';
 import { PROTOCOL_VERSION_CLASSICAL } from './postQuantum';
 
 const MNEMONIC_A =
@@ -332,7 +333,7 @@ describe('Session state integrity', () => {
     let aliceState2 = aliceState;
     const aliceMessages = ['A1', 'A2', 'A3'];
 
-    const payloads: Array<{ payload: any; header: any }> = [];
+    const payloads: RatchetMessagePayload[] = [];
     for (const msg of aliceMessages) {
       const { payload, updatedState: nextState } = await ratchetEncryptMessage(
         aliceState2,

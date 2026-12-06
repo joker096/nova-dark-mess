@@ -37,7 +37,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = React
     return (
       <div
         data-testid="collectible-gift-bubble"
-        className="w-[270px] max-w-full rounded-2xl border border-[var(--nova-border-subtle)] bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25"
+        className="w-[270px] max-w-full rounded-xl border border-[var(--nova-border-subtle)] bg-gradient-to-br from-amber-500/15 via-rose-500/5 to-violet-500/15 p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25"
       >
         <div className="flex items-center gap-2">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white shadow-lg shadow-[var(--nova-accent-color,#ff4e18)]/40">
@@ -71,7 +71,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = React
       data-testid="collectible-gift-bubble"
       data-rarity={series.rarity}
       data-claimed={isClaimed}
-      className={`w-[270px] max-w-full rounded-2xl border border-[var(--nova-border-subtle)] p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25 relative overflow-hidden ${canClaim ? 'cursor-pointer hover:shadow-[var(--nova-accent-color)]/30 transition-shadow' : ''}`}
+      className={`w-[270px] max-w-full rounded-xl border border-[var(--nova-border-subtle)] p-3 text-[var(--nova-text-primary)] shadow-lg shadow-black/25 relative overflow-hidden ${canClaim ? 'cursor-pointer hover:shadow-[var(--nova-accent-color)]/30 transition-shadow' : ''}`}
       style={{
         background: `linear-gradient(to bottom right, 
           hsl(from hsl(var(--nova-accent-hue, 20) 100% 50%) h s l / 0.15), 
@@ -82,7 +82,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = React
     >
       {/* Rarity glow border */}
       <div 
-        className="absolute inset-0 rounded-2xl opacity-30 pointer-events-none"
+        className="absolute inset-0 rounded-xl opacity-30 pointer-events-none"
         style={{
           background: `linear-gradient(135deg, 
             hsl(from ${rarityGradient.replace('from-', '').replace('to-', '')} h s l / 0.4), 
@@ -134,7 +134,7 @@ export const CollectibleGiftBubble: React.FC<CollectibleGiftBubbleProps> = React
             {isClaimed ? (
               <>
                 <Lock className="h-3 w-3 flex-shrink-0" />
-                <span className="font-mono nova-caption truncate">
+<span className="nova-caption truncate">
                   {isOwned ? gift.code : t('collectibleGift.claimedByOther', { defaultValue: 'Claimed' })}
                 </span>
               </>

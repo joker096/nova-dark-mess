@@ -28,6 +28,7 @@ import {
   toggleChannelPopular as toggleChannelPopularStore,
   toggleReactionInPost,
   toggleReactionInStory,
+  toggleReactionInMessage,
   voteInChannelPoll,
   pinChannelPost,
   unpinChannelPost,
@@ -260,6 +261,15 @@ export function useSocialData() {
     }));
   }, []);
 
+  const toggleMessageReaction = useCallback((chatId: string, messageId: string, emoji: string): void => {
+    setState((prev) => ({
+      ...prev,
+      // Messages are stored per chat - we need to update the conversation history
+      // This is handled by the chat screen directly, so this is a placeholder for future
+      // centralized state management. For now, the ChatScreen handles it locally.
+    }));
+  }, []);
+
   const pinChannelPostFn = useCallback((postId: string): void => {
     setState((prev) => ({
       ...prev,
@@ -344,6 +354,7 @@ export function useSocialData() {
     editChannelPost,
     addChannelComment,
     togglePostReaction,
+    toggleMessageReaction,
     pinChannelPost: pinChannelPostFn,
     unpinChannelPost: unpinChannelPostFn,
     addChannelAdmin: addChannelAdminFn,

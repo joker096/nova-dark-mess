@@ -64,9 +64,11 @@ describe('proxy transport', () => {
     expect(created).toMatchObject({ queueId, senderToken, recipientToken, expiresAt });
     expect(created?.signingKey).toEqual(expect.any(String));
     expect(created?.signingPublicKey).toEqual(expect.any(String));
-    expect(seen?.action).toBe('create');
-    expect(seen?.replyPublicKey).toBeTruthy();
-    expect(seen?.ttlMs).toBe(60_000);
+    expect(seen).not.toBeNull();
+    const seenValue = seen as unknown as { action: string; replyPublicKey: string; ttlMs: number };
+    expect(seenValue.action).toBe('create');
+    expect(seenValue.replyPublicKey).toBeTruthy();
+    expect(seenValue.ttlMs).toBe(60_000);
   });
 
   it('sends only the relay id and a sealed envelope to the proxy', async () => {

@@ -30,7 +30,11 @@ import { useBotInstall } from '../../context/BotInstallContext';
 interface BotStoreModalProps {
   isOpen: boolean;
   onClose: () => void;
-  getBotSession: () => { listBots: () => readonly InstalledBot[]; installBot: (manifest: unknown, granted: readonly BotPermission[]) => Promise<unknown> } | undefined | null;
+  getBotSession: () => {
+    listBots: () => readonly InstalledBot[];
+    installBot: (manifest: unknown, granted: readonly BotPermission[]) => Promise<unknown>;
+    setBotEnabled: (botId: string, enabled: boolean) => Promise<void>;
+  } | undefined | null;
   onInstalled?: () => void;
   catalog?: readonly BotCatalogEntry[];
   /** Optional discovery service for decentralized bot discovery */
@@ -109,6 +113,13 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
     }
   }, [getBotSession, version]);
 
+  const beginInstall = useCallback((entry: BotCatalogEntry) => {
+    setNotice(null);
+    setError(null);
+    setPending(entry);
+    setGranted([...entry.manifest.requestedPermissions]);
+  }, []);
+
   // Auto-select bot for installation from deep link
   useEffect(() => {
     if (!isOpen || !preselectedBotId) return;
@@ -139,13 +150,6 @@ export const BotStoreModal: React.FC<BotStoreModalProps> = ({
     clearPendingBotInstall();
     onClose();
   }, [onClose, resetPending]);
-
-  const beginInstall = useCallback((entry: BotCatalogEntry) => {
-    setNotice(null);
-    setError(null);
-    setPending(entry);
-    setGranted([...entry.manifest.requestedPermissions]);
-  }, []);
 
   const togglePermission = useCallback((permission: BotPermission) => {
     setGranted((current) =>

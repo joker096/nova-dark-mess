@@ -309,7 +309,7 @@ export async function deriveKeyFromPassword(
   return subtle.deriveKey(
     {
       name: 'PBKDF2',
-      salt,
+      salt: salt as BufferSource,
       iterations,
       hash: 'SHA-256',
     },
@@ -330,9 +330,9 @@ export async function encryptAESGCM(
 ): Promise<EncryptedData> {
   const iv = generateRandomBytes(CRYPTO_CONFIG.NONCE_LENGTH);
   const ciphertext = await subtle.encrypt(
-    { name: 'AES-GCM', iv, additionalData },
+    { name: 'AES-GCM', iv: iv as BufferSource, additionalData: additionalData as BufferSource | undefined },
     key,
-    data
+    data as BufferSource
   );
 
   const ciphertextArray = new Uint8Array(ciphertext);
@@ -363,9 +363,9 @@ export async function decryptAESGCM(
 
   return new Uint8Array(
     await subtle.decrypt(
-      { name: 'AES-GCM', iv: encryptedData.nonce, additionalData },
+      { name: 'AES-GCM', iv: encryptedData.nonce as BufferSource, additionalData: additionalData as BufferSource | undefined },
       key,
-      combined
+      combined as BufferSource
     )
   );
 }
@@ -391,7 +391,7 @@ export async function unwrapKeyRSA(
 ): Promise<CryptoKey> {
   return subtle.unwrapKey(
     'raw',
-    wrappedKey,
+    wrappedKey as BufferSource,
     privateKey,
     { name: 'RSA-OAEP' },
     algorithm,
@@ -420,7 +420,7 @@ export async function unwrapKeyAES(
   algorithm: { name: string; length: number } = { name: 'AES-GCM', length: 256 }
 ): Promise<CryptoKey> {
   const rawKey = await decryptAESGCM(encryptedData, wrappingKey);
-  return subtle.importKey('raw', rawKey, algorithm, true, ['encrypt', 'decrypt']);
+  return subtle.importKey('raw', rawKey as BufferSource, algorithm, true, ['encrypt', 'decrypt']);
 }
 
 /**
@@ -436,8 +436,8 @@ export async function deriveKeyHKDF(
     {
       name: 'HKDF',
       hash: 'SHA-256',
-      salt,
-      info,
+      salt: salt as BufferSource,
+      info: info as BufferSource,
     },
     baseKey,
     { name: 'AES-GCM', length },
@@ -450,7 +450,7 @@ export async function deriveKeyHKDF(
  * Sign data with Ed25519
  */
 export async function signData(data: Uint8Array, privateKey: CryptoKey): Promise<Uint8Array> {
-  const signature = await subtle.sign('Ed25519', privateKey, data);
+  const signature = await subtle.sign('Ed25519', privateKey, data as BufferSource);
   return new Uint8Array(signature);
 }
 
@@ -462,14 +462,14 @@ export async function verifySignature(
   signature: Uint8Array,
   publicKey: CryptoKey
 ): Promise<boolean> {
-  return subtle.verify('Ed25519', publicKey, signature, data);
+  return subtle.verify('Ed25519', publicKey, signature as BufferSource, data as BufferSource);
 }
 
 /**
  * Hash data with SHA-256
  */
 export async function hashSHA256(data: Uint8Array): Promise<Uint8Array> {
-  const hash = await subtle.digest('SHA-256', data);
+  const hash = await subtle.digest('SHA-256', data as BufferSource);
   return new Uint8Array(hash);
 }
 
@@ -504,7 +504,7 @@ export async function importPublicKey(
   spki: Uint8Array,
   algorithm: { name: string; hash?: string } = { name: 'RSA-OAEP', hash: 'SHA-256' }
 ): Promise<CryptoKey> {
-  return subtle.importKey('spki', spki, algorithm, true, []);
+  return subtle.importKey('spki', spki as BufferSource, algorithm, true, []);
 }
 
 /**
@@ -514,14 +514,14 @@ export async function importPrivateKey(
   pkcs8: Uint8Array,
   algorithm: { name: string; hash?: string } = { name: 'RSA-OAEP', hash: 'SHA-256' }
 ): Promise<CryptoKey> {
-  return subtle.importKey('pkcs8', pkcs8, algorithm, true, []);
+  return subtle.importKey('pkcs8', pkcs8 as BufferSource, algorithm, true, []);
 }
 
 /**
  * Import raw AES key
  */
 export async function importAESKey(rawKey: Uint8Array): Promise<CryptoKey> {
-  return subtle.importKey('raw', rawKey, 'AES-GCM', true, ['encrypt', 'decrypt']);
+  return subtle.importKey('raw', rawKey as BufferSource, 'AES-GCM', true, ['encrypt', 'decrypt']);
 }
 
 /**

@@ -12,8 +12,6 @@ export {
   unregisterCacheManager,
   getMemoryStats,
   forceCleanup,
-  type CacheManager,
-  type CacheBudget,
 } from './memoryManager';
 
 // Request Batching & Compression
@@ -53,24 +51,6 @@ export {
   useRenderTimer,
 } from './reactOptimization';
 
-// Persistent API Cache
-export {
-  persistentCachedFetch,
-  invalidatePersistentCache,
-  invalidatePersistentCachePrefix,
-  clearPersistentCache,
-  persistentPrefetch,
-  getPersistentCached,
-  hasPersistentFreshData,
-  getPersistentCacheStats,
-  startPersistentCacheCleanup,
-  stopPersistentCacheCleanup,
-  warmPersistentCache,
-  syncWithMemoryCache,
-  closePersistentCache,
-  type PersistentCacheOptions,
-} from './persistentCache';
-
 // PWA Manager
 export {
   initPWA,
@@ -101,6 +81,4 @@ export {
   getPerformanceConfig,
   generateReport,
   useRenderTracking,
-  type MetricData,
-  type PerformanceConfig,
 } from './performanceMonitor';

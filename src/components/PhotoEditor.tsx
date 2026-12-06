@@ -2,6 +2,8 @@ import React, { forwardRef, useImperativeHandle, useRef, useContext, createConte
 import { PhotoEditor as ModularPhotoEditor, PhotoEditorProvider, usePhotoEditor } from './photo-editor';
 import type { PhotoEditorHandle, PhotoEditorProps } from './photo-editor/types';
 
+export type { PhotoEditorHandle };
+
 const PhotoEditorHandleContext = createContext<{ register: (handle: PhotoEditorHandle) => void } | null>(null);
 
 function PhotoEditorInner({ onSave, onCancel, disabled = false }: PhotoEditorProps) {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { PhotoEditor } from './PhotoEditor';
-import React, { useRef, useState } from 'react';
-import { IconImage as Image, IconDownload as Download } from '@tabler/icons-react';
+import React, { useState } from 'react';
+import { IconPhoto as Image, IconDownload as Download, IconX as X } from '@tabler/icons-react';
 
 const meta: Meta<typeof PhotoEditor> = {
   title: 'Components/PhotoEditor',
@@ -27,7 +27,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => {
-    const editorRef = React.useRef<any>(null);
     const [preview, setPreview] = useState<string | null>(null);
 
     return (
@@ -35,14 +34,20 @@ export const Default: Story = {
         <div className="flex items-center gap-4">
           <button
             className="px-6 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-medium flex items-center gap-2"
-            onClick={() => editorRef.current?.open('https://picsum.photos/seed/editor-demo/1200/800')}
+            onClick={() => {
+              const event = new CustomEvent('photo-editor-open', { detail: 'https://picsum.photos/seed/editor-demo/1200/800' });
+              window.dispatchEvent(event);
+            }}
           >
             <Image className="w-5 h-5" />
             Open Editor with Sample Image
           </button>
           <button
             className="px-6 py-3 rounded-xl bg-[var(--nova-overlay-weak)] text-[var(--nova-text-primary)] font-medium flex items-center gap-2"
-            onClick={() => editorRef.current?.open('https://picsum.photos/seed/editor-demo2/1920/1080')}
+            onClick={() => {
+              const event = new CustomEvent('photo-editor-open', { detail: 'https://picsum.photos/seed/editor-demo2/1920/1080' });
+              window.dispatchEvent(event);
+            }}
           >
             Open with Landscape Image
           </button>
@@ -61,7 +66,6 @@ export const Default: Story = {
         )}
 
         <PhotoEditor
-          ref={editorRef}
           onSave={(blob) => {
             const url = URL.createObjectURL(blob);
             setPreview(url);
@@ -75,14 +79,16 @@ export const Default: Story = {
 
 export const WithCustomImage: Story = {
   render: () => {
-    const editorRef = React.useRef<any>(null);
     const [preview, setPreview] = useState<string | null>(null);
 
     return (
       <div className="p-8 space-y-4">
         <button
           className="px-6 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-medium"
-          onClick={() => editorRef.current?.open('https://picsum.photos/seed/custom-image/1600/900')}
+          onClick={() => {
+            const event = new CustomEvent('photo-editor-open', { detail: 'https://picsum.photos/seed/custom-image/1600/900' });
+            window.dispatchEvent(event);
+          }}
         >
           Open Editor with Custom Image
         </button>
@@ -100,7 +106,6 @@ export const WithCustomImage: Story = {
         )}
 
         <PhotoEditor
-          ref={editorRef}
           onSave={(blob) => {
             const url = URL.createObjectURL(blob);
             setPreview(url);
@@ -114,14 +119,16 @@ export const WithCustomImage: Story = {
 
 export const MobileViewport: Story = {
   render: () => {
-    const editorRef = React.useRef<any>(null);
     const [preview, setPreview] = useState<string | null>(null);
 
     return (
       <div className="p-4 max-w-sm mx-auto" style={{ border: '8px solid #1a1a2e', borderRadius: '32px', background: '#0b0c10' }}>
         <button
           className="w-full px-6 py-3 rounded-xl bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] font-medium mb-4"
-          onClick={() => editorRef.current?.open('https://picsum.photos/seed/mobile-demo/800/1200')}
+          onClick={() => {
+            const event = new CustomEvent('photo-editor-open', { detail: 'https://picsum.photos/seed/mobile-demo/800/1200' });
+            window.dispatchEvent(event);
+          }}
         >
           Open Editor (Portrait)
         </button>
@@ -139,7 +146,6 @@ export const MobileViewport: Story = {
         )}
 
         <PhotoEditor
-          ref={editorRef}
           onSave={(blob) => {
             const url = URL.createObjectURL(blob);
             setPreview(url);
@@ -155,5 +161,3 @@ export const MobileViewport: Story = {
     },
   },
 };
-
-import { IconX as X } from '@tabler/icons-react';

@@ -21,7 +21,7 @@ export interface GroupJoinRequest {
 
 import { getStore } from '@/lib/state';
 
-function getGroupJoinStore() {
+function getGroupJoinStore(): any {
   const store = getStore('groupJoin');
   if (!store) {
     // Fallback to localStorage if store not initialized
@@ -31,7 +31,7 @@ function getGroupJoinStore() {
 }
 
 function getRequestsFromStore(chatId: string): Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }> {
-  const store = getGroupJoinStore();
+  const store = getGroupJoinStore() as any;
   if (!store) {
     // Fallback to localStorage
     const REQUESTS_KEY_PREFIX = 'nova_group_join_requests_';
@@ -44,7 +44,7 @@ function getRequestsFromStore(chatId: string): Array<{ fingerprint: string; name
     }
   }
   const state = store.getState();
-  return state.requests[chatId] || [];
+  return (state.requests?.[chatId]) || [];
 }
 
 function saveRequestsToStore(chatId: string, requests: Array<{ fingerprint: string; name?: string; status: 'pending' | 'approved' | 'rejected'; createdAt: number }>) {
@@ -56,7 +56,7 @@ function saveRequestsToStore(chatId: string, requests: Array<{ fingerprint: stri
     } catch {}
     return;
   }
-  store.setState((prev) => ({
+  store.setState((prev: any) => ({
     ...prev,
     requests: {
       ...prev.requests,
@@ -77,7 +77,7 @@ function getMembershipFromStore(chatId: string): 'pending' | 'member' | 'rejecte
     }
   }
   const state = store.getState();
-  return state.membership[chatId] || null;
+  return state.membership?.[chatId] || null;
 }
 
 function setMembershipInStore(chatId: string, membership: 'pending' | 'member' | 'rejected') {
@@ -88,7 +88,7 @@ function setMembershipInStore(chatId: string, membership: 'pending' | 'member' |
     } catch {}
     return;
   }
-  store.setState((prev) => ({
+  store.setState((prev: any) => ({
     ...prev,
     membership: {
       ...prev.membership,
@@ -128,7 +128,7 @@ export function saveJoinRequests(chatId: string, requests: Array<{ fingerprint: 
     } catch {}
     return;
   }
-  store.setState((prev) => ({
+  store.setState((prev: any) => ({
     ...prev,
     requests: {
       ...prev.requests,

@@ -84,9 +84,9 @@ interface TextEditorOverlayProps {
     isEditing: boolean;
   }>;
   panZoom: { zoom: number; pan: { x: number; y: number } };
-  containerRef: React.RefObject<HTMLDivElement>;
-  canvasRef: React.RefObject<HTMLCanvasElement>;
-  inputRef: React.RefObject<HTMLTextAreaElement>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  inputRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 function TextEditorOverlay({ textId, texts, panZoom, containerRef, canvasRef, inputRef }: TextEditorOverlayProps) {

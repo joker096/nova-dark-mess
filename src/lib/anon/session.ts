@@ -99,6 +99,7 @@ export function isAnonInvite(value: unknown): value is AnonInvite {
     !isQueueId(invite.queueId) ||
     typeof invite.senderToken !== 'string' ||
     !isQueueToken(invite.senderToken) ||
+    typeof invite.signingKey !== 'string' ||
     !isQueuePrivateKey(invite.signingKey) ||
     typeof invite.recipientPublicKey !== 'string' ||
     invite.recipientPublicKey.length < 40 ||

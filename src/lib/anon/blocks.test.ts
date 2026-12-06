@@ -222,12 +222,14 @@ describe('abuse reports', () => {
 
       const submission = await createAbuseReportSubmission(report!, reporter.privateKey);
       expect(submission).not.toBeNull();
-      expect(submission!.signature).toBeDefined();
-      expect(typeof submission!.signature).toBe('string');
-      expect(submission!.signature.length).toBeGreaterThan(0);
+      if (submission) {
+        expect(submission.signature).toBeDefined();
+        expect(typeof submission.signature).toBe('string');
+        expect(submission.signature!.length).toBeGreaterThan(0);
 
-      const valid = await verifyAbuseReportSignature(reporter.publicKey, submission!);
-      expect(valid).toBe(true);
+        const valid = await verifyAbuseReportSignature(reporter.publicKey, submission);
+        expect(valid).toBe(true);
+      }
     });
 
     it('rejects a signature made with the wrong key', async () => {

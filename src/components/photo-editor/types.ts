@@ -1,4 +1,5 @@
 import type { StickerLayerItem } from '../StickerLayer';
+export type { StickerLayerItem };
 
 export interface PhotoEditorHandle {
   open: (imageUrl: string) => void;

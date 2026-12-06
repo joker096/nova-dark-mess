@@ -1,4 +1,4 @@
-import { TOUCH_TARGET, ICON_SIZE, Z_INDEX } from './designTokens';
+import { TOUCH_TARGET, ICON_SIZE, COMPOSER_ZINDEX as DESIGN_COMPOSER_ZINDEX } from './designTokens';
 
 /**
  * Адаптивные размеры кнопок компоузера по аналогии с Telegram.
@@ -27,11 +27,11 @@ export const COMPOSER_BUTTON = {
  * Ниже — дальше, выше — ближе к пользователю.
  */
 export const COMPOSER_ZINDEX = {
-  composerRow: Z_INDEX.base,        // сама строка компоузера
-  attachmentMenu: Z_INDEX.dropdown, // лента вложений над строкой
-  emojiPicker: Z_INDEX.emoji,       // эмодзи-бар над строкой
-  sendOptionsBackdrop: Z_INDEX.overlay, // затемнение фона для send options
-  sendOptionsPanel: Z_INDEX.modal,  // лист send options
-  recordingPanel: Z_INDEX.tooltip,  // панель записи голоса (inline, не полноэкранный overlay)
-  stagingTooltip: Z_INDEX.tooltip,  // подсказки над панелью записи
+  composerRow: DESIGN_COMPOSER_ZINDEX.base,        // сама строка компоузера
+  attachmentMenu: DESIGN_COMPOSER_ZINDEX.attachments, // лента вложений над строкой
+  emojiPicker: DESIGN_COMPOSER_ZINDEX.emoji,       // эмодзи-бар над строкой
+  sendOptionsBackdrop: DESIGN_COMPOSER_ZINDEX.preview, // затемнение фона для send options
+  sendOptionsPanel: DESIGN_COMPOSER_ZINDEX.modal,  // лист send options
+  recordingPanel: DESIGN_COMPOSER_ZINDEX.preview,  // панель записи голоса (inline, не полноэкранный overlay)
+  stagingTooltip: DESIGN_COMPOSER_ZINDEX.modal,  // подсказки над панелью записи
 } as const;

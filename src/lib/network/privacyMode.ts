@@ -137,7 +137,7 @@ function getDefaultRelayEndpoints(): RelayEndpoint[] {
 function getDefaultTurnServers(): RTCIceServer[] {
   const urls = (import.meta.env.VITE_TURN_URLS ?? '')
     .split(',')
-    .map((url) => url.trim())
+    .map((url: string) => url.trim())
     .filter(Boolean);
   if (urls.length === 0) return [];
 

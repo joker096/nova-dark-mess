@@ -7,11 +7,6 @@
  * Works in both browser and Node.js environments.
  */
 
-export interface EncryptedData {
-  ciphertext: string; // Base64
-  iv: string;         // Base64 (12 bytes)
-  salt?: string;      // Base64 (16 bytes)
-}
 
 /**
  * Converts Uint8Array to Base64 string
@@ -147,10 +142,4 @@ export async function sha256Hex(data: string | Uint8Array): Promise<string> {
   const buffer = typeof data === 'string' ? new TextEncoder().encode(data) : data;
   const hashBuffer = await crypto.subtle.digest('SHA-256', buffer as BufferSource);
   return bufferToHex(new Uint8Array(hashBuffer));
-}
-
-export interface EncryptedData {
-  ciphertext: string; // Base64
-  iv: string;         // Base64 (12 bytes)
-  salt?: string;      // Base64 (16 bytes)
 }

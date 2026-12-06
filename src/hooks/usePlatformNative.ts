@@ -1,6 +1,12 @@
 import { useCallback, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 
+declare global {
+  interface Window {
+    __TAURI_INTERNALS__?: unknown;
+  }
+}
+
 /**
  * Platform-specific native integrations hook
  * Provides access to Android/iOS/desktop native features
@@ -98,9 +104,8 @@ export function useDeepLinkHandler(
 
     // Also check for initial deep link on app start
     const checkInitialLink = async () => {
-      const { getCurrent } = await import('@tauri-apps/api/window');
-      const appWindow = await getCurrent();
-      const url = await appWindow.webviewUrl();
+      const { getCurrentWindow } = await import('@tauri-apps/api/window');
+      const url = window.location.href;
       const parsed = parseDeepLink(url);
       if (parsed) handler(parsed);
     };

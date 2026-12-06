@@ -10,6 +10,7 @@ import { IconInfoCircle as Info, IconX as X } from '@tabler/icons-react';
 import { useFocusTrap } from '../../lib/ui/useFocusTrap';
 import { Typography, Text } from '../../lib/ui';
 import { useLanguage } from '../../context/LanguageContext';
+import type { PrivacyScope } from '../../lib/social/socialPrivacy';
 
 /* --------------------------------------------------------------------------
  * Shared settings primitives.
@@ -276,7 +277,7 @@ export function IconSegmented<T extends string>({
 export const SettingsTile: React.FC<{
   icon: ReactNode;
   label: string;
-  description?: string;
+  description?: ReactNode;
   badge?: string | number | ReactNode;
   onClick: () => void;
   disabled?: boolean;
@@ -309,6 +310,22 @@ export const SettingsTile: React.FC<{
       <kbd className="nova-settings-tile-shortcut">{shortcut}</kbd>
     )}
   </button>
+);
+
+export const SettingsRow: React.FC<{
+  label: string;
+  value?: ReactNode;
+  icon?: ReactNode;
+  badge?: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}> = ({ label, value, icon, badge, onClick, className = '' }) => (
+  <div className={`flex items-center gap-3 px-2 py-1.5 ${className}`.trim()} onClick={onClick}>
+    {icon && <span className="shrink-0" aria-hidden="true">{icon}</span>}
+    <span className="flex-1 text-sm">{label}</span>
+    {value !== undefined && value !== null && <span className="text-sm text-[var(--nova-text-muted)]">{value}</span>}
+    {badge}
+  </div>
 );
 
 export const InfoHint: React.FC<{ label: string; onClick?: () => void; className?: string }> = ({ label, onClick, className = '' }) => (
@@ -595,6 +612,37 @@ export const SettingsSection: React.FC<{
     {children}
   </section>
 );
+
+export const PrivacyScopeSelector: React.FC<{
+  value: PrivacyScope;
+  onChange: (v: PrivacyScope) => void;
+  t: (key: string) => string;
+}> = ({ value, onChange, t }) => {
+  const scopes: { value: PrivacyScope; labelKey: string }[] = [
+    { value: 'everyone', labelKey: 'settings.privacy.everyone' },
+    { value: 'contacts', labelKey: 'settings.privacy.contacts' },
+    { value: 'nobody', labelKey: 'settings.privacy.nobody' },
+  ];
+
+  return (
+    <div className="flex items-center gap-1">
+      {scopes.map((s) => (
+        <button
+          key={s.value}
+          type="button"
+          onClick={() => onChange(s.value)}
+          className={`px-2 py-1 rounded-lg nova-caption font-medium transition cursor-pointer ${
+            value === s.value
+              ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm'
+              : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
+          }`}
+        >
+          {t(s.labelKey)}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 
 

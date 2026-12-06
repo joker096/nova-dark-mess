@@ -27,6 +27,10 @@ function getChannelAccessStore(): ReturnType<typeof getStore> {
   return getStore('channelAccess');
 }
 
+interface ChannelAccessState {
+  entitlements: Record<string, any>;
+}
+
 function readMap(): Record<string, any> {
   const store = getChannelAccessStore();
   if (!store) {
@@ -40,7 +44,7 @@ function readMap(): Record<string, any> {
       return {};
     }
   }
-  return store.getState()?.entitlements || {};
+  return (store.getState() as ChannelAccessState)?.entitlements || {};
 }
 
 function writeMap(map: Record<string, any>): void {

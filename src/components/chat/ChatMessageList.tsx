@@ -5,6 +5,7 @@ import { ChatMessage, ChecklistData } from '../../types/messenger';
 import { useLanguage } from '../../context/LanguageContext';
 import type { TFunction } from 'i18next';
 import { formatDateSeparator, ChatRenderItem } from './constants';
+import { markMessageViewed } from '../../lib/messaging/messageLifecycle';
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
@@ -189,7 +190,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(({
       }
 
       if (firstUnreadId && !unreadDividerShown && msg.id === firstUnreadId) {
-        items.push({ type: 'unread', label: tLocal('common.unread'), msg: { ...msg, text: '', senderId: 'system', time: '' }, groupStart: false } as any);
+        items.push({ type: 'unread', label: tLocal('common.unread') });
         unreadDividerShown = true;
       }
 
@@ -222,6 +223,10 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(({
     if (item.type === 'unread') return 'unread';
     return `msg-${item.msg.id}`;
   }, []);
+
+  const handleMarkViewed = useCallback((messageId: string) => {
+    markMessageViewed(messages, messageId);
+  }, [messages]);
 
   const renderItem = useCallback((item: ChatRenderItem, _idx: number) => {
     if (item.type === 'date') {
@@ -323,6 +328,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(({
         onSendSticker={onSendSticker}
         onSendGif={onSendGif}
         onSendLocation={onSendLocation}
+        onMarkViewed={handleMarkViewed}
         handleSendAttachmentFromModal={handleSendAttachmentFromModal}
         openSendOptions={openSendOptions}
         sendSilently={sendSilently}
@@ -418,9 +424,9 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = React.memo(({
         // Enter/Space to open context menu for focused message
         if ((e.key === 'Enter' || e.key === ' ') && idx >= 0) {
           e.preventDefault();
-          const msg = renderedMessages[idx];
-          if (msg) {
-            setActiveReactionMsgId(msg.id);
+          const item = renderedMessages[idx];
+          if (item && item.type === 'message') {
+            setActiveReactionMsgId(item.msg.id);
           }
         }
       }}

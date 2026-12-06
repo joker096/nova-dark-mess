@@ -9,7 +9,7 @@
 
 import { dbInstance } from '../storage/db';
 import { loadPrivacyPrefs, savePrivacyPrefs, type PrivacyPrefs } from '../network/privacyMode';
-import { identityPrivateKeys, fingerprintFromSigningKey } from '../crypto/identity';
+import { identityPrivateKeys, fingerprintFromSigningKey, getIdentityFingerprint } from '../crypto/identity';
 import { secureWipeMessage } from '../security/secureWipe';
 
 // ============================================================================
@@ -194,12 +194,19 @@ export async function performPanicWipe(options: {
     if (dbInstance) {
       try {
         const db = await dbInstance;
-        const stores = ['messages', 'contacts', 'chats', 'media', 'keys', 'settings', 'bots'];
-        const tx = db.transaction(stores, 'readwrite');
-        for (const store of stores) {
-          tx.objectStore(store).clear();
+        const rawDb = db.getRawDatabase();
+        if (rawDb) {
+          const stores = ['messages', 'contacts', 'chats', 'media', 'keys', 'settings', 'bots'];
+          const tx = rawDb.transaction(stores, 'readwrite');
+          for (const store of stores) {
+            tx.objectStore(store).clear();
+          }
+          await new Promise<void>((resolve, reject) => {
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          });
         }
-        await tx.done;
       } catch {
         // Ignore DB errors during wipe
       }

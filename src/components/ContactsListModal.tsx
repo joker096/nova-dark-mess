@@ -43,12 +43,12 @@ export const ContactsListModal: React.FC<ContactsListModalProps> = ({
         aria-modal="true"
         aria-labelledby="contacts-list-title"
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[min(80dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-2xl sm:rounded-3xl"
+        className="flex max-h-[min(80dvh,640px)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface)] text-[var(--nova-text-primary)] shadow-lg"
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--nova-border-subtle)] p-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
                 <Users className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -77,7 +77,7 @@ export const ContactsListModal: React.FC<ContactsListModalProps> = ({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {contacts.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)]">
                 <Users className="h-5 w-5" />
               </div>
               <Typography.Body size="sm" className="font-semibold">

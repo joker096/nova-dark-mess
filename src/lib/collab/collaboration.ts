@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { documentsApi, useDocuments } from './documentsStore';
-import { useSecurity } from '../hooks/useSecurity';
+import { useSecurity } from '../../hooks/useSecurity';
 
 // ============================================================================
 // Types
@@ -93,7 +93,7 @@ export function useCollaboration({
 }: UseCollaborationOptions) {
   const { identity } = useSecurity();
   const userId = identity?.fingerprint ?? '';
-  const userName = identity?.name ?? 'Unknown';
+  const userName = identity?.fingerprint ?? 'Unknown';
   const userColor = getUserColor(userId);
 
   const [presence, setPresence] = useState<Map<string, UserPresence>>(new Map());
@@ -433,12 +433,4 @@ export default {
   useWhiteboard,
   getUserColor,
   CURSOR_COLORS,
-  type: {
-    CursorPosition,
-    UserPresence,
-    CollaborationMessage,
-    WhiteboardElement,
-    WhiteboardState,
-    WhiteboardAction,
-  },
 };

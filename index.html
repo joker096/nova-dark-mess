@@ -6,9 +6,9 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta http-equiv="Referrer-Policy" content="no-referrer" />
     <title>Nova Dark Messenger</title>
-    <meta name="description" content="High-fidelity dark luxury messenger design system with interactive chat, channel feed, profile, and component tokens." />
+    <meta name="description" content="Privacy-focused dark messenger with E2E encryption, channels, and collectible gifts." />
     <meta property="og:title" content="Nova Dark Messenger" />
-    <meta property="og:description" content="High-fidelity dark luxury messenger design system with interactive chat, channel feed, profile, and component tokens." />
+    <meta property="og:description" content="Privacy-focused dark messenger with E2E encryption, channels, and collectible gifts." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/icons/icon-dark.svg" type="image/svg+xml" />
@@ -23,12 +23,16 @@
     
     <!-- Preload Critical Resources -->
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-var.woff2" />
-    <link rel="preload" as="script" href="/src/main.tsx" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
     
     <!-- Prefetch Likely Next Pages -->
     <link rel="prefetch" href="/src/components/ChatScreen.tsx" />
     <link rel="prefetch" href="/src/components/ChannelScreen.tsx" />
     <link rel="prefetch" href="/src/components/ProfileScreen.tsx" />
+    
+    <!-- Font: Inter (Google Fonts fallback) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" /></noscript>
     <script>
       window.__novaErrs = [];
       window.addEventListener('error', function (e) {

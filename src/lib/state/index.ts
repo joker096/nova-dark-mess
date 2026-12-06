@@ -214,27 +214,23 @@ export function createStateStore<T extends Record<string, unknown>>(
   return {
     getState: () => useStore.getState(),
 
-    setState: (partial, replace = false) => {
-      // @ts-expect-error - zustand setState overloads are complex
-      useStore.setState(partial, replace);
+    setState: (partial: Partial<T> | ((state: T) => T), replace?: boolean) => {
+      (useStore.setState as any)(partial, replace);
     },
 
-    replaceState: (state) => {
-      // @ts-expect-error - zustand setState overloads are complex
+    replaceState: (state: T) => {
       useStore.setState(state, true);
     },
 
-    subscribe: (listener) => {
+    subscribe: (listener: (state: T, prevState: T) => void) => {
       return useStore.subscribe((state, prev) => listener(state, prev));
     },
 
-    useStore: <U>(selector: (state: T) => U, equalityFn?: (a: U, b: U) => boolean) => {
-      // @ts-expect-error - zustand useStore overloads are complex
-      return useStore(selector, equalityFn);
+    useStore: <U>(selector: (state: T) => U) => {
+      return useStore(selector);
     },
 
     reset: () => {
-      // @ts-expect-error - zustand setState overloads are complex
       useStore.setState(initialState, true);
     },
 
@@ -253,7 +249,6 @@ export function createStateStore<T extends Record<string, unknown>>(
 
     clear: async () => {
       adapter.removeItem();
-      // @ts-expect-error - zustand setState overloads are complex
       useStore.setState(initialState, true);
     },
   };
@@ -326,7 +321,9 @@ export interface ContactsState extends Record<string, unknown> {
 /** Settings state - matches SettingsContext */
 export interface SettingsState extends Record<string, unknown> {
   app: {
-    fontSize: 'small' | 'medium' | 'large';
+    fontSize: 'small' | 'medium' | 'large' | 'xlarge' | 'xxlarge';
+    highContrast: boolean;
+    dynamicType: boolean;
     appTheme: 'light' | 'dark' | 'system';
     chatColorTheme: 'default' | 'sapphire' | 'amethyst' | 'emerald';
     fabSide: 'left' | 'right';
@@ -481,6 +478,8 @@ export const createSettingsStore = () => createStateStore<SettingsState>({
   initialState: {
     app: {
       fontSize: 'medium',
+      highContrast: false,
+      dynamicType: true,
       appTheme: 'system',
       chatColorTheme: 'default',
       fabSide: 'right',
@@ -576,7 +575,7 @@ export const createIdentityStore = () => createStateStore<IdentityState>({
   persist: true,
 });
 
-export type Language = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'ja' | 'ko' | 'hi';
+export type Language = 'en' | 'ru' | 'uk' | 'de' | 'es' | 'tr' | 'id' | 'vi' | 'ar' | 'th' | 'fr' | 'pt' | 'it' | 'pl' | 'nl' | 'sv' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'hi' | 'he' | 'fa' | 'bn' | 'hu' | 'cs' | 'sk' | 'ro' | 'el' | 'bg' | 'sl';
 
 export interface LanguageState extends Record<string, unknown> {
   language: Language;

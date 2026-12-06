@@ -47,7 +47,7 @@ import {
   startOfDay,
   KYIV_CHANNEL_ID} from '../lib/social/store';
 
-interface ChannelScreenProps {
+export interface ChannelScreenProps {
   onBack: () => void;
   channelId?: string;
   channels?: ChannelInfo[];
@@ -122,7 +122,7 @@ const OwnerGrantPanel: React.FC<{ channelId: string }> = ({ channelId }) => {
   return (
     <div
       data-testid="channel-grant-status"
-      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+      className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-lg shadow-black/40"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span data-testid="channel-grant-pending" className="font-semibold">
@@ -163,7 +163,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
 
   if (!channelId) {
     return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
         {t('channel.paid.channelIdRequired', 'Channel ID is required')}
       </div>
     );
@@ -203,7 +203,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
 
   if (loading && subscribers.length === 0) {
     return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)]">
         {t('channel.paid.loadingSubscribers', 'Loading subscribers...')}
       </div>
     );
@@ -212,7 +212,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
   // Show distinct auth error
   if (error === 'Authentication required') {
     return (
-      <div className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-warning)]">
+      <div className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-warning)]">
         {t('channel.paid.authRequired', 'Please authenticate to manage subscribers')}
       </div>
     );
@@ -221,7 +221,7 @@ const SubscriberManagementPanel: React.FC<{ channelId: string }> = ({ channelId 
   return (
     <div
       data-testid="channel-subscriber-management"
-      className="mx-auto mb-3 w-full max-w-5xl rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-md shadow-black/40"
+      className="mx-auto mb-3 w-full max-w-5xl rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 px-3 py-2 nova-caption text-[var(--nova-text-secondary)] shadow-lg shadow-black/40"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
         <span className="font-semibold">
@@ -1188,7 +1188,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           intensity={settingsState?.app.wallpaperIntensity ?? 70}
         />
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
             <Radio className="h-5 w-5" />
           </div>
           <p className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('channel.noChannels')}</p>
@@ -1198,7 +1198,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           <button
             type="button"
             onClick={() => setCreateChannelOpen(true)}
-            className="mt-4 flex items-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-4 py-2 text-xs font-semibold text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
+            className="mt-4 flex items-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] px-4 py-2 text-xs font-semibold text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
           >
             <Plus className="h-3.5 w-3.5" />
             {t('channel.createChannel')}
@@ -1494,7 +1494,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <button
                   type="button"
                   onClick={goToday}
-                  className={`min-h-11 rounded-2xl border px-3 py-1 nova-caption font-semibold transition flex items-center justify-center ${
+                  className={`min-h-11 rounded-xl border px-3 py-1 nova-caption font-semibold transition flex items-center justify-center ${
                     selectedDay !== dayKey(now)
                       ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-text-primary)]'
@@ -1514,7 +1514,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             </div>
 
             {canUse('date_picker') && isMonthPickerOpen && (
-              <div className="mt-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-2xl shadow-black/60">
+              <div className="mt-1 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-2 shadow-lg shadow-black/40">
                 <div className="mb-2 flex items-center justify-between">
                   <NovaIconButton
                     label={t('channel.previousYear', 'Previous year')}
@@ -1689,7 +1689,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   key={filter}
                   type="button"
                   onClick={() => setSearchFilter(filter)}
-                  className={`rounded-2xl border px-2.5 py-0.5 nova-caption font-semibold transition ${
+                  className={`rounded-xl border px-2.5 py-0.5 nova-caption font-semibold transition ${
                     searchFilter === filter
                       ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                       : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1762,7 +1762,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
             <button
               type="button"
               onClick={() => channelFeed.refresh()}
-              className="mt-1 rounded-2xl bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)]"
+              className="mt-1 rounded-xl bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)]"
             >
               {t('common.retry', 'Retry')}
             </button>
@@ -1786,7 +1786,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setPostComposerOpen(true)}
-                className="mt-3 flex items-center gap-1.5 rounded-2xl bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)] shadow-md shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
+                className="mt-3 flex items-center gap-1.5 rounded-xl bg-[var(--nova-accent-color)] px-3.5 py-1.5 text-xs font-semibold text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/25 transition hover:brightness-110 active:scale-95"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {t('channel.newPost')}
@@ -1803,7 +1803,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <div
                     key={post.id}
                     data-testid="locked-channel-post"
-                    className="rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 p-3.5 shadow-md shadow-black/50"
+                    className="rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 p-3.5 shadow-lg shadow-black/40"
                   >
                     <div className="flex items-center justify-between nova-caption font-medium text-[var(--nova-text-muted)]">
                       <span>{post.time}</span>
@@ -1824,7 +1824,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               const scheduled = isPostScheduled(post, now);
               const postCardClassName = scheduled
                 ? 'bg-[var(--nova-surface-raised)]/80 border border-dashed border-[var(--nova-accent-color)]/40 shadow-md shadow-black/40'
-                : 'bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] shadow-md shadow-black/50';
+                : 'bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] shadow-lg shadow-black/40';
 
               const dayKeyForPost = dayKey(postCreatedAt(post));
               const prevPost = index > 0 ? displayPosts[index - 1] : null;
@@ -1855,7 +1855,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   )}
                   {/* Post Card - full width with time inside */}
                   <div
-                    className={`space-y-2.5 rounded-2xl p-3.5 text-[var(--nova-text-primary)] ${postCardClassName}`}
+                    className={`space-y-2.5 rounded-xl p-3.5 text-[var(--nova-text-primary)] ${postCardClassName}`}
                     onDoubleClick={() => handlePostDoubleTap(post.id)}
                   >
                     {/* Time inside card at top */}
@@ -2004,7 +2004,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
                         {postMenuId === post.id && (
                           <div
-                            className="absolute right-0 top-7 z-20 w-40 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-1 shadow-2xl shadow-black/60 animate-in fade-in zoom-in-95"
+                            className="absolute right-0 top-7 z-20 w-40 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-1 shadow-lg shadow-black/40 animate-in fade-in zoom-in-95"
                             onClick={(event) => event.stopPropagation()}
                           >
                             <button
@@ -2246,7 +2246,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                           }}
                           aria-haspopup="dialog"
                           aria-expanded={commentingPostId === post.id}
-                          className="flex items-center gap-1.5 rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-2.5 py-1 nova-caption font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:scale-95"
+                          className="flex items-center gap-1.5 rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-2.5 py-1 nova-caption font-medium text-[var(--nova-text-muted)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] active:scale-95"
                         >
                           <MessageCircle className="h-3.5 w-3.5 text-[var(--nova-text-muted)]" />
                           <span>{t('channel.commentsCount', { count: post.commentsCount })}</span>
@@ -2503,12 +2503,12 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           aria-labelledby="media-gallery-title"
         >
           <div
-            className="w-full max-w-5xl max-h-[90vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 flex flex-col"
+            className="w-full max-w-5xl max-h-[90vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg overflow-hidden animate-in zoom-in-95 flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
                 <div className="flex items-center gap-3">
-                  <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
+                  <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/30 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
                     <PhotoVideo className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 <div>
@@ -2628,7 +2628,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
       )}
 
       {toastMessage && (
-        <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full border border-[var(--nova-accent-color)]/50 bg-[var(--nova-surface-high)]/95 px-3.5 py-1.5 text-xs text-[var(--nova-text-primary)] shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-top-2">
+        <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full border border-[var(--nova-accent-color)]/50 bg-[var(--nova-surface-high)]/95 px-3.5 py-1.5 text-xs text-[var(--nova-text-primary)] shadow-lg backdrop-blur-md animate-in fade-in slide-in-from-top-2">
           {toastMessage}
         </div>
       )}

@@ -9,7 +9,7 @@
     "core:default",
     "core:tray:default",
     "deep-link:default",
-    "notification:default",
+    
     "clipboard-manager:default",
     "opener:default",
     "biometric:default",

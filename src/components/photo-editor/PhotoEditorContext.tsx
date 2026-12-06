@@ -63,10 +63,10 @@ interface PhotoEditorContextValue extends PhotoEditorState {
   handleWheel: (e: WheelEvent) => void;
   handleKeyDown: (e: KeyboardEvent) => void;
   renderCanvas: () => void;
-  canvasRef: React.RefObject<HTMLCanvasElement>;
-  overlayCanvasRef: React.RefObject<HTMLCanvasElement>;
-  previewCanvasRef: React.RefObject<HTMLCanvasElement>;
-  containerRef: React.RefObject<HTMLDivElement>;
+  canvasRef: React.RefObject<HTMLCanvasElement | null>;
+  overlayCanvasRef: React.RefObject<HTMLCanvasElement | null>;
+  previewCanvasRef: React.RefObject<HTMLCanvasElement | null>;
+  containerRef: React.RefObject<HTMLDivElement | null>;
   sourceImageRef: React.RefObject<HTMLImageElement | null>;
 }
 
@@ -127,7 +127,7 @@ type Action =
   | { type: 'SET_IS_PANNING'; payload: boolean }
   | { type: 'SET_IS_CROPPING'; payload: boolean }
   | { type: 'SET_IS_MOVING_TEXT'; payload: boolean }
-  | { type: 'SAVE_TO_HISTORY' }
+  | { type: 'SAVE_TO_HISTORY'; payload: string }
   | { type: 'UNDO' }
   | { type: 'REDO' };
 
@@ -232,10 +232,8 @@ function reducer(state: PhotoEditorState, action: Action): PhotoEditorState {
     case 'SET_IS_MOVING_TEXT':
       return { ...state, isMovingText: action.payload };
     case 'SAVE_TO_HISTORY': {
-      const canvas = state.canvasRef?.current;
-      if (!canvas) return state;
       const newState: HistoryState = {
-        canvasSnapshot: canvas.toDataURL(),
+        canvasSnapshot: action.payload,
         cropState: { ...state.cropState },
         strokes: [...state.strokes],
         texts: [...state.texts],
@@ -286,7 +284,11 @@ export function PhotoEditorProvider({ children, onSave, onCancel }: PhotoEditorP
 
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const saveToHistory = useCallback(() => dispatch({ type: 'SAVE_TO_HISTORY' }), []);
+  const saveToHistory = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    dispatch({ type: 'SAVE_TO_HISTORY', payload: canvas.toDataURL() });
+  }, [canvasRef]);
   const undo = useCallback(() => dispatch({ type: 'UNDO' }), []);
   const redo = useCallback(() => dispatch({ type: 'REDO' }), []);
 

@@ -157,10 +157,10 @@ export const GiftShelf: React.FC<GiftShelfProps> = ({
   return (
     <div
       data-testid="gift-shelf"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--nova-surface-overlay)] backdrop-blur-sm animate-in fade-in"
     >
-      <div className="w-full max-w-4xl max-h-[90vh] bg-[#141520] border border-white/10 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-white/10">
+      <div className="w-full max-w-4xl max-h-[90vh] bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg overflow-hidden animate-in zoom-in-95 flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 text-white">
               <Gift className="w-5 h-5" />
@@ -242,11 +242,11 @@ export const GiftShelf: React.FC<GiftShelfProps> = ({
 
       {/* Gift Detail Modal */}
       {selectedGift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-[#141520] border border-white/10 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-white/10">
-              <Typography.Title size="lg" as="h2" className="tracking-tight">
-                {selectedSeries?.name ?? selectedGift.seriesId}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--nova-surface-overlay)] backdrop-blur-sm animate-in fade-in">
+        <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg overflow-hidden animate-in zoom-in-95">
+          <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
+            <Typography.Title size="lg" as="h2" className="tracking-tight">
+              {selectedSeries?.name ?? selectedGift.seriesId}
               </Typography.Title>
               <button type="button" onClick={() => setSelectedGift(null)} className="p-2 rounded-xl text-white/40 hover:text-white hover:bg-white/10 transition">
                 <X className="w-5 h-5" />
@@ -288,7 +288,7 @@ export const GiftShelf: React.FC<GiftShelfProps> = ({
                 {selectedGift.claimedAt && (
                   <div className="flex items-center justify-between p-3 rounded-xl bg-white/5">
                     <span className="text-white/60 text-sm">{t('gift.giftClaimedAt', { defaultValue: 'Claimed' })}</span>
-                    <span className="text-white font-mono text-sm">
+                    <span className="text-white font-semibold text-sm">
                       {new Date(selectedGift.claimedAt).toLocaleDateString()}
                     </span>
                   </div>
@@ -348,8 +348,8 @@ export const GiftShelf: React.FC<GiftShelfProps> = ({
       {/* Transfer Gift Modal */}
       {isTransferModalOpen && selectedGift && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-[#141520] border border-white/10 rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95">
-            <div className="flex items-center justify-between p-4 border-b border-white/10">
+          <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg overflow-hidden animate-in zoom-in-95">
+            <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-subtle)]">
               <Typography.Title size="lg" as="h2" className="tracking-tight">
                 {t('gift.transferGift', { defaultValue: 'Transfer Gift' })}
               </Typography.Title>

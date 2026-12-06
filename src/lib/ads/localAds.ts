@@ -146,11 +146,13 @@ export const unblockAdvertiser = (advertiserId: string): void => {
 export interface LocalAdPreferences {
   hiddenAds: string[];
   blockedAdvertisers: string[];
+  personalized: boolean;
 }
 
 export const DEFAULT_AD_PREFS: LocalAdPreferences = {
   hiddenAds: [],
   blockedAdvertisers: [],
+  personalized: true,
 };
 
 export const saveAdPreferences = (prefs: LocalAdPreferences): void => {
@@ -163,6 +165,7 @@ export const loadAdPreferences = (): LocalAdPreferences => {
   return {
     hiddenAds: readList('nova_ads_dismissed_v1'),
     blockedAdvertisers: readList('nova_ads_blocked_advertisers_v1'),
+    personalized: true,
   };
 };
 

@@ -14,6 +14,7 @@ import {
   type IconSegmentOption,
 } from '../settingsPrimitives';
 import { Typography, NovaButton, NovaInput, NovaTextarea, NovaSelect } from '../../../lib/ui';
+import type { AuditAction } from '../../../lib/admin/adminControls';
 import { TOUCH_TARGET, ICON_SIZE } from '../../../lib/ui/designTokens';
 import {
   IconBuilding as BuildingIcon,
@@ -64,7 +65,7 @@ import {
   IconUserCircle as UserCircleIcon,
   IconDeviceDesktop as DesktopIcon,
   IconDeviceMobile as MobileIcon,
-  IconBrandTor as TorIcon,
+  IconShieldLock as TorIcon,
   IconRobot as RobotIcon,
   IconVideo as VideoIcon,
   IconMicrophone as MicrophoneIcon,
@@ -106,6 +107,15 @@ import {
 } from '../../../lib/admin/adminControls';
 import { getIdentityFingerprint } from '../../../lib/crypto/identity';
 import { useTranslation } from 'react-i18next';
+
+// Extracted section components
+import { AdminOverview } from '../../../components/admin/AdminOverview';
+import { AdminMembers } from '../../../components/admin/AdminMembers';
+import { AdminPolicies } from '../../../components/admin/AdminPolicies';
+import { AdminAudit } from '../../../components/admin/AdminAudit';
+import { AdminRetention } from '../../../components/admin/AdminRetention';
+import { AdminLegal } from '../../../components/admin/AdminLegal';
+import { AdminCompliance } from '../../../components/admin/AdminCompliance';
 
 const ROLE_OPTIONS = [
   { value: 'owner', label: 'Owner' },
@@ -161,7 +171,7 @@ export const AdminTab: React.FC = () => {
   const { t: tCommon } = useTranslation();
   const { identity } = useSecurity();
   const fingerprint = identity?.fingerprint || '';
-  const name = identity?.name || 'Unknown';
+  const name = identity?.fingerprint || 'Unknown';
   
   const [org, setOrg] = useState<Organization | null>(null);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
@@ -174,7 +184,13 @@ export const AdminTab: React.FC = () => {
   
   const [loading, setLoading] = useState(true);
   const [activeSection, setActiveSection] = useState<'overview' | 'members' | 'policies' | 'audit' | 'compliance' | 'retention' | 'legal'>('overview');
-  const [auditFilters, setAuditFilters] = useState({
+  const [auditFilters, setAuditFilters] = useState<{
+    action: string;
+    resourceType: string;
+    startDate: string;
+    endDate: string;
+    limit: number;
+  }>({
     action: '',
     resourceType: '',
     startDate: '',
@@ -264,7 +280,7 @@ export const AdminTab: React.FC = () => {
   // Audit actions
   const handleRefreshAudit = useCallback(() => {
     const logs = getAuditLogs({
-      action: auditFilters.action || undefined,
+      action: auditFilters.action ? (auditFilters.action as AuditAction) : undefined,
       resourceType: auditFilters.resourceType || undefined,
       startDate: auditFilters.startDate ? new Date(auditFilters.startDate).getTime() : undefined,
       endDate: auditFilters.endDate ? new Date(auditFilters.endDate).getTime() : undefined,
@@ -341,7 +357,7 @@ export const AdminTab: React.FC = () => {
         <NovaButton
           onClick={handleCreateOrg}
           className="w-full"
-          icon={<PlusIcon className="w-4 h-4" />}
+          leftIcon={<PlusIcon className="w-4 h-4" />}
         >
           {t('admin.createOrganization')}
         </NovaButton>
@@ -376,7 +392,7 @@ export const AdminTab: React.FC = () => {
             key={section.id}
             role="tab"
             aria-selected={activeSection === section.id}
-            onClick={() => setActiveSection(section.id)}
+            onClick={() => setActiveSection(section.id as 'overview' | 'members' | 'policies' | 'audit' | 'compliance' | 'retention' | 'legal')}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition ${
               activeSection === section.id
                 ? 'bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] border border-[var(--nova-accent-color)]/20'
@@ -399,24 +415,24 @@ export const AdminTab: React.FC = () => {
             <div className="space-y-3 px-1">
               <SettingsRow
                 label={t('admin.orgName')}
-                value={org.name}
+                value={org?.name ?? ''}
                 icon={<BuildingIcon className="w-4 h-4" />}
               />
               <SettingsRow
                 label={t('admin.orgId')}
-                value={org.id}
-                icon={<FingerprintIcon className="w-4 h-4" />}
+                value={org?.id ?? ''}
+                icon={<KeyIcon className="w-4 h-4" />}
                 badge={<Typography.Caption className="text-[var(--nova-text-muted)]">{t('admin.copyToClipboard')}</Typography.Caption>}
-                onClick={() => navigator.clipboard.writeText(org.id)}
+                onClick={() => org?.id && navigator.clipboard.writeText(org.id)}
               />
               <SettingsRow
                 label={t('admin.createdAt')}
-                value={new Date(org.createdAt).toLocaleString()}
+                value={org?.createdAt ? new Date(org.createdAt).toLocaleString() : ''}
                 icon={<ClockIcon className="w-4 h-4" />}
               />
               <SettingsRow
                 label={t('admin.createdBy')}
-                value={org.createdBy}
+                value={org?.createdBy ?? ''}
                 icon={<UserCircleIcon className="w-4 h-4" />}
               />
               <SettingsRow
@@ -429,54 +445,60 @@ export const AdminTab: React.FC = () => {
 
           <SettingsSection
             title={t('admin.organizationSettings')}
-            icon={<SettingsIcon className="w-3.5 h-3.5" />}
+            icon={<ShieldCheckIcon className="w-3.5 h-3.5" />}
           >
             <div className="space-y-3 px-1">
               <NovaInput
                 label={t('admin.orgName')}
                 value={settings.name}
-                onChange={(v) => handleUpdateSettings({ name: v })}
+                onChange={(e) => handleUpdateSettings({ name: e.target.value })}
                 placeholder={t('admin.orgNamePlaceholder')}
               />
-              <NovaTextarea
-                label={t('admin.description')}
-                value={settings.description}
-                onChange={(v) => handleUpdateSettings({ description: v })}
-                placeholder={t('admin.descriptionPlaceholder')}
-                rows={3}
-              />
-              <NovaSelect
-                label={t('admin.defaultLanguage')}
-                value={settings.defaultLanguage}
-                onChange={(v) => handleUpdateSettings({ defaultLanguage: v })}
-                options={[
-                  { value: 'en', label: 'English' },
-                  { value: 'ru', label: 'Русский' },
-                  { value: 'de', label: 'Deutsch' },
-                  { value: 'es', label: 'Español' },
-                  { value: 'fr', label: 'Français' },
-                  { value: 'zh', label: '中文' },
-                  { value: 'ja', label: '日本語' },
-                  { value: 'ko', label: '한국어' },
-                  { value: 'ar', label: 'العربية' },
-                ]}
-              />
-              <NovaSelect
-                label={t('admin.timezone')}
-                value={settings.timezone}
-                onChange={(v) => handleUpdateSettings({ timezone: v })}
-                options={[
-                  { value: 'UTC', label: 'UTC' },
-                  { value: 'America/New_York', label: 'America/New_York (EST)' },
-                  { value: 'America/Los_Angeles', label: 'America/Los_Angeles (PST)' },
-                  { value: 'Europe/London', label: 'Europe/London (GMT)' },
-                  { value: 'Europe/Berlin', label: 'Europe/Berlin (CET)' },
-                  { value: 'Asia/Tokyo', label: 'Asia/Tokyo (JST)' },
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.description')}</Typography.Label>
+                <NovaTextarea
+                  value={settings.description}
+                  onChange={(e) => handleUpdateSettings({ description: e.target.value })}
+                  placeholder={t('admin.descriptionPlaceholder')}
+                  rows={3}
+                />
+              </div>
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.defaultLanguage')}</Typography.Label>
+                <NovaSelect
+                  value={settings.defaultLanguage}
+                  onChange={(v) => handleUpdateSettings({ defaultLanguage: v })}
+                  options={[
+                    { value: 'en', label: 'English' },
+                    { value: 'ru', label: 'Русский' },
+                    { value: 'de', label: 'Deutsch' },
+                    { value: 'es', label: 'Español' },
+                    { value: 'fr', label: 'Français' },
+                    { value: 'zh', label: '中文' },
+                    { value: 'ja', label: '日本語' },
+                    { value: 'ko', label: '한국어' },
+                    { value: 'ar', label: 'العربية' },
+                  ]}
+                />
+              </div>
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.timezone')}</Typography.Label>
+                <NovaSelect
+                  value={settings.timezone}
+                  onChange={(v) => handleUpdateSettings({ timezone: v })}
+                  options={[
+                    { value: 'UTC', label: 'UTC' },
+                    { value: 'America/New_York', label: 'America/New_York (EST)' },
+                    { value: 'America/Los_Angeles', label: 'America/Los_Angeles (PST)' },
+                    { value: 'Europe/London', label: 'Europe/London (GMT)' },
+                    { value: 'Europe/Berlin', label: 'Europe/Berlin (CET)' },
+                    { value: 'Asia/Tokyo', label: 'Asia/Tokyo (JST)' },
                   { value: 'Asia/Shanghai', label: 'Asia/Shanghai (CST)' },
                 ]}
               />
             </div>
-          </SettingsSection>
+          </div>
+        </SettingsSection>
 
           <SettingsSection
             title={t('admin.quickStats')}
@@ -511,7 +533,7 @@ export const AdminTab: React.FC = () => {
             <Typography.Title className="text-lg">{t('admin.members')}</Typography.Title>
             <NovaButton
               onClick={() => setMemberModal({ type: 'invite' })}
-              icon={<UserPlusIcon className="w-4 h-4" />}
+              leftIcon={<UserPlusIcon className="w-4 h-4" />}
               disabled={!isOwner}
             >
               {t('admin.inviteMember')}
@@ -561,18 +583,17 @@ export const AdminTab: React.FC = () => {
                         variant="ghost"
                         size="sm"
                         onClick={() => setMemberModal({ type: 'edit', member })}
-                        icon={<EditIcon className="w-3.5 h-3.5" />}
+                        leftIcon={<EditIcon className="w-3.5 h-3.5" />}
                         aria-label={t('admin.editMember')}
                       />
                       {member.role !== 'owner' && (
                         <NovaButton
-                          variant="ghost"
+                          variant="danger"
                           size="sm"
-                          destructive
                           onClick={() => {
                             if (window.confirm(`Remove ${member.name}?`)) handleRemoveMember(member.fingerprint);
                           }}
-                          icon={<UserXIcon className="w-3.5 h-3.5" />}
+                          leftIcon={<UserXIcon className="w-3.5 h-3.5" />}
                           aria-label={t('admin.removeMember')}
                         />
                       )}
@@ -602,7 +623,7 @@ export const AdminTab: React.FC = () => {
                   { key: 'isScreenShareAllowed', label: t('admin.allowScreenShare'), desc: t('admin.allowScreenShareDesc'), icon: DesktopIcon },
                   { key: 'isCallRecordingAllowed', label: t('admin.allowCallRecording'), desc: t('admin.allowCallRecordingDesc'), icon: RecordIcon },
                   { key: 'isTorRequiredForExternal', label: t('admin.requireTorExternal'), desc: t('admin.requireTorExternalDesc'), icon: TorIcon },
-                  { key: 'isBiometricRequired', label: t('admin.requireBiometric'), desc: t('admin.requireBiometricDesc'), icon: FingerprintIcon },
+                  { key: 'isBiometricRequired', label: t('admin.requireBiometric'), desc: t('admin.requireBiometricDesc'), icon: ShieldLockIcon },
                   { key: 'isPasscodeRequired', label: t('admin.requirePasscode'), desc: t('admin.requirePasscodeDesc'), icon: LockIcon },
                 ].map(policy => (
                   <SettingsTile
@@ -633,7 +654,7 @@ export const AdminTab: React.FC = () => {
                 label={t('admin.messageRetentionDays')}
                 type="number"
                 value={policies.messageRetentionDays.toString()}
-                onChange={(v) => handleUpdatePolicies({ messageRetentionDays: parseInt(v) || 0 })}
+                onChange={(e) => handleUpdatePolicies({ messageRetentionDays: parseInt(e.target.value) || 0 })}
                 placeholder="0 = forever"
                 min="0"
                 max="3650"
@@ -642,7 +663,7 @@ export const AdminTab: React.FC = () => {
                 label={t('admin.mediaRetentionDays')}
                 type="number"
                 value={policies.mediaRetentionDays.toString()}
-                onChange={(v) => handleUpdatePolicies({ mediaRetentionDays: parseInt(v) || 0 })}
+                onChange={(e) => handleUpdatePolicies({ mediaRetentionDays: parseInt(e.target.value) || 0 })}
                 placeholder="0 = forever"
                 min="0"
                 max="3650"
@@ -667,7 +688,7 @@ export const AdminTab: React.FC = () => {
                 label={t('admin.sessionTimeoutMinutes')}
                 type="number"
                 value={policies.sessionTimeoutMinutes.toString()}
-                onChange={(v) => handleUpdatePolicies({ sessionTimeoutMinutes: parseInt(v) || 60 })}
+                onChange={(e) => handleUpdatePolicies({ sessionTimeoutMinutes: parseInt(e.target.value) || 60 })}
                 min="5"
                 max="1440"
               />
@@ -675,7 +696,7 @@ export const AdminTab: React.FC = () => {
                 label={t('admin.maxFailedAttempts')}
                 type="number"
                 value={policies.maxFailedAttempts.toString()}
-                onChange={(v) => handleUpdatePolicies({ maxFailedAttempts: parseInt(v) || 5 })}
+                onChange={(e) => handleUpdatePolicies({ maxFailedAttempts: parseInt(e.target.value) || 5 })}
                 min="1"
                 max="20"
               />
@@ -692,22 +713,24 @@ export const AdminTab: React.FC = () => {
                 label={t('admin.maxGroupCallParticipants')}
                 type="number"
                 value={policies.maxGroupCallParticipants.toString()}
-                onChange={(v) => handleUpdatePolicies({ maxGroupCallParticipants: parseInt(v) || 50 })}
+                onChange={(e) => handleUpdatePolicies({ maxGroupCallParticipants: parseInt(e.target.value) || 50 })}
                 min="2"
                 max="100"
               />
-              <NovaSelect
-                label={t('admin.allowedTransportModes')}
-                value={policies.allowedTransportModes.join(',')}
-                onChange={(v) => handleUpdatePolicies({ allowedTransportModes: v.split(',').map(s => s.trim()) })}
-                options={[
-                  { value: 'direct', label: t('transportMode.direct') },
-                  { value: 'tor', label: t('transportMode.tor') },
-                  { value: 'relay', label: t('transportMode.relay') },
-                  { value: 'snowflake', label: t('transportMode.snowflake') },
-                ]}
-                multiple
-              />
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.allowedTransportModes')}</Typography.Label>
+                <NovaSelect
+                  value={policies.allowedTransportModes.join(',')}
+                  onChange={(v) => handleUpdatePolicies({ allowedTransportModes: v.split(',').map(s => s.trim()) })}
+                  options={[
+                    { value: 'direct', label: t('transportMode.direct') },
+                    { value: 'tor', label: t('transportMode.tor') },
+                    { value: 'relay', label: t('transportMode.relay') },
+                    { value: 'snowflake', label: t('transportMode.snowflake') },
+                  ]}
+                  multiple
+                />
+              </div>
             </div>
           </SettingsSection>
 
@@ -717,19 +740,21 @@ export const AdminTab: React.FC = () => {
             icon={<RobotIcon className="w-3.5 h-3.5" />}
           >
             <div className="space-y-3 px-1">
-              <NovaSelect
-                label={t('admin.allowedBotCategories')}
-                value={policies.allowedBotCategories.join(',')}
-                onChange={(v) => handleUpdatePolicies({ allowedBotCategories: v.split(',').map(s => s.trim()) })}
-                options={[
-                  { value: 'system', label: t('bot.category.system') },
-                  { value: 'media', label: t('bot.category.media') },
-                  { value: 'fun', label: t('bot.category.fun') },
-                  { value: 'tools', label: t('bot.category.tools') },
-                  { value: 'productivity', label: t('bot.category.productivity') },
-                ]}
-                multiple
-              />
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.allowedBotCategories')}</Typography.Label>
+                <NovaSelect
+                  value={policies.allowedBotCategories.join(',')}
+                  onChange={(v) => handleUpdatePolicies({ allowedBotCategories: v.split(',').map(s => s.trim()) })}
+                  options={[
+                    { value: 'system', label: t('bot.category.system') },
+                    { value: 'media', label: t('bot.category.media') },
+                    { value: 'fun', label: t('bot.category.fun') },
+                    { value: 'tools', label: t('bot.category.tools') },
+                    { value: 'productivity', label: t('bot.category.productivity') },
+                  ]}
+                  multiple
+                />
+              </div>
               <SettingsTile
                 icon={<ShieldCheckIcon className="w-4 h-4" />}
                 label={t('admin.botApprovalRequired')}
@@ -750,7 +775,7 @@ export const AdminTab: React.FC = () => {
                 label={t('admin.maxGroupCallParticipants')}
                 type="number"
                 value={policies.maxGroupCallParticipants.toString()}
-                onChange={(v) => handleUpdatePolicies({ maxGroupCallParticipants: parseInt(v) || 50 })}
+                onChange={(e) => handleUpdatePolicies({ maxGroupCallParticipants: parseInt(e.target.value) || 50 })}
                 min="2"
                 max="100"
               />
@@ -777,43 +802,45 @@ export const AdminTab: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <Typography.Title className="text-lg">{t('admin.auditLog')}</Typography.Title>
             <div className="flex items-center gap-2">
-              <NovaButton onClick={handleRefreshAudit} icon={<RefreshIcon className="w-4 h-4" />}>
+              <NovaButton onClick={handleRefreshAudit} leftIcon={<RefreshIcon className="w-4 h-4" />}>
                 {t('admin.refresh')}
               </NovaButton>
-              <NovaButton onClick={() => handleExportAudit('json')} icon={<DownloadIcon className="w-4 h-4" />}>
+              <NovaButton onClick={() => handleExportAudit('json')} leftIcon={<DownloadIcon className="w-4 h-4" />}>
                 {t('admin.exportJSON')}
               </NovaButton>
-              <NovaButton onClick={() => handleExportAudit('csv')} icon={<FileSpreadsheetIcon className="w-4 h-4" />}>
+              <NovaButton onClick={() => handleExportAudit('csv')} leftIcon={<FileSpreadsheetIcon className="w-4 h-4" />}>
                 {t('admin.exportCSV')}
               </NovaButton>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 px-1 mb-3">
-            <NovaInput
-              label={t('admin.filterAction')}
-              placeholder={t('admin.allActions')}
-              value={auditFilters.action}
-              onChange={(v) => setAuditFilters(f => ({ ...f, action: v }))}
-              options={Object.entries(AUDIT_ACTION_LABELS).map(([key, label]) => ({ value: key, label }))}
-            />
+            <div className="space-y-1">
+              <Typography.Label className="text-xs font-medium">{t('admin.filterAction')}</Typography.Label>
+              <NovaSelect
+                placeholder={t('admin.allActions')}
+                value={auditFilters.action}
+                onChange={(value) => setAuditFilters(f => ({ ...f, action: value }))}
+                options={Object.entries(AUDIT_ACTION_LABELS).map(([key, label]) => ({ value: key, label }))}
+              />
+            </div>
             <NovaInput
               label={t('admin.filterResource')}
               placeholder={t('admin.allResources')}
               value={auditFilters.resourceType}
-              onChange={(v) => setAuditFilters(f => ({ ...f, resourceType: v }))}
+              onChange={(e) => setAuditFilters(f => ({ ...f, resourceType: e.target.value }))}
             />
             <NovaInput
               label={t('admin.filterStartDate')}
               type="date"
               value={auditFilters.startDate}
-              onChange={(v) => setAuditFilters(f => ({ ...f, startDate: v }))}
+              onChange={(e) => setAuditFilters(f => ({ ...f, startDate: e.target.value }))}
             />
             <NovaInput
               label={t('admin.filterEndDate')}
               type="date"
               value={auditFilters.endDate}
-              onChange={(v) => setAuditFilters(f => ({ ...f, endDate: v }))}
+              onChange={(e) => setAuditFilters(f => ({ ...f, endDate: e.target.value }))}
             />
           </div>
 
@@ -868,13 +895,13 @@ export const AdminTab: React.FC = () => {
               <div className="flex flex-wrap gap-3">
                 <NovaButton
                   onClick={() => handleRequestGDPRExport('json')}
-                  icon={<FileTextIcon className="w-4 h-4" />}
+                  leftIcon={<FileTextIcon className="w-4 h-4" />}
                 >
                   {t('admin.exportJSON')}
                 </NovaButton>
                 <NovaButton
                   onClick={() => handleRequestGDPRExport('encrypted_json')}
-                  icon={<LockIcon className="w-4 h-4" />}
+                  leftIcon={<LockIcon className="w-4 h-4" />}
                 >
                   {t('admin.exportEncrypted')}
                 </NovaButton>
@@ -890,7 +917,7 @@ export const AdminTab: React.FC = () => {
                         </Typography.Caption>
                       </div>
                       {exp.status === 'completed' && exp.downloadUrl && (
-                        <NovaButton size="sm" onClick={() => window.open(exp.downloadUrl!, '_blank')} icon={<ArrowUpRightIcon className="w-3.5 h-3.5" />}>
+                        <NovaButton size="sm" onClick={() => window.open(exp.downloadUrl!, '_blank')} leftIcon={<ArrowUpRightIcon className="w-3.5 h-3.5" />}>
                           {t('admin.download')}
                         </NovaButton>
                       )}
@@ -932,7 +959,7 @@ export const AdminTab: React.FC = () => {
             <Typography.Title className="text-lg">{t('admin.retentionPolicies')}</Typography.Title>
             <NovaButton
               onClick={() => setRetentionModal({ type: 'create' })}
-              icon={<PlusIcon className="w-4 h-4" />}
+              leftIcon={<PlusIcon className="w-4 h-4" />}
             >
               {t('admin.createPolicy')}
             </NovaButton>
@@ -958,20 +985,19 @@ export const AdminTab: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
+                <NovaButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setRetentionModal({ type: 'edit', policy })}
+                  leftIcon={<EditIcon className="w-3.5 h-3.5" />}
+                />
                   <NovaButton
-                    variant="ghost"
+                    variant="danger"
                     size="sm"
-                    onClick={() => setRetentionModal({ type: 'edit', policy })}
-                    icon={<EditIcon className="w-3.5 h-3.5" />}
-                  />
-                  <NovaButton
-                    variant="ghost"
-                    size="sm"
-                    destructive
                     onClick={() => {
                       if (window.confirm(t('admin.confirmDeletePolicy'))) handleDeleteRetentionPolicy(policy.id);
                     }}
-                    icon={<TrashIcon className="w-3.5 h-3.5" />}
+                    leftIcon={<TrashIcon className="w-3.5 h-3.5" />}
                   />
                 </div>
               </div>
@@ -986,7 +1012,7 @@ export const AdminTab: React.FC = () => {
           <NovaButton
             onClick={handleRunRetention}
             className="w-full"
-            icon={<RefreshIcon className="w-4 h-4" />}
+            leftIcon={<RefreshIcon className="w-4 h-4" />}
           >
             {t('admin.runRetentionNow')}
           </NovaButton>
@@ -1000,7 +1026,7 @@ export const AdminTab: React.FC = () => {
             <Typography.Title className="text-lg">{t('admin.legalHolds')}</Typography.Title>
             <NovaButton
               onClick={() => setLegalHoldModal({ type: 'create' })}
-              icon={<PlusIcon className="w-4 h-4" />}
+              leftIcon={<PlusIcon className="w-4 h-4" />}
             >
               {t('admin.createLegalHold')}
             </NovaButton>
@@ -1031,7 +1057,7 @@ export const AdminTab: React.FC = () => {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleReleaseLegalHold(hold.id)}
-                      icon={<LockAccessIcon className="w-3.5 h-3.5" />}
+                      leftIcon={<LockAccessIcon className="w-3.5 h-3.5" />}
                     >
                       {t('admin.releaseHold')}
                     </NovaButton>
@@ -1071,13 +1097,15 @@ export const AdminTab: React.FC = () => {
                   label={t('admin.name')}
                   placeholder={t('admin.namePlaceholder')}
                 />
-                <NovaSelect
-                  label={t('admin.role')}
-                  value="member"
-                  options={ROLE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
-                />
+                <div className="space-y-1">
+                  <Typography.Label className="text-xs font-medium">{t('admin.role')}</Typography.Label>
+                  <NovaSelect
+                    value="member"
+                    options={ROLE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+                  />
+                </div>
                 <div className="flex gap-2 pt-2">
-                  <NovaButton variant="secondary" onClick={() => setMemberModal(null)} className="flex-1">
+                  <NovaButton variant="ghost" onClick={() => setMemberModal(null)} className="flex-1">
                     {t('common.cancel')}
                   </NovaButton>
                   <NovaButton onClick={() => {}} className="flex-1">
@@ -1090,13 +1118,15 @@ export const AdminTab: React.FC = () => {
                 <Typography.Caption className="text-[var(--nova-text-muted)]">
                   {t('admin.editingMember')} {memberModal.member?.name}
                 </Typography.Caption>
-                <NovaSelect
-                  label={t('admin.role')}
-                  value={memberModal.member?.role || 'member'}
-                  options={ROLE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
-                />
+                <div className="space-y-1">
+                  <Typography.Label className="text-xs font-medium">{t('admin.role')}</Typography.Label>
+                  <NovaSelect
+                    value={memberModal.member?.role || 'member'}
+                    options={ROLE_OPTIONS.map(o => ({ value: o.value, label: o.label }))}
+                  />
+                </div>
                 <div className="flex gap-2 pt-2">
-                  <NovaButton variant="secondary" onClick={() => setMemberModal(null)} className="flex-1">
+                  <NovaButton variant="ghost" onClick={() => setMemberModal(null)} className="flex-1">
                     {t('common.cancel')}
                   </NovaButton>
                   <NovaButton onClick={() => {}} className="flex-1">
@@ -1121,7 +1151,10 @@ export const AdminTab: React.FC = () => {
             </div>
             <div className="space-y-3">
               <NovaInput label={t('admin.policyName')} placeholder={t('admin.policyNamePlaceholder')} />
-              <NovaTextarea label={t('admin.description')} placeholder={t('admin.descriptionPlaceholder')} rows={2} />
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.description')}</Typography.Label>
+                <NovaTextarea placeholder={t('admin.descriptionPlaceholder')} rows={2} />
+              </div>
               <NovaInput
                 label={t('admin.retentionDays')}
                 type="number"
@@ -1129,36 +1162,42 @@ export const AdminTab: React.FC = () => {
                 max="3650"
                 placeholder="30"
               />
-              <NovaSelect
-                label={t('admin.appliesTo')}
-                value="messages"
-                options={[
-                  { value: 'messages', label: t('admin.appliesTo.messages') },
-                  { value: 'media', label: t('admin.appliesTo.media') },
-                  { value: 'both', label: t('admin.appliesTo.both') },
-                ]}
-              />
-              <NovaSelect
-                label={t('admin.action')}
-                value="delete"
-                options={[
-                  { value: 'delete', label: t('admin.action.delete') },
-                  { value: 'archive', label: t('admin.action.archive') },
-                  { value: 'anonymize', label: t('admin.action.anonymize') },
-                ]}
-              />
-              <NovaSelect
-                label={t('admin.scope')}
-                value="all"
-                options={[
-                  { value: 'all', label: t('admin.scope.all') },
-                  { value: 'chats', label: t('admin.scope.chats') },
-                  { value: 'channels', label: t('admin.scope.channels') },
-                  { value: 'groups', label: t('admin.scope.groups') },
-                ]}
-              />
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.appliesTo')}</Typography.Label>
+                <NovaSelect
+                  value="messages"
+                  options={[
+                    { value: 'messages', label: t('admin.appliesTo.messages') },
+                    { value: 'media', label: t('admin.appliesTo.media') },
+                    { value: 'both', label: t('admin.appliesTo.both') },
+                  ]}
+                />
+              </div>
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.action')}</Typography.Label>
+                <NovaSelect
+                  value="delete"
+                  options={[
+                    { value: 'delete', label: t('admin.action.delete') },
+                    { value: 'archive', label: t('admin.action.archive') },
+                    { value: 'anonymize', label: t('admin.action.anonymize') },
+                  ]}
+                />
+              </div>
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.scope')}</Typography.Label>
+                <NovaSelect
+                  value="all"
+                  options={[
+                    { value: 'all', label: t('admin.scope.all') },
+                    { value: 'chats', label: t('admin.scope.chats') },
+                    { value: 'channels', label: t('admin.scope.channels') },
+                    { value: 'groups', label: t('admin.scope.groups') },
+                  ]}
+                />
+              </div>
               <div className="flex gap-2 pt-2">
-                <NovaButton variant="secondary" onClick={() => setRetentionModal(null)} className="flex-1">
+                <NovaButton variant="ghost" onClick={() => setRetentionModal(null)} className="flex-1">
                   {t('common.cancel')}
                 </NovaButton>
                 <NovaButton onClick={() => {}} className="flex-1">
@@ -1182,27 +1221,34 @@ export const AdminTab: React.FC = () => {
             </div>
             <div className="space-y-3">
               <NovaInput label={t('admin.holdName')} placeholder={t('admin.holdNamePlaceholder')} />
-              <NovaTextarea label={t('admin.description')} placeholder={t('admin.descriptionPlaceholder')} rows={2} />
-              <NovaSelect
-                label={t('admin.appliesTo')}
-                value="messages"
-                options={[
-                  { value: 'messages', label: t('admin.appliesTo.messages') },
-                  { value: 'media', label: t('admin.appliesTo.media') },
-                  { value: 'both', label: t('admin.appliesTo.both') },
-                  { value: 'chats', label: t('admin.appliesTo.chats') },
-                ]}
-              />
-              <NovaSelect
-                label={t('admin.scope')}
-                value="all"
-                options={[
-                  { value: 'all', label: t('admin.scope.all') },
-                  { value: 'specific', label: t('admin.scope.specific') },
-                ]}
-              />
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.description')}</Typography.Label>
+                <NovaTextarea placeholder={t('admin.descriptionPlaceholder')} rows={2} />
+              </div>
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.appliesTo')}</Typography.Label>
+                <NovaSelect
+                  value="messages"
+                  options={[
+                    { value: 'messages', label: t('admin.appliesTo.messages') },
+                    { value: 'media', label: t('admin.appliesTo.media') },
+                    { value: 'both', label: t('admin.appliesTo.both') },
+                    { value: 'chats', label: t('admin.appliesTo.chats') },
+                  ]}
+                />
+              </div>
+              <div className="space-y-1">
+                <Typography.Label className="text-xs font-medium">{t('admin.scope')}</Typography.Label>
+                <NovaSelect
+                  value="all"
+                  options={[
+                    { value: 'all', label: t('admin.scope.all') },
+                    { value: 'specific', label: t('admin.scope.specific') },
+                  ]}
+                />
+              </div>
               <div className="flex gap-2 pt-2">
-                <NovaButton variant="secondary" onClick={() => setLegalHoldModal(null)} className="flex-1">
+                <NovaButton variant="ghost" onClick={() => setLegalHoldModal(null)} className="flex-1">
                   {t('common.cancel')}
                 </NovaButton>
                 <NovaButton onClick={() => {}} className="flex-1">

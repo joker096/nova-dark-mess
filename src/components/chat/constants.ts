@@ -1,3 +1,5 @@
+import type { ChatMessage } from '../../types/messenger';
+
 export const EMOJI_OPTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉'];
 export const QUICK_SEARCH_CHIPS = ["Harry's", 'Sunday', 'hang out', 'Rebecca', 'photos', 'dinner', 'voice', 'remember'];
 
@@ -11,7 +13,7 @@ export const PREMIUM_THEMES: Record<string, { label: string; grad: string; shado
 export const CHAT_THEME_KEY = 'nova_chat_theme';
 
 export type ChatRenderItem =
-  | { type: 'message'; msg: any; groupStart: boolean }
+  | { type: 'message'; msg: ChatMessage; groupStart: boolean }
   | { type: 'date'; label: string }
   | { type: 'unread'; label: string };
 

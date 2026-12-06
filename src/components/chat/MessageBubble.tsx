@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import type { TFunction } from 'i18next';
 import {
   IconArrowBackUp as Reply,
   IconArrowForward as ForwardIcon,
@@ -38,7 +39,6 @@ import {
   IconLanguage as Language,
 } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
-import type { TFunction } from 'i18next';
 import { hapticLight } from '../../lib/ui/haptics';
 import { formatRelativeTime } from '../../lib/ui/relativeTime';
 import { TOUCH_TARGET, ICON_SIZE } from '../../lib/ui/designTokens';
@@ -67,6 +67,7 @@ import { markMessageViewed } from '../../lib/messaging/messageLifecycle';
 import { dbInstance } from '../../lib/storage/db';
 import { PREMIUM_THEMES, EMOJI_OPTIONS } from './constants';
 import { ReactionBurst } from '../../lib/ui/ReactionBurst';
+import { highlightMatchedText } from '../../lib/ui/highlightSearch';
 
 interface MessageBubbleProps {
   msg: ChatMessage;
@@ -442,7 +443,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
     const isRead = status === 'read';
     return (
       <span
-        className="flex items-center gap-1.5 nova-caption font-mono select-none"
+        className="flex items-center gap-1.5 nova-caption select-none"
         title={
           isError
             ? t('common.failed')
@@ -506,36 +507,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
         className="mb-2.5"
         msgId={message.id}
       />
-    );
-  };
-
-  const highlightMatchedText = (
-    text?: string,
-    query?: string,
-    isActiveMessageMatch?: boolean
-  ): React.ReactNode => {
-    if (!text) return null;
-    if (!query || !query.trim()) return text;
-    const q = query.trim().toLowerCase();
-    const index = text.toLowerCase().indexOf(q);
-    if (index === -1) return text;
-    const before = text.substring(0, index);
-    const match = text.substring(index, index + q.length);
-    const after = text.substring(index + q.length);
-    return (
-      <>
-        {before}
-        <mark
-          className={
-            isActiveMessageMatch
-              ? 'bg-gradient-to-r from-[var(--nova-accent-gradient-from)] to-[var(--nova-accent-gradient-to)] text-[var(--nova-on-accent)] font-bold rounded px-1.5 py-0.5 shadow-[0_0_14px_rgba(255,78,24,0.9)] ring-1 ring-[var(--nova-text-primary)] scale-105 inline-block transition-transform duration-200'
-              : 'bg-[var(--nova-accent-color,#ff4e18)]/35 text-[var(--nova-text-primary)] font-semibold rounded px-1 py-0.5 border border-[var(--nova-accent-color,#ff4e18)]/40'
-          }
-        >
-          {match}
-        </mark>
-        {highlightMatchedText(after, query, isActiveMessageMatch)}
-      </>
     );
   };
 
@@ -965,7 +936,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
                   }}
                   isMine
                 />
-                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5">
                   <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
@@ -977,7 +948,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
                   isMine
                   busy={false}
                 />
-                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-1.5">
                   <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
@@ -1010,7 +981,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
                 >
                   Оплатить
                 </button>
-                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-secondary)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-secondary)] mt-1.5">
                   <span>{formatMsgTime(msg)}</span>
                   {renderMessageStatus(msg)}
                 </div>
@@ -1059,7 +1030,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
                   />
                 </div>
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md nova-caption text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                  <span className="font-mono">{formatMsgTime(msg)}</span>
+                  <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 inline text-sky-400 stroke-[2.5]" />
                   ) : (
@@ -1091,7 +1062,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
                   onVote={onVotePoll}
                   onRetractVote={onRetractVote}
                 />
-                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2">
                   <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
@@ -1134,7 +1105,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
                     }
                   }}
                 />
-                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2">
                   <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
@@ -1146,7 +1117,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = React.memo(({
             ) : msg.location ? (
               <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[20px] rounded-br-[4px] p-3 max-w-full sm:max-w-sm shadow-xl ${theme.shadow}`}>
                 <LocationBubble location={msg.location} />
-                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2 font-mono">
+                <div className="flex items-center justify-end gap-1.5 nova-caption text-[var(--nova-text-secondary)] mt-2">
                   <span>{formatMsgTime(msg)}</span>
                   {msg.isRead ? (
                     <CheckCheck2 className="w-3.5 h-3.5 text-sky-400 stroke-[2.5]" />
@@ -1378,7 +1349,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="nova-caption text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
+                    <span className="nova-caption text-[var(--nova-text-secondary)]">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
@@ -1562,7 +1533,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                     </button>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="nova-caption text-[var(--nova-text-secondary)] font-mono">{formatMsgTime(msg)}</span>
+                    <span className="nova-caption text-[var(--nova-text-secondary)]">{formatMsgTime(msg)}</span>
                     {renderMessageStatus(msg)}
                   </div>
                 </div>
@@ -1604,7 +1575,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   isMine={false}
                   onOpen={msg.collectibleGift.status === 'unclaimed' && msg.collectibleGift.code ? () => void onOpenCollectibleGift(msg) : undefined}
                 />
-                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
@@ -1616,7 +1587,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   busy={false}
                   onOpen={() => void onOpenGift(msg)}
                 />
-                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
@@ -1648,7 +1619,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                 >
                   Оплатить
                 </button>
-                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-1.5">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
@@ -1679,7 +1650,7 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   />
                 </div>
                 <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md nova-caption text-[var(--nova-text-secondary)] mt-1 border border-[var(--nova-border-subtle)] shadow-md">
-                  <span className="font-mono">{formatMsgTime(msg)}</span>
+                  <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.poll ? (
@@ -1706,14 +1677,14 @@ rows={Math.min(3, Math.max(1, editingText.split('\n').length))}
                   onVote={onVotePoll}
                   onRetractVote={onRetractVote}
                 />
-                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>
             ) : msg.location ? (
               <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[20px] rounded-tl-[4px] p-3 max-w-full sm:max-w-sm shadow-xl shadow-black/40">
                 <LocationBubble location={msg.location} />
-                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2 font-mono">
+                <div className="flex items-center justify-end nova-caption text-[var(--nova-text-muted)] mt-2">
                   <span>{formatMsgTime(msg)}</span>
                 </div>
               </div>

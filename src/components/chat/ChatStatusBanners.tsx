@@ -63,7 +63,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
 <>
     {/* FLOATING IN-CHAT SEARCH MATCH NAVIGATOR */}
     {isSearchOpen && searchQuery.trim() && matchingMessages.length > 0 && (
-      <div className="mx-4 mb-2 z-20 flex items-center justify-between bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-2xl px-3.5 py-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-bottom-2 shrink-0">
+      <div className="mx-4 mb-2 z-20 flex items-center justify-between bg-[var(--nova-surface-raised)]/95 backdrop-blur-xl border border-[var(--nova-accent-color,#ff4e18)]/40 rounded-xl px-3.5 py-2 shadow-lg animate-in fade-in slide-in-from-bottom-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
             <Search className="w-3.5 h-3.5" />
@@ -117,7 +117,7 @@ export const ChatStatusBanners: React.FC<ChatStatusBannersProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleOpenForwardModal}
-            className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-white text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
           >
             <Forward className="w-3.5 h-3.5" />
             <span>{t('common.forward')}</span>

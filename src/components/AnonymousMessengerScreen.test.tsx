@@ -206,7 +206,7 @@ function stateWithContact(id: string) {
         relayId: 'relay-main',
         relayPublicKey: relayKeyPair.publicKey,
       },
-      contacts: [{ id, contact, messages: [] }],
+      contacts: [{ id, contact, messages: [] as { id: string; body: string; fromMe: boolean; createdAt: number; status?: 'queued' | 'sent' | 'error' }[] }],
     },
   };
 }
@@ -381,8 +381,8 @@ describe('AnonymousMessengerScreen', () => {
     const entry = stateWithContact('history-a').state.contacts[0];
     entry.contact.peerInvite.displayName = 'History Harry';
     entry.messages = [
-      { id: 'm1', body: 'hello', fromMe: false, createdAt: Date.now() },
-      { id: 'm2', body: 'hi', fromMe: true, createdAt: Date.now() },
+      { id: 'm1', body: 'hello', fromMe: false, createdAt: Date.now(), status: 'sent' },
+      { id: 'm2', body: 'hi', fromMe: true, createdAt: Date.now(), status: 'sent' },
     ];
     mocks.db.loadSetting.mockResolvedValue({
       settings: {
@@ -1018,7 +1018,7 @@ describe('AnonymousMessengerScreen', () => {
             peerInvite: { queueId: 'q_00000000000000000000000000000002', signingKey },
             createdAt: Date.now(),
           },
-          messages: [],
+          messages: [] as { id: string; body: string; fromMe: boolean; createdAt: number; status?: 'queued' | 'sent' | 'error' }[],
         },
       ],
     };

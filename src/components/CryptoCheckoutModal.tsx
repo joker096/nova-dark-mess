@@ -73,7 +73,7 @@ export const CryptoCheckoutModal: React.FC<CryptoCheckoutModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="crypto-checkout-title"
-        className="bg-[#151621] border border-white/10 rounded-3xl w-full max-w-md text-white shadow-2xl flex flex-col max-h-[85vh] overflow-hidden animate-in slide-in-from-bottom-3 duration-250"
+        className="bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl w-full max-w-md text-[var(--nova-text-primary)] shadow-lg flex flex-col max-h-[85vh] overflow-hidden animate-in slide-in-from-bottom-3 duration-250"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/5 pb-3 shrink-0 p-4">

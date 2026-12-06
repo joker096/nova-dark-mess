@@ -13,9 +13,9 @@ export const NovaSecureInput = forwardRef<HTMLInputElement, SecureInputProps>(
       <input
         ref={ref}
         autoComplete={autoComplete ?? secureAttrs.autoComplete}
-        autoCorrect={autoCorrect ?? secureAttrs.autoCorrect}
-        autoCapitalize={autoCapitalize ?? secureAttrs.autoCapitalize}
-        spellCheck={spellCheck ?? secureAttrs.spellCheck}
+        autoCorrect={autoCorrect === undefined ? secureAttrs.autoCorrect : autoCorrect}
+        autoCapitalize={autoCapitalize === undefined ? secureAttrs.autoCapitalize : autoCapitalize}
+        spellCheck={spellCheck === undefined ? secureAttrs.spellCheck : spellCheck}
         inputMode={inputMode ?? secureAttrs.inputMode}
         enterKeyHint={enterKeyHint ?? secureAttrs.enterKeyHint}
         {...props}
@@ -39,9 +39,9 @@ export const NovaSecureTextarea = forwardRef<HTMLTextAreaElement, SecureTextarea
       <textarea
         ref={ref}
         autoComplete={autoComplete ?? secureAttrs.autoComplete}
-        autoCorrect={autoCorrect ?? secureAttrs.autoCorrect}
-        autoCapitalize={autoCapitalize ?? secureAttrs.autoCapitalize}
-        spellCheck={spellCheck ?? secureAttrs.spellCheck}
+        autoCorrect={autoCorrect === undefined ? secureAttrs.autoCorrect : autoCorrect}
+        autoCapitalize={autoCapitalize === undefined ? secureAttrs.autoCapitalize : autoCapitalize}
+        spellCheck={spellCheck === undefined ? secureAttrs.spellCheck : spellCheck}
         {...props}
       />
     );
@@ -50,12 +50,19 @@ export const NovaSecureTextarea = forwardRef<HTMLTextAreaElement, SecureTextarea
 
 NovaSecureTextarea.displayName = 'NovaSecureTextarea';
 
-function getSecureAttributes(type: SecureInputProps['secureType']): Record<string, string> {
+function getSecureAttributes(type: SecureInputProps['secureType']): {
+  autoComplete: HTMLInputElement['autocomplete'];
+  autoCorrect: 'on' | 'off';
+  autoCapitalize: 'on' | 'off' | 'none' | 'sentences' | 'words' | 'characters';
+  spellCheck: boolean;
+  inputMode?: 'none' | 'text' | 'tel' | 'url' | 'email' | 'numeric' | 'decimal' | 'search';
+  enterKeyHint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
+} {
   const base = {
     autoComplete: 'off',
     autoCorrect: 'off',
     autoCapitalize: 'off',
-    spellCheck: 'false',
+    spellCheck: false,
   };
 
   switch (type) {
@@ -85,12 +92,17 @@ function getSecureAttributes(type: SecureInputProps['secureType']): Record<strin
   }
 }
 
-function getSecureTextareaAttributes(type: SecureTextareaProps['secureType']): Record<string, string> {
+function getSecureTextareaAttributes(type: SecureTextareaProps['secureType']): {
+  autoComplete: HTMLTextAreaElement['autocomplete'];
+  autoCorrect: 'on' | 'off';
+  autoCapitalize: 'on' | 'off' | 'none' | 'sentences' | 'words' | 'characters';
+  spellCheck: boolean;
+} {
   const base = {
     autoComplete: 'off',
     autoCorrect: 'off',
     autoCapitalize: 'off',
-    spellCheck: 'false',
+    spellCheck: false,
   };
 
   return base;

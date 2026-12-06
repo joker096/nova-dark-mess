@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight, IconZoomOut as ZoomOut, IconZoomIn as ZoomIn, IconDownload as Download, IconX as X } from '@tabler/icons-react';
 
-import { isVideoMediaUrl } from '../../components/ChatScreen';
+import { isVideoMediaUrl } from '../../lib/ui/mediaUtils';
 import { TFunction } from 'i18next';
 
 interface MediaLightboxProps {
@@ -70,7 +70,7 @@ export function MediaLightbox({
               </button>
             )}
             {isVideoMediaUrl(currentImage) ? (
-              <div className="relative max-h-[80vh] max-w-[90vw] rounded-xl overflow-hidden bg-black border border-white/10 shadow-2xl shadow-black/60">
+              <div className="relative max-h-[80vh] max-w-[90vw] rounded-xl overflow-hidden bg-black border border-white/10 shadow-lg shadow-black/40">
                 <video
                   src={currentImage}
                   controls

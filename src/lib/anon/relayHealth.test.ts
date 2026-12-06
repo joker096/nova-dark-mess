@@ -8,7 +8,7 @@ import {
 
 describe('relay failure tracking', () => {
   it('only gives up on a relay after repeated failures', () => {
-    let map = {};
+    let map: Record<string, { failures: number }> = {};
     for (let i = 1; i < FAILOVER_AFTER_FAILURES; i++) {
       map = noteRelayFailure(map, 'https://r1.example');
       expect(shouldFailoverRelay(map, 'https://r1.example')).toBe(false);
@@ -26,7 +26,7 @@ describe('relay failure tracking', () => {
   });
 
   it('stops counting once a relay is already marked unusable', () => {
-    let map = {};
+    let map: Record<string, { failures: number }> = {};
     for (let i = 0; i < FAILOVER_AFTER_FAILURES + 5; i++) {
       map = noteRelayFailure(map, 'https://r1.example');
     }

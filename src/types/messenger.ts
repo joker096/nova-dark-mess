@@ -267,6 +267,17 @@ export interface LocationData {
 
 export type GiftPlanId = 'premium' | 'premium_30' | 'premium_90' | 'premium_365';
 
+export type RepeatFrequency = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export interface ScheduledMessageItem {
+  id: string;
+  text?: string;
+  voiceNote?: VoiceNoteData;
+  targetTimestamp: number;
+  formattedTime: string;
+  repeat?: RepeatFrequency;
+}
+
 export interface GiftData {
   /** One-time NOVA-GIFT code. Cleared once the gift is claimed. */
   code?: string;

@@ -242,8 +242,8 @@ export const AIAssistant = forwardRef<AIAssistantHandle, AIAssistantProps>(
     if (!isOpen) return null;
 
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm" onClick={() => setIsOpen(false)}>
-        <div className="w-full max-w-2xl max-h-[90vh] bg-[var(--nova-surface)]/98 backdrop-blur-xl border border-[var(--nova-border-color)] rounded-2xl shadow-2xl overflow-hidden animate-in slide-in-from-bottom-2 duration-200" onClick={(e) => e.stopPropagation()}>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--nova-surface-overlay)] backdrop-blur-sm" onClick={() => setIsOpen(false)}>
+        <div className="w-full max-w-2xl max-h-[90vh] bg-[var(--nova-surface)]/98 backdrop-blur-xl border border-[var(--nova-border-color)] rounded-xl shadow-lg overflow-hidden animate-in slide-in-from-bottom-2 duration-200" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between p-4 border-b border-[var(--nova-border-color)]">
             <div className="flex items-center gap-3">
               <div className="${TOUCH_TARGET.base} rounded-xl bg-[var(--nova-accent-color)]/20 flex items-center justify-center shrink-0">

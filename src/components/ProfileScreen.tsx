@@ -730,28 +730,26 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* Avatar & Profile Hero */}
       <div className="flex flex-col items-center pt-2 pb-5 px-5">
         <div className="relative mb-3">
-          <div className="w-24 h-24 rounded-full overflow-hidden p-1 bg-gradient-to-tr from-[var(--nova-surface-high)] via-[var(--nova-surface-high)] to-[var(--nova-accent-color)]/40 shadow-xl shadow-black/80">
+          <button
+            type="button"
+            onClick={() => setAvatarLightboxOpen(true)}
+            className="w-24 h-24 rounded-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+            aria-label={t('profile.viewAvatar', { defaultValue: 'View profile photo' })}
+          >
             {avatar && !avatarLoadFailed ? (
-              <button
-                type="button"
-                onClick={() => setAvatarLightboxOpen(true)}
-                className="w-full h-full rounded-full object-cover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
-                aria-label={t('profile.viewAvatar', { defaultValue: 'View profile photo' })}
-              >
-                <LazyMedia
-                  src={avatar}
-                  alt={profile.name}
-                  className="w-full h-full rounded-full object-cover"
-                  eager
-                  onError={() => setAvatarLoadFailed(true)}
-                />
-              </button>
+              <LazyMedia
+                src={avatar}
+                alt={profile.name}
+                className="w-full h-full rounded-full object-cover"
+                eager
+                onError={() => setAvatarLoadFailed(true)}
+              />
             ) : (
               <div className="w-full h-full rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center font-bold text-2xl text-[var(--nova-on-accent)]">
                 {initials}
               </div>
             )}
-          </div>
+          </button>
           {isOwnProfile && (
             <>
               <input

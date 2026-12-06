@@ -3,12 +3,13 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import {IconLoader2 as Loader2} from '@tabler/icons-react';
 import { useShortcutLabel } from '../../hooks/useShortcuts';
 import { formatCount } from './formatCount';
-import { haptics } from './haptics';
+import { haptics, HapticPattern } from './haptics';
 import { TOUCH_TARGET, ICON_SIZE, TRANSITION } from './designTokens';
 import { Ripple } from './Ripple';
 
 export type IconButtonSize = 32 | 36 | 44;
-export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger';
+export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'danger' | 'solid';
+export type HapticType = keyof HapticPattern;
 
 export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   /** Required: icon-only buttons must be announced. */
@@ -28,7 +29,7 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
   /** Renders the shortcut text next to the icon (wide layouts only). */
   showShortcut?: boolean;
   /** Haptic feedback type on press. Default: 'light' */
-  haptic?: keyof typeof haptics;
+  haptic?: HapticType;
 }
 
 const SIZES: Record<IconButtonSize, string> = {
@@ -58,6 +59,8 @@ const VARIANTS: Record<IconButtonVariant, string> = {
     'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30 hover:brightness-110',
   danger:
     'bg-transparent text-[var(--nova-danger)] hover:text-[var(--nova-danger)] hover:bg-[var(--nova-danger-soft)]',
+  solid:
+    'bg-[var(--nova-text-primary)] text-[var(--nova-text-on-primary)] hover:bg-[var(--nova-text-primary)]/90',
 };
 
 // Transition for all variants
@@ -88,7 +91,8 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
 
   const handlePress = () => {
     if (!isDisabled) {
-      haptics[haptic]?.();
+      const hapticFn = haptics[haptic as HapticType];
+      hapticFn?.();
     }
   };
 
@@ -105,7 +109,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       onMouseDown={handlePress}
       onTouchStart={handlePress}
       className={[
-        'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full',
+        'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg',
         'cursor-pointer active:scale-95',
         TRANSITION.colors,
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]',

@@ -269,7 +269,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
             onClick={handleCloseSearch}
           />
 
-          <div className="flex-1 bg-[var(--nova-surface-raised)]/80 border border-[var(--nova-border-subtle)] focus-within:border-[var(--nova-accent-color)] rounded-full px-3 py-1.5 flex items-center gap-1.5 min-w-0 relative transition-colors">
+          <div className="flex-1 bg-[var(--nova-surface-raised)]/60 focus-within:bg-[var(--nova-surface-raised)]/80 rounded-lg px-3 py-1.5 flex items-center gap-1.5 min-w-0 relative transition-colors duration-200">
             <Search className="w-4 h-4 text-[var(--nova-text-muted)] shrink-0 pointer-events-none" />
             <input
               ref={searchInputRef}
@@ -312,7 +312,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
 
             {/* Match counter badge */}
             {searchQuery.trim() && (
-              <span className="nova-caption font-mono px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] shrink-0 font-semibold whitespace-nowrap">
+              <span className="nova-caption px-1.5 py-0.5 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] shrink-0 font-semibold whitespace-nowrap">
                 {matchingMessages.length > 0
                   ? `${activeMatchIndex + 1}/${matchingMessages.length}`
                   : '0/0'}
@@ -382,7 +382,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
               <button
                 type="button"
                 onClick={onOpenProfile}
-                className={`relative rounded-full transition-all duration-200 cursor-pointer active:scale-95 shrink-0 ${COMPOSER_BUTTON.base}`}
+                className={`relative rounded-lg transition-all duration-200 cursor-pointer active:scale-95 shrink-0 ${COMPOSER_BUTTON.base}`}
                 aria-label={t('common.profile')}
               >
                 <Avatar src={profile.avatar} name={profile.name} size={40} />
@@ -491,7 +491,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = React.memo(({
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
                   <span>{t('chat.tabGallery')}</span>
-                  <span className="nova-caption opacity-80 font-mono">({sharedMediaCount})</span>
+                  <span className="nova-caption opacity-80">({sharedMediaCount})</span>
                 </button>
               </div>
             </div>

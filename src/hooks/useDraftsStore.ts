@@ -1,4 +1,5 @@
 import { useStateStoreWithApi, getStore } from '@/lib/state';
+import type { ChatHistoryState } from '@/lib/state';
 import { useCallback, useMemo } from 'react';
 
 const DRAFT_EVENT = 'nova:draft:change';
@@ -15,9 +16,9 @@ export function useDraftsStore(): UseDraftsStoreReturn {
   // Get the chatHistory store from registry
   const chatHistoryStore = getStore('chatHistory');
   
-  const [state, storeApi] = useStateStoreWithApi(
-    chatHistoryStore || { 
-      getState: () => ({ drafts: new Map<string, string>() }), 
+  const [state, storeApi] = useStateStoreWithApi<ChatHistoryState>(
+    (chatHistoryStore as any) || { 
+      getState: () => ({ messages: new Map(), drafts: new Map<string, string>(), unreadCounts: new Map(), pinnedMessages: new Map(), lastReadTimestamp: new Map(), hiddenChatIds: new Set() }), 
       setState: () => {}, 
       subscribe: () => () => {} 
     },

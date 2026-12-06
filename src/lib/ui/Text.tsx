@@ -7,7 +7,7 @@ type PolymorphicComponentProps<C extends ElementType, Props = {}> = Props & {
 
 type PolymorphicRef<C extends ElementType> = React.ComponentPropsWithRef<C>['ref'];
 
-interface TextBaseProps extends PolymorphicComponentProps<'span', {}> {
+export interface TextBaseProps extends PolymorphicComponentProps<'span', {}> {
   weight?: 'normal' | 'medium' | 'semibold' | 'bold';
   color?: 'primary' | 'secondary' | 'muted' | 'accent' | 'success' | 'warning' | 'danger' | 'inherit';
   align?: 'left' | 'center' | 'right';

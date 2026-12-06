@@ -15,7 +15,8 @@ const onEndCall = vi.fn();
 function findAncestor(el: Element | null, tokens: string[]): HTMLElement | null {
   let node: Element | null = el;
   while (node && node !== document.documentElement) {
-    if (node.classList && tokens.every((t) => node.classList.contains(t))) {
+    const classList = node.classList;
+    if (classList && tokens.every((t) => classList.contains(t))) {
       return node as HTMLElement;
     }
     node = node.parentElement;

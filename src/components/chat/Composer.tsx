@@ -123,7 +123,7 @@ export const Composer: React.FC<ComposerProps> = ({
   // Send options menu portal
   const sendOptionsMenu = showSendOptions && sendButtonRef.current && createPortal(
 <div
-      className="fixed z-[80] bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-2xl px-1 py-1.5 shadow-xl shadow-black/80 animate-in fade-in-10 zoom-in-95 duration-150 min-w-[180px]"
+      className="fixed z-[80] bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-xl px-1 py-1.5 shadow-lg animate-in fade-in-10 zoom-in-95 duration-150 min-w-[180px]"
       style={{
         bottom: sendButtonRef.current.getBoundingClientRect().bottom + 8,
         left: sendButtonRef.current.getBoundingClientRect().left - 160,
@@ -213,7 +213,7 @@ export const Composer: React.FC<ComposerProps> = ({
           <button
             type="button"
             onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] active:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-weak)] active:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
             aria-label={t('chat.emoji')}
           >
             <MoodSmile className="w-5 h-5" />
@@ -232,7 +232,7 @@ export const Composer: React.FC<ComposerProps> = ({
               onContextMenu={handleSendContextMenu}
               onMouseDown={handleSendMouseDown}
               disabled={disabled}
-              className={`${COMPOSER_BUTTON.send} rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50`}
+              className={`${COMPOSER_BUTTON.send} rounded-lg bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] hover:opacity-90 active:brightness-95 transition cursor-pointer disabled:opacity-50`}
               aria-label={t('chat.send')}
               aria-haspopup="menu"
               aria-expanded={showSendOptions}
@@ -250,7 +250,7 @@ export const Composer: React.FC<ComposerProps> = ({
             onTouchStart={onVoiceStart}
             onTouchEnd={onVoiceEnd}
             disabled={disabled || isRecording}
-            className={`${COMPOSER_BUTTON.secondary} rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50`}
+            className={`${COMPOSER_BUTTON.secondary} rounded-lg bg-[var(--nova-overlay-weak)] text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/20 active:bg-[var(--nova-accent-color)]/30 transition cursor-pointer disabled:opacity-50`}
             aria-label={t('chat.voiceMessage')}
           >
             <MicIcon className="w-5 h-5" />

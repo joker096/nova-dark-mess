@@ -21,6 +21,7 @@ import {
   Typography} from './lib/ui';
 import { useFocusVisible } from './lib/accessibility';
 import { TOUCH_TARGET, ICON_SIZE } from './lib/ui/designTokens';
+import { initPrefetching } from './lib/network';
 import { ChannelListPanel } from './components/ChannelListPanel';
 import { LazyMedia } from './components/LazyMedia';
 import { JoinRequestNotice, type JoinRequestNoticeData } from './components/JoinRequestNotice';
@@ -36,6 +37,20 @@ import SkipLink from './components/SkipLink';
 import { DoodleBackground } from './components/DoodleBackground';
 import type { WallpaperId } from './data/wallpapers';
 import { useSettings } from './context/SettingsContext';
+
+// Extracted components for better code splitting and maintainability
+import { ScreenFallback } from './components/ui/ScreenFallback';
+import { PanelErrorBoundary } from './components/ui/PanelErrorBoundary';
+import { UserAvatarButton } from './components/ui/UserAvatarButton';
+import { DesktopNavigationRail } from './components/layout/DesktopNavigationRail';
+import { DesktopLeftColumn } from './components/layout/DesktopLeftColumn';
+import { DesktopMainContent } from './components/layout/DesktopMainContent';
+import { DesktopScreenRenderer } from './components/layout/DesktopScreenRenderer';
+import { MobileScreenRenderer } from './components/layout/MobileScreenRenderer';
+import { MobileView } from './components/layout/MobileView';
+import { PendingInviteDialog } from './components/dialogs/PendingInviteDialog';
+import { SettingsModalWrapper } from './components/dialogs/SettingsModalWrapper';
+import { PremiumCheckoutModal } from './components/dialogs/PremiumCheckoutModal';
 
 // ChatScreen and ChatsScreen are the two heaviest entry points; load them on
 // demand so the initial bundle stays small. MeshMap, Settings, Profile and
@@ -84,39 +99,6 @@ const CryptoCheckoutModal = lazy(() =>
   import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
 );
 
-const ScreenFallback: React.FC = () => <ScreenSkeleton />;
-
-/** Keeps a crashing lazy panel from unmounting the whole app. */
-class PanelErrorBoundary extends React.Component<
-  { name: string; children: React.ReactNode },
-  { error: Error | null }
-> {
-  state = { error: null as Error | null };
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
-    logger.error(error, { panel: this.props.name, componentStack: info.componentStack });
-  }
-  render() {
-    if (this.state.error) {
-      return (
-        <div
-          role="alert"
-          data-testid={`${this.props.name}-error`}
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 p-6 text-left"
-        >
-          <pre className="max-h-full max-w-2xl overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--nova-surface)] p-4 text-xs text-red-400">
-            {this.props.name}: {this.state.error.message}
-            {'\n'}
-            {this.state.error.stack}
-          </pre>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
 import { useLanguage } from './context/LanguageContext';
 import { useAccount } from './hooks/useAccount';
 import { ACTIVE_ACCOUNT_CHANGED_EVENT } from './lib/account/multiAccount';
@@ -133,6 +115,7 @@ import type { TransportBackend } from './lib/network/TransportManager';
 import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
 import { useChannelGrantDaemon } from './hooks/useChannelGrantDaemon';
+import { useUnreadCounters } from './hooks/useUnreadCounters';
 import { KYIV_CHANNEL_ID } from './lib/social/store';
 import {
   ACCENT_COLORS,
@@ -480,12 +463,19 @@ export default function App() {
   }, [identity?.fingerprint]);
 
   useEffect(() => {
-    applyAppTheme(readAppTheme());
+    // Use SettingsContext state as single source of truth for theme
+    const theme = settingsState?.app?.appTheme || readAppTheme();
+    applyAppTheme(theme);
     applyFontSize(readFontSize());
     const saved = settingsState?.app?.accentColor || ACCENT_COLORS.default;
     applyAccentColor(saved);
     applyContactOverrides();
   }, [settingsState]);
+
+  // Initialize prefetching based on current route
+  useEffect(() => {
+    initPrefetching(window.location.pathname);
+  }, []);
 
   // Follow a switch to another local account. The active profile (history,
   // drafts, encryption journal, folders) is read from localStorage on read, so
@@ -891,6 +881,7 @@ return () => {
     channels,
     posts,
     now,
+    onBack: goBack,
     onCreateChannel: handleCreateChannel,
     onSelectChannel: setActiveChannelId,
     onDeleteChannel: handleDeleteChannel,
@@ -928,118 +919,6 @@ return () => {
   const desktopScreenSlot: ScreenId = currentScreen === 'chats' ? 'chat' : currentScreen;
   const desktopScreenSlots = useSeenScreens<ScreenId>(desktopScreenSlot, ['chat']);
 
-  const renderDesktopScreen = (screen: ScreenId) => {
-    switch (screen) {
-      case 'channel':
-        return (
-          <ChannelScreen
-            key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
-            {...channelScreenProps}
-            onBack={goBack}
-          />
-        );
-      case 'profile':
-        return (
-          <ProfileScreen
-            profileId={activeProfileId ?? account.id}
-            onBack={goBack}
-            onOpenChat={() => navigate('chat')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-          />
-        );
-      case 'analytics':
-        return <AnalyticsScreen onBack={goBack} />;
-      case 'sites':
-        return <SitesScreen onBack={goBack} />;
-      case 'mesh-map':
-        return (
-          <div className="w-full h-full p-4 flex-col gap-2">
-            <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--nova-border-color)] shrink-0">
-              <NovaIconButton
-                label={t('common.back')}
-                icon={<ArrowLeft />}
-                size={32}
-                variant="subtle"
-                onClick={goBack}
-              />
-              <MapPin className="w-5 h-5 shrink-0 text-[var(--nova-accent-color)]" />
-            </div>
-            <MeshMapScreen
-              nodes={liveMesh.nodes}
-              links={liveMesh.links}
-            />
-          </div>
-        );
-      case 'anonymous':
-        return (
-          <AnonymousMessengerScreen
-            onBack={goBack}
-            initialInvite={pendingContactInvite}
-            onInviteConsumed={() => setPendingContactInvite(null)}
-          />
-        );
-      case 'contacts':
-        return (
-          <AnonymousMessengerScreen
-            onBack={goBack}
-            initialInvite={pendingContactInvite}
-            onInviteConsumed={() => setPendingContactInvite(null)}
-          />
-        );
-      case 'saved':
-        return (
-          <SavedMessagesScreen
-            onBack={goBack}
-            onOpenChat={(chatId) => {
-              goBack();
-              navigate('chat', { chatId });
-            }}
-          />
-        );
-      case 'rewards':
-        return (
-          <RewardsScreen
-            onBack={goBack}
-          />
-        );
-      case 'documents':
-        return (
-          <DocumentsScreen
-            onBack={goBack}
-          />
-        );
-      case 'chat':
-      case 'chats':
-      default: {
-        const botId = botsEnabled && getBotSession().isBot(activeChatId) ? activeChatId : undefined;
-        const botCommands = botId
-          ? getBotSession().listBots().find((b) => b.manifest.id === botId)?.manifest.commands ?? []
-          : [];
-        return (
-          <ChatScreen
-            chatId={activeChatId}
-            onBack={goBack}
-            onOpenProfile={() => openProfile(activeChatId)}
-            botId={botId}
-            botCommands={botCommands}
-            getBotSession={botsEnabled ? getBotSession : undefined}
-            pendingBotStart={pendingBotStart}
-            onBotStartSent={() => setPendingBotStart(null)}
-            onBotCallback={handleBotCallback}
-            sharedCallSignaling={callSignaling}
-            pendingIncomingCall={pendingIncomingCall}
-            onPendingIncomingCallConsumed={() => setPendingIncomingCall(null)}
-            threadRootId={activeThreadRootId}
-            onThreadRootChange={setActiveThreadRootId}
-            onScrollToThreadMessage={(msgId) => {
-              window.dispatchEvent(new CustomEvent('nova:scrollToThreadMessage', { detail: { msgId } }));
-            }}
-          />
-        );
-      }
-    }
-  };
-
   // Mobile single-pane navigation. It follows the same keep-alive contract as
   // the desktop stage: a tab is mounted on its first visit and then shown or
   // hidden, so moving between tabs does not remount the screen underneath.
@@ -1057,159 +936,32 @@ return () => {
           ? 'contacts'
           : mobileScreen;
   const mobileScreenSlots = useSeenScreens<string>(mobileScreenSlot, ['chats']);
+  const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat' || currentScreen === 'anonymous';
+  const isDesktopChannelActive = currentScreen === 'channel';
+  const isDesktopContactsActive = currentScreen === 'contacts';
+  
+  const { getTotal: getTotalUnreadContacts } = useUnreadCounters();
+  
+  const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
+  const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
+  const totalUnreadContacts = getTotalUnreadContacts();
+  const totalUnread = totalUnreadChats + totalUnreadChannels + totalUnreadContacts;
 
-  const renderMobileScreen = (slot: string) => {
-    switch (slot) {
-      case 'channel-list':
-        return (
-          <ChannelListPanel
-            key="channel-list"
-            channels={channels}
-            activeChannelId={activeChannelId}
-            onSelectChannel={openChannel}
-            onCreateChannel={handleCreateChannel}
-            onTogglePopular={handleToggleChannelPopular}
-            onDeleteChannels={handleDeleteChannels}
-            onBack={goBack}
-          />
-        );
-      case 'channel':
-        return (
-          <ChannelScreen
-            key={`${activeChannelId}:${pendingCommentsPostId ?? ''}`}
-            {...channelScreenProps}
-            onBack={() => {
-              setMobileChannelListOpen(true);
-              goBack();
-            }}
-          />
-        );
-      case 'chats':
-        return (
-          <ChatsScreen
-            onSelectChat={(id) => {
-              navigate('chat', { chatId: id });
-            }}
-            onOpenChannel={openChannel}
-            onOpenAnonymous={() => navigate('anonymous')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenPremium={() => setIsPremiumOpen(true)}
-            activeChatId={activeChatId}
+  // Tauri tray integration for unread badge and native notifications
+  useTauriTray(() => totalUnread);
+  
+  // Native notifications for new messages
+  const { notifyNewMessage, notifyMention } = useNativeNotifications();
 
-            stories={stories}
-            channels={channels}
-            localFingerprint={identity?.fingerprint}
-            getBotSession={botsEnabled ? getBotSession : undefined}
-            now={now}
-            onCreateStory={createStory}
-            onDeleteStory={deleteStory}
-            onViewStory={viewStory}
-            onToggleStoryReaction={toggleStoryReaction}
-          />
-        );
-      case 'contacts':
-        return (
-          <AnonymousMessengerScreen
-            onBack={goBack}
-            initialInvite={pendingContactInvite}
-            onInviteConsumed={() => setPendingContactInvite(null)}
-          />
-        );
-      case 'chat': {
-        const botId = botsEnabled && getBotSession().isBot(activeChatId) ? activeChatId : undefined;
-        const botCommands = botId
-          ? getBotSession().listBots().find((b) => b.manifest.id === botId)?.manifest.commands ?? []
-          : [];
-        return (
-          <ChatScreen
-            chatId={activeChatId}
-            onBack={goBack}
-            onOpenProfile={() => openProfile(activeChatId)}
-            botId={botId}
-            botCommands={botCommands}
-            getBotSession={botsEnabled ? getBotSession : undefined}
-            pendingBotStart={pendingBotStart}
-            onBotStartSent={() => setPendingBotStart(null)}
-            onBotCallback={handleBotCallback}
-            sharedCallSignaling={callSignaling}
-            pendingIncomingCall={pendingIncomingCall}
-            onPendingIncomingCallConsumed={() => setPendingIncomingCall(null)}
-          />
-        );
+  // Sync unread counts from MOCK_CHATS to unread counters store
+  const { set: setUnreadCount } = useUnreadCounters();
+  useEffect(() => {
+    MOCK_CHATS.forEach((chat) => {
+      if (chat.type === 'direct' && chat.unreadCount) {
+        setUnreadCount(chat.id, chat.unreadCount);
       }
-      case 'profile':
-        return (
-          <ProfileScreen
-            profileId={activeProfileId ?? account.id}
-            onBack={goBack}
-            onOpenChat={() => navigate('chat')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-          />
-        );
-      case 'saved':
-        return (
-          <SavedMessagesScreen
-            onBack={goBack}
-            onOpenChat={(chatId) => {
-              goBack();
-              navigate('chat', { chatId });
-            }}
-          />
-        );
-      case 'analytics':
-        return <AnalyticsScreen onBack={goBack} />;
-      case 'sites':
-        return <SitesScreen onBack={goBack} />;
-      case 'mesh-map':
-        return (
-          <div className="flex h-full w-full flex-col bg-[var(--nova-canvas)]">
-            <header className="flex items-center gap-2 px-3 py-2 border-b border-[var(--nova-border-color)] shrink-0">
-              <NovaTooltip label={t('common.back')}>
-                <NovaIconButton
-                  label={t('common.back')}
-                  icon={<ArrowLeft />}
-                  size={44}
-                  variant="subtle"
-                  onClick={goBack}
-                />
-              </NovaTooltip>
-              <MapPin className="w-5 h-5 shrink-0 text-[var(--nova-accent-color)]" />
-            <Typography.Title size="md" className="min-w-0 truncate text-[var(--nova-text-primary)]">
-                {t('meshMap.title')}
-              </Typography.Title>
-            </header>
-            <div className="flex-1 min-h-0 p-3">
-              <MeshMapScreen
-                nodes={liveMesh.nodes}
-                links={liveMesh.links}
-              />
-            </div>
-          </div>
-        );
-      case 'anonymous':
-        return (
-          <AnonymousMessengerScreen
-            onBack={goBack}
-            initialInvite={pendingContactInvite}
-            onInviteConsumed={() => setPendingContactInvite(null)}
-          />
-        );
-      default:
-        return null;
-    }
-  };   const isDesktopChatActive = currentScreen === 'chats' || currentScreen === 'chat' || currentScreen === 'anonymous';
-   const isDesktopChannelActive = currentScreen === 'channel';
-   const isDesktopContactsActive = currentScreen === 'contacts';
-   const totalUnreadChats = MOCK_CHATS.reduce((acc, chat) => acc + (chat.unreadCount || 0), 0);
-   const totalUnreadChannels = channels.reduce((acc, channel) => acc + (channel.unreadCount || 0), 0);
-   const totalUnreadContacts = 0; // contacts don't have unread counts in current mock data
-   const totalUnread = totalUnreadChats + totalUnreadChannels + totalUnreadContacts;
-
-   // Tauri tray integration for unread badge and native notifications
-   useTauriTray(() => totalUnread);
-   
-   // Native notifications for new messages
-   const { notifyNewMessage, notifyMention } = useNativeNotifications();
+    });
+  }, [setUnreadCount, MOCK_CHATS]);
 
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.
@@ -1250,178 +1002,137 @@ return () => {
       {/* ======================================================== */}
 
       {/* Left Navigation Rail (Desktop Only) */}
-      <aside role="navigation" aria-label={t('common.mainNavigation')} className="hidden lg:flex w-[72px] shrink-0 bg-[var(--nova-surface)] border-r border-[var(--nova-border)] flex-col items-center justify-between py-4 z-30 select-none shadow-xl relative">
-        {/* Animated active indicator */}
-        <div
-          className="absolute left-0 top-0 w-full h-full pointer-events-none"
-          aria-hidden="true"
-        >
-          <div
-            className="absolute left-2 w-1 rounded-r-full bg-[var(--nova-accent-color)] transition-transform duration-300 ease-[var(--ease-spring)]"
-            style={{
-              top: [
-                isDesktopChatActive ? '4.5rem' : '',
-                isDesktopChannelActive ? '7.5rem' : '',
-                isDesktopContactsActive ? '13.5rem' : '',
-              ].find(Boolean) || '4.5rem',
-              height: '2.5rem',
-            }}
-          />
-        </div>
-        {/* Primary Navigation Icons */}
-        <div className="flex flex-col items-center gap-2.5 w-full px-2 relative z-10">
-          {/* Chats tab */}
-          <NovaTooltip label={t('common.chats')}>
-          <button
-            onClick={() => {
-              setActiveChatId('katie');
-              setCurrentScreen('chat');
-            }}
-              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-                isDesktopChatActive
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                  : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
-              }`}
-            title={t('common.chats')}
-            aria-label={t('common.chats')}
-          >
-            <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
-            {isDesktopChatActive && <span className="absolute inset-0 rounded-2xl bg-[var(--nova-accent-color)]/10" aria-hidden="true" />}
-            {totalUnreadChats > 0 && (
-              <NovaBadge value={totalUnreadChats} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
-            )}
-            {/* Active Pill Indicator on left edge */}
-            {isDesktopChatActive && (
-              <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-            )}
-          </button>
-          </NovaTooltip>
-
-          {/* Kyiv Channel tab */}
-          <NovaTooltip label={t('common.channels')}>
-          <button
-            onClick={() => openChannel()}
-              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-                isDesktopChannelActive
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                  : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
-              }`}
-            title={t('common.channels')}
-            aria-label={t('common.channels')}
-          >
-            <Radio className={`w-5 h-5 sm:w-6 sm:h-6 ${isDesktopChannelActive ? 'fill-[var(--nova-accent-color)]' : ''}`} />
-            {totalUnreadChannels > 0 && (
-              <NovaBadge value={totalUnreadChannels} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
-            )}
-            {isDesktopChannelActive && (
-              <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-            )}
-          </button>
-          </NovaTooltip>
-
-          {/* Folders tab */}
-          <button
-            onClick={() => foldersRef.current?.openFolderModal()}
-            className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]`}
-            title={t('folders')}
-            aria-label={t('folders')}
-          >
-            <Folder className="w-5 h-5 sm:w-6 sm:h-6" />
-          </button>
-        </div>
-
-          {/* Contacts tab */}
-          <NovaTooltip label={t('common.contacts')}>
-          <button
-            onClick={() => navigate('contacts')}
-              className={`${TOUCH_TARGET.base} rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer relative group ${
-                isDesktopContactsActive
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
-                  : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-surface-raised)]'
-              }`}
-            title={t('common.contacts')}
-            aria-label={t('common.contacts')}
-          >
-            <Users className={`w-5 h-5 sm:w-6 sm:h-6 ${isDesktopContactsActive ? 'fill-[var(--nova-text-on-accent)]' : ''}`} />
-            {totalUnreadContacts > 0 && (
-              <NovaBadge value={totalUnreadContacts} max={99} variant="danger" className="absolute -top-0.5 -right-0.5" />
-            )}
-            {isDesktopContactsActive && (
-              <span className="absolute -left-2 w-1 h-5 rounded-r-full bg-[var(--nova-accent-color)]" />
-            )}
-          </button>
-          </NovaTooltip>
-        <div className="flex flex-col items-center gap-2">
-          {/* Settings Trigger (language switch moved into Settings) */}
-          <button
-            onClick={() => setIsSettingsOpen(true)}
-            className={`${TOUCH_TARGET.base} rounded-2xl text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color)] hover:bg-[var(--nova-surface-raised)] flex items-center justify-center transition cursor-pointer active:bg-[var(--nova-overlay-strong)]`}
-            title={t('settings.title')}
-            aria-label={t('settings.title')}
-          >
-            <Settings className="w-5 h-5 sm:w-6 sm:h-6" />
-          </button>
-
-          {/* User Avatar with Status indicator */}
-          <button
-            onClick={() => openProfile(account.id)}
-            className="${TOUCH_TARGET.base} rounded-full border border-[var(--nova-border-strong)] overflow-hidden relative cursor-pointer active:scale-95 transition hover:ring-2 hover:ring-[var(--nova-accent-color)]/60 group"
-            title={`${account.displayName} (Online)`}
-            aria-label={`${account.displayName} (Online)`}
-          >
-            {account.avatar && !avatarLoadFailed && (
-              <LazyMedia
-                src={account.avatar}
-                alt={account.displayName}
-                eager
-                className="w-full h-full object-cover"
-                onError={() => {
-                  setAvatarLoadFailed(true);
-                }}
-              />
-            )}
-            {(!account.avatar || avatarLoadFailed) && (
-              <div className="w-full h-full bg-[var(--nova-accent-color)] text-[var(--nova-text-on-accent)] font-bold text-xs flex items-center justify-center">
-                {account.displayName.slice(0, 2).toUpperCase()}
-              </div>
-            )}
-            {premium && (
-              <span
-                data-testid="premium-crown"
-                aria-label={t('premium.active')}
-                title={t('premium.active')}
-                className="absolute top-1 right-1 text-amber-300 drop-shadow"
-              >
-                <Crown className="w-3 h-3" />
-              </span>
-            )}
-            {/* Online Green Beacon */}
-            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[var(--nova-online)] ring-2 ring-[var(--nova-surface)]" />
-          </button>
-        </div>
-      </aside>
+      <DesktopNavigationRail
+        isDesktopChatActive={isDesktopChatActive}
+        isDesktopChannelActive={isDesktopChannelActive}
+        isDesktopContactsActive={isDesktopContactsActive}
+        totalUnreadChats={totalUnreadChats}
+        totalUnreadChannels={totalUnreadChannels}
+        totalUnreadContacts={totalUnreadContacts}
+        account={account}
+        premium={premium}
+        avatarLoadFailed={avatarLoadFailed}
+        setAvatarLoadFailed={setAvatarLoadFailed}
+        foldersRef={foldersRef}
+        onChatClick={() => {
+          setActiveChatId('katie');
+          setCurrentScreen('chat');
+        }}
+        onChannelClick={openChannel}
+        onFoldersClick={() => foldersRef.current?.openFolderModal()}
+        onContactsClick={() => navigate('contacts')}
+        onSettingsClick={() => setIsSettingsOpen(true)}
+        onProfileClick={() => openProfile(account.id)}
+        t={t}
+      />
 
       {/* Left Column (Desktop Only) */}
-      <section className="hidden lg:flex w-[380px] xl:w-[410px] shrink-0 border-r border-[var(--nova-border-color)] bg-[var(--nova-canvas)] h-full flex-col overflow-hidden relative">
-        {/* ChatsScreen stays mounted so the Folders button in the rail always
-            has a live ref (it used to go dead on the Channels screen). Wrapped
-            in Suspense because ChatsScreen is lazy; without a boundary an
-            async-chunk suspend unmounts the whole app tree and leaves a blank
-            screen. */}
-        <Suspense fallback={<ScreenFallback />}>
-          <ChatsScreen
-            ref={foldersRef}
-            onSelectChat={(id) => {
-              navigate('chat', { chatId: id });
-            }}
-            onOpenChannel={openChannel}
-            onOpenAnonymous={() => navigate('anonymous')}
-            onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenPremium={() => setIsPremiumOpen(true)}
-            activeChatId={activeChatId}
+      <DesktopLeftColumn
+        foldersRef={foldersRef}
+        isDesktopChannelActive={isDesktopChannelActive}
+        activeChatId={activeChatId}
+        navigate={navigate}
+        openChannel={openChannel}
+        setIsSettingsOpen={setIsSettingsOpen}
+        setIsPremiumOpen={setIsPremiumOpen}
+        stories={stories}
+        channels={channels}
+        localFingerprint={identity?.fingerprint}
+        getBotSession={botsEnabled ? getBotSession : undefined}
+        now={now}
+        onCreateStory={createStory}
+        onDeleteStory={deleteStory}
+        onViewStory={viewStory}
+        onToggleStoryReaction={toggleStoryReaction}
+        handleCreateChannel={handleCreateChannel}
+        handleToggleChannelPopular={handleToggleChannelPopular}
+        handleDeleteChannels={handleDeleteChannels}
+      />
 
-            stories={stories}
+      {/* Right Main Content Stage (Desktop Only) */}
+      <DesktopMainContent
+        desktopScreenSlots={desktopScreenSlots}
+        desktopScreenSlot={desktopScreenSlot}
+        activeThreadRootId={activeThreadRootId}
+        currentScreen={currentScreen}
+        activeChatId={activeChatId}
+        account={account}
+        renderScreen={(screen) => (
+          <DesktopScreenRenderer
+            screen={screen}
+            activeChannelId={activeChannelId}
+            pendingCommentsPostId={pendingCommentsPostId}
+            channelScreenProps={channelScreenProps}
+            activeProfileId={activeProfileId}
+            account={account}
+            liveMesh={liveMesh}
+            pendingContactInvite={pendingContactInvite}
+            setPendingContactInvite={setPendingContactInvite}
+            botsEnabled={botsEnabled}
+            getBotSession={getBotSession}
+            activeChatId={activeChatId}
+            pendingBotStart={pendingBotStart}
+            setPendingBotStart={setPendingBotStart}
+            handleBotCallback={handleBotCallback}
+            callSignaling={callSignaling}
+            pendingIncomingCall={pendingIncomingCall}
+            setPendingIncomingCall={setPendingIncomingCall}
+            activeThreadRootId={activeThreadRootId}
+            setActiveThreadRootId={setActiveThreadRootId}
+            onBack={goBack}
+            navigate={navigate}
+            setIsSettingsOpen={setIsSettingsOpen}
+            t={t}
+          />
+        )}
+        onThreadClose={() => setActiveThreadRootId(null)}
+        onScrollToThreadMessage={(msgId) => {
+          window.dispatchEvent(new CustomEvent('nova:scrollToThreadMessage', { detail: { msgId } }));
+        }}
+      />
+
+      {/* Mobile View */}
+      <MobileView
+        mobileScreenSlots={mobileScreenSlots}
+        mobileScreenSlot={mobileScreenSlot}
+        mobileScreen={mobileScreen}
+        currentScreen={currentScreen}
+        activeBottomTab={activeBottomTab}
+        setActiveBottomTab={setActiveBottomTab}
+        mobileChannelListOpen={mobileChannelListOpen}
+        setMobileChannelListOpen={setMobileChannelListOpen}
+        navigate={navigate}
+        openChannel={openChannel}
+        openProfile={openProfile}
+        setIsSettingsOpen={setIsSettingsOpen}
+        account={account}
+        totalUnreadChats={totalUnreadChats}
+        totalUnreadChannels={totalUnreadChannels}
+        botsEnabled={botsEnabled}
+        getBotSession={botsEnabled ? getBotSession : undefined}
+        pendingBotInstall={pendingBotInstall}
+        setPendingBotInstall={setPendingBotInstall}
+        pendingBotStart={pendingBotStart}
+        setPendingBotStart={setPendingBotStart}
+        navigateFn={navigate}
+        renderMobileScreen={(slot) => (
+          <MobileScreenRenderer
+            slot={slot}
             channels={channels}
+            activeChannelId={activeChannelId}
+            pendingCommentsPostId={pendingCommentsPostId}
+            channelScreenProps={channelScreenProps}
+            openChannel={openChannel}
+            handleCreateChannel={handleCreateChannel}
+            handleToggleChannelPopular={handleToggleChannelPopular}
+            handleDeleteChannels={handleDeleteChannels}
+            onBack={goBack}
+            navigate={navigate}
+            setIsSettingsOpen={setIsSettingsOpen}
+            setIsPremiumOpen={setIsPremiumOpen}
+            setMobileChannelListOpen={setMobileChannelListOpen}
+            activeChatId={activeChatId}
+            stories={stories}
             localFingerprint={identity?.fingerprint}
             getBotSession={botsEnabled ? getBotSession : undefined}
             now={now}
@@ -1429,126 +1140,26 @@ return () => {
             onDeleteStory={deleteStory}
             onViewStory={viewStory}
             onToggleStoryReaction={toggleStoryReaction}
+            pendingContactInvite={pendingContactInvite}
+            setPendingContactInvite={setPendingContactInvite}
+            botsEnabled={botsEnabled}
+            getBotSessionFn={getBotSession}
+            activeProfileId={activeProfileId}
+            account={account}
+            pendingBotStart={pendingBotStart}
+            setPendingBotStart={setPendingBotStart}
+            handleBotCallback={handleBotCallback}
+            callSignaling={callSignaling}
+            pendingIncomingCall={pendingIncomingCall}
+            setPendingIncomingCall={setPendingIncomingCall}
+            liveMesh={liveMesh}
+            t={t}
           />
-        </Suspense>
-        {isDesktopChannelActive && (
-          <div className="absolute inset-0 z-20 flex flex-col bg-[#0c0d11]">
-            <ChannelListPanel
-              channels={channels}
-              activeChannelId={activeChannelId}
-              onSelectChannel={openChannel}
-              onCreateChannel={handleCreateChannel}
-              onTogglePopular={handleToggleChannelPopular}
-              onDeleteChannels={handleDeleteChannels}
-            />
-          </div>
         )}
-      </section>
-
-      {/* Right Main Content Stage (Desktop Only) */}
-      <main id="main-content" tabIndex={-1} className="hidden lg:flex flex-1 min-w-0 h-full overflow-hidden bg-transparent flex-col relative">
-        <Suspense fallback={<ScreenFallback />}>
-          {desktopScreenSlots.map((screen) => (
-            <KeepAlive
-              key={screen}
-              active={screen === desktopScreenSlot}
-              className="w-full h-full min-h-0 flex flex-col"
-              animation={screen === desktopScreenSlot ? 'enter' : 'none'}
-            >
-              {renderDesktopScreen(screen)}
-            </KeepAlive>
-          ))}
-        </Suspense>
-      </main>
-
-      {/* Thread Sidebar (Desktop Only) - appears when thread is open in chat */}
-      {(currentScreen === 'chat' || currentScreen === 'chats') && activeThreadRootId && (
-        <ThreadSidebar
-          threadRootId={activeThreadRootId}
-          chatId={activeChatId}
-          onClose={() => setActiveThreadRootId(null)}
-          onScrollToMessage={(msgId) => {
-            window.dispatchEvent(new CustomEvent('nova:scrollToThreadMessage', { detail: { msgId } }));
-          }}
-          profile={CONTACT_PROFILES[activeChatId]}
-          isOwnProfile={activeChatId === account.id}
-          accountDisplayName={account.displayName}
-          accountAvatar={account.avatar}
-        />
-      )}
-
-      {/* ======================================================== */}
-      {/* 2. MOBILE VIEW (< 768px md: breakpoint)                   */}
-      {/* ======================================================== */}
-        <div className="flex-1 w-full h-full lg:hidden overflow-hidden flex flex-col relative bg-transparent">
-          <div className="flex-1 overflow-hidden relative">
-            <Suspense fallback={<ScreenFallback />}>
-              {mobileScreenSlots.map((slot) => (
-                <KeepAlive
-                  key={slot}
-                  active={slot === mobileScreenSlot}
-                  className="w-full h-full min-h-0 flex flex-col"
-                  animation={slot === mobileScreenSlot ? 'enter' : 'none'}
-                >
-                  {renderMobileScreen(slot)}
-                </KeepAlive>
-              ))}
-              {mobileScreen === 'settings' && (
-                <SettingsModalOptimized
-                  isOpen={true}
-                  onClose={() => setActiveBottomTab('chats')}
-                  onOpenAnalytics={openAnalytics}
-                  onOpenSites={openSites}
-                  getBotSession={botsEnabled ? getBotSession : undefined}
-                  pendingBotInstall={pendingBotInstall}
-                  onBotInstallHandled={() => setPendingBotInstall(null)}
-                  onOpenBotChat={(botId) => {
-                    setPendingBotStart({ chatId: botId, payload: '' });
-                    navigate('chat', { chatId: botId });
-                  }}
-                  onOpenMeshMap={() => navigate('mesh-map')}
-                  onOpenDocuments={() => navigate('documents')}
-                  navigate={navigate}
-                />
-              )}
-              {mobileScreen === 'premium' && (
-                <CryptoCheckoutModal
-                  isOpen={true}
-                  onClose={() => setActiveBottomTab('chats')}
-                  onSuccess={() => setActiveBottomTab('chats')}
-                />
-              )}
-            </Suspense>
-          </div>
-          {/* A conversation is a full-screen surface on phones: the tab bar and
-              its folder chips would otherwise sit on top of the composer. */}
-          {currentScreen !== 'chat' && (
-            <BottomNav
-              activeTab={activeBottomTab}
-              onTabChange={(tab) => {
-                if (tab === 'channels') {
-                  setMobileChannelListOpen(true);
-                  setActiveBottomTab('channels');
-                  navigate('channel');
-                } else if (tab === 'profile') {
-                  // Always land on the signed-in account, never on whichever
-                  // contact profile happened to be open last.
-                  openProfile(account.id);
-                } else {
-                  navigate(tab);
-                }
-              }}
-              onNewChat={() => navigate('chat', { chatId: 'new' })}
-              onNewChannel={() => openChannel()}
-              onOpenBotStore={() => setIsSettingsOpen(true)}
-              onOpenProfile={() => openProfile(account.id)}
-              onOpenSettings={() => openProfile(account.id)}
-              unreadChats={totalUnreadChats}
-              unreadChannels={totalUnreadChannels}
-              unreadContacts={0}
-            />
-          )}
-        </div>
+        openAnalytics={openAnalytics}
+        openSites={openSites}
+        openDocuments={() => navigate('documents')}
+      />
 
 
 
@@ -1561,91 +1172,39 @@ return () => {
         }}
       />
 
-      {pendingInvite && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
-          onClick={() => setPendingInvite(null)}
-        >
-          <div
-            ref={pendingInviteRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('chat.joinTitle')}
-            data-testid="join-group-dialog"
-            className="w-full max-w-sm bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 p-5 space-y-4"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center gap-3">
-              <div className="${TOUCH_TARGET.base} rounded-2xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)] shrink-0">
-                <Users className="w-5 h-5" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-bold text-sm text-[var(--nova-text-primary)] truncate">
-                  {pendingInvite.groupName}
-                </h3>
-                <Typography.Caption className="text-[var(--nova-text-muted)]">{t('chat.joinTitle')}</Typography.Caption>
-              </div>
-            </div>
-            <p className="text-xs leading-relaxed text-[var(--nova-text-secondary)]">
-              {t('chat.joinPrompt', { group: pendingInvite.groupName })}
-            </p>
-            <div className="flex items-center gap-2 justify-end">
-              <button
-                type="button"
-                onClick={() => setPendingInvite(null)}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs font-semibold text-[var(--nova-text-secondary)] transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
-              >
-                {t('chat.joinDecline')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  // Joining is a request, not membership: an admin has to approve it.
-                  markJoinPending(pendingInvite.chatId);
-                  navigate('chat', { chatId: pendingInvite.chatId });
-                  setPendingInvite(null);
-                }}
-                className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-xs font-semibold text-white transition cursor-pointer active:bg-[var(--nova-overlay-strong)]"
-              >
-                {t('chat.joinAccept')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <PendingInviteDialog
+        pendingInvite={pendingInvite}
+        onClose={() => setPendingInvite(null)}
+        onAccept={(chatId) => {
+          markJoinPending(chatId);
+          navigate('chat', { chatId });
+        }}
+        t={t}
+        focusTrapRef={pendingInviteRef}
+      />
 
-      {/* App Settings Modal (language switch lives here) */}
-      <PanelErrorBoundary name="settings">
-        <Suspense fallback={<div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/65" />}>
-          <SettingsModalOptimized
-            isOpen={isSettingsOpen}
-            onClose={() => setIsSettingsOpen(false)}
-            onOpenAnalytics={openAnalytics}
-            onOpenSites={openSites}
-            getBotSession={botsEnabled ? getBotSession : undefined}
-            pendingBotInstall={pendingBotInstall}
-            onBotInstallHandled={() => setPendingBotInstall(null)}
-            onOpenBotChat={(botId) => {
-              setPendingBotStart({ chatId: botId, payload: '' });
-              navigate('chat', { chatId: botId });
-            }}
-            onOpenMeshMap={() => navigate('mesh-map')}
-            onOpenDocuments={() => navigate('documents')}
-            navigate={navigate}
-          />
-        </Suspense>
-      </PanelErrorBoundary>
+      <SettingsModalWrapper
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        onOpenAnalytics={openAnalytics}
+        onOpenSites={openSites}
+        getBotSession={botsEnabled ? getBotSession : undefined}
+        pendingBotInstall={pendingBotInstall}
+        onBotInstallHandled={() => setPendingBotInstall(null)}
+        onOpenBotChat={(botId) => {
+          setPendingBotStart({ chatId: botId, payload: '' });
+          navigate('chat', { chatId: botId });
+        }}
+        onOpenMeshMap={() => navigate('mesh-map')}
+        onOpenDocuments={() => navigate('documents')}
+        navigate={navigate}
+      />
 
-      {/* Premium checkout, reachable from the chats header and from Settings */}
-      {isPremiumOpen && (
-        <Suspense fallback={null}>
-          <CryptoCheckoutModal
-            isOpen={isPremiumOpen}
-            onClose={() => setIsPremiumOpen(false)}
-            onSuccess={() => setIsPremiumOpen(false)}
-          />
-        </Suspense>
-      )}
+      <PremiumCheckoutModal
+        isOpen={isPremiumOpen}
+        onClose={() => setIsPremiumOpen(false)}
+        onSuccess={() => setIsPremiumOpen(false)}
+      />
         </div>
         </SanctionGate>
       )}

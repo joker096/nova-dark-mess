@@ -13,6 +13,8 @@ import {
   importPrivateKey,
   importPublicKey,
   generateChannelKeys,
+  type PendingUpload,
+  type SyncState as CryptoSyncState,
 } from './crypto';
 
 import { createKeychain } from '../storage/keychain';
@@ -345,10 +347,15 @@ export async function saveSyncState(state: any): Promise<void> {
   await keychain.set('cloud-media', key, JSON.stringify(state));
 }
 
+interface SyncState extends CryptoSyncState {
+  // Local extension with any[] for pendingDeletes for backward compatibility
+  pendingDeletes: any[];
+}
+
 /**
  * Load sync state
  */
-export async function loadSyncState(channelId: string, provider: string): Promise<any | null> {
+export async function loadSyncState(channelId: string, provider: string): Promise<SyncState | null> {
   const key = `sync-state-${channelId}-${provider}`;
   const data = await keychain.get('cloud-media', key);
   return data ? JSON.parse(data) : null;
@@ -357,9 +364,9 @@ export async function loadSyncState(channelId: string, provider: string): Promis
 /**
  * Save pending upload
  */
-export async function savePendingUpload(upload: any): Promise<void> {
+export async function savePendingUpload(upload: PendingUpload): Promise<void> {
   const state = await loadSyncState(upload.localId.split('-')[0], 'google') || { channelId: upload.localId.split('-')[0], provider: 'google', lastSyncAt: 0, pendingUploads: [], pendingDeletes: [] };
-  const idx = state.pendingUploads.findIndex(u => u.localId === upload.localId);
+  const idx = state.pendingUploads.findIndex((u: PendingUpload) => u.localId === upload.localId);
   if (idx >= 0) state.pendingUploads[idx] = upload;
   else state.pendingUploads.push(upload);
   await saveSyncState(state);
@@ -371,7 +378,7 @@ export async function savePendingUpload(upload: any): Promise<void> {
 export async function removePendingUpload(channelId: string, provider: string, localId: string): Promise<void> {
   const state = await loadSyncState(channelId, provider);
   if (!state) return;
-  state.pendingUploads = state.pendingUploads.filter(u => u.localId !== localId);
+  state.pendingUploads = state.pendingUploads.filter((u: PendingUpload) => u.localId !== localId);
   await saveSyncState(state);
 }
 

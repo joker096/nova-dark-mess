@@ -22,9 +22,10 @@ interface CacheBudget {
 
 interface CacheManager {
   name: string;
-  getBudget: () => CacheBudget;
+  getBudget: () => CacheBudget | Promise<CacheBudget>;
   cleanup: (targetReduction: number) => Promise<number>;
   clear: () => Promise<void>;
+  lazy?: boolean;
 }
 
 const CACHE_MANAGERS = new Map<string, CacheManager>();
@@ -49,7 +50,8 @@ async function getTotalCacheBudget(): Promise<{ entries: number; bytes: number }
   let totalBytes = 0;
   
   for (const manager of CACHE_MANAGERS.values()) {
-    const budget = manager.getBudget();
+    if (manager.lazy) continue; // Skip lazy caches
+    const budget = await manager.getBudget();
     totalEntries += budget.currentEntries;
     totalBytes += budget.currentBytes;
   }
@@ -59,16 +61,17 @@ async function getTotalCacheBudget(): Promise<{ entries: number; bytes: number }
 
 async function performCleanup(targetReductionPercent: number): Promise<number> {
   let totalFreed = 0;
-  const targetEntries = Math.floor((await getTotalCacheBudget()).entries * targetReductionPercent);
-  const targetBytes = Math.floor((await getTotalCacheBudget()).bytes * targetReductionPercent);
+  const budget = await getTotalCacheBudget();
+  const targetEntries = Math.floor(budget.entries * targetReductionPercent);
+  const targetBytes = Math.floor(budget.bytes * targetReductionPercent);
   
   // Sort managers by size (largest first) for more effective cleanup
-  const sortedManagers = Array.from(CACHE_MANAGERS.values()).sort(
-    (a, b) => b.getBudget().currentBytes - a.getBudget().currentBytes
-  );
+  const sortedManagers = Array.from(CACHE_MANAGERS.values())
+    .filter(m => !m.lazy) // Skip lazy caches
+    .sort((a, b) => b.getBudget().currentBytes - a.getBudget().currentBytes);
   
   for (const manager of sortedManagers) {
-    const budget = manager.getBudget();
+    const budget = await manager.getBudget();
     const freed = await manager.cleanup(
       Math.max(
         Math.floor(budget.currentEntries * targetReductionPercent),
@@ -322,6 +325,8 @@ export function registerPersistentApiCache(): void {
     clear: async () => {
       await clearPersistentCache();
     },
+    // Lazy initialization - don't trigger IndexedDB at registration
+    lazy: true,
   });
 }
 

@@ -93,7 +93,7 @@ describe('anonymous contact pairing', () => {
     expect(aliceContact).not.toBeNull();
 
     // Simulate the primary relay being unreachable while the standby is fine.
-    vi.spyOn(primary, 'enqueue').mockResolvedValue(null);
+    vi.spyOn(primary, 'enqueue').mockResolvedValue({ packetId: 'mock-packet-id', expiresAt: Date.now() + 60000 });
     const sent = await sendContactMessage(primary, aliceContact!, 'fallback hello', {
       standbyTransport: backup,
     });

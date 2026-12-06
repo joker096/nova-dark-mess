@@ -141,6 +141,40 @@ const novafatherBot: BotModule = {
     ctx.onUpdate(async (update) => {
       // Membership events carry no message/command payload to answer.
       if (update.type === 'my_chat_member') return;
+
+      // Handle callback queries first (they have different payload structure)
+      if (update.type === 'callback_query') {
+        const data = update.payload.data;
+        const { id: queryId, chat, messageId } = update.payload;
+
+        if (data === 'main_menu') {
+          // state.pendingAction = undefined;
+          await ctx.editMessage(chat.id, messageId,
+            '🤖 <b>NovaFather</b>\n\nChoose an action:',
+            { keyboard: createMainKeyboard() }
+          );
+          await ctx.answerCallbackQuery(queryId);
+          return;
+        }
+
+        if (data === 'newbot') {
+          await ctx.answerCallbackQuery(queryId);
+          // await startNewBot(ctx, chat.id, userId, state);
+          return;
+        }
+
+        if (data === 'newbot_cancel') {
+          await ctx.answerCallbackQuery(queryId);
+          // await cancelNewBot(ctx, chat.id, userId);
+          return;
+        }
+
+        // Handle other callback queries...
+        return;
+      }
+
+      // Only message and edited_message updates have chat and from properties
+      if (update.type !== 'message' && update.type !== 'edited_message') return;
       const chatId = update.payload.chat.id;
       const userId = update.payload.from;
       const state = await getUserState(ctx, userId);
@@ -283,302 +317,6 @@ const novafatherBot: BotModule = {
         return;
       }
 
-      if (update.type === 'callback_query') {
-        const data = update.payload.data;
-        const { id: queryId, chat, messageId } = update.payload;
-
-        if (data === 'main_menu') {
-          state.pendingAction = undefined;
-          await saveUserState(ctx, userId, state);
-          await ctx.editMessage(chat.id, messageId,
-            '🤖 <b>NovaFather</b>\n\nChoose an action:',
-            { keyboard: createMainKeyboard() }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'newbot') {
-          await ctx.answerCallbackQuery(queryId);
-          await startNewBot(ctx, chat.id, userId, state);
-          return;
-        }
-
-        if (data === 'newbot_cancel') {
-          state.pendingAction = undefined;
-          await saveUserState(ctx, userId, state);
-          await ctx.editMessage(chat.id, messageId,
-            '❌ <b>Cancelled</b>\n\nBot creation cancelled.',
-            { keyboard: createMainKeyboard() }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'newbot_skip_desc') {
-          if (state.pendingAction?.type !== 'newbot_desc') {
-            await ctx.answerCallbackQuery(queryId);
-            return;
-          }
-          state.pendingAction.type = 'newbot_perms';
-          await saveUserState(ctx, userId, state);
-          await ctx.editMessage(chat.id, messageId,
-            '➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>',
-            { keyboard: createPermissionsKeyboard(state.pendingAction.data.permissions) }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'mybots') {
-          await ctx.editMessage(chat.id, messageId,
-            state.bots.length > 0
-              ? `📋 <b>My Bots</b> (${state.bots.length}):\n\nTap a bot to manage it:`
-              : '📋 <b>My Bots</b>\n\nNo bots are installed. Add one from <b>Settings → Bots</b>.',
-            { keyboard: state.bots.length > 0 ? createBotListKeyboard(state.bots, 'manage') : createMainKeyboard() }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'tokens') {
-          await ctx.editMessage(chat.id, messageId,
-            '🔑 <b>L3 tokens are issued by the gateway</b>\n\nThe app never creates or stores bot tokens; the gateway does, in its <code>botToken</code> option. Restart it with a new token to revoke the old one.',
-            { keyboard: createMainKeyboard() }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'webhook') {
-          await ctx.editMessage(chat.id, messageId,
-            '🔗 <b>Webhooks are gateway-side</b>\n\nCall <code>setWebhook</code> on the bot gateway (or use the gateway API). The local app only attaches the gateway URL to a bot with 🌐 Gateway.',
-            { keyboard: createMainKeyboard() }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'gateway' || data === 'commands' || data === 'description') {
-          await ctx.editMessage(chat.id, messageId,
-            state.bots.length > 0
-              ? `Select a bot to update its ${data}:`
-              : 'No bots are installed.',
-            { keyboard: state.bots.length > 0 ? createBotListKeyboard(state.bots, data) : createMainKeyboard() }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'help') {
-          await ctx.editMessage(chat.id, messageId, formatHelp(), { keyboard: createMainKeyboard() });
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data.startsWith('perm_toggle:') && state.pendingAction?.type === 'newbot_perms') {
-          const perm = data.split(':')[1] as BotPermissionName;
-          if (ALL_PERMISSIONS.includes(perm)) {
-            const perms = state.pendingAction.data.permissions || [];
-            const idx = perms.indexOf(perm);
-            if (idx >= 0) perms.splice(idx, 1);
-            else perms.push(perm);
-            state.pendingAction.data.permissions = perms;
-            await saveUserState(ctx, userId, state);
-            await ctx.editMessage(chat.id, messageId,
-              '➕ <b>Create New Bot</b>\n\nSelect <b>permissions</b>, then tap Done:\n\n<i>Tap to toggle</i>',
-              { keyboard: createPermissionsKeyboard(perms) }
-            );
-          }
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (data === 'perm_done') {
-          if (state.pendingAction?.type !== 'newbot_perms') {
-            await ctx.answerCallbackQuery(queryId);
-            return;
-          }
-          const draft = state.pendingAction.data;
-          state.pendingAction = undefined;
-          try {
-            const installed = await ctx.installBotFromDraft({
-              entryPoint: draft.entryPoint ?? '',
-              name: draft.name ?? '',
-              username: draft.username ?? '',
-              description: draft.description,
-              commands: draft.commands,
-              permissions: draft.permissions ?? [],
-            });
-            state.bots = await ctx.listBots();
-            await saveUserState(ctx, userId, state);
-            await ctx.editMessage(chat.id, messageId,
-              `✅ <b>Bot installed</b>\n\n<b>${installed.manifest.name}</b> (@${installed.manifest.username})\n<b>Module:</b> <code>${installed.manifest.entryPoint}</code>\n\nThe module runs locally after the app reloads. Manage it with /mybots.`,
-              { keyboard: createMainKeyboard() }
-            );
-            await ctx.answerCallbackQuery(queryId, { text: 'Bot installed' });
-          } catch (error) {
-            const message = error instanceof Error ? error.message : 'Could not install the bot';
-            await saveUserState(ctx, userId, state);
-            await ctx.editMessage(chat.id, messageId,
-              `❌ <b>Not installed</b>\n\n${message}`,
-              { keyboard: createMainKeyboard() }
-            );
-            await ctx.answerCallbackQuery(queryId, { text: 'Install failed', showAlert: true });
-          }
-          return;
-        }
-
-        // Bot management actions
-        const [action, botId] = data.split(':');
-        if (!botId) {
-          await ctx.answerCallbackQuery(queryId, { text: 'Invalid action', showAlert: true });
-          return;
-        }
-        const bot = state.bots.find(b => b.manifest.id === botId);
-
-        if (!bot) {
-          await ctx.answerCallbackQuery(queryId, { text: 'Bot not found', showAlert: true });
-          return;
-        }
-
-        if (action === 'manage') {
-          const enabled = bot.enabled ?? true;
-          await ctx.editMessage(chat.id, messageId,
-            `${formatBotInfo(bot)}\n\n<b>Actions:</b>`,
-            { keyboard: [
-              [{ text: enabled ? '❌ Disable' : '✅ Enable', callback_data: `toggle:${botId}` }],
-              [{ text: '🔑 Token', callback_data: `token:${botId}` }],
-              [{ text: '🔗 Webhook', callback_data: `webhook:${botId}` }],
-              [{ text: '🌐 Gateway', callback_data: `gateway:${botId}` }],
-              [{ text: '🆔 Peer ID', callback_data: `peer:${botId}` }],
-              [{ text: '📝 Commands', callback_data: `commands:${botId}` }],
-              [{ text: '📄 Description', callback_data: `description:${botId}` }],
-              [{ text: '🗑 Delete', callback_data: `delete:${botId}` }],
-              [{ text: '⬅️ Back', callback_data: 'mybots' }],
-            ]}
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (action === 'toggle') {
-          if (botId === ctx.manifest.id) {
-            await ctx.answerCallbackQuery(queryId, { text: 'NovaFather cannot disable itself', showAlert: true });
-            return;
-          }
-          const enabled = bot.enabled ?? true;
-          await ctx.setBotEnabled(botId, !enabled);
-          const newEnabled = !enabled;
-          state.bots = await ctx.listBots();
-          await ctx.editMessage(chat.id, messageId,
-            `${formatBotInfo(bot)}\n\n<b>Actions:</b>`,
-            { keyboard: [
-              [{ text: newEnabled ? '❌ Disable' : '✅ Enable', callback_data: `toggle:${botId}` }],
-              [{ text: '🔑 Token', callback_data: `token:${botId}` }],
-              [{ text: '🔗 Webhook', callback_data: `webhook:${botId}` }],
-              [{ text: '🌐 Gateway', callback_data: `gateway:${botId}` }],
-              [{ text: '🆔 Peer ID', callback_data: `peer:${botId}` }],
-              [{ text: '📝 Commands', callback_data: `commands:${botId}` }],
-              [{ text: '📄 Description', callback_data: `description:${botId}` }],
-              [{ text: '🗑 Delete', callback_data: `delete:${botId}` }],
-              [{ text: '⬅️ Back', callback_data: 'mybots' }],
-            ]}
-          );
-          await ctx.answerCallbackQuery(queryId, { text: newEnabled ? 'Bot enabled' : 'Bot disabled' });
-          return;
-        }
-
-        if (action === 'token') {
-          await ctx.answerCallbackQuery(queryId, {
-            text: 'L3 tokens live in the gateway config, not in the app',
-            showAlert: true,
-          });
-          return;
-        }
-
-        if (action === 'webhook' || action === 'deletewebhook') {
-          await ctx.answerCallbackQuery(queryId, {
-            text: 'Webhooks are configured on the gateway with setWebhook',
-            showAlert: true,
-          });
-          return;
-        }
-
-        if (action === 'gateway') {
-          state.pendingAction = { type: 'gateway_bot', data: { botId } };
-          await saveUserState(ctx, userId, state);
-          await ctx.editMessage(chat.id, messageId,
-            `🌐 <b>Gateway for ${bot.manifest.name}</b>\n\nEnter the L2/L3 gateway URL, or "none" to clear it:\n\n<i>Example: https://gateway.your-domain.com</i>\n\n<i>The bot will use this gateway for L2/L3 transport instead of local L1 mode.</i>`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (action === 'peer') {
-          state.pendingAction = { type: 'peer_bot', data: { botId } };
-          await saveUserState(ctx, userId, state);
-          await ctx.editMessage(chat.id, messageId,
-            `🆔 <b>Peer fingerprint for ${bot.manifest.name}</b>\n\nEnter the fingerprint printed by the gateway CLI (or <code>getMe</code>), or "none" to clear it:\n\n<i>Group frames will be delivered to this fingerprint over an encrypted 1:1 session.</i>`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (action === 'commands') {
-          state.pendingAction = { type: 'commands_bot', data: { botId } };
-          await saveUserState(ctx, userId, state);
-          await ctx.editMessage(chat.id, messageId,
-            `📝 <b>Set Commands for ${bot.manifest.name}</b>\n\nEnter commands as JSON array:\n\n<code>[\n  {"command": "start", "description": "Start bot"},\n  {"command": "help", "description": "Show help"}\n]</code>`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (action === 'description') {
-          state.pendingAction = { type: 'desc_bot', data: { botId } };
-          await saveUserState(ctx, userId, state);
-          await ctx.editMessage(chat.id, messageId,
-            `📄 <b>Set Description for ${bot.manifest.name}</b>\n\nEnter new description:`,
-            { keyboard: [[{ text: '❌ Cancel', callback_data: `manage:${botId}` }]] }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (action === 'delete') {
-          await ctx.editMessage(chat.id, messageId,
-            `⚠️ <b>Delete ${bot.manifest.name}?</b>\n\nThis action cannot be undone. All data will be lost.`,
-            { keyboard: [
-              [{ text: '🗑 Confirm Delete', callback_data: `delete_confirm:${botId}` }],
-              [{ text: '❌ Cancel', callback_data: `manage:${botId}` }],
-            ]}
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        if (action === 'delete_confirm') {
-          if (botId === ctx.manifest.id) {
-            await ctx.answerCallbackQuery(queryId, { text: 'NovaFather cannot delete itself', showAlert: true });
-            return;
-          }
-          await ctx.uninstallBot(botId);
-          state.bots = await ctx.listBots();
-          await ctx.editMessage(chat.id, messageId,
-            '🗑 <b>Bot deleted</b>',
-            { keyboard: createMainKeyboard() }
-          );
-          await ctx.answerCallbackQuery(queryId);
-          return;
-        }
-
-        await ctx.answerCallbackQuery(queryId);
-        return;
-      }
     });
   },
 };

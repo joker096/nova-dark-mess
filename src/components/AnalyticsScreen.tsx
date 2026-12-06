@@ -196,7 +196,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
           return (
             <div
               key={idx}
-              className="relative p-5 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg hover:border-[var(--nova-border-color)] transition-all group"
+              className="relative p-5 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg hover:border-[var(--nova-border-color)] transition-all group"
             >
               <div className="flex items-start justify-between">
                 <div className={`p-3 rounded-xl bg-gradient-to-br ${card.color} text-[var(--nova-text-primary)] shadow-lg`}>
@@ -217,7 +217,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div className="lg:col-span-2 p-6 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
+        <div className="lg:col-span-2 p-6 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
           <div className="flex items-center justify-between mb-6">
             <div>
               <Typography.Title size="lg" as="h2" className="flex items-center gap-2">
@@ -251,7 +251,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
+        <div className="p-6 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
           <div>
             <Typography.Title size="lg" as="h2" className="flex items-center gap-2 mb-1">
               <Activity className="w-5 h-5 text-[var(--nova-accent-color)]" />
@@ -281,7 +281,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-6 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
+        <div className="p-6 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-color)] shadow-lg">
           <Typography.Title size="lg" as="h2" className="flex items-center gap-2 mb-4">
             <Users className="w-5 h-5 text-emerald-400" />
             {t('analytics.topContacts')}
@@ -313,7 +313,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({ onBack }) => {
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
+        <div className="p-6 rounded-xl bg-[var(--nova-surface-high)] border border-[var(--nova-border-color)] shadow-lg flex flex-col justify-between">
           <div>
             <Typography.Title size="lg" as="h2" className="flex items-center gap-2 mb-4">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />

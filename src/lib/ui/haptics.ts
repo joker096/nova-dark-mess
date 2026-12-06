@@ -8,12 +8,15 @@ export interface HapticPattern {
   light: () => void;
   medium: () => void;
   heavy: () => void;
+  rigid: () => void;
+  soft: () => void;
   success: () => void;
   warning: () => void;
   error: () => void;
   selection: () => void;
   impact: (style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft') => void;
   notification: (type: 'success' | 'warning' | 'error') => void;
+  [key: string]: (...args: any[]) => void;
 }
 
 const vibrate = (pattern: number | number[]) => {

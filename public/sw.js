@@ -7,7 +7,7 @@
  * - Background sync for messages
  */
 
-const CACHE_NAME = 'nova-messenger-v2';
+const CACHE_NAME = 'nova-messenger-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -50,6 +50,9 @@ self.addEventListener('fetch', (event) => {
   // Skip cross-origin requests
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
+
+  // Do not cache API/auth responses — they must always be fresh.
+  if (url.pathname.startsWith('/api') || url.pathname.startsWith('/auth')) return;
 
   event.respondWith(
     fetch(event.request)

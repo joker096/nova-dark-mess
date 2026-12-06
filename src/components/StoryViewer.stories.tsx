@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { StoryViewer } from './StoryViewer';
 import React, { useState } from 'react';
-import { IconImage as Image, IconPlay as Play } from '@tabler/icons-react';
+import { IconPhoto as Image, IconPlayerPlay as Play } from '@tabler/icons-react';
 
 const mockStories = [
   {
@@ -11,6 +11,7 @@ const mockStories = [
     name: 'Alice Johnson',
     caption: 'Beautiful sunset at the beach! 🌅',
     isMine: false,
+    unreadCount: 0,
     reactions: [
       { emoji: '❤️', count: 12, userReacted: false },
       { emoji: '🔥', count: 5, userReacted: false },
@@ -24,6 +25,7 @@ const mockStories = [
     name: 'Bob Smith',
     caption: 'Morning coffee vibes ☕',
     isMine: false,
+    unreadCount: 0,
     reactions: [
       { emoji: '❤️', count: 8, userReacted: true },
       { emoji: '👏', count: 4, userReacted: false },
@@ -35,6 +37,7 @@ const mockStories = [
     avatar: 'https://picsum.photos/seed/avatar3/100/100',
     name: 'Carol White',
     isMine: true,
+    unreadCount: 0,
   },
   {
     id: '4',
@@ -43,6 +46,7 @@ const mockStories = [
     name: 'David Brown',
     caption: 'New project launched! 🚀',
     isMine: false,
+    unreadCount: 0,
     reactions: [
       { emoji: '🎉', count: 15, userReacted: false },
       { emoji: '🔥', count: 7, userReacted: false },
@@ -117,6 +121,7 @@ export const LongStory: Story = {
         name: 'Story Teller',
         caption: 'This is a very long caption that should demonstrate how the story viewer handles longer text content. It might wrap to multiple lines and should still be readable within the story viewer modal.',
         isMine: false,
+        unreadCount: 0,
       },
       {
         id: '2',
@@ -125,6 +130,7 @@ export const LongStory: Story = {
         name: 'Another User',
         caption: 'Short caption',
         isMine: false,
+        unreadCount: 0,
       },
     ],
     initialIndex: 0,

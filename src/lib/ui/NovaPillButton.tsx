@@ -28,7 +28,7 @@ export const NovaPillButton = forwardRef<HTMLButtonElement, NovaPillButtonProps>
         type="button"
         onClick={onClick}
         disabled={disabled || loading}
-        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-medium text-[14px] transition-all duration-150 ${
+        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-medium text-[14px] transition-all duration-150 ${
           isInvited
             ? 'bg-[var(--nova-accent-soft)] text-[var(--nova-brand-primary)]'
             : 'bg-[var(--nova-surface-raised)] text-[var(--nova-text-primary)]'

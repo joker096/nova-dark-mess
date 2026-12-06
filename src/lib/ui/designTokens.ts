@@ -153,14 +153,14 @@ export const SPACING = {
 
 export const BORDER_RADIUS = {
   none: 'rounded-none',
-  xs: 'rounded',
-  sm: 'rounded-md',      // 6px
-  base: 'rounded-lg',    // 8px
-  lg: 'rounded-xl',      // 12px
-  xl: 'rounded-2xl',     // 16px
-  xxl: 'rounded-3xl',    // 24px
-  full: 'rounded-full',
-  pill: 'rounded-full',
+  xs: 'rounded',         // 4px — tiny badges, dots
+  sm: 'rounded-md',      // 6px — pills, tags, small chips
+  base: 'rounded-lg',    // 8px — buttons, fields, inputs
+  lg: 'rounded-xl',      // 12px — cards, chat bubbles, sheets
+  xl: 'rounded-2xl',     // 16px — modals, larger containers
+  xxl: 'rounded-3xl',    // 24px — only very large surfaces
+  full: 'rounded-full',  // avatars, online dots
+  pill: 'rounded-full',  // deprecated: use 'full' only for truly circular
 } as const;
 
 // ============================================================================
@@ -415,9 +415,9 @@ export const MOTION = {
 export const TYPOGRAPHY = {
   // Font families
   fontFamily: {
-    sans: 'var(--font-sans, "Inter", system-ui, -apple-system, sans-serif)',
-    mono: 'var(--font-mono, "JetBrains Mono", "Fira Code", monospace)',
-    display: 'var(--font-display, "Inter", system-ui, sans-serif)',
+    sans: 'var(--font-sans)',
+    mono: 'var(--font-mono)',
+    display: 'var(--font-display)',
   },
 
   // Font weights

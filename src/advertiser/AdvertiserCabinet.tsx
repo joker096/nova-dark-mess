@@ -520,8 +520,6 @@ const CampaignModal: React.FC<{
   onSubmit: (data: any) => void;
   t: TFunction;
 }> = ({ isOpen, onClose, campaign, campaigns, onSubmit, t }) => {
-  if (!isOpen) return null;
-
   const [formData, setFormData] = useState({
     name: campaign?.name || '',
     budgetCents: campaign?.budgetCents || 100000,
@@ -530,6 +528,8 @@ const CampaignModal: React.FC<{
     endDate: campaign?.endDate?.split('T')[0] || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     targeting: campaign?.targeting || { geo: ['RU'], interests: [] },
   });
+
+  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -608,7 +608,9 @@ const CampaignModal: React.FC<{
               onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
                 try {
                   setFormData({ ...formData, targeting: JSON.parse(e.target.value) });
-                } catch {}
+                } catch {
+                  // Ignore invalid JSON input
+                }
               }}
               rows={4}
               className="font-mono text-sm"
@@ -639,8 +641,6 @@ const CreativeModal: React.FC<{
   loadData: () => void;
   t: TFunction;
 }> = ({ isOpen, onClose, creative, campaigns, selectedCampaign, onSubmit, loadData, t }) => {
-  if (!isOpen) return null;
-
   const [formData, setFormData] = useState({
     campaignId: creative?.campaignId || selectedCampaign,
     title: creative?.title || '',
@@ -652,6 +652,8 @@ const CreativeModal: React.FC<{
     advertiserInn: creative?.advertiserInn || '',
     advertiserOgrn: creative?.advertiserOgrn || '',
   });
+
+  if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

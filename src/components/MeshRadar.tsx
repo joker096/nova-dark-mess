@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { Typography } from '../lib/ui';
 import { COMPOSER_BUTTON } from '../lib/ui/composerSizes';
 import { TOUCH_TARGET } from '../lib/ui/designTokens';
+import { cn } from '../lib/ui/classNames';
 
 export interface MeshNode {
   id: string;
@@ -118,7 +119,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
     const centerY = e.clientY - rect.top;
     const delta = e.deltaY > 0 ? -SCALE_STEP : SCALE_STEP;
     setViewScale(view.scale + delta, centerX, centerY);
-  }, [view.scale, setViewScale]);
+  }, [view.scale]);
 
   const handleDblClick = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
     const svg = svgRef.current;
@@ -127,8 +128,8 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
     const centerX = e.clientX - rect.left;
     const centerY = e.clientY - rect.top;
     setViewScale(1, centerX, centerY);
-    setView({ x: 0, y: 0 });
-  }, [setViewScale]);
+    setView({ x: 0, y: 0, scale: 1 });
+  }, []);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     isDragging.current = true;
@@ -167,9 +168,6 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
     setSelectedNode(selectedNode === nodeId ? null : nodeId);
   }, []);
 
-  const setView = useCallback((nextView: { x: number; y: number; scale: number } | ((prev: { x: number; y: number; scale: number }) => { x: number; y: number; scale: number })) => {
-    setView(nextView);
-  }, []);
 
   const handleLinkMouseEnterWrapper = useCallback((linkId: string) => {
     setHoveredLink(linkId);
@@ -183,9 +181,23 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
     setSelectedNode(selectedNode === nodeId ? null : nodeId);
   }, []);
 
+  const STATUS_BADGE_COLORS = {
+    online: 'bg-[#10b981]',
+    offline: 'bg-[#6b7280]',
+    relaying: 'bg-[#f59e0b]',
+    connecting: 'bg-[#3b82f6]',
+  };
+
+  const STATUS_BADGE_CLASSES = {
+    online: 'w-2 h-2 rounded-full bg-[#10b981]',
+    offline: 'w-2 h-2 rounded-full bg-[#6b7280]',
+    relaying: 'w-2 h-2 rounded-full bg-[#f59e0b]',
+    connecting: 'w-2 h-2 rounded-full bg-[#3b82f6]',
+  };
+
   return (
     <section
-      className={'relative w-full h-[600px] rounded-2xl bg-[#0b0c10] border border-white/10 shadow-2xl shadow-black/80 overflow-hidden ' + className}
+      className={cn('relative w-full h-[600px] rounded-2xl bg-[#0b0c10] border border-white/10 shadow-2xl shadow-black/80 overflow-hidden', className)}
     >
       {/* Header */}
       <div className="absolute inset-x-0 top-0 z-30 px-6 py-4 bg-[#12131c]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between">
@@ -199,7 +211,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale + SCALE_STEP, 400, 300)}
             disabled={view.scale >= MAX_SCALE}
-            className={TOUCH_TARGET.base + ' rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not_allowed ' + (view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20')}
+            className={cn(TOUCH_TARGET.base, 'rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed', view.scale >= MAX_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20')}
             title={t('common.zoomIn') || 'Zoom in'}
           >
             <Plus className="w-3 h-3" />
@@ -207,7 +219,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
           <button
             type="button"
             onClick={() => setView({ scale: 1, x: 0, y: 0 })}
-            className={COMPOSER_BUTTON.base + ' rounded-full flex items-center justify-center nova-caption font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20'}
+            className={cn(COMPOSER_BUTTON.base, 'rounded-full flex items-center justify-center nova-caption font-medium text-white/70 hover:text-white transition active:scale-95 bg-white/10 hover:bg-white/20')}
             title={t('common.zoomReset') || 'Reset zoom'}
           >
             {Math.round(view.scale * 100)}%
@@ -216,7 +228,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
             type="button"
             onClick={() => setViewScale(view.scale - SCALE_STEP, 400, 300)}
             disabled={view.scale <= MIN_SCALE}
-            className={TOUCH_TARGET.base + ' rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not_allowed ' + (view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20')}
+            className={cn(TOUCH_TARGET.base, 'rounded-full flex items-center justify-center text-white/70 hover:text-white transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed', view.scale <= MIN_SCALE ? 'bg-white/5' : 'bg-white/10 hover:bg-white/20')}
             title={t('common.zoomOut') || 'Zoom out'}
           >
             <Minus className="w-3 h-3" />
@@ -224,19 +236,19 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
         </div>
         <div className="flex items-center gap-4 nova-caption text-[#8c919d]">
           <div className="flex items-center gap-1">
-            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.online} />{' '}
+            <span className="w-2 h-2 rounded-full bg-[#10b981]" />{' '}
             <span data-testid="mesh-radar-online-count">{stats.online} {t('common.online')}</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.relaying} />{' '}
+            <span className="w-2 h-2 rounded-full bg-[#f59e0b]" />{' '}
             <span data-testid="mesh-radar-relaying-count">{stats.relaying} {t('meshMap.relaying') || 'relaying'}</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.offline} />{' '}
+            <span className="w-2 h-2 rounded-full bg-[#6b7280]" />{' '}
             <span data-testid="mesh-radar-offline-count">{stats.offline} {t('common.offline')}</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className={'w-2 h-2 rounded-full ' + STATUS_BADGE_COLORS.connecting} />{' '}
+            <span className="w-2 h-2 rounded-full bg-[#3b82f6]" />{' '}
             <span data-testid="mesh-radar-connecting-count">{stats.connecting} {t('common.connecting') || 'connecting'}</span>
           </div>
         </div>
@@ -252,10 +264,10 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
         <svg
           ref={svgRef}
-          className="w-full h-full transition-transform duration-150 ease-out " + (view.scale > 1 ? 'cursor-grabbing' : 'cursor-grab')
+          className={cn('w-full h-full transition-transform duration-150 ease-out', view.scale > 1 ? 'cursor-grabbing' : 'cursor-grab')}
           viewBox="0 0 800 600"
           preserveAspectRatio="xMidYMid meet"
-          onWheel={handleWheel}
+          onWheel={(e) => handleWheel(e.nativeEvent as WheelEvent)}
           onDoubleClick={handleDblClick}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -302,7 +314,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                     strokeWidth={isActive ? 2 : 1.5}
                     strokeDasharray={link.status === 'idle' ? '4 4' : link.status === 'blocked' ? '8 4' : '0'}
                     className="transition-all duration-200 cursor-pointer"
-                    onMouseEnter={handleLinkMouseEnterWrapper}
+                    onMouseEnter={() => handleLinkMouseEnterWrapper(link.id)}
                     onMouseLeave={handleLinkMouseLeaveWrapper}
                     onClick={() => {
                       setSelectedNode(link.from === selectedNode ? null : link.from);
@@ -330,7 +342,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                   <g
                     key={node.id}
                     className="cursor-pointer transition-all duration-200"
-                    onClick={handleNodeClickWrapper}
+                    onClick={() => handleNodeClickWrapper(node.id)}
                   >
                     <circle
                       cx={node.x}
@@ -364,7 +376,7 @@ export const MeshRadar: React.FC<MeshRadarProps> = ({
                     )}
                     <foreignObject x={node.x - 60} y={node.y + 18} width="120" height="24">
                       <div
-                        className="nova-caption font-medium whitespace-nowrap " + (node.status === 'offline' ? 'text-[#6b7280]' : 'text-white')
+                        className={cn('nova-caption font-medium whitespace-nowrap', node.status === 'offline' ? 'text-[#6b7280]' : 'text-white')}
                         data-testid={node.isLocal ? 'mesh-radar-local-node' : node.id === 'node-1' ? 'mesh-radar-node-alpha' : undefined}
                       >
                         {node.label}

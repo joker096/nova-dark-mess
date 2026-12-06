@@ -19,7 +19,7 @@ interface UseCollectibleGiftsStoreReturn {
   subscribeChanges: (callback: () => void) => () => void;
 }
 
-const giftLogStore = getStore('giftLog');
+const giftLogStore = getStore('giftLog') as any;
 
 export function useCollectibleGiftsStore(): UseCollectibleGiftsStoreReturn {
   const getAllSeries = useCallback((): CollectibleGiftSeries[] => {

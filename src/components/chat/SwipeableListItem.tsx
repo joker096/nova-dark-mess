@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
-import { triggerHaptic } from '../../lib/ui/haptics';
+import { haptics } from '../../lib/ui/haptics';
 import { IconTrash as Trash, IconPin as Pin, IconArchive as Archive } from '@tabler/icons-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -90,7 +90,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
     if (!touch) return;
     setTouchStart({ x: touch.clientX, y: touch.clientY });
     longPressTimerRef.current = window.setTimeout(() => {
-      triggerHaptic('medium');
+      haptics.medium();
     }, 500) as unknown as ReturnType<typeof setTimeout>;
   }, [disabled]);
 
@@ -123,7 +123,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
     if (Math.abs(swipeOffset) > SWIPE_THRESHOLD) {
       setSwipeOffset(-FULL_SWIPE);
       setShowSwipeActions(true);
-      triggerHaptic('light');
+      haptics.light();
     } else {
       setSwipeOffset(0);
       setShowSwipeActions(false);
@@ -144,7 +144,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
     if (disabled || e.button !== 0) return;
     setTouchStart({ x: e.clientX, y: e.clientY });
     longPressTimerRef.current = window.setTimeout(() => {
-      triggerHaptic('medium');
+      haptics.medium();
     }, 500) as unknown as ReturnType<typeof setTimeout>;
   }, [disabled]);
 
@@ -175,7 +175,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
     if (Math.abs(swipeOffset) > SWIPE_THRESHOLD) {
       setSwipeOffset(-FULL_SWIPE);
       setShowSwipeActions(true);
-      triggerHaptic('light');
+      haptics.light();
     } else {
       setSwipeOffset(0);
       setShowSwipeActions(false);
@@ -202,14 +202,14 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
       return;
     }
     onPress?.();
-    triggerHaptic('light');
+    haptics.light();
   }, [disabled, onPress, swipeOffset]);
 
   const handleActionClick = useCallback((action: SwipeAction) => {
     setSwipeOffset(0);
     setShowSwipeActions(false);
     action.handler();
-    triggerHaptic('light');
+    haptics.light();
   }, []);
 
   const selectedClass = isSelected
@@ -220,6 +220,7 @@ export const SwipeableListItem: React.FC<SwipeableListItemProps> = ({
     <div
       ref={itemRef}
       className={className}
+      data-swipeable="true"
       style={{ transform: `translateX(${swipeOffset}px)`, transition: 'transform 200ms ease-out' }}
     >
       <div

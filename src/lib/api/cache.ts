@@ -24,8 +24,20 @@ const DEFAULT_OPTIONS: Required<CacheOptions> = {
   dedupe: true,
 };
 
+const MAX_CACHE_ENTRIES = 1000;
 const cache = new Map<string, CacheEntry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
+
+function setCacheEntry(key: string, entry: CacheEntry<unknown>): void {
+  // Evict LRU entry if at capacity (Map maintains insertion order).
+  if (cache.size >= MAX_CACHE_ENTRIES && !cache.has(key)) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  // Move to end (most recently used) on overwrite.
+  if (cache.has(key)) cache.delete(key);
+  cache.set(key, entry);
+}
 
 /**
  * Core cached fetch function
@@ -41,6 +53,9 @@ export async function cachedFetch<T>(
 
   // Return fresh cached data
   if (entry && now - entry.timestamp < opts.ttl) {
+    // Mark as recently used (LRU).
+    cache.delete(key);
+    setCacheEntry(key, entry);
     return entry.data;
   }
 
@@ -50,7 +65,7 @@ export async function cachedFetch<T>(
     if (!entry.promise) {
       entry.promise = fetcher()
         .then((data) => {
-          cache.set(key, { data, timestamp: Date.now() });
+          setCacheEntry(key, { data, timestamp: Date.now() });
           return data;
         })
         .catch(() => {
@@ -74,7 +89,7 @@ export async function cachedFetch<T>(
 
     const promise = fetcher()
       .then((data) => {
-        cache.set(key, { data, timestamp: Date.now() });
+        setCacheEntry(key, { data, timestamp: Date.now() });
         inflight.delete(key);
         return data;
       })
@@ -89,7 +104,7 @@ export async function cachedFetch<T>(
 
   // No dedupe - just fetch
   const data = await fetcher();
-  cache.set(key, { data, timestamp: now });
+  setCacheEntry(key, { data, timestamp: now });
   return data;
 }
 

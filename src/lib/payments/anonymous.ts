@@ -10,8 +10,7 @@
  * no KYC, no email, no identity linking.
  */
 
-import { getDeviceId } from '../premium';
-import { getApiBase, apiFetch } from '../api';
+import { getDeviceId, getApiBase } from '../premium';
 
 // ───────────────────────────────────────────────────────────────────────────
 // Types

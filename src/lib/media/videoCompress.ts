@@ -132,7 +132,7 @@ export async function compressVideo(
     };
 
     function drawFrame() {
-      if (cancelled) return;
+      if (cancelled || !ctx) return;
       ctx.drawImage(video, 0, 0, width, height);
       if (video.currentTime < video.duration - 0.05) {
         video.currentTime += 1 / fps;

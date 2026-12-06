@@ -147,11 +147,20 @@ export interface ChatItem {
   members?: string[];
 }
 
+export interface TranscriptionSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
 export interface VoiceNoteData {
   duration: string;
   durationSeconds: number;
   waveform: number[];
   audioUrl?: string;
+  transcription?: string;
+  transcriptionSegments?: TranscriptionSegment[];
+  transcriptionLanguage?: string;
 }
 
 export interface VideoNoteData {

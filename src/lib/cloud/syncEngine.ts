@@ -656,7 +656,7 @@ export async function uploadChannelMedia(
       priority: 0,
       retries: 0,
       maxRetries: 3,
-      onProgress: (p) => onProgress?.({ phase: 'uploading', totalFiles: files.length, completedFiles: 0, bytesTransferred: 0, totalBytes: file.size, percentage: p }),
+      onProgress: (p: number) => onProgress?.({ phase: 'uploading', totalFiles: files.length, completedFiles: 0, bytesTransferred: 0, totalBytes: file.size, percentage: p }),
     });
   }
 

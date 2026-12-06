@@ -167,10 +167,6 @@ export function parseDeepLink(input: string): DeepLinkTarget | null {
 
 /** Builds a shareable deep link for a chat, channel, post or profile. */
 export function buildDeepLink(target: DeepLinkTarget): string {
-  if (target.type === 'device-link') return target.url;
-  if (target.type === 'contact-invite') {
-    return `${DEEP_LINK_SCHEME}://contact/${encodeURIComponent(target.code)}`;
-  }
   if (target.type === 'bot') {
     const base = `${DEEP_LINK_SCHEME}://bot/${encodeURIComponent(target.id)}`;
     if (!target.startPayload) return base;
@@ -178,6 +174,15 @@ export function buildDeepLink(target: DeepLinkTarget): string {
   }
   if (target.type === 'site-handoff') {
     return `${DEEP_LINK_SCHEME}://site-handoff/${encodeURIComponent(target.token)}`;
+  }
+  if (target.type === 'contact-invite') {
+    return `${DEEP_LINK_SCHEME}://contact-invite/${encodeURIComponent(target.code)}`;
+  }
+  if (target.type === 'device-link') {
+    return target.url;
+  }
+  if (target.type === 'referral') {
+    return `${DEEP_LINK_SCHEME}://referral/${encodeURIComponent(target.code)}`;
   }
   const base = `${DEEP_LINK_SCHEME}://${target.type}/${encodeURIComponent(target.id)}`;
   if (target.type !== 'channel' || !target.postId) return base;

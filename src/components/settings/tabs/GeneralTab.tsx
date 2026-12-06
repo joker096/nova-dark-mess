@@ -5,6 +5,7 @@ import { usePremium } from '../../../hooks/usePremium';
 import {
   ACCENT_COLORS,
   applyAccentColor,
+  applyAppTheme,
   applyFontSize,
   FontSize,
 } from '../../../lib/ui/appearance';
@@ -117,7 +118,7 @@ const RadioCard = React.memo(function RadioCard({
 export const GeneralTab = React.memo(function GeneralTab() {
   const { t } = useLanguage();
   const { state, updateAppSetting } = useSettings();
-  const { premium, checkout, minSubscriptionCost, freeDaysRemaining, loading } = usePremium();
+  const { premium, checkout, minSubscriptionCost, freeDaysRemaining, loading, expiresAt } = usePremium();
   const [cryptoModalOpen, setCryptoModalOpen] = useState(false);
 
   const THEME_OPTIONS: Array<{
@@ -154,6 +155,8 @@ export const GeneralTab = React.memo(function GeneralTab() {
     { value: 'small', label: t('settings.fontSizeSmall'), icon: <Typography.Caption className="font-bold">A</Typography.Caption> },
     { value: 'medium', label: t('settings.fontSizeMedium'), icon: <Typography.Body size="sm" className="font-bold">A</Typography.Body> },
     { value: 'large', label: t('settings.fontSizeLarge'), icon: <Typography.Title size="sm" className="font-bold">A</Typography.Title> },
+    { value: 'xlarge', label: t('settings.fontSizeXLarge'), icon: <Typography.Title size="md" className="font-bold">A</Typography.Title> },
+    { value: 'xxlarge', label: t('settings.fontSizeXXLarge'), icon: <Typography.Display size="md" className="font-bold">A</Typography.Display> },
   ];
 
   const FAB_SIDE_OPTIONS: IconSegmentOption<'left' | 'right'>[] = [
@@ -195,6 +198,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
 
   const handleThemeChange = useCallback((value: 'light' | 'dark' | 'system') => {
     updateAppSetting('appTheme', value);
+    applyAppTheme(value);
     applyAccentColor(ACCENT_COLORS[state.app.chatColorTheme]);
   }, [updateAppSetting, state.app.chatColorTheme]);
 
@@ -408,7 +412,7 @@ export const GeneralTab = React.memo(function GeneralTab() {
             <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/20">
               <Typography.Body size="sm" className="text-green-400">
                 {t('settings.premiumActive')}{' '}
-                {minSubscriptionCost && t('settings.premiumExpires', { date: new Date(minSubscriptionCost).toLocaleDateString() })}
+                {expiresAt && t('settings.premiumExpires', { date: new Date(expiresAt).toLocaleDateString() })}
               </Typography.Body>
             </div>
           ) : (

@@ -12,6 +12,7 @@
 
 import { forwardRef, memo, useMemo, type HTMLAttributes } from 'react';
 import { LazyMedia } from '../../components/LazyMedia';
+import { AVATAR_SIZE } from './designTokens';
 
 export type AvatarSize = 'xs' | 'sm' | 's' | 'md' | 'm' | 'lg' | 'l' | 'xl' | '2xl' | number;
 export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away';
@@ -37,6 +38,22 @@ const STATUS_SIZE_MAP: Record<number, number> = {
   80: 18,
   120: 24,
 };
+
+function getSizeClass(size: AvatarSize): string {
+  if (typeof size === 'number') {
+    return `w-[${size}px] h-[${size}px]`;
+  }
+  const sizeKey = size as keyof typeof AVATAR_SIZE;
+  if (AVATAR_SIZE[sizeKey]) {
+    return AVATAR_SIZE[sizeKey];
+  }
+  return SIZE_PX_MAP[size] ? `w-[${SIZE_PX_MAP[size]}px] h-[${SIZE_PX_MAP[size]}px]` : AVATAR_SIZE.base;
+}
+
+function getStatusSize(size: AvatarSize): number {
+  const px = typeof size === 'number' ? size : (SIZE_PX_MAP[size] ?? 40);
+  return STATUS_SIZE_MAP[px] ?? 12;
+}
 
 export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   /** Image source (http/data:/blob: URLs) */
@@ -140,7 +157,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
       return SIZE_PX_MAP[size] ?? SIZE_PX_MAP.md;
     }, [size]);
 
-    const statusDotSize = statusSize ?? STATUS_SIZE_MAP[sizePx] ?? 10;
+    const sizeClass = getSizeClass(size);
+    const statusDotSize = statusSize ?? getStatusSize(size);
     const fontSize = Math.max(10, sizePx * 0.38);
 
     // Determine if we should show status
@@ -216,10 +234,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         {groupAvatars.map((source, i) => (
           <div
             key={source}
-            className="relative shrink-0 rounded-full overflow-hidden border-2 border-[var(--nova-surface)] shadow-sm"
+            className={`relative shrink-0 rounded-full overflow-hidden border-2 border-[var(--nova-surface)] shadow-sm ${sizeClass}`}
             style={{
-              width: sizePx,
-              height: sizePx,
               zIndex: groupAvatars.length - i,
             }}
             aria-label={groupNames?.[i] || `Member ${i + 1}`}
@@ -234,10 +250,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
         ))}
         {groupSources && groupSources.length > maxGroupAvatars && (
           <div
-            className="flex shrink-0 items-center justify-center rounded-full border-2 border-[var(--nova-surface)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] font-semibold"
+            className={`flex shrink-0 items-center justify-center rounded-full border-2 border-[var(--nova-surface)] bg-[var(--nova-surface-raised)] text-[var(--nova-text-secondary)] font-semibold ${sizeClass}`}
             style={{
-              width: sizePx,
-              height: sizePx,
               fontSize: `${fontSize * 0.8}px`,
             }}
             aria-label={`${groupSources.length - maxGroupAvatars} more`}
@@ -254,10 +268,8 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
       <div
         ref={ref}
         data-testid="avatar-wrapper"
-        className={`relative inline-flex shrink-0 ${className ?? ''}`}
+        className={`relative inline-flex shrink-0 ${sizeClass} ${className ?? ''}`}
         style={{
-          width: sizePx,
-          height: sizePx,
           ...(style as React.CSSProperties),
         } as React.CSSProperties}
         {...props}

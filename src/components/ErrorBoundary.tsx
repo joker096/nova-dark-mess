@@ -43,7 +43,7 @@ export class ErrorBoundary extends Component<Props, State> {
       }
       return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-8 bg-[var(--nova-canvas)]">
-          <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-2xl p-8 text-center space-y-6 animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-[var(--nova-surface)] border border-[var(--nova-border-color)] rounded-xl p-8 text-center space-y-6 animate-in fade-in duration-200">
             <div className="w-16 h-16 rounded-full bg-red-500/15 flex items-center justify-center mx-auto">
               <Bug className="w-8 h-8 text-red-400" />
             </div>

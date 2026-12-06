@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { LazyMedia } from '../../components/LazyMedia';
-import { isVideoMediaUrl } from '../../components/ChatScreen';
+import { isVideoMediaUrl } from '../../lib/ui/mediaUtils';
 
 interface ChatMediaGridProps {
   urls: string[];

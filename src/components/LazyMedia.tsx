@@ -202,7 +202,11 @@ export function LazyMedia({
   }, [srcSet, optimalFormat]);
 
   const handleLoad = useCallback(async () => {
-    setIsLoaded(true);
+    // Guard: only set loaded once to prevent infinite loops if image reloads
+    setIsLoaded((prev) => {
+      if (prev) return prev;
+      return true;
+    });
     if (cached) return;
     if (src.startsWith('data:') || src.startsWith('blob:')) return;
     const el = ref.current;
@@ -325,12 +329,13 @@ export function SimpleLazyMedia({
   imgRef, 
   style: inlineStyle 
 }: LazyMediaProps) {
+  const mergedStyle = { ...style, ...inlineStyle };
   return (
     <LazyMedia
       src={src}
       alt={alt}
       className={className}
-      style={style}
+      style={mergedStyle}
       placeholder={placeholder}
       eager={eager}
       onError={onError}
@@ -338,7 +343,6 @@ export function SimpleLazyMedia({
       draggable={draggable}
       data-testid={dataTestid}
       imgRef={imgRef}
-      style={inlineStyle}
     />
   );
 }

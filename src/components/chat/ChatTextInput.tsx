@@ -168,7 +168,7 @@ export const ChatTextInput = forwardRef<ChatTextInputHandle, ChatTextInputProps>
           value={value}
           onChange={(event) => {
             const next = event.target.value;
-            const cursorPos = event.target.selectionStart;
+            const cursorPos = event.target.selectionStart ?? 0;
             applyValue(next);
             handleAtMention(next, cursorPos);
           }}
@@ -235,7 +235,7 @@ export const ChatTextInput = forwardRef<ChatTextInputHandle, ChatTextInputProps>
         />
 
         {showBotMentions && filteredBots.length > 0 && (
-          <div className="absolute bottom-full left-1 right-1 mb-1 z-50 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="absolute bottom-full left-1 right-1 mb-1 z-50 bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] rounded-xl shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {filteredBots.map((bot, index) => (
               <button
                 key={bot.id}
@@ -249,7 +249,7 @@ export const ChatTextInput = forwardRef<ChatTextInputHandle, ChatTextInputProps>
                 }`}
               >
                 <span className="w-7 h-7 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[var(--nova-accent-color)] shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" className="w-4 h-4">
                     <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path>
                     <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
                   </svg>

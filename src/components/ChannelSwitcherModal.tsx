@@ -241,7 +241,7 @@ export const ChannelSwitcherModal: React.FC<ChannelSwitcherModalProps> = ({
 
         {selecting ? (
           confirmingBulk ? (
-            <div className="mt-1 space-y-2 rounded-2xl border border-red-500/30 bg-red-500/10 p-2.5">
+            <div className="mt-1 space-y-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5">
               <Typography.Label className="text-center text-red-200">
                 {t('channel.confirmDelete')}
               </Typography.Label>
