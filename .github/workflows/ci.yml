@@ -45,6 +45,11 @@ jobs:
       - name: ESLint (security and analytics modules)
         run: npx eslint src/lib/analytics/localAnalytics.ts src/lib/p2p/presence.ts src/lib/p2p/presence.test.ts src/server.test.ts
 
+      - name: Validate Android release packaging scripts
+        run: |
+          node --check scripts/copy-android-bundle.mjs
+          node --check scripts/bump-android-version.mjs
+
       - name: Run tests
         run: npx vitest run
 
