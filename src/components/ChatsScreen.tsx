@@ -1418,24 +1418,41 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             )}
             {categoryChats.length === 0 ? (
               /* Empty Folder State */
-              <div data-testid="chats-empty-state" className="flex flex-col items-center justify-center py-16 px-4 text-center animate-in fade-in">
-                <div className="w-12 h-12 rounded-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-3 shadow-inner">
-                  <FolderPlus className="w-5 h-5 text-[var(--nova-accent-color)]" />
+              <div data-testid="chats-empty-state" className="flex min-h-[240px] flex-col items-center justify-center py-12 px-4 text-center animate-in fade-in">
+                <div className="w-14 h-14 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-4 shadow-inner">
+                  {activeFolderId === 'all' ? (
+                    <MessageSquare className="w-6 h-6 text-[var(--nova-accent-color)]" />
+                  ) : (
+                    <FolderPlus className="w-6 h-6 text-[var(--nova-accent-color)]" />
+                  )}
                 </div>
-                <p className="text-sm font-semibold text-[var(--nova-text-primary)]">Folder is empty</p>
-                <p className="text-xs text-[var(--nova-text-muted)] mt-1 max-w-[220px]">
-                  There are no chats assigned to &quot;{currentFolder.name}&quot; yet.
+                <p className="text-sm font-semibold text-[var(--nova-text-primary)]">
+                  {activeFolderId === 'all' ? t('chats.emptyState') : t('chats.folderEmpty')}
                 </p>
+                <p className="text-xs leading-relaxed text-[var(--nova-text-muted)] mt-1 max-w-[240px]">
+                  {activeFolderId === 'all' ? t('chats.emptyStateSubtitle') : t('chats.folderEmptySubtitle')}
+                </p>
+                <button
+                  type="button"
+                  data-testid="chats-empty-new-chat"
+                  onClick={() => setNewChatModalOpen(true)}
+                  className="mt-4 min-h-11 px-4 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-sm font-semibold hover:brightness-110 active:scale-[0.98] transition shadow-md shadow-[var(--nova-accent-color)]/25 cursor-pointer"
+                >
+                  {t('chats.newChat')}
+                </button>
+                {activeFolderId !== 'all' && (
                   <button
+                    type="button"
                     onClick={() => {
                       setEditingFolder(currentFolder);
                       setIsFolderModalOpen(true);
                     }}
-                    className="mt-3 px-3.5 py-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold hover:bg-[var(--nova-accent-color, ff5d2b)] transition shadow-md shadow-[var(--nova-accent-color)]/25 cursor-pointer"
-                    aria-label={`Manage folder ${currentFolder.name} chats`}
+                    className="mt-2 min-h-10 px-3 rounded-full text-xs font-medium text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
+                    aria-label={t('chats.manageFolderChats', { defaultValue: 'Manage folder chats' })}
                   >
-                  Manage Folder Chats
-                </button>
+                    {t('chats.manageFolderChats', { defaultValue: 'Manage folder chats' })}
+                  </button>
+                )}
               </div>
             ) : (
               categoryChats.map((chat) => {

@@ -517,6 +517,7 @@ async function main() {
     await clickTestId('onboarding-create');
     await waitForTestId('onboarding-nickname', 'nickname step');
     await setInputTestId('onboarding-name', 'Android CI');
+    await captureScreen('android-e2e-nickname.png', 'nickname setup');
     await clickTestId('onboarding-nickname-continue');
     await waitForTestId('onboarding-seed', 'recovery phrase step');
     await clickTestId('onboarding-saved-phrase');
@@ -704,6 +705,14 @@ async function main() {
         })()`,
       );
       viewportResults.push(layout);
+      const viewportShot = await cdpCommand(
+        targets.webSocketDebuggerUrl,
+        'Page.captureScreenshot',
+        { format: 'png', captureBeyondViewport: false },
+      );
+      if (!viewportShot.data) fail(`could not capture ${width}px responsive screenshot`);
+      writeFileSync(`android-e2e-viewport-${width}.png`, Buffer.from(viewportShot.data, 'base64'));
+      log(`captured responsive ${width}px screenshot`);
       if (!layout.actions || !layout.name || !layout.fab || !layout.nav) {
         fail(`mobile UI geometry targets missing at ${width}px: ${JSON.stringify(layout)}`);
       }
@@ -719,8 +728,9 @@ async function main() {
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
+    // A brand-new account must be guided to start a conversation, not manage an empty folder.
+    await clickTestId('chats-empty-new-chat');
     // Exercise the primary New Chat entry point and capture its real Android UI.
-    await clickTestId('chats-new-chat-button');
     await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
     const dialogLayout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,

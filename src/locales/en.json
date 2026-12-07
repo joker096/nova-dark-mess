@@ -182,7 +182,10 @@
     "swipeHintDismiss": "Got it",
     "fabOtherSide": "Move button to the other side",
     "fabMoveLeft": "Move button left (left hand)",
-    "fabMoveRight": "Move button right (right hand)"
+    "fabMoveRight": "Move button right (right hand)",
+    "folderEmpty": "No conversations in this folder",
+    "folderEmptySubtitle": "Move a chat here or start a new conversation.",
+    "manageFolderChats": "Manage folder chats"
   },
   "schedule": {
     "title": "Publish time",
