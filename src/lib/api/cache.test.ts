@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
-import { cachedFetch, clearCache, getCached, invalidateCache } from './cache';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook } from '@testing-library/react';
+import { cachedFetch, clearCache, getCached, getCacheStats, hasFreshData, invalidateCache, useCachedFetch } from './cache';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('cachedFetch stale-while-revalidate', () => {
   it('keeps the stale value when the background refresh rejects', async () => {
@@ -89,9 +94,39 @@ describe('bounded cache retention', () => {
     await cachedFetch('expired:item', async () => 'value', { staleWhileRevalidate: false });
     vi.advanceTimersByTime(31_000);
 
-    const { hasFreshData, getCacheStats } = await import('./cache');
     expect(hasFreshData('expired:item', 30_000)).toBe(false);
     expect(getCacheStats().keys).not.toContain('expired:item');
-    vi.useRealTimers();
+  });
+});
+
+describe('useCachedFetch request lifecycle', () => {
+  it('does not let a previous key overwrite the latest result', async () => {
+    clearCache();
+    let resolveOld!: (value: string) => void;
+    let resolveNew!: (value: string) => void;
+    const oldPromise = new Promise<string>((resolve) => { resolveOld = resolve; });
+    const newPromise = new Promise<string>((resolve) => { resolveNew = resolve; });
+    const fetchers = {
+      old: () => oldPromise,
+      current: () => newPromise,
+    };
+
+    const { result, rerender } = renderHook(
+      ({ cacheKey }: { cacheKey: 'old' | 'current' }) =>
+        useCachedFetch(cacheKey, fetchers[cacheKey], { staleWhileRevalidate: false }),
+      { initialProps: { cacheKey: 'old' as 'old' | 'current' } },
+    );
+
+    rerender({ cacheKey: 'current' });
+    await act(async () => {
+      resolveNew('current result');
+      await newPromise;
+    });
+    await act(async () => {
+      resolveOld('obsolete result');
+      await oldPromise;
+    });
+
+    expect(result.current.data).toBe('current result');
   });
 });
