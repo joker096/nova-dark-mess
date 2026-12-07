@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes, useMemo } from 'react';
+import { forwardRef, type HTMLAttributes, useMemo, type KeyboardEvent } from 'react';
 
 interface TabItem {
   key: string;
@@ -25,12 +25,15 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         role="tab"
         aria-selected={activeTab === tab.key}
         aria-label={tab.label}
+        tabIndex={activeTab === tab.key ? 0 : -1}
+        disabled={tab.disabled}
         onClick={() => onTabChange(tab.key)}
         title={tab.label}
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
           activeTab === tab.key
-            ? 'text-[var(--c-primary)]'
-            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
+            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04]'
+        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)] disabled:opacity-40 disabled:cursor-not-allowed ${
         }`}
         style={{
           position: 'relative',
@@ -51,20 +54,34 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
           )}
         </span>
       </button>
-    )), [tabs, activeTab]);
+    )), [tabs, activeTab, onTabChange]);
 
     const activeTabIndex = tabs.findIndex(t => t.key === activeTab);
     const indicatorStyle = useMemo(() => ({
-      transform: `translateX(${activeTabIndex * (100 / tabs.length)}%)`,
-      width: `${100 / tabs.length}%`,
+      transform: `translateX(${Math.max(activeTabIndex, 0) * (100 / Math.max(tabs.length, 1))}%)`,
+      width: `${tabs.length ? 100 / tabs.length : 0}%`,
     }), [activeTabIndex, tabs.length]);
+
+    const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const enabledTabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'));
+      if (!enabledTabs.length) return;
+      event.preventDefault();
+      const currentIndex = enabledTabs.indexOf(document.activeElement as HTMLButtonElement);
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? enabledTabs.length - 1 :
+        (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + enabledTabs.length) % enabledTabs.length;
+      enabledTabs[nextIndex].focus();
+      enabledTabs[nextIndex].click();
+    };
 
     return (
       <div
         ref={ref}
         role="tablist"
-        className={`fixed bottom-0 left-[var(--space-screen)] right-[var(--space-screen)] z-40 mx-[var(--space-screen)] mb-[calc(var(--space-screen) + var(--safe-bottom))] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-full p-1 shadow-xl backdrop-blur supports-[backdrop-filter]:bg-[var(--bg-card)]/80 flex items-center justify-between ${className ?? ''}`}
-        style={{ ...(props.style as React.CSSProperties), paddingBottom: `calc(1px + var(--safe-bottom))` } as React.CSSProperties}
+        aria-label="Primary navigation"
+        onKeyDown={handleTabKeyDown}
+        className={`fixed bottom-0 left-[var(--space-screen)] right-[var(--space-screen)] z-40 mx-[var(--space-screen)] mb-[calc(var(--space-screen) + var(--safe-bottom))] min-h-[58px] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-full p-1 shadow-[0_12px_36px_rgba(0,0,0,0.38)] backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--bg-card)]/85 flex items-center justify-between ${className ?? ''}`}
+        style={props.style}
         {...props}
       >
         <div className="relative flex items-center justify-between w-full" aria-orientation="horizontal">
