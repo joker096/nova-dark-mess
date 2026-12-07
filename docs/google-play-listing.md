@@ -2,7 +2,7 @@
 
 Приложение: **Nova Dark Messenger**
 Package ID: `com.messanger.e2e` (debug-сборки: `com.messanger.e2e.debug`)
-Версия на момент подготовки: 1.0.49 · versionCode задаёт Tauri/Gradle автоматически.
+Версия в репозитории: 1.0.58 · release workflow требует следующую версию выше текущей; versionCode формируется Tauri/Gradle и проверяется в артефакте.
 AAB собирается через `scripts/deploy-android.ps1 -Version <x.y.z> -Channel release`
 (нужны `KEYSTORE_PASSWORD` / `KEY_PASSWORD` из `.env`, см. android.yml).
 
@@ -37,7 +37,7 @@ Nova Dark Messenger
 
 **Short description** (до 80 символов, en-US):
 ```
-Encrypted P2P messenger with no phone number: keys, not identities. No servers.
+Encrypted P2P messenger with no phone number. Your keys, your chats.
 ```
 
 **Full description** (до 4000 символов, en-US):
@@ -45,7 +45,7 @@ Encrypted P2P messenger with no phone number: keys, not identities. No servers.
 Nova Dark Messenger is a privacy-first messenger built on a simple idea: your
 identity is a cryptographic key, not a phone number.
 
-NO PII, NO SIM, NO CONTACTS UPLOAD
+NO PHONE NUMBER OR CONTACT UPLOAD
 • Register with a self-generated keypair (BIP-39 seed phrase you keep)
 • Find people by fingerprint, QR code or a nova:// invite link
 • Human-readable handles derived from your public key — no central registry
@@ -58,12 +58,15 @@ END-TO-END ENCRYPTED, LOCAL-FIRST
 • Sealed sender and optional metadata minimization resist traffic analysis
 • Safety numbers, QR key verification and emoji fingerprints
 
-EVERYTHING WORKS WITHOUT A SERVER
-• Direct P2P transport over WebRTC DataChannels — LAN mesh, no signaling
-• Optional thin stateless relay for store-and-forward when peers are offline
-  (relays see only opaque encrypted blobs, 7-day TTL, no message content)
-• Offline message queue: write now, deliver when a peer appears
-• Push notifications replaced by in-app delivery over your own mesh
+P2P-FIRST, OPTIONAL RELAY
+• Direct WebRTC DataChannels when peers can establish a connection
+• Optional relay/signaling endpoint for store-and-forward, calls and presence
+• Relay operators cannot read end-to-end encrypted message content, but may see
+  routing identifiers, source IP and traffic timing
+• Presence sharing is off by default; when enabled, the relay receives a
+  signed identifier and online timing metadata. Hashing does not hide the
+  identity from the relay operator
+• No FCM/APNs push delivery is currently implemented
 
 GROUPS, CHANNELS, COMMUNITIES
 • Group chats with roles, admin tools and join approvals
@@ -85,7 +88,7 @@ PRIVACY & SECURITY CONTROLS
 • Encrypted .nova-backup export/import, plus optional encrypted cloud backup
   to your own WebDAV/S3 endpoint — keys never leave the device
 • Per-chat notification settings and sound choice
-• Local analytics only — nothing is sent anywhere
+• Analytics and crash reporting are off by default; local analytics stays on-device
 
 Nova is open about its trade-offs: it deliberately excludes phone-number
 registration, cloud message storage and third-party push services (FCM/APNs).
@@ -144,7 +147,7 @@ Double Ratchet, X3DH — well-reviewed primitives only.
   - Вопрос «Does your app allow sharing content?» → да, но: есть блокировка/удаление
     участниками, жалобы обрабатываются локально (нет серверного модератора по дизайну).
   - «Can users share location?» → да, по явному действию пользователя.
-- Персональные данные собираются? → **Нет** (см. Data safety).
+- Телефон, email и контакты не требуются; для отдельных функций могут передаваться псевдонимные ID устройства/пользователя (см. Data safety).
 - Целевая аудитория: 13+ (мессенджер не адресован детям; выберите 18+/13+
   в разделе Target audience, но НЕ отмечайте «приложение для детей»).
 
@@ -152,45 +155,46 @@ Double Ratchet, X3DH — well-reviewed primitives only.
 
 ## 4. Data safety (раздел «Данные о безопасности»)
 
-Формулировки для консоли (en, переводы — ru):
+**Не выбирайте «No, this app doesn't collect or share any user data».**
+В коде есть два необязательных сценария передачи идентификаторов на first-party API:
 
-| Вопрос консоли | Ответ |
-|---|---|
-| Does your app collect or share any of the required user data types? | **No, this app doesn't collect or share any user data** — если хотите подтвердить построчно, альтернатива ниже |
-| Data collected: location? | Not collected (live location передаётся только другим участникам чата напрямую по их явному действию и не сохраняется/не отправляется разработчику) |
-| Data collected: personal info (name, email, phone, address)? | **None** — регистрация без PII |
-| Data shared with third parties? | **None** |
-| Encryption in transit? | да (все данные E2EE/защищённые каналы) |
-| Deletion request mechanism? | да: «Clear local encrypted data» в Settings + удаление бэкапа пользователем; нет серверных копий, удалять нечего |
-| Data security practices: committed to Play Families Policy? | No (не детское приложение) |
+| Тип данных | Когда передаётся | Назначение и хранение |
+|---|---|---|
+| Device or other IDs | При покупке Premium | Случайный install/device ID передаётся для создания заказа и привязки лицензии; order/receipt records сохраняются на сервере |
+| User IDs | Только при включённом Presence | Fingerprint или хешированный presence ID, signing public key, подпись и timestamp передаются relay; heartbeat хранится в памяти по TTL 45 секунд – 5 минут |
+| Location | Только локальная карта либо явная отправка в E2E-чат | GPS fix для карты остаётся в памяти устройства; location-сообщение шифруется и отправляется выбранному получателю по действию пользователя |
+| Messages, photos, audio | При отправке сообщения/медиа | E2E payload недоступен relay и разработчику; Google исключает корректно реализованное E2E-содержимое из сбора |
 
-Если консоль требует перечислить типы (когда нельзя ответить «No data»),
-перечислите только:
-- **App activity** (on-device analytics) — collected: No; shared: No; transient: да.
-- **Files** (зашифрованный бэкап пользователя) — device-only, optional.
+Рекомендуемая техническая позиция для заполнения формы (проверьте по фактической конфигурации релиза и договору с оператором):
 
-Ключевая декларация: приложение **не передаёт данные разработчику** —
-вся сеть это P2P или пользовательский self-hosted relay; аналитика только локальная.
+- **Collection:** Yes — optional Device or other IDs для Premium и optional User IDs для opt-in Presence; purpose: App functionality, а для заказов также Fraud prevention, security, and compliance.
+- **Sharing:** No third-party sharing by default. Пользователь может сам указать внешний relay или WebDAV/S3 endpoint; это отдельный user-initiated transfer. PaymentO получает платёжные данные на своей hosted checkout-странице; приложение не должно читать или сохранять карточные реквизиты.
+- **Encryption in transit:** TLS для API/relay; E2E для сообщений, вложений и location-сообщений.
+- **Location:** не объявляйте как collected только из-за разрешения, если координаты действительно остаются на устройстве; отправка координат в чате — явное действие пользователя и E2E.
+- **Retention:** Presence — только RAM/TTL (45 секунд – 5 минут); Premium order/receipt/license records имеют отдельную серверную финансовую/антифрод-политику хранения. Укажите реальный срок после проверки production retention.
+- **IP/network metadata:** relay/API видит source IP на сетевом уровне; проверьте access logs reverse proxy и хостинга и укажите фактический срок хранения в Privacy Policy.
+
+Google Play считает передачу данных с устройства сбором, но делает исключения для on-device processing, эфемерной обработки и настоящего E2E-шифрования. Перед публикацией проверьте все категории и цели по официальному руководству: https://support.google.com/googleplay/android-developer/answer/10787469
+
+**Открытые пункты до отправки формы:** подтвердить production relay URL, reverse-proxy access logs, retention заказов/лицензий и наличие веб-пути запроса удаления серверных order records. Не заявляйте удаление серверных платёжных доказательств, пока не определена их обязательная retention-политика.
 
 ---
 
 ## 5. Разрешения (Permissions declaration)
 
-В манифесте AAB заявлены только:
-- `INTERNET` — P2P соединения и (опционально) тайлы OSM/backup endpoint.
-- `CAMERA` — сканирование QR-кодов приглашений и верификация ключей (не обязательно: `required="false"`).
-- `RECORD_AUDIO` + `MODIFY_AUDIO_SETTINGS` — голосовые сообщения и звонки (не обязательно).
+В AndroidManifest.xml заявлены:
 
-**Не используются** и поэтому не декларируются: `READ_CONTACTS`, `ACCESS_FINE_LOCATION`
-(геолокация внутри WebView через getUserMedia по действию пользователя —
-если в финальном AAB появится системный запрос гео, декларируйте
-`ACCESS_FINE_LOCATION` с пометкой «in-app feature, user-initiated»), `READ_PHONE_STATE`,
-`READ_SMS`, фоновые службы.
+- INTERNET — P2P, API, relay и загрузка картографических тайлов.
+- CAMERA — QR-сканирование и проверка ключей; камера не обязательна для установки.
+- RECORD_AUDIO + MODIFY_AUDIO_SETTINGS — голосовые сообщения и звонки; микрофон не обязателен для установки.
+- ACCESS_COARSE_LOCATION и ACCESS_FINE_LOCATION — только для кнопки «Показать моё местоположение» на Mesh Map; разрешение запрашивается после действия пользователя, фонового отслеживания нет.
 
-Для формы консоли:
-- Camera: «通讯/QR invite scanning» — core feature.
-- Microphone: «voice messages and calls» — core feature.
-- Location: только по действию пользователя внутри WebView; объявить, если будете.
+Не заявлены: READ_CONTACTS, READ_PHONE_STATE, READ_SMS и background location.
+
+Для формы Play Console:
+- Camera: QR invite scanning / key verification.
+- Microphone: voice messages and calls.
+- Location: optional, user-initiated in-app map; no background location.
 
 ---
 
@@ -208,37 +212,67 @@ Double Ratchet, X3DH — well-reviewed primitives only.
 
 ### Черновик Privacy Policy (EN, выложить по постоянному URL)
 
+### Черновик Privacy Policy (EN, опубликовать по постоянному URL)
+
 ```
 Nova Dark Messenger Privacy Policy
-Last updated: 2026-11-14
+Last updated: 2026-12-07
 
-We do not collect personal information. Nova has no accounts on our servers:
-your identity is a cryptographic keypair generated on your device. We never
-receive your phone number, email, contacts or message content.
+Nova does not require a phone number, email address or contact upload. The
+cryptographic identity keypair and recovery phrase are generated and stored
+on the user's device. Message content and user-shared media are end-to-end
+encrypted; the relay operator cannot read their contents.
 
-What stays on your device: your keypair and seed phrase, message history
-(encrypted at rest), local analytics, sticker packs and settings.
+What stays on your device: your private identity keys and recovery phrase,
+encrypted message history, local analytics and settings. A location fix used
+by the Mesh Map is held in device memory and is not automatically sent to a
+server.
 
-What travels over the network: only encrypted message payloads between you
-and the people you chat with (P2P), optional encrypted relay envelopes
-(opaque blobs, auto-deleted after 7 days on the relay operator's storage),
-map tiles from OpenStreetMap when online, and — only if you enable it — your
-own encrypted backup uploaded to a WebDAV/S3 endpoint you choose.
+Network metadata: direct peer connections may expose network addresses to
+the peer. If you enable Presence, the configured relay receives a signed
+presence identifier, signing public key, timestamp and TTL. Hashing the
+identifier does not make it anonymous to the relay operator because the
+signing key can be linked to the account fingerprint. Presence entries are
+held in memory for their selected TTL (45 seconds to 5 minutes). The relay
+also sees the source IP needed to serve the request; hosting or reverse-proxy
+logs may have separate retention rules.
 
-Payments: the optional $3.90 / 30-day premium subscription is processed by
-PaymentO. We store a PII-stripped receipt (no name, no email) and issue a
-signed license key bound to the device solely to verify entitlement.
+Relay delivery: if you configure or use a relay, it can see routing identifiers,
+queue metadata, source IP and traffic timing, but not end-to-end encrypted
+message contents. A relay you choose yourself is operated under that
+provider's own privacy policy. No relay is required for local-only use.
+
+Location: the app requests location only after you tap the in-app locate
+control. The map's local GPS fix is kept in memory. If you explicitly send a
+location in a chat, it is end-to-end encrypted and delivered to the selected
+recipient(s).
+
+Premium: when you start a Premium checkout, the app sends a random install
+device ID and order metadata to the first-party API to create and verify the
+entitlement. Payment details are entered on PaymentO's hosted checkout page;
+Nova does not receive card or bank credentials. PII-stripped order, receipt
+and signed-license records may be retained for payment verification, fraud
+prevention and legal/accounting obligations.
+
+Optional backups: if you configure your own WebDAV/S3 destination, encrypted
+backup data is sent to that destination under its operator's terms.
+
+Deletion: local encrypted data can be cleared in the app. Server-side payment
+and receipt records may be retained for the legally required or documented
+fraud-prevention period. Contact the publisher for requests concerning
+server-side records; the exact retention period and request URL must be
+published before release.
 
 Children: Nova is not directed at children under 13.
 
-Contact: (ваш email)
+Contact: (replace with a monitored support email before publication)
 ```
 
 ---
 
 ## 7. Порядок публикации
 
-1. Собрать AAB: `.env` с ключами → `powershell -File scripts/deploy-android.ps1 -Version 1.0.49 -Channel release -SkipLint` (артефакт появится в `dist/android/`).
+1. Собрать AAB: `.env` с ключами → `powershell -File scripts/deploy-android.ps1 -Version 1.0.59 -Channel release -SkipLint` (артефакт появится в `dist/android/`).
 2. Play Console → Create app → заполнить листинг по §1, загрузить графику §2.
 3. App content: content rating §3, data safety §4, permissions §5, privacy policy URL §6.
 4. Первый прогон: **Internal testing** track → загрузить AAB → добавить 10–20 тестеров по email-списку → проверить установку, `nova://` deep link, камеру, микрофон.
