@@ -97,6 +97,7 @@ import { MessageMedia } from './chat/MessageMedia';
 import { GroupMembersPanel } from './chat/GroupMembersPanel';
 import { MessageEditForm } from './chat/MessageEditForm';
 import { MessageReplyPreview } from './chat/MessageReplyPreview';
+import { MessageReactionActions } from './chat/MessageReactionActions';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
@@ -4111,126 +4112,21 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
               {/* Context Floating Reaction & Actions Picker Capsule */}
               {isPickerOpen && (
-                <>
-                  {/* Invisible backdrop to dismiss reaction picker when clicking outside */}
-                  <div
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveReactionMsgId(null);
-                    }}
-                    className="fixed inset-0 z-30"
-                  />
-
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className={`fixed z-40 flex max-w-[calc(100vw-1rem)] flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--nova-border-color)] bg-[var(--nova-surface)]/98 px-2 py-1.5 no-scrollbar shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-2xl animate-in zoom-in-90 fade-in duration-150`}
-                    style={pickerPosition ? { ...pickerPosition, touchAction: 'pan-x' } : { touchAction: 'pan-x' }}
-                  >
-                    {EMOJI_OPTIONS.map((emoji) => {
-                      const isSelected = msg.reactions?.some((r) => r.emoji === emoji && r.fromMe);
-                      return (
-                        <button
-                          key={emoji}
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={() => handleSelectReaction(msg.id, emoji)}
-                          className={`shrink-0 text-xl p-1 rounded-full hover:scale-135 active:scale-95 transition-transform cursor-pointer relative group ${
-                            isSelected ? 'bg-[var(--nova-overlay-strong)] scale-120' : 'hover:bg-[var(--nova-overlay-medium)]'
-                          }`}
-                          title={`React with ${emoji}`}
-                        >
-                          <span className="select-none">{emoji}</span>
-                          {isSelected && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] absolute -bottom-0.5 left-1/2 -translate-x-1/2 shadow-[0_0_6px_var(--nova-accent-color,#ff4e18)]" />
-                          )}
-                        </button>
-                      );
-                    })}
-
-                    <div className="mx-0.5 h-4 w-[1px] shrink-0 bg-[var(--nova-overlay-strong)]" />
-
-                    {/* Quick Action Buttons: Reply, Pin, Copy */}
-                    <div className="flex shrink-0 items-center gap-0.5">
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleReplyMessage(msg);
-                        }}
-                        className="px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] flex items-center gap-1 text-[11px] font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/40 active:scale-95"
-                        title={t('common.reply')}
-                      >
-                        <Reply className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Reply</span>
-                      </button>
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleTogglePinMessage(msg.id);
-                        }}
-                        className={`p-1.5 rounded-full transition cursor-pointer ${
-                          msg.isPinned
-                            ? 'text-[var(--nova-accent-color,#ff4e18)] bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30'
-                            : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
-                        }`}
-                        title={msg.isPinned ? 'Unpin message' : 'Pin message'}
-                      >
-                        <Pin className={`w-3.5 h-3.5 ${msg.isPinned ? 'fill-current' : ''}`} />
-                      </button>
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleCopyMessage(msg);
-                        }}
-                        className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-                        title={t('common.copy')}
-                      >
-                        {copiedMsgId === msg.id ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleTranslateMessage(msg);
-                        }}
-                        disabled={translatingMsgId === msg.id || !msg.text}
-                        className={`p-1.5 rounded-full transition cursor-pointer ${
-                          translatingMsgId === msg.id || !msg.text
-                            ? 'text-[var(--nova-text-muted)] cursor-not-allowed opacity-50'
-                            : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
-                        }`}
-                        title={t('chat.translate', 'Translate')}
-                      >
-                        {translatingMsgId === msg.id ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--nova-accent-color)]" />
-                        ) : (
-                          <Languages className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartForward(msg.id);
-                        }}
-                        className="p-1.5 rounded-full text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-                        title="Forward message"
-                      >
-                        <Forward className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </>
+                <MessageReactionActions
+                  message={msg}
+                  emojis={EMOJI_OPTIONS}
+                  position={pickerPosition ?? {}}
+                  copied={copiedMsgId === msg.id}
+                  translating={translatingMsgId === msg.id}
+                  translate={t}
+                  onDismiss={() => setActiveReactionMsgId(null)}
+                  onSelectReaction={handleSelectReaction}
+                  onReply={handleReplyMessage}
+                  onTogglePin={handleTogglePinMessage}
+                  onCopy={handleCopyMessage}
+                  onTranslate={handleTranslateMessage}
+                  onForward={handleStartForward}
+                />
               )}
 
               {/* Active Search Match Indicator Badge */}
