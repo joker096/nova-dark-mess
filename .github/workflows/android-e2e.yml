@@ -140,7 +140,7 @@ jobs:
             diff -u dist/index.html "$RUNNER_TEMP/android-apk-index.html" | head -80 || true
             exit 1
           fi
-          if grep -Eqi 'fonts\\.(googleapis|gstatic)\\.com' "$RUNNER_TEMP/android-apk-index.html"; then
+          if grep -Fqi 'fonts.googleapis.com' "$RUNNER_TEMP/android-apk-index.html" || grep -Fqi 'fonts.gstatic.com' "$RUNNER_TEMP/android-apk-index.html"; then
             echo "Packaged Android frontend still references an external font host." >&2
             exit 1
           fi
