@@ -36,25 +36,17 @@ export interface MediaCacheOptions {
  * used entries are evicted until both caps are satisfied.
  */
 export function createMediaCache(options: MediaCacheOptions = {}) {
-  const maxEntries = options.maxEntries ?? 100;
-  const maxBytes = options.maxBytes ?? 20 * 1024 * 1024;
+  const requestedMaxEntries = options.maxEntries ?? 100;
+  const requestedMaxBytes = options.maxBytes ?? 20 * 1024 * 1024;
+  const maxEntries = Number.isFinite(requestedMaxEntries)
+    ? Math.max(1, Math.floor(requestedMaxEntries))
+    : 100;
+  const maxBytes = Number.isFinite(requestedMaxBytes)
+    ? Math.max(0, Math.floor(requestedMaxBytes))
+    : 20 * 1024 * 1024;
 
   const entries = new Map<string, MediaCacheEntry>();
   let totalBytes = 0;
-
-  function evictIfNeeded(): void {
-    // Never evict the last entry: a single oversized payload is still stored.
-    while (
-      entries.size > 1 &&
-      (entries.size > maxEntries || totalBytes > maxBytes)
-    ) {
-      const first = entries.keys().next().value;
-      if (first === undefined) break;
-      const entry = entries.get(first)!;
-      totalBytes -= entry.size;
-      entries.delete(first);
-    }
-  }
 
   /**
    * Stores media data under `key`. Overwrites any existing entry for the same
@@ -62,30 +54,27 @@ export function createMediaCache(options: MediaCacheOptions = {}) {
    */
   function set(key: string, data: Uint8Array, mime: string): void {
     const size = data.byteLength;
-    if (size > maxBytes) {
-      // A single entry larger than the byte cap is still stored (it is the
-      // only entry), but everything else is evicted.
-      entries.clear();
-      totalBytes = 0;
-    } else {
-      // Remove any existing entry for this key first.
-      const existing = entries.get(key);
-      if (existing) {
-        totalBytes -= existing.size;
-        entries.delete(key);
-      }
-      // Evict LRU entries until there is room.
-      while (entries.size >= maxEntries || totalBytes + size > maxBytes) {
-        const first = entries.keys().next().value;
-        if (first === undefined) break;
-        const old = entries.get(first)!;
-        totalBytes -= old.size;
-        entries.delete(first);
-      }
+
+    // Replace stale content first. Oversized media remains available to the
+    // caller for display, but must never bypass the cache's memory ceiling.
+    const existing = entries.get(key);
+    if (existing) {
+      totalBytes -= existing.size;
+      entries.delete(key);
     }
+    if (size > maxBytes) return;
+
+    // Evict least-recently-used entries until both limits can be respected.
+    while (entries.size >= maxEntries || totalBytes + size > maxBytes) {
+      const first = entries.keys().next().value;
+      if (first === undefined) break;
+      const old = entries.get(first)!;
+      totalBytes -= old.size;
+      entries.delete(first);
+    }
+
     entries.set(key, { data, mime, size, lastAccessed: Date.now() });
     totalBytes += size;
-    evictIfNeeded();
   }
 
   /**

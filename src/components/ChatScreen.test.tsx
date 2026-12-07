@@ -262,7 +262,7 @@ describe('ChatScreen - message rendering', () => {
     expect(menu.parentElement).toBe(document.body);
     expect(menu.className).toContain('fixed');
     expect(menu.className).toContain('z-50');
-    fireEvent.click(within(menu).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(menu).getByRole('button', { name: 'common.close' }));
     expect(screen.queryByRole('menu', { name: 'chat.chatActions' })).toBeNull();
   });
 

@@ -71,6 +71,7 @@ const ScreenFallback: React.FC = () => (
 import { useLanguage } from './context/LanguageContext';
 import { useAccount } from './hooks/useAccount';
 import { useSecurity } from './hooks/useSecurity';
+import { mediaCache } from './lib/media/mediaCache';
 import type { P2PManager } from './lib/p2p/p2pManager';
 import type { P2PSignalingClient } from './lib/p2p/signaling';
 import type { MeshRelay } from './lib/p2p/relay';
@@ -128,6 +129,13 @@ export default function App() {
     setP2PManager,
     peerFingerprintsByChat,
   } = useSecurity();
+
+  // Media is memory-only and account-scoped: drop cached private bytes when
+  // the vault locks, storage becomes unavailable, or the active identity changes.
+  useEffect(() => {
+    mediaCache.clear();
+  }, [identity?.fingerprint, isLocked, secureStorage, dbAvailable]);
+
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
