@@ -144,3 +144,12 @@ jobs:
             -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
             -camera-back emulated -camera-front emulated
           script: node scripts/android-e2e.mjs
+      - name: Upload Android first-launch UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-first-launch-ui
+          path: android-e2e-welcome.png
+          if-no-files-found: ignore
+          retention-days: 7
+

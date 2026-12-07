@@ -24,6 +24,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 
 const ADB = process.env.ADB || 'adb';
 const PACKAGE = process.env.ANDROID_PACKAGE || 'com.messanger.e2e.debug';
@@ -312,6 +313,32 @@ async function main() {
     );
 
     log(`attached to ${targets.url}`);
+
+    // A fresh install must render the actual first-launch screen, not merely
+    // keep MainActivity alive behind a blank WebView or an endless spinner.
+    const welcomeState = await waitFor(
+      async () => {
+        const state = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
+          const welcome = document.querySelector('[data-testid="onboarding-welcome"]');
+          if (!welcome) return null;
+          const buttons = Array.from(welcome.querySelectorAll('button'));
+          return {
+            buttonCount: buttons.length,
+            enabledButtonCount: buttons.filter((button) => !button.disabled).length,
+            text: welcome.innerText,
+          };
+        })()`);
+        return state && state.buttonCount === 2 && state.enabledButtonCount === 2 ? state : null;
+      },
+      'interactive first-launch Welcome screen',
+      45000,
+    );
+    log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
+    const screenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    writeFileSync('android-e2e-welcome.png', screenshot);
+    log('captured first-launch Welcome screenshot');
 
     const probe = `(async () => {
         const results = {};

@@ -30,3 +30,6 @@ dist/
 packages/widget/dist/
 src-tauri/gen/
 node_modules
+
+# Ephemeral Android emulator screenshot evidence
+android-e2e-welcome.png
