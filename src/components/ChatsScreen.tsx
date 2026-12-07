@@ -1835,14 +1835,13 @@ onClick={() => {
               title={label}
               aria-label={label}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 ${
+              className={`relative flex h-[52px] min-w-0 items-center justify-center rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 ${
                 active
                   ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-lg shadow-[var(--nova-accent-color)]/30'
                   : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)]'
               }`}
             >
-              <Icon className={`w-[20px] h-[20px] shrink-0 ${active ? 'fill-current stroke-none' : 'stroke-[2]'}`} />
-              <span className="max-w-full truncate px-1 text-[10px] font-semibold leading-none">{label}</span>
+              <Icon className={`w-[22px] h-[22px] shrink-0 ${active ? 'fill-current stroke-none' : 'stroke-[2]'}`} />
             </button>
           ))}
         </nav>
