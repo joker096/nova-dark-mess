@@ -32,6 +32,18 @@ describe('NovaTabBar', () => {
     expect(onTabChange).toHaveBeenCalledWith('channels');
   });
 
+  it('uses the selected tab as the arrow-key origin when focus is outside the tablist', () => {
+    render(
+      <>
+        <button type="button">Outside control</button>
+        <NovaTabBar tabs={tabs} activeTab="chats" onTabChange={vi.fn()} />
+      </>,
+    );
+    screen.getByRole('button', { name: 'Outside control' }).focus();
+    fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowLeft' });
+    expect(screen.getByRole('tab', { name: 'Settings' })).toHaveFocus();
+  });
+
   it('skips disabled tabs and supports Home and End', () => {
     const onTabChange = vi.fn();
     const disabledTabs = [tabs[0], { ...tabs[1], disabled: true }, tabs[2], tabs[3]];
