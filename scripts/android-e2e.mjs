@@ -214,6 +214,37 @@ function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
   });
 }
 
+function readDisplayConfiguration() {
+  const sizeOutput = adb(['shell', 'wm', 'size']);
+  const densityOutput = adb(['shell', 'wm', 'density']);
+  const physicalSize = sizeOutput.match(/Physical size:\\s*(\\d+x\\d+)/);
+  const overrideSize = sizeOutput.match(/Override size:\\s*(\\d+x\\d+)/);
+  const physicalDensity = densityOutput.match(/Physical density:\\s*(\\d+)/);
+  const overrideDensity = densityOutput.match(/Override density:\\s*(\\d+)/);
+  if (!physicalSize || !physicalDensity) fail('could not read the emulator physical display configuration');
+  return {
+    size: physicalSize[1],
+    overrideSize: overrideSize?.[1] ?? null,
+    density: Number(overrideDensity?.[1] ?? physicalDensity[1]),
+    overrideDensity: overrideDensity?.[1] ?? null,
+  };
+}
+
+function setDisplayViewport(widthDp, heightDp, density) {
+  const scale = density / 160;
+  const widthPx = Math.round(widthDp * scale);
+  const heightPx = Math.round(heightDp * scale);
+  adb(['shell', 'wm', 'size', `${widthPx}x${heightPx}`]);
+  log(`set Android display to ${widthDp}x${heightDp}dp (${widthPx}x${heightPx}px at density ${density})`);
+}
+
+function restoreDisplayConfiguration(config) {
+  if (config.overrideSize) adb(['shell', 'wm', 'size', config.overrideSize]);
+  else adb(['shell', 'wm', 'size', 'reset']);
+  if (config.overrideDensity) adb(['shell', 'wm', 'density', config.overrideDensity]);
+  else adb(['shell', 'wm', 'density', 'reset']);
+}
+
 async function captureViewportScreen(wsUrl, filename, description, width, height) {
   await cdpCommand(wsUrl, 'Emulation.setDeviceMetricsOverride', {
     width, height, deviceScaleFactor: 1, mobile: true, screenWidth: width, screenHeight: height,
@@ -682,16 +713,14 @@ async function main() {
     if (visibleChatScreen) fail('fresh onboarding unexpectedly opened a chat instead of the main chats list');
 
     const viewportResults = [];
-    // Use Chromium device metrics for deterministic responsive layout checks.
-    // Physical emulator resolution remains untouched; each WebView screenshot
-    // is captured at the exact CSS viewport being validated.
+    // Android WebView ignores desktop-style CDP device metric overrides on
+    // some emulator builds. Resize the actual virtual display through wm size,
+    // retain its density, and restore the original configuration in finally.
+    const originalDisplay = readDisplayConfiguration();
     try {
       for (const width of [320, 360, 390, 412]) {
-        await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setDeviceMetricsOverride', {
-          width, height: 842, deviceScaleFactor: 1, mobile: true, screenWidth: width, screenHeight: 842,
-        });
-        await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
-        await sleep(350);
+        setDisplayViewport(width, 842, originalDisplay.density);
+        await sleep(1200);
         const layout = await cdpEvaluate(
           targets.webSocketDebuggerUrl,
           `(() => {
@@ -740,10 +769,10 @@ async function main() {
         await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, width, 842);
       }
     } finally {
-      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => {});
-      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: false }).catch(() => {});
+      restoreDisplayConfiguration(originalDisplay);
+      await sleep(1000);
     }
-    log('responsive WebView geometry verified at 320/360/390/412dp; emulation overrides cleared');
+    log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
