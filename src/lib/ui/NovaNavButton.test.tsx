@@ -10,8 +10,12 @@ describe('NovaNavButton', () => {
     vi.clearAllMocks();
   });
 
-  it('renders an icon-only navigation button with an accessible name by default', () => {
-    render(<NovaNavButton icon={<svg data-testid="nav-icon" />} label="Chats" />);
+  it('renders icon-only by default, even when legacy text children are supplied', () => {
+    render(
+      <NovaNavButton icon={<svg data-testid="nav-icon" />} label="Chats">
+        Chats
+      </NovaNavButton>,
+    );
     const btn = screen.getByRole('button', { name: 'Chats' });
     expect(btn).toBeInTheDocument();
     expect(btn).not.toHaveTextContent('Chats');
@@ -21,14 +25,16 @@ describe('NovaNavButton', () => {
     expect(btn.className).toContain('min-w-11');
   });
 
-  it('shows a visible label only when explicitly enabled', () => {
-    render(<NovaNavButton icon={<span>I</span>} label="Chats" showLabel />);
+  it('shows the label or custom children only when explicitly enabled', () => {
+    const { rerender } = render(<NovaNavButton icon={<span>I</span>} label="Chats" showLabel />);
     expect(screen.getByRole('button', { name: 'Chats' })).toHaveTextContent('Chats');
-  });
 
-  it('preserves custom children', () => {
-    render(<NovaNavButton label="Chats">Custom content</NovaNavButton>);
-    expect(screen.getByRole('button', { name: 'Chats' })).toHaveTextContent('Custom content');
+    rerender(
+      <NovaNavButton icon={<span>I</span>} label="Chats" showLabel>
+        Open chats
+      </NovaNavButton>,
+    );
+    expect(screen.getByRole('button', { name: 'Chats' })).toHaveTextContent('Open chats');
   });
 
   it('exposes active state and applies active styles', () => {
