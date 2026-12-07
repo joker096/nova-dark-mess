@@ -33,3 +33,7 @@ node_modules
 
 # Ephemeral Android emulator screenshot evidence
 android-e2e-welcome.png
+
+# Local Android signing configuration (never commit credentials)
+/keystore.properties
+/debug.keystore
