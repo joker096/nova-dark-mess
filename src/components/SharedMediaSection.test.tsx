@@ -33,7 +33,7 @@ describe('SharedMediaSection without seeded demo contacts', () => {
       ),
     ).not.toThrow();
 
-    expect(screen.getByText('chat.newConversation')).toBeTruthy();
+    expect(screen.getByText(/photos & videos with chat\.newConversation/)).toBeTruthy();
     expect(screen.getByText('No media found')).toBeTruthy();
   });
 
