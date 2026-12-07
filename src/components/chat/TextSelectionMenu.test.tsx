@@ -28,9 +28,7 @@ describe('TextSelectionMenu', () => {
   it('closes when the user clicks outside the menu', () => {
     const onClose = vi.fn();
     render(
-      <TextSelectionMenu
-        text="selected fragment"
-        position={{ x: 120, y: 180 }}
+      <TextSelectionMenu        position={{ x: 120, y: 180 }}
         onClose={onClose}
         onCopy={vi.fn()}
         onTranslate={vi.fn()}
