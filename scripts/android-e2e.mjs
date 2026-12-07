@@ -659,72 +659,78 @@ async function main() {
     if (visibleChatScreen) fail('fresh onboarding unexpectedly opened a chat instead of the main chats list');
 
     const viewportResults = [];
-    for (const width of [320, 360, 390, 412]) {
-      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setDeviceMetricsOverride', {
-        width,
-        height: 842,
-        deviceScaleFactor: 1,
-        mobile: true,
-      });
-      await sleep(250);
-      const layout = await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const isVisible = (node) => {
-            if (!(node instanceof HTMLElement)) return false;
-            for (let parent = node; parent; parent = parent.parentElement) {
-              const style = getComputedStyle(parent);
-              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-            }
-            const box = node.getBoundingClientRect();
-            return box.width > 0 && box.height > 0;
-          };
-          const rect = (selector) => {
-            const node = Array.from(document.querySelectorAll(selector)).find(isVisible);
-            if (!(node instanceof HTMLElement)) return null;
-            const box = node.getBoundingClientRect();
-            return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
-          };
-          const actions = rect('[data-testid="chats-header-actions"]');
-          const name = rect('[data-testid="chats-account-nickname"]');
-          const fab = rect('[data-testid="chats-mobile-fab"]');
-          const nav = rect('[data-testid="chats-mobile-nav"]');
-          const viewportWidth = document.documentElement.clientWidth;
-          const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
-          const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
-          const nameCollision = Boolean(name && actions && name.right > actions.left + 2);
-          const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
-          const smallNavTargets = visibleNav
-            ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
-                const box = button.getBoundingClientRect();
-                return { width: box.width, height: box.height };
-              }).filter((box) => box.width < 44 || box.height < 44)
-            : [];
-          const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
-          return { viewportWidth, actions, name, fab, nav, overlap, headerOverflow, nameCollision, smallNavTargets, pageOverflow };
-        })()`,
-      );
-      viewportResults.push(layout);
-      const viewportShot = await cdpCommand(
-        targets.webSocketDebuggerUrl,
-        'Page.captureScreenshot',
-        { format: 'png', captureBeyondViewport: false },
-      );
-      if (!viewportShot.data) fail(`could not capture ${width}px responsive screenshot`);
-      writeFileSync(`android-e2e-viewport-${width}.png`, Buffer.from(viewportShot.data, 'base64'));
-      log(`captured responsive ${width}px screenshot`);
-      if (!layout.actions || !layout.name || !layout.fab || !layout.nav) {
-        fail(`mobile UI geometry targets missing at ${width}px: ${JSON.stringify(layout)}`);
+    // Use Android's real display size/density rather than CDP-only emulation:
+    // WebView Page.captureScreenshot returned the same physical framebuffer
+    // for every emulated width. wm size changes the actual app viewport.
+    try {
+      adb(['shell', 'wm', 'density', '160']);
+      for (const width of [320, 360, 390, 412]) {
+        adb(['shell', 'wm', 'size', `${width}x842`]);
+        await sleep(700);
+        const layout = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const isVisible = (node) => {
+              if (!(node instanceof HTMLElement)) return false;
+              for (let parent = node; parent; parent = parent.parentElement) {
+                const style = getComputedStyle(parent);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const box = node.getBoundingClientRect();
+              return box.width > 0 && box.height > 0;
+            };
+            const rect = (selector) => {
+              const node = Array.from(document.querySelectorAll(selector)).find(isVisible);
+              if (!(node instanceof HTMLElement)) return null;
+              const box = node.getBoundingClientRect();
+              return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+            };
+            const actions = rect('[data-testid="chats-header-actions"]');
+            const name = rect('[data-testid="chats-account-nickname"]');
+            const fab = rect('[data-testid="chats-mobile-fab"]');
+            const nav = rect('[data-testid="chats-mobile-nav"]');
+            const emptyState = Boolean(Array.from(document.querySelectorAll('[data-testid="chats-empty-state"]')).some(isVisible));
+            const viewportWidth = document.documentElement.clientWidth;
+            const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
+            const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
+            const nameCollision = Boolean(name && actions && name.right > actions.left + 2);
+            const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
+            const smallNavTargets = visibleNav
+              ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
+                  const box = button.getBoundingClientRect();
+                  return { width: box.width, height: box.height };
+                }).filter((box) => box.width < 44 || box.height < 44)
+              : [];
+            const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
+            return { viewportWidth, actions, name, fab, nav, emptyState, overlap, headerOverflow, nameCollision, smallNavTargets, pageOverflow };
+          })()`,
+        );
+        viewportResults.push(layout);
+        log(`real device viewport ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.viewportWidth !== width) {
+          fail(`Android did not apply requested ${width}dp display width: ${JSON.stringify(layout)}`);
+        }
+        if (!layout.actions || !layout.name || !layout.nav || !layout.emptyState) {
+          fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        }
+        if (layout.emptyState && layout.fab) {
+          fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
+        }
+        if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) {
+          fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        }
+        if (layout.pageOverflow) {
+          fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        }
+        await captureScreen(`android-e2e-viewport-${width}.png`, `real Android chats viewport ${width}dp`, 300);
       }
-      if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) {
-        fail(`mobile UI collision/overflow at ${width}px: ${JSON.stringify(layout)}`);
-      }
-      if (layout.pageOverflow) {
-        fail(`mobile page has horizontal overflow at ${width}px: ${JSON.stringify(layout)}`);
-      }
+    } finally {
+      // Never leave the emulator in a synthetic resolution for later tests.
+      adbQuiet(['shell', 'wm', 'size', 'reset']);
+      adbQuiet(['shell', 'wm', 'density', 'reset']);
+      await sleep(700);
     }
-    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
-    log('mobile UI geometry verified at 320/360/390/412px: header fits, FAB clears navigation, tap targets >=44px, no text overflow');
+    log('real Android display geometry verified at 320/360/390/412dp; display size and density restored');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 

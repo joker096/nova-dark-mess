@@ -1722,12 +1722,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
 {/* Floating Action Button (FAB) in the thumb zone for One-Handed Operation.
           The side follows the user's choice so a left-handed thumb reaches it. */}
-        <div
-          className={`fixed safe-bottom-fab z-35 lg:hidden flex flex-col pointer-events-auto ${
-            fabSide === 'right' ? 'right-4 items-end' : 'left-4 items-start'
-          }`}
-          data-fab-side={fabSide}
-        >
+        {categoryChats.length > 0 && (
+          <div
+            className={`fixed safe-bottom-fab z-35 lg:hidden flex flex-col pointer-events-auto ${
+              fabSide === 'right' ? 'right-4 items-end' : 'left-4 items-start'
+            }`}
+            data-fab-side={fabSide}
+          >
         {/* FAB Quick Action Bottom Sheet / Menu */}
         {isFabMenuOpen && (
           <>
@@ -1819,7 +1820,8 @@ onClick={() => {
         >
           <Plus className="w-6 h-6 stroke-[2.5]" />
         </button>
-      </div>
+          </div>
+        )}
 
       {/* Floating Bottom Navigation Bar. `absolute bottom-0` + the
           `safe-bottom-nav` offset keeps the thumb zone off the gesture bar
