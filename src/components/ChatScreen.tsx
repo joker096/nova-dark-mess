@@ -96,6 +96,7 @@ import { MessageStatus } from './chat/MessageStatus';
 import { MessageMedia } from './chat/MessageMedia';
 import { GroupMembersPanel } from './chat/GroupMembersPanel';
 import { MessageEditForm } from './chat/MessageEditForm';
+import { MessageReplyPreview } from './chat/MessageReplyPreview';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
@@ -4440,23 +4441,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   {isMine ? (
                     msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-end my-1">
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]"
-                          >
-                            <div className="font-bold text-[10px] text-[var(--nova-text-primary)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-compact" onJump={handleJumpToMessage} />}
                         <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
                           <StickerMedia
                             sticker={msg.sticker}
@@ -4475,23 +4460,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </div>
                     ) : msg.poll ? (
                       <div className={`bg-[var(--nova-surface-raised)]/95 border ${theme.border} text-[var(--nova-text-primary)] rounded-[22px] rounded-br-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl ${theme.shadow}`}>
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50"
-                          >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing" onJump={handleJumpToMessage} />}
                         <PollBubble
                           poll={msg.poll}
                           onVote={handleVotePoll}
@@ -4527,25 +4496,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                           </div>
                         )}
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
-                            title={t('chat.replyingTo')}
-                          >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
-                              <Reply className="w-2.5 h-2.5" />
-                              <span>{msg.replyTo.senderName}</span>
-                            </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-with-icon" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
                         <AudioWaveformPlayer
                           voiceNote={msg.voiceNote}
                           isMe={true}
@@ -4579,25 +4530,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                           </div>
                         )}
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35"
-                            title={t('chat.replyingTo')}
-                          >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1">
-                              <Reply className="w-2.5 h-2.5" />
-                              <span>{msg.replyTo.senderName}</span>
-                            </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="outgoing-with-icon" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
                         <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
                         {msg.document && (
                           <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
@@ -4725,23 +4658,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                   ) : (
                     msg.sticker ? (
                       <div className="relative group/sticker flex flex-col items-start my-1">
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-medium)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)] max-w-[220px]"
-                          >
-                            <div className="font-bold text-[10px] text-[var(--nova-accent-color)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[11px] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="incoming-compact" onJump={handleJumpToMessage} />}
                         <div style={{ width: stickerPx, height: stickerPx }} className="flex items-center justify-center p-1 transition hover:scale-105 active:scale-95 duration-200">
                           <StickerMedia
                             sticker={msg.sticker}
@@ -4755,23 +4672,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                       </div>
                     ) : msg.poll ? (
                       <div className="bg-[var(--nova-surface-raised)]/95 border border-[var(--nova-border-subtle)] text-[color:var(--nova-text-primary)] rounded-[22px] rounded-tl-[4px] p-4 max-w-[92%] sm:max-w-md shadow-xl shadow-black/40">
-                        {msg.replyTo && (
-                          <div
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleJumpToMessage(msg.replyTo!.id);
-                            }}
-                            className="mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
-                          >
-                            <div className="font-bold text-[10.5px] text-[var(--nova-accent-color)] truncate">
-                              {msg.replyTo.senderName}
-                            </div>
-                            <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal">
-                              {msg.replyTo.text}
-                            </p>
-                          </div>
-                        )}
+                        {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="incoming-compact" onJump={handleJumpToMessage} />}
                         <PollBubble
                           poll={msg.poll}
                           onVote={handleVotePoll}
@@ -4797,25 +4698,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           <span>{t('chat.forwardedFrom')} {msg.forwardedFrom}</span>
                         </div>
                       )}
-                      {msg.replyTo && (
-                        <div
-                          onPointerDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleJumpToMessage(msg.replyTo!.id);
-                          }}
-                          className="mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]"
-                          title={t('chat.replyingTo')}
-                        >
-                          <div className="font-bold text-[10.5px] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1">
-                            <Reply className="w-2.5 h-2.5" />
-                            <span>{msg.replyTo.senderName}</span>
-                          </div>
-                          <p className="text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal">
-                            {msg.replyTo.text}
-                          </p>
-                        </div>
-                      )}
+                      {msg.replyTo && <MessageReplyPreview reply={msg.replyTo} variant="incoming-compact" onJump={handleJumpToMessage} title={t("chat.replyingTo")} />}
                       <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
 
                       {msg.voiceNote && (
