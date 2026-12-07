@@ -218,8 +218,8 @@ function runFallback(files) {
       if (f.startsWith('orders/') && /^\s*"token":\s*"[A-Fa-f0-9]{32}"\s*,?\s*$/.test(line)) continue;
       // These are public standards constants, not credentials: RFC 6238's published
       // TOTP test vector and the RFC 4648 Base32 alphabet used by the encoder.
-      if (f === 'scripts/security-selftest.ts' && /^\\s*const rfcSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';\\s*$/.test(line)) continue;
-      if (f === 'src/lib/p2p/totp.ts' && /^\\s*const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';\\s*$/.test(line)) continue;
+      if (f === 'scripts/security-selftest.ts' && /^\s*const rfcSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';\s*$/.test(line)) continue;
+      if (f === 'src/lib/p2p/totp.ts' && /^\s*const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';\s*$/.test(line)) continue;
       // Skip lines that are clearly placeholders.
       if (/CHANGE_ME/.test(line)) continue;
       for (const rule of PATTERN_RULES) {
