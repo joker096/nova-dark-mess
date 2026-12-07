@@ -131,7 +131,7 @@ beforeEach(() => {
   securityState.identity = null;
   premiumState.active = false;
   for (const [id, profile] of Object.entries(initialProfiles)) {
-    Object.assign(CONTACT_PROFILES[id], profile);
+    CONTACT_PROFILES[id] = { ...profile };
   }
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: vi.fn(async () => undefined) },
@@ -192,6 +192,17 @@ describe('ProfileScreen - ID-based anonymous profile', () => {
     expect(screen.queryByText('Call')).toBeNull();
     expect(screen.queryByText('Video call')).toBeNull();
     expect(screen.queryByText('Calling...')).toBeNull();
+  });
+});
+
+describe('ProfileScreen - production-safe missing contact', () => {
+  it('renders a neutral profile placeholder when seeded contacts are absent', () => {
+    delete CONTACT_PROFILES.katie;
+
+    expect(() => renderProfile('unseeded-contact')).not.toThrow();
+    expect(screen.getByText('chat.newConversation')).toBeTruthy();
+    expect(screen.getByText('profile.nickname')).toBeTruthy();
+    expect(screen.queryByText('@Katie_Rogers')).toBeNull();
   });
 });
 

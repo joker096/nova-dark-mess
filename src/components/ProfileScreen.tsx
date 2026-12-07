@@ -29,7 +29,7 @@ import {
   Crown,
 } from 'lucide-react';
 import { CONTACT_PROFILES, CURRENT_USER, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
-import type { ChatMessage, SharedMediaItem } from '../types/messenger';
+import type { ChatMessage, ContactProfile, SharedMediaItem } from '../types/messenger';
 import {
   loadContactOverrides,
   saveContactOverride,
@@ -68,11 +68,31 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenChat,
   onOpenSettings,
 }) => {
-  const baseProfile = CONTACT_PROFILES[profileId] || CONTACT_PROFILES['katie'];
+  const { t } = useLanguage();
   const isOwnProfile = profileId === CURRENT_USER.id;
   const { account, updateAccount } = useAccount();
+
+  // Production bundles intentionally remove seeded contact profiles. A route
+  // to a stale/unknown contact must still render a safe placeholder rather
+  // than dereferencing CONTACT_PROFILES['katie'] (which is absent in prod).
+  const emptyProfile: ContactProfile = {
+    name: isOwnProfile ? account.displayName || t('common.you') : t('chat.newConversation'),
+    avatar: isOwnProfile ? account.avatar ?? '' : '',
+    status: isOwnProfile ? account.status ?? '' : t('common.offline'),
+    phone: isOwnProfile ? account.phone ?? '' : '',
+    nickname: isOwnProfile ? account.nickname ?? '' : '',
+    mediaCount: 0,
+    filesCount: 0,
+    linksCount: 0,
+    voiceCount: 0,
+    mediaItems: [],
+    sharedMedia: [],
+  };
+  const baseProfile =
+    CONTACT_PROFILES[profileId] ??
+    (import.meta.env.PROD ? emptyProfile : CONTACT_PROFILES['katie'] ?? emptyProfile);
   const [contactOverride, setContactOverride] = useState<ContactOverride | null>(() =>
-    profileId === CURRENT_USER.id ? null : loadContactOverrides()[profileId] ?? null,
+    isOwnProfile ? null : loadContactOverrides()[profileId] ?? null,
   );
   const profile = isOwnProfile
     ? {
@@ -87,10 +107,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const initials = profile.name
     .split(' ')
     .map((w) => w[0])
+    .filter(Boolean)
     .join('')
     .toUpperCase()
     .slice(0, 2);
-  const { t } = useLanguage();
   const premium = isPremium();
   const { identity, p2pManager } = useSecurity();
   const ownHandle = identity
