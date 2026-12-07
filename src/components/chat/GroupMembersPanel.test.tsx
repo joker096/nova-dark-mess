@@ -2,6 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { createRef } from 'react';
+import type { ComponentProps } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { GroupJoinRequest } from '../../lib/social/groupJoinRequests';
@@ -11,7 +12,7 @@ vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string) => key }),
 }));
 
-function renderPanel(overrides: Partial<React.ComponentProps<typeof GroupMembersPanel>> = {}) {
+function renderPanel(overrides: Partial<ComponentProps<typeof GroupMembersPanel>> = {}) {
   const props: React.ComponentProps<typeof GroupMembersPanel> = {
     dialogRef: createRef<HTMLDivElement>(),
     groupMembers: [],
