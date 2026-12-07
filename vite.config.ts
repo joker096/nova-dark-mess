@@ -36,8 +36,8 @@ function miniAppFrameOrigins(raw: string | undefined): string[] {
 function buildCsp(miniAppOrigins: string): string {
   return [
     "default-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline',
+    "font-src 'self' data:",
     "img-src 'self' data: blob: https: asset: http://asset.localhost",
     "media-src 'self' blob: https: asset: http://asset.localhost",
     "frame-src 'self' blob:" + miniAppOrigins,
@@ -105,35 +105,7 @@ export default defineConfig(({ mode, command }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-          runtimeCaching: [
-            {
-              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
-                },
-                cacheableResponse: { statuses: [0, 200] },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'gstatic-fonts-cache',
-                expiration: {
-                  maxEntries: 10,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-                cacheableResponse: { statuses: [0, 200] },
-              },
-            },
-            // Do not runtime-cache user images or media. URLs may contain private
-            // conversation attachments, signed access tokens, or profile photos.
-            // Static app assets are already covered by the build-time precache.
-          ],
+
         },
       }),
       // Gzip + Brotli compression for production
