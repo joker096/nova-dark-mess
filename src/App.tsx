@@ -124,6 +124,7 @@ export default function App() {
     identity,
     isInitialized,
     secureStorage,
+    dbAvailable,
     setP2PManager,
     peerFingerprintsByChat,
   } = useSecurity();
@@ -152,7 +153,7 @@ export default function App() {
   // without one it falls back to the in-page BroadcastChannel bus (same
   // browser/tabs only), which is not a remote transport.
   useEffect(() => {
-    if (!identity || !secureStorage || !setP2PManager || !onboardingDone) return;
+    if (!identity || !secureStorage || !dbAvailable || !setP2PManager || !onboardingDone) return;
     let cancelled = false;
     let manager: P2PManager | null = null;
     let signaling: P2PSignalingClient | null = null;
@@ -338,13 +339,13 @@ export default function App() {
       relay?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, secureStorage, setP2PManager, onboardingDone]);
+  }, [identity, secureStorage, dbAvailable, setP2PManager, onboardingDone]);
 
   // Auto-flush the offline message queue when connectivity returns or on a
   // periodic tick, so messages sent while offline are delivered without the
   // user having to open Settings → Join Outbox → Retry.
   useEffect(() => {
-    if (!onboardingDone) return;
+    if (!onboardingDone || !dbAvailable) return;
     const flush = async () => {
       const relay = relayRef.current;
       if (!relay) return;
@@ -363,7 +364,7 @@ export default function App() {
       window.removeEventListener('online', onOnline);
       window.clearInterval(interval);
     };
-  }, [onboardingDone]);
+  }, [onboardingDone, dbAvailable]);
   const {
     stories,
     channels,
@@ -423,16 +424,16 @@ export default function App() {
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!botsEnabled || !onboardingDone) return;
+    if (!botsEnabled || !onboardingDone || !dbAvailable) return;
     void getBotSession().ensureReady();
-  }, [botsEnabled, getBotSession, onboardingDone]);
+  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable]);
 
   // Switch bot registry to the encrypted vault once it is ready (SecurityContext
   // initializes dbInstance with the user's master key). Until then the registry
   // lives in memory and is lost on reload — acceptable for dev fixtures; real
   // bots installed via Phase B3 UI will persist once the vault is up.
   useEffect(() => {
-    if (!botsEnabled || !onboardingDone) return;
+    if (!botsEnabled || !onboardingDone || !dbAvailable) return;
     let cancelled = false;
     const waitForVault = async () => {
       while (!dbInstance.isReady() && !cancelled) {
@@ -444,7 +445,7 @@ export default function App() {
     };
     void waitForVault();
     return () => { cancelled = true; };
-  }, [botsEnabled, getBotSession, onboardingDone]);
+  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable]);
   const handleBotCallback = useCallback(
     (botId: string, chatId: string, messageId: string, callbackData: string) => {
       if (!botsEnabled) return false;
@@ -500,7 +501,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
-    if (!onboardingDone || !fingerprint || !presencePrefs.presenceSharing) return;
+    if (!onboardingDone || !dbAvailable || !fingerprint || !presencePrefs.presenceSharing) return;
     const beat = () => identity && heartbeatPresence(identity).catch(() => void 0);
     beat();
     const interval = window.setInterval(beat, 60_000);
@@ -508,7 +509,7 @@ export default function App() {
       window.clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl, onboardingDone]);
+  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl, onboardingDone, dbAvailable]);
   useEffect(() => {
     if (currentScreen !== 'mesh-map' || !presencePrefs.presenceSharing) {
       setPresencePeers([]);
@@ -1032,6 +1033,27 @@ export default function App() {
   // Existing accounts must not render chat content until encrypted storage,
   // identity and lock state have finished initializing.
   if (!isInitialized) return <ScreenFallback />;
+
+  if (dbAvailable === false) {
+    return (
+      <main
+        data-testid="encrypted-storage-unavailable"
+        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
+      >
+        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
+          <h1 className="text-xl font-bold">{t('settings.encryptedStorageUnavailable')}</h1>
+          <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
+          <button
+            type="button"
+            className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.1]"
+            onClick={() => window.location.reload()}
+          >
+            {t('common.retry')}
+          </button>
+        </section>
+      </main>
+    );
+  }
 
   if (secureStorage === false) {
     return (

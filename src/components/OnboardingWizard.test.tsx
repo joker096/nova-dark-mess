@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 const securityMocks = vi.hoisted(() => ({
   isInitialized: true,
   secureStorage: true,
+  dbAvailable: true,
   identity: { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' } as { mnemonic: string } | null,
   restoreIdentityFromMnemonic: vi.fn(async () => undefined),
   setPin: vi.fn(async () => undefined),
@@ -85,6 +86,7 @@ describe('OnboardingWizard', () => {
   beforeEach(() => {
     localStorage.clear();
     securityMocks.secureStorage = true;
+    securityMocks.dbAvailable = true;
     securityMocks.identity = { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' };
     mocks.updateAccount.mockReset();
     securityMocks.restoreIdentityFromMnemonic.mockReset().mockResolvedValue(undefined);
@@ -130,6 +132,15 @@ describe('OnboardingWizard', () => {
     expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
     expect(screen.queryByTestId('onboarding-nickname')).toBeNull();
     expect(screen.queryByTestId('onboarding-choice')).toBeNull();
+  });
+
+  it('blocks creation and recovery when encrypted history storage is unavailable', () => {
+    securityMocks.dbAvailable = false;
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    expect(screen.getByTestId('onboarding-encrypted-storage-unavailable')).toBeTruthy();
+    expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('offers recovery but blocks creation when the stored identity cannot be loaded', () => {

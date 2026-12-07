@@ -17,6 +17,7 @@ const securityMockState = vi.hoisted(() => ({
   isLocked: false,
   isInitialized: true,
   secureStorage: true,
+  dbAvailable: true,
   pinHash: null as string | null,
   unlock: vi.fn(),
   isDemoPeer: () => false,
@@ -119,6 +120,7 @@ describe('App - desktop navigation rail', () => {
     securityMockState.isLocked = false;
     securityMockState.isInitialized = true;
     securityMockState.secureStorage = true;
+    securityMockState.dbAvailable = true;
     securityMockState.pinHash = null;
     securityMockState.identity = { fingerprint: 'test-fingerprint' };
     // Except for the explicit first-launch test, these specs run on an app that
@@ -142,6 +144,15 @@ describe('App - desktop navigation rail', () => {
     render(<App />);
 
     expect(screen.getByTestId('secure-storage-unavailable')).toBeTruthy();
+    expect(screen.queryByTestId('chats-screen')).toBeNull();
+    expect(screen.queryByTestId('chat-screen')).toBeNull();
+  });
+
+  it('blocks an existing account when encrypted history storage is unavailable', () => {
+    securityMockState.dbAvailable = false;
+    render(<App />);
+
+    expect(screen.getByTestId('encrypted-storage-unavailable')).toBeTruthy();
     expect(screen.queryByTestId('chats-screen')).toBeNull();
     expect(screen.queryByTestId('chat-screen')).toBeNull();
   });

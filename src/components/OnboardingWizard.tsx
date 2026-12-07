@@ -95,6 +95,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     identity,
     isInitialized,
     secureStorage,
+    dbAvailable,
     restoreIdentityFromMnemonic,
     setPin,
     setPinLength,
@@ -201,7 +202,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     }
   };
 
-  const canStartOnboarding = isInitialized && secureStorage !== false;
+  const canStartOnboarding = isInitialized && secureStorage !== false && dbAvailable !== false;
   const canCreateIdentity = canStartOnboarding && Boolean(identity);
 
   const startCreate = () => {
@@ -231,6 +232,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const finish = async () => {
     if (secureStorage === false) {
       setError(t('settings.secureStorageUnavailableHint'));
+      return;
+    }
+    if (dbAvailable === false) {
+      setError(t('settings.encryptedStorageUnavailable'));
       return;
     }
     if (path === 'create' && !identity) {
@@ -585,7 +590,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
                 </div>
               )}
-              {isInitialized && secureStorage !== false && !identity && (
+              {isInitialized && dbAvailable === false && (
+                <div data-testid="onboarding-encrypted-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-[11px] leading-relaxed text-amber-200">
+                  <div className="font-semibold">{t('settings.encryptedStorageUnavailable')}</div>
+                  <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
+                </div>
+              )}
+              {isInitialized && secureStorage !== false && dbAvailable !== false && !identity && (
                 <p data-testid="onboarding-identity-recovery-required" role="status" className="text-[11px] leading-relaxed text-amber-200/80">
                   {t('onboarding.restoreBody')}
                 </p>
