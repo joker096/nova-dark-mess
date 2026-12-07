@@ -3838,8 +3838,9 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               <button
                 type="button"
                 onClick={() => setIsProtectionOpen(false)}
-                className="w-7 h-7 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="w-11 h-11 shrink-0 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 title={t('common.close')}
+                aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -5268,18 +5269,18 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={handlePrevMatch}
-              className="px-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+              className="min-h-11 px-3 rounded-lg bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.previous')}
             >
               <ChevronUp className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
-              <span className="text-[11px] font-semibold">Prev</span>
+              <span className="text-[11px] font-semibold">{t('common.previous')}</span>
             </button>
             <button
               onClick={handleNextMatch}
-              className="px-2 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
+              className="min-h-11 px-3 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 hover:bg-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1 text-xs font-medium transition cursor-pointer active:scale-95"
               title={t('common.next')}
             >
-              <span className="text-[11px] font-semibold">Next</span>
+              <span className="text-[11px] font-semibold">{t('common.next')}</span>
               <ChevronDown className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -5306,7 +5307,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               className="px-3 py-1.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff5d2b)] text-[var(--nova-text-primary)] text-xs font-semibold transition cursor-pointer shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 active:scale-95 flex items-center gap-1.5"
             >
               <Forward className="w-3.5 h-3.5" />
-              <span>Forward</span>
+              <span>{t('common.forward')}</span>
             </button>
             <button
               onClick={handleCancelForward}
@@ -5314,7 +5315,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
               title={t('common.cancel')}
             >
               <X className="w-3.5 h-3.5 text-[var(--nova-text-secondary)]" />
-              <span>Cancel</span>
+              <span>{t('common.cancel')}</span>
             </button>
           </div>
         </div>
@@ -6639,7 +6640,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
-                <span>Close</span>
+                <span>{t('common.close')}</span>
               </button>
             </div>
           </>,
