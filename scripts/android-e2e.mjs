@@ -30,7 +30,10 @@ import { writeFileSync } from 'node:fs';
 
 const ADB = process.env.ADB || 'adb';
 const PACKAGE = process.env.ANDROID_PACKAGE || 'com.messanger.e2e.debug';
-const DEEP_LINK = process.env.ANDROID_DEEP_LINK || 'nova://chat/ci-smoke-test';
+// Exercise the nova scheme without routing a fresh install into a chat
+// before an identity/contact exists. The post-onboarding assertion below
+// deliberately expects the default chats list.
+const DEEP_LINK = process.env.ANDROID_DEEP_LINK || 'nova://welcome';
 const APK = process.env.ANDROID_APK;
 const SKIP_INSTALL = process.env.SKIP_INSTALL === '1';
 // Ephemeral test-only PIN: never logged or written to workflow artifacts.
@@ -511,6 +514,9 @@ async function main() {
         const chats = byId('chats-screen');
         return {
           chatsVisible: Boolean(chats),
+          chatScreenVisible: Boolean(byId('chat-screen')),
+          pinLockVisible: Boolean(byId('pin-lock-screen')),
+          emptyChatsVisible: Boolean(byId('chats-empty-state')),
           wizardVisible: Boolean(wizard),
           doneVisible: Boolean(done),
           finishButtonDisabled: finishButton instanceof HTMLButtonElement ? finishButton.disabled : null,
