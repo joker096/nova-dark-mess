@@ -2,6 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 import { MessageReactionActions } from './MessageReactionActions';
@@ -10,7 +11,7 @@ const translate = (key: string) => key;
 const message = (overrides: Partial<ChatMessage> = {}) =>
   ({ id: 'message-1', text: 'Hello', time: '12:00', isPinned: false, ...overrides }) as ChatMessage;
 
-function renderActions(overrides: Partial<React.ComponentProps<typeof MessageReactionActions>> = {}) {
+function renderActions(overrides: Partial<ComponentProps<typeof MessageReactionActions>> = {}) {
   const props: React.ComponentProps<typeof MessageReactionActions> = {
     message: message(),
     emojis: ['❤️', '😂'],
