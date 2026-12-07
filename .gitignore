@@ -36,4 +36,4 @@ android-e2e-welcome.png
 
 # Local Android signing configuration (never commit credentials)
 /keystore.properties
-/debug.keystore
+*.keystore
