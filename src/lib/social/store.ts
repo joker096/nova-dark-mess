@@ -19,6 +19,10 @@ export const CHANNEL_POSTS_STORAGE_KEY = 'nova_channel_posts_v1';
 export const STORY_TTL_MS = 24 * 60 * 60 * 1000;
 export const KYIV_CHANNEL_ID = 'kyiv-channel';
 
+const DEMO_SOCIAL_SEEDS_ENABLED = import.meta.env.MODE !== 'production';
+const DEMO_STORY_IDS = new Set(['s1', 's2', 's3', 's4']);
+const DEMO_POST_IDS = new Set(['p0', 'p1', 'p2', 'p3', 'p4']);
+
 function createInviteCode(): string {
   return Math.random().toString(36).slice(2, 8).toUpperCase();
 }
@@ -135,14 +139,28 @@ export function loadSocialState(): SocialState {
     stories = seedStories(now);
     writeJson(STORIES_STORAGE_KEY, stories);
   }
+  if (!DEMO_SOCIAL_SEEDS_ENABLED) {
+    const realStories = stories.filter((story) => !DEMO_STORY_IDS.has(story.id));
+    if (realStories.length !== stories.length) {
+      stories = realStories;
+      writeJson(STORIES_STORAGE_KEY, stories);
+    }
+  }
 
   let channels = readJson<ChannelInfo[]>(CHANNELS_STORAGE_KEY);
   if (!Array.isArray(channels) || channels.length === 0) {
-    channels = [createDefaultChannel()];
+    channels = DEMO_SOCIAL_SEEDS_ENABLED ? [createDefaultChannel()] : [];
     writeJson(CHANNELS_STORAGE_KEY, channels);
-  } else if (!channels.some((channel) => channel.id === KYIV_CHANNEL_ID)) {
+  } else if (DEMO_SOCIAL_SEEDS_ENABLED && !channels.some((channel) => channel.id === KYIV_CHANNEL_ID)) {
     channels = [createDefaultChannel(), ...channels];
     writeJson(CHANNELS_STORAGE_KEY, channels);
+  }
+  if (!DEMO_SOCIAL_SEEDS_ENABLED) {
+    const realChannels = channels.filter((channel) => channel.id !== KYIV_CHANNEL_ID);
+    if (realChannels.length !== channels.length) {
+      channels = realChannels;
+      writeJson(CHANNELS_STORAGE_KEY, channels);
+    }
   }
   channels = channels.map(normalizeChannel);
 
@@ -150,6 +168,15 @@ export function loadSocialState(): SocialState {
   if (!Array.isArray(posts)) {
     posts = seedPosts(now);
     writeJson(CHANNEL_POSTS_STORAGE_KEY, posts);
+  }
+  if (!DEMO_SOCIAL_SEEDS_ENABLED) {
+    const realPosts = posts.filter(
+      (post) => post.channelId !== KYIV_CHANNEL_ID && !DEMO_POST_IDS.has(post.id),
+    );
+    if (realPosts.length !== posts.length) {
+      posts = realPosts;
+      writeJson(CHANNEL_POSTS_STORAGE_KEY, posts);
+    }
   }
 
   return { stories, channels, posts };

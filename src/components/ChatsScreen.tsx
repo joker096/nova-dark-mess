@@ -1418,7 +1418,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             )}
             {categoryChats.length === 0 ? (
               /* Empty Folder State */
-              <div className="flex flex-col items-center justify-center py-16 px-4 text-center animate-in fade-in">
+              <div data-testid="chats-empty-state" className="flex flex-col items-center justify-center py-16 px-4 text-center animate-in fade-in">
                 <div className="w-12 h-12 rounded-full bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-3 shadow-inner">
                   <FolderPlus className="w-5 h-5 text-[var(--nova-accent-color)]" />
                 </div>

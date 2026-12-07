@@ -492,6 +492,7 @@ async function main() {
     await waitForTestId('onboarding-done', 'onboarding completion step');
     await clickTestId('onboarding-start-messaging');
     await waitForVisibleTestId('chats-screen', 'visible main chats list after onboarding', 45000);
+    await waitForVisibleTestId('chats-empty-state', 'new account has no seeded demo conversations', 15000);
     const visibleChatScreen = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((element) => {
@@ -546,6 +547,7 @@ async function main() {
       await sleep(120);
     }
     await waitForVisibleTestId('chats-screen', 'main chats list after successful PIN unlock', 45000);
+    await waitForVisibleTestId('chats-empty-state', 'empty chats list remains after PIN unlock', 15000);
     const lockStillVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       visibleTestIdExpression('pin-lock-screen'),

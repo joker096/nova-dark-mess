@@ -150,6 +150,17 @@ const HEADER_AUTO_COLLAPSE_OFFSET = 64;
 const HEADER_SCROLL_DELTA = 12;
 const HEADER_MANUAL_GRACE_MS = 700;
 
+// Keep an inert value for calculations and hook initializers when a user has
+// no channels. The dedicated empty state below is still rendered in that case.
+const EMPTY_CHANNEL: ChannelInfo = {
+  id: '__no-channel__',
+  name: '',
+  subscribers: 0,
+  createdAt: 0,
+  isOwned: true,
+  visibility: 'private',
+};
+
 export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onBack,
   channelId,
@@ -181,9 +192,15 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 }) => {
   const { t, language } = useLanguage();
   const { checkout, canUse } = usePremium();
-  const fallbackChannels = useMemo(() => [createDefaultChannel()], []);
+  const fallbackChannels = useMemo(
+    () => (import.meta.env.MODE === 'production' ? [] : [createDefaultChannel()]),
+    [],
+  );
   const availableChannels = channels ?? fallbackChannels;
-  const channel = availableChannels.find((item) => item.id === channelId) ?? availableChannels[0];
+  const selectedChannel =
+    availableChannels.find((item) => item.id === channelId) ?? availableChannels[0];
+  const hasChannel = selectedChannel !== undefined;
+  const channel = selectedChannel ?? EMPTY_CHANNEL;
 
   const [localPosts, setLocalPosts] = useState<ChannelPost[] | null>(null);
   const sourcePosts = useMemo(() => {
@@ -750,7 +767,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     let timer: ReturnType<typeof setTimeout>;
 
     async function loadAd() {
-      if (!channel || channel.isOwned || channel.visibility === 'private') return;
+      if (!hasChannel || channel.isOwned || channel.visibility === 'private') return;
       try {
         const ad = await fetchAd(channel.id);
         if (!cancelled) setAdCampaign(ad ?? null);
@@ -769,7 +786,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   // Fetch ad stats when stats panel opens or period changes
   useEffect(() => {
-    if (!statsPanelOpen || !channel || channel.isOwned) return;
+    if (!hasChannel || !statsPanelOpen || channel.isOwned) return;
     let cancelled = false;
     setAdStatsLoading(true);
     
@@ -800,6 +817,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   const campaign = adCampaign ?? getDemoCampaign(language);
 
   const showSponsoredCard =
+    hasChannel &&
     !query &&
     !canUse('ads_free') &&
     !channel.isOwned &&
@@ -811,7 +829,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
 
   // Record server-side impression when a real (non-demo) ad becomes visible.
   useEffect(() => {
-    if (!adCampaign) return;
+    if (!hasChannel || !adCampaign) return;
     recordImpression(adCampaign.id, adCampaign.id, channel.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adCampaign]);
@@ -948,11 +966,11 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
     showToast(next ? t('channel.soundOn') : t('channel.soundOff'));
   };
 
-  if (!channel) {
+  if (!hasChannel) {
     return (
       <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
         <DoodleBackground />
-        <div className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
+        <div data-testid="channel-no-channels" className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
             <Radio className="h-6 w-6" />
           </div>
