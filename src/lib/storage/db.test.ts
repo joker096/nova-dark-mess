@@ -197,6 +197,19 @@ describe('EncryptedDatabase', () => {
     db.close();
   });
 
+  it('does not resurrect the database when initialization is closed before open completes', async () => {
+    const db = new EncryptedDatabase();
+    const initialization = db.initializeWithKey(await deriveTestKey());
+
+    // IndexedDB open completes asynchronously. A vault lock/logout between
+    // open() and onsuccess must invalidate the pending connection.
+    db.close();
+
+    await expect(initialization).rejects.toThrow('superseded');
+    expect(db.isReady()).toBe(false);
+    db.close();
+  });
+
   it('isReady returns false before initialization', () => {
     const db = new EncryptedDatabase();
     expect(db.isReady()).toBe(false);
