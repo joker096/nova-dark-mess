@@ -57,7 +57,9 @@
     "botCreateToken": "إنشاء رمز مميز",
     "oauthTitle": "تسجيل الدخول باستخدام Mess",
     "oauthDesc": "تخويل الموقع عبر OAuth 2.0. انسخ الرابط وافتحه في التطبيق.",
-    "oauthCopy": "انسخ الرابط"
+    "oauthCopy": "انسخ الرابط",
+    "manageWidgets": "Manage chat widgets",
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
   },
   "bot": {
     "title": "الروبوتات",
@@ -296,7 +298,13 @@
     },
     "insertMode": "Insert, don't send",
     "insertModeHint": "Tap a sticker to put it in the text field instead of sending it",
-    "packs": "Sticker packs"
+    "packs": "Sticker packs",
+    "gifResults": "GIF search results",
+    "noGifsFound": "No GIFs found for \"{query}\"",
+    "noGifsCategory": "No GIFs in this category",
+    "configureGiphy": "Configure Giphy API Key",
+    "configureTenor": "Configure Tenor API Key",
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
   },
   "poll": {
     "title": "استطلاع",
@@ -668,7 +676,46 @@
     "addTurnServerBtn": "Add",
     "turnServerSaved": "TURN server saved",
     "turnServerRemoved": "TURN server removed",
-    "turnServerInvalid": "Invalid TURN server URL format"
+    "turnServerInvalid": "Invalid TURN server URL format",
+    "pushNotifications": "Push Notifications",
+    "pushNotificationsDesc": "Receive push notifications when the app is in background",
+    "pushToken": "Push Token",
+    "pushTokenDesc": "Your device token for receiving push notifications",
+    "registerPush": "Register for Push",
+    "unregisterPush": "Unregister from Push",
+    "exportMyData": "Export My Data",
+    "exportMyDataDesc": "Download a copy of your profile, settings and stored messages as JSON.",
+    "exporting": "Preparing export…",
+    "exportDone": "Export saved as {fileName}",
+    "exportFailed": "Export failed",
+    "accounts": {
+      "title": "Accounts",
+      "manage": "Manage Accounts",
+      "manageDesc": "Add, switch, or remove accounts",
+      "addAccount": "Add Account",
+      "current": "Current Account",
+      "primary": "Primary",
+      "active": "Active",
+      "switch": "Switch",
+      "setPrimary": "Set as Primary",
+      "remove": "Remove Account",
+      "confirmDelete": "Remove Account",
+      "deleteWarning": "This will remove the account and its local data. This cannot be undone.",
+      "hint": "Each account has its own identity, nickname, and settings. Switch instantly between them.",
+      "added": "Added {{date}}"
+    },
+    "advancedNetwork": "Advanced network settings",
+    "advancedNetworkDesc": "Configure relay endpoints, TURN servers, and Tor routing",
+    "advancedNetworkCollapsed": "Relay, TURN & Tor settings (tap to expand)",
+    "showAdvanced": "Show advanced",
+    "hideAdvanced": "Hide advanced",
+    "networkProfileHint": "Share your network configuration so others don't need to manually set up relays, TURN servers, or Tor.",
+    "shareNetworkProfile": "Share profile",
+    "importNetworkProfile": "Import from link",
+    "pasteNetworkProfile": "Paste JSON",
+    "networkProfileCopied": "Network profile link copied",
+    "networkProfileImported": "Network profile imported",
+    "networkProfileInvalid": "Invalid profile format"
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -729,7 +776,12 @@
     "downloading": "جارٍ تنزيل {{name}}...",
     "downloaded": "تم الحفظ في المعرض",
     "linkCopied": "تم نسخ الرابط",
-    "sharedToClipboard": "تم النسخ إلى الحافظة"
+    "sharedToClipboard": "تم النسخ إلى الحافظة",
+    "linkNewDevice": "Link a new device",
+    "thisDevice": "This device",
+    "newDevice": "New device",
+    "scanQrWithCamera": "Scan QR with camera",
+    "stopCameraScan": "Stop camera scan"
   },
   "stories": {
     "title": "القصص",
@@ -922,7 +974,11 @@
     "ipVisible": "IP مرئي",
     "ipVisibleTitle": "تدفق وسائط P2P مباشر: الطرف الآخر يمكنه رؤية عنوان IP الخاص بك. فعّل 'إخفاء IP في المكالمات' في الإعدادات → الخصوصية لتوجيه الوسائط عبر TURN.",
     "demoPeer": "Demo",
-    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key."
+    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
+    "translate": "Translate",
+    "translation": "Translation",
+    "translateFailed": "Translation failed",
+    "dismiss": "Dismiss"
   },
   "analytics": {
     "title": "لوحة التحليلات",
@@ -958,7 +1014,12 @@
     "consent": "Consent",
     "consentHint": "Consent hint",
     "crashReports": "Crash reports",
-    "crashReportsHint": "Crash reports hint"
+    "crashReportsHint": "Crash reports hint",
+    "crashReportsCount": "Local crash reports: {{count}}",
+    "exportCrashReports": "Export",
+    "clearCrashReports": "Clear",
+    "crashReportsExported": "Crash reports exported",
+    "crashReportsCleared": "Crash reports cleared"
   },
   "contact": {
     "shareTitle": "مشاركة جهة الاتصال",
@@ -1106,7 +1167,30 @@
     "editPost": "Edit post",
     "showLess": "Show less",
     "readMore": "Read more",
-    "jumpToLatest": "Jump to latest"
+    "jumpToLatest": "Jump to latest",
+    "statistics": "Statistics",
+    "statsPeriod": "Period:",
+    "statsAllTime": "All time",
+    "statsViews": "Views",
+    "statsSubscribers": "Subscribers",
+    "statsPosts": "Posts",
+    "statsReactions": "Reactions",
+    "statsComments": "Comments",
+    "statsForwards": "Forwards",
+    "statsGrowth": "Growth",
+    "statsTopPosts": "Top posts by engagement",
+    "statsMedia": "Media Gallery",
+    "statsMore": "more",
+    "statsExported": "Statistics exported",
+    "statsExport": "Export",
+    "statsAdRevenue": "Revenue",
+    "statsAdImpressions": "Impressions",
+    "statsAdClicks": "Clicks",
+    "statsAdCTR": "CTR",
+    "statsEstimatedPayout": "Estimated Payout (50%)",
+    "statsPayoutNote": "50% revenue share. Actual payout may vary.",
+    "statsNoAdData": "No ad data available for this period",
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
   },
   "chats": {
     "joinRequestNotice": "{{who}} يريد الانضمام",
@@ -1144,7 +1228,9 @@
     "greeting": "مرحباً، {{name}}",
     "fabOtherSide": "نقل الزر إلى الجانب الآخر",
     "fabMoveLeft": "نقل الزر إلى اليسار (اليد اليسرى)",
-    "fabMoveRight": "نقل الزر إلى اليمين (اليد اليمنى)"
+    "fabMoveRight": "نقل الزر إلى اليمين (اليد اليمنى)",
+    "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
+    "swipeHintDismiss": "Got it"
   },
   "common": {
     "unlockWithBiometric": "فتح ببصمة الإصبع",
@@ -1264,7 +1350,15 @@
     "recoverWithPhrase": "بعبارة الاسترداد",
     "recoverWithBackup": "من ملف نسخة احتياطية",
     "recoverResetConfirm": "نعم، امسح كل شيء",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "pinReset7Days": "PIN reset (7 days)",
+    "pinResetDescription": "Request a PIN reset. After 7 days you can remove the PIN and unlock the app. Local data will be erased, but your identity (key) is kept.",
+    "pinResetRequest": "Request PIN reset",
+    "pinResetRequested": "PIN reset requested. Wait 7 days, then you can remove the PIN.",
+    "pinResetNow": "Remove PIN now",
+    "pinResetCalculating": "Calculating...",
+    "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
+    "pinResetFailed": "PIN reset failed. Try again."
   },
   "meshMap": {
     "title": "خريطة مِش",
@@ -1285,5 +1379,47 @@
     "empty": "You have not reported any bots yet",
     "submitted": "Thanks, your report was saved on this device",
     "oneDay": "Last 24 hours"
+  },
+  "foldersObj": {
+    "title": "Chat Folders",
+    "subtitle": "Organize chats into custom categories",
+    "editTitle": "Edit Folder",
+    "newTab": "New Folder",
+    "manageTab": "Manage ({{count}})",
+    "notificationsTab": "Notifications",
+    "nameLabel": "Folder Name",
+    "namePlaceholder": "e.g. Work, Personal, Channels, Crypto",
+    "nameError": "Please enter a folder name",
+    "iconLabel": "Folder Icon",
+    "includedChats": "Included Chats ({{selected}} of {{total}})",
+    "selectPersonal": "Personal",
+    "selectChannels": "Channels",
+    "selectGroups": "Groups",
+    "chatTypeChannel": "Channel",
+    "chatTypeGroup": "Group",
+    "chatTypeDirect": "Direct",
+    "createButton": "Create Folder",
+    "saveButton": "Save Changes",
+    "cancelButton": "Cancel",
+    "manageDescription": "Active folders filter your chats list on the main screen:",
+    "defaultBadge": "Default",
+    "chatsIncluded": "{{count}} chats included",
+    "addAnother": "Add Another Folder",
+    "deleteFolder": "Delete folder",
+    "notificationsDescription": "Configure notification settings for each custom folder. Default folders (All, Unread, etc.) use global settings.",
+    "notifyLevel": "Notify:",
+    "notifyAll": "All messages",
+    "notifyMentions": "Mentions only",
+    "notifyNone": "None",
+    "muteFor": "Mute for:",
+    "mute1h": "1 hour",
+    "mute8h": "8 hours",
+    "mute2d": "2 days",
+    "muteForever": "Forever",
+    "unmute": "Unmute",
+    "mutedUntil": "Muted until {{time}}",
+    "notificationLevel": "Level: {{level}}",
+    "noCustomFolders": "No custom folders yet",
+    "createFolderFirst": "Create a folder first to configure its notifications"
   }
 }

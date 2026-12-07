@@ -241,14 +241,19 @@ const CLOCK_SKEW_MS = 5 * 60 * 1000;
 // ───────────────────────────────────────────────────────────────────────────
 function createRateLimiter({ max, windowMs }) {
   const buckets = new Map();
+  const maxBuckets = 5000;
   return (key) => {
     const now = Date.now();
     const bucket = buckets.get(key);
     if (!bucket || now > bucket.resetAt) {
-      buckets.set(key, { count: 1, resetAt: now + windowMs });
-      if (buckets.size > 5000) {
-        for (const [k, v] of buckets) if (now > v.resetAt) buckets.delete(k);
+      if (!bucket && buckets.size >= maxBuckets) {
+        for (const [k, v] of buckets) {
+          if (now > v.resetAt) buckets.delete(k);
+        }
+        // Never trade an unbounded memory map for rate-limit availability.
+        if (buckets.size >= maxBuckets) return false;
       }
+      buckets.set(key, { count: 1, resetAt: now + windowMs });
       return true;
     }
     if (bucket.count >= max) return false;
@@ -913,65 +918,83 @@ const PRESENCE_TTL_MS = 2 * 60 * 1000;
 const PRESENCE_MIN_TTL_MS = 45 * 1000;
 const PRESENCE_MAX_TTL_MS = 5 * 60 * 1000;
 const PRESENCE_MAX_ENTRIES = 5000;
+const PRESENCE_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const PRESENCE_ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 const presenceMap = new Map();
 const presenceLimiter = createRateLimiter({ max: 30, windowMs: 60_000 });
-const presenceKeys = new Map();
+const presenceReadLimiter = createRateLimiter({ max: 60, windowMs: 60_000 });
 function sweepPresence() {
   const now = Date.now();
   for (const [id, entry] of presenceMap) {
     if (now - entry.lastSeen > entry.ttlMs) presenceMap.delete(id);
   }
 }
-app.post('/api/presence/register', (req, res) => {
-  const fingerprint = req && req.body && req.body.fingerprint;
-  const publicKey = req && req.body && req.body.publicKey;
-  if (!fingerprint || !publicKey) {
-    return res.status(400).json({ ok: false, reason: 'missing fingerprint or publicKey' });
-  }
-  const safe = typeof fingerprint === 'string' ? fingerprint.replace(/[^a-zA-Z0-9_.-]/g, '') : '';
-  if (!safe) return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
-  presenceKeys.set(safe, publicKey);
-  res.json({ ok: true });
-});
+const presenceSweepTimer = setInterval(sweepPresence, 30_000);
+presenceSweepTimer.unref?.();
 
 app.post('/api/presence', (req, res) => {
   const ip = req.ip || req.connection.remoteAddress || 'unknown';
   if (!presenceLimiter(ip)) {
     return res.status(429).json({ ok: false, reason: 'rate limited' });
   }
-  const raw = req && req.body && req.body.fingerprint;
-  const safe = typeof raw === 'string' ? raw.replace(/[^a-zA-Z0-9_.-]/g, '') : '';
-  if (!safe) return res.status(400).json({ ok: false, reason: 'missing fingerprint' });
-  const signature = req && req.body && req.body.signature;
-  if (!signature) return res.status(401).json({ ok: false, reason: 'missing signature' });
-  const publicKey = presenceKeys.get(safe);
-  if (!publicKey) return res.status(401).json({ ok: false, reason: 'unknown fingerprint' });
-  try {
-    const key = crypto.createPublicKey({ key: publicKey, format: 'pem', type: 'spki' });
-    const verified = crypto.verify(
-      'sha256',
-      Buffer.from(safe),
-      key,
-      Buffer.from(signature, 'base64')
-    );
-    if (!verified) return res.status(401).json({ ok: false, reason: 'invalid signature' });
-  } catch {
-    return res.status(401).json({ ok: false, reason: 'invalid signature' });
+  const raw = req.body?.fingerprint;
+  const safe = typeof raw === 'string' ? raw : '';
+  if (!/^(?:nova_pk_[0-9a-f]{16}|ph1\.[0-9a-f]{32})$/.test(safe)) {
+    return res.status(400).json({ ok: false, reason: 'invalid fingerprint' });
   }
-  const requested = Number(req && req.body && req.body.ttlMs);
+  const publicKeyEncoded = req.body?.signingPublicKey;
+  const signatureEncoded = req.body?.signature;
+  const signedAt = Number(req.body?.signedAt);
+  const requested = Number(req.body?.ttlMs);
+  if (typeof publicKeyEncoded !== 'string' || typeof signatureEncoded !== 'string' ||
+      !Number.isFinite(signedAt) || Math.abs(Date.now() - signedAt) > PRESENCE_CLOCK_SKEW_MS) {
+    return res.status(401).json({ ok: false, reason: 'missing or stale proof' });
+  }
   const ttlMs = Number.isFinite(requested)
     ? Math.min(PRESENCE_MAX_TTL_MS, Math.max(PRESENCE_MIN_TTL_MS, requested))
     : PRESENCE_TTL_MS;
+  try {
+    const publicKey = Buffer.from(publicKeyEncoded, 'base64');
+    const signature = Buffer.from(signatureEncoded, 'base64');
+    if (publicKey.length !== 32 || signature.length !== 64 ||
+        publicKey.toString('base64') !== publicKeyEncoded ||
+        signature.toString('base64') !== signatureEncoded) {
+      return res.status(401).json({ ok: false, reason: 'invalid proof encoding' });
+    }
+    const identityFingerprint = 'nova_pk_' + crypto.createHash('sha256').update(publicKey).digest('hex').slice(0, 16);
+    const expectedId = safe.startsWith('ph1.')
+      ? 'ph1.' + crypto.createHash('sha256').update('nova-presence:' + identityFingerprint).digest('hex').slice(0, 32)
+      : identityFingerprint;
+    if (safe !== expectedId) return res.status(401).json({ ok: false, reason: 'fingerprint mismatch' });
+    const key = crypto.createPublicKey({
+      key: Buffer.concat([PRESENCE_ED25519_SPKI_PREFIX, publicKey]),
+      format: 'der',
+      type: 'spki',
+    });
+    const signedMessage = Buffer.from(`${safe}:${ttlMs}:${signedAt}`);
+    if (!crypto.verify(null, signedMessage, key, signature)) {
+      return res.status(401).json({ ok: false, reason: 'invalid signature' });
+    }
+  } catch {
+    return res.status(401).json({ ok: false, reason: 'invalid proof' });
+  }
   sweepPresence();
-  if (!presenceMap.has(safe) && presenceMap.size >= PRESENCE_MAX_ENTRIES) {
+  const previous = presenceMap.get(safe);
+  if (previous && signedAt <= previous.signedAt) {
+    return res.status(409).json({ ok: false, reason: 'replayed heartbeat' });
+  }
+  if (!previous && presenceMap.size >= PRESENCE_MAX_ENTRIES) {
     return res.status(429).json({ ok: false, reason: 'presence full' });
   }
-  presenceMap.set(safe, { lastSeen: Date.now(), ttlMs });
-  res.json({ ok: true });
+  presenceMap.set(safe, { lastSeen: Date.now(), signedAt, ttlMs });
+  return res.json({ ok: true });
 });
-app.get('/api/presence', (_req, res) => {
+app.get('/api/presence', (req, res) => {
+  const ip = req.ip || req.connection.remoteAddress || 'unknown';
+  if (!presenceReadLimiter(ip)) return res.status(429).json({ ok: false, reason: 'rate limited' });
   sweepPresence();
-  res.json({ fingerprints: [...presenceMap.keys()] });
+  res.set('Cache-Control', 'no-store');
+  return res.json({ fingerprints: [...presenceMap.keys()] });
 });
 
 // List recent receipts (admin / audit).

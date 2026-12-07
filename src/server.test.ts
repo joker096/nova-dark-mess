@@ -6,7 +6,7 @@
  * one, and every on-disk directory is redirected into a temp folder, so the
  * suite never touches the repository or a production port.
  */
-import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,6 +15,8 @@ import crypto from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, type WebSocketServer } from 'ws';
 import { generateQueueSigningKeyPair, signQueueCommand } from './lib/anon/signing';
+import { createAnonymousIdentity, signWithIdentity } from './lib/crypto/identity';
+import { presenceIdFor } from './lib/p2p/presence';
 
 let TMP_ROOT = '';
 let RECEIPTS_DIR = '';
@@ -60,8 +62,8 @@ beforeAll(async () => {
   const RELAY_DIR = path.join(TMP_ROOT, 'relay');
   const ANON_REPORTS_DIR = path.join(TMP_ROOT, 'anon-reports');
   const ANON_STATE_DB_PATH = path.join(TMP_ROOT, 'anon-state.sqlite');
-  // Use the actual PaymentO HMAC secret from .env (32 hex chars = 16 bytes)
-  PAYMENTO_SECRET = '31FDA1C365877F2784882F721B8275C2';
+  // Use an intentionally fake, non-production secret for HMAC test fixtures.
+  PAYMENTO_SECRET = 'test';
   // Server derives PREMIUM_LICENSE_SECRET from PAYMENTO_SECRET: sha256("nova-premium-license:" + PAYMENTO_SECRET)
   DERIVED_LICENSE_SECRET = crypto.createHash('sha256').update(`nova-premium-license:${PAYMENTO_SECRET}`).digest('hex');
   PREMIUM_LICENSE_SECRET = DERIVED_LICENSE_SECRET;
@@ -76,10 +78,42 @@ beforeAll(async () => {
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
   process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
+  process.env.PAYMENTO_API_KEY = 'test';
+  process.env.PAYMENTO_API_URL = 'https://paymento.test';
+  process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
   process.env.ADMIN_TOKEN = '';
 
   console.log('[test] Before import, process.env.RECEIPTS_DIR:', process.env.RECEIPTS_DIR);
   console.log('[test] Before import, RECEIPTS_DIR var:', RECEIPTS_DIR);
+
+  // Payment provider requests are isolated: the test server never reaches a
+  // real PaymentO endpoint or depends on production credentials.
+  const realFetch = globalThis.fetch.bind(globalThis);
+  const paymentoTokens = new Map<string, string>();
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (url.startsWith('https://paymento.test/')) {
+      if (url.endsWith('/v1/payment/request')) {
+        const payload = init?.body ? JSON.parse(String(init.body)) : {};
+        paymentoTokens.set('test-payment-token', String(payload.orderId || ''));
+        return new Response(JSON.stringify({ body: 'test-payment-token' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (url.endsWith('/v1/payment/verify')) {
+        const payload = init?.body ? JSON.parse(String(init.body)) : {};
+        return new Response(JSON.stringify({
+          body: {
+            orderStatus: 0,
+            orderId: paymentoTokens.get(String(payload.token || '')) || '',
+            settlement: { requestedFiatAmount: 3.9, currency: 'USD' },
+          },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    }
+    return realFetch(input, init);
+  });
 
   const { default: app, closeAnonStateDb: closeDb, attachSignaling } = await import('../server.js');
   closeAnonStateDb = closeDb;
@@ -97,6 +131,7 @@ afterAll(async () => {
   });
   await new Promise<void>((resolve) => server.close(() => resolve()));
   closeAnonStateDb?.();
+  vi.unstubAllGlobals();
   // Don't clean up for debugging
   // fs.rmSync(TMP_ROOT, { recursive: true, force: true });
   console.log('[test] TMP_ROOT preserved at:', TMP_ROOT);
@@ -145,6 +180,65 @@ describe('server: WebRTC signaling', () => {
       }),
     );
     expect(await closed).toBe(1008);
+  });
+});
+
+describe('server: authenticated presence', () => {
+  it('accepts a fresh Ed25519 proof for a privacy-hashed identity', async () => {
+    const identity = await createAnonymousIdentity();
+    const fingerprint = await presenceIdFor(identity.fingerprint, true);
+    const ttlMs = 120_000;
+    const signedAt = Date.now();
+    const signature = signWithIdentity(identity, `${fingerprint}:${ttlMs}:${signedAt}`);
+
+    const res = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt,
+      signingPublicKey: identity.signingPublicKey,
+      signature,
+    });
+    expect(res.status).toBe(200);
+    expect(res.json.ok).toBe(true);
+
+    const replay = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt,
+      signingPublicKey: identity.signingPublicKey,
+      signature,
+    });
+    expect(replay.status).toBe(409);
+
+    const listed = await call('GET', '/api/presence');
+    expect(listed.status).toBe(200);
+    expect(listed.json.fingerprints).toContain(fingerprint);
+  });
+
+  it('rejects a forged or stale presence proof', async () => {
+    const identity = await createAnonymousIdentity();
+    const fingerprint = await presenceIdFor(identity.fingerprint, true);
+    const ttlMs = 120_000;
+    const signedAt = Date.now() - 10 * 60 * 1000;
+    const signature = signWithIdentity(identity, `${fingerprint}:${ttlMs}:${signedAt}`);
+
+    const stale = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt,
+      signingPublicKey: identity.signingPublicKey,
+      signature,
+    });
+    expect(stale.status).toBe(401);
+
+    const forged = await call('POST', '/api/presence', {
+      fingerprint,
+      ttlMs,
+      signedAt: Date.now(),
+      signingPublicKey: identity.signingPublicKey,
+      signature: Buffer.alloc(64).toString('base64'),
+    });
+    expect(forged.status).toBe(401);
   });
 });
 
@@ -318,17 +412,15 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
   const makeSignature = (body: string) =>
     crypto.createHmac('sha256', PAYMENTO_SECRET).update(body).digest('hex');
 
-  // Server writes receipts to project root ./receipts (RECEIPTS_DIR default)
-  // because vitest loads .env after server import, setting RECEIPTS_DIR=""
-  const PROJECT_RECEIPTS_DIR = path.join(process.cwd(), 'receipts');
+  // The server is configured to write only into the isolated temporary directory.
 
   beforeEach(() => {
     // Clear project receipts dir between tests (only test files)
-    if (fs.existsSync(PROJECT_RECEIPTS_DIR)) {
-      const files = fs.readdirSync(PROJECT_RECEIPTS_DIR);
+    if (fs.existsSync(RECEIPTS_DIR)) {
+      const files = fs.readdirSync(RECEIPTS_DIR);
       for (const file of files) {
         if (file.startsWith('pay_test_') || file.startsWith('local-')) {
-          fs.rmSync(path.join(PROJECT_RECEIPTS_DIR, file), { force: true });
+          fs.rmSync(path.join(RECEIPTS_DIR, file), { force: true });
         }
       }
     }
@@ -520,12 +612,12 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
       'X-Hmac-Sha256-Signature': sig,
     });
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
+    const receiptFiles = fs.readdirSync(RECEIPTS_DIR)
       .filter((f) => f.startsWith('pay_test_008'));
     expect(receiptFiles).toHaveLength(1);
     expect(receiptFiles[0]).toMatch(/^pay_test_008\.json$/);
 
-    const receiptPath = path.join(PROJECT_RECEIPTS_DIR, receiptFiles[0]);
+    const receiptPath = path.join(RECEIPTS_DIR, receiptFiles[0]);
     const receiptContent = fs.readFileSync(receiptPath, 'utf8');
     const receipt = JSON.parse(receiptContent);
     // Server uses camelCase field names
@@ -568,7 +660,7 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
     });
     expect(res2.status).toBe(200);
 
-    const receiptFiles = fs.readdirSync(PROJECT_RECEIPTS_DIR)
+    const receiptFiles = fs.readdirSync(RECEIPTS_DIR)
       .filter((f) => f.startsWith('pay_test_009'));
     expect(receiptFiles).toHaveLength(1);
   });

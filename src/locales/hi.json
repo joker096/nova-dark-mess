@@ -57,7 +57,9 @@
     "botCreateToken": "टोकन बनाएं",
     "oauthTitle": "मेस के साथ साइन इन करें",
     "oauthDesc": "OAuth 2.0 के माध्यम से साइट को अधिकृत करें। लिंक को कॉपी करें और ऐप में खोलें।",
-    "oauthCopy": "लिंक कॉपी करें"
+    "oauthCopy": "लिंक कॉपी करें",
+    "manageWidgets": "Manage chat widgets",
+    "manageWidgetsDesc": "Create and configure embedded chat widgets for your websites."
   },
   "bot": {
     "title": "बॉट",
@@ -591,7 +593,46 @@
     "addTurnServerBtn": "Add",
     "turnServerSaved": "TURN server saved",
     "turnServerRemoved": "TURN server removed",
-    "turnServerInvalid": "Invalid TURN server URL format"
+    "turnServerInvalid": "Invalid TURN server URL format",
+    "pushNotifications": "Push Notifications",
+    "pushNotificationsDesc": "Receive push notifications when the app is in background",
+    "pushToken": "Push Token",
+    "pushTokenDesc": "Your device token for receiving push notifications",
+    "registerPush": "Register for Push",
+    "unregisterPush": "Unregister from Push",
+    "exportMyData": "Export My Data",
+    "exportMyDataDesc": "Download a copy of your profile, settings and stored messages as JSON.",
+    "exporting": "Preparing export…",
+    "exportDone": "Export saved as {fileName}",
+    "exportFailed": "Export failed",
+    "accounts": {
+      "title": "Accounts",
+      "manage": "Manage Accounts",
+      "manageDesc": "Add, switch, or remove accounts",
+      "addAccount": "Add Account",
+      "current": "Current Account",
+      "primary": "Primary",
+      "active": "Active",
+      "switch": "Switch",
+      "setPrimary": "Set as Primary",
+      "remove": "Remove Account",
+      "confirmDelete": "Remove Account",
+      "deleteWarning": "This will remove the account and its local data. This cannot be undone.",
+      "hint": "Each account has its own identity, nickname, and settings. Switch instantly between them.",
+      "added": "Added {{date}}"
+    },
+    "advancedNetwork": "Advanced network settings",
+    "advancedNetworkDesc": "Configure relay endpoints, TURN servers, and Tor routing",
+    "advancedNetworkCollapsed": "Relay, TURN & Tor settings (tap to expand)",
+    "showAdvanced": "Show advanced",
+    "hideAdvanced": "Hide advanced",
+    "networkProfileHint": "Share your network configuration so others don't need to manually set up relays, TURN servers, or Tor.",
+    "shareNetworkProfile": "Share profile",
+    "importNetworkProfile": "Import from link",
+    "pasteNetworkProfile": "Paste JSON",
+    "networkProfileCopied": "Network profile link copied",
+    "networkProfileImported": "Network profile imported",
+    "networkProfileInvalid": "Invalid profile format"
   },
   "profile": {
     "title": "प्रोफाइल",
@@ -652,7 +693,12 @@
     "downloading": "डाउनलोड हो रहा है {{name}}...",
     "downloaded": "कैमरा रोल में डाउनलोड किया गया",
     "linkCopied": "लिंक को क्लिपबोर्ड पर कॉपी किया गया",
-    "sharedToClipboard": "क्लिपबोर्ड पर साझा किया गया"
+    "sharedToClipboard": "क्लिपबोर्ड पर साझा किया गया",
+    "linkNewDevice": "Link a new device",
+    "thisDevice": "This device",
+    "newDevice": "New device",
+    "scanQrWithCamera": "Scan QR with camera",
+    "stopCameraScan": "Stop camera scan"
   },
   "stories": {
     "title": "कहानियां",
@@ -845,7 +891,11 @@
     "ipVisible": "आईपी दृश्यमान",
     "ipVisibleTitle": "सीधा P2P मीडिया स्ट्रीम: पीयर आपका आईपी देख सकता है। सेटिंग्स → प्राइवेसी में 'कॉल में मेरा आईपी छिपाएं' सक्षम करके मीडिया को TURN के माध्यम से रूट करें।",
     "demoPeer": "Demo",
-    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key."
+    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
+    "translate": "Translate",
+    "translation": "Translation",
+    "translateFailed": "Translation failed",
+    "dismiss": "Dismiss"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",
@@ -881,7 +931,12 @@
     "consent": "स्थानीय उपयोग विश्लेषण साझा करें",
     "consentHint": "नोवा को बेहतर बनाने में मदद करता है। केवल आपके डिवाइस पर स्थानीय रूप से संग्रहीत — कुछ भी किसी सर्वर पर नहीं भेजा जाता है। डिफ़ॉल्ट रूप से बंद।",
     "crashReports": "क्रैश रिपोर्ट भेजें",
-    "crashReportsHint": "बग ठीक करने में मदद करता है। क्रैश रिपोर्ट में कोई संदेश सामग्री या व्यक्तिगत डेटा नहीं होता है। डिफ़ॉल्ट रूप से बंद।"
+    "crashReportsHint": "बग ठीक करने में मदद करता है। क्रैश रिपोर्ट में कोई संदेश सामग्री या व्यक्तिगत डेटा नहीं होता है। डिफ़ॉल्ट रूप से बंद।",
+    "crashReportsCount": "Local crash reports: {{count}}",
+    "exportCrashReports": "Export",
+    "clearCrashReports": "Clear",
+    "crashReportsExported": "Crash reports exported",
+    "crashReportsCleared": "Crash reports cleared"
   },
   "contact": {
     "shareTitle": "संपर्क साझा करें",
@@ -923,7 +978,13 @@
     },
     "insertMode": "Insert, don't send",
     "insertModeHint": "Tap a sticker to put it in the text field instead of sending it",
-    "packs": "Sticker packs"
+    "packs": "Sticker packs",
+    "gifResults": "GIF search results",
+    "noGifsFound": "No GIFs found for \"{query}\"",
+    "noGifsCategory": "No GIFs in this category",
+    "configureGiphy": "Configure Giphy API Key",
+    "configureTenor": "Configure Tenor API Key",
+    "apiKeyPlaceholder": "Enter API key (get from developers.giphy.com)"
   },
   "poll": {
     "title": "मतदान",
@@ -1086,7 +1147,30 @@
     "editPost": "Edit post",
     "showLess": "Show less",
     "readMore": "Read more",
-    "jumpToLatest": "Jump to latest"
+    "jumpToLatest": "Jump to latest",
+    "statistics": "Statistics",
+    "statsPeriod": "Period:",
+    "statsAllTime": "All time",
+    "statsViews": "Views",
+    "statsSubscribers": "Subscribers",
+    "statsPosts": "Posts",
+    "statsReactions": "Reactions",
+    "statsComments": "Comments",
+    "statsForwards": "Forwards",
+    "statsGrowth": "Growth",
+    "statsTopPosts": "Top posts by engagement",
+    "statsMedia": "Media Gallery",
+    "statsMore": "more",
+    "statsExported": "Statistics exported",
+    "statsExport": "Export",
+    "statsAdRevenue": "Revenue",
+    "statsAdImpressions": "Impressions",
+    "statsAdClicks": "Clicks",
+    "statsAdCTR": "CTR",
+    "statsEstimatedPayout": "Estimated Payout (50%)",
+    "statsPayoutNote": "50% revenue share. Actual payout may vary.",
+    "statsNoAdData": "No ad data available for this period",
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
   },
   "schedule": {
     "title": "प्रकाशित करने का समय",
@@ -1131,7 +1215,9 @@
     "greeting": "नमस्ते, {{name}}",
     "fabOtherSide": "बटन को दूसरी ओर ले जाएँ",
     "fabMoveLeft": "बटन बाईं ओर ले जाएँ (बायाँ हाथ)",
-    "fabMoveRight": "बटन दाईं ओर ले जाएँ (दायाँ हाथ)"
+    "fabMoveRight": "बटन दाईं ओर ले जाएँ (दायाँ हाथ)",
+    "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
+    "swipeHintDismiss": "Got it"
   },
   "channels": "चैनल",
   "common": {
@@ -1252,7 +1338,15 @@
     "recoverWithPhrase": "वाक्यांश से",
     "recoverWithBackup": "बैकअप फ़ाइल से",
     "recoverResetConfirm": "हाँ, सब मिटा दें",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "pinReset7Days": "PIN reset (7 days)",
+    "pinResetDescription": "Request a PIN reset. After 7 days you can remove the PIN and unlock the app. Local data will be erased, but your identity (key) is kept.",
+    "pinResetRequest": "Request PIN reset",
+    "pinResetRequested": "PIN reset requested. Wait 7 days, then you can remove the PIN.",
+    "pinResetNow": "Remove PIN now",
+    "pinResetCalculating": "Calculating...",
+    "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
+    "pinResetFailed": "PIN reset failed. Try again."
   },
   "meshMap": {
     "title": "जाल मानचित्र",
@@ -1273,5 +1367,47 @@
     "empty": "You have not reported any bots yet",
     "submitted": "Thanks, your report was saved on this device",
     "oneDay": "Last 24 hours"
+  },
+  "foldersObj": {
+    "title": "Chat Folders",
+    "subtitle": "Organize chats into custom categories",
+    "editTitle": "Edit Folder",
+    "newTab": "New Folder",
+    "manageTab": "Manage ({{count}})",
+    "notificationsTab": "Notifications",
+    "nameLabel": "Folder Name",
+    "namePlaceholder": "e.g. Work, Personal, Channels, Crypto",
+    "nameError": "Please enter a folder name",
+    "iconLabel": "Folder Icon",
+    "includedChats": "Included Chats ({{selected}} of {{total}})",
+    "selectPersonal": "Personal",
+    "selectChannels": "Channels",
+    "selectGroups": "Groups",
+    "chatTypeChannel": "Channel",
+    "chatTypeGroup": "Group",
+    "chatTypeDirect": "Direct",
+    "createButton": "Create Folder",
+    "saveButton": "Save Changes",
+    "cancelButton": "Cancel",
+    "manageDescription": "Active folders filter your chats list on the main screen:",
+    "defaultBadge": "Default",
+    "chatsIncluded": "{{count}} chats included",
+    "addAnother": "Add Another Folder",
+    "deleteFolder": "Delete folder",
+    "notificationsDescription": "Configure notification settings for each custom folder. Default folders (All, Unread, etc.) use global settings.",
+    "notifyLevel": "Notify:",
+    "notifyAll": "All messages",
+    "notifyMentions": "Mentions only",
+    "notifyNone": "None",
+    "muteFor": "Mute for:",
+    "mute1h": "1 hour",
+    "mute8h": "8 hours",
+    "mute2d": "2 days",
+    "muteForever": "Forever",
+    "unmute": "Unmute",
+    "mutedUntil": "Muted until {{time}}",
+    "notificationLevel": "Level: {{level}}",
+    "noCustomFolders": "No custom folders yet",
+    "createFolderFirst": "Create a folder first to configure its notifications"
   }
 }

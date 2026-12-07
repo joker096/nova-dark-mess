@@ -24,9 +24,9 @@ log = "0.4"
 tauri = { version = "2.12.5", features = [] }
 tauri-plugin-log = "2"
 tauri-plugin-deep-link = "2.6.3"
-tauri-plugin-push = { version = "2", features = ["fcm", "apns"] }
-tauri-plugin-background-fetch = "2"
 tauri-plugin-notification = "2"
+# Native FCM/APNs provider is intentionally not declared: no maintained
+# Tauri push crate is available in this project; do not re-add phantom plugins.
 
 # OS credential store for the vault key and PIN material (see src/keychain.rs).
 # Each desktop platform pulls only its native backend; mobile targets get an

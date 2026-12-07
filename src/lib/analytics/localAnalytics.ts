@@ -205,6 +205,11 @@ export class LocalAnalytics {
     return [...this.crashes];
   }
 
+  clearCrashes(): void {
+    this.crashes = [];
+    this.saveCrashes();
+  }
+
   clear(): void {
     this.events = [];
     this.crashes = [];

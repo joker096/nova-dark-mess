@@ -459,7 +459,7 @@ export default function App() {
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
     if (!fingerprint || !presencePrefs.presenceSharing) return;
-    const beat = () => heartbeatPresence(fingerprint).catch(() => void 0);
+    const beat = () => identity && heartbeatPresence(identity).catch(() => void 0);
     beat();
     const interval = window.setInterval(beat, 60_000);
     return () => {

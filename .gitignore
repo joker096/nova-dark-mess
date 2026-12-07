@@ -16,6 +16,12 @@ DEPLOYMENT.local.md
 .andromity/
 .kilo/
 
+# Payment and entitlement runtime state may contain provider tokens or signed licenses.
+# Preserve existing local records, but never add new runtime records to source control.
+orders/*.json
+licenses/*.json
+gifts/*.json
+
 # Build artifacts
 *.aab
 *.jks

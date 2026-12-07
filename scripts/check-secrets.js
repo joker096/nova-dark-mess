@@ -88,6 +88,8 @@ function isAllowedPath(p) {
   // Gateway tsconfig.json contains only normal TS config values flagged as
   // false positives by the high-entropy-blob fallback rule.
   if (p === 'packages/gateway/tsconfig.json') return true;
+  // Synthetic gateway fixture data is separately allowlisted in Gitleaks.
+  if (p.startsWith('server/site-gateway/data/')) return true;
   // The secret scanner itself: its rule list holds token shapes (and a test
   // string that concatenates one) so that it can recognise them.
   if (p === 'scripts/check-secrets.js' || p === 'scripts/check-secrets.test.js') return true;
@@ -197,6 +199,8 @@ function runFallback(files) {
     const lines = content.split('\n');
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
+      // Match the narrow Gitleaks exception for generated PaymentO order tokens.
+      if (f.startsWith('orders/') && /^\s*"token":\s*"[A-Fa-f0-9]{32}"\s*,?\s*$/.test(line)) continue;
       // Skip lines that are clearly placeholders.
       if (/CHANGE_ME/.test(line)) continue;
       for (const rule of PATTERN_RULES) {
@@ -218,9 +222,25 @@ function runFallback(files) {
 }
 
 function main() {
-  // Files are passed as argv[2..] (relative to repo root).
-  const files = process.argv.slice(2).filter((f) => f && f !== 'stub');
-  if (files.length === 0) return; // nothing staged
+  // CI passes --all to scan every tracked source file. Local pre-commit
+  // invocations continue to pass the staged-file list explicitly.
+  const args = process.argv.slice(2).filter((f) => f && f !== 'stub');
+  const scanAll = args.includes('--all') || process.env.CI === 'true';
+  let files = args.filter((f) => f !== '--all');
+  if (scanAll) {
+    try {
+      const output = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' });
+      files = output.split('\0').filter(Boolean);
+    } catch (err) {
+      console.error('❌ check-secrets: unable to enumerate tracked files; refusing to pass.');
+      console.error(err.message);
+      process.exit(1);
+    }
+  }
+  if (files.length === 0) {
+    console.error('❌ check-secrets: no files selected. Pass --all or explicit staged paths.');
+    process.exit(1);
+  }
 
   const scannable = files.filter((f) => !isAllowedPath(f));
   if (scannable.length === 0) {

@@ -14,7 +14,7 @@ marketing claim should be traceable to a line here.
 | Compromise of the signaling/relay server | Server only transports opaque encrypted envelopes; content is undecryptable |
 | Device thief (with PIN) | PIN lock with backoff 30 s → 15 min; local storage encrypted (AES-256-GCM, PBKDF2 600k) |
 | Offline attack on stolen backups | `.nova-backup` v2 keys derive via **Argon2id** (32 MiB, memory-hard); PBKDF2-600k still accepted for legacy v1 files |
-| Malicious relay learning who talks to whom | Presence is opt-in, hashed (`ph1.<hex>`), TTL-clamped (see `presence-privacy.md`); relay destinations are opaque fingerprints |
+| Malicious relay learning who talks to whom | Presence is opt-in and TTL-clamped; signed heartbeats include the signing public key, so the relay can derive the identity fingerprint even when the presence ID is hashed (see `presence-privacy.md`) |
 | Impersonation / key substitution | Safety numbers + QR verification, sealed sender |
 
 ## Not protected (honest limits)
