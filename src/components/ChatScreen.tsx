@@ -1633,33 +1633,38 @@ const longPressTimerRef = useRef<number | null>(null);
     );
   }, [isSendOptionsOpen, sendOptionsPosition?.left, sendOptionsPosition?.top, sendOptionsPosition?.bottom]);
 
-  // Matching messages based on search query
-  const matchingMessages = messages.filter((msg) => {
-    if (!searchQuery.trim()) return false;
-    const q = searchQuery.toLowerCase().trim();
-
-    if (msg.text && msg.text.toLowerCase().includes(q)) return true;
-    if (msg.pinnedNote && msg.pinnedNote.toLowerCase().includes(q)) return true;
-    if (
-      msg.voiceNote &&
-      (q.includes('voice') ||
-        q.includes('audio') ||
-        q.includes('голосовое') ||
-        msg.voiceNote.duration.includes(q))
-    ) {
-      return true;
-    }
-    if (
-      msg.images &&
-      (q.includes('photo') ||
-        q.includes('image') ||
-        q.includes('фото') ||
-        q.includes('pic'))
-    ) {
-      return true;
-    }
-    return false;
-  });
+  // Search is memoized so unrelated UI updates do not rescan the full history.
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const matchingMessages = useMemo(() => {
+    if (!normalizedSearchQuery) return [];
+    return messages.filter((msg) => {
+      if (msg.text && msg.text.toLowerCase().includes(normalizedSearchQuery)) return true;
+      if (msg.pinnedNote && msg.pinnedNote.toLowerCase().includes(normalizedSearchQuery)) return true;
+      if (
+        msg.voiceNote &&
+        (normalizedSearchQuery.includes('voice') ||
+          normalizedSearchQuery.includes('audio') ||
+          normalizedSearchQuery.includes('голосовое') ||
+          msg.voiceNote.duration.includes(normalizedSearchQuery))
+      ) {
+        return true;
+      }
+      if (
+        msg.images &&
+        (normalizedSearchQuery.includes('photo') ||
+          normalizedSearchQuery.includes('image') ||
+          normalizedSearchQuery.includes('фото') ||
+          normalizedSearchQuery.includes('pic'))
+      ) {
+        return true;
+      }
+      return false;
+    });
+  }, [messages, normalizedSearchQuery]);
+  const matchingMessageIds = useMemo(
+    () => new Set(matchingMessages.map((message) => message.id)),
+    [matchingMessages],
+  );
 
   // Groups consecutive messages from the same sender into visual blocks and
   // inserts day separators ("Today", "Yesterday", DD.MM.YYYY). In search
@@ -4036,7 +4041,7 @@ const longPressTimerRef = useRef<number | null>(null);
           const hasWordMatch =
             isSearchOpen &&
             searchQuery.trim().length > 0 &&
-            matchingMessages.some((m) => m.id === msg.id);
+            matchingMessageIds.has(msg.id);
 
           const isThisSwiping = swipingMsgId === msg.id;
           const currentOffset = isThisSwiping ? swipeOffset : 0;
