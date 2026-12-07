@@ -1,7 +1,6 @@
 import { Copy, Languages } from 'lucide-react';
 
 interface TextSelectionMenuProps {
-  text: string;
   position: { x: number; y: number };
   onClose: () => void;
   onCopy: () => void;
@@ -10,7 +9,6 @@ interface TextSelectionMenuProps {
 
 /** Small, accessible action menu for a selected fragment inside a message. */
 export function TextSelectionMenu({
-  text,
   position,
   onClose,
   onCopy,
