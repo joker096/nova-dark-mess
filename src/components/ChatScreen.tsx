@@ -247,6 +247,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onThreadRootChange,
   onScrollToThreadMessage,
 }) => {
+  const timeoutHandlesRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const scheduleTimeout = useCallback((callback: () => void, delay: number) => {
+    const handle = globalThis.setTimeout(() => {
+      timeoutHandlesRef.current.delete(handle);
+      callback();
+    }, delay);
+    timeoutHandlesRef.current.add(handle);
+    return handle;
+  }, []);
+  const cancelScheduledTimeout = useCallback((handle: ReturnType<typeof setTimeout> | null | undefined) => {
+    if (handle == null) return;
+    globalThis.clearTimeout(handle);
+    timeoutHandlesRef.current.delete(handle);
+  }, []);
+  useEffect(() => () => {
+    timeoutHandlesRef.current.forEach((handle) => globalThis.clearTimeout(handle));
+    timeoutHandlesRef.current.clear();
+  }, []);
+
   const { t } = useLanguage();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
   const { checkout, canUse } = usePremium();
@@ -299,7 +318,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const joinRequestSentRef = useRef<string | null>(null);
   const triggerPinnedToast = useCallback((text: string) => {
     setPinnedToast(text);
-    setTimeout(() => setPinnedToast(null), 2200);
+    scheduleTimeout(() => setPinnedToast(null), 2200);
   }, []);
   const pendingJoinRequests = joinRequests.filter((request) => request.status === 'pending');
   const updateMembership = (status: GroupMembership) => {
@@ -970,7 +989,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         setHighlightedMsgId(msgId);
-        setTimeout(() => setHighlightedMsgId((curr) => (curr === msgId ? null : curr)), 2200);
+        scheduleTimeout(() => setHighlightedMsgId((curr) => (curr === msgId ? null : curr)), 2200);
       }
     };
     window.addEventListener('nova:scrollToThreadMessage', onScrollToThread as EventListener);
@@ -1249,9 +1268,9 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const showToast = (message: string) => {
     setToastMessage(message);
     if (toastTimer.current !== null) {
-      window.clearTimeout(toastTimer.current);
+      cancelScheduledTimeout(toastTimer.current);
     }
-    toastTimer.current = window.setTimeout(() => setToastMessage(null), 2200);
+    toastTimer.current = scheduleTimeout(() => setToastMessage(null), 2200);
   };
 
   const toggleChatNotifications = () => {
@@ -1478,7 +1497,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Focus search input when search mode opens
   useEffect(() => {
     if (isSearchOpen) {
-      setTimeout(() => {
+      scheduleTimeout(() => {
         searchInputRef.current?.focus();
       }, 50);
     }
@@ -1494,8 +1513,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Clean up timers on unmount
   useEffect(() => {
     return () => {
-      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
-      if (sendLongPressTimerRef.current) clearTimeout(sendLongPressTimerRef.current);
+      if (longPressTimerRef.current) cancelScheduledTimeout(longPressTimerRef.current);
+      if (sendLongPressTimerRef.current) cancelScheduledTimeout(sendLongPressTimerRef.current);
     };
   }, []);
 
@@ -1714,7 +1733,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setHighlightedMsgId(msgId);
-      setTimeout(() => {
+      scheduleTimeout(() => {
         setHighlightedMsgId((curr) => (curr === msgId ? null : curr));
       }, 2200);
     }
@@ -1737,7 +1756,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSelectSearchQuery = (query: string) => {
     setSearchQuery(query);
     setActiveMatchIndex(0);
-    setTimeout(() => {
+    scheduleTimeout(() => {
       const match = messages.find((m) => {
         const q = query.toLowerCase().trim();
         return (
@@ -1777,7 +1796,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setIsTyping(true);
     setTypingActivity(activityType);
     // Auto-clear after 3 seconds
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setIsTyping(false);
     }, 3000);
   };
@@ -1860,7 +1879,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Media Call Handlers (WebRTC audio/video over the signaling server).
   const clearCallInviteTimer = useCallback(() => {
     if (callInviteTimerRef.current !== null) {
-      window.clearTimeout(callInviteTimerRef.current);
+      cancelScheduledTimeout(callInviteTimerRef.current);
       callInviteTimerRef.current = null;
     }
   }, []);
@@ -2108,7 +2127,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       payload: { callId, mode },
     });
 
-    callInviteTimerRef.current = window.setTimeout(() => {
+    callInviteTimerRef.current = scheduleTimeout(() => {
       callInviteTimerRef.current = null;
       if (outgoingCallRef.current?.callId !== callId) return;
       void signaling.sendSignal({
@@ -2307,7 +2326,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       mediaCallRef.current?.end();
       mediaCallRef.current = null;
       if (callInviteTimerRef.current !== null) {
-        window.clearTimeout(callInviteTimerRef.current);
+        cancelScheduledTimeout(callInviteTimerRef.current);
         callInviteTimerRef.current = null;
       }
       incomingCallRef.current = null;
@@ -2356,7 +2375,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setHighlightedMsgId(msgId);
-      setTimeout(() => setHighlightedMsgId(null), 2400);
+      scheduleTimeout(() => setHighlightedMsgId(null), 2400);
     }
   };
 
@@ -2364,7 +2383,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSendPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     isSendLongPressTriggeredRef.current = false;
-    sendLongPressTimerRef.current = setTimeout(() => {
+    sendLongPressTimerRef.current = scheduleTimeout(() => {
       isSendLongPressTriggeredRef.current = true;
       if (typeof navigator !== 'undefined' && navigator.vibrate) {
         navigator.vibrate(50);
@@ -2376,7 +2395,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSendPointerUp = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     if (sendLongPressTimerRef.current) {
-      clearTimeout(sendLongPressTimerRef.current);
+      cancelScheduledTimeout(sendLongPressTimerRef.current);
       sendLongPressTimerRef.current = null;
     }
     if (!isSendLongPressTriggeredRef.current) {
@@ -2386,7 +2405,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleSendPointerCancel = () => {
     if (sendLongPressTimerRef.current) {
-      clearTimeout(sendLongPressTimerRef.current);
+      cancelScheduledTimeout(sendLongPressTimerRef.current);
       sendLongPressTimerRef.current = null;
     }
   };
@@ -2508,10 +2527,10 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
 
     if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
+      cancelScheduledTimeout(longPressTimerRef.current);
     }
 
-    longPressTimerRef.current = setTimeout(() => {
+    longPressTimerRef.current = scheduleTimeout(() => {
       if (!isDraggingRef.current) {
         isLongPressFiredRef.current = true;
         longPressPosRef.current = pointerStartPosRef.current;
@@ -2534,7 +2553,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     // Detect horizontal swipe to the right
     if (dx > 8 && Math.abs(dx) > Math.abs(dy)) {
       if (longPressTimerRef.current) {
-        clearTimeout(longPressTimerRef.current);
+        cancelScheduledTimeout(longPressTimerRef.current);
         longPressTimerRef.current = null;
       }
 
@@ -2558,7 +2577,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       }
     } else if (Math.abs(dy) > 10 && !isDraggingRef.current) {
       if (longPressTimerRef.current) {
-        clearTimeout(longPressTimerRef.current);
+        cancelScheduledTimeout(longPressTimerRef.current);
         longPressTimerRef.current = null;
       }
     }
@@ -2566,7 +2585,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handlePointerUp = (e: React.PointerEvent, msg: ChatMessage) => {
     if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
+      cancelScheduledTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
 
@@ -2588,13 +2607,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       if (shouldReply) {
         handleReplyMessage(msg);
         triggerPinnedToast(`Replying to ${msg.senderId === 'me' ? 'myself' : profile.name}`);
-        setTimeout(() => {
+        scheduleTimeout(() => {
           mainInputRef.current?.focus();
         }, 80);
       }
       swipeOffsetRef.current = 0;
       setSwipeOffset(0);
-      setTimeout(() => {
+      scheduleTimeout(() => {
         swipingMsgIdRef.current = null;
         setSwipingMsgId(null);
       }, 250);
@@ -2625,7 +2644,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handlePointerCancel = () => {
     if (longPressTimerRef.current) {
-      clearTimeout(longPressTimerRef.current);
+      cancelScheduledTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
     pointerStartPosRef.current = null;
@@ -2694,7 +2713,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         .then(() => triggerPinnedToast(t('common.copied')))
         .catch(() => triggerPinnedToast(t('common.copyFailed', 'Could not copy')));
       setCopiedMsgId(msg.id);
-      setTimeout(() => setCopiedMsgId(null), 1800);
+      scheduleTimeout(() => setCopiedMsgId(null), 1800);
     }
     setActiveReactionMsgId(null);
   };
@@ -2731,7 +2750,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const sender = msg.senderId === 'me' ? 'myself' : profile.name;
     triggerPinnedToast(`Replying to ${sender}: "${preview.slice(0, 26)}${preview.length > 26 ? '...' : ''}"`);
     setHighlightedMsgId(msg.id);
-    setTimeout(() => {
+    scheduleTimeout(() => {
       mainInputRef.current?.focus();
       const node = messagesScrollRef.current;
       if (node) node.scrollTo({ top: node.scrollHeight, behavior: 'smooth' });
@@ -2802,7 +2821,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     // from state once the animation finishes, so no "deleted" placeholder
     // is left behind afterwards.
     setDeletingMsgId(msgId);
-    window.setTimeout(() => {
+    scheduleTimeout(() => {
       // "Delete for everyone" scrubs the secure payload; the undo snapshot is
       // a separate object, so the restored row still carries its text.
       setMessages((prev) =>
@@ -2817,8 +2836,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       setDeletingMsgId((cur) => (cur === msgId ? null : cur));
       if (removed) {
         setDeletedUndo({ message: removed, index });
-        if (undoDeleteTimer.current) clearTimeout(undoDeleteTimer.current);
-        undoDeleteTimer.current = setTimeout(() => setDeletedUndo(null), DELETE_UNDO_MS);
+        if (undoDeleteTimer.current) cancelScheduledTimeout(undoDeleteTimer.current);
+        undoDeleteTimer.current = scheduleTimeout(() => setDeletedUndo(null), DELETE_UNDO_MS);
       }
     }, DELETE_ANIMATION_MS);
   };
@@ -2826,7 +2845,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleUndoDelete = () => {
     const pending = deletedUndo;
     if (undoDeleteTimer.current) {
-      clearTimeout(undoDeleteTimer.current);
+      cancelScheduledTimeout(undoDeleteTimer.current);
       undoDeleteTimer.current = null;
     }
     setDeletedUndo(null);
@@ -2954,13 +2973,13 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setReplyingTo(null);
 
     // Transition read status after 600ms
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setMessages((prev) =>
         prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
       );
     }, 600);
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setTypingActivity('typing');
       setIsTyping(true);
     }, 850);
@@ -2994,7 +3013,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     triggerPinnedToast(t('poll.pollCreated', 'Poll created!'));
 
     if (isGroupChat) {
-      setTimeout(() => {
+      scheduleTimeout(() => {
         setMessages((prev) =>
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
@@ -3003,7 +3022,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       return;
     }
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setMessages((prev) =>
         prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
       );
@@ -3106,7 +3125,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setReplyingTo(null);
 
     if (isGroupChat) {
-      setTimeout(() => {
+      scheduleTimeout(() => {
         setMessages((prev) =>
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
@@ -3115,7 +3134,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       return;
     }
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setMessages((prev) =>
         prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
       );
@@ -3145,7 +3164,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     setMessages((prev) => [...prev, newMsg]);
     setReplyingTo(null);
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setMessages((prev) =>
         prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
       );
@@ -3176,7 +3195,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     triggerPinnedToast(location.isLive ? 'Live location shared' : 'Location sent');
 
     if (isGroupChat) {
-      setTimeout(() => {
+      scheduleTimeout(() => {
         setMessages((prev) =>
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
@@ -3185,7 +3204,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
       return;
     }
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setMessages((prev) =>
         prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
       );
@@ -3250,7 +3269,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     );
 
     if (isGroupChat) {
-      setTimeout(() => {
+      scheduleTimeout(() => {
         setMessages((prev) =>
           prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
         );
@@ -3260,14 +3279,14 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     }
 
     // Transition read status after 500ms
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setMessages((prev) =>
         prev.map((m) => (m.id === messageId ? { ...m, isRead: true } : m))
       );
     }, 500);
 
     // Katie begins real-time typing after 750ms
-    setTimeout(() => {
+    scheduleTimeout(() => {
       setTypingActivity('typing');
       setIsTyping(true);
     }, 750);
@@ -3385,7 +3404,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     // to simulate the bot composing a reply (receipts path reused per B2).
     if (botId) {
       setBotTyping(true);
-      setTimeout(() => setBotTyping(false), 1800);
+      scheduleTimeout(() => setBotTyping(false), 1800);
     }
     void receiptManager.sendReceipt(chatId, chatId, 'typing_stop');
     clearDraft(chatId);
@@ -3442,7 +3461,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleJumpFromGallery = (msgId: string) => {
     setActiveHeaderTab('chat');
-    setTimeout(() => {
+    scheduleTimeout(() => {
       handleJumpToMessage(msgId);
     }, 150);
   };
