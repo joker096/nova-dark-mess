@@ -44,7 +44,7 @@ describe('MessageReactionActions', () => {
     const { props } = renderActions({ message: message({ isPinned: true }) });
     fireEvent.click(screen.getByTitle('React with 😂'));
     fireEvent.click(screen.getByTitle('Unpin message'));
-    fireEvent.click(screen.getByTitle('common.copy'));
+    fireEvent.click(screen.getByTitle('Copy'));
     fireEvent.click(screen.getByTitle('Translate'));
     fireEvent.click(screen.getByTitle('Forward message'));
     fireEvent.click(screen.getByTitle('common.reply'));
