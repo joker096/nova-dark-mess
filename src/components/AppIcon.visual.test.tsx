@@ -17,22 +17,22 @@ describe('AppIcon visual snapshot', () => {
   it('renders dark variant svg with black primary and red accent', () => {
     const { container } = render(<AppIcon size={24} variant="dark" />);
     const svg = container.querySelector('svg')!;
-    expect(svg).toHaveAttribute('viewBox', '-2 -2 213 179');
+    expect(svg).toHaveAttribute('viewBox', '-2 -19 213 213');
     expect(svg).toHaveAttribute('width', '24');
     expect(svg).toHaveAttribute('height', '24');
     expect(svg).toHaveAttribute('role', 'img');
-    expect(svg).toHaveAttribute('aria-label', 'Nova icon');
+    expect(svg).toHaveAttribute('aria-label', 'Mess&Anger icon');
     const paths = container.querySelectorAll('path');
     expect(paths[0]).toHaveAttribute('fill', '#000000');
     expect(paths[1]).toHaveAttribute('fill', '#FF0000');
-    expect(svg.querySelector('title')?.textContent).toBe('Nova');
+    expect(svg.querySelector('title')?.textContent).toBe('Mess&Anger');
   });
 
-  it('renders light variant svg with white primary and FF3B30 accent', () => {
+  it('renders light variant svg with white primary and red accent', () => {
     const { container } = render(<AppIcon variant="light" />);
     const paths = container.querySelectorAll('path');
     expect(paths[0]).toHaveAttribute('fill', '#FFFFFF');
-    expect(paths[1]).toHaveAttribute('fill', '#FF3B30');
+    expect(paths[1]).toHaveAttribute('fill', '#FF0000');
   });
 
   it('applies custom size attribute', () => {

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "prebuild": "npm run icons:generate",
     "build": "vite build",
     "preview": "vite preview",
     "tauri": "tauri",
@@ -20,7 +21,9 @@
     "lint:eslint": "eslint src/ --ext .ts,.tsx",
     "test:security": "tsx scripts/security-selftest.ts",
     "audit:i18n": "tsx scripts/audit-i18n.ts",
-    "icons:android": "node scripts/generate-android-icons.mjs",
+    "icons:generate": "node scripts/generate-android-icons.mjs",
+    "icons:android": "npm run icons:generate",
+    "check:icons": "node scripts/check-android-icons.mjs",
     "check:android-icons": "node scripts/check-android-icons.mjs",
     "check:locale-chunks": "node scripts/check-locale-chunks.mjs",
     "audit:buttons": "tsx scripts/audit-buttons.ts",

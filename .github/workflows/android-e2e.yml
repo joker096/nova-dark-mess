@@ -6,6 +6,13 @@ on:
     paths:
       - '.github/workflows/android-e2e.yml'
       - 'scripts/android-e2e.mjs'
+      - 'scripts/generate-android-icons.mjs'
+      - 'scripts/check-android-icons.mjs'
+      - 'index.html'
+      - 'public/icons/**'
+      - 'public/icon-*.png'
+      - 'public/apple-touch-icon.png'
+      - 'public/favicon.ico'
       - 'scripts/deploy-android.ps1'
       - 'scripts/copy-android-bundle.mjs'
       - 'scripts/bump-android-version.mjs'

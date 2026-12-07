@@ -187,7 +187,7 @@
   },
   "onboarding": {
     "stepOf": "चरण {{current}} का {{total}}",
-    "welcomeTitle": "Nova में आपका स्वागत है",
+    "welcomeTitle": "Mess&Anger में आपका स्वागत है",
     "welcomeBody": "एंड-टू-एंड एन्क्रिप्टेड मैसेजिंग। फ़ोन नंबर या ईमेल की ज़रूरत नहीं। आपकी कुंजियाँ आपके नियंत्रण में रहती हैं।",
     "getStarted": "शुरू हो जाओ",
     "createOption": "मेरी पहचान बनाओ",
@@ -224,7 +224,7 @@
     "phraseInvalid": "वह वाक्यांश मान्य नहीं है. शब्दों और उनके क्रम की जाँच करें।",
     "restoreFailed": "इस डिवाइस पर यह पहचान पुनर्स्थापित नहीं की जा सकी.",
     "securityTitle": "ऐप को सुरक्षित रखें",
-    "securityBody": "वैकल्पिक: 4-अंकीय PIN सेट करें जो Nova खोलने के लिए आवश्यक है।",
+    "securityBody": "वैकल्पिक: 4-अंकीय PIN सेट करें जो Mess&Anger खोलने के लिए आवश्यक है।",
     "pinLabel": "पिन",
     "pinConfirmLabel": "दोहराएँ PIN",
     "pinMismatch": "PINs मेल नहीं खाते.",
@@ -416,7 +416,7 @@
   },
   "settings": {
     "biometricUnlock": "फ़िंगरप्रिंट अनलॉक",
-    "biometricHint": "इस डिवाइस के फ़िंगरप्रिंट या चेहरे के सेंसर से Nova अनलॉक करें।",
+    "biometricHint": "इस डिवाइस के फ़िंगरप्रिंट या चेहरे के सेंसर से Mess&Anger अनलॉक करें।",
     "biometricEnabled": "फ़िंगरप्रिंट अनलॉक चालू",
     "biometricDisabled": "फ़िंगरप्रिंट अनलॉक बंद",
     "biometricUnavailable": "इस डिवाइस में फ़िंगरप्रिंट या चेहरे का सेंसर नहीं है।",
@@ -498,7 +498,7 @@
     "showSeedPhrase": "पुनर्प्राप्ति वाक्यांश दिखाएँ",
     "recoveryPhrase": "पुनर्प्राप्ति",
     "seedPhraseDesc": "आपका 24-शब्द पुनर्प्राप्ति वाक्यांश। इसे लिख लें और ऑफ़लाइन रखें. इस वाक्यांश वाला कोई भी व्यक्ति आपकी पहचान बहाल कर सकता है और आपके संदेशों तक पहुंच सकता है।",
-    "seedPhraseWarning": "इस वाक्यांश को कभी भी किसी के साथ साझा न करें। Nova इसके लिए कभी नहीं पूछेगा।",
+    "seedPhraseWarning": "इस वाक्यांश को कभी भी किसी के साथ साझा न करें। Mess&Anger इसके लिए कभी नहीं पूछेगा।",
     "dangerZone": "ख़तरे का क्षेत्र",
     "clearAllData": "सभी डेटा साफ़ करें",
     "clearAllDataDesc": "पहचान, चैट और बैकअप हटाएं। अपरिवर्तनीय.",
@@ -530,7 +530,7 @@
     "premiumCurrency": "USD",
     "fontSize": "फ़ॉन्ट आकार",
     "language": "भाषा",
-    "aboutApp": "Nova Messenger के बारे में",
+    "aboutApp": "Mess&Anger के बारे में",
     "version": "संस्करण",
     "help": "सहायता एवं सहायता",
     "feedback": "प्रतिक्रिया भेजें",
@@ -899,7 +899,7 @@
     "local": "स्थानीय",
     "network": "नेटवर्क",
     "offline": "ऑफ़लाइन",
-    "protocol": "Nova प्रोटोकॉल v2 (केवल स्थानीय)",
+    "protocol": "Mess&Anger प्रोटोकॉल v2 (केवल स्थानीय)",
     "zeroDataSent": "शून्य डेटा भेजा गया",
     "week": "सप्ताह",
     "month": "महीना",
@@ -1029,7 +1029,7 @@
     "privateChannels": "निजी चैनल",
     "inviteCode": "आमंत्रण कोड: {{code}}",
     "channelName": "चैनल का नाम",
-    "channelNamePlaceholder": "जैसे Nova अपडेट",
+    "channelNamePlaceholder": "जैसे Mess&Anger अपडेट",
     "channelDescription": "विवरण",
     "channelDescriptionPlaceholder": "यह चैनल किस बारे में है?",
     "channelAvatar": "चैनल अवतार",
@@ -1345,11 +1345,11 @@
     "showSample": "नमूना दिखाओ",
     "hideSample": "नमूना छिपाएँ",
     "noPeers": "अभी तक कोई जीवित साथी नहीं. किसी ऑनलाइन सहकर्मी के साथ चैट खोलें, या लाइव स्थान साझा करें।",
-    "locationPermissionDenied": "Nova आपकी लोकेशन नहीं देख सकता। Android सेटिंग में लोकेशन की अनुमति दें और फिर कोशिश करें।",
-    "locationError": "आपकी लोकेशन नहीं मिल सकी। जाँचें कि लोकेशन चालू है और Nova को अनुमति मिली है, फिर दोबारा कोशिश करें।"
+    "locationPermissionDenied": "Mess&Anger आपकी लोकेशन नहीं देख सकता। Android सेटिंग में लोकेशन की अनुमति दें और फिर कोशिश करें।",
+    "locationError": "आपकी लोकेशन नहीं मिल सकी। जाँचें कि लोकेशन चालू है और Mess&Anger को अनुमति मिली है, फिर दोबारा कोशिश करें।"
   },
   "app": {
-    "name": "Nova Messenger",
+    "name": "Mess&Anger",
     "tagline": "सुरक्षित एवं सुन्दर संदेश सेवा"
   },
   "botReports": {

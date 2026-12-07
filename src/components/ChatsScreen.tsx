@@ -780,8 +780,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       )}
 
       {/* Top Header: Account nickname */}
-      <div className="pt-3 px-4 sm:px-5 pb-2 flex items-center justify-between shrink-0">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <div className="pt-3 px-4 sm:px-5 pb-2 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <button
             onClick={onOpenProfile}
             className="w-10 h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition"
@@ -802,20 +802,20 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             )}
           </button>
           <div className="min-w-0">
-            <h1 className="truncate text-[17px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">
+            <h1 data-testid="chats-account-nickname" className="max-w-[32vw] sm:max-w-[12rem] truncate text-[17px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">
               {account.nickname}
             </h1>
           </div>
         </div>
 
         {/* Action icons on right */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           {onOpenAnonymous && (
             <button
               onClick={onOpenAnonymous}
               className="w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-              aria-label="Contacts"
-              title="Contacts"
+              aria-label={t('common.contacts')}
+              title={t('common.contacts')}
             >
               <UserRound className="w-4 h-4" />
             </button>
@@ -844,8 +844,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <button
               onClick={toggleSelectMode}
               className="w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-              aria-label="Select chats"
-              title="Select chats"
+              aria-label={`${t('common.select')} ${t('common.chats')}`}
+              title={`${t('common.select')} ${t('common.chats')}`}
             >
               <Check className="w-4 h-4" />
             </button>
@@ -921,7 +921,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             onKeyDown={(e) => {
               if (e.key === 'Escape') setSearchQuery('');
             }}
-            placeholder="Search conversations by contact name..."
+            placeholder={t('chats.searchPlaceholder')}
             className="w-full bg-[var(--bg-surface-2)] border border-[var(--border)] focus:border-[var(--nova-accent-color)] focus:bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] text-xs rounded-full pl-10 pr-24 py-2.5 transition-all shadow-inner focus:outline-none"
           />
 
@@ -950,7 +950,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
         {/* Quick Search Keyword Chips */}
           <div className="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
-          <span className="text-[10px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-0.5">Quick search:</span>
+          <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-0.5">{t('common.search')}</span>
           {CHAT_SEARCH_CHIPS.map((chip) => (
               <button
                 key={chip}
@@ -1790,6 +1790,7 @@ onClick={() => {
 
         <button
           type="button"
+          data-testid="chats-mobile-fab"
           onClick={() => setIsFabMenuOpen((prev) => !prev)}
           className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-200 active:scale-90 cursor-pointer ${
             isFabMenuOpen
@@ -1807,7 +1808,7 @@ onClick={() => {
           `safe-bottom-nav` offset keeps the thumb zone off the gesture bar
           while still tracking the screen's own layout. */}
       <div className="absolute bottom-0 safe-bottom-nav inset-x-0 flex justify-center z-30 pointer-events-none lg:hidden px-3">
-        <nav className="pointer-events-auto grid w-full max-w-md grid-cols-4 gap-0.5 rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 p-1.5 shadow-2xl shadow-black/80 backdrop-blur-xl">
+        <nav data-testid="chats-mobile-nav" className="pointer-events-auto grid w-full max-w-md grid-cols-4 gap-0.5 rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)]/95 p-1.5 shadow-2xl shadow-black/80 backdrop-blur-xl">
           {mobileNavItems.map(({ key, label, icon: Icon, active, onClick }) => (
             <button
               key={key}

@@ -375,14 +375,14 @@ html[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
    insets — `native-safe-insets` zeroes `--nova-safe-*` for the shell, but these
    elements float in the window itself. */
 .safe-bottom-fab {
-  bottom: calc(20px + max(var(--nova-safe-bottom), env(safe-area-inset-bottom, 0px)));
+  bottom: calc(80px + max(var(--nova-safe-bottom), env(safe-area-inset-bottom, 0px)));
 }
 .safe-bottom-nav {
   bottom: calc(3px + max(var(--nova-safe-bottom), env(safe-area-inset-bottom, 0px)));
 }
 
 html.native-safe-insets .safe-bottom-fab {
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 }
 
 html.native-safe-insets .safe-bottom-nav {

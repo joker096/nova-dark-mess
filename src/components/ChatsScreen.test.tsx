@@ -85,7 +85,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
   it('opens the isolated anonymous messenger when the header action is clicked', () => {
     const onOpenAnonymous = vi.fn();
     renderChats({ onOpenAnonymous });
-    fireEvent.click(screen.getByRole('button', { name: 'Contacts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.contacts' }));
     expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
   });
 

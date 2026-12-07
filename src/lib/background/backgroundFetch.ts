@@ -121,7 +121,7 @@ async function registerWebBackgroundFetch(): Promise<boolean> {
       'nova-sync',
       [new Request(new URL('/favicon.ico', window.location.href), { cache: 'no-store' })],
       {
-        title: 'Nova Messenger Sync',
+        title: 'Mess&Anger Sync',
         icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
         downloadTotal: 0,
       },

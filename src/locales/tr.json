@@ -168,7 +168,7 @@
     "howStep1": "Bir rapor hedef, neden ve isteğe bağlı notla birlikte sıraya alınır.",
     "howStep2": "Bir moderatör bunu inceler; acil vakalara öncelik verilmektedir.",
     "howStep3": "Bir yaptırıma, e-posta olmadan, uygulamada bir kez itiraz edebilirsiniz.",
-    "noIdentityNote": "Nova, denetleme için asla telefon, e-posta veya kimlik istemez. Yaptırımlar, tüzel kimliğe değil, takma adlı anahtara uygulanır.",
+    "noIdentityNote": "Mess&Anger, denetleme için asla telefon, e-posta veya kimlik istemez. Yaptırımlar, tüzel kimliğe değil, takma adlı anahtara uygulanır.",
     "footer": "Uçtan uca şifrelenmiş sohbetler asla taranmaz."
   },
   "ads": {
@@ -180,14 +180,14 @@
     "whyPoint1": "Hiçbir mesaj, iletişim veya profil verisi kullanılmaz.",
     "whyPoint2": "Siteler arası piksel veya reklam kimliği yok.",
     "whyPoint3": "Kanal sahipleri ve reklamverenler yalnızca toplamları görür.",
-    "whyContext": "Bu yerleşim {{advertiser}} tarafından Nova Ads aracılığıyla satın alındı. Özel verilerinizden kişiselleştirilmez.",
+    "whyContext": "Bu yerleşim {{advertiser}} tarafından Mess&Anger Ads aracılığıyla satın alındı. Özel verilerinizden kişiselleştirilmez.",
     "hideAd": "Reklamı gizle",
     "reportAd": "Reklamı bildir",
     "blockAdvertiser": "Bu reklamvereni engelle"
   },
   "onboarding": {
     "stepOf": "Adım {{current}} / {{total}}",
-    "welcomeTitle": "Nova'ya hoş geldiniz",
+    "welcomeTitle": "Mess&Anger'a hoş geldiniz",
     "welcomeBody": "Uçtan uca şifreli mesajlaşma. Telefon numarası veya e-posta gerekmez. Anahtarlarınız sizin kontrolünüzde kalır.",
     "getStarted": "Başla",
     "createOption": "Kimliğimi oluştur",
@@ -224,7 +224,7 @@
     "phraseInvalid": "Bu ifade geçersiz. Kelimeleri ve sırasını kontrol edin.",
     "restoreFailed": "Bu kimlik bu cihazda geri yüklenemedi.",
     "securityTitle": "Uygulamayı koru",
-    "securityBody": "İsteğe bağlı: Nova’yı açmak için 4 haneli PIN belirleyin.",
+    "securityBody": "İsteğe bağlı: Mess&Anger'ı açmak için 4 haneli PIN belirleyin.",
     "pinLabel": "PIN",
     "pinConfirmLabel": "PIN’i tekrarlayın",
     "pinMismatch": "PIN’ler eşleşmiyor.",
@@ -495,7 +495,7 @@
   },
   "settings": {
     "biometricUnlock": "Parmak iziyle kilit açma",
-    "biometricHint": "Nova'yı bu cihazın parmak izi veya yüz sensörüyle açın.",
+    "biometricHint": "Mess&Anger'ı bu cihazın parmak izi veya yüz sensörüyle açın.",
     "biometricUnlockWithPin": "Parmak izi/yüzle kilit açma (PIN yedeğiyle)",
     "biometricHintWithPin": "Parmak izi veya yüzle kilidi açın. PIN her zaman yedek olarak gereklidir.",
     "biometricEnabled": "Parmak iziyle kilit açma açık",
@@ -579,7 +579,7 @@
     "showSeedPhrase": "Kurtarma ifadesini göster",
     "recoveryPhrase": "Kurtarma",
     "seedPhraseDesc": "24 kelimelik kurtarma ifaden. Yaz ve çevrimdışı sakla. Bu ifadenin sahibi kimliği geri yükleyebilir ve mesajlarına erişebilir.",
-    "seedPhraseWarning": "Bu ifadeni asla kimseyle paylaşma. Nova asla istemeyecektir.",
+    "seedPhraseWarning": "Bu ifadeni asla kimseyle paylaşma. Mess&Anger asla istemeyecektir.",
     "dangerZone": "Tehlikeli bölge",
     "clearAllData": "Tüm verileri sil",
     "clearAllDataDesc": "Kimlik, sohbetler ve yedekleri sil. Geri alınamaz.",
@@ -612,7 +612,7 @@
     "premiumCurrency": "Amerikan Doları",
     "fontSize": "Yazı boyutu",
     "language": "Dil",
-    "aboutApp": "Nova Messenger hakkında",
+    "aboutApp": "Mess&Anger hakkında",
     "version": "Sürüm",
     "help": "Yardım ve destek",
     "feedback": "Geri bildirim gönder",
@@ -897,7 +897,7 @@
     "e2eeCard": "Sohbet koruması",
     "e2eeCardTitle": "Bu sohbetin korunması",
     "e2eeEncrypted": "Uçtan uca şifrelenmiş",
-    "e2eeEncryptedDesc": "Bu mesajları yalnızca siz ve {{name}} okuyabilirsiniz. Nova onları göremiyor.",
+    "e2eeEncryptedDesc": "Bu mesajları yalnızca siz ve {{name}} okuyabilirsiniz. Mess&Anger onları göremiyor.",
     "e2eeVerification": "İletişim doğrulaması",
     "e2eeDemo": "Demo",
     "e2eeVerified": "Doğrulandı",
@@ -978,7 +978,7 @@
     "local": "Yerel",
     "network": "Ağ",
     "offline": "Kapalı",
-    "protocol": "Nova Protokol v2 (yerel)",
+    "protocol": "Mess&Anger Protokol v2 (yerel)",
     "zeroDataSent": "Gönderilen veri yok",
     "week": "Hafta",
     "month": "Ay",
@@ -1037,7 +1037,7 @@
     "privateChannels": "Özel kanallar",
     "inviteCode": "Davet kodu: {{code}}",
     "channelName": "Kanal adı",
-    "channelNamePlaceholder": "örneğin Nova Güncellemeleri",
+    "channelNamePlaceholder": "örneğin Mess&Anger Güncellemeleri",
     "channelDescription": "Tanım",
     "channelDescriptionPlaceholder": "Bu kanal neyle ilgili?",
     "channelAvatar": "Kanal avatarı",
@@ -1345,11 +1345,11 @@
     "showSample": "Örneği göster",
     "hideSample": "Örneği gizle",
     "noPeers": "Henüz çevrimiçi eş yok. Çevrimiçi biriyle sohbet aç veya konumunu paylaş.",
-    "locationPermissionDenied": "Nova konumunuza erişemiyor. Android ayarlarından konum erişimine izin verip tekrar deneyin.",
-    "locationError": "Konumunuz belirlenemedi. Konumun açık ve Nova'nın izinli olduğunu kontrol edip tekrar deneyin."
+    "locationPermissionDenied": "Mess&Anger konumunuza erişemiyor. Android ayarlarından konum erişimine izin verip tekrar deneyin.",
+    "locationError": "Konumunuz belirlenemedi. Konumun açık ve Mess&Anger'ın izinli olduğunu kontrol edip tekrar deneyin."
   },
   "app": {
-    "name": "Nova Messenger",
+    "name": "Mess&Anger",
     "tagline": "Güvenli ve güzel mesajlaşma"
   },
   "botReports": {

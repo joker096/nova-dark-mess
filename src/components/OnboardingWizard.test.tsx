@@ -40,7 +40,7 @@ vi.mock('../hooks/useSecurity', () => ({
 
 vi.mock('../hooks/useAccount', () => ({
   useAccount: () => ({
-    account: { displayName: 'Nova' },
+    account: { displayName: 'Mess&Anger' },
     updateAccount: mocks.updateAccount,
     addAccount: mocks.addAccount,
     switchAccount: mocks.switchAccount,
@@ -104,7 +104,7 @@ describe('OnboardingWizard', () => {
   it('starts with a welcome screen and opens the language picker on demand', () => {
     render(<OnboardingWizard onDone={() => {}} />);
     expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
-    const brandIcons = screen.getAllByLabelText('Nova icon');
+    const brandIcons = screen.getAllByLabelText('Mess&Anger icon');
     expect(brandIcons).toHaveLength(2);
     for (const icon of brandIcons) {
       expect(icon.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');

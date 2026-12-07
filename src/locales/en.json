@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Nova Messenger",
+    "name": "Mess&Anger",
     "tagline": "Secure & Beautiful Messaging"
   },
   "meshMap": {
@@ -11,8 +11,8 @@
     "showSample": "Show sample",
     "hideSample": "Hide sample",
     "noPeers": "No live peers yet. Open a chat with an online peer, or share live location.",
-    "locationPermissionDenied": "Nova can't access your location. Allow location access in Android settings, then try again.",
-    "locationError": "Couldn't determine your location. Check that location is enabled and Nova has permission, then try again."
+    "locationPermissionDenied": "Mess&Anger can't access your location. Allow location access in Android settings, then try again.",
+    "locationError": "Couldn't determine your location. Check that location is enabled and Mess&Anger has permission, then try again."
   },
   "common": {
     "unlockWithBiometric": "Unlock with fingerprint",
@@ -206,7 +206,7 @@
     "privateChannels": "Private channels",
     "inviteCode": "Invite code: {{code}}",
     "channelName": "Channel name",
-    "channelNamePlaceholder": "e.g. Nova Updates",
+    "channelNamePlaceholder": "e.g. Mess&Anger Updates",
     "channelDescription": "Description",
     "channelDescriptionPlaceholder": "What is this channel about?",
     "channelAvatar": "Channel avatar",
@@ -463,13 +463,13 @@
     "local": "Local",
     "network": "Network",
     "offline": "Offline",
-    "protocol": "Nova Protocol v2 (local-only)",
+    "protocol": "Mess&Anger Protocol v2 (local-only)",
     "zeroDataSent": "Zero data sent",
     "week": "Week",
     "month": "Month",
     "year": "Year",
     "consent": "Share local usage analytics",
-    "consentHint": "Helps us improve Nova. Stored locally on your device only — nothing is sent to any server. Off by default.",
+    "consentHint": "Helps us improve Mess&Anger. Stored locally on your device only — nothing is sent to any server. Off by default.",
     "crashReports": "Store local crash reports",
     "crashReportsHint": "Crash reports stay on this device and contain no message content or personal data. Review or export them below. Off by default.",
     "crashReportsCount": "Local crash reports: {{count}}",
@@ -603,7 +603,7 @@
     "e2eeCard": "Chat protection",
     "e2eeCardTitle": "Protection of this chat",
     "e2eeEncrypted": "End-to-end encrypted",
-    "e2eeEncryptedDesc": "Only you and {{name}} can read these messages. Nova can't see them.",
+    "e2eeEncryptedDesc": "Only you and {{name}} can read these messages. Mess&Anger can't see them.",
     "e2eeVerification": "Contact verification",
     "e2eeDemo": "Demo",
     "e2eeVerified": "Verified",
@@ -744,7 +744,7 @@
   },
   "settings": {
     "biometricUnlock": "Fingerprint unlock",
-    "biometricHint": "Unlock Nova with the fingerprint or face sensor on this device.",
+    "biometricHint": "Unlock Mess&Anger with the fingerprint or face sensor on this device.",
     "biometricUnlockWithPin": "Fingerprint/Face unlock (with PIN fallback)",
     "biometricHintWithPin": "Use fingerprint or face to unlock. PIN is always required as fallback.",
     "biometricEnabled": "Fingerprint unlock enabled",
@@ -857,7 +857,7 @@
     "showSeedPhrase": "Show Recovery Phrase",
     "recoveryPhrase": "Recovery",
     "seedPhraseDesc": "Your 24-word recovery phrase. Write it down and keep it offline. Anyone with this phrase can restore your identity and access your messages.",
-    "seedPhraseWarning": "Never share this phrase with anyone. Nova will never ask for it.",
+    "seedPhraseWarning": "Never share this phrase with anyone. Mess&Anger will never ask for it.",
     "dangerZone": "Danger Zone",
     "clearAllData": "Clear All Data",
     "clearAllDataDesc": "Delete identity, chats, and backups. Irreversible.",
@@ -906,7 +906,7 @@
     "premiumCurrency": "USD",
     "fontSize": "Font Size",
     "language": "Language",
-    "aboutApp": "About Nova Messenger",
+    "aboutApp": "About Mess&Anger",
     "version": "Version",
     "help": "Help & Support",
     "feedback": "Send Feedback",
@@ -1153,7 +1153,7 @@
   },
   "onboarding": {
     "stepOf": "Step {{current}} of {{total}}",
-    "welcomeTitle": "Welcome to Nova",
+    "welcomeTitle": "Welcome to Mess&Anger",
     "welcomeBody": "End-to-end encrypted messaging. No phone number or email required. Your keys remain under your control.",
     "getStarted": "Get started",
     "createOption": "Create my identity",
@@ -1190,7 +1190,7 @@
     "phraseInvalid": "That phrase is not valid. Check the words and their order.",
     "restoreFailed": "Could not restore this identity on this device.",
     "securityTitle": "Protect the app",
-    "securityBody": "Optional: set a 4-digit PIN that is required to open Nova.",
+    "securityBody": "Optional: set a 4-digit PIN that is required to open Mess&Anger.",
     "pinLabel": "PIN",
     "pinConfirmLabel": "Repeat PIN",
     "pinMismatch": "PINs do not match.",
@@ -1217,7 +1217,7 @@
     "whyPoint1": "No message, contact or profile data is used.",
     "whyPoint2": "No cross-site pixels or advertising IDs.",
     "whyPoint3": "Channel owners and advertisers see aggregates only.",
-    "whyContext": "This placement was bought by {{advertiser}} through Nova Ads. It is not personalised from your private data.",
+    "whyContext": "This placement was bought by {{advertiser}} through Mess&Anger Ads. It is not personalised from your private data.",
     "hideAd": "Hide ad",
     "reportAd": "Report ad",
     "blockAdvertiser": "Block this advertiser"
@@ -1300,7 +1300,7 @@
     "howStep1": "A report is queued with the target, reason and optional note.",
     "howStep2": "A moderator reviews it; urgent cases are prioritised.",
     "howStep3": "You can appeal a sanction once, in the app, without email.",
-    "noIdentityNote": "Nova never asks for a phone, email or ID for moderation. Sanctions apply to a pseudonymous key, not a legal identity.",
+    "noIdentityNote": "Mess&Anger never asks for a phone, email or ID for moderation. Sanctions apply to a pseudonymous key, not a legal identity.",
     "footer": "End-to-end encrypted chats are never scanned."
   },
   "bot": {

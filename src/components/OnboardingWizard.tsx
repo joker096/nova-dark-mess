@@ -374,7 +374,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `nova_backup_${new Date().toISOString().slice(0, 10)}.nova-backup`;
+      link.download = `mess-and-anger_backup_${new Date().toISOString().slice(0, 10)}.nova-backup`;
       link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
@@ -406,7 +406,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const downloadPhrase = async () => {
     if (!identity?.mnemonic) return;
     const body = [
-      'Nova Dark Messenger — recovery phrase',
+      'Mess&Anger — recovery phrase',
       '',
       identity.mnemonic,
       '',
@@ -420,7 +420,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     }
-    const outcome = await saveTextFile('nova-recovery-phrase.txt', body);
+    const outcome = await saveTextFile('mess-and-anger-recovery-phrase.txt', body);
     setPhraseSaveNotice({ outcome, copied });
     window.setTimeout(() => setPhraseSaveNotice(null), 12_000);
   };
@@ -539,7 +539,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           ) : (
             <div className="flex flex-1 items-center gap-2.5">
               <span aria-hidden="true"><AppIcon size={22} variant="light" /></span>
-              <span className="text-[12px] font-bold tracking-[0.22em] text-white/85">NOVA</span>
+              <span className="max-w-[180px] truncate text-[12px] font-bold tracking-normal text-white/85">Mess&amp;Anger</span>
             </div>
           )}
           {step === 'welcome' && (

@@ -535,7 +535,12 @@ async function main() {
     try {
       finishResult = await waitFor(async () => {
         const state = await inspectOnboardingFinish();
-        if (state.chatsVisible) return { ok: true };
+        // The main screen is mounted underneath the onboarding modal. Do not
+        // accept it until the wizard itself is gone; otherwise the test records
+        // a green result and a screenshot of the still-open "You're all set" UI.
+        if (state.chatsVisible && !state.wizardVisible && !state.doneVisible && !state.pinLockVisible) {
+          return { ok: true };
+        }
         if (state.finishError) return { ok: false, details: state };
         return null;
       }, 'onboarding completion or a visible native-storage error', 45000);
@@ -554,6 +559,13 @@ async function main() {
     }
     await waitForVisibleTestId('chats-screen', 'visible main chats list after onboarding', 15000);
     await waitForVisibleTestId('chats-empty-state', 'new account has no seeded demo conversations', 15000);
+    const onboardingStillVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('onboarding-wizard'),
+    );
+    if (onboardingStillVisible) {
+      fail('onboarding wizard is still visible above the chats list after completion');
+    }
     const visibleChatScreen = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((element) => {
@@ -567,6 +579,43 @@ async function main() {
       }))()`,
     );
     if (visibleChatScreen) fail('fresh onboarding unexpectedly opened a chat instead of the main chats list');
+
+    const layout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const rect = (selector) => {
+          const node = document.querySelector(selector);
+          if (!(node instanceof HTMLElement)) return null;
+          const box = node.getBoundingClientRect();
+          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+        };
+        const actions = rect('[data-testid="chats-header-actions"]');
+        const name = rect('[data-testid="chats-account-nickname"]');
+        const fab = rect('[data-testid="chats-mobile-fab"]');
+        const nav = rect('[data-testid="chats-mobile-nav"]');
+        const viewportWidth = document.documentElement.clientWidth;
+        const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
+        const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
+        const nameCollision = Boolean(name && actions && name.right > actions.left + 2);
+        const smallNavTargets = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
+          .map((button) => {
+            const box = button.getBoundingClientRect();
+            return { width: box.width, height: box.height };
+          })
+          .filter((box) => box.width < 44 || box.height < 44);
+        return { viewportWidth, actions, name, fab, nav, overlap, headerOverflow, nameCollision, smallNavTargets };
+      })()`,
+    );
+    if (layout.headerOverflow || layout.nameCollision) {
+      fail(`mobile header layout overflow/collision: ${JSON.stringify(layout)}`);
+    }
+    if (layout.overlap) {
+      fail(`mobile quick-action FAB overlaps the bottom navigation: ${JSON.stringify(layout)}`);
+    }
+    if (layout.smallNavTargets.length) {
+      fail(`mobile navigation has tap targets smaller than 44px: ${JSON.stringify(layout.smallNavTargets)}`);
+    }
+    log(`mobile UI geometry verified: header fits, FAB clears navigation, ${layout.smallNavTargets.length} undersized nav targets`);
     log('onboarding completed and rendered the expected main chats list');
     const chatsScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
       maxBuffer: 16 * 1024 * 1024,

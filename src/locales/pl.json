@@ -168,7 +168,7 @@
     "howStep1": "Raport jest umieszczany w kolejce z celem, przyczyną i opcjonalną notatką.",
     "howStep2": "Moderator to przegląda; pilne sprawy traktowane są priorytetowo.",
     "howStep3": "Możesz jednorazowo odwołać się od sankcji, w aplikacji, bez e-maila.",
-    "noIdentityNote": "Nova nigdy nie prosi o telefon, e-mail ani dokument tożsamości w celu moderacji. Sankcje dotyczą klucza pseudonimowego, a nie tożsamości prawnej.",
+    "noIdentityNote": "Mess&Anger nigdy nie prosi o telefon, e-mail ani dokument tożsamości w celu moderacji. Sankcje dotyczą klucza pseudonimowego, a nie tożsamości prawnej.",
     "footer": "Całościowo zaszyfrowane czaty nigdy nie są skanowane."
   },
   "ads": {
@@ -180,14 +180,14 @@
     "whyPoint1": "Żadne wiadomości, dane kontaktowe ani profilowe nie są używane.",
     "whyPoint2": "Brak pikseli krzyżowych i identyfikatorów reklamowych.",
     "whyPoint3": "Właściciele kanałów i reklamodawcy widzą tylko dane zbiorcze.",
-    "whyContext": "To miejsce docelowe zostało kupione przez {{advertiser}} za pośrednictwem Nova Ads. Nie jest personalizowany na podstawie Twoich prywatnych danych.",
+    "whyContext": "To miejsce docelowe zostało kupione przez {{advertiser}} za pośrednictwem Mess&Anger Ads. Nie jest personalizowany na podstawie Twoich prywatnych danych.",
     "hideAd": "Ukryj reklamę",
     "reportAd": "Zgłoś reklamę",
     "blockAdvertiser": "Zablokuj tego reklamodawcę"
   },
   "onboarding": {
     "stepOf": "Krok {{current}} z {{total}}",
-    "welcomeTitle": "Witamy w Nova",
+    "welcomeTitle": "Witamy w Mess&Anger",
     "welcomeBody": "Wiadomości szyfrowane end-to-end. Nie potrzebujesz numeru telefonu ani e-maila. Twoje klucze pozostają pod Twoją kontrolą.",
     "getStarted": "Zacznij",
     "createOption": "Stwórz moją tożsamość",
@@ -224,7 +224,7 @@
     "phraseInvalid": "To zdanie jest nieaktualne. Sprawdź słowa i ich kolejność.",
     "restoreFailed": "Nie można przywrócić tej tożsamości na tym urządzeniu.",
     "securityTitle": "Chroń aplikację",
-    "securityBody": "Opcjonalnie: ustaw 4-cyfrowy PIN wymagany do otwarcia Nova.",
+    "securityBody": "Opcjonalnie: ustaw 4-cyfrowy PIN wymagany do otwarcia Mess&Anger.",
     "pinLabel": "SZPILKA",
     "pinConfirmLabel": "Powtórz PIN",
     "pinMismatch": "PIN nie pasują.",
@@ -416,7 +416,7 @@
   },
   "settings": {
     "biometricUnlock": "Odblokowanie odciskiem palca",
-    "biometricHint": "Odblokuj Nova odciskiem palca lub twarzą z czujnika tego urządzenia.",
+    "biometricHint": "Odblokuj Mess&Anger odciskiem palca lub twarzą z czujnika tego urządzenia.",
     "biometricEnabled": "Odblokowanie odciskiem włączone",
     "biometricDisabled": "Odblokowanie odciskiem wyłączone",
     "biometricUnavailable": "To urządzenie nie ma czujnika odcisku palca ani twarzy.",
@@ -498,7 +498,7 @@
     "showSeedPhrase": "Pokaż frazę odzyskiwania",
     "recoveryPhrase": "Odzyskiwanie",
     "seedPhraseDesc": "Twoja fraza odzyskiwania składająca się z 24 słów. Zapisz to i trzymaj w trybie offline. Każdy, kto zna to hasło, może przywrócić Twoją tożsamość i uzyskać dostęp do Twoich wiadomości.",
-    "seedPhraseWarning": "Nigdy nie udostępniaj nikomu tego wyrażenia. Nova nigdy o to nie poprosi.",
+    "seedPhraseWarning": "Nigdy nie udostępniaj nikomu tego wyrażenia. Mess&Anger nigdy o to nie poprosi.",
     "dangerZone": "Strefa zagrożenia",
     "clearAllData": "Wyczyść wszystkie dane",
     "clearAllDataDesc": "Usuń tożsamość, czaty i kopie zapasowe. Nieodwracalny.",
@@ -530,7 +530,7 @@
     "premiumCurrency": "USD",
     "fontSize": "Rozmiar czcionki",
     "language": "Język",
-    "aboutApp": "O Nova Messenger",
+    "aboutApp": "O Mess&Anger",
     "version": "Wersja",
     "help": "Pomoc i wsparcie",
     "feedback": "Wyślij opinię",
@@ -818,7 +818,7 @@
     "e2eeCard": "Ochrona czatu",
     "e2eeCardTitle": "Ochrona tego czatu",
     "e2eeEncrypted": "W pełni szyfrowane",
-    "e2eeEncryptedDesc": "Tylko Ty i {{name}} możecie czytać te wiadomości. Nova ich nie widzi.",
+    "e2eeEncryptedDesc": "Tylko Ty i {{name}} możecie czytać te wiadomości. Mess&Anger ich nie widzi.",
     "e2eeVerification": "Weryfikacja kontaktu",
     "e2eeDemo": "Demonstracja",
     "e2eeVerified": "Zweryfikowano",
@@ -899,7 +899,7 @@
     "local": "Lokalny",
     "network": "Sieć",
     "offline": "Nieaktywny",
-    "protocol": "Nova Protokół v2 (tylko lokalny)",
+    "protocol": "Mess&Anger Protokół v2 (tylko lokalny)",
     "zeroDataSent": "Wysłano zero danych",
     "week": "Tydzień",
     "month": "Miesiąc",
@@ -1029,7 +1029,7 @@
     "privateChannels": "Kanały prywatne",
     "inviteCode": "Kod zaproszenia: {{code}}",
     "channelName": "Nazwa kanału",
-    "channelNamePlaceholder": "np. Nova Aktualizacje",
+    "channelNamePlaceholder": "np. Mess&Anger Aktualizacje",
     "channelDescription": "Opis",
     "channelDescriptionPlaceholder": "O czym jest ten kanał?",
     "channelAvatar": "Awatar kanału",
@@ -1345,11 +1345,11 @@
     "showSample": "Pokaż próbkę",
     "hideSample": "Ukryj próbkę",
     "noPeers": "Nie ma jeszcze żadnych partnerów na żywo. Otwórz czat z innym użytkownikiem online lub udostępnij lokalizację na żywo.",
-    "locationPermissionDenied": "Nova nie ma dostępu do Twojej lokalizacji. Zezwól na dostęp do lokalizacji w ustawieniach Androida i spróbuj ponownie.",
-    "locationError": "Nie można ustalić Twojej lokalizacji. Sprawdź, czy lokalizacja jest włączona i Nova ma uprawnienia, a następnie spróbuj ponownie."
+    "locationPermissionDenied": "Mess&Anger nie ma dostępu do Twojej lokalizacji. Zezwól na dostęp do lokalizacji w ustawieniach Androida i spróbuj ponownie.",
+    "locationError": "Nie można ustalić Twojej lokalizacji. Sprawdź, czy lokalizacja jest włączona i Mess&Anger ma uprawnienia, a następnie spróbuj ponownie."
   },
   "app": {
-    "name": "Nova Messenger",
+    "name": "Mess&Anger",
     "tagline": "Bezpieczne i piękne wiadomości"
   },
   "botReports": {

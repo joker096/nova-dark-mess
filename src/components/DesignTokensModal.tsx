@@ -34,7 +34,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 
   // Specific replacement for joker096/neumorphic-ui/src/styles/messenger.css
   const repoMessengerCssReplacement = `/* ==========================================================================
-   Nova Dark & Neon Orange Theme Override for joker096/neumorphic-ui
+   Mess&Anger Dark & Neon Orange Theme Override for joker096/neumorphic-ui
    File: src/styles/messenger.css
    ========================================================================== */
 
@@ -99,7 +99,7 @@ export const DesignTokensModal: React.FC<{ isOpen: boolean; onClose: () => void 
 
   // Specific replacement for joker096/neumorphic-ui/src/styles/tokens.css
   const repoTokensReplacement = `/* ==========================================================================
-   Nova Typography & Palette Overrides for joker096/neumorphic-ui
+   Mess&Anger Typography & Palette Overrides for joker096/neumorphic-ui
    File: src/styles/tokens.css
    ========================================================================== */
 
