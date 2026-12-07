@@ -65,7 +65,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { muteContact, getNotificationPrefs } from '../lib/notifications/notificationPrefs';
 import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/unread';
 import { NovaChannelGlyph, NovaChatGlyph, NovaFoldersGlyph, NovaSettingsGlyph } from '../lib/ui/NovaTabIcons';
-import { ChatsMobileNavigation } from './ChatsMobileNavigation';
+import { ChatsMobileNavigation, type ChatsMobileNavigationItem } from './ChatsMobileNavigation';
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -553,7 +553,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const totalResults = matchedChats.length + matchedMessages.length;
   const isSearching = searchQuery.trim().length > 0;
 
-  const mobileNavItems = [
+  const mobileNavItems: ChatsMobileNavigationItem[] = [
     {
       key: 'chats',
       label: t('chats.title'),
