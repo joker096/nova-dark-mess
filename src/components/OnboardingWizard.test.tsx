@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 const securityMocks = vi.hoisted(() => ({
   isInitialized: true,
   secureStorage: true,
-  identity: { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' },
+  identity: { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' } as { mnemonic: string } | null,
   restoreIdentityFromMnemonic: vi.fn(async () => undefined),
   setPin: vi.fn(async () => undefined),
   setPinLength: vi.fn(),
@@ -85,6 +85,7 @@ describe('OnboardingWizard', () => {
   beforeEach(() => {
     localStorage.clear();
     securityMocks.secureStorage = true;
+    securityMocks.identity = { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' };
     mocks.updateAccount.mockReset();
     securityMocks.restoreIdentityFromMnemonic.mockReset().mockResolvedValue(undefined);
     securityMocks.setPin.mockReset().mockResolvedValue(undefined);

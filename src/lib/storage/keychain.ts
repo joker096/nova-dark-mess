@@ -221,12 +221,14 @@ export async function isSecureStorageAvailable(): Promise<boolean> {
     crypto.getRandomValues(probeBytes);
     const probeValue = Array.from(probeBytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
+    // Mark before awaiting: if the native call commits but its response is
+    // lost, the finally block still attempts to remove the probe entry.
+    wroteProbe = true;
     await invoke('keychain_set', {
       service: SERVICE,
       account: probeAccount,
       value: probeValue,
     });
-    wroteProbe = true;
 
     const storedValue = await invoke<string | null>('keychain_get', {
       service: SERVICE,
