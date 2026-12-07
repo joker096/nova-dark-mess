@@ -1351,7 +1351,18 @@ export default function App() {
       )}
 
       {/* App Settings Modal (language switch lives here) */}
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <div
+            role="status"
+            aria-live="polite"
+            aria-label={t('settings.title')}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 backdrop-blur-sm"
+          >
+            <span className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-[var(--nova-accent-color)] motion-reduce:animate-none" />
+          </div>
+        }
+      >
         <SettingsModal
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
