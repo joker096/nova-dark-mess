@@ -1521,7 +1521,7 @@ const longPressTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(nu
       if (longPressTimerRef.current) cancelScheduledTimeout(longPressTimerRef.current);
       if (sendLongPressTimerRef.current) cancelScheduledTimeout(sendLongPressTimerRef.current);
     };
-  }, []);
+  }, [cancelScheduledTimeout]);
 
   // Sticker size changes in the picker apply to the bubbles immediately, and
   // to any other open screen that listens for the same event.
@@ -1887,7 +1887,7 @@ const longPressTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(nu
       cancelScheduledTimeout(callInviteTimerRef.current);
       callInviteTimerRef.current = null;
     }
-  }, []);
+  }, [cancelScheduledTimeout]);
 
   const stopActiveMediaCall = useCallback(() => {
     mediaCallRef.current?.end();
