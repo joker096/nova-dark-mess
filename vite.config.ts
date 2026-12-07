@@ -36,7 +36,7 @@ function miniAppFrameOrigins(raw: string | undefined): string[] {
 function buildCsp(miniAppOrigins: string): string {
   return [
     "default-src 'self'",
-    "style-src 'self' 'unsafe-inline',
+    "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data: blob: https: asset: http://asset.localhost",
     "media-src 'self' blob: https: asset: http://asset.localhost",
