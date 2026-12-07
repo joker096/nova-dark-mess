@@ -33,7 +33,19 @@ $TAURI_CONF = Join-Path $ROOT 'src-tauri\tauri.conf.json'
 $CARGO_TOML = Join-Path $ROOT 'src-tauri\Cargo.toml'
 $RELEASE_NOTES = Join-Path $ROOT 'RELEASE_NOTES.md'
 $ANDROID_DIR = Join-Path $ROOT 'src-tauri\gen\android'
+
+# Google Play release builds must never use the temporary E2E package ID.
+# Keep debug/emulator builds available while the permanent Play ID is pending.
 if ($Channel -eq 'release') {
+  $releaseIdGuard = Join-Path $PSScriptRoot 'check-android-release-id.mjs'
+  if (-not (Test-Path -LiteralPath $releaseIdGuard)) {
+    throw "Android release guard is missing: $releaseIdGuard"
+  }
+  & node $releaseIdGuard
+  if ($LASTEXITCODE -ne 0) {
+    throw "Google Play release blocked: choose and synchronize the permanent Android Application ID before building an AAB."
+  }
+
   $currentPackageVersion = (Get-Content -LiteralPath $PACKAGE_JSON -Raw | ConvertFrom-Json).version
   try {
     $requestedVersion = [version]$Version
