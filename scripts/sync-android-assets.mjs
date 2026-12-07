@@ -48,10 +48,10 @@ const referencedAssets = [...copiedHtml.matchAll(/(?:src|href)="\/assets\/([^"]+
   .map((match) => match[1]);
 for (const asset of referencedAssets) {
   if (!fs.existsSync(path.join(destination, 'assets', asset))) {
-    console.error(\`Android asset sync failed: referenced asset is missing: \${asset}\`);
+    console.error('Android asset sync failed: referenced asset is missing: ' + asset);
     process.exit(1);
   }
 }
 
-console.log(\`Synced \${referencedAssets.length} referenced frontend assets into the Android WebView bundle.\`);
+console.log('Synced ' + referencedAssets.length + ' referenced frontend assets into the Android WebView bundle.');
 console.log('Android HTML and assets are built from the current dist/ output; external font hosts are absent.');
