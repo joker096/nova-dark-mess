@@ -6,7 +6,7 @@ interface NovaNavButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: React.ReactNode;
   /** Accessible name and tooltip for the destination. */
   label?: string;
-  /** Keep the mobile navigation icon-only unless a label is explicitly requested. */
+  /** Opt in to a visible text label; navigation is icon-only by default. */
   showLabel?: boolean;
 }
 
@@ -22,6 +22,7 @@ const INACTIVE_STYLE =
 export const NovaNavButton = forwardRef<HTMLButtonElement, NovaNavButtonProps>(
   ({ active = false, icon, label, showLabel = false, className, children, title, ...props }, ref) => {
     const accessibleLabel = label ?? title;
+    const visibleLabel = children ?? label;
 
     return (
       <button
@@ -41,7 +42,9 @@ export const NovaNavButton = forwardRef<HTMLButtonElement, NovaNavButtonProps>(
             {icon}
           </span>
         )}
-        {children ?? (showLabel && label ? <span className="max-w-16 truncate text-[10px] font-medium leading-tight">{label}</span> : null)}
+        {showLabel && visibleLabel ? (
+          <span className="max-w-16 truncate text-[10px] font-medium leading-tight">{visibleLabel}</span>
+        ) : null}
       </button>
     );
   },
