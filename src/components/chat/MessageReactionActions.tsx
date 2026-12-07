@@ -8,7 +8,7 @@ interface MessageReactionActionsProps {
   position: CSSProperties;
   copied: boolean;
   translating: boolean;
-  translate: (key: string, fallback?: string) => string;
+  translate: (key: string) => string;
   onDismiss: () => void;
   onSelectReaction: (messageId: string, emoji: string) => void;
   onReply: (message: ChatMessage) => void;
@@ -132,7 +132,7 @@ export function MessageReactionActions({
                 ? 'text-[var(--nova-text-muted)] cursor-not-allowed opacity-50'
                 : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)]'
             }`}
-            title={translate('chat.translate', 'Translate')}
+            title={translate('chat.translate')}
           >
             {translating ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--nova-accent-color)]" />
