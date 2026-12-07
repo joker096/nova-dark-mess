@@ -243,10 +243,15 @@ describe('server: authenticated presence', () => {
 });
 
 describe('server: baseline routes', () => {
-  it('answers the health probe', async () => {
+  it('answers the health probe without caching API metadata and with baseline security headers', async () => {
     const res = await call('GET', '/api/health');
     expect(res.status).toBe(200);
     expect(res.json.ok).toBe(true);
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(res.headers.get('permissions-policy')).toContain('camera=(self)');
+    expect(res.headers.get('permissions-policy')).toContain('microphone=(self)');
   });
 });
 
