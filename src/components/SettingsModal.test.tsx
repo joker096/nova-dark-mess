@@ -119,6 +119,9 @@ describe('SettingsModal', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(screen.getByText('settings.title')).toBeTruthy();
+    const closeButton = screen.getByRole('button', { name: 'common.close' });
+    expect(closeButton.className).toContain('min-w-11');
+    expect(closeButton.className).toContain('min-h-11');
   });
 
   it('can open after mounting closed without changing the hook order', () => {
