@@ -12,6 +12,7 @@ on:
       - '.github/workflows/android.yml'
       - '.github/workflows/ci.yml'
       - 'docs/google-play-listing.md'
+      - 'docs/deploy-aab.md'
       - 'docs/privacy.html'
       - 'docs/sitemap.xml'
       - 'landing-3d/landing/privacy.html'
