@@ -11,6 +11,7 @@ const FOCUSABLE_SELECTOR = [
 
 /** Keeps Tab focus inside the dialog and closes it on Escape. */
 const trapStack: symbol[] = [];
+const trapContainers = new Map<symbol, HTMLElement>();
 let originalBodyOverflow: string | null = null;
 
 export function useFocusTrap<T extends HTMLElement>(
@@ -34,6 +35,7 @@ export function useFocusTrap<T extends HTMLElement>(
       originalBodyOverflow = document.body.style.overflow;
     }
     trapStack.push(id);
+    trapContainers.set(id, container);
     const previous = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
 
@@ -88,13 +90,25 @@ export function useFocusTrap<T extends HTMLElement>(
 
     return () => {
       document.removeEventListener('keydown', onKeyDown, true);
+      const wasTopTrap = trapStack[trapStack.length - 1] === id;
       const index = trapStack.lastIndexOf(id);
       if (index !== -1) trapStack.splice(index, 1);
-      if (trapStack.length === 0) {
+      trapContainers.delete(id);
+
+      const nextTopContainer = trapContainers.get(trapStack[trapStack.length - 1]);
+      if (nextTopContainer) {
+        if (!previous?.isConnected || !nextTopContainer.contains(previous)) {
+          const nextFocusTarget =
+            nextTopContainer.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? nextTopContainer;
+          nextFocusTarget.focus({ preventScroll: true });
+        } else if (wasTopTrap) {
+          previous.focus({ preventScroll: true });
+        }
+      } else {
+        if (previous?.isConnected) previous.focus({ preventScroll: true });
         document.body.style.overflow = originalBodyOverflow ?? '';
         originalBodyOverflow = null;
       }
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, [active]);
 
