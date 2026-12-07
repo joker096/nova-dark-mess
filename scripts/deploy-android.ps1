@@ -20,12 +20,7 @@ param(
   [string]$KeyPassword = '',
 
   [switch]$SkipTests,
-  [switch]$SkipLint,
-
-  # Play rejects any AAB signed with another key, so the build refuses to run on
-  # a foreign key unless you pass -AllowKeyChange (only after requesting an
-  # upload key reset in Play).
-  [switch]$AllowKeyChange
+  [switch]$SkipLint
 )
 
 $ErrorActionPreference = 'Stop'
@@ -243,11 +238,8 @@ if ($Channel -eq 'release') {
   $selectedSha1 = (($keytoolCheck | Select-String -Pattern 'SHA1:' | Select-Object -First 1).Line -replace '^.*SHA1:\s*', '').Trim().ToUpperInvariant()
   Write-Host "   SHA-1 ключа: $selectedSha1" -ForegroundColor Green
   if ($selectedSha1 -ne $EXPECTED_UPLOAD_SHA1) {
-    if (-not $AllowKeyChange) {
-      Write-Error "Выбран НЕ Play upload-ключ ($resolvedKeystorePath, alias '$resolvedKeyAlias'). Play примет только SHA-1 $EXPECTED_UPLOAD_SHA1 (alias '$EXPECTED_UPLOAD_ALIAS'), а у этого ключа $selectedSha1. Укажите -KeystorePath play-upload-key.jks -KeyAlias messandanger (пароль: BUBBLEWRAP_KEYSTORE_PASSWORD) или, если ключ действительно меняется, запросите upload key reset в Play Console и повторите с -AllowKeyChange."
-      exit 1
-    }
-    Write-Warning "Ключ не совпадает с Play upload-ключом ($selectedSha1). Сборка продолжена из-за -AllowKeyChange; Play отклонит AAB, пока ключ не сброшен."
+    Write-Error "Выбран не зарегистрированный Google Play upload key ($resolvedKeystorePath, alias '$resolvedKeyAlias'). Ожидается SHA-1 $EXPECTED_UPLOAD_SHA1 (alias '$EXPECTED_UPLOAD_ALIAS'); получен $selectedSha1. После официального upload key reset обновите ожидаемые SHA-1/SHA-256 в обоих AAB validation scripts."
+    exit 1
   }
   # Export the canonical names consumed by app/build.gradle.kts, so Gradle
   # signs the release bundle with the same key this script verifies.
@@ -464,7 +456,7 @@ if ($Channel -eq 'release') {
     exit 1
   }
 
-  if (-not $AllowKeyChange -and $artifactFingerprint -ne $EXPECTED_UPLOAD_SHA256) {
+  if ($artifactFingerprint -ne $EXPECTED_UPLOAD_SHA256) {
     Write-Error "AAB подписан не Play upload-ключом (artifact=$artifactFingerprint, ожидался $EXPECTED_UPLOAD_SHA256). Play ответит 'Набор App Bundle подписан с помощью неправильного ключа'. Артефакт не скопирован в $ARTIFACTS."
     exit 1
   }

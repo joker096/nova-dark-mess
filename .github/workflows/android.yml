@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Версия (например, 1.0.1)'
+        description: 'Версия x.y.z выше package.json (сейчас 1.0.58; следующая — 1.0.59)'
         required: true
       channel:
         description: 'Канал сборки'

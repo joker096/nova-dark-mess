@@ -1,9 +1,9 @@
 # Инструкция по деплою — сборка обновлённого AAB
 
-Nova Dark Messenger · обновлено 2026-11-16
+Nova Dark Messenger · обновлено 2026-12-07
 
 Как собрать и получить обновлённый `.aab` (Google Play) в любой момент.
-Версию выбираете сами — она попадает и в имя файла, и в `versionName`/`versionCode`.
+Текущая версия в репозитории — `1.0.58`; для следующей release-сборки используйте `1.0.59` или выше. Скрипт блокирует release version, не превышающую package.json.
 
 ---
 
@@ -15,7 +15,7 @@ Workflow `.github/workflows/android.yml` принимает `workflow_dispatch` 
 1. Откройте: <https://github.com/joker096/nova-dark-mess/actions/workflows/android.yml>
 2. Кнопка **«Run workflow»** (справа сверху).
 3. Поля:
-   - **version** — например `1.0.50`;
+   - **version** — `1.0.59` или выше (обязательно больше текущей `1.0.58`);
    - **channel** — `release` (подписанный AAB + APK) или `debug` (быстрый APK).
 4. **Run workflow** → ждите ~15–20 минут.
 5. На странице запуска, внизу, появится артефакт **`android-artifacts`** —
@@ -34,10 +34,10 @@ git push
 Затем в любой момент — новая версия и сборка:
 
 ```powershell
-$VERSION = "1.0.51"          # ← поменяйте на нужную
+$VERSION = "1.0.59"          # ← поменяйте на нужную
 git commit --allow-empty -m "release: v$VERSION"
 git push
-gh workflow run android.yml -f version=$VERSION -f channel=release
+gh workflow run android.yml --ref fix/security-ci-presence-android -f version=$VERSION -f channel=release
 gh run watch                  # прогресс (Ctrl+C не прерывает сборку)
 ```
 
@@ -54,14 +54,14 @@ gh run download --name android-artifacts --dir dist\android
 Пуш тега `v*` тоже триггерит сборку:
 
 ```powershell
-$VERSION = "1.0.50"
+$VERSION = "1.0.59"
 git commit --allow-empty -m "release: v$VERSION"
 git push
 git tag v$VERSION
 git push origin v$VERSION
 ```
 
-Версия берётся из имени тега (`v1.0.50` → `1.0.50`).
+Версия берётся из имени тега (`v1.0.59` → `1.0.59`).
 
 ## Способ 4 — локальная сборка (без CI)
 
@@ -76,10 +76,10 @@ git push origin v$VERSION
 #    Создавать новый НЕЛЬЗЯ — Play его не примет.
 
 # 2. Собрать (lint + тесты + подпись включены)
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.51 -Channel release
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.59 -Channel release
 ```
 
-Результат: `dist\android\NovaDarkMessenger-1.0.51.aab` (+ APK).
+Результат: `dist\android\NovaDarkMessenger-1.0.59.aab` (+ APK).
 Быстрая сборка без проверок: добавить `-SkipTests -SkipLint`.
 
 Скрипт проверяет, что AAB подписан **тем же** ключом, что указан в
@@ -96,7 +96,7 @@ Play привязывает загрузки к SHA-1 `5E:1B:A8:21:E0:80:EE:36:C
 
 - `keystore.properties` указывает именно на него (`storeFile=../../../play-upload-key.jks`).
 - Скрипт падает с понятной ошибкой, если выбран не Play-ключ; обойти можно только
-  осознанно — `-AllowKeyChange` (и только после upload key reset в Play Console).
+  осознанно — обход проверки ключа запрещён (и только после upload key reset в Play Console).
 - Если `play-upload-key.jks` потерян — восстановите его из резервной копии.
   НЕ запускайте `keytool -genkeypair`: новый ключ Play не примет.
 
@@ -129,7 +129,7 @@ config --bundle=<файл.aab>` и убедитесь, что указано `PA
 
 ```powershell
 npm run lint         # tsc — должен быть чист
-npm run test         # на 2026-11-16: 743 теста / 95 файлов, зелёные
+npm run test         # на 2026-12-07: 743 теста / 95 файлов, зелёные
 npm run build        # vite-сборка фронтенда
 npm run audit:i18n   # паритет 20 локалей — PASSED
 ```
@@ -167,13 +167,13 @@ keytool -printcert -jarfile dist\android\NovaDarkMessenger-<версия>.aab
 keytool -list -v -keystore play-upload-key.jks -alias messandanger
 ```
 
-SHA-256 fingerprints должны совпадать. Если Google Play уже принимал AAB
-со старым ключом, а fingerprint изменился, нужен **upload key reset** в
-Play Console; иначе Play отклонит загрузку.
+SHA-256 fingerprints должны совпадать. Скрипт также проверяет фиксированный SHA-1
+зарегистрированного Play upload key. Если Google Play официально одобрит upload key
+reset, обновите ожидаемые SHA-1/SHA-256 в обоих release scripts и пройдите полный CI.
 
 ## После сборки
 
-1. **Play Console**: загрузить AAB (Production или Internal testing).
+1. **Play Console**: сначала загрузить AAB только в Internal testing. Production не запускать без отдельного подтверждения.
 2. **Проверить подпись**: `keytool -printcert -jarfile dist\android\NovaDarkMessenger-<версия>.aab`.
 3. **Быстрый smoke-тест на устройстве**:
    ```powershell
@@ -184,7 +184,7 @@ Play Console; иначе Play отклонит загрузку.
 4. **RELEASE_NOTES.md** — скрипт `release-notes.ps1` обновляет его сам
    на шаге 2 локальной сборки; при CI-сборке заполните вручную.
 5. Следующую загрузку в Play делайте с **увеличенной версией**
-   (`1.0.50` → `1.0.51` …), иначе Play отклонит AAB как дубль `versionCode`.
+   (`1.0.58` → `1.0.59` …), иначе Play отклонит AAB как дубль `versionCode`.
 
 ## Что попало в этот релиз (справка)
 
