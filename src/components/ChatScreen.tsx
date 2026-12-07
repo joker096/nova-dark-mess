@@ -6171,7 +6171,6 @@ const longPressTimerRef = useRef<number | null>(null);
         {/* Mini App overlay (Phase B7) — opens on top of the chat when a `web_app` button is pressed. */}
         {textSelection && (
           <TextSelectionMenu
-            text={textSelection.text}
             position={textSelection.position}
             onClose={() => setTextSelection(null)}
             onCopy={() => {
