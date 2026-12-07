@@ -51,6 +51,7 @@ jobs:
           node --check scripts/bump-android-version.mjs
           node --check scripts/generate-android-icons.mjs
           node --check scripts/check-android-icons.mjs
+          node --check scripts/sync-android-assets.mjs
 
       - name: Run tests
         run: npx vitest run
@@ -61,8 +62,8 @@ jobs:
       - name: Generate and audit all platform icons
         run: npm run icons:generate && npm run check:android-icons
 
-      - name: Build
-        run: npm run build
+      - name: Build and sync Android WebView assets
+        run: npm run build && node scripts/sync-android-assets.mjs
 
       - name: Check per-locale bundle budget
         run: npm run check:locale-chunks
