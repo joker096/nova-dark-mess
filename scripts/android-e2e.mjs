@@ -66,6 +66,21 @@ function fail(message) {
   throw new Error(message);
 }
 
+// Android's compositor can lag behind WebView DOM updates. Give it time to
+// present the verified state before capturing the device framebuffer.
+async function captureScreen(filename, description) {
+  await sleep(1_000);
+  const screenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (screenshot.length < 8 || !screenshot.subarray(0, 8).equals(pngSignature)) {
+    fail(`Android screenshot for ${description} is not a valid PNG`);
+  }
+  writeFileSync(filename, screenshot);
+  log(`captured ${description} screenshot (${screenshot.length} bytes)`);
+}
+
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const CRASH_HEADER = /FATAL EXCEPTION|ANR in |Fatal signal \d+/;
 const CRASH_PROCESS = new RegExp(
@@ -353,11 +368,7 @@ async function main() {
       45000,
     );
     log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
-    const screenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    writeFileSync('android-e2e-welcome.png', screenshot);
-    log('captured first-launch Welcome screenshot');
+    await captureScreen('android-e2e-welcome.png', 'first-launch Welcome');
 
     const visibleTestIdExpression = (testId) => `(() => {
       const isVisible = (element) => {
@@ -630,11 +641,7 @@ async function main() {
     }
     log(`mobile UI geometry verified: header fits, FAB clears navigation, ${layout.smallNavTargets.length} undersized nav targets`);
     log('onboarding completed and rendered the expected main chats list');
-    const chatsScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    writeFileSync('android-e2e-chats.png', chatsScreenshot);
-    log('captured the main chats list after onboarding');
+    await captureScreen('android-e2e-chats.png', 'main chats list after onboarding');
 
     // Exercise the primary New Chat entry point and capture its real Android UI.
     await clickTestId('chats-new-chat-button');
@@ -664,11 +671,7 @@ async function main() {
     if (dialogLayout.smallTargets.length) {
       fail(`New Conversation dialog has undersized touch targets: ${JSON.stringify(dialogLayout.smallTargets)}`);
     }
-    const newConversationScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    writeFileSync('android-e2e-new-conversation.png', newConversationScreenshot);
-    log('captured accessible New Conversation dialog on Android');
+    await captureScreen('android-e2e-new-conversation.png', 'New Conversation dialog');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
@@ -701,11 +704,8 @@ async function main() {
       45000,
     );
     await waitForVisibleTestId('pin-lock-screen', 'PIN lock screen after process restart', 45000);
-    const pinLockScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    writeFileSync('android-e2e-pin-lock.png', pinLockScreenshot);
-    log('captured the PIN lock screen without entering or exposing a PIN');
+    await waitForVisibleTestId('pin-digit-1', 'visible PIN keypad after process restart', 15000);
+    await captureScreen('android-e2e-pin-lock.png', 'PIN lock screen');
     log('persisted PIN correctly re-locked the app after process restart');
 
     // One invalid PIN must be rejected; the correct PIN must then unlock.
@@ -726,11 +726,7 @@ async function main() {
     );
     if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
-    const unlockedScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    writeFileSync('android-e2e-chats-after-pin.png', unlockedScreenshot);
-    log('captured the chats list after successful PIN unlock');
+    await captureScreen('android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock');
     assertNoCrashes('PIN restore and unlock');
     assertProcessAlive(pid, 'PIN restore and unlock');
 
