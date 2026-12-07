@@ -1055,7 +1055,7 @@ export default function App() {
     );
   }
 
-  if (dbAvailable === false && secureStorage !== false && !(isLocked && pinHash)) {
+  if (dbAvailable === false && !(isLocked && pinHash)) {
     return (
       <main
         data-testid="encrypted-storage-unavailable"
