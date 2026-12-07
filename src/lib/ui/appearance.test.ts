@@ -1,8 +1,29 @@
+describe('default app theme', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('defaults to dark for a consistent first-launch experience', () => {
+    expect(readAppTheme()).toBe('dark');
+  });
+
+  it('preserves an explicit saved theme, including system mode', () => {
+    localStorage.setItem(APP_THEME_KEY, 'light');
+    expect(readAppTheme()).toBe('light');
+    localStorage.setItem(APP_THEME_KEY, 'system');
+    expect(readAppTheme()).toBe('system');
+    localStorage.setItem(APP_THEME_KEY, 'invalid');
+    expect(readAppTheme()).toBe('dark');
+  });
+});
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  APP_THEME_KEY,
   FAB_SIDE_EVENT,
   FAB_SIDE_KEY,
   isFabSide,
+  readAppTheme,
   readFabSide,
   saveFabSide,
 } from './appearance';
