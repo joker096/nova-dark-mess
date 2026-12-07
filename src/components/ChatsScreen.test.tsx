@@ -56,6 +56,16 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.queryByRole('button', { name: 'meshMap.title' })).toBeNull();
   });
 
+  it('renders the mobile bottom navigation as icons only while keeping accessible names', () => {
+    renderChats();
+    for (const label of ['chats.title', 'channels', 'folders', 'settings.title']) {
+      const button = screen.getByRole('button', { name: label });
+      expect(button.textContent?.trim()).toBe('');
+      expect(button.getAttribute('aria-label')).toBe(label);
+      expect(button.getAttribute('title')).toBe(label);
+    }
+  });
+
   it('shows only the nickname beside the avatar, without greeting or unread text', () => {
     renderChats();
 
