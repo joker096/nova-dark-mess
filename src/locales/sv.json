@@ -331,32 +331,7 @@
     "tokensTitle": "Designa system hex-koder",
     "footerNote": "Alla tokens och klasser är 100 % kompatibla med joker096/neumorphic-ui-arkitekturen"
   },
-  "folders": {
-    "title": "Chattmappar",
-    "subtitle": "Organisera chattar i anpassade kategorier",
-    "editTitle": "Redigera mapp",
-    "newTab": "Ny mapp",
-    "manageTab": "Hantera ({{count}})",
-    "nameLabel": "Mappnamn",
-    "namePlaceholder": "t.ex. Arbete, personligt, kanaler, krypto",
-    "nameError": "Vänligen ange ett mappnamn",
-    "iconLabel": "Mappikon",
-    "includedChats": "Inkluderade chattar ({{selected}} av {{total}})",
-    "selectPersonal": "Personligt",
-    "selectChannels": "Kanaler",
-    "selectGroups": "Grupper",
-    "chatTypeChannel": "Kanal",
-    "chatTypeGroup": "Grupp",
-    "chatTypeDirect": "Direkt",
-    "createButton": "Skapa mapp",
-    "saveButton": "Spara ändringar",
-    "cancelButton": "Avbryt",
-    "manageDescription": "Aktiva mappar filtrerar din chattlista på huvudskärmen:",
-    "defaultBadge": "Standard",
-    "chatsIncluded": "{{count}} chattar ingår",
-    "addAnother": "Lägg till en annan mapp",
-    "deleteFolder": "Ta bort mapp"
-  },
+  "folders": "Mappar",
   "errors": {
     "networkError": "Nätverksfel. Kontrollera din anslutning.",
     "sendFailed": "Det gick inte att skicka meddelandet. Tryck för att försöka igen.",
@@ -945,7 +920,8 @@
     "contactId": "Kontakt-ID",
     "appLink": "App-länk",
     "consent": "Jag samtycker till att endast dela detta kontakt-ID",
-    "share": "Dela"
+    "share": "Dela",
+    "name": "Contact"
   },
   "stickers": {
     "title": "Klistermärken",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "Publicera tid",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Nätkarta",

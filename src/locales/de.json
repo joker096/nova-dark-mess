@@ -410,32 +410,7 @@
     "tokensTitle": "Design-System-Hex-Codes",
     "footerNote": "Alle Tokens und Klassen sind zu 100% mit der joker096/neumorphic-ui-Architektur kompatibel"
   },
-  "folders": {
-    "title": "Chat-Ordner",
-    "subtitle": "Organisiere Chats in benutzerdefinierte Kategorien",
-    "editTitle": "Ordner bearbeiten",
-    "newTab": "Neuer Ordner",
-    "manageTab": "Verwalten ({{count}})",
-    "nameLabel": "Ordnername",
-    "namePlaceholder": "z. B. Arbeit, Privat, Kanäle, Krypto",
-    "nameError": "Bitte gib einen Ordnername ein",
-    "iconLabel": "Ordner-Symbol",
-    "includedChats": "Enthaltene Chats ({{selected}} von {{total}})",
-    "selectPersonal": "Privat",
-    "selectChannels": "Kanäle",
-    "selectGroups": "Gruppen",
-    "chatTypeChannel": "Kanal",
-    "chatTypeGroup": "Gruppe",
-    "chatTypeDirect": "Direkt",
-    "createButton": "Ordner erstellen",
-    "saveButton": "Änderungen speichern",
-    "cancelButton": "Abbrechen",
-    "manageDescription": "Aktive Ordner filtern deine Chatliste auf dem Hauptbildschirm:",
-    "defaultBadge": "Standard",
-    "chatsIncluded": "{{count}} Chats enthalten",
-    "addAnother": "Ordner hinzufügen",
-    "deleteFolder": "Ordner löschen"
-  },
+  "folders": "Ordner",
   "errors": {
     "networkError": "Netzwerkfehler. Bitte überprüfe deine Verbindung.",
     "sendFailed": "Senden fehlgeschlagen. Tippen zum erneuten Versuch.",
@@ -1024,7 +999,8 @@
     "contactId": "Kontakt-ID",
     "appLink": "App-Link",
     "consent": "Ich stimme zu, nur diese Kontakt-ID zu teilen",
-    "share": "Teilen"
+    "share": "Teilen",
+    "name": "Contact"
   },
   "location": {
     "shareTitle": "Standort teilen",
@@ -1178,7 +1154,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "chats": {
     "joinRequestNotice": "{{who}} möchte beitreten",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Mesh-Karte",

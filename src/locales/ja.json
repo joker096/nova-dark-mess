@@ -331,32 +331,7 @@
     "tokensTitle": "設計システムの 16 進コード",
     "footerNote": "すべてのトークンとクラスは、joker096/neumorphic-ui アーキテクチャと 100% 互換性があります。"
   },
-  "folders": {
-    "title": "チャットフォルダー",
-    "subtitle": "チャットをカスタム カテゴリに整理する",
-    "editTitle": "フォルダーの編集",
-    "newTab": "新しいフォルダー",
-    "manageTab": "管理 ({{count}})",
-    "nameLabel": "フォルダ名",
-    "namePlaceholder": "例:仕事、個人、チャンネル、暗号",
-    "nameError": "フォルダ名を入力してください",
-    "iconLabel": "フォルダーアイコン",
-    "includedChats": "含まれるチャット ({{selected}}/{{total}})",
-    "selectPersonal": "個人的な",
-    "selectChannels": "チャンネル",
-    "selectGroups": "グループ",
-    "chatTypeChannel": "チャンネル",
-    "chatTypeGroup": "グループ",
-    "chatTypeDirect": "直接",
-    "createButton": "フォルダーの作成",
-    "saveButton": "変更を保存",
-    "cancelButton": "キャンセル",
-    "manageDescription": "アクティブ フォルダーは、メイン画面のチャット リストをフィルターします。",
-    "defaultBadge": "デフォルト",
-    "chatsIncluded": "{{count}} 件のチャットが含まれています",
-    "addAnother": "別のフォルダーを追加する",
-    "deleteFolder": "フォルダの削除"
-  },
+  "folders": "フォルダー",
   "errors": {
     "networkError": "ネットワークエラー。接続を確認してください。",
     "sendFailed": "メッセージの送信に失敗しました。タップして再試行します。",
@@ -945,7 +920,8 @@
     "contactId": "連絡先ID",
     "appLink": "アプリへのリンク",
     "consent": "この連絡先 ID のみを共有することに同意します",
-    "share": "共有"
+    "share": "共有",
+    "name": "Contact"
   },
   "stickers": {
     "title": "ステッカー",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "公開時間",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "メッシュマップ",

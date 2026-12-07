@@ -331,32 +331,7 @@
     "tokensTitle": "Códigos hexadecimais do sistema de design",
     "footerNote": "Todos os tokens e classes são 100% compatíveis com a arquitetura joker096/neumorphic-ui"
   },
-  "folders": {
-    "title": "Pastas de bate-papo",
-    "subtitle": "Organize bate-papos em categorias personalizadas",
-    "editTitle": "Editar pasta",
-    "newTab": "Nova pasta",
-    "manageTab": "Gerenciar ({{count}})",
-    "nameLabel": "Nome da pasta",
-    "namePlaceholder": "por exemplo Trabalho, Pessoal, Canais, Criptografia",
-    "nameError": "Por favor insira um nome de pasta",
-    "iconLabel": "Ícone de pasta",
-    "includedChats": "Bate-papos incluídos ({{selected}} de {{total}})",
-    "selectPersonal": "Pessoal",
-    "selectChannels": "Canais",
-    "selectGroups": "Grupos",
-    "chatTypeChannel": "Canal",
-    "chatTypeGroup": "Grupo",
-    "chatTypeDirect": "Direto",
-    "createButton": "Criar pasta",
-    "saveButton": "Salvar alterações",
-    "cancelButton": "Cancelar",
-    "manageDescription": "As pastas ativas filtram sua lista de bate-papos na tela principal:",
-    "defaultBadge": "Padrão",
-    "chatsIncluded": "{{count}} bate-papos incluídos",
-    "addAnother": "Adicionar outra pasta",
-    "deleteFolder": "Excluir pasta"
-  },
+  "folders": "Pastas",
   "errors": {
     "networkError": "Erro de rede. Por favor, verifique sua conexão.",
     "sendFailed": "Falha ao enviar mensagem. Toque para tentar novamente.",
@@ -945,7 +920,8 @@
     "contactId": "ID de contato",
     "appLink": "Link para o app",
     "consent": "Concordo em compartilhar apenas este ID de contato",
-    "share": "Compartilhar"
+    "share": "Compartilhar",
+    "name": "Contact"
   },
   "stickers": {
     "title": "Adesivos",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "Horário de publicação",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Mapa de malha",

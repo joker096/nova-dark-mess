@@ -410,32 +410,7 @@
     "tokensTitle": "Kode hex sistem desain",
     "footerNote": "Semua token dan kelas 100% kompatibel dengan arsitektur joker096/neumorphic-ui"
   },
-  "folders": {
-    "title": "Folder obrolan",
-    "subtitle": "Organisasi obrolan ke kategori kustom",
-    "editTitle": "Ubah folder",
-    "newTab": "Folder baru",
-    "manageTab": "Kelola ({{count}})",
-    "nameLabel": "Nama folder",
-    "namePlaceholder": "mis. Kerja, Pribadi, Kanal, Kripto",
-    "nameError": "Masukkan nama folder",
-    "iconLabel": "Ikon folder",
-    "includedChats": "Obrolan termasuk ({{selected}} dari {{total}})",
-    "selectPersonal": "Pribadi",
-    "selectChannels": "Kanal",
-    "selectGroups": "Grup",
-    "chatTypeChannel": "Kanal",
-    "chatTypeGroup": "Grup",
-    "chatTypeDirect": "Langsung",
-    "createButton": "Buat folder",
-    "saveButton": "Simpan perubahan",
-    "cancelButton": "Batal",
-    "manageDescription": "Folder aktif memfilter daftar obrolan di layar utama:",
-    "defaultBadge": "Bawaan",
-    "chatsIncluded": "{{count}} obrolan termasuk",
-    "addAnother": "Tambah folder lain",
-    "deleteFolder": "Hapus folder"
-  },
+  "folders": "Folder",
   "errors": {
     "networkError": "Kesalahan jaringan. Periksa koneksimu.",
     "sendFailed": "Gagal mengirim. Ketuk untuk coba lagi.",
@@ -1024,7 +999,8 @@
     "contactId": "ID Kontak",
     "appLink": "Tautan ke aplikasi",
     "consent": "Saya setuju untuk berbagi hanya ID kontak ini",
-    "share": "Bagikan"
+    "share": "Bagikan",
+    "name": "Contact"
   },
   "location": {
     "shareTitle": "Bagikan Lokasi",
@@ -1178,7 +1154,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ingin bergabung",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Peta Mesh",

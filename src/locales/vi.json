@@ -410,32 +410,7 @@
     "tokensTitle": "Mã hex của hệ thống thiết kế",
     "footerNote": "Tất cả tokens và lớp 100% tương thích với kiến trúc joker096/neumorphic-ui"
   },
-  "folders": {
-    "title": "Thư mục trò chuyện",
-    "subtitle": "Tổ chức trò chuyện theo danh mục tùy chỉnh",
-    "editTitle": "Chỉnh sửa thư mục",
-    "newTab": "Thư mục mới",
-    "manageTab": "Quản lý ({{count}})",
-    "nameLabel": "Tên thư mục",
-    "namePlaceholder": "VD: Công việc, Cá nhân, Kênh, Crypto",
-    "nameError": "Vui lòng nhập tên thư mục",
-    "iconLabel": "Biểu tượng thư mục",
-    "includedChats": "Trò chuyện được bao gồm ({{selected}} trong tổng {{total}})",
-    "selectPersonal": "Cá nhân",
-    "selectChannels": "Kênh",
-    "selectGroups": "Nhóm",
-    "chatTypeChannel": "Kênh",
-    "chatTypeGroup": "Nhóm",
-    "chatTypeDirect": "Trực tiếp",
-    "createButton": "Tạo thư mục",
-    "saveButton": "Lưu thay đổi",
-    "cancelButton": "Hủy",
-    "manageDescription": "Thư mục hoạt động lọc danh sách trò chuyện trên màn hình chính:",
-    "defaultBadge": "Mặc định",
-    "chatsIncluded": "{{count}} trò chuyện được bao gồm",
-    "addAnother": "Thêm thư mục khác",
-    "deleteFolder": "Xóa thư mục"
-  },
+  "folders": "Thư mục",
   "errors": {
     "networkError": "Lỗi mạng. Vui lòng kiểm tra kết nối.",
     "sendFailed": "Gửi thất bại. Chạm để thử lại.",
@@ -1024,7 +999,8 @@
     "contactId": "ID liên hệ",
     "appLink": "Liên kết đến ứng dụng",
     "consent": "Tôi đồng ý chia sẻ chỉ ID liên hệ này",
-    "share": "Chia sẻ"
+    "share": "Chia sẻ",
+    "name": "Contact"
   },
   "location": {
     "shareTitle": "Chia sẻ vị trí",
@@ -1178,7 +1154,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "chats": {
     "joinRequestNotice": "{{who}} muốn tham gia",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Bản đồ Mesh",

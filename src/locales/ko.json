@@ -331,32 +331,7 @@
     "tokensTitle": "디자인 시스템 16진수 코드",
     "footerNote": "모든 토큰과 클래스는 joker096/neumorphic-ui 아키텍처와 100% 호환됩니다."
   },
-  "folders": {
-    "title": "채팅 폴더",
-    "subtitle": "채팅을 맞춤 카테고리로 정리하세요",
-    "editTitle": "폴더 편집",
-    "newTab": "새 폴더",
-    "manageTab": "관리({{count}})",
-    "nameLabel": "폴더 이름",
-    "namePlaceholder": "예를 들어 업무, 개인, 채널, 암호화",
-    "nameError": "폴더 이름을 입력하세요.",
-    "iconLabel": "폴더 아이콘",
-    "includedChats": "포함된 채팅({{selected}}/{{total}})",
-    "selectPersonal": "개인",
-    "selectChannels": "채널",
-    "selectGroups": "그룹",
-    "chatTypeChannel": "채널",
-    "chatTypeGroup": "그룹",
-    "chatTypeDirect": "직접",
-    "createButton": "폴더 생성",
-    "saveButton": "변경 사항 저장",
-    "cancelButton": "취소",
-    "manageDescription": "활성 폴더는 기본 화면에서 채팅 목록을 필터링합니다.",
-    "defaultBadge": "기본값",
-    "chatsIncluded": "{{count}}개의 채팅이 포함되었습니다",
-    "addAnother": "다른 폴더 추가",
-    "deleteFolder": "폴더 삭제"
-  },
+  "folders": "폴더",
   "errors": {
     "networkError": "네트워크 오류입니다. 연결을 확인해주세요.",
     "sendFailed": "메시지를 보내지 못했습니다. 다시 시도하려면 탭하세요.",
@@ -945,7 +920,8 @@
     "contactId": "연락처 ID",
     "appLink": "앱 링크",
     "consent": "이 연락처 ID만 공유하는 데 동의합니다.",
-    "share": "공유"
+    "share": "공유",
+    "name": "Contact"
   },
   "stickers": {
     "title": "스티커",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "게시 시간",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "메쉬 맵",

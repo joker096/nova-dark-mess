@@ -331,32 +331,7 @@
     "tokensTitle": "डिज़ाइन सिस्टम हेक्स कोड",
     "footerNote": "सभी टोकन और कक्षाएं जोकर096/न्यूमॉर्फिक-यूआई आर्किटेक्चर के साथ 100% संगत हैं"
   },
-  "folders": {
-    "title": "चैट फ़ोल्डर",
-    "subtitle": "चैट को कस्टम श्रेणियों में व्यवस्थित करें",
-    "editTitle": "फ़ोल्डर संपादित करें",
-    "newTab": "नया फ़ोल्डर",
-    "manageTab": "प्रबंधित करें ({{count}})",
-    "nameLabel": "फ़ोल्डर का नाम",
-    "namePlaceholder": "जैसे कार्य, व्यक्तिगत, चैनल, क्रिप्टो",
-    "nameError": "कृपया एक फ़ोल्डर नाम दर्ज करें",
-    "iconLabel": "फ़ोल्डर चिह्न",
-    "includedChats": "शामिल चैट ({{selected}} में से {{total}})",
-    "selectPersonal": "निजी",
-    "selectChannels": "चैनल",
-    "selectGroups": "समूह",
-    "chatTypeChannel": "चैनल",
-    "chatTypeGroup": "समूह",
-    "chatTypeDirect": "प्रत्यक्ष",
-    "createButton": "फ़ोल्डर बनाएँ",
-    "saveButton": "परिवर्तन सहेजें",
-    "cancelButton": "रद्द करें",
-    "manageDescription": "सक्रिय फ़ोल्डर आपकी चैट सूची को मुख्य स्क्रीन पर फ़िल्टर करते हैं:",
-    "defaultBadge": "डिफ़ॉल्ट",
-    "chatsIncluded": "{{count}} चैट शामिल हैं",
-    "addAnother": "कोई अन्य फ़ोल्डर जोड़ें",
-    "deleteFolder": "फ़ोल्डर हटाएँ"
-  },
+  "folders": "फ़ोल्डर",
   "errors": {
     "networkError": "नेटवर्क त्रुटि. कृपया अपना कनेक्शन जांचें.",
     "sendFailed": "संदेश भेजने में विफल. पुन: प्रयास करने के लिए ठोकिए।",
@@ -945,7 +920,8 @@
     "contactId": "संपर्क आईडी",
     "appLink": "ऐप लिंक",
     "consent": "मैं केवल इस संपर्क आईडी को साझा करने के लिए सहमत हूं",
-    "share": "साझा करें"
+    "share": "साझा करें",
+    "name": "Contact"
   },
   "stickers": {
     "title": "स्टिकर",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "प्रकाशित करने का समय",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "जाल मानचित्र",

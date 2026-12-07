@@ -331,32 +331,7 @@
     "tokensTitle": "Ontwerpsysteem hex-codes",
     "footerNote": "Alle tokens en klassen zijn 100% compatibel met de joker096/neumorphic-ui-architectuur"
   },
-  "folders": {
-    "title": "Chatmappen",
-    "subtitle": "Organiseer chats in aangepaste categorieën",
-    "editTitle": "Map bewerken",
-    "newTab": "Nieuwe map",
-    "manageTab": "Beheer ({{count}})",
-    "nameLabel": "Mapnaam",
-    "namePlaceholder": "bijv. Werk, persoonlijk, kanalen, crypto",
-    "nameError": "Voer een mapnaam in",
-    "iconLabel": "Mappictogram",
-    "includedChats": "Inbegrepen chats ({{selected}} van {{total}})",
-    "selectPersonal": "Persoonlijk",
-    "selectChannels": "Kanalen",
-    "selectGroups": "Groepen",
-    "chatTypeChannel": "Kanaal",
-    "chatTypeGroup": "Groep",
-    "chatTypeDirect": "Direct",
-    "createButton": "Map maken",
-    "saveButton": "Wijzigingen opslaan",
-    "cancelButton": "Annuleer",
-    "manageDescription": "Actieve mappen filteren uw chatlijst op het hoofdscherm:",
-    "defaultBadge": "Standaard",
-    "chatsIncluded": "{{count}} chats inbegrepen",
-    "addAnother": "Voeg nog een map toe",
-    "deleteFolder": "Map verwijderen"
-  },
+  "folders": "Mappen",
   "errors": {
     "networkError": "Netwerkfout. Controleer uw verbinding.",
     "sendFailed": "Kan bericht niet verzenden. Tik om het opnieuw te proberen.",
@@ -945,7 +920,8 @@
     "contactId": "Contact-ID",
     "appLink": "App-link",
     "consent": "Ik ga ermee akkoord alleen deze contact-ID te delen",
-    "share": "Delen"
+    "share": "Delen",
+    "name": "Contact"
   },
   "stickers": {
     "title": "Stickers",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "Publiceer tijd",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Mesh-kaart",

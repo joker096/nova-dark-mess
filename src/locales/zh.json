@@ -331,32 +331,7 @@
     "tokensTitle": "设计系统十六进制代码",
     "footerNote": "所有令牌和类都 100% 与 Joker096/neumorphic-ui 架构兼容"
   },
-  "folders": {
-    "title": "聊天文件夹",
-    "subtitle": "将聊天组织到自定义类别",
-    "editTitle": "编辑文件夹",
-    "newTab": "新建文件夹",
-    "manageTab": "管理 ({{count}})",
-    "nameLabel": "文件夹名称",
-    "namePlaceholder": "例如工作、个人、渠道、加密货币",
-    "nameError": "请输入文件夹名称",
-    "iconLabel": "文件夹图标",
-    "includedChats": "包含的聊天（{{selected}}，共 {{total}}）",
-    "selectPersonal": "个人",
-    "selectChannels": "渠道",
-    "selectGroups": "团体",
-    "chatTypeChannel": "频道",
-    "chatTypeGroup": "集团",
-    "chatTypeDirect": "直接",
-    "createButton": "创建文件夹",
-    "saveButton": "保存更改",
-    "cancelButton": "取消",
-    "manageDescription": "活动文件夹过滤主屏幕上的聊天列表：",
-    "defaultBadge": "默认",
-    "chatsIncluded": "包含 {{count}} 条聊天记录",
-    "addAnother": "添加另一个文件夹",
-    "deleteFolder": "删除文件夹"
-  },
+  "folders": "文件夹",
   "errors": {
     "networkError": "网络错误。请检查您的连接。",
     "sendFailed": "发送消息失败。点击重试。",
@@ -945,7 +920,8 @@
     "contactId": "联系方式",
     "appLink": "应用链接",
     "consent": "我同意仅分享此联系 ID",
-    "share": "分享"
+    "share": "分享",
+    "name": "Contact"
   },
   "stickers": {
     "title": "贴纸",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "发布时间",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "网格图",

@@ -331,32 +331,7 @@
     "tokensTitle": "Codes hexadécimaux du système de conception",
     "footerNote": "Tous les jetons et classes sont 100 % compatibles avec l'architecture joker096/neumorphic-ui"
   },
-  "folders": {
-    "title": "Dossiers de discussion",
-    "subtitle": "Organisez les discussions en catégories personnalisées",
-    "editTitle": "Modifier le dossier",
-    "newTab": "Nouveau dossier",
-    "manageTab": "Gérer ({{count}})",
-    "nameLabel": "Nom du dossier",
-    "namePlaceholder": "par ex. Travail, Personnel, Canaux, Crypto",
-    "nameError": "Veuillez entrer un nom de dossier",
-    "iconLabel": "Icône de dossier",
-    "includedChats": "Chats inclus ({{selected}} sur {{total}})",
-    "selectPersonal": "Personnel",
-    "selectChannels": "Canaux",
-    "selectGroups": "Groupes",
-    "chatTypeChannel": "Chaîne",
-    "chatTypeGroup": "Groupe",
-    "chatTypeDirect": "Direct",
-    "createButton": "Créer un dossier",
-    "saveButton": "Enregistrer les modifications",
-    "cancelButton": "Annuler",
-    "manageDescription": "Les dossiers actifs filtrent votre liste de discussions sur l'écran principal :",
-    "defaultBadge": "Par défaut",
-    "chatsIncluded": "{{count}} chats inclus",
-    "addAnother": "Ajouter un autre dossier",
-    "deleteFolder": "Supprimer le dossier"
-  },
+  "folders": "Dossiers",
   "errors": {
     "networkError": "Erreur réseau. Veuillez vérifier votre connexion.",
     "sendFailed": "Échec de l'envoi du message. Appuyez pour réessayer.",
@@ -945,7 +920,8 @@
     "contactId": "Identifiant du contact",
     "appLink": "Lien vers l'application",
     "consent": "J'accepte de partager uniquement cet identifiant de contact",
-    "share": "Partager"
+    "share": "Partager",
+    "name": "Contact"
   },
   "stickers": {
     "title": "Autocollants",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "Heure de publication",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Carte de maillage",

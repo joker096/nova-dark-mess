@@ -410,32 +410,7 @@
     "tokensTitle": "Tasarım sistemi hex kodları",
     "footerNote": "Tüm tokenlar ve sınıflar joker096/neumorphic-ui mimarisiyle %100 uyumlu"
   },
-  "folders": {
-    "title": "Sohbet klasörleri",
-    "subtitle": "Sohbetleri özel kategorilere organize et",
-    "editTitle": "Klasörü düzenle",
-    "newTab": "Yeni klasör",
-    "manageTab": "Yönet ({{count}})",
-    "nameLabel": "Klasör adı",
-    "namePlaceholder": "örn. İş, Kişisel, Kanallar, Kripto",
-    "nameError": "Lütfen klasör adı gir",
-    "iconLabel": "Klasör simgesi",
-    "includedChats": "İçerilen sohbetler ({{selected}} / {{total}})",
-    "selectPersonal": "Kişisel",
-    "selectChannels": "Kanallar",
-    "selectGroups": "Gruplar",
-    "chatTypeChannel": "Kanal",
-    "chatTypeGroup": "Grup",
-    "chatTypeDirect": "Doğrudan",
-    "createButton": "Klasör oluştur",
-    "saveButton": "Değişiklikleri kaydet",
-    "cancelButton": "İptal",
-    "manageDescription": "Aktif klasörler ana ekranda sohbet listeni filtreler:",
-    "defaultBadge": "Varsayılan",
-    "chatsIncluded": "{{count}} sohbet dahil",
-    "addAnother": "Klasör ekle",
-    "deleteFolder": "Klasörü sil"
-  },
+  "folders": "Klasörler",
   "errors": {
     "networkError": "Ağ hatası. Bağlantını kontrol et.",
     "sendFailed": "Gönderilemedi. Tek denemek için dokun.",
@@ -1024,7 +999,8 @@
     "contactId": "Kişi Kimliği",
     "appLink": "Uygulama bağlantısı",
     "consent": "Bu kişi kimliğini yalnızca paylaşmayı kabul ediyorum",
-    "share": "Paylaş"
+    "share": "Paylaş",
+    "name": "Contact"
   },
   "location": {
     "shareTitle": "Konumu paylaş",
@@ -1178,7 +1154,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "chats": {
     "joinRequestNotice": "{{who}} katılmak istiyor",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Mesh Haritası",

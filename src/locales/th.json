@@ -410,32 +410,7 @@
     "tokensTitle": "โค้ด hex ของระบบดีไซน์",
     "footerNote": "โทเคนและคลาสทั้งหมดเข้ากันได้ 100% กับสถาปัตยกรรม joker096/neumorphic-ui"
   },
-  "folders": {
-    "title": "โฟลเดอร์การสนทนา",
-    "subtitle": "จัดเรียงการสนทนาเป็นหมวดหมู่กำหนดเอง",
-    "editTitle": "แก้ไขโฟลเดอร์",
-    "newTab": "โฟลเดอร์ใหม่",
-    "manageTab": "จัดการ ({{count}})",
-    "nameLabel": "ชื่อโฟลเดอร์",
-    "namePlaceholder": "เช่น การทำงาน ส่วนตัว ช่อง คริปโต",
-    "nameError": "กรุณากรอกชื่อโฟลเดอร์",
-    "iconLabel": "ไอคอนโฟลเดอร์",
-    "includedChats": "การสนทนาที่รวม ({{selected}} จาก {{total}})",
-    "selectPersonal": "ส่วนตัว",
-    "selectChannels": "ช่อง",
-    "selectGroups": "กลุ่ม",
-    "chatTypeChannel": "ช่อง",
-    "chatTypeGroup": "กลุ่ม",
-    "chatTypeDirect": "ตรง",
-    "createButton": "สร้างโฟลเดอร์",
-    "saveButton": "บันทึกการเปลี่ยนแปลง",
-    "cancelButton": "ยกเลิก",
-    "manageDescription": "โฟลเดอร์ที่ใช้งานจะกรองรายการสนทนาบนหน้าจอหลัก:",
-    "defaultBadge": "ค่าเริ่มต้น",
-    "chatsIncluded": "{{count}} การสนทนาที่รวม",
-    "addAnother": "เพิ่มโฟลเดอร์เพิ่มเติม",
-    "deleteFolder": "ลบโฟลเดอร์"
-  },
+  "folders": "โฟลเดอร์",
   "errors": {
     "networkError": "ข้อผิดพลาดด้านเครือข่าย กรุณาตรวจสอบการเชื่อมต่อของคุณ",
     "sendFailed": "ส่งคำสารล้มเหลว แตะเพื่อลองใหม่",
@@ -1024,7 +999,8 @@
     "contactId": "รหัสผู้ติดต่อ",
     "appLink": "ลิงก์ไปยังแอป",
     "consent": "ฉันยอมรับที่จะแชร์รหัสผู้ติดต่อนี้เท่านั้น",
-    "share": "แชร์"
+    "share": "แชร์",
+    "name": "Contact"
   },
   "location": {
     "shareTitle": "แชร์ตำแหน่งที่ตั้ง",
@@ -1178,7 +1154,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "chats": {
     "joinRequestNotice": "{{who}} ต้องการเข้าร่วม",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "แผนที่เมช",

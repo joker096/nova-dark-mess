@@ -331,32 +331,7 @@
     "tokensTitle": "Kody szesnastkowe systemu projektowania",
     "footerNote": "Wszystkie tokeny i klasy są w 100% kompatybilne z architekturą joker096/neumorphic-ui"
   },
-  "folders": {
-    "title": "Foldery czatu",
-    "subtitle": "Organizuj czaty w niestandardowe kategorie",
-    "editTitle": "Edytuj folder",
-    "newTab": "Nowy folder",
-    "manageTab": "Zarządzaj ({{count}})",
-    "nameLabel": "Nazwa folderu",
-    "namePlaceholder": "np. Praca, osobiste, kanały, kryptowaluty",
-    "nameError": "Proszę wprowadzić nazwę folderu",
-    "iconLabel": "Ikona folderu",
-    "includedChats": "Uwzględnione czaty ({{selected}} z {{total}})",
-    "selectPersonal": "Osobiste",
-    "selectChannels": "Kanały",
-    "selectGroups": "Grupy",
-    "chatTypeChannel": "Kanał",
-    "chatTypeGroup": "Grupa",
-    "chatTypeDirect": "Bezpośrednie",
-    "createButton": "Utwórz folder",
-    "saveButton": "Zapisz zmiany",
-    "cancelButton": "Anuluj",
-    "manageDescription": "Aktywne foldery filtrują listę czatów na ekranie głównym:",
-    "defaultBadge": "Domyślne",
-    "chatsIncluded": "Uwzględniono {{count}} czatów",
-    "addAnother": "Dodaj kolejny folder",
-    "deleteFolder": "Usuń folder"
-  },
+  "folders": "Foldery",
   "errors": {
     "networkError": "Błąd sieci. Sprawdź swoje połączenie.",
     "sendFailed": "Nie udało się wysłać wiadomości. Kliknij, aby spróbować ponownie.",
@@ -945,7 +920,8 @@
     "contactId": "Identyfikator kontaktu",
     "appLink": "Link do aplikacji",
     "consent": "Zgadzam się na udostępnianie wyłącznie tego identyfikatora kontaktu",
-    "share": "Udostępnij"
+    "share": "Udostępnij",
+    "name": "Contact"
   },
   "stickers": {
     "title": "Naklejki",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "Czas publikacji",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Mapa siatki",

@@ -299,7 +299,8 @@
     "contactId": "ID контакта",
     "appLink": "Ссылка в приложение",
     "consent": "Я согласен поделиться только этим ID контакта",
-    "share": "Поделиться"
+    "share": "Поделиться",
+    "name": "Contact"
   },
   "stickers": {
     "title": "Стикеры",
@@ -530,7 +531,18 @@
     "statsEstimatedPayout": "Ожидаемая выплата (50%)",
     "statsPayoutNote": "50% от рекламных доходов. Реальная выплата может отличаться.",
     "statsNoAdData": "Нет рекламных данных за этот период",
-    "statsAdDataNote": "Рекламный доход появляется, когда рекламодатели запускают кампании в вашем канале."
+    "statsAdDataNote": "Рекламный доход появляется, когда рекламодатели запускают кампании в вашем канале.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "Время публикации",
@@ -1369,7 +1381,8 @@
     "pinResetCalculating": "Вычисление...",
     "pinResetNotAllowed": "Сброс PIN пока недоступен. Подождите 7 дней.",
     "pinResetFailed": "Сброс PIN не удался. Попробуйте снова.",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Меш-карта",

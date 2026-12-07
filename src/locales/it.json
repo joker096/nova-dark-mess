@@ -331,32 +331,7 @@
     "tokensTitle": "Codici esadecimali del sistema di progettazione",
     "footerNote": "Tutti i token e le classi sono compatibili al 100% con l'architettura joker096/neumorphic-ui"
   },
-  "folders": {
-    "title": "Cartelle di chat",
-    "subtitle": "Organizza le chat in categorie personalizzate",
-    "editTitle": "Modifica cartella",
-    "newTab": "Nuova cartella",
-    "manageTab": "Gestisci ({{count}})",
-    "nameLabel": "Nome della cartella",
-    "namePlaceholder": "ad es. Lavoro, personale, canali, criptovalute",
-    "nameError": "Inserisci il nome di una cartella",
-    "iconLabel": "Icona della cartella",
-    "includedChats": "Chat incluse ({{selected}} di {{total}})",
-    "selectPersonal": "Personale",
-    "selectChannels": "Canali",
-    "selectGroups": "Gruppi",
-    "chatTypeChannel": "Canale",
-    "chatTypeGroup": "Gruppo",
-    "chatTypeDirect": "Diretto",
-    "createButton": "Crea cartella",
-    "saveButton": "Salva modifiche",
-    "cancelButton": "Annulla",
-    "manageDescription": "Le cartelle attive filtrano l'elenco delle chat nella schermata principale:",
-    "defaultBadge": "Predefinito",
-    "chatsIncluded": "{{count}} chat incluse",
-    "addAnother": "Aggiungi un'altra cartella",
-    "deleteFolder": "Elimina cartella"
-  },
+  "folders": "Cartelle",
   "errors": {
     "networkError": "Errore di rete. Per favore controlla la tua connessione.",
     "sendFailed": "Impossibile inviare il messaggio. Tocca per riprovare.",
@@ -945,7 +920,8 @@
     "contactId": "Contatto identificativo",
     "appLink": "Link all'app",
     "consent": "Accetto di condividere solo questo ID contatto",
-    "share": "Condividi"
+    "share": "Condividi",
+    "name": "Contact"
   },
   "stickers": {
     "title": "Adesivi",
@@ -1170,7 +1146,18 @@
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "schedule": {
     "title": "Pubblica l'ora",
@@ -1346,7 +1333,8 @@
     "pinResetNow": "Remove PIN now",
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
-    "pinResetFailed": "PIN reset failed. Try again."
+    "pinResetFailed": "PIN reset failed. Try again.",
+    "dismiss": "Dismiss"
   },
   "meshMap": {
     "title": "Mappa a maglie",

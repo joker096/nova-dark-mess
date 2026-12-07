@@ -140,7 +140,8 @@
     "pinResetCalculating": "Calculating...",
     "pinResetNotAllowed": "PIN reset not yet allowed. Wait 7 days.",
     "pinResetFailed": "PIN reset failed. Try again.",
-    "copyFailed": "Could not copy"
+    "copyFailed": "Could not copy",
+    "dismiss": "Dismiss"
   },
   "channels": "Channels",
   "chats": {
@@ -316,15 +317,25 @@
     "statsMore": "more",
     "statsExported": "Statistics exported",
     "statsExport": "Export",
-    "statsAdRevenue": "Ad Revenue",
+    "statsAdRevenue": "Revenue",
     "statsAdImpressions": "Impressions",
     "statsAdClicks": "Clicks",
     "statsAdCTR": "CTR",
-    "statsAdRevenue": "Revenue",
     "statsEstimatedPayout": "Estimated Payout (50%)",
     "statsPayoutNote": "50% revenue share. Actual payout may vary.",
     "statsNoAdData": "No ad data available for this period",
-    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel."
+    "statsAdDataNote": "Ad revenue appears when advertisers run campaigns in your channel.",
+    "openDiscussionGroup": "Open discussion group",
+    "manageAdmins": "Manage admins",
+    "editDiscussionGroup": "Edit discussion group",
+    "addDiscussionGroup": "Add discussion group",
+    "pinPost": "Pin post",
+    "unpinPost": "Unpin post",
+    "adminsDesc": "Add or remove channel administrators.",
+    "adminRole": "Administrator",
+    "demote": "Demote",
+    "addAdmin": "Add",
+    "addAdminPlaceholder": "User ID or @username"
   },
   "location": {
     "shareTitle": "Share Location",
@@ -423,7 +434,8 @@
     "contactId": "Contact ID",
     "appLink": "App Link",
     "consent": "I agree to share only this contact ID",
-    "share": "Share"
+    "share": "Share",
+    "name": "Contact"
   },
   "analytics": {
     "title": "Analytics Dashboard",
@@ -921,7 +933,8 @@
     "pasteNetworkProfile": "Paste JSON",
     "networkProfileCopied": "Network profile link copied",
     "networkProfileImported": "Network profile imported",
-    "networkProfileInvalid": "Invalid profile format"
+    "networkProfileInvalid": "Invalid profile format",
+    "removeTurnServer": "Remove TURN server"
   },
   "wallpaper": {
     "title": "Chat Wallpaper",
