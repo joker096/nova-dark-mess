@@ -16,7 +16,7 @@ describe('TextSelectionMenu', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('menu', { name: 'Text selection actions' }));
+    fireEvent.click(screen.getByRole('group', { name: 'Text selection actions' }));
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('menuitem', { name: 'Copy' }));
@@ -36,7 +36,7 @@ describe('TextSelectionMenu', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('menu').parentElement!);
+    fireEvent.click(screen.getByRole('group').parentElement!);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
