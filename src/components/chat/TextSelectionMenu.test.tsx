@@ -9,7 +9,6 @@ describe('TextSelectionMenu', () => {
     const onTranslate = vi.fn();
     render(
       <TextSelectionMenu
-        text="selected fragment"
         position={{ x: 120, y: 180 }}
         onClose={onClose}
         onCopy={onCopy}
