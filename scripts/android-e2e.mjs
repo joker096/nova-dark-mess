@@ -174,7 +174,7 @@ function cdpEvaluate(wsUrl, expression, timeoutMs = 45000) {
 }
 
 async function main() {
-  if (!/^\\d{4}$/.test(E2E_PIN) || E2E_PIN === '0000') {
+  if (!/^\d{4}$/.test(E2E_PIN) || E2E_PIN === '0000') {
     fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
   }
   log(`waiting for adb device (${ADB})`);
@@ -521,7 +521,7 @@ async function main() {
     await sleep(1500);
     adb(['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1']);
     pid = await waitFor(
-      () => adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\\s+/)[0],
+      () => adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0],
       `restarted ${PACKAGE} process`,
       45000,
     );
