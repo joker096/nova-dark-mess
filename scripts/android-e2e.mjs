@@ -239,8 +239,14 @@ function setDisplayViewport(widthDp, heightDp, density) {
   const scale = density / 160;
   const widthPx = Math.round(widthDp * scale);
   const heightPx = Math.round(heightDp * scale);
+  // Android rounds the physical pixel width first, then exposes the WebView
+  // CSS viewport as the ceiling of px / densityScale. For fractional dp
+  // widths (390dp at 420dpi => 1024px => 391 CSS px), exact dp equality is
+  // impossible; assert the deterministic physical-to-CSS conversion instead.
+  const expectedCssWidth = Math.ceil(widthPx / scale - Number.EPSILON);
   adb(['shell', 'wm', 'size', `${widthPx}x${heightPx}`]);
-  log(`set Android display to ${widthDp}x${heightDp}dp (${widthPx}x${heightPx}px at density ${density})`);
+  log(`set Android display to ${widthDp}x${heightDp}dp (${widthPx}x${heightPx}px at density ${density}; expected WebView CSS width ${expectedCssWidth}px)`);
+  return { widthPx, heightPx, expectedCssWidth };
 }
 
 function restoreDisplayConfiguration(config) {
@@ -724,7 +730,7 @@ async function main() {
     const originalDisplay = readDisplayConfiguration();
     try {
       for (const width of [320, 360, 390, 412]) {
-        setDisplayViewport(width, 842, originalDisplay.density);
+        const displayViewport = setDisplayViewport(width, 842, originalDisplay.density);
         await sleep(1200);
         const layout = await cdpEvaluate(
           targets.webSocketDebuggerUrl,
@@ -766,7 +772,11 @@ async function main() {
         );
         viewportResults.push(layout);
         log(`responsive WebView viewport ${width}dp: ${JSON.stringify(layout)}`);
-        if (layout.viewportWidth !== width) fail(`WebView did not apply requested ${width}dp viewport: ${JSON.stringify(layout)}`);
+        if (layout.viewportWidth !== displayViewport.expectedCssWidth) {
+          fail(
+            `WebView physical-display viewport mismatch for requested ${width}dp: expected ${displayViewport.expectedCssWidth} CSS px from ${displayViewport.widthPx}px at density ${originalDisplay.density}, got ${JSON.stringify(layout)}`,
+          );
+        }
         if (!layout.actions || !layout.name || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
         if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
