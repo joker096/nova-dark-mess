@@ -817,8 +817,7 @@ async function main() {
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const button = Array.from(document.querySelectorAll('button[aria-label]'))
-          .find((item) => /back/i.test(item.getAttribute('aria-label') || ''));
+        const button = document.querySelector('[data-testid="channel-back-button"]');
         if (!button) return false;
         button.click();
         return true;
