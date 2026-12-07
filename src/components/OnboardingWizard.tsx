@@ -484,7 +484,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             </>
           ) : (
             <div className="flex flex-1 items-center gap-2.5">
-              <span aria-hidden="true"><AppIcon size={22} variant="dark" /></span>
+              <span aria-hidden="true"><AppIcon size={22} variant="light" /></span>
               <span className="text-[12px] font-bold tracking-[0.22em] text-white/85">NOVA</span>
             </div>
           )}
@@ -504,7 +504,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'welcome' && (
             <div className="text-center space-y-5" data-testid="onboarding-welcome">
               <div aria-hidden="true" className="mx-auto flex h-24 w-24 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#ff4e18)]/25 bg-[var(--nova-accent-color,#ff4e18)]/[0.08]">
-                <AppIcon size={62} variant="dark" />
+                <AppIcon size={62} variant="light" />
               </div>
               <div className="space-y-2">
                 <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.welcomeTitle')}</h1>
