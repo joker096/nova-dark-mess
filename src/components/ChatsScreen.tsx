@@ -912,11 +912,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       </div>
 
       {/* PROMINENT TOP REAL-TIME CHAT SEARCH BAR */}
-      <div className="px-5 pt-1 pb-2 shrink-0">
-        <div className="relative flex items-center">
-          <div className="absolute left-3.5 text-[var(--nova-accent-color)] pointer-events-none flex items-center justify-center">
-            <Search className="w-4 h-4" />
-          </div>
+      <div className="px-4 sm:px-5 pt-1 pb-2 shrink-0 min-w-0">
+        <div className="flex min-w-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-1 shadow-inner transition-colors focus-within:border-[var(--nova-accent-color)] focus-within:bg-[var(--bg-surface)]">
+          <Search className="h-4 w-4 shrink-0 text-[var(--nova-accent-color)]" aria-hidden="true" />
           <input
             ref={searchInputRef}
             type="text"
@@ -926,30 +924,28 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               if (e.key === 'Escape') setSearchQuery('');
             }}
             placeholder={t('chats.searchPlaceholder')}
-            className="w-full bg-[var(--bg-surface-2)] border border-[var(--border)] focus:border-[var(--nova-accent-color)] focus:bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-tertiary)] text-xs rounded-full pl-10 pr-24 py-2.5 transition-all shadow-inner focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none"
           />
-
-          <div className="absolute right-2.5 flex items-center gap-1">
-            {searchQuery.trim() && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-accent-color)]/30 shrink-0">
-                {matchedChats.length} {matchedChats.length === 1 ? 'chat' : 'chats'}
-              </span>
-            )}
-            {searchQuery ? (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1 transition cursor-pointer"
-                aria-label={t('common.close')}
-                title={t('common.close')}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            ) : (
-              <span className="hidden sm:inline-block text-[10px] text-[var(--text-tertiary)] font-mono pr-1 pointer-events-none">
-                ⌘K
-              </span>
-            )}
-          </div>
+          {searchQuery.trim() && (
+            <span className="hidden xs:inline-flex max-w-20 shrink-0 items-center rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-2 py-1 text-[10px] font-semibold tabular-nums text-[var(--nova-accent-color)]">
+              {matchedChats.length}
+            </span>
+          )}
+          {searchQuery ? (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--text-primary)]"
+              aria-label={t('common.close')}
+              title={t('common.close')}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : (
+            <span className="hidden sm:inline-flex shrink-0 items-center rounded-md bg-[var(--nova-overlay-weak)] px-1.5 py-1 text-[10px] text-[var(--text-tertiary)] font-mono pointer-events-none">
+              Ctrl K
+            </span>
+          )}
         </div>
 
         {/* Quick Search Keyword Chips */}
@@ -1557,7 +1553,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   {/* Middle Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-0.5">
-                      <div className="flex items-center gap-1.5 truncate">
+                      <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
                         <h2 className="font-semibold text-[var(--nova-text-primary)] text-[15px] truncate tracking-tight group-hover:text-[var(--nova-accent-color)] transition-colors">
                           {chat.name}
                         </h2>
@@ -1567,13 +1563,13 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-2">
+                      <span className="ml-2 max-w-[34%] shrink-0 truncate text-right text-[11px] font-normal tabular-nums text-[var(--nova-text-muted)]">
                         {chat.time}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <p className="text-[13px] text-[var(--nova-text-muted)] truncate font-normal leading-snug pr-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <p className="min-w-0 flex-1 truncate pr-1 text-[13px] font-normal leading-snug text-[var(--nova-text-muted)]">
                         {drafts[chat.id] ? (
                           <>
                             <span className="text-[var(--nova-accent-color,#ff4e18)] font-semibold">{t('chat.draft', { defaultValue: 'Draft' })}: </span>
@@ -1584,7 +1580,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         )}
                       </p>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1">
                         {pinnedChatIds.has(chat.id) && (
                           <div className="text-[var(--nova-text-muted)]">
                             <Pin className="w-3.5 h-3.5 fill-current rotate-45" />
@@ -1623,7 +1619,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             e.stopPropagation();
                             handleArchiveToggle(chat.id);
                           }}
-                          className="w-7 h-7 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] cursor-pointer"
                           aria-label={
                             archivedChatIds.has(chat.id)
                               ? t('actions.unarchive', { defaultValue: 'Unarchive chat' })

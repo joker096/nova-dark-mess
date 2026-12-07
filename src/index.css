@@ -692,3 +692,29 @@ select:disabled {
     user-select: none;
   }
 }
+
+
+/* Responsive layout guardrails: icons keep their own width and text is
+   allowed to shrink/wrap instead of painting underneath adjacent controls. */
+.nova-chat-surface,
+.nova-chat-surface * {
+  min-width: 0;
+}
+
+.nova-chat-surface :where(button, [role='button'], svg) {
+  flex-shrink: 0;
+}
+
+.nova-chat-surface :where(p, h1, h2, h3, label, span) {
+  overflow-wrap: anywhere;
+}
+
+.nova-chat-surface :where(input, textarea, select) {
+  max-width: 100%;
+}
+
+@media (max-width: 380px) {
+  .nova-chat-surface :where(.text-\\[10px\\], .text-\\[10\\.5px\\], .text-\\[11px\\]) {
+    letter-spacing: 0;
+  }
+}
