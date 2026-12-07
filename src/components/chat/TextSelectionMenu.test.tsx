@@ -19,8 +19,8 @@ describe('TextSelectionMenu', () => {
     fireEvent.click(screen.getByRole('group', { name: 'Text selection actions' }));
     expect(onClose).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Translate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Translate' }));
     expect(onCopy).toHaveBeenCalledTimes(1);
     expect(onTranslate).toHaveBeenCalledTimes(1);
   });
