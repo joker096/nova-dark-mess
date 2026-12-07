@@ -100,6 +100,14 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
   });
 
+  it('closes the new conversation dialog on Escape', () => {
+    renderChats({ onOpenAnonymous: vi.fn() });
+    fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'chat.newConversation' })).toBeNull();
+  });
+
 });
 
 describe('ChatsScreen - forwardRef openFolderModal', () => {
