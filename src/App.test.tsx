@@ -18,7 +18,12 @@ const joinRelayMock = vi.hoisted(() => ({
   flush: vi.fn(),
   stop: vi.fn(),
 }));
-const joinRelayConstructor = vi.hoisted(() => vi.fn(() => joinRelayMock));
+const joinRelayConstructor = vi.hoisted(() =>
+  vi.fn(function JoinRequestRelayMock() {
+    // A normal function is constructable; App instantiates this with new.
+    return joinRelayMock;
+  }),
+);
 
 vi.mock('./lib/social/joinRequestRelay', () => ({
   JOIN_RETRY_MAX_MS: 300_000,
