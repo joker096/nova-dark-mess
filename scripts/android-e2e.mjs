@@ -635,6 +635,50 @@ async function main() {
     });
     writeFileSync('android-e2e-chats.png', chatsScreenshot);
     log('captured the main chats list after onboarding');
+
+    // Exercise the primary New Chat entry point and capture its real Android UI.
+    await clickTestId('chats-new-chat-button');
+    await waitForTestId('new-conversation-dialog', 'accessible New Conversation dialog');
+    const dialogLayout = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const dialog = document.querySelector('[data-testid="new-conversation-dialog"]');
+        if (!(dialog instanceof HTMLElement)) return null;
+        const box = dialog.getBoundingClientRect();
+        const buttons = Array.from(dialog.querySelectorAll('button')).map((button) => {
+          const rect = button.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        });
+        return {
+          width: box.width,
+          height: box.height,
+          modal: dialog.getAttribute('aria-modal'),
+          labelledBy: dialog.getAttribute('aria-labelledby'),
+          smallTargets: buttons.filter((target) => target.width < 44 || target.height < 44)
+        };
+      })()`,
+    );
+    if (!dialogLayout || dialogLayout.modal !== 'true' || dialogLayout.labelledBy !== 'new-conversation-title') {
+      fail(`New Conversation dialog is missing accessible semantics: ${JSON.stringify(dialogLayout)}`);
+    }
+    if (dialogLayout.smallTargets.length) {
+      fail(`New Conversation dialog has undersized touch targets: ${JSON.stringify(dialogLayout.smallTargets)}`);
+    }
+    const newConversationScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    writeFileSync('android-e2e-new-conversation.png', newConversationScreenshot);
+    log('captured accessible New Conversation dialog on Android');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+    );
+    await waitFor(
+      () => cdpEvaluate(targets.webSocketDebuggerUrl, `!document.querySelector('[data-testid="new-conversation-dialog"]')`),
+      'New Conversation dialog to close on Escape',
+      10000,
+    );
+    log('New Conversation dialog closes on Escape');
     assertNoCrashes('onboarding and main chat UI');
     assertProcessAlive(pid, 'onboarding and main chat UI');
 
