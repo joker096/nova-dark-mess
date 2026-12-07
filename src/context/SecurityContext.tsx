@@ -56,13 +56,7 @@ import { completeOnboarding, resetOnboarding } from '../lib/onboarding';
 
 const KEYCHAIN_SERVICE = 'nova-dark-messenger';
 const PIN_SALT_KEY = 'pin_salt';
-import {
-  clearBiometricCredential,
-  getBiometricCredentialId,
-  isBiometricSupported,
-  registerBiometricCredential,
-  verifyBiometricCredential,
-} from '../lib/security/biometric';
+import { clearBiometricCredential } from '../lib/security/biometric';
 
 export interface SecurityContextType {
   identity: UserIdentity | null;
@@ -351,13 +345,12 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   useEffect(() => {
-    let cancelled = false;
-    void isBiometricSupported().then((available) => {
-      if (!cancelled) setBiometricSupported(available);
-    });
-    return () => {
-      cancelled = true;
-    };
+    // Legacy WebAuthn only confirmed user presence; it never released the
+    // PIN-wrapped master key. Clear that registration and fail closed until
+    // native Android Keystore / iOS Keychain key protection is implemented.
+    clearBiometricCredential();
+    setBiometricSupported(false);
+    setBiometricEnabled(false);
   }, []);
   useEffect(() => {
     let cancelled = false;
@@ -447,7 +440,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setPinLockoutUntil(getPinLockoutUntil());
           setPinLengthState(localStorage.getItem(PIN_LENGTH_KEY) === '6' ? 6 : 4);
           setLockOnHideState(localStorage.getItem(LOCK_ON_HIDE_KEY) !== 'false');
-          setBiometricEnabled(Boolean(getBiometricCredentialId()));
+          clearBiometricCredential();
+          setBiometricEnabled(false);
+          setBiometricSupported(false);
         } catch (error) {
           console.error('Unable to load PIN protection state:', error);
         }
@@ -815,10 +810,8 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const enableBiometric = useCallback(async (): Promise<boolean> => {
-    const id = await registerBiometricCredential();
-    if (!id) return false;
-    setBiometricEnabled(true);
-    return true;
+    // Do not advertise a WebAuthn assertion as a vault unlock mechanism.
+    return false;
   }, []);
 
   const disableBiometric = useCallback((): void => {
@@ -827,9 +820,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const unlockWithBiometric = useCallback(async (): Promise<boolean> => {
-    const ok = await verifyBiometricCredential();
-    if (ok) setIsLocked(false);
-    return ok;
+    // The encrypted master key is still wrapped by the PIN. Until a native
+    // biometric key wrapper can unwrap it, keep the app locked.
+    return false;
   }, []);
 
   const setLockOnHide = useCallback((enabled: boolean): void => {
