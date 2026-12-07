@@ -46,12 +46,16 @@ export interface DatabaseSnapshot {
 export class EncryptedDatabase {
   private db: IDBDatabase | null = null;
   private masterKey: CryptoKey | null = null;
+  private openGeneration = 0;
 
   public isReady(): boolean {
     return this.db !== null && this.masterKey !== null;
   }
 
   public close(): void {
+    // Invalidate any open() request that has not completed yet. Otherwise an
+    // older asynchronous open can resurrect a connection after logout/lock.
+    this.openGeneration += 1;
     this.db?.close();
     this.db = null;
     this.masterKey = null;
@@ -65,6 +69,7 @@ export class EncryptedDatabase {
 
   public async initializeWithKey(masterKey: CryptoKey): Promise<void> {
     this.close();
+    const generation = this.openGeneration;
     this.masterKey = masterKey;
 
     return new Promise((resolve, reject) => {
@@ -88,30 +93,70 @@ export class EncryptedDatabase {
       };
 
       request.onsuccess = (event) => {
-        this.db = (event.target as IDBOpenDBRequest).result;
-        // Phase 9 1.5: purge expired encrypted records on startup so they can
-        // never be read even if no chat screen is ever opened.
-        void this.purgeExpiredMessages();
-        resolve();
+        const openedDb = (event.target as IDBOpenDBRequest).result;
+        // A lock, logout, or newer initialization may have happened while
+        // IndexedDB was opening. Never allow this stale request to revive it.
+        if (generation !== this.openGeneration) {
+          openedDb.close();
+          reject(new Error('Database initialization was superseded.'));
+          return;
+        }
+
+        openedDb.onversionchange = () => {
+          if (this.db !== openedDb) return;
+          openedDb.close();
+          this.db = null;
+          this.masterKey = null;
+          this.openGeneration += 1;
+        };
+        this.db = openedDb;
+
+        // Expiry cleanup is part of initialization: do not report the secure
+        // store ready until expired ciphertext has been purged successfully.
+        void this.purgeExpiredMessages().then(resolve, (error: unknown) => {
+          if (this.db === openedDb) this.close();
+          reject(error);
+        });
       };
 
       request.onerror = (event) => {
-        reject((event.target as IDBOpenDBRequest).error);
+        if (generation === this.openGeneration) {
+          this.db = null;
+          this.masterKey = null;
+        }
+        reject((event.target as IDBOpenDBRequest).error ?? new Error('Database open failed.'));
       };
     });
   }
 
   private putEncryptedRecord(storeName: string, key: string, plaintext: string): Promise<void> {
-    if (!this.db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) return Promise.reject(new Error('DB not initialized'));
 
-    return encryptAESGCM(plaintext, this.masterKey).then(
+    return encryptAESGCM(plaintext, masterKey).then(
       (encryptedData) =>
         new Promise<void>((resolve, reject) => {
-          const tx = this.db!.transaction(storeName, 'readwrite');
-          const record: StoredEncryptedRecord = { key, encryptedData, updatedAt: Date.now() };
-          const req = tx.objectStore(storeName).put(record);
-          req.onsuccess = () => resolve();
-          req.onerror = () => reject(req.error);
+          // Encryption is asynchronous; the user may lock/close the vault
+          // before it finishes. Do not write using a retired connection.
+          if (this.db !== db || this.masterKey !== masterKey) {
+            reject(new Error('Database connection changed during encryption.'));
+            return;
+          }
+          let tx: IDBTransaction;
+          try {
+            tx = db.transaction(storeName, 'readwrite');
+            const record: StoredEncryptedRecord = { key, encryptedData, updatedAt: Date.now() };
+            tx.objectStore(storeName).put(record);
+          } catch (error) {
+            reject(error);
+            return;
+          }
+          // Request success only means the request was queued/applied. The
+          // transaction's complete event is the durable commit boundary.
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error ?? new Error('Encrypted record write failed.'));
+          tx.onabort = () => reject(tx.error ?? new Error('Encrypted record write aborted.'));
         })
     );
   }
