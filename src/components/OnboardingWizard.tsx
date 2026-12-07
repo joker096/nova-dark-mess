@@ -19,6 +19,7 @@ import { MIN_NICKNAME_LENGTH, normalizeNickname } from '../lib/account/account';
 import {
   createAccountFromOnboarding,
   addAccount,
+  loadAllAccounts,
   switchAccount,
 } from '../lib/account/multiAccount';
 import { completeOnboarding, type OnboardingPath } from '../lib/onboarding';
@@ -42,6 +43,8 @@ type Step =
   | 'done';
 
 type RestoreMethod = 'phrase' | 'backup';
+
+const PENDING_ONBOARDING_ACCOUNT_KEY = 'nova_onboarding_pending_account_id';
 
 interface PhraseQuestion {
   index: number;
@@ -233,17 +236,46 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
         return;
       }
 
-      // Create new account in multi-account system
-      const newAccount = createAccountFromOnboarding(
-        normalizedNickname,
-        normalizedNickname.slice(1),
-        '',
-        '',
-        'Online'
-      );
-      addAccount(newAccount);
-      switchAccount(newAccount.id);
-      
+      // A previous attempt may have saved the account before the native
+      // Keystore finished writing the PIN. Reuse that exact pending account so
+      // retrying finish never creates a duplicate identity entry.
+      let pendingAccountId: string | null = null;
+      try {
+        pendingAccountId = localStorage.getItem(PENDING_ONBOARDING_ACCOUNT_KEY);
+      } catch {
+        pendingAccountId = null;
+      }
+      const pendingAccount =
+        pendingAccountId === null
+          ? undefined
+          : loadAllAccounts().find((candidate) => candidate.id === pendingAccountId);
+      const onboardingAccount =
+        pendingAccount ??
+        createAccountFromOnboarding(
+          normalizedNickname,
+          normalizedNickname.slice(1),
+          '',
+          '',
+          'Online',
+        );
+
+      if (!pendingAccount) {
+        // Persist the retry token before writing the account. If the account
+        // write succeeds but PIN storage fails, the next tap reuses its ID.
+        try {
+          localStorage.setItem(PENDING_ONBOARDING_ACCOUNT_KEY, onboardingAccount.id);
+        } catch {
+          // Account persistence below still reports its own storage failure.
+        }
+      }
+
+      addAccount({
+        ...onboardingAccount,
+        nickname: normalizedNickname,
+        displayName: normalizedNickname.slice(1),
+      });
+      switchAccount(onboardingAccount.id);
+
       if (pin) {
         try {
           await setPin(pin);
@@ -255,6 +287,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
         }
       }
       completeOnboarding(path ?? 'create');
+      try {
+        localStorage.removeItem(PENDING_ONBOARDING_ACCOUNT_KEY);
+      } catch {
+        // Completing onboarding is more important than clearing this hint.
+      }
       onDone();
     } catch (e) {
       console.error('onboarding: finish failed', e);
@@ -1000,7 +1037,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </div>
               )}
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p data-testid="onboarding-finish-error" className="text-[11px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}

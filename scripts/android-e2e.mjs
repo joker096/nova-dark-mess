@@ -491,7 +491,62 @@ async function main() {
     await clickTestId('onboarding-backup-skip');
     await waitForTestId('onboarding-done', 'onboarding completion step');
     await clickTestId('onboarding-start-messaging');
-    await waitForVisibleTestId('chats-screen', 'visible main chats list after onboarding', 45000);
+    const inspectOnboardingFinish = () => cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const visible = (element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const byId = (id) => Array.from(document.querySelectorAll('[data-testid="' + id + '"]')).find(visible);
+        const done = byId('onboarding-done');
+        const wizard = byId('onboarding-wizard');
+        const error = byId('onboarding-finish-error');
+        const finishButton = byId('onboarding-start-messaging');
+        const chats = byId('chats-screen');
+        return {
+          chatsVisible: Boolean(chats),
+          wizardVisible: Boolean(wizard),
+          doneVisible: Boolean(done),
+          finishButtonDisabled: finishButton instanceof HTMLButtonElement ? finishButton.disabled : null,
+          finishError: error?.textContent?.trim().slice(0, 240) ?? null,
+          visibleSteps: ['onboarding-nickname','onboarding-seed','onboarding-security','onboarding-backup','onboarding-done']
+            .filter((id) => Boolean(byId(id))),
+          alerts: Array.from(document.querySelectorAll('[role="alert"]'))
+            .filter(visible)
+            .map((item) => item.textContent?.trim().slice(0, 180) ?? '')
+            .filter(Boolean)
+            .slice(0, 3)
+        };
+      })()`,
+    );
+    let finishResult;
+    try {
+      finishResult = await waitFor(async () => {
+        const state = await inspectOnboardingFinish();
+        if (state.chatsVisible) return { ok: true };
+        if (state.finishError) return { ok: false, details: state };
+        return null;
+      }, 'onboarding completion or a visible native-storage error', 45000);
+    } catch (error) {
+      const state = await inspectOnboardingFinish().catch((inspectionError) => ({
+        inspectionError: inspectionError.message,
+      }));
+      const failureScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+        maxBuffer: 16 * 1024 * 1024,
+      });
+      writeFileSync('android-e2e-onboarding-completion-failure.png', failureScreenshot);
+      fail(`onboarding did not leave the completion screen: ${JSON.stringify(state)}; ${error.message}`);
+    }
+    if (!finishResult.ok) {
+      fail(`onboarding completion failed: ${JSON.stringify(finishResult.details)}`);
+    }
+    await waitForVisibleTestId('chats-screen', 'visible main chats list after onboarding', 15000);
     await waitForVisibleTestId('chats-empty-state', 'new account has no seeded demo conversations', 15000);
     const visibleChatScreen = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
