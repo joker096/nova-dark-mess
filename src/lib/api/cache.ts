@@ -29,6 +29,24 @@ const inflight = new Map<string, Promise<unknown>>();
 const requestVersions = new Map<string, number>();
 let cacheGeneration = 0;
 
+// Keep memory use predictable on long-lived mobile sessions. Map insertion
+// order is used as an inexpensive LRU queue.
+const MAX_CACHE_ENTRIES = 256;
+
+function storeCacheEntry<T>(key: string, entry: CacheEntry<T>): void {
+  cache.delete(key);
+  cache.set(key, entry);
+  if (cache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+}
+
+function touchCacheEntry<T>(key: string, entry: CacheEntry<T>): void {
+  cache.delete(key);
+  cache.set(key, entry);
+}
+
 function nextRequestVersion(key: string): number {
   const next = (requestVersions.get(key) ?? 0) + 1;
   requestVersions.set(key, next);
@@ -53,6 +71,7 @@ export async function cachedFetch<T>(
 
   // Return fresh cached data
   if (entry && now - entry.timestamp < opts.ttl) {
+    touchCacheEntry(key, entry);
     return entry.data;
   }
 
@@ -67,7 +86,7 @@ export async function cachedFetch<T>(
           // A response that completes after invalidation, account lock, or
           // account switch must not repopulate the cleared cache.
           if (isCurrentRequest(key, generation, version) && cache.get(key) === entry) {
-            cache.set(key, { data, timestamp: Date.now() });
+            storeCacheEntry(key, { data, timestamp: Date.now() });
           }
           return data;
         })
@@ -95,7 +114,7 @@ export async function cachedFetch<T>(
     const promise = fetcher()
       .then((data) => {
         if (isCurrentRequest(key, generation, version)) {
-          cache.set(key, { data, timestamp: Date.now() });
+          storeCacheEntry(key, { data, timestamp: Date.now() });
           inflight.delete(key);
         }
         return data;
@@ -114,7 +133,7 @@ export async function cachedFetch<T>(
   const version = nextRequestVersion(key);
   const data = await fetcher();
   if (isCurrentRequest(key, generation, version)) {
-    cache.set(key, { data, timestamp: Date.now() });
+    storeCacheEntry(key, { data, timestamp: Date.now() });
   }
   return data;
 }
@@ -164,7 +183,9 @@ export function prefetch<T>(key: string, fetcher: Fetcher<T>, options: CacheOpti
  */
 export function getCached<T>(key: string): T | undefined {
   const entry = cache.get(key) as CacheEntry<T> | undefined;
-  return entry?.data;
+  if (!entry) return undefined;
+  touchCacheEntry(key, entry);
+  return entry.data;
 }
 
 /**
@@ -173,7 +194,12 @@ export function getCached<T>(key: string): T | undefined {
 export function hasFreshData(key: string, ttl = 30_000): boolean {
   const entry = cache.get(key);
   if (!entry) return false;
-  return Date.now() - entry.timestamp < ttl;
+  if (Date.now() - entry.timestamp >= ttl) {
+    cache.delete(key);
+    return false;
+  }
+  touchCacheEntry(key, entry);
+  return true;
 }
 
 /**
