@@ -116,7 +116,7 @@ export function LazyMedia({
       alt={alt}
       style={style}
       className={className}
-      loading={eager ? 'eager' : 'lazy'}
+      loading="lazy"
       decoding="async"
       onLoad={handleLoad}
       onError={handleError}
