@@ -266,7 +266,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               onClick={handleCloseSearch}
               className="px-2.5 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
             >
-              Done
+              {t('common.done')}
             </button>
           </div>
         ) : (
@@ -442,7 +442,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             </div>
 
             {/* Action buttons */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 max-w-[56vw] overflow-x-auto overscroll-x-contain shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {/* Bot /start button */}
               {botId && (
                 <button
