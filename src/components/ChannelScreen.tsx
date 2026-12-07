@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { POST_REACTIONS, MONTHS, HEADER_AUTO_COLLAPSE_OFFSET, HEADER_SCROLL_DELTA, HEADER_MANUAL_GRACE_MS } from './channel/constants';
 import {
   ArrowLeft,
   Search,
@@ -131,24 +132,7 @@ interface ChannelScreenProps {
   onSetDiscussionGroup?: (discussionGroupId: string | undefined) => void;
 }
 
-const POST_REACTIONS = ['❤️', '👍', '🔥', '😂', '😱', '👏', '🥰', '🎉', '😍', '😎', '🙏', '💯', '🤔', '😢', '😡', '🎊', '🍻', '🎁', '👀', '💪'];
-const MONTHS = [
-  { value: 0, label: 'January' },
-  { value: 1, label: 'February' },
-  { value: 2, label: 'March' },
-  { value: 3, label: 'April' },
-  { value: 4, label: 'May' },
-  { value: 5, label: 'June' },
-  { value: 6, label: 'July' },
-  { value: 7, label: 'August' },
-  { value: 8, label: 'September' },
-  { value: 9, label: 'October' },
-  { value: 10, label: 'November' },
-  { value: 11, label: 'December' },
-];
-const HEADER_AUTO_COLLAPSE_OFFSET = 64;
-const HEADER_SCROLL_DELTA = 12;
-const HEADER_MANUAL_GRACE_MS = 700;
+
 
 // Keep an inert value for calculations and hook initializers when a user has
 // no channels. The dedicated empty state below is still rendered in that case.
