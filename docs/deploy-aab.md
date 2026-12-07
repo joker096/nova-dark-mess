@@ -5,6 +5,8 @@ Nova Dark Messenger · обновлено 2026-12-07
 Как собрать и получить обновлённый `.aab` (Google Play) в любой момент.
 Текущая версия в репозитории — `1.0.58`; для следующей release-сборки используйте `1.0.59` или выше. Скрипт блокирует release version, не превышающую package.json.
 
+**Граница проверки:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Подписанный Release AAB не считается проверенным, пока workflow `android.yml` не выполнится с настроенными upload-key secrets и не подтвердит ожидаемый SHA-1. Workflow только создаёт артефакт; он не загружает его в Google Play и не запускает Production.
+
 ---
 
 ## Способ 1 — GitHub Actions вручную (без тега, из браузера)
@@ -129,7 +131,7 @@ config --bundle=<файл.aab>` и убедитесь, что указано `PA
 
 ```powershell
 npm run lint         # tsc — должен быть чист
-npm run test         # на 2026-12-07: 743 теста / 95 файлов, зелёные
+npm run test         # засчитывайте только полный результат на текущем HEAD SHA
 npm run build        # vite-сборка фронтенда
 npm run audit:i18n   # паритет 20 локалей — PASSED
 ```
@@ -144,7 +146,7 @@ Settings → Secrets and variables → Actions:
 |---|---|---|
 | `ANDROID_KEYSTORE_BASE64` | да (release) | base64 всего `.jks` — CI раскодирует его в `$RUNNER_TEMP` |
 | `ANDROID_KEYSTORE_PASSWORD` | да | пароль хранилища |
-| `ANDROID_KEY_ALIAS` | да | alias upload-ключа (`upload` для нового ключа) |
+| `ANDROID_KEY_ALIAS` | да | существующий Play alias `messandanger` |
 | `ANDROID_KEY_PASSWORD` | да | пароль ключа |
 | `ANDROID_KEYSTORE_PATH` | нет | только если `.jks` реально существует на runner |
 
