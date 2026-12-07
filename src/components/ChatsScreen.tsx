@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
+import { FOLDERS_STORAGE_KEY, CHAT_SEARCH_CHIPS } from './chats/constants';
 import { LazyMedia } from './LazyMedia';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
@@ -88,8 +89,7 @@ interface ChatsScreenProps {
   getBotSession?: () => { isBot: (id: string) => boolean };
 }
 
-const FOLDERS_STORAGE_KEY = 'nova_messenger_chat_folders';
-const CHAT_SEARCH_CHIPS = ['Katie', "Harry's", 'Sunday', 'Thailand', 'dinner', 'photos', 'flight'];
+
 
 export const DEFAULT_FOLDERS: ChatFolder[] = [
   {
