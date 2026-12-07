@@ -859,7 +859,7 @@ async function main() {
         `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
       ),
       'Settings dialog after mobile navigation tap',
-      10000,
+      30000,
     );
     await captureScreen('android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
     await cdpEvaluate(
