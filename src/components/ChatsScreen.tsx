@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { LazyMedia } from './LazyMedia';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
+import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { NovaContextMenu } from '../lib/ui/NovaContextMenu';
 import { useAccount } from '../hooks/useAccount';
 import {
@@ -318,6 +319,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   const [isStoryComposerOpen, setIsStoryComposerOpen] = useState(false);
   const storyFeed = useMemo(() => getStoryFeed(stories, now), [stories, now]);
   const [newChatModalOpen, setNewChatModalOpen] = useState(false);
+  const closeNewChatModal = useCallback(() => setNewChatModalOpen(false), []);
+  const newChatDialogRef = useFocusTrap<HTMLDivElement>(newChatModalOpen, closeNewChatModal);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const folderTabsRef = useWheelScroll();
   const quickSearchChipsRef = useWheelScroll();
@@ -1859,12 +1862,14 @@ onClick={() => {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4"
+            ref={newChatDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-conversation-title"
+            tabIndex={-1}
+            className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4 outline-none"
           >
-            <h3 className="font-bold text-base text-[var(--nova-text-primary)]">Start New Conversation</h3>
-            <p className="text-xs text-[var(--nova-text-muted)]">
-              Add someone with a link or QR code, or create a group:
-            </p>
+            <h3 id="new-conversation-title" className="font-bold text-base text-[var(--nova-text-primary)]">{t('chat.newConversation')}</h3>
             {onOpenAnonymous && (
               <button
                 type="button"
@@ -1873,36 +1878,19 @@ onClick={() => {
                   onOpenAnonymous();
                 }}
                 className="w-full rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
-                aria-label="Add a new contact with a link or QR code"
+                aria-label={t('contact.shareTitle')}
               >
                 <span className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
                     <UserRound className="h-4 w-4" />
                   </span>
                   <span>
-                    <span className="block text-xs font-semibold text-[var(--nova-text-primary)]">Add a new contact</span>
-                    <span className="mt-0.5 block text-[10px] font-normal text-[var(--nova-text-secondary)]">
-                      Share a link or QR code — no setup required
-                    </span>
+                    <span className="block text-xs font-semibold text-[var(--nova-text-primary)]">{t('contact.shareTitle')}</span>
                   </span>
                 </span>
               </button>
             )}
             <div className="space-y-2">
-              <button
-                onClick={() => {
-                  setNewChatModalOpen(false);
-                  onSelectChat('katie');
-                }}
-                className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
-                aria-label="Start conversation with Katie Rogers"
-              >
-                <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)] flex items-center justify-center text-[10px]">
-                  KR
-                </div>
-                <span>Katie Rogers</span>
-              </button>
-            </div>
             <button
               onClick={() => {
                 setNewChatModalOpen(false);
@@ -1910,12 +1898,12 @@ onClick={() => {
                 setGroupModalOpen(true);
               }}
               className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
-              aria-label="Create group chat"
+              aria-label={t('chats.newGroup')}
             >
               <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
                 <Users className="w-3.5 h-3.5" />
               </div>
-              <span>Create Group Chat</span>
+              <span>{t('chats.newGroup')}</span>
             </button>
             <button
               type="button"
@@ -1924,12 +1912,12 @@ onClick={() => {
                 document.getElementById('vcf-file-input')?.click();
               }}
               className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
-              aria-label="Import contacts from VCF file"
+              aria-label={`${t('common.contacts')} (VCF)`}
             >
               <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
                 <Cloud className="w-3.5 h-3.5" />
               </div>
-              <span>Import Contacts (VCF)</span>
+              <span>{t('common.contacts')} (VCF)</span>
             </button>
             <input
               id="vcf-file-input"
