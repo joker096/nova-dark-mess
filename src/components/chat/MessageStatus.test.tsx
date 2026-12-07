@@ -26,7 +26,7 @@ describe('MessageStatus', () => {
     const { rerender, container } = render(
       <MessageStatus message={message({ deliveryStatus: 'delivered' })} translate={translate} onRetry={vi.fn()} />,
     );
-    expect(container.firstChild).toHaveAttribute('title', 'common.read');
+    expect(container.firstChild).toHaveAttribute('title', 'common.delivered');
     rerender(<MessageStatus message={message({ deliveryStatus: 'read' })} translate={translate} onRetry={vi.fn()} />);
     expect(container.firstChild).toHaveAttribute('title', 'common.read');
   });
