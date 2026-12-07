@@ -73,7 +73,7 @@ for (const ref of [...refs]) {
 ok(`Checked ${refs.size} local asset references`);
 
 // Check critical files
-const criticalFiles = ['assets/phone3d.js', 'assets/phone.glb', 'favicon.svg', 'apple-touch-icon.png', 'privacy.html'];
+const criticalFiles = ['assets/phone3d.js', 'assets/phone.glb', 'favicon.svg', 'apple-touch-icon.png', 'privacy.html', 'delete-account.html'];
 for (const f of criticalFiles) {
   if (!fs.existsSync(path.join(LANDING_3D, f))) {
     fail(`Missing critical file: ${f}`);

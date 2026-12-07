@@ -206,7 +206,8 @@ Google Play считает передачу данных с устройства
 | Tags | `messaging`, `privacy`, `encrypted` |
 | Contact email | (ваш email поддержки) |
 | Contact phone / website | https://mess.cvr.name/ |
-| Privacy policy URL | **обязателен**: опубликуйте страницу, например `https://mess.cvr.name/privacy` — текст ниже |
+| Privacy policy URL | `https://mess.cvr.name/privacy.html` — deploy and verify before submission |
+| Account deletion URL | `https://mess.cvr.name/delete-account.html` — deploy and verify before submission |
 | Countries | по умолчанию все; исключите страны с блокировкой E2EE по вашему усмотрению |
 | Release type | Production (первый релиз можно Internal testing → закрытый тест) |
 
