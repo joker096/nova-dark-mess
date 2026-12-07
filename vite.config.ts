@@ -133,7 +133,6 @@ export default defineConfig(({ mode, command }) => {
             // Do not runtime-cache user images or media. URLs may contain private
             // conversation attachments, signed access tokens, or profile photos.
             // Static app assets are already covered by the build-time precache.
-            },
           ],
         },
       }),
