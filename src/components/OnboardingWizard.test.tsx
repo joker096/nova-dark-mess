@@ -99,6 +99,11 @@ describe('OnboardingWizard', () => {
   it('starts with a welcome screen and opens the language picker on demand', () => {
     render(<OnboardingWizard onDone={() => {}} />);
     expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
+    const brandIcons = screen.getAllByLabelText('Nova icon');
+    expect(brandIcons).toHaveLength(2);
+    for (const icon of brandIcons) {
+      expect(icon.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');
+    }
     expect(screen.getByText('onboarding.createOption')).toBeTruthy();
     expect(screen.getByText('onboarding.restoreOption')).toBeTruthy();
 
