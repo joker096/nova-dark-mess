@@ -26,7 +26,12 @@
 
 import { execFileSync } from 'node:child_process';
 import { randomInt } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const SCREENSHOT_DIR = 'artifacts/android-ui-review';
+mkdirSync(SCREENSHOT_DIR, { recursive: true });
+const screenshotPath = (filename) => join(SCREENSHOT_DIR, filename);
 
 const ADB = process.env.ADB || 'adb';
 const PACKAGE = process.env.ANDROID_PACKAGE || 'com.messanger.e2e.debug';
@@ -77,7 +82,7 @@ async function captureScreen(filename, description, settleMs = 1_000) {
   if (screenshot.length < 8 || !screenshot.subarray(0, 8).equals(pngSignature)) {
     fail(`Android screenshot for ${description} is not a valid PNG`);
   }
-  writeFileSync(filename, screenshot);
+  writeFileSync(screenshotPath(filename), screenshot);
   log(`captured ${description} screenshot (${screenshot.length} bytes)`);
 }
 
@@ -275,7 +280,7 @@ async function captureViewportScreen(wsUrl, filename, description, width, height
   if (png.length < 8 || !png.subarray(0, 8).equals(signature)) {
     fail(`WebView screenshot for ${description} is not a valid PNG`);
   }
-  writeFileSync(filename, png);
+  writeFileSync(screenshotPath(filename), png);
   log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px (${png.length} bytes)`);
 }
 
@@ -694,7 +699,7 @@ async function main() {
       const failureScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
         maxBuffer: 16 * 1024 * 1024,
       });
-      writeFileSync('android-e2e-onboarding-completion-failure.png', failureScreenshot);
+      writeFileSync(screenshotPath('android-e2e-onboarding-completion-failure.png'), failureScreenshot);
       fail(`onboarding did not leave the completion screen: ${JSON.stringify(state)}; ${error.message}`);
     }
     if (!finishResult.ok) {
