@@ -66,3 +66,32 @@ describe('cache invalidation races', () => {
     expect(getCached('private:preview')).toBeUndefined();
   });
 });
+
+describe('bounded cache retention', () => {
+  it('evicts least-recently-used entries when the cache reaches its limit', async () => {
+    clearCache();
+    for (let index = 0; index < 256; index += 1) {
+      await cachedFetch(`entry:${index}`, async () => index, { staleWhileRevalidate: false });
+    }
+
+    // A read makes entry:0 most recently used, so entry:1 becomes the LRU.
+    expect(getCached<number>('entry:0')).toBe(0);
+    await cachedFetch('entry:256', async () => 256, { staleWhileRevalidate: false });
+
+    expect(getCached<number>('entry:0')).toBe(0);
+    expect(getCached<number>('entry:1')).toBeUndefined();
+    expect(getCached<number>('entry:256')).toBe(256);
+  });
+
+  it('drops expired entries when freshness is checked', async () => {
+    vi.useFakeTimers();
+    clearCache();
+    await cachedFetch('expired:item', async () => 'value', { staleWhileRevalidate: false });
+    vi.advanceTimersByTime(31_000);
+
+    const { hasFreshData, getCacheStats } = await import('./cache');
+    expect(hasFreshData('expired:item', 30_000)).toBe(false);
+    expect(getCacheStats().keys).not.toContain('expired:item');
+    vi.useRealTimers();
+  });
+});
