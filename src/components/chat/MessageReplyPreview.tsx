@@ -14,6 +14,45 @@ type ReplyPreviewVariant =
   | 'incoming'
   | 'incoming-with-icon';
 
+const REPLY_PREVIEW_STYLES: Record<ReplyPreviewVariant, { container: string; sender: string; text: string; icon: boolean }> = {
+  'outgoing-compact': {
+    container: 'mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]',
+    sender: 'font-bold text-[10px] text-[var(--nova-text-primary)] truncate',
+    text: 'text-[11px] truncate text-[var(--nova-text-secondary)] font-normal',
+    icon: false,
+  },
+  outgoing: {
+    container: 'mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50',
+    sender: 'font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate',
+    text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal',
+    icon: false,
+  },
+  'outgoing-with-icon': {
+    container: 'mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35',
+    sender: 'font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1',
+    text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal',
+    icon: true,
+  },
+  'incoming-compact': {
+    container: 'mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-medium)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)] max-w-[220px]',
+    sender: 'font-bold text-[10px] text-[var(--nova-accent-color)] truncate',
+    text: 'text-[11px] truncate text-[var(--nova-text-secondary)] font-normal',
+    icon: false,
+  },
+  incoming: {
+    container: 'mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]',
+    sender: 'font-bold text-[10.5px] text-[var(--nova-accent-color)] truncate',
+    text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal',
+    icon: false,
+  },
+  'incoming-with-icon': {
+    container: 'mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]',
+    sender: 'font-bold text-[10.5px] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1',
+    text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal',
+    icon: true,
+  },
+  };
+
 interface MessageReplyPreviewProps {
   reply: MessageReplyReference;
   variant: ReplyPreviewVariant;
@@ -23,45 +62,8 @@ interface MessageReplyPreviewProps {
 
 /** Shared reply context preview used by every message bubble layout. */
 export function MessageReplyPreview({ reply, variant, onJump, title }: MessageReplyPreviewProps) {
-  const styles: Record<ReplyPreviewVariant, { container: string; sender: string; text: string; icon: boolean }> = {
-    'outgoing-compact': {
-      container: 'mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/40 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/60 max-w-[220px]',
-      sender: 'font-bold text-[10px] text-[var(--nova-text-primary)] truncate',
-      text: 'text-[11px] truncate text-[var(--nova-text-secondary)] font-normal',
-      icon: false,
-    },
-    outgoing: {
-      container: 'mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-black/30 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/50',
-      sender: 'font-bold text-[10.5px] text-[var(--nova-text-primary)] truncate',
-      text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal',
-      icon: false,
-    },
-    'outgoing-with-icon': {
-      container: 'mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-black/25 border-l-2 border-[var(--border-strong)] text-xs cursor-pointer select-none transition hover:bg-black/35',
-      sender: 'font-bold text-[10.5px] text-[var(--nova-text-primary)] flex items-center gap-1',
-      text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal',
-      icon: true,
-    },
-    'incoming-compact': {
-      container: 'mb-1.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-medium)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)] max-w-[220px]',
-      sender: 'font-bold text-[10px] text-[var(--nova-accent-color)] truncate',
-      text: 'text-[11px] truncate text-[var(--nova-text-secondary)] font-normal',
-      icon: false,
-    },
-    incoming: {
-      container: 'mb-2.5 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]',
-      sender: 'font-bold text-[10.5px] text-[var(--nova-accent-color)] truncate',
-      text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] font-normal',
-      icon: false,
-    },
-    'incoming-with-icon': {
-      container: 'mb-2 pl-2.5 pr-2 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border-l-2 border-[var(--nova-accent-color,#ff4e18)] text-xs cursor-pointer select-none transition hover:bg-[var(--nova-overlay-medium)]',
-      sender: 'font-bold text-[10.5px] text-[var(--nova-accent-color,#ff4e18)] flex items-center gap-1',
-      text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal',
-      icon: true,
-    },
-  };
-  const style = styles[variant];
+
+  const style = REPLY_PREVIEW_STYLES[variant];
 
   return (
     <div
