@@ -47,7 +47,7 @@ describe('MessageReactionActions', () => {
     fireEvent.click(screen.getByTitle('Copy'));
     fireEvent.click(screen.getByTitle('Translate'));
     fireEvent.click(screen.getByTitle('Forward message'));
-    fireEvent.click(screen.getByTitle('common.reply'));
+    fireEvent.click(screen.getByTitle('Reply'));
     expect(props.onSelectReaction).toHaveBeenCalledWith('message-1', '😂');
     expect(props.onTogglePin).toHaveBeenCalledWith('message-1');
     expect(props.onCopy).toHaveBeenCalledWith(props.message);
