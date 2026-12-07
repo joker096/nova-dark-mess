@@ -51,7 +51,7 @@ const REPLY_PREVIEW_STYLES: Record<ReplyPreviewVariant, { container: string; sen
     text: 'text-[11.5px] truncate text-[var(--nova-text-secondary)] mt-0.5 font-normal',
     icon: true,
   },
-  };
+};
 
 interface MessageReplyPreviewProps {
   reply: MessageReplyReference;
@@ -62,7 +62,6 @@ interface MessageReplyPreviewProps {
 
 /** Shared reply context preview used by every message bubble layout. */
 export function MessageReplyPreview({ reply, variant, onJump, title }: MessageReplyPreviewProps) {
-
   const style = REPLY_PREVIEW_STYLES[variant];
 
   return (
