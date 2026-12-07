@@ -1,4 +1,8 @@
-import { access } from 'node:fs/promises';
+import { access, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const SCREENSHOT_DIR = 'artifacts/android-ui-review';
+await mkdir(SCREENSHOT_DIR, { recursive: true });
 
 const captures = [
   ['android-e2e-welcome.png', 'Welcome'],
@@ -16,7 +20,7 @@ const captures = [
 const available = [];
 for (const [file, label] of captures) {
   try {
-    await access(file);
+    await access(join(SCREENSHOT_DIR, file));
     available.push({ file, label });
   } catch {
     // Keep partial evidence useful when an earlier E2E step fails.
@@ -52,7 +56,7 @@ for (let index = 0; index < available.length; index += 1) {
   const labelSvg = Buffer.from(
     `<svg width="${tileWidth}" height="48" xmlns="http://www.w3.org/2000/svg"><text x="16" y="31" fill="#f4f5f7" font-family="Arial, sans-serif" font-size="20" font-weight="600">${title}</text></svg>`,
   );
-  const image = await sharp(item.file)
+  const image = await sharp(join(SCREENSHOT_DIR, item.file))
     .rotate()
     .resize(388, 820, { fit: 'contain', background: '#11141b' })
     .png()
@@ -72,6 +76,6 @@ await sharp({
 })
   .composite(layers)
   .png({ compressionLevel: 9 })
-  .toFile('android-e2e-contact-sheet.png');
+  .toFile(join(SCREENSHOT_DIR, 'android-e2e-contact-sheet.png'));
 
 console.log(`[android-gallery] created one contact sheet from ${available.length} screenshots`);
