@@ -68,8 +68,8 @@ function fail(message) {
 
 // Android's compositor can lag behind WebView DOM updates. Give it time to
 // present the verified state before capturing the device framebuffer.
-async function captureScreen(filename, description) {
-  await sleep(1_000);
+async function captureScreen(filename, description, settleMs = 1_000) {
+  await sleep(settleMs);
   const screenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
     maxBuffer: 16 * 1024 * 1024,
   });
@@ -319,16 +319,59 @@ async function main() {
       const response = await fetch(`http://127.0.0.1:${devtoolsPort}/json`);
       if (!response.ok) return null;
       const pages = await response.json();
-      return (
-        pages.find(
-          (page) =>
-            page.type === 'page' &&
-            page.webSocketDebuggerUrl &&
-            typeof page.url === 'string' &&
-            page.url !== '' &&
-            !page.url.startsWith('about:'),
-        ) ?? null
+      const candidates = pages.filter(
+        (page) =>
+          page.type === 'page' &&
+          page.webSocketDebuggerUrl &&
+          typeof page.url === 'string' &&
+          page.url !== '' &&
+          !page.url.startsWith('about:'),
       );
+      const appPages = candidates.filter((page) => page.url.includes('tauri.localhost'));
+      const ordered = appPages.length > 0 ? appPages : candidates;
+      const inspected = await Promise.all(
+        ordered.map(async (page) => {
+          try {
+            const state = await cdpEvaluate(
+              page.webSocketDebuggerUrl,
+              `({
+                url: location.href,
+                visibility: document.visibilityState,
+                focused: document.hasFocus(),
+                width: window.innerWidth,
+                height: window.innerHeight,
+                readyState: document.readyState,
+              })`,
+              5000,
+            );
+            return { page, state };
+          } catch {
+            return { page, state: null };
+          }
+        }),
+      );
+      const visible = inspected
+        .filter(
+          ({ state }) =>
+            state?.visibility === 'visible' &&
+            state.width > 0 &&
+            state.height > 0 &&
+            state.readyState === 'complete',
+        )
+        .sort((a, b) => Number(b.state.focused) - Number(a.state.focused));
+      if (visible.length === 0) return null;
+      log(
+        'foreground WebView candidates: ' +
+          JSON.stringify(
+            inspected.map(({ page, state }) => ({
+              url: page.url,
+              visibility: state?.visibility ?? 'unavailable',
+              focused: state?.focused ?? false,
+              viewport: state ? state.width + 'x' + state.height : 'unavailable',
+            })),
+          ),
+      );
+      return visible[0].page;
     };
 
     let targets = await waitFor(
@@ -641,7 +684,7 @@ async function main() {
     }
     log(`mobile UI geometry verified: header fits, FAB clears navigation, ${layout.smallNavTargets.length} undersized nav targets`);
     log('onboarding completed and rendered the expected main chats list');
-    await captureScreen('android-e2e-chats.png', 'main chats list after onboarding');
+    await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
     // Exercise the primary New Chat entry point and capture its real Android UI.
     await clickTestId('chats-new-chat-button');
@@ -726,7 +769,7 @@ async function main() {
     );
     if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
-    await captureScreen('android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock');
+    await captureScreen('android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
     assertNoCrashes('PIN restore and unlock');
     assertProcessAlive(pid, 'PIN restore and unlock');
 
