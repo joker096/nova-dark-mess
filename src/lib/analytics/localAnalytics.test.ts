@@ -3,8 +3,8 @@ import { localAnalytics } from './localAnalytics';
 
 describe('localAnalytics', () => {
   beforeEach(() => {
-    localAnalytics.clear();
-    // Events are deliberately dropped until the user opts in.
+    localAnalytics.setAnalyticsConsent(false);
+    localAnalytics.setCrashReportsConsent(false);
     localAnalytics.setAnalyticsConsent(true);
     localAnalytics.clear();
   });
@@ -43,7 +43,6 @@ describe('localAnalytics', () => {
     localAnalytics.clear();
     expect(localAnalytics.getEvents().length).toBe(0);
   });
-});
 
   it('purges stored analytics events when consent is revoked', () => {
     localAnalytics.track({ type: 'message_send', chatId: 'private-chat', timestamp: 3000 });
@@ -66,5 +65,5 @@ describe('localAnalytics', () => {
     expect(localAnalytics.hasCrashReportsConsent()).toBe(false);
     expect(localAnalytics.getCrashes()).toEqual([]);
     expect(localStorage.getItem('nova_local_crashes')).toBeNull();
-    });
+  });
 });
