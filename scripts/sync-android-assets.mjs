@@ -30,7 +30,18 @@ if (fontHosts.test(sourceHtml)) {
 
 fs.rmSync(destination, { recursive: true, force: true });
 fs.mkdirSync(destination, { recursive: true });
-fs.cpSync(source, destination, { recursive: true, force: true });
+let skippedPrecompressed = 0;
+fs.cpSync(source, destination, {
+  recursive: true,
+  force: true,
+  filter: (sourcePath) => {
+    if (/\\.(?:gz|br)$/i.test(sourcePath)) {
+      skippedPrecompressed += 1;
+      return false;
+    }
+    return true;
+  },
+});
 
 const copiedIndex = path.join(destination, 'index.html');
 if (!fs.existsSync(copiedIndex) || !fs.readFileSync(copiedIndex, 'utf8').includes('<div id="root"></div>')) {
@@ -54,4 +65,5 @@ for (const asset of referencedAssets) {
 }
 
 console.log('Synced ' + referencedAssets.length + ' referenced frontend assets into the Android WebView bundle.');
+console.log('Skipped ' + skippedPrecompressed + ' web-only precompressed copies to avoid bloating the APK.');
 console.log('Android HTML and assets are built from the current dist/ output; external font hosts are absent.');
