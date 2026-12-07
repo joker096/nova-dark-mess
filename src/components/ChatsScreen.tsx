@@ -1835,6 +1835,7 @@ onClick={() => {
           {mobileNavItems.map(({ key, label, icon: Icon, active, onClick }) => (
             <button
               key={key}
+              data-testid={`chats-mobile-nav-${key}`}
               type="button"
               onClick={onClick}
               title={label}
