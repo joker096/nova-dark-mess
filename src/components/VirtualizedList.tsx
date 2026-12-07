@@ -79,9 +79,10 @@ export function VirtualizedList<T>({
 
   // Measured row heights (by index). Rows render in a top-down slice so an
   // index is stable and measuring them doesn't shift the viewport.
-  const heightsRef = useRef<Map<number, number>>(new Map());
-  const rowRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const heightsRef = useRef<Map<string, number>>(new Map());
+  const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const scrollTicking = useRef(false);
+  const scrollFrameRef = useRef<number | null>(null);
   const onScrollRef = useRef(onScroll);
 
   // Keep the latest onScroll handler without recreating handleScroll (and thus
@@ -97,12 +98,25 @@ export function VirtualizedList<T>({
       const value = e.currentTarget.scrollTop;
       if (scrollTicking.current) return;
       scrollTicking.current = true;
-      requestAnimationFrame(() => {
+      scrollFrameRef.current = requestAnimationFrame(() => {
+        scrollFrameRef.current = null;
         scrollTicking.current = false;
         setScrollTop((prev) => (prev === value ? prev : value));
       });
     },
     [],
+  );
+
+  useLayoutEffect(() => () => {
+    if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+  }, []);
+
+  const getMeasurementKey = useCallback(
+    (index: number) => {
+      const item = items[index];
+      return getItemKey ? `key:${getItemKey(item, index)}` : `index:${index}`;
+    },
+    [getItemKey, items],
   );
 
   // Track the visible viewport height from the DOM so the window follows
@@ -123,22 +137,29 @@ export function VirtualizedList<T>({
   // jsdom, which has no layout) is treated as "not yet measured" so the row
   // falls back to the `itemHeight` estimate instead of collapsing the window.
   useLayoutEffect(() => {
+    const validKeys = new Set(items.map((_, index) => getMeasurementKey(index)));
     let changed = false;
-    rowRefs.current.forEach((node, index) => {
+    heightsRef.current.forEach((_, key) => {
+      if (!validKeys.has(key)) {
+        heightsRef.current.delete(key);
+        changed = true;
+      }
+    });
+    rowRefs.current.forEach((node, key) => {
       const measured = node.offsetHeight;
       if (measured <= 0) return;
-      const cached = heightsRef.current.get(index);
+      const cached = heightsRef.current.get(key);
       if (measured !== cached) {
-        heightsRef.current.set(index, measured);
+        heightsRef.current.set(key, measured);
         changed = true;
       }
     });
     if (changed) setRecompute((k) => k + 1);
-  }, [items, recompute]);
+  }, [items, recompute, getMeasurementKey]);
 
   const getItemSize = useCallback(
-    (index: number) => heightsRef.current.get(index) ?? itemHeight,
-    [itemHeight],
+    (index: number) => heightsRef.current.get(getMeasurementKey(index)) ?? itemHeight,
+    [getMeasurementKey, itemHeight],
   );
 
   // Prefix sums are rebuilt only when the data or measured row heights change.
@@ -192,12 +213,14 @@ export function VirtualizedList<T>({
         <div style={{ transform: `translateY(${offsetY}px)` }}>
           {items.slice(startIndex, endIndex).map((item, i) => {
             const index = startIndex + i;
+            const itemKey = getItemKey ? getItemKey(item, index) : String(index);
+            const measurementKey = getMeasurementKey(index);
             return (
               <div
-                key={getItemKey ? getItemKey(item, index) : String(index)}
+                key={itemKey}
                 ref={(node) => {
-                  if (node) rowRefs.current.set(index, node);
-                  else rowRefs.current.delete(index);
+                  if (node) rowRefs.current.set(measurementKey, node);
+                  else rowRefs.current.delete(measurementKey);
                 }}
                 className="pb-3"
               >
