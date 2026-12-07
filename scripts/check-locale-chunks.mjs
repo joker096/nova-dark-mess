@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 
 const assetsDir = join(process.cwd(), 'dist', 'assets');
 const localeChunks = readdirSync(assetsDir)
-  .filter((name) => /^locale-[a-z]{2}-.*\\.js$/i.test(name));
+  .filter((name) => /^locale-[a-z]{2}-.*\.js$/i.test(name));
 
 if (localeChunks.length < 19) {
   console.error(`Expected at least 19 separately split locale chunks; found ${localeChunks.length}.`);

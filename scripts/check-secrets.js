@@ -216,6 +216,7 @@ function runFallback(files) {
       const line = lines[i];
       // Match the narrow Gitleaks exception for generated PaymentO order tokens.
       if (f.startsWith('orders/') && /^\s*"token":\s*"[A-Fa-f0-9]{32}"\s*,?\s*$/.test(line)) continue;
+      if (f.startsWith('licenses/activation-') && /^\s*"license":\s*"MA1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"\s*,?\s*$/.test(line)) continue;
       // These are public standards constants, not credentials: RFC 6238's published
       // TOTP test vector and the RFC 4648 Base32 alphabet used by the encoder.
       if (f === 'scripts/security-selftest.ts' && /^\s*const rfcSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';\s*$/.test(line)) continue;
