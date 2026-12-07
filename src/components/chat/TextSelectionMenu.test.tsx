@@ -20,7 +20,7 @@ describe('TextSelectionMenu', () => {
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Translate' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Translate' }));
     expect(onCopy).toHaveBeenCalledTimes(1);
     expect(onTranslate).toHaveBeenCalledTimes(1);
   });
