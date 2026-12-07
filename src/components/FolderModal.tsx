@@ -441,6 +441,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="folder-modal-title"
+        data-testid="folder-modal-dialog"
         className="bg-[#151621] border border-white/10 rounded-3xl w-full max-w-lg p-4 text-white shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
