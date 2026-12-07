@@ -72,6 +72,7 @@ import { useLanguage } from './context/LanguageContext';
 import { useAccount } from './hooks/useAccount';
 import { useSecurity } from './hooks/useSecurity';
 import { mediaCache } from './lib/media/mediaCache';
+import { clearCache } from './lib/api';
 import type { P2PManager } from './lib/p2p/p2pManager';
 import type { P2PSignalingClient } from './lib/p2p/signaling';
 import type { MeshRelay } from './lib/p2p/relay';
@@ -134,6 +135,7 @@ export default function App() {
   // the vault locks, storage becomes unavailable, or the active identity changes.
   useEffect(() => {
     mediaCache.clear();
+    clearCache();
   }, [identity?.fingerprint, isLocked, secureStorage, dbAvailable]);
 
   const premium = isPremium();

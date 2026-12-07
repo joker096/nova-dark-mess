@@ -26,6 +26,18 @@ const DEFAULT_OPTIONS: Required<CacheOptions> = {
 
 const cache = new Map<string, CacheEntry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
+const requestVersions = new Map<string, number>();
+let cacheGeneration = 0;
+
+function nextRequestVersion(key: string): number {
+  const next = (requestVersions.get(key) ?? 0) + 1;
+  requestVersions.set(key, next);
+  return next;
+}
+
+function isCurrentRequest(key: string, generation: number, version: number): boolean {
+  return generation === cacheGeneration && requestVersions.get(key) === version;
+}
 
 /**
  * Core cached fetch function
@@ -48,9 +60,15 @@ export async function cachedFetch<T>(
   if (entry && opts.staleWhileRevalidate) {
     // Trigger background refetch
     if (!entry.promise) {
+      const generation = cacheGeneration;
+      const version = nextRequestVersion(key);
       entry.promise = fetcher()
         .then((data) => {
-          cache.set(key, { data, timestamp: Date.now() });
+          // A response that completes after invalidation, account lock, or
+          // account switch must not repopulate the cleared cache.
+          if (isCurrentRequest(key, generation, version) && cache.get(key) === entry) {
+            cache.set(key, { data, timestamp: Date.now() });
+          }
           return data;
         })
         .catch(() => {
@@ -58,7 +76,7 @@ export async function cachedFetch<T>(
           // stale value instead, otherwise an aborted background refetch
           // (for example when a LinkPreview unmounts) becomes an unhandled
           // promise rejection.
-          entry.promise = undefined;
+          if (cache.get(key) === entry) entry.promise = undefined;
           return entry.data;
         });
     }
@@ -72,14 +90,18 @@ export async function cachedFetch<T>(
       return existing as Promise<T>;
     }
 
+    const generation = cacheGeneration;
+    const version = nextRequestVersion(key);
     const promise = fetcher()
       .then((data) => {
-        cache.set(key, { data, timestamp: Date.now() });
-        inflight.delete(key);
+        if (isCurrentRequest(key, generation, version)) {
+          cache.set(key, { data, timestamp: Date.now() });
+        }
+        if (inflight.get(key) === promise) inflight.delete(key);
         return data;
       })
       .catch((err) => {
-        inflight.delete(key);
+        if (inflight.get(key) === promise) inflight.delete(key);
         throw err;
       });
 
@@ -88,8 +110,12 @@ export async function cachedFetch<T>(
   }
 
   // No dedupe - just fetch
+  const generation = cacheGeneration;
+  const version = nextRequestVersion(key);
   const data = await fetcher();
-  cache.set(key, { data, timestamp: now });
+  if (isCurrentRequest(key, generation, version)) {
+    cache.set(key, { data, timestamp: Date.now() });
+  }
   return data;
 }
 
@@ -97,6 +123,7 @@ export async function cachedFetch<T>(
  * Invalidate a specific cache key
  */
 export function invalidateCache(key: string): void {
+  requestVersions.set(key, (requestVersions.get(key) ?? 0) + 1);
   cache.delete(key);
   inflight.delete(key);
 }
@@ -105,11 +132,9 @@ export function invalidateCache(key: string): void {
  * Invalidate all keys matching a prefix
  */
 export function invalidateCachePrefix(prefix: string): void {
-  for (const key of cache.keys()) {
-    if (key.startsWith(prefix)) {
-      cache.delete(key);
-      inflight.delete(key);
-    }
+  const keys = new Set([...cache.keys(), ...inflight.keys(), ...requestVersions.keys()]);
+  for (const key of keys) {
+    if (key.startsWith(prefix)) invalidateCache(key);
   }
 }
 
@@ -117,8 +142,12 @@ export function invalidateCachePrefix(prefix: string): void {
  * Clear entire cache
  */
 export function clearCache(): void {
+  // In-flight fetches may still resolve, but their captured generation will
+  // no longer match and therefore cannot restore data after a privacy purge.
+  cacheGeneration += 1;
   cache.clear();
   inflight.clear();
+  requestVersions.clear();
 }
 
 /**
