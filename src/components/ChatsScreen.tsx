@@ -828,6 +828,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             className="w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
             aria-label={t('chats.newChat')}
             title={t('chats.newChat')}
+            data-testid="chats-new-chat-button"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -1865,6 +1866,7 @@ onClick={() => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="new-conversation-title"
+            data-testid="new-conversation-dialog"
             tabIndex={-1}
             onClick={(event) => event.stopPropagation()}
             className="w-full max-w-xs space-y-4 rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
