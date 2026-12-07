@@ -100,6 +100,7 @@ import { MessageReplyPreview } from './chat/MessageReplyPreview';
 import { MessageReactionActions } from './chat/MessageReactionActions';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { useManagedTimeouts } from './chat/useManagedTimeouts';
+import { useChatSearch } from './chat/useChatSearch';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
   isNotificationsEnabled,
@@ -1202,11 +1203,19 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     applyAccentColor(ACCENT_COLORS[chatTheme]);
   }, [chatTheme]);
 
-  // In-chat search state
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeMatchIndex, setActiveMatchIndex] = useState(0);
-  const [searchFilterMode, setSearchFilterMode] = useState<'context' | 'filtered'>('context');
+  const {
+    isSearchOpen,
+    setIsSearchOpen,
+    searchQuery,
+    setSearchQuery,
+    activeMatchIndex,
+    setActiveMatchIndex,
+    searchFilterMode,
+    setSearchFilterMode,
+    matchingMessages,
+    matchingMessageIds,
+    closeSearch: handleCloseSearch,
+  } = useChatSearch(messages);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Wallpaper theme state persisting to localStorage
@@ -1617,39 +1626,6 @@ const longPressTimerRef = useRef<number | null>(null);
     );
   }, [isSendOptionsOpen, sendOptionsPosition?.left, sendOptionsPosition?.top, sendOptionsPosition?.bottom]);
 
-  // Search is memoized so unrelated UI updates do not rescan the full history.
-  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
-  const matchingMessages = useMemo(() => {
-    if (!normalizedSearchQuery) return [];
-    return messages.filter((msg) => {
-      if (msg.text && msg.text.toLowerCase().includes(normalizedSearchQuery)) return true;
-      if (msg.pinnedNote && msg.pinnedNote.toLowerCase().includes(normalizedSearchQuery)) return true;
-      if (
-        msg.voiceNote &&
-        (normalizedSearchQuery.includes('voice') ||
-          normalizedSearchQuery.includes('audio') ||
-          normalizedSearchQuery.includes('голосовое') ||
-          msg.voiceNote.duration.includes(normalizedSearchQuery))
-      ) {
-        return true;
-      }
-      if (
-        msg.images &&
-        (normalizedSearchQuery.includes('photo') ||
-          normalizedSearchQuery.includes('image') ||
-          normalizedSearchQuery.includes('фото') ||
-          normalizedSearchQuery.includes('pic'))
-      ) {
-        return true;
-      }
-      return false;
-    });
-  }, [messages, normalizedSearchQuery]);
-  const matchingMessageIds = useMemo(
-    () => new Set(matchingMessages.map((message) => message.id)),
-    [matchingMessages],
-  );
-
   // Groups consecutive messages from the same sender into visual blocks and
   // inserts day separators ("Today", "Yesterday", DD.MM.YYYY). In search
   // mode grouping is disabled so every match keeps its full context.
@@ -1764,12 +1740,7 @@ const longPressTimerRef = useRef<number | null>(null);
     }, 60);
   };
 
-  const handleCloseSearch = () => {
-    setIsSearchOpen(false);
-    setSearchQuery('');
-    setActiveMatchIndex(0);
-    setSearchFilterMode('context');
-  };
+
 
   // Demo functions for ChatHeader (simulate incoming activity)
   const handleTriggerIncomingVoiceNote = () => {
