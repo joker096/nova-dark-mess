@@ -117,7 +117,7 @@ export default function App() {
   const { t, language } = useLanguage();
   const { account } = useAccount();
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
-  const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
+  const { isLocked, pinHash, unlock, identity, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
@@ -1013,7 +1013,6 @@ export default function App() {
   // A fresh install has no setup record yet, so it goes through the wizard
   // instead of landing on a pre-filled "Hello, Joseph" profile.
   if (!onboardingDone) {
-    if (isInitialized === false) return <ScreenFallback />;
     return (
       <Suspense fallback={<ScreenFallback />}>
         <OnboardingWizard onDone={() => setOnboardingDone(true)} />

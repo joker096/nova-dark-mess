@@ -96,6 +96,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const dialogRef = useFocusTrap<HTMLDivElement>(true);
   const {
     identity,
+    isInitialized,
     restoreIdentityFromMnemonic,
     setPin,
     setPinLength,
@@ -196,6 +197,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const startCreate = () => {
+    if (!isInitialized) return;
     setPath('create');
     setRestoreMethod('phrase');
     setError('');
@@ -203,6 +205,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const startRestore = () => {
+    if (!isInitialized) return;
     setPath('restore');
     setError('');
     setStep('choice');
@@ -512,19 +515,25 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
-                <button type="button" className={primaryBtn} onClick={startCreate}>
+                <button type="button" disabled={!isInitialized} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
                   <UserRound className="w-4 h-4" />
                   {t('onboarding.createOption')}
                 </button>
                 <button
                   type="button"
-                  className="w-full py-3 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/80 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2"
+                  disabled={!isInitialized}
+                  className="w-full py-3 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/80 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
                   onClick={startRestore}
                 >
                   <KeyRound className="w-4 h-4" />
                   {t('onboarding.restoreOption')}
                 </button>
               </div>
+              {!isInitialized && (
+                <p role="status" aria-live="polite" className="text-[11px] text-white/45">
+                  {t('common.loading')}
+                </p>
+              )}
               <p className="text-[10.5px] leading-relaxed text-white/35">
                 {t('settings.lockLocalNote')}
               </p>
