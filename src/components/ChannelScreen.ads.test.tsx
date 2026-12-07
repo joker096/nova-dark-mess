@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ChannelScreen } from './ChannelScreen';
 import { clearLocalAdPrefs } from '../lib/ads/localAds';
 import type { ChannelInfo, ChannelPost } from '../types/messenger';
@@ -50,6 +50,20 @@ const posts: ChannelPost[] = Array.from({ length: 5 }, (_, index) => ({
   channelId: channel.id,
   createdAt: NOW - index * 60_000,
 }));
+
+describe('ChannelScreen empty state navigation', () => {
+  it('exposes a working accessible Back action when there are no channels', () => {
+    const onBack = vi.fn();
+    render(<ChannelScreen onBack={onBack} channels={[]} posts={[]} />);
+
+    const backButton = screen.getByRole('button', { name: 'common.back' });
+    expect(backButton).toBeTruthy();
+    expect(screen.getByTestId('channel-no-channels')).toBeTruthy();
+
+    fireEvent.click(backButton);
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('ChannelScreen sponsored slot', () => {
   beforeEach(() => {
