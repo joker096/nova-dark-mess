@@ -46,7 +46,8 @@ describe('localAnalytics', () => {
 
   it('purges stored analytics events when consent is revoked', () => {
     localAnalytics.track({ type: 'message_send', chatId: 'private-chat', timestamp: 3000 });
-    expect(localAnalytics.getEvents().length).toBeGreaterThan(0);
+    localAnalytics.save();
+    expect(localStorage.getItem('nova_local_analytics')).not.toBeNull();
 
     localAnalytics.setAnalyticsConsent(false);
 
