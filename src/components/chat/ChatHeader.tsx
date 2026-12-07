@@ -203,7 +203,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     setActiveMatchIndex(0);
                     searchInputRef.current?.focus();
                   }}
-                  className="p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer shrink-0"
+                  className="min-h-11 min-w-11 p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer shrink-0 inline-flex items-center justify-center"
                   title={t('common.close')}
                   aria-label={t('common.close')}
                 >
@@ -274,7 +274,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             <button
               onClick={handleCloseSearch}
-              className="px-2.5 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer motion-reduce:active:scale-100 active:scale-95 shrink-0"
+              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition motion-reduce:transition-none cursor-pointer motion-reduce:active:scale-100 active:scale-95 shrink-0 inline-flex items-center justify-center"
             >
               {t('common.done')}
             </button>
@@ -400,7 +400,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <div className="hidden sm:flex items-center gap-0.5 p-0.5 bg-[var(--nova-surface-raised)] rounded-lg border border-[var(--nova-border-subtle)] select-none shrink-0">
                   <button
                     onClick={() => setActiveHeaderTab('chat')}
-                    className={`min-h-6 px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition motion-reduce:transition-none cursor-pointer ${
+                    className={`min-h-11 min-w-11 px-2 py-1 rounded-md text-[10px] font-semibold transition motion-reduce:transition-none cursor-pointer inline-flex items-center justify-center ${
                       activeHeaderTab === 'chat'
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm'
                         : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -410,7 +410,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   </button>
                   <button
                     onClick={() => setActiveHeaderTab('gallery')}
-                    className={`min-h-6 px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition motion-reduce:transition-none cursor-pointer flex items-center gap-0.5 ${
+                    className={`min-h-11 min-w-11 px-2 py-1 rounded-md text-[10px] font-semibold transition motion-reduce:transition-none cursor-pointer flex items-center justify-center gap-0.5 ${
                       activeHeaderTab === 'gallery'
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm'
                         : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
