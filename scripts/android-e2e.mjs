@@ -191,6 +191,29 @@ function cdpEvaluate(wsUrl, expression, timeoutMs = 45000) {
   });
 }
 
+function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    const timer = setTimeout(() => {
+      try { socket.close(); } catch {}
+      reject(new Error(`CDP command timed out: ${method}`));
+    }, timeoutMs);
+    socket.onopen = () => socket.send(JSON.stringify({ id: 2, method, params }));
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data));
+      if (message.id !== 2) return;
+      clearTimeout(timer);
+      try { socket.close(); } catch {}
+      if (message.error) reject(new Error(`CDP ${method} failed: ${JSON.stringify(message.error)}`));
+      else resolve(message.result ?? {});
+    };
+    socket.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error(`CDP websocket error during ${method}`));
+    };
+  });
+}
+
 async function main() {
   if (!/^\d{4}$/.test(E2E_PIN) || E2E_PIN === '0000') {
     fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
@@ -634,55 +657,69 @@ async function main() {
     );
     if (visibleChatScreen) fail('fresh onboarding unexpectedly opened a chat instead of the main chats list');
 
-    const layout = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const isVisible = (node) => {
-          if (!(node instanceof HTMLElement)) return false;
-          for (let parent = node; parent; parent = parent.parentElement) {
-            const style = getComputedStyle(parent);
-            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-          }
-          const box = node.getBoundingClientRect();
-          return box.width > 0 && box.height > 0;
-        };
-        const rect = (selector) => {
-          const node = Array.from(document.querySelectorAll(selector)).find(isVisible);
-          if (!(node instanceof HTMLElement)) return null;
-          const box = node.getBoundingClientRect();
-          return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
-        };
-        const actions = rect('[data-testid="chats-header-actions"]');
-        const name = rect('[data-testid="chats-account-nickname"]');
-        const fab = rect('[data-testid="chats-mobile-fab"]');
-        const nav = rect('[data-testid="chats-mobile-nav"]');
-        const viewportWidth = document.documentElement.clientWidth;
-        const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
-        const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
-        const nameCollision = Boolean(name && actions && name.right > actions.left + 2);
-        const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
-        const smallNavTargets = visibleNav
-          ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
-              const box = button.getBoundingClientRect();
-              return { width: box.width, height: box.height };
-            }).filter((box) => box.width < 44 || box.height < 44)
-          : [];
-        return { viewportWidth, actions, name, fab, nav, overlap, headerOverflow, nameCollision, smallNavTargets };
-      })()`,
-    );
-    if (!layout.actions || !layout.name || !layout.fab || !layout.nav) {
-      fail(`mobile UI geometry targets are missing or have no visible size: ${JSON.stringify(layout)}`);
+    const viewportResults = [];
+    for (const width of [320, 360, 390, 412]) {
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setDeviceMetricsOverride', {
+        width,
+        height: 842,
+        deviceScaleFactor: 1,
+        mobile: true,
+      });
+      await sleep(250);
+      const layout = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (node) => {
+            if (!(node instanceof HTMLElement)) return false;
+            for (let parent = node; parent; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const box = node.getBoundingClientRect();
+            return box.width > 0 && box.height > 0;
+          };
+          const rect = (selector) => {
+            const node = Array.from(document.querySelectorAll(selector)).find(isVisible);
+            if (!(node instanceof HTMLElement)) return null;
+            const box = node.getBoundingClientRect();
+            return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+          };
+          const actions = rect('[data-testid="chats-header-actions"]');
+          const name = rect('[data-testid="chats-account-nickname"]');
+          const fab = rect('[data-testid="chats-mobile-fab"]');
+          const nav = rect('[data-testid="chats-mobile-nav"]');
+          const viewportWidth = document.documentElement.clientWidth;
+          const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
+          const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
+          const nameCollision = Boolean(name && actions && name.right > actions.left + 2);
+          const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
+          const smallNavTargets = visibleNav
+            ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
+                const box = button.getBoundingClientRect();
+                return { width: box.width, height: box.height };
+              }).filter((box) => box.width < 44 || box.height < 44)
+            : [];
+          const textOverflow = Array.from(document.querySelectorAll('[data-testid="chats-screen"] *'))
+            .filter(isVisible)
+            .filter((node) => node instanceof HTMLElement && node.scrollWidth > node.clientWidth + 2)
+            .slice(0, 8)
+            .map((node) => ({ tag: node.tagName, className: String(node.className).slice(0, 100), scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }));
+          return { viewportWidth, actions, name, fab, nav, overlap, headerOverflow, nameCollision, smallNavTargets, textOverflow };
+        })()`,
+      );
+      viewportResults.push(layout);
+      if (!layout.actions || !layout.name || !layout.fab || !layout.nav) {
+        fail(`mobile UI geometry targets missing at ${width}px: ${JSON.stringify(layout)}`);
+      }
+      if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) {
+        fail(`mobile UI collision/overflow at ${width}px: ${JSON.stringify(layout)}`);
+      }
+      if (layout.textOverflow.length) {
+        fail(`mobile text/content overflows its container at ${width}px: ${JSON.stringify(layout.textOverflow)}`);
+      }
     }
-    if (layout.headerOverflow || layout.nameCollision) {
-      fail(`mobile header layout overflow/collision: ${JSON.stringify(layout)}`);
-    }
-    if (layout.overlap) {
-      fail(`mobile quick-action FAB overlaps the bottom navigation: ${JSON.stringify(layout)}`);
-    }
-    if (layout.smallNavTargets.length) {
-      fail(`mobile navigation has tap targets smaller than 44px: ${JSON.stringify(layout.smallNavTargets)}`);
-    }
-    log(`mobile UI geometry verified: header fits, FAB clears navigation, ${layout.smallNavTargets.length} undersized nav targets`);
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
+    log('mobile UI geometry verified at 320/360/390/412px: header fits, FAB clears navigation, tap targets >=44px, no text overflow');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
