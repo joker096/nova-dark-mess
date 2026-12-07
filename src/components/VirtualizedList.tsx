@@ -1,5 +1,29 @@
 import React, { useRef, useState, useCallback, useLayoutEffect, useMemo } from 'react';
 
+/** Find the first row whose bottom edge is after the requested scroll offset. */
+export function findFirstItemAtOffset(prefixOffsets: readonly number[], offset: number): number {
+  let low = 0;
+  let high = Math.max(0, prefixOffsets.length - 1);
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (prefixOffsets[middle + 1] <= offset) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/** Find the exclusive row end covering the requested content offset. */
+export function findEndIndexAtOffset(prefixOffsets: readonly number[], offset: number, startIndex: number): number {
+  let low = Math.min(prefixOffsets.length - 1, startIndex + 1);
+  let high = prefixOffsets.length - 1;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (prefixOffsets[middle] < offset) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 export interface VirtualizedListProps<T> {
   items: T[];
   /**
@@ -99,15 +123,17 @@ export function VirtualizedList<T>({
   // jsdom, which has no layout) is treated as "not yet measured" so the row
   // falls back to the `itemHeight` estimate instead of collapsing the window.
   useLayoutEffect(() => {
+    let changed = false;
     rowRefs.current.forEach((node, index) => {
       const measured = node.offsetHeight;
       if (measured <= 0) return;
       const cached = heightsRef.current.get(index);
       if (measured !== cached) {
         heightsRef.current.set(index, measured);
-        setRecompute((k) => k + 1);
+        changed = true;
       }
     });
+    if (changed) setRecompute((k) => k + 1);
   }, [items, recompute]);
 
   const getItemSize = useCallback(
@@ -115,52 +141,41 @@ export function VirtualizedList<T>({
     [itemHeight],
   );
 
+  // Prefix sums are rebuilt only when the data or measured row heights change.
+  // Scrolling then uses binary search instead of scanning the full history on
+  // every animation frame (important for chats with thousands of messages).
+  const prefixOffsets = useMemo(() => {
+    const offsets = new Array<number>(items.length + 1);
+    offsets[0] = 0;
+    for (let index = 0; index < items.length; index += 1) {
+      offsets[index + 1] = offsets[index] + getItemSize(index);
+    }
+    return offsets;
+  }, [items, getItemSize, recompute]);
+
   const { startIndex, endIndex, offsetY, totalHeight } = useMemo(() => {
-    // `recompute` is read so the window follows new measurements / resizes.
-    void recompute;
     if (items.length === 0) {
       return { startIndex: 0, endIndex: 0, offsetY: 0, totalHeight: 0 };
     }
 
-    // Viewport not measurable yet (hidden container, jsdom, first paint):
-    // render everything rather than an empty window.
+    const total = prefixOffsets[items.length];
+    // A hidden or not-yet-measured viewport renders all rows instead of an
+    // empty window; normal scrolling stays logarithmic after measurement.
     if (viewport <= 0) {
-      let total = 0;
-      for (let i = 0; i < items.length; i++) total += getItemSize(i);
       return { startIndex: 0, endIndex: items.length, offsetY: 0, totalHeight: total };
     }
 
-    // Walk forward from the top, skipping rows until we reach the scroll
-    // position (the start of the visible window).
-    let start = 0;
-    let offset = 0;
-    while (start < items.length && offset + getItemSize(start) <= scrollTop) {
-      offset += getItemSize(start);
-      start += 1;
-    }
+    const start = findFirstItemAtOffset(prefixOffsets, scrollTop);
+    const visibleEnd = findEndIndexAtOffset(prefixOffsets, scrollTop + viewport + itemHeight, start);
+    const end = Math.min(items.length, visibleEnd + overscan);
 
-    // Grow the window to cover the visible viewport (plus a safety margin).
-    let end = start;
-    let visible = 0;
-    while (end < items.length && visible < viewport + itemHeight) {
-      visible += getItemSize(end);
-      end += 1;
-    }
-    end = Math.min(items.length, end + overscan);
-
-    let total = offset;
-    for (let i = start; i < items.length; i++) total += getItemSize(i);
-
-    return { startIndex: start, endIndex: end, offsetY: offset, totalHeight: total };
-  }, [
-    items,
-    scrollTop,
-    viewport,
-    itemHeight,
-    overscan,
-    getItemSize,
-    recompute,
-  ]);
+    return {
+      startIndex: start,
+      endIndex: end,
+      offsetY: prefixOffsets[start],
+      totalHeight: total,
+    };
+  }, [items.length, prefixOffsets, scrollTop, viewport, itemHeight, overscan]);
 
   return (
     <div
