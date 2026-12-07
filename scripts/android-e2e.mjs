@@ -583,8 +583,17 @@ async function main() {
     const layout = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
+        const isVisible = (node) => {
+          if (!(node instanceof HTMLElement)) return false;
+          for (let parent = node; parent; parent = parent.parentElement) {
+            const style = getComputedStyle(parent);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const box = node.getBoundingClientRect();
+          return box.width > 0 && box.height > 0;
+        };
         const rect = (selector) => {
-          const node = document.querySelector(selector);
+          const node = Array.from(document.querySelectorAll(selector)).find(isVisible);
           if (!(node instanceof HTMLElement)) return null;
           const box = node.getBoundingClientRect();
           return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
@@ -597,15 +606,19 @@ async function main() {
         const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
         const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
         const nameCollision = Boolean(name && actions && name.right > actions.left + 2);
-        const smallNavTargets = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"] button'))
-          .map((button) => {
-            const box = button.getBoundingClientRect();
-            return { width: box.width, height: box.height };
-          })
-          .filter((box) => box.width < 44 || box.height < 44);
+        const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
+        const smallNavTargets = visibleNav
+          ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
+              const box = button.getBoundingClientRect();
+              return { width: box.width, height: box.height };
+            }).filter((box) => box.width < 44 || box.height < 44)
+          : [];
         return { viewportWidth, actions, name, fab, nav, overlap, headerOverflow, nameCollision, smallNavTargets };
       })()`,
     );
+    if (!layout.actions || !layout.name || !layout.fab || !layout.nav) {
+      fail(`mobile UI geometry targets are missing or have no visible size: ${JSON.stringify(layout)}`);
+    }
     if (layout.headerOverflow || layout.nameCollision) {
       fail(`mobile header layout overflow/collision: ${JSON.stringify(layout)}`);
     }
