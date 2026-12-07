@@ -117,7 +117,7 @@ export default function App() {
   const { t, language } = useLanguage();
   const { account } = useAccount();
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
-  const { isLocked, pinHash, unlock, identity, setP2PManager, peerFingerprintsByChat } = useSecurity();
+  const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
@@ -1019,6 +1019,10 @@ export default function App() {
       </Suspense>
     );
   }
+
+  // Existing accounts must not render chat content until encrypted storage,
+  // identity and lock state have finished initializing.
+  if (!isInitialized) return <ScreenFallback />;
 
   return (
     <>
