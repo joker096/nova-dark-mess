@@ -63,7 +63,13 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
       expect(button.textContent?.trim()).toBe('');
       expect(button.getAttribute('aria-label')).toBe(label);
       expect(button.getAttribute('title')).toBe(label);
+      expect(button.querySelector('svg')).toHaveAttribute('fill', 'none');
+      expect(button.querySelector('svg')).toHaveAttribute('stroke-width');
     }
+    const activeTab = screen.getByRole('button', { name: 'chats.title' });
+    expect(activeTab).toHaveAttribute('aria-current', 'page');
+    expect(activeTab.className).toContain('radial-gradient');
+    expect(screen.getByTestId('chats-mobile-nav').className).toContain('backdrop-blur-2xl');
   });
 
   it('shows only the nickname beside the avatar, without greeting or unread text', () => {
