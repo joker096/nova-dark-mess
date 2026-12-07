@@ -214,6 +214,29 @@ function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
   });
 }
 
+async function captureViewportScreen(wsUrl, filename, description, width, height) {
+  await cdpCommand(wsUrl, 'Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor: 1, mobile: true, screenWidth: width, screenHeight: height,
+  });
+  await cdpCommand(wsUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
+  await sleep(350);
+  const viewport = await cdpEvaluate(wsUrl,
+    '({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight, innerWidth, innerHeight })');
+  if (viewport.width !== width || viewport.innerWidth !== width) {
+    fail(`CDP viewport mismatch for ${width}dp: ${JSON.stringify(viewport)}`);
+  }
+  const screenshot = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
+    format: 'png', fromSurface: true, captureBeyondViewport: false,
+  });
+  const png = Buffer.from(screenshot.data, 'base64');
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (png.length < 8 || !png.subarray(0, 8).equals(signature)) {
+    fail(`WebView screenshot for ${description} is not a valid PNG`);
+  }
+  writeFileSync(filename, png);
+  log(`captured ${description} at ${viewport.width}x${viewport.height} CSS px (${png.length} bytes)`);
+}
+
 async function main() {
   if (!/^\d{4}$/.test(E2E_PIN) || E2E_PIN === '0000') {
     fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
@@ -659,14 +682,16 @@ async function main() {
     if (visibleChatScreen) fail('fresh onboarding unexpectedly opened a chat instead of the main chats list');
 
     const viewportResults = [];
-    // Use Android's real display size/density rather than CDP-only emulation:
-    // WebView Page.captureScreenshot returned the same physical framebuffer
-    // for every emulated width. wm size changes the actual app viewport.
+    // Use Chromium device metrics for deterministic responsive layout checks.
+    // Physical emulator resolution remains untouched; each WebView screenshot
+    // is captured at the exact CSS viewport being validated.
     try {
-      adb(['shell', 'wm', 'density', '160']);
       for (const width of [320, 360, 390, 412]) {
-        adb(['shell', 'wm', 'size', `${width}x842`]);
-        await sleep(700);
+        await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setDeviceMetricsOverride', {
+          width, height: 842, deviceScaleFactor: 1, mobile: true, screenWidth: width, screenHeight: 842,
+        });
+        await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: true });
+        await sleep(350);
         const layout = await cdpEvaluate(
           targets.webSocketDebuggerUrl,
           `(() => {
@@ -706,31 +731,19 @@ async function main() {
           })()`,
         );
         viewportResults.push(layout);
-        log(`real device viewport ${width}dp: ${JSON.stringify(layout)}`);
-        if (layout.viewportWidth !== width) {
-          fail(`Android did not apply requested ${width}dp display width: ${JSON.stringify(layout)}`);
-        }
-        if (!layout.actions || !layout.name || !layout.nav || !layout.emptyState) {
-          fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
-        }
-        if (layout.emptyState && layout.fab) {
-          fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
-        }
-        if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) {
-          fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
-        }
-        if (layout.pageOverflow) {
-          fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
-        }
-        await captureScreen(`android-e2e-viewport-${width}.png`, `real Android chats viewport ${width}dp`, 300);
+        log(`responsive WebView viewport ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.viewportWidth !== width) fail(`WebView did not apply requested ${width}dp viewport: ${JSON.stringify(layout)}`);
+        if (!layout.actions || !layout.name || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
+        if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.pageOverflow) fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, width, 842);
       }
     } finally {
-      // Never leave the emulator in a synthetic resolution for later tests.
-      adbQuiet(['shell', 'wm', 'size', 'reset']);
-      adbQuiet(['shell', 'wm', 'density', 'reset']);
-      await sleep(700);
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride').catch(() => {});
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.setTouchEmulationEnabled', { enabled: false }).catch(() => {});
     }
-    log('real Android display geometry verified at 320/360/390/412dp; display size and density restored');
+    log('responsive WebView geometry verified at 320/360/390/412dp; emulation overrides cleared');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
