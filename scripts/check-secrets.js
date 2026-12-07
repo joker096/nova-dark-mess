@@ -16,7 +16,7 @@
  * gitleaks (see .github/workflows/ci.yml) and is the authoritative gate.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync, createWriteStream } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, chmodSync, rmSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platform } from 'node:os';
@@ -29,7 +29,7 @@ const GITLEAKS_CONFIG = resolve(ROOT, '.gitleaks.toml');
 const SKIP_PATH_RE = /(^|\/)(node_modules|dist|build|coverage|\.git|\.open-mem|\.e2e)\//;
 const SKIP_EXACT_RE = /^\.env\.example$/;
 const SKIP_FILE_RE = /(^|\/)(Cargo\.lock|package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$/;
-const ALLOWED_BLOB_RE = /^(A{16,}=?|ABCDEFGHJKLMNPQRSTUVWXYZ23456789)$/;
+const ALLOWED_BLOB_RE = /^(A{16,}=?|ABCDEFGHJKLMNPQRSTUVWXYZ23456789|ABCDEFGHIJKLMNOPQRSTUVWXYZ234567|GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ)$/;
 
 // Built-in patterns (fallback only). Keep these conservative: they are
 // matched against *staged file contents* and only flag when a file is also
@@ -110,34 +110,49 @@ function isAllowedPath(p) {
 const TOOLS_DIR = join(ROOT, 'tools', 'gitleaks');
 
 function platformArch() {
-  const p = platform();
-  const a = process.arch; // 'x64' | 'arm64'
-  if (p === 'win32') return a === 'arm64' ? 'windows_arm64' : 'windows_amd64';
-  if (p === 'darwin') return a === 'arm64' ? 'darwin_arm64' : 'darwin_amd64';
-  // linux
-  return a === 'arm64' ? 'linux_arm64' : 'linux_amd64';
+  const osName = platform() === 'win32' ? 'windows' : platform() === 'darwin' ? 'darwin' : platform() === 'linux' ? 'linux' : null;
+  const archName = process.arch === 'x64' ? 'x64' : process.arch === 'arm64' ? 'arm64' : null;
+  return osName && archName ? `${osName}_${archName}` : null;
 }
 
 /**
- * Download the official gitleaks binary (latest release) into TOOLS_DIR.
- * Best-effort: on any network/IO error, return null and let the fallback
- * regex scanner run.
+ * Download and unpack the pinned official Gitleaks release.
+ * The release publishes tar.gz assets on Linux/macOS and ZIP on Windows.
  */
 function downloadGitleaks() {
   const tag = process.env.GITLEAKS_VERSION || 'v8.18.4';
   const target = platformArch();
-  // gitleaks release asset names: gitleaks_v8.18.4_windows_amd64.exe, etc.
-  const assetExt = platform() === 'win32' ? '.exe' : '';
-  const file = `gitleaks_${tag}_${target}${assetExt}`;
-  const url = `https://github.com/gitleaks/gitleaks/releases/download/${tag}/${file}`;
-  const dest = join(TOOLS_DIR, platform() === 'win32' ? 'gitleaks.exe' : 'gitleaks');
+  if (!target) {
+    console.warn(`   (unsupported platform/architecture for Gitleaks: ${platform()} ${process.arch})`);
+    return null;
+  }
+
+  const version = tag.replace(/^v/, '');
+  const windows = target.startsWith('windows_');
+  const archiveName = `gitleaks_${version}_${target}${windows ? '.zip' : '.tar.gz'}`;
+  const archivePath = join(TOOLS_DIR, archiveName);
+  const dest = join(TOOLS_DIR, windows ? 'gitleaks.exe' : 'gitleaks');
+  const url = `https://github.com/gitleaks/gitleaks/releases/download/${tag}/${archiveName}`;
+
   if (existsSync(dest)) return dest;
   try {
     mkdirSync(TOOLS_DIR, { recursive: true });
-    console.log(`⬇  check-secrets: downloading gitleaks ${tag} for ${target}…`);
-    return downloadSync(url, dest);
+    console.log(`⬇  check-secrets: downloading Gitleaks ${tag} for ${target}…`);
+    if (!downloadSync(url, archivePath)) return null;
+
+    const extracted = spawnSync('tar', ['-xf', archivePath, '-C', TOOLS_DIR], {
+      stdio: 'pipe',
+    });
+    if (extracted.status !== 0 || !existsSync(dest)) {
+      const details = extracted.stderr?.toString?.() || extracted.error?.message || 'archive extraction failed';
+      console.warn(`   (could not extract Gitleaks: ${details})`);
+      return null;
+    }
+    if (!windows) chmodSync(dest, 0o755);
+    rmSync(archivePath, { force: true });
+    return dest;
   } catch (err) {
-    console.warn(`   (download failed: ${err.message})`);
+    console.warn(`   (download or extraction failed: ${err.message})`);
     return null;
   }
 }
@@ -201,6 +216,10 @@ function runFallback(files) {
       const line = lines[i];
       // Match the narrow Gitleaks exception for generated PaymentO order tokens.
       if (f.startsWith('orders/') && /^\s*"token":\s*"[A-Fa-f0-9]{32}"\s*,?\s*$/.test(line)) continue;
+      // These are public standards constants, not credentials: RFC 6238's published
+      // TOTP test vector and the RFC 4648 Base32 alphabet used by the encoder.
+      if (f === 'scripts/security-selftest.ts' && /^\\s*const rfcSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';\\s*$/.test(line)) continue;
+      if (f === 'src/lib/p2p/totp.ts' && /^\\s*const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';\\s*$/.test(line)) continue;
       // Skip lines that are clearly placeholders.
       if (/CHANGE_ME/.test(line)) continue;
       for (const rule of PATTERN_RULES) {

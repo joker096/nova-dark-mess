@@ -30,3 +30,19 @@ condition = "AND"
 paths = ['''^licenses/activation-.*\.json$''']
 regexes = ['''"license":\s*"MA1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"''']
 regexTarget = "line"
+
+# Published RFC 6238 TOTP test vector used by the security self-test.
+[[allowlists]]
+description = "RFC 6238 public test vector only"
+condition = "AND"
+paths = ['''^scripts/security-selftest\.ts$''']
+regexes = ['''GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ''']
+regexTarget = "line"
+
+# RFC 4648 Base32 alphabet constant; it is an encoding table, not a secret.
+[[allowlists]]
+description = "RFC 4648 Base32 alphabet constant only"
+condition = "AND"
+paths = ['''^src/lib/p2p/totp\.ts$''']
+regexes = ['''ABCDEFGHIJKLMNOPQRSTUVWXYZ234567''']
+regexTarget = "line"
