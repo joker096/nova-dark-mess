@@ -113,7 +113,19 @@ export class EncryptedDatabase {
 
         // Expiry cleanup is part of initialization: do not report the secure
         // store ready until expired ciphertext has been purged successfully.
-        void this.purgeExpiredMessages().then(resolve, (error: unknown) => {
+        void this.purgeExpiredMessages().then(() => {
+          // The vault may have been closed while the cleanup transaction was
+          // running. Do not let that late completion report a ready database.
+          if (
+            generation !== this.openGeneration ||
+            this.db !== openedDb ||
+            this.masterKey !== masterKey
+          ) {
+            reject(new Error('Database initialization was superseded.'));
+            return;
+          }
+          resolve();
+        }, (error: unknown) => {
           if (this.db === openedDb) this.close();
           reject(error);
         });
