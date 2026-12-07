@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/android-e2e.yml'
       - 'scripts/android-e2e.mjs'
+      - 'scripts/sync-android-assets.mjs'
       - 'scripts/generate-android-icons.mjs'
       - 'scripts/check-android-icons.mjs'
       - 'index.html'
@@ -130,6 +131,20 @@ jobs:
           fi
           echo "ANDROID_APK=$APK_PATH" >> "$GITHUB_ENV"
           echo "Using $APK_PATH"
+
+      - name: Verify packaged Android frontend assets
+        run: |
+          unzip -p "$ANDROID_APK" assets/index.html > "$RUNNER_TEMP/android-apk-index.html"
+          if ! cmp -s dist/index.html "$RUNNER_TEMP/android-apk-index.html"; then
+            echo "Packaged Android index.html does not match the freshly built dist/index.html." >&2
+            diff -u dist/index.html "$RUNNER_TEMP/android-apk-index.html" | head -80 || true
+            exit 1
+          fi
+          if grep -Eqi 'fonts\\.(googleapis|gstatic)\\.com' "$RUNNER_TEMP/android-apk-index.html"; then
+            echo "Packaged Android frontend still references an external font host." >&2
+            exit 1
+          fi
+          echo "Packaged APK frontend matches dist and contains no external font host."
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
