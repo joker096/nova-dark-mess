@@ -7,7 +7,10 @@ describe('VirtualizedList offset lookup', () => {
   it('finds the first row whose bottom is after the scroll offset', () => {
     expect(findFirstItemAtOffset(offsets, 0)).toBe(0);
     expect(findFirstItemAtOffset(offsets, 40)).toBe(1);
-    expect(findFirstItemAtOffset(offsets, 101)).toBe(3);
+    // Offset 101 is inside row 2 (100..145), not row 3.
+    expect(findFirstItemAtOffset(offsets, 100)).toBe(2);
+    expect(findFirstItemAtOffset(offsets, 101)).toBe(2);
+    expect(findFirstItemAtOffset(offsets, 145)).toBe(3);
     expect(findFirstItemAtOffset(offsets, 300)).toBe(5);
   });
 
