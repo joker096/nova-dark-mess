@@ -83,6 +83,8 @@ export function VirtualizedList<T>({
   const rowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const scrollTicking = useRef(false);
   const scrollFrameRef = useRef<number | null>(null);
+  const getItemKeyRef = useRef(getItemKey);
+  getItemKeyRef.current = getItemKey;
   const onScrollRef = useRef(onScroll);
 
   // Keep the latest onScroll handler without recreating handleScroll (and thus
@@ -114,9 +116,10 @@ export function VirtualizedList<T>({
   const getMeasurementKey = useCallback(
     (index: number) => {
       const item = items[index];
-      return getItemKey ? `key:${getItemKey(item, index)}` : `index:${index}`;
+      const key = getItemKeyRef.current?.(item, index);
+      return key === undefined ? `index:${index}` : `key:${key}`;
     },
-    [getItemKey, items],
+    [items],
   );
 
   // Track the visible viewport height from the DOM so the window follows
@@ -213,7 +216,7 @@ export function VirtualizedList<T>({
         <div style={{ transform: `translateY(${offsetY}px)` }}>
           {items.slice(startIndex, endIndex).map((item, i) => {
             const index = startIndex + i;
-            const itemKey = getItemKey ? getItemKey(item, index) : String(index);
+            const itemKey = getItemKeyRef.current ? getItemKeyRef.current(item, index) : String(index);
             const measurementKey = getMeasurementKey(index);
             return (
               <div
