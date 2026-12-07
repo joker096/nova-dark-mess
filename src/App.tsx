@@ -345,7 +345,7 @@ export default function App() {
   // periodic tick, so messages sent while offline are delivered without the
   // user having to open Settings → Join Outbox → Retry.
   useEffect(() => {
-    if (!onboardingDone || !dbAvailable) return;
+    if (!onboardingDone || !dbAvailable || !secureStorage || isLocked) return;
     const flush = async () => {
       const relay = relayRef.current;
       if (!relay) return;
@@ -364,7 +364,7 @@ export default function App() {
       window.removeEventListener('online', onOnline);
       window.clearInterval(interval);
     };
-  }, [onboardingDone, dbAvailable]);
+  }, [onboardingDone, dbAvailable, secureStorage, isLocked]);
   const {
     stories,
     channels,
@@ -424,16 +424,16 @@ export default function App() {
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!botsEnabled || !onboardingDone || !dbAvailable) return;
+    if (!botsEnabled || !onboardingDone || !dbAvailable || !secureStorage || isLocked) return;
     void getBotSession().ensureReady();
-  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable]);
+  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable, secureStorage, isLocked]);
 
   // Switch bot registry to the encrypted vault once it is ready (SecurityContext
   // initializes dbInstance with the user's master key). Until then the registry
   // lives in memory and is lost on reload — acceptable for dev fixtures; real
   // bots installed via Phase B3 UI will persist once the vault is up.
   useEffect(() => {
-    if (!botsEnabled || !onboardingDone || !dbAvailable) return;
+    if (!botsEnabled || !onboardingDone || !dbAvailable || !secureStorage || isLocked) return;
     let cancelled = false;
     const waitForVault = async () => {
       while (!dbInstance.isReady() && !cancelled) {
@@ -445,7 +445,7 @@ export default function App() {
     };
     void waitForVault();
     return () => { cancelled = true; };
-  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable]);
+  }, [botsEnabled, getBotSession, onboardingDone, dbAvailable, secureStorage, isLocked]);
   const handleBotCallback = useCallback(
     (botId: string, chatId: string, messageId: string, callbackData: string) => {
       if (!botsEnabled) return false;
@@ -501,7 +501,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
-    if (!onboardingDone || !dbAvailable || !fingerprint || !presencePrefs.presenceSharing) return;
+    if (!onboardingDone || !dbAvailable || !secureStorage || isLocked || !fingerprint || !presencePrefs.presenceSharing) return;
     const beat = () => identity && heartbeatPresence(identity).catch(() => void 0);
     beat();
     const interval = window.setInterval(beat, 60_000);
@@ -509,9 +509,9 @@ export default function App() {
       window.clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl, onboardingDone, dbAvailable]);
+  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl, onboardingDone, dbAvailable, secureStorage, isLocked]);
   useEffect(() => {
-    if (currentScreen !== 'mesh-map' || !presencePrefs.presenceSharing) {
+    if (isLocked || !secureStorage || !dbAvailable || currentScreen !== 'mesh-map' || !presencePrefs.presenceSharing) {
       setPresencePeers([]);
       return;
     }
@@ -528,7 +528,7 @@ export default function App() {
       window.clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentScreen, presencePrefs.presenceSharing, presencePrefs.presenceHashing, knownFingerprints]);
+  }, [currentScreen, presencePrefs.presenceSharing, presencePrefs.presenceHashing, knownFingerprints, isLocked, secureStorage, dbAvailable]);
 
   // Real mesh map points: computed whenever the mesh-map screen mounts.
   // useMemo keyed on the screen keeps the GPS fix read out of other renders.
@@ -548,7 +548,7 @@ export default function App() {
   // so a request survives closing the group (or the app) before an admin sees it.
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
-    if (!fingerprint) return;
+    if (!onboardingDone || !secureStorage || !dbAvailable || isLocked || !fingerprint) return;
     const relay = new JoinRequestRelay({
       localFingerprint: fingerprint,
       // Only admins of a group record incoming requests for it.
@@ -594,7 +594,7 @@ export default function App() {
       window.removeEventListener('focus', flush);
       relay.stop();
     };
-  }, [identity?.fingerprint]);
+  }, [identity?.fingerprint, onboardingDone, secureStorage, dbAvailable, isLocked]);
 
   useEffect(() => {
     applyAppTheme(readAppTheme());

@@ -13,6 +13,19 @@ vi.mock('./context/LanguageContext', () => ({
     languages: [],
   }),
 }));
+const joinRelayMock = vi.hoisted(() => ({
+  start: vi.fn(),
+  flush: vi.fn(),
+  stop: vi.fn(),
+}));
+const joinRelayConstructor = vi.hoisted(() => vi.fn(() => joinRelayMock));
+
+vi.mock('./lib/social/joinRequestRelay', () => ({
+  JOIN_RETRY_MAX_MS: 300_000,
+  JoinRequestRelay: joinRelayConstructor,
+  nextJoinOutboxDelay: vi.fn(() => null),
+}));
+
 const securityMockState = vi.hoisted(() => ({
   isLocked: false,
   isInitialized: true,
@@ -137,6 +150,17 @@ describe('App - desktop navigation rail', () => {
     expect(await screen.findByTestId('onboarding-wizard')).toBeTruthy();
     expect(await screen.findByText('onboarding.createOption')).toBeTruthy();
     expect(screen.queryByTestId('chats-screen')).toBeNull();
+  });
+
+  it('does not start background join relays while the PIN lock screen is active', () => {
+    securityMockState.isLocked = true;
+    securityMockState.pinHash = 'test-pin-hash';
+
+    render(<App />);
+
+    expect(screen.getByTestId('pin-lock')).toBeTruthy();
+    expect(joinRelayConstructor).not.toHaveBeenCalled();
+    expect(joinRelayMock.start).not.toHaveBeenCalled();
   });
 
   it('blocks an existing account when the native secure store is unavailable', () => {
