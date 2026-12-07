@@ -1,3 +1,14 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  APP_THEME_KEY,
+  FAB_SIDE_EVENT,
+  FAB_SIDE_KEY,
+  isFabSide,
+  readAppTheme,
+  readFabSide,
+  saveFabSide,
+} from './appearance';
+
 describe('default app theme', () => {
   afterEach(() => {
     localStorage.clear();
@@ -16,17 +27,6 @@ describe('default app theme', () => {
     expect(readAppTheme()).toBe('dark');
   });
 });
-
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  APP_THEME_KEY,
-  FAB_SIDE_EVENT,
-  FAB_SIDE_KEY,
-  isFabSide,
-  readAppTheme,
-  readFabSide,
-  saveFabSide,
-} from './appearance';
 
 describe('one-handed FAB side preference', () => {
   afterEach(() => {
