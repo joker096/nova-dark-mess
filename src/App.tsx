@@ -71,14 +71,11 @@ const ScreenFallback: React.FC = () => (
 import { useLanguage } from './context/LanguageContext';
 import { useAccount } from './hooks/useAccount';
 import { useSecurity } from './hooks/useSecurity';
-import { P2PManager } from './lib/p2p/p2pManager';
-import { P2PSignalingClient } from './lib/p2p/signaling';
-import { resolveSignalingUrl } from './lib/p2p/signalingConfig';
-import { identityPrivateKeys } from './lib/crypto/identity';
-import { bufferToBase64 } from './lib/crypto/aes';
+import type { P2PManager } from './lib/p2p/p2pManager';
+import type { P2PSignalingClient } from './lib/p2p/signaling';
+import type { MeshRelay } from './lib/p2p/relay';
+import type { TransportManager } from './lib/network/TransportManager';
 import { observePeerKey } from './lib/security/peerKeyJournal';
-import { MeshRelay } from './lib/p2p/relay';
-import { TransportManager } from './lib/network/TransportManager';
 import type { TransportBackend } from './lib/network/TransportManager';
 import { isPremium } from './lib/premium';
 import { useSocialData } from './hooks/useSocialData';
@@ -122,6 +119,7 @@ export default function App() {
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
   const premium = isPremium();
+  const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
   // Bots track (docs/bots-roadmap.md §B2): one session per app lifetime.
   // With VITE_NOVA_BOTS=false the UI never receives a session, so the feature
@@ -145,13 +143,31 @@ export default function App() {
   // without one it falls back to the in-page BroadcastChannel bus (same
   // browser/tabs only), which is not a remote transport.
   useEffect(() => {
-    if (!identity || !setP2PManager) return;
+    if (!identity || !setP2PManager || !onboardingDone) return;
+    let cancelled = false;
     let manager: P2PManager | null = null;
     let signaling: P2PSignalingClient | null = null;
     let relay: MeshRelay | null = null;
     let transportManager: TransportManager | null = null;
     let unsubscribeCallInvite: (() => void) | null = null;
     const start = async () => {
+      const [signalingModule, signalingConfig, identityCrypto, aesCrypto, relayModule, transportModule, managerModule] = await Promise.all([
+        import('./lib/p2p/signaling'),
+        import('./lib/p2p/signalingConfig'),
+        import('./lib/crypto/identity'),
+        import('./lib/crypto/aes'),
+        import('./lib/p2p/relay'),
+        import('./lib/network/TransportManager'),
+        import('./lib/p2p/p2pManager'),
+      ]);
+      if (cancelled) return;
+      const { P2PSignalingClient } = signalingModule;
+      const { resolveSignalingUrl } = signalingConfig;
+      const { identityPrivateKeys } = identityCrypto;
+      const { bufferToBase64 } = aesCrypto;
+      const { MeshRelay } = relayModule;
+      const { TransportManager } = transportModule;
+      const { P2PManager } = managerModule;
       signaling = new P2PSignalingClient({
         url: resolveSignalingUrl(),
         registerFingerprint: identity.fingerprint,
@@ -199,13 +215,19 @@ export default function App() {
         },
       };
 
-      const transportManager = new TransportManager({
+      transportManager = new TransportManager({
         backends: [meshBackend],
         autoProbeInterval: 30_000,
         probeTimeout: 5_000,
         failoverThreshold: 3,
       });
       await transportManager.connect();
+      if (cancelled) {
+        await transportManager.disconnect();
+        signaling.close();
+        relay.close();
+        return;
+      }
 
       manager = new P2PManager({ 
         identity, 
@@ -284,24 +306,36 @@ export default function App() {
         },
       });
       await manager.initialize();
+      if (cancelled) {
+        manager.close();
+        return;
+      }
       setP2PManager(manager);
     };
-    void start();
-    return () => {
+    void start().catch((error) => {
+      if (!cancelled) console.warn('[P2P] Startup failed:', error);
       manager?.close();
-      transportManager?.disconnect();
+      void transportManager?.disconnect();
+      signaling?.close();
+      relay?.close();
+    });
+    return () => {
+      cancelled = true;
+      manager?.close();
+      void transportManager?.disconnect();
       unsubscribeCallInvite();
       signaling?.close();
       setCallSignaling(null);
       relay?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, setP2PManager]);
+  }, [identity, setP2PManager, onboardingDone]);
 
   // Auto-flush the offline message queue when connectivity returns or on a
   // periodic tick, so messages sent while offline are delivered without the
   // user having to open Settings → Join Outbox → Retry.
   useEffect(() => {
+    if (!onboardingDone) return;
     const flush = async () => {
       const relay = relayRef.current;
       if (!relay) return;
@@ -320,7 +354,7 @@ export default function App() {
       window.removeEventListener('online', onOnline);
       window.clearInterval(interval);
     };
-  }, []);
+  }, [onboardingDone]);
   const {
     stories,
     channels,
@@ -370,7 +404,6 @@ export default function App() {
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isPremiumOpen, setIsPremiumOpen] = useState(false);
-  const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
@@ -381,16 +414,16 @@ export default function App() {
   const [activeThreadRootId, setActiveThreadRootId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!botsEnabled) return;
+    if (!botsEnabled || !onboardingDone) return;
     void getBotSession().ensureReady();
-  }, [botsEnabled, getBotSession]);
+  }, [botsEnabled, getBotSession, onboardingDone]);
 
   // Switch bot registry to the encrypted vault once it is ready (SecurityContext
   // initializes dbInstance with the user's master key). Until then the registry
   // lives in memory and is lost on reload — acceptable for dev fixtures; real
   // bots installed via Phase B3 UI will persist once the vault is up.
   useEffect(() => {
-    if (!botsEnabled) return;
+    if (!botsEnabled || !onboardingDone) return;
     let cancelled = false;
     const waitForVault = async () => {
       while (!dbInstance.isReady() && !cancelled) {
@@ -402,7 +435,7 @@ export default function App() {
     };
     void waitForVault();
     return () => { cancelled = true; };
-  }, [botsEnabled, getBotSession]);
+  }, [botsEnabled, getBotSession, onboardingDone]);
   const handleBotCallback = useCallback(
     (botId: string, chatId: string, messageId: string, callbackData: string) => {
       if (!botsEnabled) return false;
@@ -458,7 +491,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     const fingerprint = identity?.fingerprint;
-    if (!fingerprint || !presencePrefs.presenceSharing) return;
+    if (!onboardingDone || !fingerprint || !presencePrefs.presenceSharing) return;
     const beat = () => identity && heartbeatPresence(identity).catch(() => void 0);
     beat();
     const interval = window.setInterval(beat, 60_000);
@@ -466,7 +499,7 @@ export default function App() {
       window.clearInterval(interval);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl]);
+  }, [identity?.fingerprint, presencePrefs.presenceSharing, presencePrefs.presenceHashing, presencePrefs.presenceTtl, onboardingDone]);
   useEffect(() => {
     if (currentScreen !== 'mesh-map' || !presencePrefs.presenceSharing) {
       setPresencePeers([]);
