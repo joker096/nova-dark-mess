@@ -63,7 +63,7 @@ import {
   registerCreatedGroups,
   saveCreatedGroups,
 } from '../data/mockMessengerData';
-import { LinkPreview, useLinkPreviews } from './LinkPreview';
+import { LinkPreview, extractLinkPreviewUrls } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
 import { translateText, getUserPreferredLanguage } from '../lib/translation/translate';
 import type { BotCommand } from '../lib/bots/types';
@@ -4501,7 +4501,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
                             {/* Link Previews */}
                             {msg.text && (() => {
-                              const urls = useLinkPreviews(msg.text);
+                              const urls = extractLinkPreviewUrls(msg.text);
                               if (urls.length > 0) {
                                 return (
                                   <div className="mt-2 flex flex-col gap-1.5" role="list" aria-label="Link previews">
