@@ -37,13 +37,14 @@ describe('relayBackup', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     const call = fetch.mock.calls[0];
     expect(call).toBeDefined();
-    const [url, init] = call!;
+    if (!call) return;
+    const [url, init] = call;
     expect(url).toBe(`${baseUrl}/api/backup/upload`);
-    expect(init.method).toBe('POST');
-    const headers = init.headers as Record<string, string>;
-    expect(headers.Authorization).toBe(`Bearer ${token}`);
-    expect(headers['Content-Type']).toBe('application/json');
-    const body = JSON.parse(init.body as string);
+    expect(init?.method).toBe('POST');
+    const headers = init?.headers as Record<string, string>;
+    expect(headers?.Authorization).toBe(`Bearer ${token}`);
+    expect(headers?.['Content-Type']).toBe('application/json');
+    const body = JSON.parse(init?.body as string);
     expect(body.destination).toBe(destination);
     expect(body.blob).toBe(encryptedBlobJson);
   });
@@ -84,11 +85,12 @@ describe('relayBackup', () => {
     });
     const call = fetch.mock.calls[0];
     expect(call).toBeDefined();
-    const [url, init] = call!;
+    if (!call) return;
+    const [url, init] = call;
     expect(url).toContain('/api/backup/download');
     expect(url).toContain(`destination=${encodeURIComponent(destination)}`);
-    const headers = init.headers as Record<string, string>;
-    expect(headers.Authorization).toBe(`Bearer ${token}`);
+    const headers = init?.headers as Record<string, string>;
+    expect(headers?.Authorization).toBe(`Bearer ${token}`);
   });
 
   it('downloadEncryptedBackup returns null when no backup (404)', async () => {

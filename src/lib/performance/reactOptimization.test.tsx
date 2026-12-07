@@ -42,8 +42,8 @@ describe('React Optimization Utilities', () => {
     });
 
     it('should return false for different keys', () => {
-      const obj1 = { a: 1 };
-      const obj2 = { b: 1 };
+      const obj1: Record<string, number> = { a: 1 };
+      const obj2: Record<string, number> = { b: 1 };
       expect(shallowEqual(obj1, obj2)).toBe(false);
     });
 

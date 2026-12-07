@@ -118,6 +118,7 @@ beforeAll(async () => {
   console.log('[test] Before import, process.env.RECEIPTS_DIR:', process.env.RECEIPTS_DIR);
   console.log('[test] Before import, RECEIPTS_DIR var:', RECEIPTS_DIR);
 
+  // @ts-ignore - server.js is a JS module without types
   const { default: app, closeAnonStateDb: closeDb, attachSignaling } = await import('../server.js');
   closeAnonStateDb = closeDb;
   server = http.createServer(app);

@@ -12,7 +12,7 @@
 type RequestId = string;
 type BatchKey = string;
 
-interface BatchedRequest<T> {
+interface BatchedRequest<T = unknown> {
   id: RequestId;
   key: BatchKey;
   fetcher: () => Promise<T>;
@@ -21,6 +21,8 @@ interface BatchedRequest<T> {
   priority: number;
   timestamp: number;
 }
+
+type QueuedRequest = BatchedRequest<unknown>;
 
 interface BatchConfig {
   maxBatchSize: number;
@@ -34,7 +36,7 @@ const DEFAULT_CONFIG: BatchConfig = {
   priorityThreshold: 5,
 };
 
-const batchQueues = new Map<BatchKey, BatchedRequest<unknown>[]>();
+const batchQueues = new Map<BatchKey, QueuedRequest[]>();
 const batchTimers = new Map<BatchKey, ReturnType<typeof setTimeout>>();
 const inflightBatches = new Map<BatchKey, Promise<unknown>>();
 
@@ -83,15 +85,15 @@ export async function batchedFetch<T>(
     const request: BatchedRequest<T> = {
       id: generateRequestId(),
       key,
-      fetcher: fetcher as () => Promise<unknown>,
-      resolve: resolve as (value: unknown) => void,
+      fetcher,
+      resolve,
       reject,
       priority: options.priority ?? 0,
       timestamp: Date.now(),
     };
     
     const queue = batchQueues.get(key) || [];
-    queue.push(request);
+    queue.push(request as QueuedRequest);
     batchQueues.set(key, queue);
     
     // Sort by priority (highest first), then by timestamp (oldest first)
@@ -156,7 +158,7 @@ async function executeBatch(key: BatchKey, config: BatchConfig): Promise<void> {
   }
 }
 
-async function executeBatchInternal(queue: BatchedRequest<unknown>[]): Promise<unknown> {
+async function executeBatchInternal(queue: QueuedRequest[]): Promise<unknown> {
   // For GET requests, we can potentially combine them if they're to the same endpoint
   // For now, we execute them in parallel but limit concurrency
   const maxConcurrency = 6;
@@ -190,8 +192,11 @@ export async function compressRequestBody(body: unknown): Promise<Blob> {
     writer.close();
     
     const chunks: Uint8Array[] = [];
-    for await (const chunk of stream.readable) {
-      chunks.push(chunk);
+    const reader = stream.readable.getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) chunks.push(value);
     }
     
     const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
@@ -226,7 +231,7 @@ export async function decompressResponseBody(response: Response): Promise<unknow
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        if (value) chunks.push(value);
+        if (value) chunks.push(value as Uint8Array);
       }
       
       const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);

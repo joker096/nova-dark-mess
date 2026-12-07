@@ -10,7 +10,7 @@
  * - Privacy-preserving local analytics
  */
 
-interface MetricData {
+export interface MetricData {
   name: string;
   value: number;
   rating: 'good' | 'needs-improvement' | 'poor';
@@ -25,7 +25,7 @@ interface MetricData {
   metadata?: Record<string, unknown>;
 }
 
-interface PerformanceConfig {
+export interface PerformanceConfig {
   enabled: boolean;
   sampleRate: number; // 0-1
   endpoint?: string;
@@ -194,14 +194,16 @@ function observeCoreWebVitals(): void {
   observe('largest-contentful-paint', (entries) => {
     const lastEntry = entries[entries.length - 1];
     if (lastEntry) {
-      bufferMetric(createMetric('LCP', lastEntry.renderTime || lastEntry.loadTime));
+      const lcpEntry = lastEntry as PerformanceEntry & { renderTime?: number; loadTime?: number };
+      bufferMetric(createMetric('LCP', lcpEntry.renderTime ?? lcpEntry.loadTime ?? lastEntry.startTime));
     }
   });
 
   // FID - First Input Delay (using Event Timing API)
   observe('first-input', (entries) => {
     for (const entry of entries) {
-      bufferMetric(createMetric('FID', entry.processingStart - entry.startTime));
+      const eventEntry = entry as PerformanceEventTiming;
+      bufferMetric(createMetric('FID', eventEntry.processingStart - eventEntry.startTime));
     }
   });
 

@@ -123,9 +123,33 @@ describe('PWA Manager', () => {
     
     // Mock beforeinstallprompt event
     const mockPrompt = {
+      bubbles: false,
+      cancelBubble: false,
+      cancelable: true,
+      composed: false,
+      currentTarget: null,
+      defaultPrevented: false,
+      eventPhase: 0,
+      isTrusted: false,
       preventDefault: vi.fn(),
       prompt: vi.fn().mockResolvedValue(undefined),
-      userChoice: Promise.resolve({ outcome: 'accepted' }),
+      userChoice: Promise.resolve({ outcome: 'accepted' as const }),
+      stopImmediatePropagation: vi.fn(),
+      stopPropagation: vi.fn(),
+      target: null,
+      timeStamp: Date.now(),
+      type: 'beforeinstallprompt',
+      AT_TARGET: 0,
+      BUBBLING_PHASE: 2,
+      CAPTURING_PHASE: 1,
+      composedPath: vi.fn().mockReturnValue([]),
+      initEvent: vi.fn(),
+      returnValue: true,
+      srcElement: null,
+    } as unknown as Event & {
+      prompt: () => Promise<void>;
+      userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+      preventDefault: () => void;
     };
     
     window.dispatchEvent(new CustomEvent('beforeinstallprompt', { 
@@ -134,6 +158,7 @@ describe('PWA Manager', () => {
     
     const prompt = createInstallPrompt();
     expect(prompt).toBeInstanceOf(HTMLElement);
+    if (!prompt) return;
     expect(prompt.id).toBe('nova-install-prompt');
     expect(prompt.textContent).toContain('Install');
     

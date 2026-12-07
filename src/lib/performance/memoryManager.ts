@@ -13,14 +13,14 @@ import { mediaCache } from '../media/mediaCache';
 import { getCacheStats, clearCache, invalidateCachePrefix } from '../api/cache';
 import { getPersistentCacheStats, clearPersistentCache } from '../api/persistentCache';
 
-interface CacheBudget {
+export interface CacheBudget {
   maxEntries: number;
   maxBytes: number;
   currentEntries: number;
   currentBytes: number;
 }
 
-interface CacheManager {
+export interface CacheManager {
   name: string;
   getBudget: () => CacheBudget | Promise<CacheBudget>;
   cleanup: (targetReduction: number) => Promise<number>;
@@ -66,9 +66,14 @@ async function performCleanup(targetReductionPercent: number): Promise<number> {
   const targetBytes = Math.floor(budget.bytes * targetReductionPercent);
   
   // Sort managers by size (largest first) for more effective cleanup
-  const sortedManagers = Array.from(CACHE_MANAGERS.values())
-    .filter(m => !m.lazy) // Skip lazy caches
-    .sort((a, b) => b.getBudget().currentBytes - a.getBudget().currentBytes);
+  const budgets = await Promise.all(
+    Array.from(CACHE_MANAGERS.values())
+      .filter(m => !m.lazy)
+      .map(async m => ({ manager: m, budget: await m.getBudget() }))
+  );
+  const sortedManagers = budgets
+    .sort((a, b) => b.budget.currentBytes - a.budget.currentBytes)
+    .map(b => b.manager);
   
   for (const manager of sortedManagers) {
     const budget = await manager.getBudget();

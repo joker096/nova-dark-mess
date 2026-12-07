@@ -7,6 +7,10 @@
  * Works in both browser and Node.js environments.
  */
 
+export interface EncryptedData {
+  ciphertext: string;
+  iv: string;
+}
 
 /**
  * Converts Uint8Array to Base64 string

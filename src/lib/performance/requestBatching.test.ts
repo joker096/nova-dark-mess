@@ -173,7 +173,7 @@ describe('Request Batching & Compression', () => {
       const standardFetcher = vi.fn().mockResolvedValue({ quality: 'standard' });
       const lowQualityFetcher = vi.fn().mockResolvedValue({ quality: 'low' });
 
-      const result = await adaptiveFetch('/test', standardFetcher, { lowQualityFetcher });
+      const result = await adaptiveFetch<{ quality: string }>('/test', standardFetcher, { lowQualityFetcher });
       
       expect(lowQualityFetcher).toHaveBeenCalled();
       expect(standardFetcher).not.toHaveBeenCalled();
@@ -193,7 +193,7 @@ describe('Request Batching & Compression', () => {
       const standardFetcher = vi.fn().mockResolvedValue({ quality: 'standard' });
       const highQualityFetcher = vi.fn().mockResolvedValue({ quality: 'high' });
 
-      const result = await adaptiveFetch('/test', standardFetcher, { highQualityFetcher });
+      const result = await adaptiveFetch<{ quality: string }>('/test', standardFetcher, { highQualityFetcher });
       
       expect(highQualityFetcher).toHaveBeenCalled();
       expect(result.quality).toBe('high');
@@ -211,7 +211,7 @@ describe('Request Batching & Compression', () => {
 
       const standardFetcher = vi.fn().mockResolvedValue({ quality: 'standard' });
       
-      const result = await adaptiveFetch('/test', standardFetcher, {});
+      const result = await adaptiveFetch<{ quality: string }>('/test', standardFetcher, {});
       
       expect(standardFetcher).toHaveBeenCalled();
       expect(result.quality).toBe('standard');

@@ -1,8 +1,12 @@
 import React, { forwardRef, InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
 
-interface SecureInputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface SecureInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'autoComplete' | 'autoCorrect' | 'autoCapitalize' | 'spellCheck'> {
   /** Type of secure input */
   secureType?: 'pin' | 'password' | 'recovery' | 'numeric';
+  autoComplete?: React.InputHTMLAttributes<HTMLInputElement>['autoComplete'];
+  autoCorrect?: 'on' | 'off';
+  autoCapitalize?: 'on' | 'off' | 'none' | 'sentences' | 'words' | 'characters';
+  spellCheck?: boolean;
 }
 
 export const NovaSecureInput = forwardRef<HTMLInputElement, SecureInputProps>(
@@ -26,9 +30,13 @@ export const NovaSecureInput = forwardRef<HTMLInputElement, SecureInputProps>(
 
 NovaSecureInput.displayName = 'NovaSecureInput';
 
-interface SecureTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface SecureTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'autoComplete' | 'autoCorrect' | 'autoCapitalize' | 'spellCheck'> {
   /** Type of secure input */
   secureType?: 'recovery' | 'password';
+  autoComplete?: React.TextareaHTMLAttributes<HTMLTextAreaElement>['autoComplete'];
+  autoCorrect?: 'on' | 'off';
+  autoCapitalize?: 'on' | 'off' | 'none' | 'sentences' | 'words' | 'characters';
+  spellCheck?: boolean;
 }
 
 export const NovaSecureTextarea = forwardRef<HTMLTextAreaElement, SecureTextareaProps>(
@@ -59,9 +67,9 @@ function getSecureAttributes(type: SecureInputProps['secureType']): {
   enterKeyHint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
 } {
   const base = {
-    autoComplete: 'off',
-    autoCorrect: 'off',
-    autoCapitalize: 'off',
+    autoComplete: 'off' as HTMLInputElement['autocomplete'],
+    autoCorrect: 'off' as const,
+    autoCapitalize: 'off' as const,
     spellCheck: false,
   };
 
@@ -69,25 +77,25 @@ function getSecureAttributes(type: SecureInputProps['secureType']): {
     case 'pin':
       return {
         ...base,
-        inputMode: 'numeric',
-        enterKeyHint: 'done',
+        inputMode: 'numeric' as const,
+        enterKeyHint: 'done' as const,
       };
     case 'numeric':
       return {
         ...base,
-        inputMode: 'numeric',
+        inputMode: 'numeric' as const,
       };
     case 'recovery':
       return {
         ...base,
-        autoComplete: 'off',
+        autoComplete: 'off' as HTMLInputElement['autocomplete'],
       };
     case 'password':
     default:
       return {
         ...base,
-        autoComplete: 'new-password',
-        enterKeyHint: 'done',
+        autoComplete: 'new-password' as HTMLInputElement['autocomplete'],
+        enterKeyHint: 'done' as const,
       };
   }
 }
@@ -99,9 +107,9 @@ function getSecureTextareaAttributes(type: SecureTextareaProps['secureType']): {
   spellCheck: boolean;
 } {
   const base = {
-    autoComplete: 'off',
-    autoCorrect: 'off',
-    autoCapitalize: 'off',
+    autoComplete: 'off' as HTMLTextAreaElement['autocomplete'],
+    autoCorrect: 'off' as const,
+    autoCapitalize: 'off' as const,
     spellCheck: false,
   };
 
