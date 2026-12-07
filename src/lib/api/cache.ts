@@ -115,18 +115,17 @@ export async function cachedFetch<T>(
     const token = beginRequest(key);
     const promise = fetcher()
       .then((data) => {
+        // An invalidated request must not remove a newer request's entry.
+        if (inflight.get(key) === promise) inflight.delete(key);
         if (isCurrentRequest(key, generation, token)) {
           storeCacheEntry(key, { data, timestamp: Date.now() });
-          inflight.delete(key);
           activeRequests.delete(key);
         }
         return data;
       })
       .catch((err) => {
-        if (isCurrentRequest(key, generation, token)) {
-          inflight.delete(key);
-          activeRequests.delete(key);
-        }
+        if (inflight.get(key) === promise) inflight.delete(key);
+        if (isCurrentRequest(key, generation, token)) activeRequests.delete(key);
         throw err;
       });
 
