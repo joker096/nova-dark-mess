@@ -247,7 +247,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onThreadRootChange,
   onScrollToThreadMessage,
 }) => {
-  const timeoutHandlesRef = useRef<Set<ReturnType<typeof window.setTimeout>>>(new Set());
+  const timeoutHandlesRef = useRef<Set<number>>(new Set());
   const scheduleTimeout = useCallback((callback: () => void, delay: number) => {
     const handle = window.setTimeout(() => {
       timeoutHandlesRef.current.delete(handle);
@@ -256,7 +256,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     timeoutHandlesRef.current.add(handle);
     return handle;
   }, []);
-  const cancelScheduledTimeout = useCallback((handle: ReturnType<typeof window.setTimeout> | null | undefined) => {
+  const cancelScheduledTimeout = useCallback((handle: number | null | undefined) => {
     if (handle == null) return;
     window.clearTimeout(handle);
     timeoutHandlesRef.current.delete(handle);
@@ -315,7 +315,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     chatItem?.type === 'group' ? getGroupMembership(chatId) : null,
   );
   const [pinnedToast, setPinnedToast] = useState<string | null>(null);
-  const pinnedToastTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const pinnedToastTimerRef = useRef<number | null>(null);
   const joinRequestSentRef = useRef<string | null>(null);
   const triggerPinnedToast = useCallback((text: string) => {
     setPinnedToast(text);
@@ -1336,7 +1336,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const [currentPinIndex, setCurrentPinIndex] = useState(0);
   const [highlightedMsgId, setHighlightedMsgId] = useState<string | null>(null);
   const [deletedUndo, setDeletedUndo] = useState<{ message: ChatMessage; index: number } | null>(null);
-  const undoDeleteTimer = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const undoDeleteTimer = useRef<number | null>(null);
   const [activeHeaderTab, setActiveHeaderTab] = useState<'chat' | 'gallery'>('chat');
   const [isAttachmentMenuOpen, setIsAttachmentMenuOpen] = useState(false);
   const [disappearAfter, setDisappearAfter] = useState(0);
@@ -1381,7 +1381,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   // Scheduled Messages State
   const [scheduledMessages, setScheduledMessages] = useState<ScheduledMessageItem[]>([]);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
-  const sendLongPressTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const sendLongPressTimerRef = useRef<number | null>(null);
   const isSendLongPressTriggeredRef = useRef(false);
   const [isSendOptionsOpen, setIsSendOptionsOpen] = useState(false);
   const sendOptionsAnchorRef = useRef<HTMLElement | null>(null);
@@ -1418,7 +1418,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const isDraggingRef = useRef(false);
   const mainInputRef = useRef<HTMLInputElement>(null);
 
-const longPressTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+const longPressTimerRef = useRef<number | null>(null);
   const isLongPressFiredRef = useRef(false);
   const pointerStartPosRef = useRef<{ x: number; y: number } | null>(null);
   const longPressPosRef = useRef<{ x: number; y: number } | null>(null);
