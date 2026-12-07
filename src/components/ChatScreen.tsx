@@ -315,11 +315,16 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     chatItem?.type === 'group' ? getGroupMembership(chatId) : null,
   );
   const [pinnedToast, setPinnedToast] = useState<string | null>(null);
+  const pinnedToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const joinRequestSentRef = useRef<string | null>(null);
   const triggerPinnedToast = useCallback((text: string) => {
     setPinnedToast(text);
-    scheduleTimeout(() => setPinnedToast(null), 2200);
-  }, []);
+    if (pinnedToastTimerRef.current) cancelScheduledTimeout(pinnedToastTimerRef.current);
+    pinnedToastTimerRef.current = scheduleTimeout(() => {
+      pinnedToastTimerRef.current = null;
+      setPinnedToast(null);
+    }, 2200);
+  }, [cancelScheduledTimeout, scheduleTimeout]);
   const pendingJoinRequests = joinRequests.filter((request) => request.status === 'pending');
   const updateMembership = (status: GroupMembership) => {
     setGroupMembership(chatId, status);
@@ -1496,12 +1501,12 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Focus search input when search mode opens
   useEffect(() => {
-    if (isSearchOpen) {
-      scheduleTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 50);
-    }
-  }, [isSearchOpen]);
+    if (!isSearchOpen) return;
+    const timer = scheduleTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 50);
+    return () => cancelScheduledTimeout(timer);
+  }, [isSearchOpen, scheduleTimeout, cancelScheduledTimeout]);
 
   // Keep currentPinIndex within bounds when pinnedMessages changes
   useEffect(() => {
