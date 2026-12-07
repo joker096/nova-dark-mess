@@ -9,8 +9,9 @@
  *   3. The running WebView can actually acquire camera and microphone streams
  *      (this exercises Tauri's on_permission_request handler, not just the
  *      manifest).
- *   4. The app process survives the deep link and the media probe without a
- *      FATAL EXCEPTION, native crash or ANR in logcat.
+ *   4. A fresh identity can complete onboarding and open a conversation.
+ *   5. The user can return to the main chats list.
+ *   6. The app process survives onboarding, navigation and media probes.
  *
  * Usage:
  *   ANDROID_APK=path/to/app-debug.apk node scripts/android-e2e.mjs
@@ -339,6 +340,123 @@ async function main() {
     });
     writeFileSync('android-e2e-welcome.png', screenshot);
     log('captured first-launch Welcome screenshot');
+
+    const waitForTestId = (testId, label, timeoutMs = 30000) =>
+      waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid="${testId}"]'))`),
+        label,
+        timeoutMs,
+      );
+    const clickTestId = async (testId) => {
+      const clicked = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const button = document.querySelector('[data-testid="${testId}"]');
+          if (!button || button.disabled) return false;
+          button.click();
+          return true;
+        })()`,
+      );
+      if (!clicked) fail(`could not activate onboarding control ${testId}`);
+    };
+
+    // Exercise the real fresh-install path instead of stopping at the
+    // Welcome screen: nickname, recovery phrase confirmation, security,
+    // backup choice, account persistence, chat and chat-list navigation.
+    await clickTestId('onboarding-create');
+    await waitForTestId('onboarding-nickname', 'nickname step');
+    const nicknameFilled = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const input = document.querySelector('[data-testid="onboarding-name"]');
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        if (!input || !setter) return false;
+        setter.call(input, 'Android CI');
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      })()`,
+    );
+    if (!nicknameFilled) fail('could not enter the Android CI nickname');
+    await clickTestId('onboarding-nickname-continue');
+    await waitForTestId('onboarding-seed', 'recovery phrase step');
+    await clickTestId('onboarding-saved-phrase');
+
+    for (let round = 0; round < 3; round += 1) {
+      await waitFor(
+        async () => {
+          const currentRound = await cdpEvaluate(
+            targets.webSocketDebuggerUrl,
+            `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
+          );
+          return currentRound === String(round) ? currentRound : '';
+        },
+        `recovery phrase confirmation round ${round + 1}`,
+        30000,
+      );
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const clicked = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const panel = document.querySelector('[data-testid="onboarding-phrase-check"]');
+            if (!panel || panel.getAttribute('data-round') !== '${round}') return 'advanced';
+            const options = Array.from(panel.querySelectorAll('[data-testid="phrase-check-option"]'));
+            const option = options[${attempt}];
+            if (!option) return 'missing';
+            option.click();
+            return 'clicked';
+          })()`,
+        );
+        if (clicked === 'advanced' || clicked === 'missing') break;
+        await sleep(120);
+        const currentRound = await cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
+        );
+        if (currentRound !== String(round)) break;
+      }
+      const afterRound = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.querySelector('[data-testid="onboarding-phrase-check"]')?.getAttribute('data-round') ?? null`,
+      );
+      if (afterRound === String(round)) {
+        fail(`recovery phrase confirmation did not advance from round ${round + 1}`);
+      }
+    }
+
+    await waitForTestId('onboarding-security', 'security setup step');
+    await clickTestId('onboarding-security-skip');
+    await waitForTestId('onboarding-backup', 'encrypted backup setup step');
+    await clickTestId('onboarding-backup-skip');
+    await waitForTestId('onboarding-done', 'onboarding completion step');
+    await clickTestId('onboarding-start-messaging');
+    await waitForTestId('chat-screen', 'first conversation screen', 45000);
+    log('created a fresh local identity and opened the first conversation');
+    const chatScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    writeFileSync('android-e2e-chat.png', chatScreenshot);
+    log('captured first conversation screenshot');
+
+    const backToChats = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const button = document.querySelector('button[aria-label="Back to chats"]');
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!backToChats) fail('chat screen did not expose the mobile Back to chats action');
+    await waitForTestId('chats-screen', 'main chats list', 45000);
+    log('returned to the main chats list after onboarding');
+    const chatsScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    writeFileSync('android-e2e-chats.png', chatsScreenshot);
+    log('captured main chats list screenshot');
+    assertNoCrashes('onboarding and main chat UI');
+    assertProcessAlive(pid, 'onboarding and main chat UI');
 
     const probe = `(async () => {
         const results = {};

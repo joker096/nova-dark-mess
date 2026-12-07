@@ -104,6 +104,7 @@ describe('OnboardingWizard', () => {
     for (const icon of brandIcons) {
       expect(icon.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');
     }
+    expect(screen.getByTestId('onboarding-create')).toBeTruthy();
     expect(screen.getByText('onboarding.createOption')).toBeTruthy();
     expect(screen.getByText('onboarding.restoreOption')).toBeTruthy();
 

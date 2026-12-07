@@ -3667,6 +3667,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
         transform: edgeSwipeOffset > 0 ? `translateX(${edgeSwipeOffset}px)` : undefined,
         transition: isEdgeSwiping ? 'none' : 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
       }}
+      data-testid="chat-screen"
       className="nova-chat-surface flex flex-col h-full bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] relative overflow-hidden"
     >
       {/* Edge Swipe Back Gesture Indicator for One-Handed Operation */}

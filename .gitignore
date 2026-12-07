@@ -32,7 +32,7 @@ src-tauri/gen/
 node_modules
 
 # Ephemeral Android emulator screenshot evidence
-android-e2e-welcome.png
+android-e2e-*.png
 
 # Local Android signing configuration (never commit credentials)
 /keystore.properties

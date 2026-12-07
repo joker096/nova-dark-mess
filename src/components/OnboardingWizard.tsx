@@ -511,7 +511,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
-                <button type="button" disabled={!isInitialized} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
+                <button type="button" data-testid="onboarding-create" disabled={!isInitialized} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
                   <UserRound className="w-4 h-4" />
                   {t('onboarding.createOption')}
                 </button>
@@ -627,6 +627,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={inputCls}
                 maxLength={32}
                 aria-label={t('onboarding.nameLabel')}
+                data-testid="onboarding-name"
                 aria-invalid={nicknameTooShort}
                 aria-describedby="onboarding-nickname-hint onboarding-nickname-length-hint"
               />
@@ -651,6 +652,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               )}
               <button
                 type="button"
+                data-testid="onboarding-nickname-continue"
                 className={primaryBtn}
                 disabled={!normalizedNickname}
                 onClick={() => {
@@ -748,6 +750,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               )}
               <button
                 type="button"
+                data-testid="onboarding-saved-phrase"
                 className={primaryBtn}
                 onClick={() => {
                   setQuizRound(0);
@@ -898,7 +901,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 {t('onboarding.continue')}
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <button type="button" className={ghostBtn} onClick={skipSecurity}>
+              <button type="button" data-testid="onboarding-security-skip" className={ghostBtn} onClick={skipSecurity}>
                 {t('onboarding.skip')}
               </button>
             </div>
@@ -952,6 +955,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               </button>
               <button
                 type="button"
+                data-testid="onboarding-backup-skip"
                 className={ghostBtn}
                 onClick={() => {
                   setBackupPassphrase('');
@@ -997,7 +1001,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   {error}
                 </p>
               )}
-              <button type="button" className={primaryBtn} disabled={busy} onClick={finish}>
+              <button type="button" data-testid="onboarding-start-messaging" className={primaryBtn} disabled={busy} onClick={finish}>
                 {t('onboarding.startMessaging')}
               </button>
             </div>
