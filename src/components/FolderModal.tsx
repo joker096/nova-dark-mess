@@ -462,7 +462,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+            className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer motion-reduce:transition-none"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
