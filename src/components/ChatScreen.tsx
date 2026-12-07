@@ -93,6 +93,7 @@ import { MiniAppIframe } from './MiniAppIframe';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { MessageStatus } from './chat/MessageStatus';
+import { TextSelectionMenu } from './chat/TextSelectionMenu';
 import { MessageMedia } from './chat/MessageMedia';
 import { GroupMembersPanel } from './chat/GroupMembersPanel';
 import { MessageEditForm } from './chat/MessageEditForm';
@@ -1400,7 +1401,6 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     text: string;
     position: { x: number; y: number };
   } | null>(null);
-  const closeTextSelection = useCallback(() => setTextSelection(null), []);
 
   // Swipe-to-reply gesture states
   const [swipingMsgId, setSwipingMsgId] = useState<string | null>(null);
@@ -6169,47 +6169,19 @@ const longPressTimerRef = useRef<number | null>(null);
           document.body,
         )}
         {/* Mini App overlay (Phase B7) — opens on top of the chat when a `web_app` button is pressed. */}
-        {/* Text Selection Context Menu */}
-      {textSelection && (
-        <div
-          className="fixed inset-0 z-[80]"
-          onClick={closeTextSelection}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="fixed z-[85] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2 shadow-[var(--shadow-2)] animate-in zoom-in-95 fade-in duration-150"
-            style={{
-              top: textSelection.position.y - 60,
-              left: textSelection.position.x,
-              transform: 'translateX(-50%)',
+        {textSelection && (
+          <TextSelectionMenu
+            text={textSelection.text}
+            position={textSelection.position}
+            onClose={() => setTextSelection(null)}
+            onCopy={() => {
+              void navigator.clipboard.writeText(textSelection.text);
+              setTextSelection(null);
+              triggerPinnedToast('Copied');
             }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(textSelection.text);
-                closeTextSelection();
-                triggerPinnedToast('Copied');
-              }}
-              className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] rounded-lg cursor-pointer"
-            >
-              <Copy className="w-4 h-4" />
-              <span>Copy</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                closeTextSelection();
-                // Future: Add translate functionality
-              }}
-              className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] rounded-lg cursor-pointer"
-            >
-              <Languages className="w-4 h-4" />
-              <span>Translate</span>
-            </button>
-          </div>
-        </div>
-      )}
+            onTranslate={() => setTextSelection(null)}
+          />
+        )}
 
       {/* Mini App overlay (Phase B7) — opens on top of the chat when a `web_app` button is pressed. */}
       {openMiniApp && (
