@@ -17,7 +17,7 @@ export function TextSelectionMenu({
   return (
     <div className="fixed inset-0 z-[80]" onClick={onClose}>
       <div
-        role="menu"
+        role="group"
         aria-label="Text selection actions"
         onClick={(event) => event.stopPropagation()}
         className="fixed z-[85] bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-xl p-2 shadow-[var(--shadow-2)] animate-in zoom-in-95 fade-in duration-150"
