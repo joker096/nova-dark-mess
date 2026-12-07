@@ -64,6 +64,16 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.queryByText('chats.unreadCount')).toBeNull();
   });
 
+  it('keeps the account nickname flexible on narrow screens', () => {
+    renderChats();
+
+    const nickname = screen.getByTestId('chats-account-nickname');
+    expect(nickname.parentElement?.className).toContain('flex-1');
+    expect(nickname.className).toContain('max-w-[min(44vw,12rem)]');
+    const firstAction = screen.getByTestId('chats-header-actions').querySelector('button');
+    expect(firstAction?.className).toContain('w-8 h-8');
+  });
+
   it('clears a chat unread badge when that conversation is opened', () => {
     const onSelectChat = vi.fn();
     renderChats({ onSelectChat });
