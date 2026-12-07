@@ -64,6 +64,7 @@ import { searchGlobal } from '../lib/search/globalSearch';
 import { useLanguage } from '../context/LanguageContext';
 import { muteContact, getNotificationPrefs } from '../lib/notifications/notificationPrefs';
 import { CHAT_READ_EVENT, loadReadChats, markChatRead } from '../lib/messaging/unread';
+import { NovaChannelGlyph, NovaChatGlyph, NovaFoldersGlyph, NovaSettingsGlyph } from '../lib/ui/NovaTabIcons';
 
 interface ChatsScreenProps {
   onSelectChat: (chatId: string) => void;
@@ -555,21 +556,21 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     {
       key: 'chats',
       label: t('chats.title'),
-      icon: MessageSquare,
+      icon: NovaChatGlyph,
       active: activeNavTab === 'chats',
       onClick: () => setActiveFolderId('all'),
     },
     {
       key: 'channel',
       label: t('channels'),
-      icon: Megaphone,
+      icon: NovaChannelGlyph,
       active: activeNavTab === 'channel',
       onClick: () => onOpenChannel?.(),
     },
     {
       key: 'folders',
       label: t('folders'),
-      icon: Folder,
+      icon: NovaFoldersGlyph,
       active: activeNavTab === 'folders',
       onClick: onOpenFolders
         ? onOpenFolders
@@ -581,7 +582,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     {
       key: 'settings',
       label: t('settings.title'),
-      icon: Settings,
+      icon: NovaSettingsGlyph,
       active: activeNavTab === 'settings',
       onClick: onOpenSettings,
     },
