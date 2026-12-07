@@ -830,14 +830,7 @@ async function main() {
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
     await clickTestId('chats-mobile-nav-folders');
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
-      ),
-      'Folders dialog after mobile navigation tap',
-      10000,
-    );
+    await waitForVisibleTestId('folder-modal-dialog', 'visible Folders dialog after mobile navigation tap', 10000);
     await captureScreen('android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -853,14 +846,7 @@ async function main() {
     );
 
     await clickTestId('chats-mobile-nav-settings');
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
-      ),
-      'Settings dialog after mobile navigation tap',
-      30000,
-    );
+    await waitForVisibleTestId('settings-modal-dialog', 'visible Settings dialog after mobile navigation tap', 30000);
     await captureScreen('android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
