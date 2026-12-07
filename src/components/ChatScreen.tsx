@@ -3467,7 +3467,7 @@ const longPressTimerRef = useRef<number | null>(null);
       urls.add(item.url);
     });
     return urls.size;
-  }, [messages]);
+  }, [messages, profile.sharedMedia]);
 
   const handleJumpFromGallery = (msgId: string) => {
     setActiveHeaderTab('chat');
