@@ -26,7 +26,8 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         aria-selected={activeTab === tab.key}
         aria-label={tab.label}
         onClick={() => onTabChange(tab.key)}
-        className={`flex flex-col items-center gap-1 px-3 py-2.5 min-w-[60px] transition-all duration-200 cursor-pointer ${
+        title={tab.label}
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
           activeTab === tab.key
             ? 'text-[var(--c-primary)]'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -48,9 +49,6 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
               {typeof tab.badge === 'number' && tab.badge > 99 ? '99+' : tab.badge}
             </span>
           )}
-        </span>
-        <span className="text-[12px] font-medium leading-tight whitespace-nowrap">
-          {tab.label}
         </span>
       </button>
     )), [tabs, activeTab]);
