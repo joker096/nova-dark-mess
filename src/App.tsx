@@ -1034,14 +1034,14 @@ export default function App() {
   // identity and lock state have finished initializing.
   if (!isInitialized) return <ScreenFallback />;
 
-  if (dbAvailable === false) {
+  if (secureStorage === false) {
     return (
       <main
-        data-testid="encrypted-storage-unavailable"
+        data-testid="secure-storage-unavailable"
         className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
       >
         <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
-          <h1 className="text-xl font-bold">{t('settings.encryptedStorageUnavailable')}</h1>
+          <h1 className="text-xl font-bold">{t('settings.secureStorageUnavailable')}</h1>
           <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
           <button
             type="button"
@@ -1055,14 +1055,14 @@ export default function App() {
     );
   }
 
-  if (secureStorage === false) {
+  if (dbAvailable === false) {
     return (
       <main
-        data-testid="secure-storage-unavailable"
+        data-testid="encrypted-storage-unavailable"
         className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
       >
         <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
-          <h1 className="text-xl font-bold">{t('settings.secureStorageUnavailable')}</h1>
+          <h1 className="text-xl font-bold">{t('settings.encryptedStorageUnavailable')}</h1>
           <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
           <button
             type="button"

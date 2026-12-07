@@ -590,7 +590,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
                 </div>
               )}
-              {isInitialized && dbAvailable === false && (
+              {isInitialized && secureStorage !== false && dbAvailable === false && (
                 <div data-testid="onboarding-encrypted-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-[11px] leading-relaxed text-amber-200">
                   <div className="font-semibold">{t('settings.encryptedStorageUnavailable')}</div>
                   <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
