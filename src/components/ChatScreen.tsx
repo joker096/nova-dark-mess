@@ -95,6 +95,7 @@ import { ChatHeader } from './chat/ChatHeader';
 import { MessageStatus } from './chat/MessageStatus';
 import { MessageMedia } from './chat/MessageMedia';
 import { GroupMembersPanel } from './chat/GroupMembersPanel';
+import { MessageEditForm } from './chat/MessageEditForm';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
@@ -4618,44 +4619,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           </div>
                         )}
                         {editingMsgId === msg.id ? (
-                          <div className="flex w-full min-w-0 max-w-full flex-col gap-2">
-                            <textarea
-                              rows={Math.min(4, Math.max(1, editingText.split('\n').length))}
-                              value={editingText}
-                              onChange={(e) => setEditingText(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                  e.preventDefault();
-                                  handleSaveEdit();
-                                }
-                                if (e.key === 'Escape') handleCancelEdit();
-                              }}
-                              className="w-full min-w-0 resize-none break-words rounded-lg bg-black/25 px-2 py-1.5 text-[14px] leading-relaxed text-[var(--nova-text-primary)] outline-none focus:outline-none focus:ring-0"
-                              autoFocus
-                            />
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleSaveEdit();
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-strong)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-primary)] text-[11px] font-semibold transition active:scale-95"
-                              >
-                                {t('common.save')}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleCancelEdit();
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-medium)] hover:bg-[var(--nova-overlay-strong)] text-[var(--nova-text-secondary)] text-[11px] font-semibold transition active:scale-95"
-                              >
-                                {t('common.cancel')}
-                              </button>
-                            </div>
-                          </div>
+<MessageEditForm value={editingText} translate={t} onChange={setEditingText} onSave={handleSaveEdit} onCancel={handleCancelEdit} />
                         ) : (
                           <div
                             className="min-w-0 max-w-full break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 select-text"
