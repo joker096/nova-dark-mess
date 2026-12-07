@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 }));
 const securityMocks = vi.hoisted(() => ({
   isInitialized: true,
+  secureStorage: true,
   identity: { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' },
   restoreIdentityFromMnemonic: vi.fn(async () => undefined),
   setPin: vi.fn(async () => undefined),
@@ -83,6 +84,7 @@ const advanceToBackup = () => {
 describe('OnboardingWizard', () => {
   beforeEach(() => {
     localStorage.clear();
+    securityMocks.secureStorage = true;
     mocks.updateAccount.mockReset();
     securityMocks.restoreIdentityFromMnemonic.mockReset().mockResolvedValue(undefined);
     securityMocks.setPin.mockReset().mockResolvedValue(undefined);
@@ -111,6 +113,22 @@ describe('OnboardingWizard', () => {
     fireEvent.click(screen.getByRole('button', { name: /English/ }));
     expect(screen.getByTestId('onboarding-language')).toBeTruthy();
     expect(screen.getByText('Русский')).toBeTruthy();
+  });
+
+  it('blocks account creation and restore when the native secure store is unavailable', () => {
+    securityMocks.secureStorage = false;
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    expect(screen.getByTestId('onboarding-secure-storage-unavailable')).toBeTruthy();
+    expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(screen.getByTestId('onboarding-create'));
+    fireEvent.click(screen.getByRole('button', { name: 'onboarding.restoreOption' }));
+
+    expect(screen.getByTestId('onboarding-welcome')).toBeTruthy();
+    expect(screen.queryByTestId('onboarding-nickname')).toBeNull();
+    expect(screen.queryByTestId('onboarding-choice')).toBeNull();
   });
 
   it('blocks short nicknames inline and never offers a fake payment', () => {

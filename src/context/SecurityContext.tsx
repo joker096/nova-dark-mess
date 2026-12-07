@@ -26,7 +26,6 @@ import {
 } from '../lib/storage/backup';
 import {
   clearStoredIdentity,
-  hasStoredIdentityRecord,
   loadStoredIdentity,
   saveStoredIdentity,
 } from '../lib/storage/identityStore';
@@ -371,17 +370,14 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
 
       let currentIdentity: UserIdentity;
-      try {
-        currentIdentity = (await loadStoredIdentity()) ?? (await createAnonymousIdentity());
-        // Never silently mint a *new* identity when the seed cannot be read:
-        // that is the only copy of the user's key and the recovery phrase would
-        // stop matching. Keep it in memory for this session instead.
-        if (!(await hasStoredIdentityRecord())) {
-          await saveStoredIdentity(currentIdentity).catch(() => undefined);
-        }
-      } catch {
+      const storedIdentity = await loadStoredIdentity();
+      if (storedIdentity) {
+        currentIdentity = storedIdentity;
+      } else {
         currentIdentity = await createAnonymousIdentity();
-        await saveStoredIdentity(currentIdentity).catch(() => undefined);
+        // A new identity is usable only after its encrypted record is actually
+        // persisted with the native device key. Failure must stop onboarding.
+        await saveStoredIdentity(currentIdentity);
       }
 
       try {
@@ -448,8 +444,16 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
         setIsInitialized(true);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (cancelled) return;
+        console.error(
+          'Secure identity initialization failed; onboarding is blocked to protect existing key material:',
+          error,
+        );
+        insecureStorageRef.current = true;
+        setSecureStorageState(false);
+        dbUnavailableRef.current = true;
+        setDbAvailableState(false);
         setIsInitialized(true);
       });
 

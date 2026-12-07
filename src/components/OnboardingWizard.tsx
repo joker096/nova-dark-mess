@@ -94,6 +94,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const {
     identity,
     isInitialized,
+    secureStorage,
     restoreIdentityFromMnemonic,
     setPin,
     setPinLength,
@@ -200,8 +201,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     }
   };
 
+  const canStartOnboarding = isInitialized && secureStorage !== false;
+
   const startCreate = () => {
-    if (!isInitialized) return;
+    if (!canStartOnboarding) return;
     setPath('create');
     setRestoreMethod('phrase');
     setError('');
@@ -209,7 +212,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const startRestore = () => {
-    if (!isInitialized) return;
+    if (!canStartOnboarding) return;
     setPath('restore');
     setError('');
     setStep('choice');
@@ -225,6 +228,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const finish = async () => {
+    if (secureStorage === false) {
+      setError(t('settings.secureStorageUnavailableHint'));
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -548,13 +555,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
-                <button type="button" data-testid="onboarding-create" disabled={!isInitialized} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
+                <button type="button" data-testid="onboarding-create" disabled={!canStartOnboarding} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
                   <UserRound className="w-4 h-4" />
                   {t('onboarding.createOption')}
                 </button>
                 <button
                   type="button"
-                  disabled={!isInitialized}
+                  disabled={!canStartOnboarding}
                   className="w-full min-h-12 py-3 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-white/80 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait"
                   onClick={startRestore}
                 >
@@ -566,6 +573,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <p role="status" aria-live="polite" className="text-[11px] text-white/45">
                   {t('common.loading')}
                 </p>
+              )}
+              {isInitialized && secureStorage === false && (
+                <div data-testid="onboarding-secure-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-[11px] leading-relaxed text-amber-200">
+                  <div className="font-semibold">{t('settings.secureStorageUnavailable')}</div>
+                  <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
+                </div>
               )}
               <p className="text-[12px] leading-relaxed text-white/55">
                 {t('settings.lockLocalNote')}
