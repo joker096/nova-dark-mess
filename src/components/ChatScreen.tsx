@@ -41,7 +41,6 @@ import {
   Pencil,
   Trash2,
   Users,
-  UserMinus,
   ShieldCheck,
   VolumeX,
   Bell,
