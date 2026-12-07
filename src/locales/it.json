@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "Sposta il pulsante a sinistra (mano sinistra)",
     "fabMoveRight": "Sposta il pulsante a destra (mano destra)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Nessuna conversazione in questa cartella",
+    "folderEmptySubtitle": "Sposta qui una chat o avvia una nuova conversazione.",
+    "manageFolderChats": "Gestisci le chat della cartella"
   },
   "channels": "Canali",
   "common": {

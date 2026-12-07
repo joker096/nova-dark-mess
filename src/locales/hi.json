@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "बटन बाईं ओर ले जाएँ (बायाँ हाथ)",
     "fabMoveRight": "बटन दाईं ओर ले जाएँ (दायाँ हाथ)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "इस फ़ोल्डर में कोई बातचीत नहीं है",
+    "folderEmptySubtitle": "यहाँ कोई चैट ले जाएँ या नई बातचीत शुरू करें।",
+    "manageFolderChats": "फ़ोल्डर चैट प्रबंधित करें"
   },
   "channels": "चैनल",
   "common": {

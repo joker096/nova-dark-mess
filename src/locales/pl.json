@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "Przenieś przycisk w lewo (lewa ręka)",
     "fabMoveRight": "Przenieś przycisk w prawo (prawa ręka)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Brak rozmów w tym folderze",
+    "folderEmptySubtitle": "Przenieś tu czat lub rozpocznij nową rozmowę.",
+    "manageFolderChats": "Zarządzaj czatami folderu"
   },
   "channels": "Kanały",
   "common": {

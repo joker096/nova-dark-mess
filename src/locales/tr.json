@@ -1206,7 +1206,10 @@
     "fabMoveLeft": "Düğmeyi sola taşı (sol el)",
     "fabMoveRight": "Düğmeyi sağa taşı (sağ el)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Bu klasörde henüz sohbet yok",
+    "folderEmptySubtitle": "Buraya bir sohbet taşıyın veya yeni bir sohbet başlatın.",
+    "manageFolderChats": "Klasör sohbetlerini yönet"
   },
   "common": {
     "unlockWithBiometric": "Parmak iziyle aç",

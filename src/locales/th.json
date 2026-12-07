@@ -1206,7 +1206,10 @@
     "fabMoveLeft": "ย้ายปุ่มไปทางซ้าย (มือซ้าย)",
     "fabMoveRight": "ย้ายปุ่มไปทางขวา (มือขวา)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "ยังไม่มีบทสนทนาในโฟลเดอร์นี้",
+    "folderEmptySubtitle": "ย้ายแชตมาที่นี่หรือเริ่มบทสนทนาใหม่",
+    "manageFolderChats": "จัดการแชตในโฟลเดอร์"
   },
   "common": {
     "unlockWithBiometric": "ปลดล็อกด้วยลายนิ้วมือ",

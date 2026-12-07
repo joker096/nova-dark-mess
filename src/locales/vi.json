@@ -1206,7 +1206,10 @@
     "fabMoveLeft": "Di chuyển nút sang trái (tay trái)",
     "fabMoveRight": "Di chuyển nút sang phải (tay phải)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Chưa có cuộc trò chuyện nào trong thư mục này",
+    "folderEmptySubtitle": "Chuyển một cuộc trò chuyện vào đây hoặc bắt đầu cuộc trò chuyện mới.",
+    "manageFolderChats": "Quản lý cuộc trò chuyện trong thư mục"
   },
   "common": {
     "unlockWithBiometric": "Mở khóa bằng vân tay",

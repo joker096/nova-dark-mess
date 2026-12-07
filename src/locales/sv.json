@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "Flytta knappen till vänster (vänster hand)",
     "fabMoveRight": "Flytta knappen till höger (höger hand)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Inga konversationer i den här mappen",
+    "folderEmptySubtitle": "Flytta en chatt hit eller starta en ny konversation.",
+    "manageFolderChats": "Hantera mappens chattar"
   },
   "channels": "Kanaler",
   "common": {

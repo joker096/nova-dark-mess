@@ -1218,7 +1218,10 @@
     "fabMoveLeft": "نقل الزر إلى اليسار (اليد اليسرى)",
     "fabMoveRight": "نقل الزر إلى اليمين (اليد اليمنى)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "لا توجد محادثات في هذا المجلد",
+    "folderEmptySubtitle": "انقل محادثة إلى هنا أو ابدأ محادثة جديدة.",
+    "manageFolderChats": "إدارة محادثات المجلد"
   },
   "common": {
     "unlockWithBiometric": "فتح ببصمة الإصبع",

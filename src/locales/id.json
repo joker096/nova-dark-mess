@@ -1206,7 +1206,10 @@
     "fabMoveLeft": "Pindahkan tombol ke kiri (tangan kiri)",
     "fabMoveRight": "Pindahkan tombol ke kanan (tangan kanan)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Belum ada percakapan di folder ini",
+    "folderEmptySubtitle": "Pindahkan chat ke sini atau mulai percakapan baru.",
+    "manageFolderChats": "Kelola chat folder"
   },
   "common": {
     "unlockWithBiometric": "Buka dengan sidik jari",

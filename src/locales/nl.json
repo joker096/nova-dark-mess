@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "Knop naar links verplaatsen (linkerhand)",
     "fabMoveRight": "Knop naar rechts verplaatsen (rechterhand)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Geen gesprekken in deze map",
+    "folderEmptySubtitle": "Verplaats een chat hierheen of start een nieuw gesprek.",
+    "manageFolderChats": "Mapgesprekken beheren"
   },
   "channels": "Kanalen",
   "common": {

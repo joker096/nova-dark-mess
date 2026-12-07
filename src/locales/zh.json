@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "将按钮移到左侧（左手）",
     "fabMoveRight": "将按钮移到右侧（右手）",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "此文件夹中没有对话",
+    "folderEmptySubtitle": "将聊天移到此处，或开始新对话。",
+    "manageFolderChats": "管理文件夹聊天"
   },
   "channels": "渠道",
   "common": {

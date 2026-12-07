@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "버튼을 왼쪽으로 이동(왼손)",
     "fabMoveRight": "버튼을 오른쪽으로 이동(오른손)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "이 폴더에 대화가 없습니다",
+    "folderEmptySubtitle": "채팅을 여기로 옮기거나 새 대화를 시작하세요.",
+    "manageFolderChats": "폴더 채팅 관리"
   },
   "channels": "채널",
   "common": {

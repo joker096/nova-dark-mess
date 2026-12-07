@@ -1209,7 +1209,10 @@
     "fabMoveLeft": "Mover el botón a la izquierda (mano izquierda)",
     "fabMoveRight": "Mover el botón a la derecha (mano derecha)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "No hay conversaciones en esta carpeta",
+    "folderEmptySubtitle": "Mueve un chat aquí o inicia una nueva conversación.",
+    "manageFolderChats": "Administrar chats de la carpeta"
   },
   "common": {
     "unlockWithBiometric": "Desbloquear con huella",

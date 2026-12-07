@@ -1205,7 +1205,10 @@
     "fabMoveLeft": "ボタンを左へ移動（左手）",
     "fabMoveRight": "ボタンを右へ移動（右手）",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "このフォルダーには会話がありません",
+    "folderEmptySubtitle": "チャットをここに移動するか、新しい会話を始めてください。",
+    "manageFolderChats": "フォルダー内のチャットを管理"
   },
   "channels": "チャンネル",
   "common": {

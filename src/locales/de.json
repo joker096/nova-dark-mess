@@ -1206,7 +1206,10 @@
     "fabMoveLeft": "Schaltfläche nach links verschieben (linke Hand)",
     "fabMoveRight": "Schaltfläche nach rechts verschieben (rechte Hand)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "Keine Unterhaltungen in diesem Ordner",
+    "folderEmptySubtitle": "Verschiebe einen Chat hierher oder beginne eine neue Unterhaltung.",
+    "manageFolderChats": "Ordner-Chats verwalten"
   },
   "common": {
     "unlockWithBiometric": "Mit Fingerabdruck entsperren",

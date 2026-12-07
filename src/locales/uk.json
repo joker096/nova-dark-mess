@@ -1213,7 +1213,10 @@
     "fabMoveLeft": "Перенести кнопку вліво (ліва рука)",
     "fabMoveRight": "Перенести кнопку вправо (права рука)",
     "swipeHint": "Swipe a chat left to pin, archive, mute or delete",
-    "swipeHintDismiss": "Got it"
+    "swipeHintDismiss": "Got it",
+    "folderEmpty": "У цій папці поки немає чатів",
+    "folderEmptySubtitle": "Перемістіть сюди чат або почніть нову розмову.",
+    "manageFolderChats": "Керувати чатами папки"
   },
   "channels": "Канали",
   "common": {
