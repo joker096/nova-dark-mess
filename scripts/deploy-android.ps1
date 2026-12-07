@@ -29,7 +29,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($Version -notmatch '^\d+\.\d+\.\d+
+if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+  throw "Version must use semantic x.y.z format; received '$Version'."
+}
+$ROOT = Resolve-Path (Join-Path $PSScriptRoot '..')
+$PACKAGE_JSON = Join-Path $ROOT 'package.json'
+$TAURI_CONF = Join-Path $ROOT 'src-tauri\tauri.conf.json'
 $CARGO_TOML = Join-Path $ROOT 'src-tauri\Cargo.toml'
 $RELEASE_NOTES = Join-Path $ROOT 'RELEASE_NOTES.md'
 $ANDROID_DIR = Join-Path $ROOT 'src-tauri\gen\android'
