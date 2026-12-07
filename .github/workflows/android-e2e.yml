@@ -6,10 +6,15 @@ on:
     paths:
       - '.github/workflows/android-e2e.yml'
       - 'scripts/android-e2e.mjs'
+      - 'scripts/deploy-android.ps1'
+      - 'scripts/copy-android-bundle.mjs'
+      - 'scripts/bump-android-version.mjs'
+      - '.github/workflows/android.yml'
+      - 'src/**'
       - 'src-tauri/**'
-      - 'src/lib/network/**'
-      - 'src/lib/p2p/mediaCall.ts'
-      - 'src/components/ProfileScreen.tsx'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
 
 
 concurrency:
