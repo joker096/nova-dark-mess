@@ -46,7 +46,8 @@ jobs:
       - name: Install Android SDK
         shell: pwsh
         run: |
-          $sdkRoot = "$env:LOCALAPPDATA\Android\Sdk"
+          $sdkRoot = $env:ANDROID_HOME
+          if (-not $sdkRoot) { $sdkRoot = "$env:LOCALAPPDATA\Android\Sdk" }
           New-Item -ItemType Directory -Force -Path $sdkRoot | Out-Null
           $env:ANDROID_HOME = $sdkRoot
           $env:ANDROID_SDK_ROOT = $sdkRoot
