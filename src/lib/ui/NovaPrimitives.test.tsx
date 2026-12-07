@@ -32,6 +32,30 @@ describe('NovaIconButton', () => {
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
+  it('keeps a 44px minimum touch target for every visual size', () => {
+    const { rerender } = render(<NovaIconButton label="Small" icon={<svg />} size={32} />);
+    const button = screen.getByRole('button', { name: 'Small' });
+    expect(button.className).toContain('min-w-[44px]');
+    expect(button.className).toContain('min-h-[44px]');
+    rerender(<NovaIconButton label="Medium" icon={<svg />} size={36} />);
+    expect(screen.getByRole('button', { name: 'Medium' }).className).toContain('min-w-[44px]');
+    rerender(<NovaIconButton label="Large" icon={<svg />} size={44} />);
+    expect(screen.getByRole('button', { name: 'Large' }).className).toContain('min-h-[44px]');
+  });
+
+  it('does not let active state override the primary variant', () => {
+    render(<NovaIconButton label="Send" icon={<svg />} variant="primary" active />);
+    const button = screen.getByRole('button', { name: 'Send' });
+    expect(button.className).toContain('bg-[var(--nova-accent-color)]');
+    expect(button.className).not.toContain('bg-[var(--bg-surface-2)]');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('announces its busy state while loading', () => {
+    render(<NovaIconButton label="Saving" icon={<svg />} loading />);
+    expect(screen.getByRole('button', { name: 'Saving' })).toHaveAttribute('aria-busy', 'true');
+  });
+
 });
 
 describe('NovaTooltip', () => {
