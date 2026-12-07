@@ -84,6 +84,9 @@ export default defineConfig(({ mode, command }) => {
       cspPlugin(prodCsp, devCsp),
       // Service Worker for offline caching and faster loads (production only)
       isBuild && VitePWA({
+        // Registration is performed explicitly in src/main.tsx for web only;
+        // prevent plugin HTML injection from registering a worker in Tauri.
+        injectRegister: null,
         registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'robots.txt'],
         manifest: {
