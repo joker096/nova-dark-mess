@@ -31,7 +31,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         disabled={tab.disabled}
         onClick={() => onTabChange(tab.key)}
         title={tab.label}
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
+        className={`flex h-12 min-w-0 flex-1 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
           selectedTabIndex === index
             ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04]'
