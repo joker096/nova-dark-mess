@@ -1005,6 +1005,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
               onClick={onBack}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)]/80 text-[var(--nova-text-primary)] transition active:scale-95 lg:hidden"
               aria-label={t('common.back')}
+              data-testid="channel-back-button"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
