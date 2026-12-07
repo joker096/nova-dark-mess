@@ -826,7 +826,56 @@ async function main() {
     );
     if (!channelBackClicked) fail('Channels screen did not expose an accessible Back button');
     await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
-    log('mobile Chats tab is repeatable and Channels navigation returns to Chats without a stuck screen');
+    // Exercise Folders and Settings as modal destinations too. Each tap must
+    // open a real accessible dialog, and Escape must close it without trapping
+    // the app behind an overlay.
+    await clickTestId('chats-mobile-nav-folders');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
+      ),
+      'Folders dialog after mobile navigation tap',
+      10000,
+    );
+    await captureScreen('android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!document.querySelector('[role="dialog"][aria-modal="true"]')`,
+      ),
+      'Folders dialog dismissal with Escape',
+      10000,
+    );
+
+    await clickTestId('chats-mobile-nav-settings');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
+      ),
+      'Settings dialog after mobile navigation tap',
+      10000,
+    );
+    await captureScreen('android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
+    );
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `!document.querySelector('[role="dialog"][aria-modal="true"]')`,
+      ),
+      'Settings dialog dismissal with Escape',
+      10000,
+    );
+    await waitForVisibleTestId('chats-screen', 'Chats screen after closing mobile navigation dialogs', 10000);
+    log('all four mobile navigation destinations open correctly; repeated Chats activation is idempotent; Channels returns; Folders and Settings dialogs close cleanly with Escape');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
