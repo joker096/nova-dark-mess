@@ -21,11 +21,11 @@ describe('AppIcon visual snapshot', () => {
     expect(svg).toHaveAttribute('width', '24');
     expect(svg).toHaveAttribute('height', '24');
     expect(svg).toHaveAttribute('role', 'img');
-    expect(svg).toHaveAttribute('aria-label', 'BlaBla icon');
+    expect(svg).toHaveAttribute('aria-label', 'Nova icon');
     const paths = container.querySelectorAll('path');
     expect(paths[0]).toHaveAttribute('fill', '#000000');
     expect(paths[1]).toHaveAttribute('fill', '#FF0000');
-    expect(svg.querySelector('title')?.textContent).toBe('BlaBla');
+    expect(svg.querySelector('title')?.textContent).toBe('Nova');
   });
 
   it('renders light variant svg with white primary and FF3B30 accent', () => {
