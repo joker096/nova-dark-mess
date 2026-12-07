@@ -1857,81 +1857,93 @@ onClick={() => {
       {/* New Conversation Modal */}
       {newChatModalOpen && (
         <div
-          onClick={() => setNewChatModalOpen(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+          onClick={closeNewChatModal}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in"
         >
           <div
-            onClick={(e) => e.stopPropagation()}
             ref={newChatDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="new-conversation-title"
             tabIndex={-1}
-            className="bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] rounded-3xl p-5 max-w-xs w-full shadow-2xl space-y-4 outline-none"
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-xs space-y-4 rounded-3xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] p-5 shadow-2xl outline-none"
           >
-            <h3 id="new-conversation-title" className="font-bold text-base text-[var(--nova-text-primary)]">{t('chat.newConversation')}</h3>
+            <h3
+              id="new-conversation-title"
+              className="text-base font-bold text-[var(--nova-text-primary)]"
+            >
+              {t('chat.newConversation')}
+            </h3>
+
             {onOpenAnonymous && (
               <button
                 type="button"
                 onClick={() => {
-                  setNewChatModalOpen(false);
+                  closeNewChatModal();
                   onOpenAnonymous();
                 }}
-                className="w-full rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 p-3 text-left transition hover:bg-[var(--nova-accent-color)]/20"
                 aria-label={t('contact.shareTitle')}
               >
-                <span className="flex items-center gap-2.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
-                    <UserRound className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <span className="block text-xs font-semibold text-[var(--nova-text-primary)]">{t('contact.shareTitle')}</span>
-                  </span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/20 text-[var(--nova-accent-color)]">
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-sm font-semibold text-[var(--nova-text-primary)]">
+                  {t('contact.shareTitle')}
                 </span>
               </button>
             )}
+
             <div className="space-y-2">
-              <button
-              onClick={() => {
-                setNewChatModalOpen(false);
-                setGroupModalExisting(null);
-                setGroupModalOpen(true);
-              }}
-              className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
-              aria-label={t('chats.newGroup')}
-            >
-              <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
-                <Users className="w-3.5 h-3.5" />
-              </div>
-              <span>{t('chats.newGroup')}</span>
-              </button>
               <button
                 type="button"
                 onClick={() => {
-                  setNewChatModalOpen(false);
+                  closeNewChatModal();
+                  setGroupModalExisting(null);
+                  setGroupModalOpen(true);
+                }}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
+                aria-label={t('chats.newGroup')}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span>{t('chats.newGroup')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  closeNewChatModal();
                   document.getElementById('vcf-file-input')?.click();
-              }}
-                className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
+                }}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl bg-[var(--nova-surface-high)] p-3 text-left text-sm font-semibold text-[var(--nova-text-primary)] transition hover:bg-[var(--nova-overlay-medium)]"
                 aria-label={`${t('common.contacts')} (VCF)`}
-            >
-                <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
-                  <Cloud className="w-3.5 h-3.5" />
-                </div>
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]">
+                  <Cloud className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <span>{t('common.contacts')} (VCF)</span>
               </button>
+            </div>
+
             <input
               id="vcf-file-input"
               type="file"
               accept=".vcf"
               className="hidden"
-              onChange={(e) => {
-                const file = e.target?.files?.[0];
+              onChange={(event) => {
+                const file = event.target.files?.[0];
                 if (file) handleImportVCF(file);
+                event.target.value = '';
               }}
             />
+
             <button
-              onClick={() => setNewChatModalOpen(false)}
-              className="w-full py-2 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] font-semibold text-xs rounded-xl transition"
+              type="button"
+              onClick={closeNewChatModal}
+              className="min-h-11 w-full rounded-xl bg-[var(--nova-overlay-weak)] py-2 text-sm font-semibold text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)]"
               aria-label={t('common.cancel')}
             >
               {t('common.cancel')}
