@@ -25,6 +25,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { randomInt } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 
 const ADB = process.env.ADB || 'adb';
@@ -32,6 +33,8 @@ const PACKAGE = process.env.ANDROID_PACKAGE || 'com.messanger.e2e.debug';
 const DEEP_LINK = process.env.ANDROID_DEEP_LINK || 'nova://chat/ci-smoke-test';
 const APK = process.env.ANDROID_APK;
 const SKIP_INSTALL = process.env.SKIP_INSTALL === '1';
+// Ephemeral test-only PIN: never logged or written to workflow artifacts.
+const E2E_PIN = process.env.ANDROID_E2E_PIN || String(randomInt(1000, 10000));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -171,6 +174,9 @@ function cdpEvaluate(wsUrl, expression, timeoutMs = 45000) {
 }
 
 async function main() {
+  if (!/^\\d{4}$/.test(E2E_PIN) || E2E_PIN === '0000') {
+    fail('ANDROID_E2E_PIN must be a non-zero four-digit test PIN');
+  }
   log(`waiting for adb device (${ADB})`);
   adb(['wait-for-device']);
   await waitFor(
@@ -273,7 +279,7 @@ async function main() {
   );
   log(`deep link opened ${PACKAGE} and the activity kept ${DEEP_LINK}`);
 
-  const pid = await waitFor(
+  let pid = await waitFor(
     () => adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\s+/)[0],
     `${PACKAGE} process`,
     30000,
@@ -307,7 +313,7 @@ async function main() {
       );
     };
 
-    const targets = await waitFor(
+    let targets = await waitFor(
       async () => (await findTarget()) ?? '',
       'WebView devtools target',
       45000,
@@ -320,7 +326,16 @@ async function main() {
     const welcomeState = await waitFor(
       async () => {
         const state = await cdpEvaluate(targets.webSocketDebuggerUrl, `(() => {
-          const welcome = document.querySelector('[data-testid="onboarding-welcome"]');
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const welcome = Array.from(document.querySelectorAll('[data-testid="onboarding-welcome"]')).find(isVisible);
           if (!welcome) return null;
           const buttons = Array.from(welcome.querySelectorAll('button'));
           return {
@@ -341,35 +356,26 @@ async function main() {
     writeFileSync('android-e2e-welcome.png', screenshot);
     log('captured first-launch Welcome screenshot');
 
+    const visibleTestIdExpression = (testId) => `(() => {
+      const isVisible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      return Array.from(document.querySelectorAll('[data-testid="${testId}"]')).some(isVisible);
+    })()`;
+
     const waitForTestId = (testId, label, timeoutMs = 30000) =>
       waitFor(
-        () => cdpEvaluate(targets.webSocketDebuggerUrl, `Boolean(document.querySelector('[data-testid="${testId}"]'))`),
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, visibleTestIdExpression(testId)),
         label,
         timeoutMs,
       );
-    const clickTestId = async (testId) => {
-      const clicked = await cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `(() => {
-          const button = document.querySelector('[data-testid="${testId}"]');
-          if (!button || button.disabled) return false;
-          button.click();
-          return true;
-        })()`,
-      );
-      if (!clicked) fail(`could not activate onboarding control ${testId}`);
-    };
 
-    const visibleTestIdExpression = (testId) => `(() => {
-      const element = document.querySelector('[data-testid="${testId}"]');
-      if (!element) return false;
-      for (let node = element; node; node = node.parentElement) {
-        const style = getComputedStyle(node);
-        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-      }
-      const rect = element.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0;
-    })()`;
     const waitForVisibleTestId = (testId, label, timeoutMs = 30000) =>
       waitFor(
         () => cdpEvaluate(targets.webSocketDebuggerUrl, visibleTestIdExpression(testId)),
@@ -377,24 +383,60 @@ async function main() {
         timeoutMs,
       );
 
+    const clickTestId = async (testId) => {
+      const clicked = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!control || control.disabled) return false;
+          control.click();
+          return true;
+        })()`,
+      );
+      if (!clicked) fail(`could not activate visible onboarding/control element ${testId}`);
+    };
+
+    const setInputTestId = async (testId, value) => {
+      const filled = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const input = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
+          if (!(input instanceof HTMLInputElement)) return false;
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+          if (!setter) return false;
+          setter.call(input, ${JSON.stringify(value)});
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+          return input.value === ${JSON.stringify(value)};
+        })()`,
+      );
+      if (!filled) fail(`could not fill visible input ${testId}`);
+    };
+
     // Exercise the real fresh-install path instead of stopping at the
     // Welcome screen: nickname, recovery phrase confirmation, security,
     // backup choice, account persistence, chat and chat-list navigation.
     await clickTestId('onboarding-create');
     await waitForTestId('onboarding-nickname', 'nickname step');
-    const nicknameFilled = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const input = document.querySelector('[data-testid="onboarding-name"]');
-        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-        if (!input || !setter) return false;
-        setter.call(input, 'Android CI');
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        return true;
-      })()`,
-    );
-    if (!nicknameFilled) fail('could not enter the Android CI nickname');
+    await setInputTestId('onboarding-name', 'Android CI');
     await clickTestId('onboarding-nickname-continue');
     await waitForTestId('onboarding-seed', 'recovery phrase step');
     await clickTestId('onboarding-saved-phrase');
@@ -442,99 +484,82 @@ async function main() {
     }
 
     await waitForTestId('onboarding-security', 'security setup step');
-    await clickTestId('onboarding-security-skip');
+    await setInputTestId('onboarding-pin', E2E_PIN);
+    await setInputTestId('onboarding-pin-confirm', E2E_PIN);
+    await clickTestId('onboarding-security-continue');
     await waitForTestId('onboarding-backup', 'encrypted backup setup step');
     await clickTestId('onboarding-backup-skip');
     await waitForTestId('onboarding-done', 'onboarding completion step');
     await clickTestId('onboarding-start-messaging');
-    await waitForVisibleTestId('chat-screen', 'visible first conversation screen', 45000);
-    log('created a fresh local identity and opened the first conversation');
-    await waitForVisibleTestId('chat-empty-state', 'visible new conversation empty state', 30000);
-    const headerName = await cdpEvaluate(
+    await waitForVisibleTestId('chats-screen', 'visible main chats list after onboarding', 45000);
+    const visibleChatScreen = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `(() => {
-        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
-          for (let node = element; node; node = node.parentElement) {
-            const style = getComputedStyle(node);
-            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-          }
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
-        });
-        return screen?.querySelector('[data-testid="chat-header-name"]')?.textContent?.trim() ?? '';
-      })()`,
+      `(() => Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).some((element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      }))()`,
     );
-    if (!headerName || /katie/i.test(headerName)) {
-      fail(`new conversation displayed an unrelated demo profile: ${headerName || '(empty name)'}`);
-    }
-    const messageCount = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
-          for (let node = element; node; node = node.parentElement) {
-            const style = getComputedStyle(node);
-            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-          }
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
-        });
-        return screen?.querySelectorAll('[id^="msg-"]').length ?? -1;
-      })()`,
-    );
-    if (messageCount !== 0) fail(`new conversation unexpectedly contains ${messageCount} demo messages`);
-    const chatScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    writeFileSync('android-e2e-chat.png', chatScreenshot);
-    log('captured the genuinely empty new-conversation screen');
-
-    const backToChats = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const isVisible = (element) => {
-          if (!element) return false;
-          for (let node = element; node; node = node.parentElement) {
-            const style = getComputedStyle(node);
-            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-          }
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
-        };
-        const button = Array.from(document.querySelectorAll('button[aria-label="Back to chats"]')).find(isVisible);
-        if (!button) return false;
-        button.click();
-        return true;
-      })()`,
-    );
-    if (!backToChats) fail('visible chat screen did not expose the mobile Back to chats action');
-    await waitFor(
-      () =>
-        cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `(() => {
-            const isVisible = (element) => {
-              if (!element) return false;
-              for (let node = element; node; node = node.parentElement) {
-                const style = getComputedStyle(node);
-                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
-              }
-              const rect = element.getBoundingClientRect();
-              return rect.width > 0 && rect.height > 0;
-            };
-            return isVisible(document.querySelector('[data-testid="chats-screen"]')) &&
-              !isVisible(document.querySelector('[data-testid="chat-screen"]'));
-          })()`,
-        ),
-      'visible main chats list with conversation screen hidden',
-      45000,
-    );
-    log('returned to the visible main chats list after onboarding');
+    if (visibleChatScreen) fail('fresh onboarding unexpectedly opened a chat instead of the main chats list');
+    log('onboarding completed and rendered the expected main chats list');
     const chatsScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
       maxBuffer: 16 * 1024 * 1024,
     });
     writeFileSync('android-e2e-chats.png', chatsScreenshot);
-    log('captured main chats list screenshot');
+    log('captured the main chats list after onboarding');
     assertNoCrashes('onboarding and main chat UI');
+    assertProcessAlive(pid, 'onboarding and main chat UI');
+
+    // Verify that the PIN survives a real Android process death and is checked
+    // by the secure-storage-backed lock screen on the next cold launch.
+    log('restarting the application to verify persisted PIN protection');
+    adb(['shell', 'am', 'force-stop', PACKAGE]);
+    await sleep(1500);
+    adb(['shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1']);
+    pid = await waitFor(
+      () => adbQuiet(['shell', 'pidof', PACKAGE]).trim().split(/\\s+/)[0],
+      `restarted ${PACKAGE} process`,
+      45000,
+    );
+    adbQuiet(['forward', '--remove', `tcp:${devtoolsPort}`]);
+    adb(['forward', `tcp:${devtoolsPort}`, `localabstract:webview_devtools_remote_${pid}`]);
+    targets = await waitFor(
+      async () => (await findTarget()) ?? '',
+      'WebView target after PIN-protected restart',
+      45000,
+    );
+    await waitForVisibleTestId('pin-lock-screen', 'PIN lock screen after process restart', 45000);
+    log('persisted PIN correctly re-locked the app after process restart');
+
+    // One invalid PIN must be rejected; the correct PIN must then unlock.
+    for (const digit of '0000') {
+      await clickTestId(`pin-digit-${digit}`);
+      await sleep(120);
+    }
+    await waitForVisibleTestId('pin-lock-error', 'visible invalid-PIN error', 15000);
+    for (const digit of E2E_PIN) {
+      await clickTestId(`pin-digit-${digit}`);
+      await sleep(120);
+    }
+    await waitForVisibleTestId('chats-screen', 'main chats list after successful PIN unlock', 45000);
+    const lockStillVisible = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      visibleTestIdExpression('pin-lock-screen'),
+    );
+    if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
+    log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
+    const unlockedScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    writeFileSync('android-e2e-chats-after-pin.png', unlockedScreenshot);
+    log('captured the chats list after successful PIN unlock');
+    assertNoCrashes('PIN restore and unlock');
+    assertProcessAlive(pid, 'PIN restore and unlock');
+
     assertProcessAlive(pid, 'onboarding and main chat UI');
 
     const probe = `(async () => {

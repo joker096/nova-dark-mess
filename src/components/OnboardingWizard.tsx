@@ -857,6 +857,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <h2 className="text-lg font-bold">{t('onboarding.securityTitle')}</h2>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.securityBody')}</p>
               <input
+                data-testid="onboarding-pin"
                 value={pin}
                 onChange={(event) => {
                   setPinValue(event.target.value.replace(/\D/g, '').slice(0, 4));
@@ -869,6 +870,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={`${inputCls} font-mono tracking-[0.4em] text-center`}
               />
               <input
+                data-testid="onboarding-pin-confirm"
                 value={pinConfirm}
                 onChange={(event) => {
                   setPinConfirm(event.target.value.replace(/\D/g, '').slice(0, 4));
@@ -887,6 +889,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               )}
               <button
                 type="button"
+                data-testid="onboarding-security-continue"
                 className={primaryBtn}
                 disabled={busy || (!!pin && pin !== pinConfirm)}
                 onClick={() => {
