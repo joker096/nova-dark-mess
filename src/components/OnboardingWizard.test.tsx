@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   switchAccount: vi.fn((id: string) => ({ id, displayName: 'Test', nickname: '@test', isPrimary: false, addedAt: Date.now(), lastUsedAt: Date.now() })),
 }));
 const securityMocks = vi.hoisted(() => ({
+  isInitialized: true,
   identity: { mnemonic: 'a b c d e f g h i j k l m n o p q r s t u v w x' },
   restoreIdentityFromMnemonic: vi.fn(async () => undefined),
   setPin: vi.fn(async () => undefined),

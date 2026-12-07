@@ -16,6 +16,7 @@ vi.mock('./context/LanguageContext', () => ({
 vi.mock('./hooks/useSecurity', () => ({
   useSecurity: () => ({
     isLocked: false,
+    isInitialized: true,
     pinHash: null,
     unlock: vi.fn(),
     isDemoPeer: () => false,
