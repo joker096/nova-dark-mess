@@ -793,6 +793,40 @@ async function main() {
       await sleep(1000);
     }
     log('responsive WebView geometry verified at 320/360/390/412dp; original Android display configuration restored');
+
+    // Exercise the actual mobile navigation controls, not just their geometry.
+    // Repeated selection of Chats must be idempotent; Channels must navigate to
+    // its screen and return cleanly through the screen's own Back control.
+    await clickTestId('chats-mobile-nav-chats');
+    await clickTestId('chats-mobile-nav-chats');
+    const chatsTabActive = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chats-mobile-nav-chats"]')?.getAttribute('aria-current') === 'page'`,
+    );
+    if (!chatsTabActive) fail('repeated Chats tab activation did not preserve the active state');
+    await clickTestId('chats-mobile-nav-channel');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `Boolean(document.querySelector('[data-testid="channel-posts-scroll"], [data-testid="channel-no-channels"]'))`,
+      ),
+      'Channels screen after mobile navigation tap',
+      20000,
+    );
+    await captureScreen('android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
+    const channelBackClicked = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const button = Array.from(document.querySelectorAll('button[aria-label]'))
+          .find((item) => /back/i.test(item.getAttribute('aria-label') || ''));
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!channelBackClicked) fail('Channels screen did not expose an accessible Back button');
+    await waitForVisibleTestId('chats-screen', 'Chats screen after returning from Channels', 20000);
+    log('mobile Chats tab is repeatable and Channels navigation returns to Chats without a stuck screen');
     log('onboarding completed and rendered the expected main chats list');
     await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
