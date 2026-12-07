@@ -793,6 +793,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 src={account.avatar}
                 alt={account.displayName}
                 className="w-full h-full object-cover"
+                placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{account.displayName.slice(0, 2).toUpperCase()}</span>}
               />
             ) : (
               <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-xs font-bold text-[var(--text-on-accent)]">
@@ -1139,7 +1140,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             ) : (
 <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative">
                                 {chat.avatar ? (
-                                  <LazyMedia src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
+                                  <LazyMedia
+                                    src={chat.avatar}
+                                    alt={chat.name}
+                                    className="w-full h-full object-cover"
+                                    placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
+                                  />
                                 ) : (
 <div className="w-full h-full bg-[var(--bg-surface-2)] flex items-center justify-center text-xs font-bold text-[var(--text-tertiary)]">
                                     {chat.name.slice(0, 2).toUpperCase()}
@@ -1534,10 +1540,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       </div>
                     ) : (
                       <div className="w-12 h-12 rounded-full overflow-hidden border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] relative">
-                        <LazyMedia src={chat.avatar} alt={chat.name} className="w-full h-full object-cover" />
-                        <div className="w-full h-full bg-[var(--nova-surface-high)] flex items-center justify-center text-xs font-bold text-[var(--nova-text-secondary)]">
-                          {chat.name.slice(0, 2).toUpperCase()}
-                        </div>
+                        <LazyMedia
+                          src={chat.avatar}
+                          alt={chat.name}
+                          className="w-full h-full object-cover"
+                          placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--nova-surface-high)] text-xs font-bold text-[var(--nova-text-secondary)]">{chat.name.slice(0, 2).toUpperCase()}</span>}
+                        />
                       </div>
                     )}
                   </div>

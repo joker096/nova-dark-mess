@@ -870,7 +870,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "새 대화"
   },
   "analytics": {
     "title": "분석 대시보드",

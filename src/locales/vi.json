@@ -949,7 +949,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "Cuộc trò chuyện mới"
   },
   "analytics": {
     "title": "Bảng điều khiển phân tích",

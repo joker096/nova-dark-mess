@@ -953,7 +953,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "محادثة جديدة"
   },
   "analytics": {
     "title": "لوحة التحليلات",

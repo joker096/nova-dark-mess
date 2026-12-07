@@ -870,7 +870,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "नई बातचीत"
   },
   "analytics": {
     "title": "एनालिटिक्स डैशबोर्ड",

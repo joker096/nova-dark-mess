@@ -1212,7 +1212,8 @@
     "ipVisible": "IP виден",
     "ipVisibleTitle": "Прямой P2P медиапоток: собеседник видит ваш IP. Включите 'Скрыть IP в звонках' в Настройки → Приватность, чтобы маршрутизировать через TURN.",
     "demoPeer": "Demo",
-    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key."
+    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
+    "newConversation": "Новый диалог"
   },
   "chats": {
     "joinRequestNotice": "{{who}} просит вступить",

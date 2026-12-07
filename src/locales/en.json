@@ -650,7 +650,8 @@
     "block": "Block",
     "botBlocked": "Bot blocked",
     "demoPeer": "Demo",
-    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key."
+    "demoPeerTitle": "Demo contact: the safety number below belongs to a key this device generated, it is not a real peer key.",
+    "newConversation": "New conversation"
   },
   "stories": {
     "title": "Stories",

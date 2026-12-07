@@ -30,6 +30,7 @@ import {
   Smile,
   Heart,
   Sparkles,
+  MessageCircle,
   MapPin,
   FileText,
   Camera,
@@ -275,7 +276,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const localFingerprint = identity?.fingerprint ?? 'nova_pk_local_group';
 
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
-    return (CONVERSATION_HISTORIES[chatId] || CONVERSATION_HISTORIES['katie']).map((msg, idx) => {
+    return (CONVERSATION_HISTORIES[chatId] ?? []).map((msg, idx) => {
       if (idx === 1) {
         return {
           ...msg,
@@ -907,14 +908,25 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
             voiceCount: 0,
             mediaItems: [],
           }
-        : CONTACT_PROFILES['katie']);
+        : {
+            name: chatItem?.name ?? t('chat.newConversation'),
+            avatar: chatItem?.avatar ?? '',
+            status: t('common.offline'),
+            phone: '—',
+            nickname: '',
+            mediaCount: 0,
+            filesCount: 0,
+            linksCount: 0,
+            voiceCount: 0,
+            mediaItems: [],
+          });
   const isProfileOnline = /^online$/i.test((profile.status ?? '').trim());
 
   useEffect(() => {
     registerCreatedGroups();
     setPeerKeyChanges([]);
     setLocalPeerFingerprint(null);
-    setMessages((CONVERSATION_HISTORIES[chatId] || CONVERSATION_HISTORIES['katie']).map((msg, idx) => {
+    setMessages((CONVERSATION_HISTORIES[chatId] ?? []).map((msg, idx) => {
       if (idx === 1) {
         return {
           ...msg,
@@ -4149,8 +4161,22 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
       {/* Messages Scroll Area (virtualized) */}
       <div ref={messagesListWrapperRef} className="flex-1 flex flex-col min-h-0 relative z-10">
-        <VirtualizedList
-          items={renderedMessages}
+        {messages.length === 0 ? (
+          <div
+            data-testid="chat-empty-state"
+            className="flex flex-1 flex-col items-center justify-center gap-3 px-8 py-10 text-center"
+          >
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl border border-[var(--nova-accent-color,#ff4e18)]/20 bg-[var(--nova-accent-color,#ff4e18)]/10 shadow-sm">
+              <MessageCircle className="h-7 w-7 text-[var(--nova-accent-color,#ff4e18)]" />
+            </div>
+            <div className="max-w-[260px] space-y-1.5">
+              <h3 className="text-sm font-semibold text-[var(--nova-text-primary)]">{t('chat.noMessages')}</h3>
+              <p className="text-xs leading-relaxed text-[var(--nova-text-muted)]">{t('chat.startConversation')}</p>
+            </div>
+          </div>
+        ) : (
+          <VirtualizedList
+            items={renderedMessages}
           itemHeight={72}
           height={messagesViewportHeight}
           containerRef={messagesScrollRef}
@@ -5165,7 +5191,8 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
             </div>
           );
           }}
-        />
+          />
+        )}
 
         {isTyping && (
           <div className="flex items-start animate-in fade-in duration-200">

@@ -870,7 +870,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "新しい会話"
   },
   "analytics": {
     "title": "分析ダッシュボード",

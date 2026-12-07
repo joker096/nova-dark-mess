@@ -949,7 +949,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "Neuer Chat"
   },
   "analytics": {
     "title": "Analysten-Dashboard",

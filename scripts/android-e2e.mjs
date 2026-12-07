@@ -438,18 +438,66 @@ async function main() {
     writeFileSync('android-e2e-chat.png', chatScreenshot);
     log('captured first conversation screenshot');
 
+    await waitForTestId('chat-empty-state', 'new conversation empty state', 30000);
+    const headerName = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelector('[data-testid="chat-header-name"]')?.textContent?.trim() ?? ''`,
+    );
+    if (!headerName || /katie/i.test(headerName)) {
+      fail(`new conversation displayed an unrelated demo profile: ${headerName || '(empty name)'}`);
+    }
+    const messageCount = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.querySelectorAll('[id^="msg-"]').length`,
+    );
+    if (messageCount !== 0) fail(`new conversation unexpectedly contains ${messageCount} demo messages`);
+    const chatScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    writeFileSync('android-e2e-chat.png', chatScreenshot);
+    log('captured the genuinely empty new-conversation screen');
+
     const backToChats = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const button = document.querySelector('button[aria-label="Back to chats"]');
+        const isVisible = (element) => {
+          if (!element) return false;
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        };
+        const button = Array.from(document.querySelectorAll('button[aria-label="Back to chats"]')).find(isVisible);
         if (!button) return false;
         button.click();
         return true;
       })()`,
     );
-    if (!backToChats) fail('chat screen did not expose the mobile Back to chats action');
-    await waitForTestId('chats-screen', 'main chats list', 45000);
-    log('returned to the main chats list after onboarding');
+    if (!backToChats) fail('visible chat screen did not expose the mobile Back to chats action');
+    await waitFor(
+      () =>
+        cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const isVisible = (element) => {
+              if (!element) return false;
+              for (let node = element; node; node = node.parentElement) {
+                const style = getComputedStyle(node);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+              }
+              const rect = element.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            };
+            return isVisible(document.querySelector('[data-testid="chats-screen"]')) &&
+              !isVisible(document.querySelector('[data-testid="chat-screen"]'));
+          })()`,
+        ),
+      'visible main chats list with conversation screen hidden',
+      45000,
+    );
+    log('returned to the visible main chats list after onboarding');
     const chatsScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
       maxBuffer: 16 * 1024 * 1024,
     });

@@ -870,7 +870,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "Nuova conversazione"
   },
   "analytics": {
     "title": "Pannello di analisi",

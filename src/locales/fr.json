@@ -870,7 +870,8 @@
     "translate": "Translate",
     "translation": "Translation",
     "translateFailed": "Translation failed",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "newConversation": "Nouvelle conversation"
   },
   "analytics": {
     "title": "Tableau de bord d'analyse",

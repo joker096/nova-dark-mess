@@ -140,6 +140,16 @@ describe('ChatScreen - message rendering', () => {
     CONVERSATION_HISTORIES.katie = (CONVERSATION_HISTORIES.katie ?? []).filter(
       (message) => !message.id.startsWith('peer-key-change-test-'),
     );
+    delete CONVERSATION_HISTORIES['empty-chat-test'];
+  });
+
+  it('shows a clean empty state for a new conversation instead of reusing demo history', () => {
+    CONVERSATION_HISTORIES['empty-chat-test'] = [];
+    renderChat({ ...baseProps, chatId: 'empty-chat-test' });
+
+    expect(screen.getByTestId('chat-empty-state')).toBeTruthy();
+    expect(screen.getByTestId('chat-header-name').textContent).toBe('chat.newConversation');
+    expect(document.getElementById('msg-m1')).toBeNull();
   });
 
   it('renders message bubbles with ids for gesture targeting', () => {

@@ -137,6 +137,21 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 }) => {
   const { t } = useLanguage();
   const theme = PREMIUM_THEMES[chatTheme];
+  const avatarInitials =
+    profile.name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => Array.from(part)[0] ?? '')
+      .join('')
+      .toUpperCase() || 'N';
+  const avatarPlaceholder = (
+    <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--nova-accent-color,#ff4e18)]/15 text-[var(--nova-accent-color,#ff4e18)] text-[10px] font-bold tracking-wide">
+      {avatarInitials}
+    </span>
+  );
+  const isOnline = /^online$/i.test(profile.status.trim());
 
   return (
 <>
@@ -279,6 +294,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     alt={profile.name}
                     eager
                     className="w-full h-full object-cover"
+                    placeholder={avatarPlaceholder}
                   />
                   {isTyping ? (
                     <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--nova-border-color)] flex items-center justify-center animate-pulse shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/50">
@@ -303,7 +319,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     }
                   }}
                 >
-                  <span className="max-w-full font-bold text-[14.5px] text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
+                  <span data-testid="chat-header-name" className="max-w-full font-bold text-[14.5px] text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
                     {profile.name}
                   </span>
 
@@ -348,7 +364,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 mt-0.5 select-none">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]" />
+                      <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]' : 'bg-[var(--nova-text-muted)]'}`} />
                       <span className="max-w-[132px] truncate whitespace-nowrap text-[10px] text-[var(--nova-text-muted)] font-normal leading-none">
                         {profile.status}
                       </span>
@@ -411,6 +427,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     alt={profile.name}
                     eager
                     className="w-full h-full object-cover"
+                    placeholder={avatarPlaceholder}
                   />
                   {/* Real-time live status beacon on avatar */}
                   {isTyping ? (
