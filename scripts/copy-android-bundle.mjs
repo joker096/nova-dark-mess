@@ -46,7 +46,7 @@ if (!/^\d+$/.test(versionCode) || Number(versionCode) < 1) {
   process.exit(1);
 }
 
-const destName = \`mess-\${version}-\${versionCode}.aab\`;
+const destName = `mess-${version}-${versionCode}.aab`;
 const dest = path.join(root, destName);
 
 // Validate the exact Google Play upload certificate before creating any
@@ -58,10 +58,10 @@ if (verify.error) {
   console.error("jarsigner is unavailable; cannot verify the Google Play upload signature.");
   process.exit(1);
 }
-const verifyOutput = \`\${verify.stderr || ""}\\n\${verify.stdout || ""}\`.trim();
-if (verify.status !== 0 || /jar is unsigned/i.test(verifyOutput) || !/jar verified\\./i.test(verifyOutput)) {
+const verifyOutput = `${verify.stderr || ""}\n${verify.stdout || ""}`.trim();
+if (verify.status !== 0 || /jar is unsigned/i.test(verifyOutput) || !/jar verified\./i.test(verifyOutput)) {
   console.error("AAB signature verification failed; refusing to mark this bundle as Play-ready.");
-  console.error(verifyOutput.split(/\\r?\\n/).slice(0, 8).join("\\n"));
+  console.error(verifyOutput.split(/\r?\n/).slice(0, 8).join("\n"));
   process.exit(1);
 }
 
@@ -72,13 +72,13 @@ if (certificate.error || certificate.status !== 0) {
   console.error(certificate.error?.message || certificate.stderr || "");
   process.exit(1);
 }
-const certificateOutput = \`\${certificate.stdout || ""}\\n\${certificate.stderr || ""}\`;
-const sha1 = certificateOutput.match(/SHA1:\\s*([0-9A-F:]+)/i)?.[1]?.toUpperCase();
+const certificateOutput = `${certificate.stdout || ""}\n${certificate.stderr || ""}`;
+const sha1 = certificateOutput.match(/SHA1:\s*([0-9A-F:]+)/i)?.[1]?.toUpperCase();
 const expectedSha1 = "5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4";
 if (sha1 !== expectedSha1) {
   console.error("AAB is not signed with the Google Play upload key.");
-  console.error(\`Expected SHA-1: \${expectedSha1}\`);
-  console.error(\`Actual SHA-1:   \${sha1 || "unavailable"}\`);
+  console.error(`Expected SHA-1: ${expectedSha1}`);
+  console.error(`Actual SHA-1:   ${sha1 || "unavailable"}`);
   process.exit(1);
 }
 
@@ -89,9 +89,9 @@ fs.copyFileSync(newest, path.join(root, "mess-latest.aab"));
 fs.copyFileSync(newest, path.join(root, "Nova-Dark-Messenger.aab"));
 
 const stat = fs.statSync(dest);
-console.log(\`Copied \${newest}\`);
-console.log(\`-> \${dest}\`);
-console.log(\`Version: \${version} (versionCode \${versionCode})\`);
-console.log(\`Built: \${new Date(stat.mtime).toISOString()}\`);
-console.log(\`Size: \${(stat.size / 1024 / 1024).toFixed(1)} MB\`);
-console.log(\`Signature: verified; Google Play upload SHA-1 \${sha1}\`);
+console.log(`Copied ${newest}`);
+console.log(`-> ${dest}`);
+console.log(`Version: ${version} (versionCode ${versionCode})`);
+console.log(`Built: ${new Date(stat.mtime).toISOString()}`);
+console.log(`Size: ${(stat.size / 1024 / 1024).toFixed(1)} MB`);
+console.log(`Signature: verified; Google Play upload SHA-1 ${sha1}`);
