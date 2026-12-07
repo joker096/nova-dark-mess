@@ -11,12 +11,18 @@ const FOCUSABLE_SELECTOR = [
 
 /** Keeps Tab focus inside the dialog and closes it on Escape. */
 const trapStack: symbol[] = [];
+let originalBodyOverflow: string | null = null;
 
 export function useFocusTrap<T extends HTMLElement>(
   active: boolean,
   onEscape?: () => void
 ) {
   const ref = useRef<T>(null);
+  const onEscapeRef = useRef(onEscape);
+
+  useEffect(() => {
+    onEscapeRef.current = onEscape;
+  }, [onEscape]);
 
   useEffect(() => {
     if (!active) return;
@@ -24,9 +30,11 @@ export function useFocusTrap<T extends HTMLElement>(
     if (!container) return;
 
     const id = Symbol('focus-trap');
+    if (trapStack.length === 0) {
+      originalBodyOverflow = document.body.style.overflow;
+    }
     trapStack.push(id);
     const previous = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const focusable = () => {
@@ -42,10 +50,10 @@ export function useFocusTrap<T extends HTMLElement>(
     const onKeyDown = (event: KeyboardEvent) => {
       if (trapStack[trapStack.length - 1] !== id) return;
 
-      if (event.key === 'Escape' && onEscape) {
+      if (event.key === 'Escape' && onEscapeRef.current) {
         event.preventDefault();
         event.stopPropagation();
-        onEscape();
+        onEscapeRef.current();
         return;
       }
 
@@ -60,6 +68,12 @@ export function useFocusTrap<T extends HTMLElement>(
       const first = items[0];
       const last = items[items.length - 1];
       const current = document.activeElement;
+
+      if (!container.contains(current)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
 
       if (event.shiftKey && (current === first || current === container)) {
         event.preventDefault();
@@ -76,10 +90,13 @@ export function useFocusTrap<T extends HTMLElement>(
       document.removeEventListener('keydown', onKeyDown, true);
       const index = trapStack.lastIndexOf(id);
       if (index !== -1) trapStack.splice(index, 1);
-      if (trapStack.length === 0) document.body.style.overflow = previousOverflow;
+      if (trapStack.length === 0) {
+        document.body.style.overflow = originalBodyOverflow ?? '';
+        originalBodyOverflow = null;
+      }
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
-  }, [active, onEscape]);
+  }, [active]);
 
   return ref;
 }
