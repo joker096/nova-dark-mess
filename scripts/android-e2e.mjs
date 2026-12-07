@@ -644,6 +644,11 @@ async function main() {
       45000,
     );
     await waitForVisibleTestId('pin-lock-screen', 'PIN lock screen after process restart', 45000);
+    const pinLockScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
+      maxBuffer: 16 * 1024 * 1024,
+    });
+    writeFileSync('android-e2e-pin-lock.png', pinLockScreenshot);
+    log('captured the PIN lock screen without entering or exposing a PIN');
     log('persisted PIN correctly re-locked the app after process restart');
 
     // One invalid PIN must be rejected; the correct PIN must then unlock.
