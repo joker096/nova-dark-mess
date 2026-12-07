@@ -217,11 +217,16 @@ function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
 function readDisplayConfiguration() {
   const sizeOutput = adb(['shell', 'wm', 'size']);
   const densityOutput = adb(['shell', 'wm', 'density']);
-  const physicalSize = sizeOutput.match(/Physical size:\\s*(\\d+x\\d+)/);
-  const overrideSize = sizeOutput.match(/Override size:\\s*(\\d+x\\d+)/);
-  const physicalDensity = densityOutput.match(/Physical density:\\s*(\\d+)/);
-  const overrideDensity = densityOutput.match(/Override density:\\s*(\\d+)/);
-  if (!physicalSize || !physicalDensity) fail('could not read the emulator physical display configuration');
+  const physicalSize = sizeOutput.match(/Physical size:\s*(\d+x\d+)/);
+  const overrideSize = sizeOutput.match(/Override size:\s*(\d+x\d+)/);
+  const physicalDensity = densityOutput.match(/Physical density:\s*(\d+)/);
+  const overrideDensity = densityOutput.match(/Override density:\s*(\d+)/);
+  if (!physicalSize || !physicalDensity) {
+    fail(
+      'could not read the emulator physical display configuration ' +
+      `(wm size: ${JSON.stringify(sizeOutput.trim())}; wm density: ${JSON.stringify(densityOutput.trim())})`,
+    );
+  }
   return {
     size: physicalSize[1],
     overrideSize: overrideSize?.[1] ?? null,
