@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { SAFETY_EMOJIS } from './profile/constants';
 import { ScrollableRow, NovaSelectableButton, NovaModal, NovaMenu } from '../lib/ui';
 import {
   ArrowLeft,
@@ -116,7 +117,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const ownHandle = identity
     ? createHandle(identity.signingPublicKey, account.displayName).handle
     : null;
-  const SAFETY_EMOJIS = ['🐶', '🐱', '🦊', '🐯', '🦁', '🐻', '🐼', '🐨', '🐵', '🐸'];
+  
   const safetySource = isOwnProfile ? (identity?.fingerprint || '') : profile.nickname;
   const safetyEmoji = safetySource
     .split('')
