@@ -118,6 +118,18 @@ function isAllowedCorsOrigin(origin) {
 }
 
 app.use((req, res, next) => {
+  // Security headers apply to the landing and API responses alike. API
+  // responses can contain private presence, payment, invite, or relay metadata
+  // and must never be stored by browser or intermediary HTTP caches.
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+
   const origin = req.headers.origin;
   // The response varies per request origin, so caches must key on it.
   res.setHeader('Vary', 'Origin');
