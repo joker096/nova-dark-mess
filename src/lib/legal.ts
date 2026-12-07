@@ -118,10 +118,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
   privacy: {
     id: 'privacy',
     title: 'Privacy Policy',
-    updated: 'November 18, 2026',
+    updated: 'December 7, 2026',
     url: `${LEGAL_BASE_URL}/privacy.html`,
     summary:
-      'We collect no name, email, phone number, contact list or message content. Moderation uses pseudonymous reports; ads in public channels use contextual placement and aggregate statistics, never an advertising profile.',
+      'Nova does not require a name, email, phone or contacts. Premium and opt-in Presence may transmit pseudonymous device/user identifiers and connection metadata; end-to-end encrypted message content remains unreadable to the relay.',
     sections: [
       {
         heading: '1. Data we do not collect',
@@ -136,12 +136,19 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
       {
         heading: '2. What the relay can see',
         paragraphs: [
-          'When your device uses the relay, it sees the minimum needed to move an envelope: your device public key as the destination, the opaque encrypted payload, the time, and connection metadata such as IP address and user agent.',
+          'When your device uses a relay, it may see pseudonymous routing identifiers, the destination identifier, an opaque encrypted payload, timing metadata and the source IP needed to serve the request. The service uses source IP for rate limiting and abuse prevention; hosting or reverse-proxy logs may have separate retention rules.',
           'Relayed envelopes are deleted after delivery or after 7 days, whichever comes first, and the relay cannot decrypt them.',
         ],
       },
       {
-        heading: '3. Reports, moderation and sanctions',
+        heading: '3. Optional Presence metadata',
+        paragraphs: [
+          'Presence is off by default. If you enable it, the configured relay receives a signed presence identifier (or its hash), signing public key, signature, timestamp and TTL. The relay can derive the account fingerprint from the signing public key, so hashing does not make the identifier anonymous to the relay operator.',
+          'Presence entries are held in server memory for their selected TTL (45 seconds to 5 minutes) and are not stored in the application database. The relay also receives the source IP at the network layer; hosting or reverse-proxy logs may have separate retention rules.',
+        ],
+      },
+      {
+        heading: '4. Reports, moderation and sanctions',
         paragraphs: [
           'A report contains the target identifier (a post, comment, channel or campaign), a reason code, an optional note and a case id. The note is encrypted to the moderation key when it leaves the device. We do not ask for your name, email or phone to file or appeal a report.',
           'To limit spam, the moderation service may attach a rotating reporter token that is not linked to your identity, IP address or contacts. Moderators see the reported content, the case history and the reason, not your encrypted chats.',
@@ -149,7 +156,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         ],
       },
       {
-        heading: '4. Advertising',
+        heading: '5. Advertising',
         paragraphs: [
           'Ads appear only in public channels, between posts. Placement uses the channel topic, language and coarse country, not your messages, contacts, precise location or behaviour across other apps.',
           'Impressions and clicks are counted with short-lived blinded tokens and local aggregation. We do not store an advertising ID, device ID, IP address or user key with an ad event. Channel owners and advertisers receive aggregate counts, revenue and fill rate only, with a minimum group size of 100 and a 24-hour delay.',
@@ -158,40 +165,40 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         ],
       },
       {
-        heading: '5. What stays on your device',
+        heading: '6. What stays on your device',
         paragraphs: [
           'Your recovery phrase, keypair, chat history, contacts, settings, sticker packs, premium licence, local moderation outbox and ad preferences are stored locally, encrypted with a key derived on your device.',
           'Exports and cloud backups are encrypted with a passphrase you choose before they leave the device; the passphrase is never transmitted.',
         ],
       },
       {
-        heading: '6. Payments',
+        heading: '7. Payments',
         paragraphs: [
-          'Premium purchases are handled by PaymentO. We store a receipt without personal data: order id, amount, currency, status, timestamp and the device identifier the licence is bound to. Card data is processed only by PaymentO.',
+          'Premium purchases are handled by PaymentO. The app sends a random install/device ID and order metadata to the first-party API to create and verify the entitlement. We store order id, amount, currency, status, timestamp and the device identifier the licence is bound to. Payment card data is entered on PaymentO hosted checkout; Nova does not receive card or bank credentials. Order, receipt and signed-license records may be retained for accounting, fraud prevention and legal obligations.',
           'Ad credits and channel payouts use prepaid codes, crypto invoices or a payment link. We store campaign id, amount, currency, status and a pseudonymous wallet reference. We do not store a legal name, address, tax id or bank account for advertisers.',
         ],
       },
       {
-        heading: '7. Optional network features',
+        heading: '8. Optional network features',
         paragraphs: [
-          'Map tiles are requested from OpenStreetMap only while the mesh map is open and you are online. If you enable an encrypted cloud backup, your device uploads the encrypted blob to the WebDAV or S3 endpoint that you configure.',
+          'Map tiles are requested from OpenStreetMap only while the mesh map is open and you are online. The GPS fix used by the Mesh Map stays in device memory and is not automatically transmitted. If you explicitly send a location in a chat, it is end-to-end encrypted and delivered to the selected recipient(s). If you enable an encrypted cloud backup, your device uploads the encrypted blob to the WebDAV or S3 endpoint that you configure.',
           'The experimental anonymous mode uses one-way relay queues with fixed-size sealed packets. A relay stores ciphertext only until the recipient acknowledges it or its TTL expires. When a proxy is configured, the relay sees the proxy address instead of yours; when Tor is configured, traffic leaves through a local Tor SOCKS listener to a .onion relay. This mode is still experimental and not independently audited.',
           'Residual risks of anonymous mode: a passive observer can still correlate send and poll timing despite jitter; using the direct relay path without a proxy or Tor reveals your IP address to the relay; an invite can be used once by whoever reads it; sealed sender protects content but does not prove who sent it; and push providers, if enabled, learn that a notification was delivered. Turning the mode off returns the app to ordinary peer-to-peer encrypted messaging.',
         ],
       },
       {
-        heading: '8. Your choices',
+        heading: '9. Your choices',
         paragraphs: [
-          'You can run the app with zero network requests for messaging, hide ads, block advertisers, delete local moderation data, and permanently abandon an identity by generating a new one. Premium removes ads.',
+          'You can use local-only features without enabling Presence, hide ads, block advertisers, delete local moderation data, and permanently abandon an identity by generating a new one. To erase the identity, chats and backups on this device, open Settings and choose Clear All Data. To request deletion of eligible server-side records, use the account deletion instructions at https://mess.cvr.name/delete-account.html. Premium removes ads.',
           'You can appeal a sanction once in the app and request information about the case id without providing an email address. Requests about relay metadata can be sent to the contact address below.',
         ],
       },
       {
-        heading: '9. Children',
+        heading: '10. Children',
         paragraphs: ['The service is not directed to children under 13.'],
       },
       {
-        heading: '10. Contact',
+        heading: '11. Contact',
         paragraphs: [`Privacy questions and data requests: ${CONTACT_EMAIL}.`],
       },
     ],
