@@ -33,8 +33,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
           activeTab === tab.key
             ? 'text-[var(--c-primary)] bg-[var(--c-primary)]/10'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.04]'
-        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)] disabled:opacity-40 disabled:cursor-not-allowed ${
-        }`}
+        } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)] disabled:opacity-40 disabled:cursor-not-allowed`}
         style={{
           position: 'relative',
         } as React.CSSProperties}
@@ -76,13 +75,13 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
 
     return (
       <div
+        {...props}
         ref={ref}
         role="tablist"
         aria-label="Primary navigation"
         onKeyDown={handleTabKeyDown}
         className={`fixed bottom-0 left-[var(--space-screen)] right-[var(--space-screen)] z-40 mx-[var(--space-screen)] mb-[calc(var(--space-screen) + var(--safe-bottom))] min-h-[58px] bg-[var(--bg-card)] border border-[var(--border-divider)] rounded-full p-1 shadow-[0_12px_36px_rgba(0,0,0,0.38)] backdrop-blur-xl supports-[backdrop-filter]:bg-[var(--bg-card)]/85 flex items-center justify-between ${className ?? ''}`}
         style={props.style}
-        {...props}
       >
         <div className="relative flex items-center justify-between w-full" aria-orientation="horizontal">
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
