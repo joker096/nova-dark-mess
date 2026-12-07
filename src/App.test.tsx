@@ -148,6 +148,16 @@ describe('App - desktop navigation rail', () => {
     expect(screen.queryByTestId('chat-screen')).toBeNull();
   });
 
+  it('prioritizes native secure storage failure when both stores are unavailable', () => {
+    securityMockState.secureStorage = false;
+    securityMockState.dbAvailable = false;
+    render(<App />);
+
+    expect(screen.getByTestId('secure-storage-unavailable')).toBeTruthy();
+    expect(screen.queryByTestId('encrypted-storage-unavailable')).toBeNull();
+    expect(screen.queryByTestId('chats-screen')).toBeNull();
+  });
+
   it('blocks an existing account when encrypted history storage is unavailable', () => {
     securityMockState.dbAvailable = false;
     render(<App />);
