@@ -205,7 +205,7 @@ export function hasFreshData(key: string, ttl = 30_000): boolean {
 /**
  * React hook for cached data with loading/error states
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useCachedFetch<T>(
   key: string,
@@ -216,25 +216,32 @@ export function useCachedFetch<T>(
   const [data, setData] = useState<T | undefined>(initialData);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const requestIdRef = useRef(0);
 
   const fetch = useCallback(async () => {
     if (!enabled) return;
+    const requestId = ++requestIdRef.current;
+    const isLatestRequest = () => requestIdRef.current === requestId;
     setIsLoading(true);
     setError(null);
     try {
       const result = await cachedFetch(key, fetcher, fetchOptions);
-      setData(result);
+      if (isLatestRequest()) setData(result);
     } catch (err) {
-      setError(err as Error);
+      if (isLatestRequest()) setError(err as Error);
     } finally {
-      setIsLoading(false);
+      if (isLatestRequest()) setIsLoading(false);
     }
   }, [key, enabled, fetcher, fetchOptions.ttl, fetchOptions.staleWhileRevalidate, fetchOptions.dedupe]);
 
   useEffect(() => {
-    if (enabled) {
-      fetch();
-    }
+    if (!enabled) return;
+    void fetch();
+    // Invalidate the previous request when the key/options change or the
+    // component unmounts, preventing stale results from updating React state.
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [fetch, enabled]);
 
   const refetch = useCallback(async () => {
