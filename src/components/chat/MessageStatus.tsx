@@ -28,9 +28,11 @@ export function MessageStatus({ message, translate, onRetry }: MessageStatusProp
           ? translate('common.failed')
           : isSending
             ? translate('common.sending')
-            : isRead || isDelivered
+            : isRead
               ? translate('common.read')
-              : translate('common.sent')
+              : isDelivered
+                ? translate('common.delivered')
+                : translate('common.sent')
       }
     >
       {isError ? (
