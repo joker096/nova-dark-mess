@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useFocusTrap } from './useFocusTrap';
 
-function FocusTrapHarness({ onEscape }: { onEscape?: () => void }) {
+function FocusTrapHarness({ onEscape, label = 'Test dialog' }: { onEscape?: () => void; label?: string }) {
   const ref = useFocusTrap<HTMLDivElement>(true, onEscape);
   return (
-    <div ref={ref} tabIndex={-1} role="dialog" aria-label="Test dialog">
-      <button type="button">First action</button>
-      <button type="button">Second action</button>
+    <div ref={ref} tabIndex={-1} role="dialog" aria-label={label}>
+      <button type="button">First action {label}</button>
+      <button type="button">Second action {label}</button>
     </div>
   );
 }
@@ -35,11 +35,26 @@ describe('useFocusTrap', () => {
     expect(document.body.style.overflow).toBe('scroll');
   });
 
+  it('keeps focus inside a child dialog if its parent unmounts first', () => {
+    const view = render(
+      <>
+        <FocusTrapHarness key="parent" label="Parent dialog" />
+        <FocusTrapHarness key="child" label="Child dialog" />
+      </>,
+    );
+
+    view.rerender(<FocusTrapHarness key="child" label="Child dialog" />);
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'First action Child dialog' }),
+    );
+    expect(document.body.style.overflow).toBe('hidden');
+  });
+
   it('updates Escape handling without resetting the current focus', () => {
     const firstEscape = vi.fn();
     const latestEscape = vi.fn();
     const view = render(<FocusTrapHarness onEscape={firstEscape} />);
-    const secondAction = screen.getByRole('button', { name: 'Second action' });
+    const secondAction = screen.getByRole('button', { name: 'Second action Test dialog' });
 
     secondAction.focus();
     view.rerender(<FocusTrapHarness onEscape={latestEscape} />);
@@ -57,7 +72,7 @@ describe('useFocusTrap', () => {
         <FocusTrapHarness />
       </>,
     );
-    const firstAction = screen.getByRole('button', { name: 'First action' });
+    const firstAction = screen.getByRole('button', { name: 'First action Test dialog' });
     screen.getByRole('button', { name: 'Outside action' }).focus();
 
     fireEvent.keyDown(document, { key: 'Tab' });
