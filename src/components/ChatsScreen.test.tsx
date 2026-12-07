@@ -94,9 +94,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     renderChats({ onOpenAnonymous });
 
     fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Add a new contact with a link or QR code' }),
-    );
+    expect(screen.getByRole('dialog', { name: 'chat.newConversation' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
 
     expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
   });
