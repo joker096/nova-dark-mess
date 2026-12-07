@@ -26,7 +26,7 @@ const DEFAULT_OPTIONS: Required<CacheOptions> = {
 
 const cache = new Map<string, CacheEntry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
-const requestVersions = new Map<string, number>();
+const activeRequests = new Map<string, object>();
 let cacheGeneration = 0;
 
 // Keep memory use predictable on long-lived mobile sessions. Map insertion
@@ -47,14 +47,14 @@ function touchCacheEntry<T>(key: string, entry: CacheEntry<T>): void {
   cache.set(key, entry);
 }
 
-function nextRequestVersion(key: string): number {
-  const next = (requestVersions.get(key) ?? 0) + 1;
-  requestVersions.set(key, next);
-  return next;
+function beginRequest(key: string): object {
+  const token = {};
+  activeRequests.set(key, token);
+  return token;
 }
 
-function isCurrentRequest(key: string, generation: number, version: number): boolean {
-  return generation === cacheGeneration && requestVersions.get(key) === version;
+function isCurrentRequest(key: string, generation: number, token: object): boolean {
+  return generation === cacheGeneration && activeRequests.get(key) === token;
 }
 
 /**
@@ -80,13 +80,14 @@ export async function cachedFetch<T>(
     // Trigger background refetch
     if (!entry.promise) {
       const generation = cacheGeneration;
-      const version = nextRequestVersion(key);
+      const token = beginRequest(key);
       entry.promise = fetcher()
         .then((data) => {
           // A response that completes after invalidation, account lock, or
           // account switch must not repopulate the cleared cache.
-          if (isCurrentRequest(key, generation, version) && cache.get(key) === entry) {
+          if (isCurrentRequest(key, generation, token) && cache.get(key) === entry) {
             storeCacheEntry(key, { data, timestamp: Date.now() });
+            activeRequests.delete(key);
           }
           return data;
         })
@@ -95,6 +96,7 @@ export async function cachedFetch<T>(
           // stale value instead, otherwise an aborted background refetch
           // (for example when a LinkPreview unmounts) becomes an unhandled
           // promise rejection.
+          if (isCurrentRequest(key, generation, token)) activeRequests.delete(key);
           if (cache.get(key) === entry) entry.promise = undefined;
           return entry.data;
         });
@@ -110,17 +112,21 @@ export async function cachedFetch<T>(
     }
 
     const generation = cacheGeneration;
-    const version = nextRequestVersion(key);
+    const token = beginRequest(key);
     const promise = fetcher()
       .then((data) => {
-        if (isCurrentRequest(key, generation, version)) {
+        if (isCurrentRequest(key, generation, token)) {
           storeCacheEntry(key, { data, timestamp: Date.now() });
           inflight.delete(key);
+          activeRequests.delete(key);
         }
         return data;
       })
       .catch((err) => {
-        if (isCurrentRequest(key, generation, version)) inflight.delete(key);
+        if (isCurrentRequest(key, generation, token)) {
+          inflight.delete(key);
+          activeRequests.delete(key);
+        }
         throw err;
       });
 
@@ -130,19 +136,23 @@ export async function cachedFetch<T>(
 
   // No dedupe - just fetch
   const generation = cacheGeneration;
-  const version = nextRequestVersion(key);
-  const data = await fetcher();
-  if (isCurrentRequest(key, generation, version)) {
-    storeCacheEntry(key, { data, timestamp: Date.now() });
+  const token = beginRequest(key);
+  try {
+    const data = await fetcher();
+    if (isCurrentRequest(key, generation, token)) {
+      storeCacheEntry(key, { data, timestamp: Date.now() });
+    }
+    return data;
+  } finally {
+    if (isCurrentRequest(key, generation, token)) activeRequests.delete(key);
   }
-  return data;
 }
 
 /**
  * Invalidate a specific cache key
  */
 export function invalidateCache(key: string): void {
-  requestVersions.set(key, (requestVersions.get(key) ?? 0) + 1);
+  activeRequests.delete(key);
   cache.delete(key);
   inflight.delete(key);
 }
@@ -151,7 +161,7 @@ export function invalidateCache(key: string): void {
  * Invalidate all keys matching a prefix
  */
 export function invalidateCachePrefix(prefix: string): void {
-  const keys = new Set([...cache.keys(), ...inflight.keys(), ...requestVersions.keys()]);
+  const keys = new Set([...cache.keys(), ...inflight.keys(), ...activeRequests.keys()]);
   for (const key of keys) {
     if (key.startsWith(prefix)) invalidateCache(key);
   }
@@ -166,7 +176,7 @@ export function clearCache(): void {
   cacheGeneration += 1;
   cache.clear();
   inflight.clear();
-  requestVersions.clear();
+  activeRequests.clear();
 }
 
 /**
