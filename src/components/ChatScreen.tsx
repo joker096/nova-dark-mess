@@ -68,7 +68,7 @@ import {
 import { LinkPreview, useLinkPreviews } from './LinkPreview';
 import { ChatMessage, VoiceNoteData, DocumentAttachment, PollData, StickerData, LocationData } from '../types/messenger';
 import { translateText, getUserPreferredLanguage } from '../lib/translation/translate';
-import type { BotCommand, BotMessageEdit, BotOutgoingMessage } from '../lib/bots/types';
+import type { BotCommand } from '../lib/bots/types';
 import { BotSession } from '../lib/bots/session';
 import { identityPrivateKeys } from '../lib/crypto/identity';
 import { bufferToBase64 } from '../lib/crypto/aes';
@@ -78,8 +78,6 @@ import {
   syncBotGroupPeers,
   unregisterBotGroupPeer,
 } from '../lib/bots/groupPeers';
-import type { MessageSink } from '../lib/bots/runtime';
-import { HttpMessageSink } from '../lib/bots/httpSink';
 import { BOT_REPORT_REASONS, recordBotReport, type BotReportReason } from '../lib/bots/reports';
 import { DoodleBackground } from './DoodleBackground';
 import { AudioWaveformPlayer } from './AudioWaveformPlayer';
@@ -96,6 +94,7 @@ import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { MiniAppIframe } from './MiniAppIframe';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
+import { useBotChatBridge } from './chat/useBotChatBridge';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
   isNotificationsEnabled,
@@ -227,17 +226,6 @@ type RoomEnvelope =
   | { v: 1; kind: 'group'; payload: GroupPayload }
   | { v: 1; kind: 'file'; message: FileTransferMessage };
 
-/**
- * Bot output is broadcast to every mounted ChatScreen (desktop and mobile are
- * both in the tree); each instance keeps only events for its own chatId.
- */
-const BOT_UI_EVENTS = {
-  message: 'nova:bot:message',
-  edit: 'nova:bot:edit',
-  delete: 'nova:bot:delete',
-  typing: 'nova:bot:typing',
-} as const;
-
 export const ChatScreen: React.FC<ChatScreenProps> = ({
   chatId,
   onBack,
@@ -280,107 +268,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   });
   const [botTyping, setBotTyping] = useState(false);
 
-  // Wire the bot session's MessageSink into this chat so bot outgoing
-  // messages are rendered in the transcript (docs/bots-roadmap.md §B4).
-  // Local (L1) bots use a local sink that renders into the transcript.
-  // L2/L3 bots (manifest.gatewayUrl set via NovaFather /setgateway) use an
-  // HttpMessageSink that forwards send/edit/del/answerCallback to the bot's
-  // gateway over HTTP.
-  useEffect(() => {
-    if (!getBotSession || !botId) return;
-    const session = getBotSession();
-    const bot = session.listBots().find((b) => b.manifest.id === botId);
-    const gatewayUrl = bot?.manifest.gatewayUrl;
-    const sink: MessageSink = gatewayUrl
-      ? new HttpMessageSink({ gatewayUrl })
-      : {
-          send: async (msg) => {
-            window.dispatchEvent(new CustomEvent(BOT_UI_EVENTS.message, { detail: msg }));
-          },
-          sendTyping: async (targetChatId, isTyping) => {
-            window.dispatchEvent(
-              new CustomEvent(BOT_UI_EVENTS.typing, { detail: { chatId: targetChatId, isTyping } }),
-            );
-          },
-          edit: async (edit) => {
-            window.dispatchEvent(new CustomEvent(BOT_UI_EVENTS.edit, { detail: edit }));
-            return true;
-          },
-          del: async (targetChatId, messageId) => {
-            window.dispatchEvent(
-              new CustomEvent(BOT_UI_EVENTS.delete, { detail: { chatId: targetChatId, messageId } }),
-            );
-            return true;
-          },
-          answerCallback: async () => {},
-        };
-    session.setMessageSink(sink);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [getBotSession, chatId, botId]);
-
-  // Local bot output is broadcast; only the instance owning this chat applies it.
-  useEffect(() => {
-    const onMessage = (event: Event) => {
-      const msg = (event as CustomEvent<BotOutgoingMessage>).detail;
-      if (msg.chat.id !== chatId) return;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: msg.messageId,
-          senderId: 'other',
-          text: msg.text,
-          time: new Date(msg.timestamp).toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          }),
-          createdAt: msg.timestamp,
-          isRead: true,
-          botId,
-          botKeyboard: msg.keyboard,
-          system: false,
-        } as ChatMessage,
-      ]);
-      playSound('incoming');
-      vibrate();
-      setTimeout(() => setBotTyping(false), 800);
-    };
-    const onEdit = (event: Event) => {
-      const edit = (event as CustomEvent<BotMessageEdit>).detail;
-      if (edit.chat.id !== chatId) return;
-      setMessages((prev) =>
-        prev.map((message) =>
-          message.id === edit.messageId && message.botId === botId
-            ? { ...message, text: edit.text, editedAt: Date.now() }
-            : message,
-        ),
-      );
-    };
-    const onDelete = (event: Event) => {
-      const detail = (event as CustomEvent<{ chatId: string; messageId: string }>).detail;
-      if (detail.chatId !== chatId) return;
-      setMessages((prev) =>
-        prev.map((message) =>
-          message.id === detail.messageId && message.botId === botId
-            ? { ...message, deleted: true, deletedForEveryone: true }
-            : message,
-        ),
-      );
-    };
-    const onTyping = (event: Event) => {
-      const detail = (event as CustomEvent<{ chatId: string; isTyping: boolean }>).detail;
-      if (detail.chatId === chatId) setBotTyping(detail.isTyping);
-    };
-    window.addEventListener(BOT_UI_EVENTS.message, onMessage);
-    window.addEventListener(BOT_UI_EVENTS.edit, onEdit);
-    window.addEventListener(BOT_UI_EVENTS.delete, onDelete);
-    window.addEventListener(BOT_UI_EVENTS.typing, onTyping);
-    return () => {
-      window.removeEventListener(BOT_UI_EVENTS.message, onMessage);
-      window.removeEventListener(BOT_UI_EVENTS.edit, onEdit);
-      window.removeEventListener(BOT_UI_EVENTS.delete, onDelete);
-      window.removeEventListener(BOT_UI_EVENTS.typing, onTyping);
-    };
-  }, [chatId, botId]);
+  useBotChatBridge({ chatId, botId, getBotSession, setMessages, setBotTyping });
   const [fileTransfer, setFileTransfer] = useState<{
     id: string;
     fileName: string;
