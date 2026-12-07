@@ -30,6 +30,7 @@ function defaultAccount(): AccountProfile {
 
 /** Minimum number of Unicode code points allowed for a new nickname. */
 export const MIN_NICKNAME_LENGTH = 5;
+export const NICKNAME_TOO_SHORT_ERROR = 'NICKNAME_TOO_SHORT';
 
 export function normalizeNickname(value: string, allowExistingShort = false): string {
   const cleaned = value
@@ -46,7 +47,7 @@ export function normalizeNickname(value: string, allowExistingShort = false): st
   }
 
   if (length < MIN_NICKNAME_LENGTH && !allowExistingShort) {
-    throw new Error(`Choose a nickname with at least ${MIN_NICKNAME_LENGTH} characters.`);
+    throw new Error(NICKNAME_TOO_SHORT_ERROR);
   }
 
   return `@${cleaned}`;

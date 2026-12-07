@@ -1,6 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { beforeEach, describe, expect, it } from 'vitest';
+import { NICKNAME_TOO_SHORT_ERROR } from './account';
 import {
   MULTI_ACCOUNT_STORAGE_KEY,
   addAccount,
@@ -24,12 +25,12 @@ describe('multi-account nickname validation', () => {
   });
 
   it('rejects short nicknames when adding an account', () => {
-    expect(() => addAccount(accountInput('short-account', '@tiny'))).toThrow(/at least 5 characters/);
+    expect(() => addAccount(accountInput('short-account', '@tiny'))).toThrow(NICKNAME_TOO_SHORT_ERROR);
   });
 
   it('rejects short nicknames when editing an account', () => {
     const account = addAccount(accountInput('valid-account', '@valid_name'));
-    expect(() => updateAccountProfile(account.id, { nickname: '@tiny' })).toThrow(/at least 5 characters/);
+    expect(() => updateAccountProfile(account.id, { nickname: '@tiny' })).toThrow(NICKNAME_TOO_SHORT_ERROR);
   });
 
   it('preserves an existing legacy short nickname when another field changes', () => {

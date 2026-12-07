@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ACCOUNT_STORAGE_KEY,
   ACCOUNT_UPDATED_EVENT,
+  NICKNAME_TOO_SHORT_ERROR,
   loadAccount,
   normalizeNickname,
   saveAccount,
@@ -30,7 +31,7 @@ describe('account store', () => {
   });
 
   it('rejects new nicknames shorter than five characters', () => {
-    expect(() => normalizeNickname('@Mira')).toThrow(/at least 5 characters/);
+    expect(() => normalizeNickname('@Mira')).toThrow(NICKNAME_TOO_SHORT_ERROR);
   });
 
   it('preserves an existing legacy short nickname when unrelated fields change', () => {
@@ -44,7 +45,7 @@ describe('account store', () => {
   });
 
   it('rejects changing an account to a new short nickname', () => {
-    expect(() => updateAccount({ nickname: '@tiny' })).toThrow(/at least 5 characters/);
+    expect(() => updateAccount({ nickname: '@tiny' })).toThrow(NICKNAME_TOO_SHORT_ERROR);
   });
 
   it('persists and reloads updated profile fields', () => {

@@ -40,6 +40,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
+import { NICKNAME_TOO_SHORT_ERROR } from '../lib/account/account';
 import { ContactShareModal } from './ContactShareModal';
 import { toDataURL } from 'qrcode';
 import {
@@ -523,14 +524,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   const saveField = () => {
     const value = fieldDraft.trim();
-    if (editingField === 'nickname') {
-      const next = value || profile.nickname;
-      if (isOwnProfile) updateAccount({ nickname: next });
-      else applyContactPatch({ nickname: next });
-    }
-    if (editingField === 'phone') {
-      if (isOwnProfile) updateAccount({ phone: value });
-      else applyContactPatch({ phone: value });
+    try {
+      if (editingField === 'nickname') {
+        const next = value || profile.nickname;
+        if (isOwnProfile) updateAccount({ nickname: next });
+        else applyContactPatch({ nickname: next });
+      }
+      if (editingField === 'phone') {
+        if (isOwnProfile) updateAccount({ phone: value });
+        else applyContactPatch({ phone: value });
+      }
+    } catch (error) {
+      triggerToast(
+        error instanceof Error && error.message === NICKNAME_TOO_SHORT_ERROR
+          ? t('onboarding.shortNicknameDesc')
+          : t('profile.saveFailed', { defaultValue: 'Could not save changes.' }),
+      );
+      return;
     }
     setEditingField(null);
     setFieldDraft('');
@@ -554,10 +564,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const name = contactDraft.name.trim() || profile.name;
     const nickname = contactDraft.nickname.trim() || profile.nickname;
     const phone = contactDraft.phone.trim();
-    if (isOwnProfile) {
-      updateAccount({ displayName: name, nickname, phone });
-    } else {
-      applyContactPatch({ name, nickname, phone });
+    try {
+      if (isOwnProfile) {
+        updateAccount({ displayName: name, nickname, phone });
+      } else {
+        applyContactPatch({ name, nickname, phone });
+      }
+    } catch (error) {
+      triggerToast(
+        error instanceof Error && error.message === NICKNAME_TOO_SHORT_ERROR
+          ? t('onboarding.shortNicknameDesc')
+          : t('profile.saveFailed', { defaultValue: 'Could not save changes.' }),
+      );
+      return;
     }
     setShowContactEdit(false);
     triggerToast(t('profile.contactUpdated'));
