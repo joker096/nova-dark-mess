@@ -127,16 +127,9 @@ export default defineConfig(({ mode, command }) => {
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
-            {
-              urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'images-cache',
-                expiration: {
-                  maxEntries: 100,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-              },
+            // Do not runtime-cache user images or media. URLs may contain private
+            // conversation attachments, signed access tokens, or profile photos.
+            // Static app assets are already covered by the build-time precache.
             },
           ],
         },
