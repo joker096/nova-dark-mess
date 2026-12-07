@@ -43,6 +43,8 @@ describe('production social store seed cleanup', () => {
       createdAt: 1_730_000_000_000,
       isOwned: true,
       visibility: 'private',
+      // Existing user-owned invite codes must survive production seed cleanup.
+      inviteCode: 'USER42',
     };
     const demoPost: ChannelPost = {
       id: 'p1',
