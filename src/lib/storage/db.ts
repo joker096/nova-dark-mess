@@ -64,6 +64,7 @@ export class EncryptedDatabase {
   }
 
   public async initializeWithKey(masterKey: CryptoKey): Promise<void> {
+    this.close();
     this.masterKey = masterKey;
 
     return new Promise((resolve, reject) => {

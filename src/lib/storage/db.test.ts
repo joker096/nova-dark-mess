@@ -181,6 +181,22 @@ describe('EncryptedDatabase', () => {
     expect(prekeys).toEqual({ publicKey: 'pk' });
   });
 
+  it('reopens an encrypted database with the same master key', async () => {
+    const db = new EncryptedDatabase();
+    const masterKey = await deriveTestKey();
+    await db.initializeWithKey(masterKey);
+    await db.saveEncryptedMessage('chat-persisted', 'msg-persisted', JSON.stringify({ text: 'survives restart' }));
+    db.close();
+
+    expect(db.isReady()).toBe(false);
+    await db.initializeWithKey(masterKey);
+    expect(db.isReady()).toBe(true);
+    const messages = await db.getEncryptedMessages('chat-persisted');
+    expect(messages).toHaveLength(1);
+    expect(JSON.parse(messages[0])).toEqual({ text: 'survives restart' });
+    db.close();
+  });
+
   it('isReady returns false before initialization', () => {
     const db = new EncryptedDatabase();
     expect(db.isReady()).toBe(false);

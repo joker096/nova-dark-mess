@@ -174,6 +174,13 @@ function base64ToBytes(value: string): Uint8Array {
   return bytes;
 }
 
+async function initializeVaultDatabase(passphrase: string, salt: Uint8Array): Promise<void> {
+  const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
+  dbInstance.close();
+  await dbInstance.initializeWithKey(masterKey);
+  await dbInstance.purgeExpiredMessages();
+}
+
 async function getOrCreateStorageCredentials(): Promise<{ passphrase: string; salt: Uint8Array }> {
   const kc = createKeychain();
   let salt = await kc.get(KEYCHAIN_SERVICE, STORAGE_SALT_KEY);
@@ -381,16 +388,36 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         await saveStoredIdentity(currentIdentity);
       }
 
-      try {
-        const { passphrase, salt } = await getOrCreateStorageCredentials();
-        const masterKey = await deriveKeyFromRandomSecret(passphrase, salt);
-        await dbInstance.initializeWithKey(masterKey);
-        await dbInstance.purgeExpiredMessages();
-        storageReadyRef.current = true;
-      } catch (err) {
-        console.warn('Encrypted local storage is unavailable:', err);
+      const kc = createKeychain();
+      const storedPinHash =
+        (await kc.get(KEYCHAIN_SERVICE, PIN_HASH_KEY)) ??
+        localStorage.getItem(PIN_HASH_KEY);
+      let wrappedVaultExists = await hasWrappedMasterKey();
+
+      if (wrappedVaultExists && !storedPinHash) {
+        const rawMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+        if (!rawMasterKey) {
+          throw new Error('PIN-wrapped vault exists without a PIN verifier or recoverable raw key.');
+        }
+        await removeWrappedMasterKey();
+        wrappedVaultExists = false;
+      }
+
+      if (wrappedVaultExists) {
+        // Keep IndexedDB closed: the PIN-wrapped key is the only authoritative
+        // master secret. Do not generate a replacement key on cold start.
         dbUnavailableRef.current = true;
         setDbAvailableState(false);
+      } else {
+        const existingRawMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+        if (storedPinHash && !existingRawMasterKey && !unwrappedMasterKey) {
+          throw new Error('PIN verifier exists but the original vault master key is missing.');
+        }
+        const { passphrase, salt } = await getOrCreateStorageCredentials();
+        await initializeVaultDatabase(passphrase, salt);
+        storageReadyRef.current = true;
+        dbUnavailableRef.current = false;
+        setDbAvailableState(true);
       }
 
       let secret: string | null;
@@ -692,24 +719,31 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const setPin = useCallback(async (pin: string): Promise<void> => {
+    if (!storageReadyRef.current || !dbInstance.isReady()) {
+      throw new Error('Encrypted vault is not ready. PIN setup was not saved.');
+    }
+    const kc = createKeychain();
+    const currentMasterKey =
+      (await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY)) ?? unwrappedMasterKey;
+    if (!currentMasterKey) {
+      throw new Error('Vault master key is unavailable. PIN setup was not saved.');
+    }
     const salt = await ensurePinSalt();
     const hash = await hashPin(pin, salt);
-    clearPinFailures();
-    const kc = createKeychain();
+    const wrapped = await wrapMasterKey(pin, currentMasterKey);
+
+    // Commit wrapped key and verifier before deleting the raw key.
+    await storeWrappedMasterKey(wrapped);
     await kc.set(KEYCHAIN_SERVICE, PIN_HASH_KEY, hash);
     await kc.set(KEYCHAIN_SERVICE, PIN_ENABLED_KEY, 'true');
+    unwrappedMasterKey = currentMasterKey;
+    await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+
+    clearPinFailures();
     setPinHash(hash);
     setPinEnabled(true);
+    setVaultWrappedState(true);
     setPinLockoutUntil(null);
-
-    // F2.2: wrap the raw master key with a key derived from the PIN, then drop
-    // the unwrapped copy from the keychain so it cannot be read at rest.
-    const currentMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
-    if (currentMasterKey) {
-      const wrapped = await wrapMasterKey(pin, currentMasterKey);
-      await storeWrappedMasterKey(wrapped);
-      await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
-    }
   }, []);
 
   const verifyPin = useCallback(
@@ -747,31 +781,84 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           setPinHash(result.hash);
         }
 
-        clearPinFailures();
-        setPinLockoutUntil(null);
-
-        // F2.2: unwrap the PIN-wrapped master key into memory so message
-        // decryption can proceed. The plaintext passphrase lives only in RAM.
-        if (await hasWrappedMasterKey()) {
-          const unwrapped = await unwrapMasterKey(pin);
-          if (unwrapped) {
-            unwrappedMasterKey = unwrapped;
+        const wrappedVaultExists = await hasWrappedMasterKey();
+        let masterSecret: string | null = null;
+        if (wrappedVaultExists) {
+          masterSecret = await unwrapMasterKey(pin);
+          if (!masterSecret) {
+            setPinLockoutUntil(recordPinFailure());
+            return false;
+          }
+        } else {
+          masterSecret = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          if (!masterSecret) {
+            throw new Error('The encrypted vault key is missing. Restore the account before continuing.');
           }
         }
 
+        const storedVaultSalt = await kc.get(KEYCHAIN_SERVICE, STORAGE_SALT_KEY);
+        if (!storedVaultSalt) {
+          throw new Error('The encrypted vault salt is missing. Restore the account before continuing.');
+        }
+        if (!storageReadyRef.current) {
+          await initializeVaultDatabase(masterSecret, base64ToBytes(storedVaultSalt));
+          storageReadyRef.current = true;
+        }
+
+        if (!wrappedVaultExists) {
+          const wrapped = await wrapMasterKey(pin, masterSecret);
+          await storeWrappedMasterKey(wrapped);
+          await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          setVaultWrappedState(true);
+        } else {
+          const rawMasterKey = await kc.get(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          if (rawMasterKey !== null) {
+            await kc.remove(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY);
+          }
+        }
+
+        unwrappedMasterKey = masterSecret;
+        dbUnavailableRef.current = false;
+        setDbAvailableState(true);
+
+        try {
+          let totpSecret = await dbInstance.loadSetting<string>(TOTP_SECRET_SETTING);
+          const enabled = (await dbInstance.loadSetting<boolean>(TOTP_ENABLED_SETTING)) === true;
+          if (!totpSecret) {
+            totpSecret = generateTOTPSecret();
+            await dbInstance.saveSetting(TOTP_SECRET_SETTING, totpSecret);
+          }
+          setTotpSecret(totpSecret);
+          setIs2FAEnabled(enabled);
+        } catch (error) {
+          dbInstance.close();
+          storageReadyRef.current = false;
+          dbUnavailableRef.current = true;
+          setDbAvailableState(false);
+          throw new Error('The encrypted vault could not be read after PIN verification.', { cause: error });
+        }
+
+        clearPinFailures();
+        setPinLockoutUntil(null);
         return true;
       }),
     [pinHash, runSerialized]
   );
 
   const removePin = useCallback(async (): Promise<void> => {
-    clearPinFailures();
     const kc = createKeychain();
+    if (await hasWrappedMasterKey()) {
+      if (!unwrappedMasterKey) {
+        throw new Error('Unlock the vault with the current PIN before removing PIN protection.');
+      }
+      await kc.set(KEYCHAIN_SERVICE, STORAGE_SECRET_KEY, unwrappedMasterKey);
+    }
     await kc.remove(KEYCHAIN_SERVICE, PIN_HASH_KEY);
     await kc.remove(KEYCHAIN_SERVICE, PIN_ENABLED_KEY);
     await kc.remove(KEYCHAIN_SERVICE, PIN_SALT_KEY);
     await removeWrappedMasterKey();
     unwrappedMasterKey = null;
+    clearPinFailures();
     try {
       localStorage.removeItem(PIN_HASH_KEY);
       localStorage.removeItem(PIN_ENABLED_KEY);
@@ -869,6 +956,14 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!(await hasWrappedMasterKey())) return false;
     const unwrapped = await unwrapMasterKey(pin);
     if (!unwrapped) return false;
+    const storedVaultSalt = await createKeychain().get(KEYCHAIN_SERVICE, STORAGE_SALT_KEY);
+    if (!storedVaultSalt) throw new Error('The encrypted vault salt is missing.');
+    if (!storageReadyRef.current) {
+      await initializeVaultDatabase(unwrapped, base64ToBytes(storedVaultSalt));
+      storageReadyRef.current = true;
+      dbUnavailableRef.current = false;
+      setDbAvailableState(true);
+    }
     unwrappedMasterKey = unwrapped;
     return true;
   }, []);

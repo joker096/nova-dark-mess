@@ -153,7 +153,7 @@ export default function App() {
   // without one it falls back to the in-page BroadcastChannel bus (same
   // browser/tabs only), which is not a remote transport.
   useEffect(() => {
-    if (!identity || !secureStorage || !dbAvailable || !setP2PManager || !onboardingDone) return;
+    if (!identity || !secureStorage || !dbAvailable || isLocked || !setP2PManager || !onboardingDone) return;
     let cancelled = false;
     let manager: P2PManager | null = null;
     let signaling: P2PSignalingClient | null = null;
@@ -339,7 +339,7 @@ export default function App() {
       relay?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, secureStorage, dbAvailable, setP2PManager, onboardingDone]);
+  }, [identity, secureStorage, dbAvailable, isLocked, setP2PManager, onboardingDone]);
 
   // Auto-flush the offline message queue when connectivity returns or on a
   // periodic tick, so messages sent while offline are delivered without the
@@ -1055,7 +1055,7 @@ export default function App() {
     );
   }
 
-  if (dbAvailable === false) {
+  if (dbAvailable === false && !(isLocked && pinHash)) {
     return (
       <main
         data-testid="encrypted-storage-unavailable"
