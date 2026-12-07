@@ -29,7 +29,7 @@ const MODAL_TITLE =
   'text-lg font-semibold text-[var(--text-primary)]';
 
 const MODAL_CLOSE =
-  'w-8 h-8 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]';
+  'w-8 h-8 min-w-11 min-h-11 rounded-full bg-[var(--bg-surface-2)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition focus:outline-none focus:ring-2 focus:ring-[var(--nova-accent-color)]';
 
 const MODAL_BODY = 'flex-1 overflow-y-auto p-6';
 
