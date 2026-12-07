@@ -1,3 +1,4 @@
+import AppIcon from './AppIcon';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
