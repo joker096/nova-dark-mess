@@ -299,27 +299,29 @@ export default function App() {
             return;
           }
 
-          if (!botsEnabled) return;
-          const session = getBotSession();
-          if (session.isBot(chatId)) {
-            void session.deliverMessage(chatId, {
-              type: 'message',
-              payload: {
-                messageId: 'p2p_' + Date.now(),
-                chat: { id: chatId, kind: 'direct' },
-                text,
-                isCommand: text.startsWith('/'),
-                command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
-                mentionsBot: false,
-                from: 'other',
-                timestamp: Date.now(),
-                language,
-              },
-            });
-            return;
+          if (botsEnabled) {
+            const session = getBotSession();
+            if (session.isBot(chatId)) {
+              void session.deliverMessage(chatId, {
+                type: 'message',
+                payload: {
+                  messageId: 'p2p_' + Date.now(),
+                  chat: { id: chatId, kind: 'direct' },
+                  text,
+                  isCommand: text.startsWith('/'),
+                  command: text.startsWith('/') ? text.slice(1).split(' ')[0] : undefined,
+                  mentionsBot: false,
+                  from: 'other',
+                  timestamp: Date.now(),
+                  language,
+                },
+              });
+              return;
+            }
           }
 
-          // Regular chat message for a human contact: broadcast to chat UI.
+          // Regular chat messages must reach the chat UI regardless of whether
+          // the optional bot runtime is enabled.
           window.dispatchEvent(new CustomEvent('nova:p2p:message', {
             detail: { chatId, fromFingerprint, text },
           }));
