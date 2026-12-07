@@ -211,22 +211,29 @@ describe('UI visual snapshot - NovaNavButton', () => {
     vi.clearAllMocks();
   });
 
-  it('matches active nav button visual snapshot', () => {
+  it('renders the active navigation item as an accessible icon-only control', () => {
     const { container } = render(<NovaNavButton active icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--nova-accent-color,#ff4e18)] font-bold"><span class="w-5 h-5 fill-current">msg</span><span class="text-[9px] font-bold">Chats</span></button>"`);
-    const btn = screen.getByRole('button');
+    const btn = screen.getByRole('button', { name: 'Chats' });
+    expect(btn).toHaveAttribute('aria-pressed', 'true');
+    expect(btn).toHaveAttribute('title', 'Chats');
+    expect(btn).not.toHaveTextContent('Chats');
+    expect(btn.className).toContain('min-h-11');
+    expect(btn.className).toContain('min-w-11');
     expect(btn.className).toContain('text-[var(--nova-accent-color,#ff4e18)]');
-    expect(btn.className).toContain('font-bold');
-    expect(btn.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('msg');
   });
 
-  it('matches inactive nav button visual snapshot', () => {
+  it('renders the inactive navigation item as an accessible icon-only control', () => {
     const { container } = render(<NovaNavButton active={false} icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><span class="w-5 h-5 fill-[var(--text-secondary)]">msg</span><span class="text-[9px] font-normal">Chats</span></button>"`);
-    const btn = screen.getByRole('button');
+    const btn = screen.getByRole('button', { name: 'Chats' });
+    expect(btn).toHaveAttribute('aria-pressed', 'false');
+    expect(btn).toHaveAttribute('title', 'Chats');
+    expect(btn).not.toHaveTextContent('Chats');
+    expect(btn.className).toContain('min-h-11');
+    expect(btn.className).toContain('min-w-11');
     expect(btn.className).toContain('text-[var(--text-secondary)]');
     expect(btn.className).toContain('hover:text-[var(--text-primary)]');
-    expect(btn.getAttribute('aria-pressed')).toBe('false');
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('msg');
   });
 });
 

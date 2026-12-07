@@ -13,12 +13,12 @@ export interface NovaIconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButto
   icon: ReactNode;
   size?: IconButtonSize;
   variant?: IconButtonVariant;
-  /** Number shown in the corner badge; `0`/`undefined` hides it. */
+  /** Number shown in the corner badge; zero/undefined hides it. */
   badge?: number;
   /** Highlights the button as the current section. */
   active?: boolean;
   loading?: boolean;
-  /** Shortcut combo such as `mod+k`, rendered for the current platform. */
+  /** Shortcut combo such as mod+k, rendered for the current platform. */
   shortcut?: string;
   /** Renders the shortcut text next to the icon (wide layouts only). */
   showShortcut?: boolean;
@@ -86,12 +86,13 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       disabled={isDisabled}
       className={[
         'relative shrink-0 inline-flex items-center justify-center gap-1.5 rounded-full',
-        'transition cursor-pointer active:scale-95',
+        'transition-[background-color,color,box-shadow,transform] duration-150 cursor-pointer active:scale-95',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]',
+        'motion-reduce:transition-none motion-reduce:active:scale-100',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         SIZES[size],
         VARIANTS[variant],
-        active && size !== 44 ? 'text-[var(--text-primary)] bg-[var(--bg-surface-2)]' : '',
+        active && variant === 'ghost' ? 'text-[var(--text-primary)] bg-[var(--bg-surface-2)]' : '',
         showShortcut && shortcutLabel ? 'px-3 w-auto' : '',
         className,
       ]

@@ -43,4 +43,18 @@ describe('NovaTabBar', () => {
     expect(screen.getByRole('tab', { name: 'Settings' })).toHaveFocus();
     expect(onTabChange).toHaveBeenLastCalledWith('settings');
   });
+  it('positions the active indicator one full tab-width per step', () => {
+    const { container } = render(<NovaTabBar tabs={tabs} activeTab="channels" onTabChange={vi.fn()} />);
+    const indicator = container.querySelector('[aria-hidden="true"]');
+    expect(indicator).toHaveStyle({ transform: 'translateX(100%)', width: '25%' });
+  });
+
+  it('falls back to the first enabled tab when the requested tab is missing or disabled', () => {
+    const disabledTabs = [tabs[0], { ...tabs[1], disabled: true }, tabs[2], tabs[3]];
+    render(<NovaTabBar tabs={disabledTabs} activeTab="channels" onTabChange={vi.fn()} />);
+    expect(screen.getByRole('tab', { name: 'Chats' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Chats' })).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('tab', { name: 'Channels' })).toHaveAttribute('tabindex', '-1');
+  });
+
 });
