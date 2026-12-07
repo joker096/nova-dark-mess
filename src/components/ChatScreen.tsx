@@ -95,6 +95,7 @@ import { MiniAppIframe } from './MiniAppIframe';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { MessageStatus } from './chat/MessageStatus';
+import { MessageMedia } from './chat/MessageMedia';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
@@ -3426,47 +3427,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // under your own message replies to nothing.
   
 
-  const renderMessageMedia = (msg: ChatMessage) => {
-    const urls = msg.images;
-    if (!urls?.length) return null;
-    return (
-      <div className="grid grid-cols-2 gap-2 mb-2.5">
-        {urls.map((url, index) => {
-          const isVideo = isVideoMediaUrl(url);
-          return (
-            <button
-              key={`${msg.id}-${index}`}
-              type="button"
-              data-testid={`chat-media-${msg.id}-${index}`}
-              aria-label={`Open media ${index + 1}`}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => {
-                event.stopPropagation();
-                setMediaLightbox({ urls, index });
-              }}
-              className="relative h-36 overflow-hidden rounded-[16px] border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] p-0 text-left cursor-zoom-in"
-            >
-              {isVideo ? (
-                <>
-                  <video src={url} muted preload="metadata" className="h-full w-full object-cover" />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/20 text-[var(--nova-text-primary)]">
-                    <Video className="h-7 w-7 drop-shadow" />
-                  </span>
-                </>
-              ) : (
-                <LazyMedia
-                  src={url}
-                  alt=""
-                  className="h-full w-full object-cover transition duration-300 hover:scale-105"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-    );
-  };
-
   const sharedMediaCount = useMemo(() => {
     const urls = new Set<string>();
     messages.forEach((m) => {
@@ -4638,7 +4598,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                             </p>
                           </div>
                         )}
-                        {renderMessageMedia(msg)}
+                        <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
                         {msg.document && (
                           <div className="flex items-center gap-3 p-3 bg-black/25 rounded-2xl border border-[var(--nova-border-subtle)] mb-2">
                             <div className="w-10 h-10 rounded-xl bg-[var(--nova-overlay-medium)] flex items-center justify-center shrink-0">
@@ -4893,7 +4853,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           </p>
                         </div>
                       )}
-                      {renderMessageMedia(msg)}
+                      <MessageMedia messageId={msg.id} urls={msg.images} onOpen={(urls, index) => setMediaLightbox({ urls: [...urls], index })} />
 
                       {msg.voiceNote && (
                         <div className="mb-1">
