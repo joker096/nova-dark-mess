@@ -432,12 +432,6 @@ async function main() {
     await clickTestId('onboarding-start-messaging');
     await waitForTestId('chat-screen', 'first conversation screen', 45000);
     log('created a fresh local identity and opened the first conversation');
-    const chatScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-      maxBuffer: 16 * 1024 * 1024,
-    });
-    writeFileSync('android-e2e-chat.png', chatScreenshot);
-    log('captured first conversation screenshot');
-
     await waitForTestId('chat-empty-state', 'new conversation empty state', 30000);
     const headerName = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
