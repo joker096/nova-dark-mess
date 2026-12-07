@@ -102,6 +102,13 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onSelectChat).toHaveBeenCalledWith('katie');
   });
 
+  it('calls onOpenSettings when Settings tab clicked', () => {
+    const onOpenSettings = vi.fn();
+    renderChats({ onOpenSettings });
+    fireEvent.click(screen.getByRole('button', { name: 'settings.title' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
   it('calls onOpenFolders when Folders tab clicked', () => {
     renderChats();
     fireEvent.click(screen.getByRole('button', { name: 'folders' }));
