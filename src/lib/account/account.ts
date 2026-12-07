@@ -2,7 +2,6 @@ import { CURRENT_USER } from '../../data/mockMessengerData';
 
 export const ACCOUNT_STORAGE_KEY = 'nova_account_profile_v1';
 export const ACCOUNT_UPDATED_EVENT = 'nova-account-updated';
-export const SHORT_NICKNAME_PAID_KEY = 'nova_short_nickname_paid';
 
 export interface AccountProfile {
   version: 1;
@@ -20,8 +19,7 @@ function defaultAccount(): AccountProfile {
     version: 1,
     id: CURRENT_USER.id,
     displayName: 'Nova user',
-    // Paid-free by default: the placeholder must be saveable (short unpaid
-    // nicknames are reserved for the onboarding payment flow).
+    // A normal-length local placeholder; short-name purchases are not enabled.
     nickname: '@nova_user',
     phone: '',
     avatar: '',
@@ -30,31 +28,10 @@ function defaultAccount(): AccountProfile {
   };
 }
 
-/** Shortest nickname (without the leading `@`) that needs no payment. */
-export const MIN_FREE_NICKNAME_LENGTH = 5;
+/** Minimum number of Unicode code points allowed for a new nickname. */
+export const MIN_NICKNAME_LENGTH = 5;
 
-/** Error code thrown by `normalizeNickname` for a too-short, unpaid nickname. */
-export const SHORT_NICKNAME_REQUIRES_PAYMENT = 'SHORT_NICKNAME_REQUIRES_PAYMENT';
-
-export function isShortNicknamePaid(): boolean {
-  try {
-    return localStorage.getItem(SHORT_NICKNAME_PAID_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-export function setShortNicknamePaid(paid: boolean): void {
-  try {
-    if (paid) {
-      localStorage.setItem(SHORT_NICKNAME_PAID_KEY, 'true');
-    } else {
-      localStorage.removeItem(SHORT_NICKNAME_PAID_KEY);
-    }
-  } catch { /* ignore */ }
-}
-
-export function normalizeNickname(value: string): string {
+export function normalizeNickname(value: string, allowExistingShort = false): string {
   const cleaned = value
     .normalize('NFKC')
     .replace(/\p{Cc}/gu, '')
@@ -68,8 +45,8 @@ export function normalizeNickname(value: string): string {
     throw new Error('Choose a nickname with 1 to 32 characters.');
   }
 
-  if (length < MIN_FREE_NICKNAME_LENGTH && !isShortNicknamePaid()) {
-    throw new Error(SHORT_NICKNAME_REQUIRES_PAYMENT);
+  if (length < MIN_NICKNAME_LENGTH && !allowExistingShort) {
+    throw new Error(`Choose a nickname with at least ${MIN_NICKNAME_LENGTH} characters.`);
   }
 
   return `@${cleaned}`;
@@ -93,6 +70,8 @@ function isAccountProfile(value: unknown): value is AccountProfile {
 export function loadAccount(): AccountProfile {
   const fallback = defaultAccount();
   try {
+    // Remove the obsolete local-only payment flag; it was never proof of a payment.
+    localStorage.removeItem('nova_short_nickname_paid');
     const raw = localStorage.getItem(ACCOUNT_STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
@@ -104,7 +83,13 @@ export function loadAccount(): AccountProfile {
 }
 
 export function saveAccount(account: AccountProfile): AccountProfile {
-  const nickname = normalizeNickname(account.nickname);
+  const current = loadAccount();
+  const currentNicknameLength = Array.from(current.nickname.replace(/^@+/u, '')).length;
+  const unchangedLegacyShortNickname =
+    account.nickname === current.nickname &&
+    currentNicknameLength > 0 &&
+    currentNicknameLength < MIN_NICKNAME_LENGTH;
+  const nickname = normalizeNickname(account.nickname, unchangedLegacyShortNickname);
   const next: AccountProfile = {
     ...account,
     version: 1,

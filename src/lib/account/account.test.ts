@@ -29,6 +29,24 @@ describe('account store', () => {
     expect(normalizeNickname('  @  Мира  🌙  ')).toBe('@Мира 🌙');
   });
 
+  it('rejects new nicknames shorter than five characters', () => {
+    expect(() => normalizeNickname('@Mira')).toThrow(/at least 5 characters/);
+  });
+
+  it('preserves an existing legacy short nickname when unrelated fields change', () => {
+    const original = { ...loadAccount(), nickname: '@old' };
+    localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(original));
+
+    const updated = updateAccount({ displayName: 'Legacy User' });
+
+    expect(updated.nickname).toBe('@old');
+    expect(updated.displayName).toBe('Legacy User');
+  });
+
+  it('rejects changing an account to a new short nickname', () => {
+    expect(() => updateAccount({ nickname: '@tiny' })).toThrow(/at least 5 characters/);
+  });
+
   it('persists and reloads updated profile fields', () => {
     const updated = updateAccount({
       displayName: '  Nova Tester  ',
@@ -43,7 +61,7 @@ describe('account store', () => {
 
   it('keeps the stable account id even if a stored profile tries to change it', () => {
     const original = loadAccount();
-    // A regular nickname: short unpaid ones are rejected by `saveAccount`.
+    // A regular nickname: new nicknames shorter than five characters are rejected by `saveAccount`.
     saveAccount({ ...original, nickname: '@stable_user', id: 'someone-else' });
     expect(loadAccount().id).toBe(original.id);
   });
@@ -57,7 +75,7 @@ describe('account store', () => {
   it('dispatches an update event when the profile is saved', () => {
     const listener = vi.fn();
     window.addEventListener(ACCOUNT_UPDATED_EVENT, listener);
-    // Nicknames under 5 characters are reserved for the paid short-name flow,
+    // Nicknames must contain at least five characters,
     // so every save in these tests carries a regular one.
     updateAccount({ displayName: 'Event User', nickname: '@event_user' });
     window.removeEventListener(ACCOUNT_UPDATED_EVENT, listener);

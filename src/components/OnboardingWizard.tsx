@@ -15,12 +15,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { useAccount } from '../hooks/useAccount';
-import {
-  MIN_FREE_NICKNAME_LENGTH,
-  normalizeNickname,
-  isShortNicknamePaid,
-  setShortNicknamePaid,
-} from '../lib/account/account';
+import { MIN_NICKNAME_LENGTH, normalizeNickname } from '../lib/account/account';
 import {
   createAccountFromOnboarding,
   addAccount,
@@ -39,7 +34,6 @@ type Step =
   | 'language'
   | 'choice'
   | 'nickname'
-  | 'shortNicknamePayment'
   | 'phrase'
   | 'phraseCheck'
   | 'restoreBackup'
@@ -119,7 +113,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const [error, setError] = useState('');
   const [afterNickname, setAfterNickname] = useState<Step | null>(null);
   const [busy, setBusy] = useState(false);
-  const [shortNicknamePending, setShortNicknamePending] = useState(false);
   const [copied, setCopied] = useState(false);
   const [phraseSaveNotice, setPhraseSaveNotice] = useState<{
     outcome: TextSaveOutcome;
@@ -138,6 +131,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     } catch {
       return '';
     }
+  }, [nickname]);
+  const nicknameTooShort = useMemo(() => {
+    const candidate = nickname
+      .normalize('NFKC')
+      .replace(/\p{Cc}/gu, '')
+      .trim()
+      .replace(/^@+/u, '')
+      .trim()
+      .replace(/\s+/gu, ' ');
+    const length = Array.from(candidate).length;
+    return length > 0 && length < MIN_NICKNAME_LENGTH;
   }, [nickname]);
 
   const currentLanguage = languages.find((item) => item.code === language);
@@ -172,9 +176,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               : 'choice'
             : 'welcome',
         );
-        break;
-      case 'shortNicknamePayment':
-        setStep('nickname');
         break;
       case 'phrase':
         setStep(path === 'restore' ? 'choice' : 'nickname');
@@ -229,14 +230,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       if (!normalizedNickname) {
         setAfterNickname('done');
         setStep('nickname');
-        return;
-      }
-
-      // Check if nickname is short (< 5 chars without @) and not paid
-      const nicknameWithoutAt = normalizedNickname.slice(1);
-      if (nicknameWithoutAt.length < MIN_FREE_NICKNAME_LENGTH && !isShortNicknamePaid()) {
-        setShortNicknamePending(true);
-        setStep('shortNicknamePayment');
         return;
       }
 
@@ -631,8 +624,28 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={inputCls}
                 maxLength={32}
                 aria-label={t('onboarding.nameLabel')}
+                aria-invalid={nicknameTooShort}
+                aria-describedby="onboarding-nickname-hint onboarding-nickname-length-hint"
               />
-              <p className="text-[11px] text-white/50">{t('onboarding.nicknameHint')}</p>
+              <p id="onboarding-nickname-hint" className="text-[11px] text-white/50">
+                {t('onboarding.nicknameHint')}
+              </p>
+              {nicknameTooShort && (
+                <div
+                  id="onboarding-nickname-length-hint"
+                  className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3"
+                  data-testid="onboarding-nickname-too-short"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <p className="text-sm font-semibold text-amber-200">
+                    {t('onboarding.shortNicknameTitle')}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-white/65">
+                    {t('onboarding.shortNicknameDesc')}
+                  </p>
+                </div>
+              )}
               <button
                 type="button"
                 className={primaryBtn}
@@ -646,65 +659,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               >
                 {t('onboarding.continue')}
                 <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {step === 'shortNicknamePayment' && (
-            <div className="space-y-4" data-testid="onboarding-short-nickname-payment">
-              <h2 className="text-lg font-bold">{t('onboarding.shortNicknameTitle')}</h2>
-              <div className="bg-[#1e2029]/80 border border-white/10 rounded-xl p-4">
-                <p className="text-white/80 text-sm leading-relaxed">
-                  {t('onboarding.shortNicknameDesc')}
-                </p>
-                <div className="mt-3 flex items-center gap-2 text-xs text-white/60">
-                  <span className="font-mono bg-[#101118] px-2 py-1 rounded border border-white/10">
-                    @{normalizedNickname.slice(1)}
-                  </span>
-                  <span className="text-[var(--nova-accent-color)]">50 USD</span>
-                </div>
-              </div>
-              {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
-                  {error}
-                </p>
-              )}
-              <button
-                type="button"
-                className={primaryBtn}
-                disabled={busy || shortNicknamePending}
-                onClick={async () => {
-                  setBusy(true);
-                  setError('');
-                  try {
-                    // TODO: Implement actual payment flow (e.g., open payment URL)
-                    // For now, simulate successful payment
-                    setShortNicknamePaid(true);
-                    setShortNicknamePending(false);
-                    const next = afterNickname ?? 'phrase';
-                    setAfterNickname(null);
-                    setError('');
-                    setStep(next);
-                  } catch (e) {
-                    console.error('short nickname payment failed', e);
-                    setError(t('premium.errorGeneric') || 'Payment failed');
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                {shortNicknamePending ? t('onboarding.processing') : t('onboarding.payNow')}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                className={ghostBtn}
-                disabled={shortNicknamePending}
-                onClick={() => {
-                  setStep('nickname');
-                }}
-              >
-                {t('onboarding.chooseDifferentName')}
               </button>
             </div>
           )}

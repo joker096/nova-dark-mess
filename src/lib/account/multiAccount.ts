@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { AccountProfile, loadAccount } from './account';
+import { AccountProfile, loadAccount, normalizeNickname } from './account';
 
 export const MULTI_ACCOUNT_STORAGE_KEY = 'nova_multi_accounts_v1';
 export const ACTIVE_ACCOUNT_KEY = 'nova_active_account_id';
@@ -86,8 +86,11 @@ export function getActiveAccount(): StoredAccount | null {
 
 export function addAccount(account: Omit<StoredAccount, 'isPrimary' | 'addedAt' | 'lastUsedAt'>): StoredAccount {
   const accounts = loadAllAccounts();
+  const nickname = normalizeNickname(account.nickname);
   const newAccount: StoredAccount = {
     ...account,
+    nickname,
+    displayName: account.displayName.trim() || nickname.slice(1),
     isPrimary: false,
     addedAt: Date.now(),
     lastUsedAt: Date.now(),
@@ -140,7 +143,22 @@ export function updateAccountProfile(accountId: string, patch: Partial<AccountPr
   const index = accounts.findIndex(a => a.id === accountId);
   if (index < 0) return null;
   
-  const updated = { ...accounts[index], ...patch, version: 1 as const, id: accounts[index].id };
+  const current = accounts[index];
+  const nickname =
+    patch.nickname === undefined || patch.nickname === current.nickname
+      ? current.nickname
+      : normalizeNickname(patch.nickname);
+  const updated = {
+    ...current,
+    ...patch,
+    nickname,
+    displayName:
+      patch.displayName === undefined
+        ? current.displayName
+        : patch.displayName.trim() || nickname.slice(1),
+    version: 1 as const,
+    id: current.id,
+  };
   accounts[index] = updated;
   saveAllAccounts(accounts);
   return updated;
@@ -167,11 +185,12 @@ export function createAccountFromOnboarding(
   avatar: string = '',
   status: string = 'Online'
 ): StoredAccount {
+  const normalizedNickname = normalizeNickname(nickname);
   return {
     version: 1,
     id: `user_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-    displayName: displayName || nickname,
-    nickname: nickname.startsWith('@') ? nickname : `@${nickname}`,
+    displayName: displayName.trim() || normalizedNickname.slice(1),
+    nickname: normalizedNickname,
     phone,
     avatar,
     status,

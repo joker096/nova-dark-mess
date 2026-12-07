@@ -61,7 +61,7 @@ const answerPhraseCheck = () => {
 const createIdentity = () => {
   fireEvent.click(screen.getByText('onboarding.createOption'));
   fireEvent.change(screen.getByLabelText('onboarding.nameLabel'), {
-    // Regular length: under 5 characters the wizard opens the paid short-name step.
+    // The wizard requires at least five characters.
     target: { value: 'Mirai' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'onboarding.continue' }));
@@ -105,6 +105,22 @@ describe('OnboardingWizard', () => {
     fireEvent.click(screen.getByRole('button', { name: /English/ }));
     expect(screen.getByTestId('onboarding-language')).toBeTruthy();
     expect(screen.getByText('Русский')).toBeTruthy();
+  });
+
+  it('blocks short nicknames inline and never offers a fake payment', () => {
+    render(<OnboardingWizard onDone={() => {}} />);
+    fireEvent.click(screen.getByText('onboarding.createOption'));
+
+    const input = screen.getByLabelText('onboarding.nameLabel');
+    const continueButton = screen.getByRole('button', { name: 'onboarding.continue' });
+    fireEvent.change(input, { target: { value: 'Mira' } });
+
+    expect((continueButton as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId('onboarding-nickname-too-short')).toBeTruthy();
+    expect(screen.getByText('onboarding.shortNicknameTitle')).toBeTruthy();
+    expect(screen.getByText('onboarding.shortNicknameDesc')).toBeTruthy();
+    expect(screen.queryByTestId('onboarding-short-nickname-payment')).toBeNull();
+    expect(screen.queryByText('onboarding.payNow')).toBeNull();
   });
 
   it('requires a Unicode nickname and saves it without a phone number', async () => {
@@ -227,7 +243,7 @@ describe('OnboardingWizard', () => {
       expect(screen.getByTestId('onboarding-nickname')).toBeTruthy();
     });
 
-    // Short nicknames (< 5 chars) open the paid short-name step instead, so the
+    // Short nicknames are blocked inline, so the
     // restore flow uses a regular one.
     fireEvent.change(screen.getByLabelText('onboarding.nameLabel'), {
       target: { value: 'Mirai' },
