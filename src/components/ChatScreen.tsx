@@ -99,6 +99,7 @@ import { MessageEditForm } from './chat/MessageEditForm';
 import { MessageReplyPreview } from './chat/MessageReplyPreview';
 import { MessageReactionActions } from './chat/MessageReactionActions';
 import { useBotChatBridge } from './chat/useBotChatBridge';
+import { useManagedTimeouts } from './chat/useManagedTimeouts';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
   isNotificationsEnabled,
@@ -247,24 +248,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   onThreadRootChange,
   onScrollToThreadMessage,
 }) => {
-  const timeoutHandlesRef = useRef<Set<number>>(new Set());
-  const scheduleTimeout = useCallback((callback: () => void, delay: number) => {
-    const handle = window.setTimeout(() => {
-      timeoutHandlesRef.current.delete(handle);
-      callback();
-    }, delay);
-    timeoutHandlesRef.current.add(handle);
-    return handle;
-  }, []);
-  const cancelScheduledTimeout = useCallback((handle: number | null | undefined) => {
-    if (handle == null) return;
-    window.clearTimeout(handle);
-    timeoutHandlesRef.current.delete(handle);
-  }, []);
-  useEffect(() => () => {
-    timeoutHandlesRef.current.forEach((handle) => window.clearTimeout(handle));
-    timeoutHandlesRef.current.clear();
-  }, []);
+  const { scheduleTimeout, cancelScheduledTimeout } = useManagedTimeouts();
 
   const { t } = useLanguage();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
