@@ -1891,7 +1891,7 @@ onClick={() => {
               </button>
             )}
             <div className="space-y-2">
-            <button
+              <button
               onClick={() => {
                 setNewChatModalOpen(false);
                 setGroupModalExisting(null);
@@ -1904,25 +1904,25 @@ onClick={() => {
                 <Users className="w-3.5 h-3.5" />
               </div>
               <span>{t('chats.newGroup')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setNewChatModalOpen(false);
-                document.getElementById('vcf-file-input')?.click();
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewChatModalOpen(false);
+                  document.getElementById('vcf-file-input')?.click();
               }}
-              className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
-              aria-label={`${t('common.contacts')} (VCF)`}
+                className="w-full p-2.5 rounded-xl bg-[var(--nova-surface-high)] hover:bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-xs font-semibold flex items-center gap-2.5 transition text-left"
+                aria-label={`${t('common.contacts')} (VCF)`}
             >
-              <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
-                <Cloud className="w-3.5 h-3.5" />
-              </div>
-              <span>{t('common.contacts')} (VCF)</span>
-            </button>
+                <div className="w-6 h-6 rounded-full bg-[var(--nova-accent-color)]/20 flex items-center justify-center text-[10px]">
+                  <Cloud className="w-3.5 h-3.5" />
+                </div>
+                <span>{t('common.contacts')} (VCF)</span>
+              </button>
             <input
               id="vcf-file-input"
               type="file"
-              accept=".vcf,.vcf"
+              accept=".vcf"
               className="hidden"
               onChange={(e) => {
                 const file = e.target?.files?.[0];
@@ -1934,7 +1934,7 @@ onClick={() => {
               className="w-full py-2 bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] font-semibold text-xs rounded-xl transition"
               aria-label={t('common.cancel')}
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           </div>
         </div>
