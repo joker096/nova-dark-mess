@@ -915,3 +915,22 @@ describe('ChatScreen - group chat and P2P wiring', () => {
     expect(screen.getByTitle('chat.sendOptions.title').querySelector('span')).toBeTruthy();
   });
 });
+
+
+describe('ChatScreen lifecycle cleanup', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('clears pending UI timers and intervals when the chat unmounts', () => {
+    const { unmount } = renderChat();
+
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
