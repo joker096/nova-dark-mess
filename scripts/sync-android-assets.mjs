@@ -22,7 +22,7 @@ if (!fs.existsSync(sourceIndex)) {
 }
 
 const sourceHtml = fs.readFileSync(sourceIndex, 'utf8');
-const fontHosts = /fonts\\.(?:googleapis|gstatic)\\.com/i;
+const fontHosts = /fonts\.(?:googleapis|gstatic)\.com/i;
 if (fontHosts.test(sourceHtml)) {
   console.error('Android asset sync refused: built HTML still references an external font host.');
   process.exit(1);
@@ -44,14 +44,14 @@ if (fontHosts.test(copiedHtml)) {
   process.exit(1);
 }
 
-const referencedAssets = [...copiedHtml.matchAll(/(?:src|href)="\\/assets\\/([^\"]+)"/g)]
+const referencedAssets = [...copiedHtml.matchAll(/(?:src|href)="\/assets\/([^"]+)"/g)]
   .map((match) => match[1]);
 for (const asset of referencedAssets) {
   if (!fs.existsSync(path.join(destination, 'assets', asset))) {
-    console.error(`Android asset sync failed: referenced asset is missing: ${asset}`);
+    console.error(\`Android asset sync failed: referenced asset is missing: \${asset}\`);
     process.exit(1);
   }
 }
 
-console.log(`Synced ${referencedAssets.length} referenced frontend assets into the Android WebView bundle.`);
+console.log(\`Synced \${referencedAssets.length} referenced frontend assets into the Android WebView bundle.\`);
 console.log('Android HTML and assets are built from the current dist/ output; external font hosts are absent.');
