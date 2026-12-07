@@ -766,3 +766,13 @@ html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-
     transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, filter 180ms ease, scale 150ms var(--nova-ease-out);
   }
 }
+
+
+/* Keep the existing light appearance intact; the premium burgundy treatment
+   is intentionally scoped to the dark theme. */
+html[data-theme='light'] {
+  --nova-accent-color: #ff4e18;
+  --nova-accent-text: #c2410c;
+  --nova-accent-gradient-from: #ff4e18;
+  --nova-accent-gradient-to: #b92f0b;
+}
