@@ -781,7 +781,7 @@ async function main() {
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
         if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.pageOverflow) fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
-        await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, width, 842);
+        await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
       }
     } finally {
       restoreDisplayConfiguration(originalDisplay);
