@@ -8,7 +8,6 @@ on:
       version:
         description: 'Версия (например, 1.0.1)'
         required: true
-        default: '1.0.0'
       channel:
         description: 'Канал сборки'
         type: choice
@@ -32,7 +31,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -49,10 +48,32 @@ jobs:
         run: |
           $sdkRoot = "$env:LOCALAPPDATA\Android\Sdk"
           New-Item -ItemType Directory -Force -Path $sdkRoot | Out-Null
-          setx ANDROID_HOME $sdkRoot
           $env:ANDROID_HOME = $sdkRoot
-          # Скачать command-line tools если нужно (здесь предполагается, что в образе Windows уже есть Android SDK)
-          # Для полной автоматизации раскомментируйте и укажите URL к command-line-tools
+          $env:ANDROID_SDK_ROOT = $sdkRoot
+          "ANDROID_HOME=$sdkRoot" >> $env:GITHUB_ENV
+          "ANDROID_SDK_ROOT=$sdkRoot" >> $env:GITHUB_ENV
+
+          $sdkManager = Join-Path $sdkRoot 'cmdline-tools\latest\bin\sdkmanager.bat'
+          if (-not (Test-Path -LiteralPath $sdkManager)) {
+            $found = Get-ChildItem -Path (Join-Path $sdkRoot 'cmdline-tools') -Filter 'sdkmanager.bat' -Recurse -File -ErrorAction SilentlyContinue |
+              Sort-Object LastWriteTime -Descending |
+              Select-Object -First 1
+            if ($found) { $sdkManager = $found.FullName }
+          }
+          if (-not (Test-Path -LiteralPath $sdkManager)) {
+            throw "Android SDK command-line tools not found under $sdkRoot."
+          }
+
+          1..20 | ForEach-Object { 'y' } | & $sdkManager --licenses
+          if ($LASTEXITCODE -ne 0) { throw "Android SDK license acceptance failed." }
+
+          & $sdkManager --install 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.0.12077973' 'platform-tools'
+          if ($LASTEXITCODE -ne 0) { throw "Android SDK/NDK installation failed." }
+
+          $ndkRoot = Join-Path $sdkRoot 'ndk\27.0.12077973'
+          if (-not (Test-Path -LiteralPath $ndkRoot)) { throw "Required Android NDK not found: $ndkRoot" }
+          "ANDROID_NDK_HOME=$ndkRoot" >> $env:GITHUB_ENV
+          "NDK_HOME=$ndkRoot" >> $env:GITHUB_ENV
 
       - name: Prepare Android upload key
         if: ${{ github.event.inputs.channel != 'debug' }}
