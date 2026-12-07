@@ -170,13 +170,19 @@ export class EncryptedDatabase {
     storeName: string,
     entries: Array<{ key: string; plaintext: string }>,
   ): Promise<void> {
-    if (!this.db || !this.masterKey) return Promise.reject(new Error('DB not initialized'));
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) return Promise.reject(new Error('DB not initialized'));
     if (entries.length === 0) return Promise.resolve();
 
-    return Promise.all(entries.map((e) => encryptAESGCM(e.plaintext, this.masterKey))).then(
+    return Promise.all(entries.map((e) => encryptAESGCM(e.plaintext, masterKey))).then(
       (encryptedDataList) =>
         new Promise<void>((resolve, reject) => {
-          const tx = this.db!.transaction(storeName, 'readwrite');
+          if (this.db !== db || this.masterKey !== masterKey) {
+            reject(new Error('Database connection changed during encryption.'));
+            return;
+          }
+          const tx = db.transaction(storeName, 'readwrite');
           const store = tx.objectStore(storeName);
           for (const [entry, encryptedData] of zip(entries, encryptedDataList)) {
             const record: StoredEncryptedRecord = {
@@ -271,14 +277,19 @@ export class EncryptedDatabase {
     payloadJson: string,
     expiresAt?: number,
   ): Promise<void> {
-    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
-    const encryptedData = await encryptAESGCM(payloadJson, this.masterKey);
+    const encryptedData = await encryptAESGCM(payloadJson, masterKey);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during encryption.');
+    }
 
     return new Promise((resolve, reject) => {
-      const tx = this.db!.transaction(STORE_MESSAGES, 'readwrite');
+      const tx = db.transaction(STORE_MESSAGES, 'readwrite');
       const record: StoredEncryptedMessage = {
         id: messageId,
         chatId,
@@ -301,19 +312,24 @@ export class EncryptedDatabase {
     session: unknown,
     expiresAt?: number,
   ): Promise<void> {
-    if (!this.db || !this.masterKey) throw new Error('DB not initialized');
+    const db = this.db;
+    const masterKey = this.masterKey;
+    if (!db || !masterKey) throw new Error('DB not initialized');
     if (expiresAt !== undefined && !Number.isFinite(expiresAt)) {
       throw new Error('Message expiration must be a finite timestamp.');
     }
 
     const updatedAt = Date.now();
     const [encryptedData, encryptedSessionData] = await Promise.all([
-      encryptAESGCM(payloadJson, this.masterKey),
-      encryptAESGCM(JSON.stringify(session), this.masterKey),
+      encryptAESGCM(payloadJson, masterKey),
+      encryptAESGCM(JSON.stringify(session), masterKey),
     ]);
+    if (this.db !== db || this.masterKey !== masterKey) {
+      throw new Error('Database connection changed during encryption.');
+    }
 
     return new Promise((resolve, reject) => {
-      const tx = this.db!.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
+      const tx = db.transaction([STORE_MESSAGES, STORE_SESSIONS], 'readwrite');
       tx.objectStore(STORE_MESSAGES).put({
         id: messageId,
         chatId,
