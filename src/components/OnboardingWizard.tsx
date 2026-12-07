@@ -8,7 +8,6 @@ import {
   Globe,
   KeyRound,
   ShieldCheck,
-  Sparkles,
   Upload,
   UserRound,
 } from 'lucide-react';
@@ -483,7 +482,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               </span>
             </>
           ) : (
-            <div className="flex-1" />
+            <div className="flex flex-1 items-center gap-2.5">
+              <span aria-hidden="true"><AppIcon size={22} variant="dark" /></span>
+              <span className="text-[12px] font-bold tracking-[0.22em] text-white/85">NOVA</span>
+            </div>
           )}
           {step === 'welcome' && (
             <button
@@ -500,8 +502,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
         <div className="flex-1 flex flex-col justify-center gap-4">
           {step === 'welcome' && (
             <div className="text-center space-y-5" data-testid="onboarding-welcome">
-              <div className="mx-auto w-20 h-20 rounded-3xl bg-[var(--nova-accent-color,#ff4e18)]/15 border border-[var(--nova-accent-color,#ff4e18)]/40 flex items-center justify-center text-[var(--nova-accent-color,#ff4e18)]">
-                <Sparkles className="w-9 h-9" />
+              <div aria-hidden="true" className="mx-auto flex h-24 w-24 items-center justify-center rounded-[28px] border border-[var(--nova-accent-color,#ff4e18)]/25 bg-[var(--nova-accent-color,#ff4e18)]/[0.08]">
+                <AppIcon size={62} variant="dark" />
               </div>
               <div className="space-y-2">
                 <h1 className="text-2xl font-bold tracking-tight">{t('onboarding.welcomeTitle')}</h1>
@@ -527,7 +529,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   {t('common.loading')}
                 </p>
               )}
-              <p className="text-[10.5px] leading-relaxed text-white/35">
+              <p className="text-[12px] leading-relaxed text-white/55">
                 {t('settings.lockLocalNote')}
               </p>
             </div>

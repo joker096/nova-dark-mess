@@ -176,7 +176,7 @@ function downloadSync(url, dest) {
 function resolveGitleaks() {
   // 1. PATH
   try {
-    execFileSync('gitleaks', ['--version'], { stdio: 'ignore' });
+    execFileSync('gitleaks', ['version'], { stdio: 'ignore' });
     return 'gitleaks';
   } catch { /* not on PATH */ }
 

@@ -26,10 +26,10 @@ export function AppIcon({ size = 24, variant = 'dark', className }: AppIconProps
       width={size}
       height={size}
       role="img"
-      aria-label="BlaBla icon"
+      aria-label="Nova icon"
       className={className}
     >
-      <title>BlaBla</title>
+      <title>Nova</title>
       <path fillRule="evenodd" clipRule="evenodd" fill={primary} d={D_PATH} />
       <path fillRule="evenodd" clipRule="evenodd" fill={accent} d={R_PATH} />
     </svg>

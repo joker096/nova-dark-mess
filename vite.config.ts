@@ -192,8 +192,11 @@ export default defineConfig(({ mode, command }) => {
             if (/\/lib\/bots\/runtime\.ts/.test(id)) return 'bots-runtime';
             if (/\/examples\/bots\/movie-catalog\//.test(id)) return 'movie-catalog';
             if (/\/examples\/bots\/novafather\//.test(id)) return 'novafather';
-            // Locales (loaded on demand)
-            if (/\/locales\//.test(id)) return 'locales';
+            // Keep each lazy locale in its own chunk. A single shared "locales"
+            // chunk forced users selecting one language to download all 20.
+            const localeId = id.split('?')[0].replace(/\\/g, '/');
+            const localeMatch = localeId.match(/\/locales\/([a-z]{2})\.json$/i);
+            if (localeMatch) return `locale-${localeMatch[1].toLowerCase()}`;
             return undefined;
           },
         },

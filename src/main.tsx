@@ -3,8 +3,6 @@ import App from './App.tsx';
 import { LanguageProvider } from './context/LanguageContext';
 import { SecurityProvider } from './context/SecurityContext';
 import { NovaToastProvider } from './lib/ui';
-import { registerForPush, isPushSupported } from './lib/notifications/push';
-import { registerBackgroundFetch } from './lib/background/backgroundFetch';
 import { isTauri } from './lib/utils/platform';
 import { initAccessibility } from './lib/accessibility/a11y';
 import './index.css';
@@ -33,26 +31,32 @@ const bootstrap = async () => {
   // with the first paint so the shell renders immediately. Non-English locales
   // load in the background; English is bundled up front and is a no-op here.
   // A locale load failure is non-fatal: the UI falls back to English.
-  void loadLanguage(i18n.language).catch(() => {
-    /* locale load failure is non-fatal */
-  });
+  const initialLanguage = i18n.language.split('-')[0].toLowerCase();
+  void loadLanguage(initialLanguage)
+    .then(() => {
+      // i18next may have selected the saved language before its lazy bundle
+      // arrived. Re-apply it now so React subscribers render translated copy.
+      if (initialLanguage !== 'en') return i18n.changeLanguage(initialLanguage);
+    })
+    .catch((error) => {
+      console.warn('[i18n] Saved language could not be loaded; using English fallback.', error);
+    });
 
-  // Initialize push notifications after first paint (non-blocking)
-  if (isPushSupported()) {
-    // Small delay to not block initial render
-    setTimeout(() => {
-      registerForPush().catch((err) => {
-        console.warn('[Push] Auto-registration failed:', err);
-      });
-    }, 2000);
-  }
+  // Defer optional integrations until after first paint. Dynamic imports keep
+  // notification/background code out of the initial Android startup bundle.
+  window.setTimeout(() => {
+    void import('./lib/notifications/push')
+      .then(({ isPushSupported, registerForPush }) => {
+        if (isPushSupported()) return registerForPush();
+      })
+      .catch((err) => console.warn('[Push] Deferred initialization failed:', err));
+  }, 2000);
 
-  // Initialize background fetch
   if (isTauri() || 'BackgroundFetchManager' in window || 'periodicSync' in navigator.serviceWorker) {
-    setTimeout(() => {
-      registerBackgroundFetch().catch((err) => {
-        console.warn('[BackgroundFetch] Registration failed:', err);
-      });
+    window.setTimeout(() => {
+      void import('./lib/background/backgroundFetch')
+        .then(({ registerBackgroundFetch }) => registerBackgroundFetch())
+        .catch((err) => console.warn('[BackgroundFetch] Deferred initialization failed:', err));
     }, 3000);
   }
 

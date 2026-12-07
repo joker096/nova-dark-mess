@@ -22,6 +22,7 @@
     "audit:i18n": "tsx scripts/audit-i18n.ts",
     "icons:android": "node scripts/generate-android-icons.mjs",
     "check:android-icons": "node scripts/check-android-icons.mjs",
+    "check:locale-chunks": "node scripts/check-locale-chunks.mjs",
     "audit:buttons": "tsx scripts/audit-buttons.ts",
     "lint:colors": "tsx scripts/check-hardcoded-colors.ts",
     "test": "vitest run --testTimeout=30000",
