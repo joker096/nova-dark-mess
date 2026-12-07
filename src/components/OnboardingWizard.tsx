@@ -1,4 +1,5 @@
 import { AppIcon } from './AppIcon';
+import { OnboardingProgress } from './OnboardingProgress';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -522,19 +523,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           )}
           {showProgress ? (
             <>
-              <div className="flex-1 flex items-center gap-1.5" data-testid="onboarding-progress">
-                {sequence.map((item, index) => (
-                  <span
-                    key={item}
-                    className={`h-1 flex-1 rounded-full transition ${
-                      index < stepIndex ? 'bg-[var(--nova-accent-color,#ff4e18)]' : 'bg-white/10'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[10px] text-white/40 font-mono">
-                {t('onboarding.stepOf', { current: stepIndex, total: sequence.length })}
-              </span>
+              <OnboardingProgress
+                steps={sequence}
+                currentStep={stepIndex}
+                label={t('onboarding.stepOf', { current: stepIndex, total: sequence.length })}
+              />
             </>
           ) : (
             <div className="flex flex-1 items-center gap-2.5">
