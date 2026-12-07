@@ -96,12 +96,12 @@ export async function cachedFetch<T>(
       .then((data) => {
         if (isCurrentRequest(key, generation, version)) {
           cache.set(key, { data, timestamp: Date.now() });
+          inflight.delete(key);
         }
-        if (inflight.get(key) === promise) inflight.delete(key);
         return data;
       })
       .catch((err) => {
-        if (inflight.get(key) === promise) inflight.delete(key);
+        if (isCurrentRequest(key, generation, version)) inflight.delete(key);
         throw err;
       });
 
