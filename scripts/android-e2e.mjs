@@ -360,6 +360,23 @@ async function main() {
       if (!clicked) fail(`could not activate onboarding control ${testId}`);
     };
 
+    const visibleTestIdExpression = (testId) => `(() => {
+      const element = document.querySelector('[data-testid="${testId}"]');
+      if (!element) return false;
+      for (let node = element; node; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+      }
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    })()`;
+    const waitForVisibleTestId = (testId, label, timeoutMs = 30000) =>
+      waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, visibleTestIdExpression(testId)),
+        label,
+        timeoutMs,
+      );
+
     // Exercise the real fresh-install path instead of stopping at the
     // Welcome screen: nickname, recovery phrase confirmation, security,
     // backup choice, account persistence, chat and chat-list navigation.
@@ -430,19 +447,39 @@ async function main() {
     await clickTestId('onboarding-backup-skip');
     await waitForTestId('onboarding-done', 'onboarding completion step');
     await clickTestId('onboarding-start-messaging');
-    await waitForTestId('chat-screen', 'first conversation screen', 45000);
+    await waitForVisibleTestId('chat-screen', 'visible first conversation screen', 45000);
     log('created a fresh local identity and opened the first conversation');
-    await waitForTestId('chat-empty-state', 'new conversation empty state', 30000);
+    await waitForVisibleTestId('chat-empty-state', 'visible new conversation empty state', 30000);
     const headerName = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.querySelector('[data-testid="chat-header-name"]')?.textContent?.trim() ?? ''`,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        return screen?.querySelector('[data-testid="chat-header-name"]')?.textContent?.trim() ?? '';
+      })()`,
     );
     if (!headerName || /katie/i.test(headerName)) {
       fail(`new conversation displayed an unrelated demo profile: ${headerName || '(empty name)'}`);
     }
     const messageCount = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.querySelectorAll('[id^="msg-"]').length`,
+      `(() => {
+        const screen = Array.from(document.querySelectorAll('[data-testid="chat-screen"]')).find((element) => {
+          for (let node = element; node; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+          }
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        return screen?.querySelectorAll('[id^="msg-"]').length ?? -1;
+      })()`,
     );
     if (messageCount !== 0) fail(`new conversation unexpectedly contains ${messageCount} demo messages`);
     const chatScreenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
