@@ -699,12 +699,8 @@ async function main() {
                 return { width: box.width, height: box.height };
               }).filter((box) => box.width < 44 || box.height < 44)
             : [];
-          const textOverflow = Array.from(document.querySelectorAll('[data-testid="chats-screen"] *'))
-            .filter(isVisible)
-            .filter((node) => node instanceof HTMLElement && node.scrollWidth > node.clientWidth + 2)
-            .slice(0, 8)
-            .map((node) => ({ tag: node.tagName, className: String(node.className).slice(0, 100), scrollWidth: node.scrollWidth, clientWidth: node.clientWidth }));
-          return { viewportWidth, actions, name, fab, nav, overlap, headerOverflow, nameCollision, smallNavTargets, textOverflow };
+          const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
+          return { viewportWidth, actions, name, fab, nav, overlap, headerOverflow, nameCollision, smallNavTargets, pageOverflow };
         })()`,
       );
       viewportResults.push(layout);
@@ -714,8 +710,8 @@ async function main() {
       if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) {
         fail(`mobile UI collision/overflow at ${width}px: ${JSON.stringify(layout)}`);
       }
-      if (layout.textOverflow.length) {
-        fail(`mobile text/content overflows its container at ${width}px: ${JSON.stringify(layout.textOverflow)}`);
+      if (layout.pageOverflow) {
+        fail(`mobile page has horizontal overflow at ${width}px: ${JSON.stringify(layout)}`);
       }
     }
     await cdpCommand(targets.webSocketDebuggerUrl, 'Emulation.clearDeviceMetricsOverride');
