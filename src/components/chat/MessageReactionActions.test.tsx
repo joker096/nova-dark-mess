@@ -7,7 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ChatMessage } from '../../types/messenger';
 import { MessageReactionActions } from './MessageReactionActions';
 
-const translate = (key: string) => key;
+const labels: Record<string, string> = { 'chat.translate': 'Translate', 'common.reply': 'Reply', 'common.copy': 'Copy' };
+const translate = (key: string) => labels[key] ?? key;
 const message = (overrides: Partial<ChatMessage> = {}) =>
   ({ id: 'message-1', text: 'Hello', time: '12:00', isPinned: false, ...overrides }) as ChatMessage;
 
@@ -40,7 +41,7 @@ describe('MessageReactionActions', () => {
   });
 
   it('dispatches reaction and message actions with the current message', () => {
-    const { props } = renderActions();
+    const { props } = renderActions({ message: message({ isPinned: true }) });
     fireEvent.click(screen.getByTitle('React with 😂'));
     fireEvent.click(screen.getByTitle('Unpin message'));
     fireEvent.click(screen.getByTitle('common.copy'));
