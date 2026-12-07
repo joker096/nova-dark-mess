@@ -8,8 +8,8 @@
 @import "./lib/accessibility/a11y.css";
 
 :root {
-  --nova-accent-color: #ff4e18;
-  --nova-canvas: #0c0d11;
+  --nova-accent-color: #c13d62;
+  --nova-canvas: #09080c;
   --nova-text-primary: #f3f4f6;
   --nova-warning-text: #fcd34d;
   --nova-safe-top: env(safe-area-inset-top, 0px);
@@ -25,10 +25,10 @@
   --nova-overlay-medium: rgba(255, 255, 255, 0.1);
   --nova-overlay-strong: rgba(255, 255, 255, 0.15);
   --nova-border-subtle: rgba(255, 255, 255, 0.06);
-  --nova-accent-gradient-from: var(--nova-accent-color);
-  --nova-accent-gradient-to: color-mix(in srgb, var(--nova-accent-color) 72%, #000);
-  --nova-danger-gradient-from: #dc2626;
-  --nova-danger-gradient-to: #ff7a45;
+  --nova-accent-gradient-from: #d65a7a;
+  --nova-accent-gradient-to: #76213f;
+  --nova-danger-gradient-from: #a82e45;
+  --nova-danger-gradient-to: #d65a68;
 }
 
 /* The Android shell pads the native content view with WindowInsets, so the
@@ -64,7 +64,7 @@ html[data-theme='light'] {
   --nova-surface-high: #e2e8f0;
   --nova-text-primary: #0f172a;
   --nova-text-secondary: #475569;
-  --nova-text-muted: #64748b;
+  --nova-text-muted: #8f818a;
   --nova-border-color: rgba(15, 23, 42, 0.12);
   --nova-overlay-weak: rgba(15, 23, 42, 0.045);
   --nova-overlay-medium: rgba(15, 23, 42, 0.06);
@@ -74,14 +74,14 @@ html[data-theme='light'] {
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --nova-canvas: #090a0e;
-  --nova-surface: #12131c;
-  --nova-surface-raised: #181926;
-  --nova-surface-high: #202232;
+  --nova-canvas: #09080c;
+  --nova-surface: #141117;
+  --nova-surface-raised: #1d1720;
+  --nova-surface-high: #29202b;
   --nova-text-primary: #f8fafc;
-  --nova-text-secondary: #94a3b8;
+  --nova-text-secondary: #b6a9b0;
   --nova-text-muted: #64748b;
-  --nova-border-color: rgba(255, 255, 255, 0.08);
+  --nova-border-color: rgba(220, 165, 185, 0.14);
 }
 
 /* Accent ink: icons and labels use the lighter tint so the violet/blue/green
@@ -716,5 +716,53 @@ select:disabled {
 @media (max-width: 380px) {
   .nova-chat-surface :where(.text-\\[10px\\], .text-\\[10\\.5px\\], .text-\\[11px\\]) {
     letter-spacing: 0;
+  }
+}
+
+
+/* Premium graphite / burgundy art direction. Kept token-driven so existing
+   screens inherit the palette without per-screen overrides. */
+html[data-theme='dark'] {
+  --nova-accent-color: #c13d62;
+  --nova-accent-text: #ed9ab0;
+  --nova-on-accent: #fff7fa;
+  --nova-overlay-weak: rgba(238, 206, 218, 0.045);
+  --nova-overlay-medium: rgba(238, 206, 218, 0.085);
+  --nova-overlay-strong: rgba(238, 206, 218, 0.13);
+  --nova-border-subtle: rgba(220, 165, 185, 0.11);
+  --nova-accent-gradient-from: #d65a7a;
+  --nova-accent-gradient-to: #76213f;
+  --nova-danger-gradient-from: #a82e45;
+  --nova-danger-gradient-to: #d65a68;
+  --nova-surface: #141117;
+  --nova-surface-raised: #1d1720;
+  --nova-surface-high: #29202b;
+  --nova-text-primary: #f7f0f3;
+  --nova-text-secondary: #b6a9b0;
+  --nova-text-muted: #8f818a;
+  --nova-border-color: rgba(220, 165, 185, 0.14);
+}
+
+html[data-theme='dark'] body {
+  background-color: var(--nova-canvas);
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(117, 30, 63, 0.18), transparent 42%),
+    radial-gradient(ellipse at 100% 38%, rgba(70, 35, 62, 0.10), transparent 38%);
+  background-attachment: fixed;
+}
+
+html[data-theme='dark'] :where(.nova-chat-surface, [data-theme-wallpaper]) {
+  --nova-accent-color: #c13d62;
+  --nova-accent-text: #ed9ab0;
+}
+
+html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
+  outline-color: #e18aa5;
+  box-shadow: 0 0 0 4px rgba(193, 61, 98, 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):not([data-no-press]) {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, filter 180ms ease, scale 150ms var(--nova-ease-out);
   }
 }
