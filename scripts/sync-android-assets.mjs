@@ -35,7 +35,7 @@ fs.cpSync(source, destination, {
   recursive: true,
   force: true,
   filter: (sourcePath) => {
-    if (/\\.(?:gz|br)$/i.test(sourcePath)) {
+    if (/\.(?:gz|br)$/i.test(sourcePath)) {
       skippedPrecompressed += 1;
       return false;
     }
