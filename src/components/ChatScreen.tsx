@@ -96,6 +96,7 @@ import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
 import { MessageStatus } from './chat/MessageStatus';
 import { MessageMedia } from './chat/MessageMedia';
+import { GroupMembersPanel } from './chat/GroupMembersPanel';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
@@ -5714,203 +5715,25 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
       {/* GROUP MEMBERS DIALOG */}
       {isGroupChat && isGroupMembersOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-          onClick={() => setIsGroupMembersOpen(false)}
-        >
-          <div
-            ref={groupMembersRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('chat.groupMembers')}
-            data-testid="group-members-dialog"
-            className="w-full max-w-sm mx-4 bg-[var(--nova-surface)]/98 border border-[var(--nova-border-color)] rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in zoom-in-95 fade-in duration-200"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="p-4 border-b border-[var(--nova-border-subtle)] flex items-center justify-between">
-              <h3 className="font-bold text-base text-[var(--nova-text-primary)]">
-                {t('chat.groupMembers')}
-                <span className="ml-1.5 text-xs font-normal text-[var(--nova-text-muted)]">
-                  ({groupMembers.length})
-                </span>
-              </h3>
-              <button
-                onClick={() => setIsGroupMembersOpen(false)}
-                className="p-1.5 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] transition cursor-pointer"
-                aria-label={t('common.close')}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {currentUserIsGroupAdmin && pendingJoinRequests.length > 0 && (
-              <div
-                data-testid="join-requests"
-                className="border-b border-[var(--nova-border-subtle)] px-4 py-3 space-y-2"
-              >
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
-                  {t('chat.joinRequests')}
-                </span>
-                {pendingJoinRequests.map((request) => (
-                  <div key={request.fingerprint} className="flex items-center gap-2">
-                    <span className="flex-1 min-w-0 truncate text-xs text-[var(--nova-text-primary)] font-mono">
-                      {request.name || request.fingerprint}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void handleApproveJoinRequest(request.fingerprint);
-                      }}
-                      aria-label={`${t('chat.approveJoinRequest')}: ${request.fingerprint}`}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/40 text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30 transition cursor-pointer shrink-0"
-                    >
-                      {t('chat.approveJoinRequest')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRejectJoinRequest(request.fingerprint)}
-                      aria-label={`${t('chat.rejectJoinRequest')}: ${request.fingerprint}`}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
-                    >
-                      {t('chat.rejectJoinRequest')}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="max-h-[260px] overflow-y-auto">
-              {groupMembers.length === 0 ? (
-                <p className="px-4 py-6 text-center text-xs text-[var(--nova-text-muted)]">
-                  {t('chat.noMembers')}
-                </p>
-              ) : (
-                groupMembers.map((member) => (
-                  <div
-                    key={member}
-                    className="flex items-center gap-2 px-4 py-2.5 border-b border-[var(--nova-border-subtle)] last:border-0"
-                  >
-                    <span className="flex-1 min-w-0 truncate text-xs text-[var(--nova-text-primary)] font-mono">
-                      {member}
-                    </span>
-                    <span
-                      data-testid={`group-role-${member}`}
-                      className={`px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wide ${
-                        getMemberRole(groupRoles, member) === 'admin'
-                          ? 'bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] border border-[var(--nova-accent-color,#ff4e18)]/40'
-                          : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] border border-[var(--nova-border-subtle)]'
-                      }`}
-                    >
-                      {t(
-                        getMemberRole(groupRoles, member) === 'admin'
-                          ? 'chat.roleAdmin'
-                          : 'chat.roleMember',
-                      )}
-                    </span>
-                    {currentUserIsGroupAdmin && member !== localFingerprint && (
-                      <button
-                        type="button"
-                        onClick={() => handleToggleGroupRole(member)}
-                        aria-label={`${t(
-                          getMemberRole(groupRoles, member) === 'admin'
-                            ? 'chat.makeMember'
-                            : 'chat.makeAdmin',
-                        )}: ${member}`}
-                        className="w-7 h-7 rounded-full text-[var(--nova-text-muted)] hover:text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center transition cursor-pointer"
-                      >
-                        <ShieldCheck
-                          className={`w-3.5 h-3.5 ${
-                            getMemberRole(groupRoles, member) === 'admin' ? 'text-current' : 'opacity-40'
-                          }`}
-                        />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void handleRemoveGroupMember(member);
-                      }}
-                      disabled={!currentUserIsGroupAdmin}
-                      aria-label={`${t('chat.removeMember')}: ${member}`}
-                      title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
-                      className="w-7 h-7 rounded-full text-[var(--nova-text-muted)] hover:text-red-400 hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center transition cursor-pointer disabled:opacity-30 disabled:hover:text-[var(--nova-text-muted)] disabled:hover:bg-transparent disabled:cursor-not-allowed"
-                    >
-                      <UserMinus className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {groupInvite && (
-              <div className="px-4 py-3 border-t border-[var(--nova-border-subtle)] space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--nova-text-muted)]">
-                    {t('chat.inviteTitle')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleRegenerateGroupInvite}
-                    disabled={!currentUserIsGroupAdmin}
-                    title={currentUserIsGroupAdmin ? undefined : t('chat.adminOnly')}
-                    className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] hover:underline transition cursor-pointer disabled:text-[var(--nova-text-muted)] disabled:no-underline disabled:cursor-not-allowed"
-                  >
-                    {t('chat.inviteRegenerate')}
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    readOnly
-                    value={groupInvite.link}
-                    aria-label={t('chat.inviteTitle')}
-                    onFocus={(event) => event.currentTarget.select()}
-                    className="flex-1 min-w-0 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-[11px] text-[var(--nova-text-secondary)] font-mono outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleCopyGroupInvite();
-                    }}
-                    aria-label={t('chat.inviteCopy')}
-                    className="px-3 py-2 rounded-xl bg-[var(--nova-overlay-medium)] text-[var(--nova-text-primary)] text-xs font-semibold hover:bg-[var(--nova-overlay-strong)] transition cursor-pointer shrink-0"
-                  >
-                    {t('chat.inviteCopy')}
-                  </button>
-                </div>
-                <p className="text-[10px] leading-snug text-[var(--nova-text-muted)]">{t('chat.inviteHint')}</p>
-              </div>
-            )}
-
-            <div className="p-3 border-t border-[var(--nova-border-subtle)] flex items-center gap-2">
-              {currentUserIsGroupAdmin ? (
-                <>
-                  <input
-                    value={newMemberFingerprint}
-                    onChange={(event) => setNewMemberFingerprint(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') void handleAddGroupMember();
-                    }}
-                    placeholder={t('chat.memberFingerprint')}
-                    aria-label={t('chat.memberFingerprint')}
-                    className="flex-1 min-w-0 bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] rounded-xl px-3 py-2 text-xs text-[var(--nova-text-primary)] placeholder:text-[var(--nova-text-muted)] outline-none focus:border-[var(--nova-accent-color,#ff4e18)]/60"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleAddGroupMember();
-                    }}
-                    disabled={!newMemberFingerprint.trim()}
-                    className="px-3 py-2 rounded-xl bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer shrink-0"
-                  >
-                    {t('chat.addMember')}
-                  </button>
-                </>
-              ) : (
-                <p className="text-[11px] text-[var(--nova-text-muted)]">{t('chat.adminOnly')}</p>
-              )}
-            </div>
-          </div>
-        </div>
+        <GroupMembersPanel
+          dialogRef={groupMembersRef}
+          groupMembers={groupMembers}
+          groupRoles={groupRoles}
+          pendingJoinRequests={pendingJoinRequests}
+          currentUserIsGroupAdmin={currentUserIsGroupAdmin}
+          localFingerprint={localFingerprint}
+          groupInvite={groupInvite}
+          newMemberFingerprint={newMemberFingerprint}
+          onNewMemberFingerprintChange={setNewMemberFingerprint}
+          onClose={() => setIsGroupMembersOpen(false)}
+          onApproveJoinRequest={handleApproveJoinRequest}
+          onRejectJoinRequest={handleRejectJoinRequest}
+          onToggleGroupRole={handleToggleGroupRole}
+          onRemoveGroupMember={handleRemoveGroupMember}
+          onRegenerateGroupInvite={handleRegenerateGroupInvite}
+          onCopyGroupInvite={handleCopyGroupInvite}
+          onAddGroupMember={handleAddGroupMember}
+        />
       )}
 
       {/* FILE TRANSFER PROGRESS */}
