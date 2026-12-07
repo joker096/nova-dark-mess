@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import { access } from 'node:fs/promises';
 
 const captures = [
@@ -28,6 +27,11 @@ if (available.length === 0) {
   console.log('[android-gallery] no screenshots were produced; skipping contact sheet');
   process.exit(0);
 }
+
+// Load the optional image processor only when there is evidence to compose.
+// This also lets the always-run cleanup step exit cleanly after an early cancellation
+// that prevented npm ci from installing development dependencies.
+const { default: sharp } = await import('sharp');
 
 const columns = 3;
 const tileWidth = 420;
