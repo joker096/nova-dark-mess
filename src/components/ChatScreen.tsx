@@ -94,6 +94,7 @@ import { MessageInlineKeyboard } from './MessageInlineKeyboard';
 import { MiniAppIframe } from './MiniAppIframe';
 import { CommandMenu } from './chat/CommandMenu';
 import { ChatHeader } from './chat/ChatHeader';
+import { MessageStatus } from './chat/MessageStatus';
 import { useBotChatBridge } from './chat/useBotChatBridge';
 import { EMOJI_OPTIONS, QUICK_SEARCH_CHIPS, isVideoMediaUrl, PREMIUM_THEMES, CHAT_THEME_KEY } from './chat/constants';
 import {
@@ -3425,63 +3426,6 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // under your own message replies to nothing.
   
 
-  // Renders the delivery/status icon for an outgoing message bubble based on
-  // deliveryStatus (queued → sent → delivered → read, or error with retry).
-  const renderMessageStatus = (msg: ChatMessage) => {
-    const status = msg.deliveryStatus ?? (msg.isRead ? 'read' : 'sent');
-    const isError = status === 'error';
-    const isSending = status === 'queued';
-    const isDelivered = status === 'delivered';
-    const isRead = status === 'read';
-    return (
-      <span
-        className="flex items-center gap-1.5 text-[10px] font-mono select-none"
-        title={
-          isError
-            ? t('common.failed')
-            : isSending
-            ? t('common.sending')
-            : isRead || isDelivered
-            ? t('common.read')
-            : t('common.sent')
-        }
-      >
-        {isError ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleRetrySend(msg.id);
-            }}
-            className="flex items-center gap-1 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-color,#ff5d2b)] transition cursor-pointer"
-            title={t('common.retry')}
-            aria-label={`${t('common.retry')}: ${msg.text ?? ''}`}
-          >
-            <RefreshCw className="w-3 h-3" />
-            <span className="text-[9px]">{t('common.retry')}</span>
-          </button>
-        ) : isSending ? (
-          <span className="inline-flex items-center text-[var(--nova-text-muted)] animate-in fade-in duration-150">
-            <Clock className="w-3 h-3 animate-pulse" />
-            <span className="text-[9px] pl-0.5">{t('common.sending')}</span>
-          </span>
-        ) : (
-          <>
-            {isRead || isDelivered ? (
-              <span className={`inline-flex items-center animate-in zoom-in-75 duration-200 font-bold ${isRead ? 'text-sky-400/90' : 'text-[var(--nova-text-secondary)]'}`}>
-                <CheckCheck className="w-3.5 h-3.5 inline-block stroke-[2.5]" />
-              </span>
-            ) : (
-              <span className="inline-flex items-center text-[var(--nova-text-secondary)] animate-in fade-in duration-150">
-                <Check className="w-3.5 h-3.5 inline-block stroke-[2]" />
-              </span>
-            )}
-          </>
-        )}
-      </span>
-    );
-  };
-
   const renderMessageMedia = (msg: ChatMessage) => {
     const urls = msg.images;
     if (!urls?.length) return null;
@@ -4663,7 +4607,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           </button>
                             <div className="flex items-center gap-1.5">
                               <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
-                              {renderMessageStatus(msg)}
+                              <MessageStatus message={msg} translate={t} onRetry={handleRetrySend} />
                             </div>
                         </div>
                       </div>
@@ -4850,7 +4794,7 @@ const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
                           </div>
                           <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-[var(--nova-text-secondary)] font-mono">{msg.time}</span>
-                            {renderMessageStatus(msg)}
+                            <MessageStatus message={msg} translate={t} onRetry={handleRetrySend} />
                           </div>
                         </div>
                       </div>
