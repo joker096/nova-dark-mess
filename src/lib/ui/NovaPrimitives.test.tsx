@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NovaIconButton } from './NovaIconButton';
+import { NovaButton } from './NovaButton';
 import { NovaTooltip } from './NovaTooltip';
 import { NovaMenu } from './NovaMenu';
 import { NovaBadge } from './NovaBadge';
@@ -56,6 +57,21 @@ describe('NovaIconButton', () => {
     expect(screen.getByRole('button', { name: 'Saving' })).toHaveAttribute('aria-busy', 'true');
   });
 
+});
+
+describe('NovaButton', () => {
+  it('announces loading, prevents interaction and respects reduced motion', () => {
+    const onClick = vi.fn();
+    render(<NovaButton loading onClick={onClick}>Save</NovaButton>);
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toBeDisabled();
+    expect(button.className).toContain('motion-reduce:transition-none');
+    expect(button.className).toContain('motion-reduce:active:scale-100');
+    expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });
 
 describe('NovaTooltip', () => {
