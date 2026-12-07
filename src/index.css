@@ -656,3 +656,39 @@ select:disabled {
   direction: ltr;
   text-align: right;
 }
+
+
+/* Cross-platform interaction polish: visible keyboard focus, native-feeling
+   touch feedback, and comfortable form controls on small mobile viewports. */
+:where(button, [role='button'], a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--nova-accent-text, var(--nova-accent-color));
+  outline-offset: 3px;
+}
+
+:where(button, [role='button'], a, input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, [role='button'], a) {
+  touch-action: manipulation;
+}
+
+::selection {
+  color: var(--nova-text-primary);
+  background: color-mix(in srgb, var(--nova-accent-color) 28%, transparent);
+}
+
+@media (max-width: 640px) {
+  /* Prevent iOS Safari from zooming the viewport when a form field receives
+     focus, without inflating labels or other small supporting text. */
+  :where(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+    font-size: max(16px, 1em);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  :where(button, [role='button'], a) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
