@@ -207,12 +207,50 @@ export function createKeychain(): Keychain {
  */
 export async function isSecureStorageAvailable(): Promise<boolean> {
   if (!isTauriShell()) return true; // browser dev build: localStorage backend
+
+  const probeAccount = '__nova_secure_storage_probe__';
+  const probeBytes = new Uint8Array(16);
+  let wroteProbe = false;
+  let probePassed = false;
+
   try {
     const invoke = await requireInvoke();
-    return (await invoke<boolean>('keychain_available')) === true;
+    const available = await invoke<boolean>('keychain_available');
+    if (available !== true) return false;
+
+    crypto.getRandomValues(probeBytes);
+    const probeValue = Array.from(probeBytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+    await invoke('keychain_set', {
+      service: SERVICE,
+      account: probeAccount,
+      value: probeValue,
+    });
+    wroteProbe = true;
+
+    const storedValue = await invoke<string | null>('keychain_get', {
+      service: SERVICE,
+      account: probeAccount,
+    });
+    probePassed = storedValue === probeValue;
   } catch {
-    return false;
+    probePassed = false;
+  } finally {
+    if (wroteProbe) {
+      try {
+        const invoke = await requireInvoke();
+        await invoke('keychain_remove', {
+          service: SERVICE,
+          account: probeAccount,
+        });
+      } catch {
+        // A failed cleanup means the store is not healthy enough to trust.
+        probePassed = false;
+      }
+    }
   }
+
+  return probePassed;
 }
 
 export async function storeMasterKey(masterKey: string): Promise<void> {

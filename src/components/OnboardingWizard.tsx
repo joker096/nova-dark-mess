@@ -202,9 +202,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   };
 
   const canStartOnboarding = isInitialized && secureStorage !== false;
+  const canCreateIdentity = canStartOnboarding && Boolean(identity);
 
   const startCreate = () => {
-    if (!canStartOnboarding) return;
+    if (!canCreateIdentity) return;
     setPath('create');
     setRestoreMethod('phrase');
     setError('');
@@ -230,6 +231,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
   const finish = async () => {
     if (secureStorage === false) {
       setError(t('settings.secureStorageUnavailableHint'));
+      return;
+    }
+    if (path === 'create' && !identity) {
+      setError(t('onboarding.restoreFailed'));
       return;
     }
     setBusy(true);
@@ -555,7 +560,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 <p className="text-[13px] leading-relaxed text-white/65">{t('onboarding.welcomeBody')}</p>
               </div>
               <div className="space-y-2">
-                <button type="button" data-testid="onboarding-create" disabled={!canStartOnboarding} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
+                <button type="button" data-testid="onboarding-create" disabled={!canCreateIdentity} className={`${primaryBtn} disabled:opacity-50 disabled:cursor-wait`} onClick={startCreate}>
                   <UserRound className="w-4 h-4" />
                   {t('onboarding.createOption')}
                 </button>
@@ -579,6 +584,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   <div className="font-semibold">{t('settings.secureStorageUnavailable')}</div>
                   <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
                 </div>
+              )}
+              {isInitialized && secureStorage !== false && !identity && (
+                <p data-testid="onboarding-identity-recovery-required" role="status" className="text-[11px] leading-relaxed text-amber-200/80">
+                  {t('onboarding.restoreBody')}
+                </p>
               )}
               <p className="text-[12px] leading-relaxed text-white/55">
                 {t('settings.lockLocalNote')}

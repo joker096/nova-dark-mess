@@ -272,7 +272,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const storageReadyRef = useRef(false);
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
   const readyPromiseRef = useRef<Promise<{
-    identity: UserIdentity;
+    identity: UserIdentity | null;
     secret: string | null;
     enabled: boolean;
   }> | null>(null);
@@ -363,10 +363,11 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const secureStorage = await isSecureStorageAvailable().catch(() => false);
       if (!secureStorage) {
         console.warn(
-          'Secure key storage is unavailable: encrypted local storage stays in memory for this session.',
+          'Native secure key storage failed its availability or round-trip probe; refusing to create or replace an identity.',
         );
         insecureStorageRef.current = true;
         setSecureStorageState(false);
+        throw new Error('Native secure key storage is unavailable.');
       }
 
       let currentIdentity: UserIdentity;
@@ -444,16 +445,22 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
         setIsInitialized(true);
       })
-      .catch((error: unknown) => {
+      .catch(async (error: unknown) => {
         if (cancelled) return;
         console.error(
-          'Secure identity initialization failed; onboarding is blocked to protect existing key material:',
+          'Secure identity initialization failed; an existing identity was not replaced:',
           error,
         );
-        insecureStorageRef.current = true;
-        setSecureStorageState(false);
+
+        // A failed identity decrypt is different from a failed device
+        // keychain. Re-probe the native store: if it still works, let the user
+        // explicitly restore an identity rather than silently minting one.
+        const nativeStoreReady = await isSecureStorageAvailable().catch(() => false);
+        insecureStorageRef.current = !nativeStoreReady;
+        setSecureStorageState(nativeStoreReady);
         dbUnavailableRef.current = true;
         setDbAvailableState(false);
+        setIdentity(null);
         setIsInitialized(true);
       });
 

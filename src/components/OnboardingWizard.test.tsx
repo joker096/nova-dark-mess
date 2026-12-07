@@ -131,6 +131,18 @@ describe('OnboardingWizard', () => {
     expect(screen.queryByTestId('onboarding-choice')).toBeNull();
   });
 
+  it('offers recovery but blocks creation when the stored identity cannot be loaded', () => {
+    securityMocks.identity = null;
+    render(<OnboardingWizard onDone={() => {}} />);
+
+    expect(screen.getByTestId('onboarding-identity-recovery-required')).toBeTruthy();
+    expect((screen.getByTestId('onboarding-create') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'onboarding.restoreOption' }) as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'onboarding.restoreOption' }));
+    expect(screen.getByTestId('onboarding-choice')).toBeTruthy();
+  });
+
   it('blocks short nicknames inline and never offers a fake payment', () => {
     render(<OnboardingWizard onDone={() => {}} />);
     fireEvent.click(screen.getByText('onboarding.createOption'));

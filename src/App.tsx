@@ -117,7 +117,16 @@ export default function App() {
   const { t, language } = useLanguage();
   const { account } = useAccount();
   const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
-  const { isLocked, pinHash, unlock, identity, isInitialized, setP2PManager, peerFingerprintsByChat } = useSecurity();
+  const {
+    isLocked,
+    pinHash,
+    unlock,
+    identity,
+    isInitialized,
+    secureStorage,
+    setP2PManager,
+    peerFingerprintsByChat,
+  } = useSecurity();
   const premium = isPremium();
   const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingComplete());
 
@@ -1023,6 +1032,38 @@ export default function App() {
   // Existing accounts must not render chat content until encrypted storage,
   // identity and lock state have finished initializing.
   if (!isInitialized) return <ScreenFallback />;
+
+  if (secureStorage === false) {
+    return (
+      <main
+        data-testid="secure-storage-unavailable"
+        className="flex min-h-screen min-h-[100dvh] items-center justify-center bg-[#0b0c10] px-6 py-10 text-white"
+      >
+        <section role="alert" className="w-full max-w-md space-y-4 rounded-3xl border border-amber-400/25 bg-white/[0.03] p-6">
+          <h1 className="text-xl font-bold">{t('settings.secureStorageUnavailable')}</h1>
+          <p className="text-sm leading-relaxed text-white/65">{t('settings.secureStorageUnavailableHint')}</p>
+          <button
+            type="button"
+            className="w-full rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm font-semibold hover:bg-white/[0.1]"
+            onClick={() => window.location.reload()}
+          >
+            {t('common.retry')}
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  // If an encrypted identity exists but cannot be opened, do not create a
+  // replacement profile or render chats under a new anonymous identity.
+  // Route the user to explicit recovery; the wizard disables "Create".
+  if (!identity) {
+    return (
+      <Suspense fallback={<ScreenFallback />}>
+        <OnboardingWizard onDone={() => setOnboardingDone(true)} />
+      </Suspense>
+    );
+  }
 
   return (
     <>
