@@ -35,7 +35,7 @@ const VARIANT_CONFIG: Record<string, string> = {
 };
 
 const BASE =
-  'flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed';
+  'flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed';
 
 export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
   ({
@@ -63,12 +63,13 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
         type={type}
         disabled={isDisabled}
         aria-disabled={isDisabled || undefined}
+        aria-busy={loading || undefined}
         className={`${BASE} ${FOCUS} ${btn} ${blockClasses} ${variantClasses} ${className ?? ''}`.trim()}
         {...props}
       >
         {loading ? (
           <span className="relative flex items-center justify-center">
-            <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path
                 className="opacity-75"
