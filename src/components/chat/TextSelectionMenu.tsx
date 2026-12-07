@@ -37,7 +37,6 @@ export function TextSelectionMenu({
         </button>
         <button
           type="button"
-          role="menuitem"
           onClick={onTranslate}
           className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[var(--nova-text-primary)] hover:bg-[var(--nova-overlay-medium)] rounded-lg cursor-pointer"
         >
