@@ -894,13 +894,18 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           )}
         </div>
 
-      {/* PROMINENT TOP REAL-TIME CHAT SEARCH BAR */}
-      <div className="px-4 sm:px-5 pt-1 pb-2 shrink-0 min-w-0">
-        <div className="flex min-h-12 min-w-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-1 shadow-inner transition-colors focus-within:border-[var(--nova-accent-color)] focus-within:bg-[var(--bg-surface)]">
-          <Search className="h-4 w-4 shrink-0 text-[var(--nova-accent-color)]" aria-hidden="true" />
+      {/* Compact, high-contrast search with a clear focus state and thumb-sized action. */}
+      <div className="shrink-0 min-w-0 px-4 pt-1 pb-2 sm:px-5">
+        <div
+          data-testid="chats-search-bar"
+          className="group flex min-h-14 min-w-0 items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-2)]/90 px-3 py-1 shadow-sm transition-[border-color,background-color,box-shadow] duration-150 focus-within:border-[var(--nova-accent-color)] focus-within:bg-[var(--bg-surface)] focus-within:ring-2 focus-within:ring-[var(--nova-accent-color)]/20"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--nova-accent-color)]/12 text-[var(--nova-accent-color)] transition-colors group-focus-within:bg-[var(--nova-accent-color)]/18">
+            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+          </span>
           <input
             ref={searchInputRef}
-            type="text"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -910,57 +915,57 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             aria-label={t('chats.searchPlaceholder')}
             aria-keyshortcuts="Control+K Meta+K"
             autoComplete="off"
+            autoCorrect="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent py-2 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none"
+            enterKeyHint="search"
+            className="min-h-11 min-w-0 flex-1 appearance-none bg-transparent py-2 text-base leading-6 text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {searchQuery.trim() && (
-            <span className="hidden xs:inline-flex max-w-20 shrink-0 items-center rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-2 py-1 text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">
-              {matchedChats.length}
+            <span
+              role="status"
+              aria-live="polite"
+              aria-label={`${totalResults} search results`}
+              className="hidden shrink-0 items-center rounded-lg border border-[var(--nova-accent-color)]/25 bg-[var(--nova-accent-color)]/10 px-2.5 py-1.5 text-xs font-semibold tabular-nums text-[var(--nova-accent-color)] sm:inline-flex"
+            >
+              {totalResults}
             </span>
           )}
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--text-primary)]"
+              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
               aria-label={t('common.close')}
               title={t('common.close')}
             >
-              <X className="h-4 w-4" />
+              <X className="h-[18px] w-[18px]" />
             </button>
           ) : (
-            <span className="hidden sm:inline-flex shrink-0 items-center rounded-md bg-[var(--nova-overlay-weak)] px-1.5 py-1 text-[11px] text-[var(--text-tertiary)] font-mono pointer-events-none">
+            <span className="hidden shrink-0 rounded-lg border border-[var(--border)] bg-[var(--nova-overlay-weak)] px-2 py-1 text-[11px] font-medium text-[var(--text-tertiary)] pointer-events-none md:inline-flex">
               Ctrl K
             </span>
           )}
         </div>
 
-        {/* Quick Search Keyword Chips */}
-          <div className="flex items-center gap-2 mt-2 overflow-x-auto overscroll-x-contain no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
+        {/* Fast query presets stay horizontally scrollable without a visible scrollbar. */}
+        <div className="mt-2 flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
           <span className="sr-only">{t('common.search')}</span>
           {CHAT_SEARCH_CHIPS.map((chip) => (
-              <button
-                key={chip}
-                onClick={() => setSearchQuery(chip)}
-                className={`min-h-11 px-3 py-2 rounded-full text-xs font-medium transition cursor-pointer shrink-0 ${
-                  searchQuery.toLowerCase() === chip.toLowerCase()
-                    ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/30 font-semibold'
-                    : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-strong)]'
-                }`}
-                aria-label={chip}
-              >
+            <button
+              key={chip}
+              type="button"
+              onClick={() => setSearchQuery(chip)}
+              aria-pressed={searchQuery.toLowerCase() === chip.toLowerCase()}
+              className={`min-h-11 shrink-0 rounded-xl border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-[0.98] ${
+                searchQuery.toLowerCase() === chip.toLowerCase()
+                  ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
+                  : 'border-[var(--border)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+              }`}
+              aria-label={chip}
+            >
               {chip}
             </button>
           ))}
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className="min-h-11 px-3 py-2 rounded-full text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-2)]/30 transition cursor-pointer shrink-0"
-              aria-label={t('common.reset') ?? 'Reset'}
-            >
-              Reset
-            </button>
-          )}
         </div>
       </div>
 
