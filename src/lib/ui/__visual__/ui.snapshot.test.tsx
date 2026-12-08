@@ -37,7 +37,7 @@ describe('UI visual snapshot - NovaButton', () => {
     );
     expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] min-h-[52px] min-w-[52px] px-5 py-3 text-base bg-[linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))] text-[var(--text-on-accent)] border border-[var(--nova-accent-color)]/70 shadow-[0_5px_16px_color-mix(in_srgb,var(--nova-accent-color)_22%,transparent),inset_0_1px_0_rgba(255,255,255,0.16)] hover:brightness-110 hover:shadow-lg active:brightness-95">Accent</button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('bg-[linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))]');
     expect(btn.className).toContain('min-h-[52px] min-w-[52px]');
   });
 
