@@ -47,6 +47,9 @@ jobs:
       - name: ESLint (security and analytics modules)
         run: npx eslint src/lib/analytics/localAnalytics.ts src/lib/p2p/presence.ts src/lib/p2p/presence.test.ts src/server.test.ts
 
+      - name: Audit button accessible names
+        run: npm run audit:buttons
+
       - name: Validate release and icon scripts
         run: |
           node --check scripts/copy-android-bundle.mjs
