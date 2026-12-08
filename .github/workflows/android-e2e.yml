@@ -166,7 +166,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_6
           # A pixel_6 AVD asks for a 7+ GB userdata partition, which the runner
