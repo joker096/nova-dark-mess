@@ -1000,7 +1000,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={() => setSearchFilter('chats')}
-                className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition cursor-pointer ${
+                className={`inline-flex min-h-11 items-center px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
                   searchFilter === 'chats'
                     ? 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
@@ -1011,7 +1011,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={() => setSearchFilter('messages')}
-                className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition cursor-pointer ${
+                className={`inline-flex min-h-11 items-center px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
                   searchFilter === 'messages'
                     ? 'bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
