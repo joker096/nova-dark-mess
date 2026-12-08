@@ -970,7 +970,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="min-h-9 px-3 py-1.5 rounded-full text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-2)]/30 transition cursor-pointer shrink-0"
+              className="min-h-11 px-3 py-2 rounded-full text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-2)]/30 transition cursor-pointer shrink-0"
               aria-label={t('common.reset') ?? 'Reset'}
             >
               Reset
@@ -988,7 +988,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <div className="flex items-center gap-1.5 bg-[var(--bg-surface-2)] p-1 rounded-xl border border-[var(--border-strong)]">
               <button
                 onClick={() => setSearchFilter('all')}
-                className={`min-h-10 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
+                className={`min-h-11 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
                   searchFilter === 'all'
                     ? 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
