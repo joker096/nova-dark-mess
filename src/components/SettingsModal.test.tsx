@@ -142,7 +142,7 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#f9551c');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#a52e50');
     expect(document.body.style.backgroundColor).toBe('var(--nova-canvas)');
   });
 
