@@ -152,12 +152,17 @@ describe('ChatScreen - message rendering', () => {
     expect(document.getElementById('msg-m1')).toBeNull();
   });
 
-  it('does not show an online avatar badge when the contact is offline', () => {
+  it('does not show an online avatar badge when the contact is offline', async () => {
     const originalStatus = CONTACT_PROFILES.katie.status;
     CONTACT_PROFILES.katie.status = 'Offline';
 
     try {
-      renderChat();
+      await act(async () => {
+        renderChat();
+        // Let the chat's initial asynchronous effects settle before the test
+        // restores the shared profile fixture.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
       expect(screen.queryByTestId('chat-avatar-online-indicator')).toBeNull();
       expect(screen.getByText('Offline')).toBeTruthy();
     } finally {
