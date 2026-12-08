@@ -24,7 +24,7 @@ const VARIANT_CONFIG: Record<string, string> = {
   ghost:
     'bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
   accent:
-    'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] border border-[var(--nova-accent-color)] shadow-md shadow-[var(--nova-accent-color)]/25 hover:brightness-110 hover:shadow-lg active:brightness-95',
+    'bg-[linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))] text-[var(--text-on-accent)] border border-[var(--nova-accent-color)]/70 shadow-[0_5px_16px_color-mix(in_srgb,var(--nova-accent-color)_22%,transparent),inset_0_1px_0_rgba(255,255,255,0.16)] hover:brightness-110 hover:shadow-lg active:brightness-95',
   'accent-ghost':
     'bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/35 text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15',
   danger:
