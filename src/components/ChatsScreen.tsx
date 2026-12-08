@@ -823,7 +823,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           )}
           <button
             onClick={() => setNewChatModalOpen(true)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md [&>svg]:block [&>svg]:shrink-0"
             aria-label={t('chats.newChat')}
             title={t('chats.newChat')}
             data-testid="chats-new-chat-button"
@@ -831,8 +831,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <Plus className="w-4 h-4" />
           </button>
 
-          <button
-            onClick={onOpenPremium}
+          {/* Premium remains available in Settings; keep the chats header focused on frequent actions. */}
                       {/* Select Mode Toggle */}
           {!selectMode ? (
             <button
