@@ -1347,6 +1347,16 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               );
             })}
 
+            <button
+              onClick={toggleSelectMode}
+              className={`h-9 w-9 min-h-9 min-w-9 rounded-full border flex items-center justify-center transition active:scale-95 shrink-0 ${selectMode ? 'border-[var(--nova-accent-color)] bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]' : 'border-[var(--border-strong)] bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              aria-label={selectMode ? t('common.cancel') : `${t('common.select')} ${t('common.chats')}`}
+              title={selectMode ? t('common.cancel') : `${t('common.select')} ${t('common.chats')}`}
+              data-testid="chats-select-mode"
+            >
+              {selectMode ? <X className="w-4 h-4" /> : <Check className="w-4 h-4" />}
+            </button>
+
             {/* Plus button to create new folder */}
             <button
               onClick={() => {
