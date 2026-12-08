@@ -71,19 +71,22 @@ function fail(message) {
   throw new Error(message);
 }
 
-// Android's compositor can lag behind WebView DOM updates. Give it time to
-// present the verified state before capturing the device framebuffer.
-async function captureScreen(filename, description, settleMs = 1_000) {
+// Capture the rendered WebView surface, not a potentially stale Android
+// framebuffer. DOM assertions and the screenshot must describe the same frame.
+async function captureScreen(wsUrl, filename, description, settleMs = 1_000) {
   await sleep(settleMs);
-  const screenshot = execFileSync(ADB, ['exec-out', 'screencap', '-p'], {
-    maxBuffer: 16 * 1024 * 1024,
+  const captured = await cdpCommand(wsUrl, 'Page.captureScreenshot', {
+    format: 'png',
+    fromSurface: true,
+    captureBeyondViewport: false,
   });
+  const screenshot = Buffer.from(captured.data, 'base64');
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   if (screenshot.length < 8 || !screenshot.subarray(0, 8).equals(pngSignature)) {
-    fail(`Android screenshot for ${description} is not a valid PNG`);
+    fail(`WebView screenshot for ${description} is not a valid PNG`);
   }
   writeFileSync(screenshotPath(filename), screenshot);
-  log(`captured ${description} screenshot (${screenshot.length} bytes)`);
+  log(`captured ${description} WebView screenshot (${screenshot.length} bytes)`);
 }
 
 const PACKAGE_PATTERN = PACKAGE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -541,7 +544,7 @@ async function main() {
       45000,
     );
     log(`Welcome screen rendered with ${welcomeState.enabledButtonCount} enabled primary actions`);
-    await captureScreen('android-e2e-welcome.png', 'first-launch Welcome');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-welcome.png', 'first-launch Welcome');
 
     const visibleTestIdExpression = (testId) => `(() => {
       const isVisible = (element) => {
@@ -571,7 +574,7 @@ async function main() {
       );
 
     const clickTestId = async (testId) => {
-      const clicked = await cdpEvaluate(
+      const target = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
           const isVisible = (element) => {
@@ -584,12 +587,18 @@ async function main() {
             return rect.width > 0 && rect.height > 0;
           };
           const control = Array.from(document.querySelectorAll('[data-testid="${testId}"]')).find(isVisible);
-          if (!control || control.disabled) return false;
-          control.click();
-          return true;
+          if (!control || control.disabled) return null;
+          const rect = control.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || !(hit === control || control.contains(hit))) return null;
+          return { x, y };
         })()`,
       );
-      if (!clicked) fail(`could not activate visible onboarding/control element ${testId}`);
+      if (!target) fail(`could not locate an unobstructed touch target for ${testId}`);
+      await cdpTouchTap(targets.webSocketDebuggerUrl, target.x, target.y);
+      log(`dispatched Android WebView touch tap for ${testId} at ${Math.round(target.x)},${Math.round(target.y)}`);
     };
 
     const setInputTestId = async (testId, value) => {
@@ -624,7 +633,7 @@ async function main() {
     await clickTestId('onboarding-create');
     await waitForTestId('onboarding-nickname', 'nickname step');
     await setInputTestId('onboarding-name', 'Android CI');
-    await captureScreen('android-e2e-nickname.png', 'nickname setup');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-nickname.png', 'nickname setup');
     await clickTestId('onboarding-nickname-continue');
     await waitForTestId('onboarding-seed', 'recovery phrase step');
     await clickTestId('onboarding-saved-phrase');
@@ -860,7 +869,7 @@ async function main() {
       'Channels screen after mobile navigation tap',
       20000,
     );
-    await captureScreen('android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-channel-tab.png', 'Channels screen from mobile navigation');
     const channelBackClicked = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
@@ -891,7 +900,7 @@ async function main() {
       'Folders dialog after mobile navigation tap',
       10000,
     );
-    await captureScreen('android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
@@ -1010,7 +1019,7 @@ async function main() {
     ) {
       fail(`Settings dialog accessibility contract failed: ${JSON.stringify(settingsDialog)}`);
     }
-    await captureScreen('android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
@@ -1026,7 +1035,7 @@ async function main() {
     await waitForVisibleTestId('chats-screen', 'Chats screen after closing mobile navigation dialogs', 10000);
     log('all four mobile navigation destinations open correctly; repeated Chats activation is idempotent; Channels returns; Folders and Settings dialogs close cleanly with Escape');
     log('onboarding completed and rendered the expected main chats list');
-    await captureScreen('android-e2e-chats.png', 'main chats list after onboarding', 2_500);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats.png', 'main chats list after onboarding', 2_500);
 
     // A brand-new account must be guided to start a conversation, not manage an empty folder.
     await clickTestId('chats-empty-new-chat');
@@ -1057,7 +1066,7 @@ async function main() {
     if (dialogLayout.smallTargets.length) {
       fail(`New Conversation dialog has undersized touch targets: ${JSON.stringify(dialogLayout.smallTargets)}`);
     }
-    await captureScreen('android-e2e-new-conversation.png', 'New Conversation dialog');
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-new-conversation.png', 'New Conversation dialog');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`,
@@ -1121,7 +1130,7 @@ async function main() {
       targets.webSocketDebuggerUrl,
       `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`,
     );
-    await captureScreen('android-e2e-pin-lock.png', 'PIN lock screen', 3000);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-pin-lock.png', 'PIN lock screen', 3000);
     log('persisted PIN correctly re-locked the app after process restart');
 
     // One invalid PIN must be rejected; the correct PIN must then unlock.
@@ -1308,7 +1317,7 @@ async function main() {
     );
     if (lockStillVisible) fail('correct PIN did not dismiss the lock screen');
     log('incorrect PIN was rejected and the persisted correct PIN unlocked the app');
-    await captureScreen('android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
+    await captureScreen(targets.webSocketDebuggerUrl, 'android-e2e-chats-after-pin.png', 'chats list after successful PIN unlock', 3_000);
     assertNoCrashes('PIN restore and unlock');
     assertProcessAlive(pid, 'PIN restore and unlock');
 
