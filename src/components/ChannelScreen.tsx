@@ -1013,7 +1013,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
           >
             <button
               onClick={onBack}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)]/80 text-[var(--nova-text-primary)] transition active:scale-95 lg:hidden"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)]/80 text-[var(--nova-text-primary)] transition active:scale-95 lg:hidden"
               aria-label={t('common.back')}
               data-testid="channel-back-button"
             >
@@ -1052,7 +1052,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                 <button
                   type="button"
                   onClick={closeSearch}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)]/80 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)]/80 text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] active:scale-95"
                   aria-label={t('common.close')}
                   title={t('common.close')}
                 >
@@ -1281,7 +1281,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={handleJumpToMonth}
-                    className="flex min-h-6 items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
+                    className="flex min-h-10 items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--nova-text-muted)] transition hover:text-[var(--nova-text-primary)]"
                     aria-label={t('channel.jumpToMonth')}
                     disabled={!canUse('date_picker')}
                   >
@@ -1296,7 +1296,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                   <button
                     type="button"
                     onClick={goToday}
-                    className={`min-h-6 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition ${
+                    className={`min-h-10 rounded-full border px-3 py-1.5 text-[10px] font-semibold transition ${
                       selectedDay !== dayKey(now)
                         ? 'border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)]'
                         : 'border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] text-[var(--nova-text-muted)] hover:border-[var(--nova-accent-color)]/40 hover:text-[var(--nova-text-primary)]'
