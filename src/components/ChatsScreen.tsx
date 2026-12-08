@@ -898,7 +898,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       <div className="shrink-0 min-w-0 px-4 pt-1 pb-2 sm:px-5">
         <div
           data-testid="chats-search-bar"
-          className="group flex h-12 min-h-12 min-w-0 items-center gap-2 rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] px-2.5 py-1 shadow-[0_2px_10px_rgba(16,34,39,0.06)] transition-[box-shadow,filter] duration-200 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_13%,transparent),0_8px_22px_rgba(16,34,39,0.10)] motion-reduce:transition-none"
+          className="group flex h-12 min-h-12 min-w-0 items-center gap-2 rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] px-2.5 py-0.5 shadow-[0_2px_10px_rgba(16,34,39,0.06)] transition-[box-shadow,filter] duration-200 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_13%,transparent),0_8px_22px_rgba(16,34,39,0.10)] motion-reduce:transition-none"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] transition-colors group-focus-within:bg-[var(--nova-accent-color)]/15">
             <Search className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -918,7 +918,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="h-10 min-h-10 min-w-0 flex-1 appearance-none border-0 bg-transparent px-0 py-1 text-[15px] font-medium leading-5 tracking-[0.005em] text-[var(--text-primary)] shadow-none outline-none placeholder:font-normal placeholder:text-[var(--text-tertiary)] focus:border-0 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 min-h-11 min-w-0 flex-1 appearance-none border-0 bg-transparent px-0 py-1 text-[15px] font-medium leading-5 tracking-[0.005em] text-[var(--text-primary)] shadow-none outline-none placeholder:font-normal placeholder:text-[var(--text-tertiary)] focus:border-0 focus:outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
           />
           {searchQuery.trim() && (
             <span
@@ -934,7 +934,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
+              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
               aria-label={t('common.close')}
               title={t('common.close')}
             >
