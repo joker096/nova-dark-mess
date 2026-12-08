@@ -9,6 +9,7 @@ interface NovaSearchFieldProps extends Omit<HTMLAttributes<HTMLInputElement>, 'o
   onBlur?: () => void;
   showCancel?: boolean;
   cancelLabel?: string;
+  clearLabel?: string;
   onCancel?: () => void;
   autoFocus?: boolean;
 }
@@ -23,6 +24,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
       onBlur,
       showCancel = false,
       cancelLabel = 'Cancel',
+      clearLabel = 'Clear search',
       onCancel,
       autoFocus = false,
       className,
@@ -61,8 +63,8 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
         } ${className ?? ''}`}
         style={style}
       >
-        <span className="pointer-events-none absolute left-3 flex h-9 w-9 items-center justify-center text-[var(--text-secondary)]" aria-hidden="true">
-          <Search className="h-[18px] w-[18px]" />
+        <span className="pointer-events-none absolute left-2 flex h-10 w-10 items-center justify-center text-[var(--text-secondary)]" aria-hidden="true">
+          <Search className="h-5 w-5" />
         </span>
 
         <input
@@ -80,33 +82,37 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           placeholder={placeholder}
           aria-label={props['aria-label'] ?? placeholder}
           enterKeyHint="search"
-          className="min-h-11 w-full min-w-0 appearance-none bg-transparent py-2.5 pl-12 pr-12 text-base leading-6 text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="min-h-11 min-w-0 flex-1 appearance-none bg-transparent py-2.5 pl-12 pr-2 text-base leading-6 text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none [&::-webkit-search-cancel-button]:hidden"
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
         />
 
-        {value.length > 0 && (
-          <button
-            type="button"
-            onClick={handleClear}
-            className="absolute right-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
-            aria-label="Clear search"
-            title="Clear search"
-          >
-            <X className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
-        )}
+        {(value.length > 0 || (showCancel && onCancel)) && (
+          <div data-testid="search-trailing-actions" className="mr-1 flex shrink-0 items-center gap-0.5">
+            {value.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
+                aria-label={clearLabel}
+                title={clearLabel}
+              >
+                <X className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+            )}
 
-        {showCancel && onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="mr-1 min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition-colors hover:bg-[var(--nova-accent-color)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
-          >
-            {cancelLabel}
-          </button>
+            {showCancel && onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition-colors hover:bg-[var(--nova-accent-color)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+              >
+                {cancelLabel}
+              </button>
+            )}
+          </div>
         )}
       </div>
     );
