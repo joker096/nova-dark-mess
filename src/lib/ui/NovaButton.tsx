@@ -80,7 +80,7 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
             />
           </svg>
         )}
-        <span className={loading ? 'sr-only' : ''}>{children}</span>
+        {loading ? <span className="sr-only">{children}</span> : children}
         {badge !== undefined && badge !== null && badge !== false && (
           <span
             aria-hidden="true"
