@@ -201,7 +201,7 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
             >
               <Send className="h-5 w-5" aria-hidden="true" />
             </button>
-          ) : showVoice ? (
+          ) : showVoice && onVoiceStart ? (
             <button
               type="button"
               onPointerDown={(event) => {
