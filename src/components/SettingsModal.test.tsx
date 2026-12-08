@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SettingsModal } from './SettingsModal';
 import { usePremium } from '../hooks/usePremium';
+import { ACCENT_COLORS } from '../lib/ui/appearance';
 import { PIN_ENABLED_KEY, PIN_HASH_KEY } from '../context/SecurityContext';
 
 const languageMock = vi.hoisted(() => ({
@@ -154,7 +155,7 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_app_theme')).toBe('light');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(document.documentElement.style.colorScheme).toBe('light');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#a52e50');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#28585b');
     expect(document.body.style.backgroundColor).toBe('var(--nova-canvas)');
   });
 
@@ -217,7 +218,7 @@ describe('SettingsModal', () => {
 
     expect(premiumMock.checkout).not.toHaveBeenCalled();
     expect(localStorage.getItem('nova_chat_theme')).toBe('emerald');
-    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#10B981');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe(ACCENT_COLORS.emerald);
   });
 
   it('always allows selecting the default theme', () => {
