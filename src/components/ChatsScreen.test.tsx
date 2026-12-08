@@ -190,7 +190,9 @@ describe('ChatsScreen - forwardRef openFolderModal', () => {
       />,
     );
     const handle = refCallback.mock.calls[0][0];
-    handle.openFolderModal();
+    act(() => {
+      handle.openFolderModal();
+    });
     expect(screen.getByTestId('folder-modal')).toBeTruthy();
   });
 });
