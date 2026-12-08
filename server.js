@@ -616,7 +616,11 @@ async function fulfillOrder(orderId) {
       console.warn('[paymento] verify failed', { orderId, error: String(err && err.message ? err.message : err) });
       return order;
     }
-    if (!PAID_STATUSES.has(verified.status) || !amountsMatch(order, verified)) {
+    if (
+      !PAID_STATUSES.has(verified.status) ||
+      String(verified.orderId) !== String(order.orderId) ||
+      !amountsMatch(order, verified)
+    ) {
       order.status = 'pending';
       order.providerStatus = verified.status;
       order.updatedAt = new Date().toISOString();
