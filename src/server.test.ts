@@ -26,6 +26,8 @@ let GIFTS_DIR = '';
 let PAYMENTO_SECRET = '';
 let PREMIUM_LICENSE_SECRET = '';
 let DERIVED_LICENSE_SECRET = '';
+let paymentoVerifyStatusOverride: number | null = null;
+let paymentoVerifyOrderIdOverride: string | null = null;
 let server: http.Server;
 let signalingServer: WebSocketServer | null = null;
 const openSockets: WebSocket[] = [];
@@ -106,8 +108,8 @@ beforeAll(async () => {
         const payload = init?.body ? JSON.parse(String(init.body)) : {};
         return new Response(JSON.stringify({
           body: {
-            orderStatus: 0,
-            orderId: paymentoTokens.get(String(payload.token || '')) || '',
+            orderStatus: paymentoVerifyStatusOverride ?? 0,
+            orderId: paymentoVerifyOrderIdOverride ?? paymentoTokens.get(String(payload.token || '')) ?? '',
             settlement: { requestedFiatAmount: 3.9, currency: 'USD' },
           },
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -746,6 +748,37 @@ describe('server: Premium checkout flow', () => {
 
     expect(res.status).toBe(400);
     expect(res.json.ok).toBe(false);
+  });
+
+  it('requires PaymentO settlement orderId to match the exact local order before issuing a license', async () => {
+    const device = 'dev_test_1234567890abcdef1234567890abcdef';
+    const checkout = await call('POST', '/api/premium/checkout', { device, plan: 'premium' });
+    expect(checkout.status).toBe(200);
+
+    try {
+      paymentoVerifyStatusOverride = 7;
+      paymentoVerifyOrderIdOverride = 'ord_different_provider_order';
+
+      const mismatch = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(mismatch.status).toBe(200);
+      expect(mismatch.json.status).toBe('pending');
+      expect(mismatch.json.license).toBeUndefined();
+
+      paymentoVerifyOrderIdOverride = null;
+      const matched = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(matched.status).toBe(200);
+      expect(matched.json.status).toBe('paid');
+      expect(matched.json.license).toMatch(/^MA1\\./);
+    } finally {
+      paymentoVerifyStatusOverride = null;
+      paymentoVerifyOrderIdOverride = null;
+    }
   });
 
   it('returns order status for valid orderId', async () => {
