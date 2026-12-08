@@ -1,7 +1,7 @@
 :root {
   /* Brand colors */
   --color-primary: #0087fd;
-  --color-accent: #b83a5a;
+  --color-accent: #326c70;
   --color-info: #339ffd;
   --color-info-dark: #000e19;
 
@@ -118,16 +118,16 @@
 
   --bubble-in-bg:    #ffffff;
   --bubble-in-text:  #171717;
-  --bubble-out-bg:   #67243f;
-  --bubble-out-text: #fff4f7;
+  --bubble-out-bg:   #28585b;
+  --bubble-out-text: #f0ede5;
   --bubble-meta:     var(--text-soft);
   --unread-badge-bg: var(--c-primary);
   --unread-badge-text:#ffffff;
   --online:          var(--c-online);
 
   /* Chat theme colors (light theme) */
-  --chat-theme-default-from: #a52e50;
-  --chat-theme-default-to: #e05b78;
+  --chat-theme-default-from: #244e58;
+  --chat-theme-default-to: #4f8580;
   --chat-theme-sapphire-from: #1e3a8a;
   --chat-theme-sapphire-to: #3b82f6;
   --chat-theme-amethyst-from: #4c1d95;
@@ -138,10 +138,10 @@
 
 [data-theme="dark"] {
   /* Brand colors */
-  --color-primary: #d45a78;
-  --color-accent: #d45a78;
-  --color-info: #9f294b;
-  --color-info-dark: #d45a78;
+  --color-primary: #83b3ae;
+  --color-accent: #83b3ae;
+  --color-info: #326c70;
+  --color-info-dark: #83b3ae;
 
   /* Text colors */
   --text-strong: #ffffff;
@@ -154,7 +154,7 @@
   --bg-weak: #19151b;
   --bg-soft: #211a22;
   --bg-screen: #0b0a0e;
-  --stroke-soft: rgba(218, 176, 190, 0.14);
+  --stroke-soft: rgba(155, 190, 183, 0.16);
   --static-black: #171717;
 
   /* Semantic role aliases */
@@ -199,11 +199,11 @@
   --shadow-2: 0 8px 24px rgba(0,0,0,0.6);
 
   /* ── Semantic UI tokens (dark theme) ── */
-  --bg-app:        #09080c;
-  --bg-surface:    #141117;
-  --bg-surface-2:  #1d1720;
-  --bg-hover:      #261923;
-  --bg-pressed:    #30202b;
+  --bg-app:        #0d1519;
+  --bg-surface:    #111b20;
+  --bg-surface-2:  #19282d;
+  --bg-hover:      #23373c;
+  --bg-pressed:    #2c4448;
   --bg-overlay:    rgba(0, 0, 0, 0.6);
 
   --text-primary:   var(--text-strong);
@@ -214,12 +214,12 @@
   --text-link:      var(--color-primary);
 
   --border:         var(--stroke-soft);
-  --border-strong:  rgba(218, 176, 190, 0.25);
+  --border-strong:  rgba(155, 190, 183, 0.28);
   --focus-ring:     var(--color-primary);
 
   --accent:         var(--nova-accent-color);
   --accent-hover:   var(--nova-accent-color);
-  --accent-soft:    #3b1828;
+  --accent-soft:    #1d393d;
   --danger:         #ff453a;
   --danger-soft:    #3b1824;
   --success:        #34c759;
@@ -230,15 +230,15 @@
   --bubble-in-bg:    #211a23;
   --bubble-in-text:  #ffffff;
   --bubble-out-bg:   var(--c-primary-soft);
-  --bubble-out-text: #fff4f7;
+  --bubble-out-text: #f0ede5;
   --bubble-meta:     var(--text-soft);
   --unread-badge-bg: var(--c-primary);
   --unread-badge-text:#ffffff;
   --online:          var(--c-online);
 
   /* Chat theme colors (dark theme) - darker variants */
-  --chat-theme-default-from: #c13d62;
-  --chat-theme-default-to: #76213f;
+  --chat-theme-default-from: #244e58;
+  --chat-theme-default-to: #4f8580;
   --chat-theme-sapphire-from: #1d2338;
   --chat-theme-sapphire-to: #455a82;
   --chat-theme-amethyst-from: #39172d;
