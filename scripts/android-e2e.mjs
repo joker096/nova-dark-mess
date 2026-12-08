@@ -756,14 +756,14 @@ async function main() {
               return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
             };
             const actions = rect('[data-testid="chats-header-actions"]');
-            const name = rect('[data-testid="chats-account-nickname"]');
+            const profileAvatar = rect('[data-testid="chats-account-avatar"]');
             const fab = rect('[data-testid="chats-mobile-fab"]');
             const nav = rect('[data-testid="chats-mobile-nav"]');
             const emptyState = Boolean(Array.from(document.querySelectorAll('[data-testid="chats-empty-state"]')).some(isVisible));
             const viewportWidth = document.documentElement.clientWidth;
             const overlap = Boolean(fab && nav && fab.bottom > nav.top - 6);
             const headerOverflow = Boolean(actions && (actions.left < 0 || actions.right > viewportWidth));
-            const nameCollision = Boolean(name && actions && name.right > actions.left + 2);
+            const headerCollision = Boolean(profileAvatar && actions && profileAvatar.right > actions.left + 2);
             const visibleNav = Array.from(document.querySelectorAll('[data-testid="chats-mobile-nav"]')).find(isVisible);
             const smallNavTargets = visibleNav
               ? Array.from(visibleNav.querySelectorAll('button')).filter(isVisible).map((button) => {
@@ -772,7 +772,7 @@ async function main() {
                 }).filter((box) => box.width < 44 || box.height < 44)
               : [];
             const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
-            return { viewportWidth, actions, name, fab, nav, emptyState, overlap, headerOverflow, nameCollision, smallNavTargets, pageOverflow };
+            return { viewportWidth, actions, profileAvatar, fab, nav, emptyState, overlap, headerOverflow, headerCollision, smallNavTargets, pageOverflow };
           })()`,
         );
         viewportResults.push(layout);
@@ -782,9 +782,9 @@ async function main() {
             `WebView physical-display viewport mismatch for requested ${width}dp: expected ${displayViewport.expectedCssWidth} CSS px from ${displayViewport.widthPx}px at density ${originalDisplay.density}, got ${JSON.stringify(layout)}`,
           );
         }
-        if (!layout.actions || !layout.name || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        if (!layout.actions || !layout.profileAvatar || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
-        if (layout.headerOverflow || layout.nameCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.pageOverflow) fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
         await captureViewportScreen(targets.webSocketDebuggerUrl, `android-e2e-viewport-${width}.png`, `responsive chats viewport ${width}dp`, displayViewport.expectedCssWidth, 842);
       }
