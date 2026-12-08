@@ -132,8 +132,8 @@
   --chat-theme-sapphire-to: #668da0;
   --chat-theme-amethyst-from: #7c563b;
   --chat-theme-amethyst-to: #b77a4b;
-  --chat-theme-emerald-from: #064e3b;
-  --chat-theme-emerald-to: #10b981;
+  --chat-theme-emerald-from: #254b40;
+  --chat-theme-emerald-to: #54836d;
 }
 
 [data-theme="dark"] {
@@ -243,6 +243,6 @@
   --chat-theme-sapphire-to: #455a82;
   --chat-theme-amethyst-from: #5b4635;
   --chat-theme-amethyst-to: #b77a4b;
-  --chat-theme-emerald-from: #12372f;
-  --chat-theme-emerald-to: #347b64;
+  --chat-theme-emerald-from: #1b3b33;
+  --chat-theme-emerald-to: #54836d;
 }
