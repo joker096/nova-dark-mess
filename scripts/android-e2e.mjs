@@ -219,6 +219,43 @@ function cdpCommand(wsUrl, method, params = {}, timeoutMs = 15000) {
   });
 }
 
+async function cdpTouchTap(wsUrl, x, y) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(wsUrl);
+    let commandId = 1;
+    let timer;
+    const finish = (error) => {
+      clearTimeout(timer);
+      try { socket.close(); } catch {}
+      if (error) reject(error);
+      else resolve();
+    };
+    const send = (method, params) => {
+      timer = setTimeout(() => finish(new Error(`CDP command timed out: ${method}`)), 15000);
+      socket.send(JSON.stringify({ id: commandId++, method, params }));
+    };
+    socket.onopen = () => send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y, id: 1, radiusX: 1, radiusY: 1, force: 1 }],
+    });
+    socket.onmessage = (event) => {
+      const message = JSON.parse(String(event.data));
+      if (!message.id) return;
+      clearTimeout(timer);
+      if (message.error) {
+        finish(new Error(`CDP touch sequence failed: ${JSON.stringify(message.error)}`));
+        return;
+      }
+      if (message.id === 1) {
+        send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else {
+        finish();
+      }
+    };
+    socket.onerror = () => finish(new Error('CDP websocket error during touch sequence'));
+  });
+}
+
 function readDisplayConfiguration() {
   const sizeOutput = adb(['shell', 'wm', 'size']);
   const densityOutput = adb(['shell', 'wm', 'density']);
@@ -1121,12 +1158,11 @@ async function main() {
     // bridge is reattaching after a cold PIN unlock. Send a real CDP touch
     // sequence at the same measured input coordinates before declaring failure.
     if (!searchFocused) {
-      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchTouchEvent', {
-        type: 'touchStart', touchPoints: [{ x: searchTarget.x, y: searchTarget.y }],
-      });
-      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchTouchEvent', {
-        type: 'touchEnd', touchPoints: [],
-      });
+      // Touch events are stateful in Chromium's input dispatcher. Keep
+      // touchStart and touchEnd on one CDP WebSocket session; opening a new
+      // session for touchEnd loses the active pointer and raises
+      // "Must send a TouchStart first".
+      await cdpTouchTap(targets.webSocketDebuggerUrl, searchTarget.x, searchTarget.y);
       searchFocused = await waitFor(
         () => cdpEvaluate(
           targets.webSocketDebuggerUrl,
