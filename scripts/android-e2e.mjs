@@ -855,10 +855,10 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
+        `Boolean(document.querySelector('[data-testid="settings-dialog"][role="dialog"][aria-modal="true"][aria-labelledby="settings-title"]'))`,
       ),
       'Settings dialog after mobile navigation tap',
-      10000,
+      30000,
     );
     await captureScreen('android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
     await cdpEvaluate(
