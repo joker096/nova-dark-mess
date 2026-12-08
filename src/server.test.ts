@@ -850,7 +850,7 @@ describe('server: Premium gift redemption', () => {
       });
       expect(redemption.status).toBe(200);
       expect(redemption.json.ok).toBe(true);
-      expect(redemption.json.license).toMatch(/^MA1\\./);
+      expect(redemption.json.license).toMatch(/^MA1\./);
       expect(redemption.json.expiresAt).toBeGreaterThan(Date.now());
 
       const repeated = await call('POST', '/api/premium/gift/redeem', {
