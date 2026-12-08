@@ -74,24 +74,37 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-12');
   });
 
-  it('shows only the nickname beside the avatar, without greeting or unread text', () => {
+  it('keeps the chat header compact with no account login or nickname text', () => {
     renderChats();
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(loadAccount().nickname);
+    expect(screen.queryByTestId('chats-account-nickname')).toBeNull();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
     expect(screen.queryByText('chats.greeting')).toBeNull();
     expect(screen.queryByText('chats.unreadCount')).toBeNull();
+    expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
   });
 
-  it('keeps the account nickname flexible on narrow screens', () => {
+  it('keeps only new-chat and premium actions in the header with accessible touch targets', () => {
     renderChats();
 
-    const nickname = screen.getByTestId('chats-account-nickname');
-    expect(nickname.parentElement?.className).toContain('flex-1');
-    expect(nickname.className).toContain('max-w-[min(44vw,12rem)]');
-    expect(nickname.className).toContain('max-[359px]:sr-only');
-    const firstAction = screen.getByTestId('chats-header-actions').querySelector('button');
-    expect(firstAction?.className).toContain('h-11 w-11');
-    expect(firstAction?.className).toContain('min-h-11 min-w-11');
+    const actions = screen.getByTestId('chats-header-actions');
+    const buttons = actions.querySelectorAll('button');
+    expect(buttons).toHaveLength(2);
+    expect(screen.getByTestId('chats-new-chat-button')).toBeTruthy();
+    const premium = screen.getByTestId('open-premium');
+    expect(premium.querySelector('svg')).toHaveClass('lucide-gem');
+    expect(premium.className).toContain('h-10 w-10');
+    expect(premium.className).toContain('min-h-10 min-w-10');
+    expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
+  });
+
+  it('keeps bulk selection available outside the header', () => {
+    renderChats();
+
+    expect(screen.queryByTestId('chats-select-mode')).toBeTruthy();
+    expect(screen.queryByTestId('chats-header-actions')?.querySelector('[data-testid="chats-select-mode"]')).toBeNull();
+    fireEvent.click(screen.getByTestId('chats-select-mode'));
+    expect(screen.getByRole('button', { name: 'common.cancel' })).toBeTruthy();
   });
 
   it('keeps AI actions and sparkle icons out of the chat list header', () => {
@@ -119,10 +132,13 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(onOpenFolders).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the isolated anonymous messenger when the header action is clicked', () => {
+  it('keeps the contacts action inside the new conversation flow, not the header', () => {
     const onOpenAnonymous = vi.fn();
     renderChats({ onOpenAnonymous });
-    fireEvent.click(screen.getByRole('button', { name: 'common.contacts' }));
+
+    expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'chats.newChat' }));
+    fireEvent.click(screen.getByRole('button', { name: 'contact.shareTitle' }));
     expect(onOpenAnonymous).toHaveBeenCalledTimes(1);
   });
 
