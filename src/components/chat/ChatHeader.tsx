@@ -165,6 +165,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               onClick={handleCloseSearch}
               className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
               title={t('common.back')}
+              aria-label={t('common.back')}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -204,6 +205,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   }}
                   className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
                   title={t('common.close')}
+                  aria-label={t('common.close')}
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -226,6 +228,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={handlePrevMatch}
                   className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
                   title={t('common.previous')}
+                  aria-label={t('common.previous')}
                 >
                   <ChevronUp className="w-4 h-4" />
                 </button>
@@ -233,6 +236,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={handleNextMatch}
                   className="h-11 w-11 rounded-lg hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)] transition cursor-pointer active:scale-95"
                   title={t('common.next')}
+                  aria-label={t('common.next')}
                 >
                   <ChevronDown className="w-4 h-4" />
                 </button>
@@ -252,6 +256,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]'
                     : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
                 }`}
+                aria-label={t('common.filter')}
                 title={
                   searchFilterMode === 'filtered'
                     ? 'Showing filtered matches only. Click for conversation context.'
@@ -276,7 +281,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <button
               onClick={onBack}
               className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer lg:hidden shrink-0"
-              aria-label="Back to chats"
+              aria-label={t('common.back')}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -288,6 +293,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   onClick={onOpenProfile}
                   className="relative h-10 w-10 rounded-full overflow-hidden border transition-all duration-300 cursor-pointer active:scale-95 shrink-0"
                   title={t('common.profile')}
+                  aria-label={t('common.profile')}
                 >
                   <LazyMedia
                     src={profile.avatar}
