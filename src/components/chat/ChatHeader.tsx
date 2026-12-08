@@ -305,9 +305,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--nova-border-color)] flex items-center justify-center animate-pulse shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/50">
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-on-accent)] animate-ping" />
                     </span>
-                  ) : (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--nova-border-color)] shadow-sm shadow-emerald-500/50" />
-                  )}
+                  ) : isOnline ? (
+                    <span data-testid="chat-avatar-online-indicator" aria-label={t('common.online')} className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--nova-border-color)] shadow-sm shadow-emerald-500/50" />
+                  ) : null}
                 </button>
               )}
 
@@ -387,7 +387,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   title={t('chat.e2eeBadgeTitle')}
                   aria-label={t('chat.e2eeCardTitle')}
                 >
-                  <ShieldCheck className="w-3 h-3" />
+                  <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                 </button>
 
                 {/* Header Menu Tabs: [ Chat | Gallery ] */}
@@ -441,9 +441,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)] border-2 border-[var(--nova-border-color)] flex items-center justify-center animate-pulse shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/50">
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--nova-on-accent)] animate-ping" />
                     </span>
-                  ) : (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--nova-border-color)] shadow-sm shadow-emerald-500/50" />
-                  )}
+                  ) : isOnline ? (
+                    <span data-testid="chat-avatar-online-indicator" aria-label={t('common.online')} className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[var(--nova-border-color)] shadow-sm shadow-emerald-500/50" />
+                  ) : null}
                 </button>
               )}
             </div>
@@ -493,7 +493,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       : `Start voice call with ${profile.name}`
                   }
                 >
-                  <Phone className="w-3 h-3" />
+                  <Phone className="w-[18px] h-[18px]" aria-hidden="true" />
                 </button>
               )}
 
@@ -513,7 +513,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     : `Start video call with ${profile.name}`
                 }
               >
-                <Video className="w-3 h-3" />
+                <Video className="w-[18px] h-[18px]" aria-hidden="true" />
               </button>
 
               {/* Group Call Buttons (for group chats) */}
@@ -558,7 +558,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 title={t('common.search')}
                 aria-label={t('common.search')}
               >
-                <Search className="w-3 h-3" />
+                <Search className="w-[18px] h-[18px]" aria-hidden="true" />
               </button>
 
               {/* Pinned Messages Header Button */}
@@ -573,7 +573,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   title={isPinnedCarouselOpen ? 'Close pinned messages' : 'View pinned messages'}
                   aria-label={isPinnedCarouselOpen ? 'Close pinned messages' : 'View pinned messages'}
                 >
-                  <Pin className={`w-3 h-3 ${isPinnedCarouselOpen ? 'fill-current' : ''}`} />
+                  <Pin className={`w-[18px] h-[18px] ${isPinnedCarouselOpen ? 'fill-current' : ''}`} aria-hidden="true" />
                   <span
                     className={`absolute -top-1 -right-1 w-4 h-4 rounded-full text-[11px] font-bold flex items-center justify-center ${
                       isPinnedCarouselOpen
@@ -606,7 +606,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                         : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border-[var(--nova-border-subtle)] hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-[var(--nova-text-secondary)] hover:text-[var(--nova-accent-color,#ff4e18)]'
                     }`}
                   >
-                    <MoreHorizontal className="w-3.5 h-3.5" />
+                    <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
                     {isGroupChat && currentUserIsGroupAdmin && pendingJoinRequests.length > 0 && (
                       <span
                         data-testid="join-request-badge"
