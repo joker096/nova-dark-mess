@@ -104,7 +104,7 @@ export const NovaIconButton = forwardRef<HTMLButtonElement, NovaIconButtonProps>
       {showShortcut && shortcutLabel && (
         <span className="text-[11px] font-semibold text-[var(--text-secondary)]">{shortcutLabel}</span>
       )}
-      {loading && <Loader2 className={`absolute animate-spin ${ICON_SIZES[size]}`} aria-hidden="true" />}
+      {loading && <Loader2 className={`absolute animate-spin motion-reduce:animate-none ${ICON_SIZES[size]}`} aria-hidden="true" />}
       {badge !== undefined && badge > 0 && (
         <span
           className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] text-[9px] font-bold leading-4 text-center shadow-sm"
