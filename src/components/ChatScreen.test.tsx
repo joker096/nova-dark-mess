@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { ChatScreen } from './ChatScreen';
-import { CONVERSATION_HISTORIES } from '../data/mockMessengerData';
+import { CONTACT_PROFILES, CONVERSATION_HISTORIES } from '../data/mockMessengerData';
 
 const peerKeyMock = vi.hoisted(() => ({
   result: null as null | {
@@ -150,6 +150,31 @@ describe('ChatScreen - message rendering', () => {
     expect(screen.getByTestId('chat-empty-state')).toBeTruthy();
     expect(screen.getByTestId('chat-header-name').textContent).toBe('chat.newConversation');
     expect(document.getElementById('msg-m1')).toBeNull();
+  });
+
+  it('does not show an online avatar badge when the contact is offline', () => {
+    const originalStatus = CONTACT_PROFILES.katie.status;
+    CONTACT_PROFILES.katie.status = 'Offline';
+
+    try {
+      renderChat();
+      expect(screen.queryByTestId('chat-avatar-online-indicator')).toBeNull();
+      expect(screen.getByText('Offline')).toBeTruthy();
+    } finally {
+      CONTACT_PROFILES.katie.status = originalStatus;
+    }
+  });
+
+  it('shows an online avatar badge only for an online contact', () => {
+    const originalStatus = CONTACT_PROFILES.katie.status;
+    CONTACT_PROFILES.katie.status = 'Online';
+
+    try {
+      renderChat();
+      expect(screen.getByTestId('chat-avatar-online-indicator')).toBeTruthy();
+    } finally {
+      CONTACT_PROFILES.katie.status = originalStatus;
+    }
   });
 
   it('renders message bubbles with ids for gesture targeting', () => {
