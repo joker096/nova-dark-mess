@@ -296,6 +296,25 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
   });
 });
 
+
+  it('keeps chat search readable and verifies live filtering', () => {
+    renderChats();
+    const search = screen.getByPlaceholderText('chats.searchPlaceholder') as HTMLInputElement;
+    expect(search.className).toContain('text-base');
+    expect(search.parentElement?.className).toContain('min-h-12');
+
+    fireEvent.change(search, { target: { value: 'Katie' } });
+    expect(screen.getByText(/Matching Chats/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
+  });
+
+  it('gives quick-search chips a comfortable touch height', () => {
+    renderChats();
+    const chips = screen.getByTestId('quick-search-chips').querySelectorAll('button');
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) expect(chip.className).toContain('min-h-11');
+  });
+
 describe('ChatsScreen - one-handed FAB side', () => {
   beforeEach(() => {
     vi.clearAllMocks();
