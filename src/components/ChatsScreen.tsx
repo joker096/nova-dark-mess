@@ -518,16 +518,21 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
     });
   }, [searchQuery, groupVersion]);
 
+  const isSearching = searchQuery.trim().length > 0;
+
   // Local search index across all conversation history (text, documents,
-  // polls, locations, media captions). No server-side index is involved.
+  // polls, locations, media captions). Build it only after the user starts
+  // searching so opening Chats does not scan the full history on low-end phones.
   const searchIndex = useMemo(
-    () => buildGlobalSearchIndex({ chats: MOCK_CHATS, histories: CONVERSATION_HISTORIES }),
-    [groupVersion],
+    () => isSearching
+      ? buildGlobalSearchIndex({ chats: MOCK_CHATS, histories: CONVERSATION_HISTORIES })
+      : [],
+    [isSearching, groupVersion],
   );
 
   // Search through deep conversation history across all chats
   const matchedMessages = useMemo<MessageSearchResult[]>(() => {
-    if (!searchQuery.trim()) return [];
+    if (!isSearching) return [];
 
     return searchGlobal(searchIndex, searchQuery, { kinds: ['message'], limit: 150 }).map((result) => {
       const chat = MOCK_CHATS.find((c) => c.id === result.chatId);
@@ -551,7 +556,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   }, [searchQuery, searchIndex]);
 
   const totalResults = matchedChats.length + matchedMessages.length;
-  const isSearching = searchQuery.trim().length > 0;
 
   const mobileNavItems: ChatsMobileNavigationItem[] = [
     {
