@@ -404,14 +404,19 @@ describe('ChatScreen - send button interactions', () => {
     vi.useRealTimers();
   });
 
-  it('sends the typed message on keyboard activation (click with detail 0)', () => {
+  it('sends the typed message on keyboard activation (click with detail 0)', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
     renderChat();
     const input = screen.getByPlaceholderText('chat.typeMessage');
 
     fireEvent.change(input, { target: { value: 'Keyboard sent message' } });
     const sendButton = screen.getByTitle('common.send');
-    fireEvent.click(sendButton, { detail: 0 });
+    await act(async () => {
+      fireEvent.click(sendButton, { detail: 0 });
+      // Flush the encrypted-send promise continuation before the test exits.
+      await Promise.resolve();
+      await Promise.resolve();
+    });
 
     expect(screen.getByText('Keyboard sent message')).toBeTruthy();
     expect((input as HTMLInputElement).value).toBe('');
