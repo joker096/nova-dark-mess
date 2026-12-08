@@ -19,7 +19,7 @@ import {
   MapPin,
   Megaphone,
   UserRound,
-  Crown,
+  Gem,
   Archive,
   Cloud,
   UserPlus,
@@ -786,77 +786,54 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
       {/* Top Header: Account nickname */}
       <div className="pt-3 px-3 sm:px-5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
-        <div className="flex min-w-0 flex-1 max-[359px]:flex-none items-center gap-2 sm:gap-3">
-          <button
-            onClick={onOpenProfile}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
-            aria-label={t('profile.title')}
-            title={t('profile.title')}
-          >
-            {account.avatar ? (
-              <LazyMedia
-                src={account.avatar}
-                alt={account.displayName}
-                className="w-full h-full object-cover"
-                placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{account.displayName.slice(0, 2).toUpperCase()}</span>}
-              />
-            ) : (
-              <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-xs font-bold text-[var(--text-on-accent)]">
-                {account.displayName.slice(0, 2).toUpperCase()}
-              </div>
-            )}
-          </button>
-          <div className="min-w-0 flex-1">
-            <h1 data-testid="chats-account-nickname" className="max-[359px]:sr-only max-w-[min(44vw,12rem)] sm:max-w-[12rem] truncate text-[16px] sm:text-[17px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">
-              {account.nickname}
-            </h1>
-          </div>
-        </div>
-
-        {/* Action icons on right */}
-        <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
-          {onOpenAnonymous && (
-            <button
-              onClick={onOpenAnonymous}
-              className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-              aria-label={t('common.contacts')}
-              title={t('common.contacts')}
-            >
-              <UserRound className="w-4 h-4" />
-            </button>
+        <button
+          onClick={onOpenProfile}
+          className="h-10 w-10 min-h-10 min-w-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
+          aria-label={t('profile.title')}
+          title={t('profile.title')}
+        >
+          {account.avatar ? (
+            <LazyMedia
+              src={account.avatar}
+              alt={account.displayName}
+              className="w-full h-full object-cover"
+              placeholder={<span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-2)] text-xs font-bold text-[var(--text-tertiary)]">{account.displayName.slice(0, 2).toUpperCase()}</span>}
+            />
+          ) : (
+            <div className="w-full h-full bg-[var(--nova-accent-color)] flex items-center justify-center text-xs font-bold text-[var(--text-on-accent)]">
+              {account.displayName.slice(0, 2).toUpperCase()}
+            </div>
           )}
+        </button>
+
+        {/* Keep only the two actions that are immediately useful from the chat list. */}
+        <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => setNewChatModalOpen(true)}
-            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+            className="h-10 w-10 min-h-10 min-w-10 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90"
             aria-label={t('chats.newChat')}
             title={t('chats.newChat')}
             data-testid="chats-new-chat-button"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-[18px] h-[18px]" />
           </button>
 
           <button
             onClick={onOpenPremium}
-            className="h-11 w-11 min-h-11 min-w-11 px-0 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[12px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
+            className="group relative h-10 w-10 min-h-10 min-w-10 rounded-full border border-amber-300/45 bg-gradient-to-br from-amber-300/20 via-yellow-500/10 to-orange-500/20 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.16)] transition-all duration-200 hover:border-amber-200/80 hover:shadow-[0_0_20px_rgba(245,158,11,0.28)] active:scale-95 flex items-center justify-center"
             aria-label={t('premium.title')}
             title={t('premium.title')}
             data-testid="open-premium"
           >
-            <Crown className="w-3.5 h-3.5" />
+            <Gem className="h-[18px] w-[18px] drop-shadow-[0_1px_4px_rgba(251,191,36,0.45)] transition-transform duration-200 group-hover:scale-110" strokeWidth={1.8} />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-[3px] rounded-full border border-amber-200/15" />
           </button>
+        </div>
 
-          {/* Select Mode Toggle */}
-          {!selectMode ? (
-            <button
-              onClick={toggleSelectMode}
-              className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
-              aria-label={`${t('common.select')} ${t('common.chats')}`}
-              title={`${t('common.select')} ${t('common.chats')}`}
-            >
-              <Check className="w-4 h-4" />
-            </button>
-          ) : (
-            <div className="flex items-center gap-1">
+        {/* Bulk selection remains available in the list context menu; keep its state and actions local. */}
+        {!selectMode ? null : (
+          <div className="flex items-center gap-1">
+
               <span className="text-[12px] font-medium text-[var(--text-secondary)] px-2">
                 {selectedChatIds.size} {selectedChatIds.size === 1 ? 'selected' : 'selected'}
               </span>
