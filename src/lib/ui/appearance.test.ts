@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ACCENT_COLORS,
+  applyAccentColor,
   APP_THEME_KEY,
   FAB_SIDE_EVENT,
   FAB_SIDE_KEY,
@@ -18,6 +19,17 @@ describe('default app theme', () => {
   it('uses the mineral brand accent as the first-launch default', () => {
     expect(ACCENT_COLORS.default).toBe('#326c70');
     expect(ACCENT_COLORS.amethyst).toBe('#b77a4b');
+  });
+
+  it('migrates a previously saved rose accent to the mineral palette', () => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    applyAccentColor('#c13d62');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#326c70');
+    applyAccentColor('#f472b6');
+    expect(document.documentElement.style.getPropertyValue('--nova-accent-color')).toBe('#b77a4b');
+    document.documentElement.removeAttribute('data-theme');
+    document.documentElement.style.removeProperty('--nova-accent-color');
+    document.documentElement.style.removeProperty('--nova-accent-text');
   });
 
   it('defaults to dark for a consistent first-launch experience', () => {
