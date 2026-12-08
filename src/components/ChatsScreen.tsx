@@ -915,7 +915,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
       {/* PROMINENT TOP REAL-TIME CHAT SEARCH BAR */}
       <div className="px-4 sm:px-5 pt-1 pb-2 shrink-0 min-w-0">
-        <div className="flex min-w-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-1 shadow-inner transition-colors focus-within:border-[var(--nova-accent-color)] focus-within:bg-[var(--bg-surface)]">
+        <div className="flex min-h-12 min-w-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg-surface-2)] px-3 py-1 shadow-inner transition-colors focus-within:border-[var(--nova-accent-color)] focus-within:bg-[var(--bg-surface)]">
           <Search className="h-4 w-4 shrink-0 text-[var(--nova-accent-color)]" aria-hidden="true" />
           <input
             ref={searchInputRef}
@@ -926,7 +926,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               if (e.key === 'Escape') setSearchQuery('');
             }}
             placeholder={t('chats.searchPlaceholder')}
-            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent py-2 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none"
           />
           {searchQuery.trim() && (
             <span className="hidden xs:inline-flex max-w-20 shrink-0 items-center rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-2 py-1 text-[10px] font-semibold tabular-nums text-[var(--nova-accent-color)]">
@@ -952,7 +952,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
         {/* Quick Search Keyword Chips */}
           <div className="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
-          <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0 font-medium pl-0.5">{t('common.search')}</span>
+          <span className="text-xs text-[var(--nova-text-muted)] shrink-0 font-medium pl-0.5">{t('common.search')}</span>
           {CHAT_SEARCH_CHIPS.map((chip) => (
               <button
                 key={chip}
@@ -970,7 +970,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="min-h-6 px-2 py-0.5 rounded-full text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-2)]/30 transition cursor-pointer shrink-0"
+              className="min-h-9 px-3 py-1.5 rounded-full text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-2)]/30 transition cursor-pointer shrink-0"
               aria-label={t('common.reset') ?? 'Reset'}
             >
               Reset
@@ -988,7 +988,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <div className="flex items-center gap-1.5 bg-[var(--bg-surface-2)] p-1 rounded-xl border border-[var(--border-strong)]">
               <button
                 onClick={() => setSearchFilter('all')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                className={`min-h-10 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
                   searchFilter === 'all'
                     ? 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
@@ -1020,7 +1020,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 Messages ({matchedMessages.length})
               </button>
             </div>
-            <span className="text-[10px] text-[#636875]">{totalResults} matches</span>
+            <span className="text-xs text-[#636875]">{totalResults} matches</span>
           </div>
 
           {/* Results Lists */}
@@ -1031,7 +1031,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                   <Search className="w-5 h-5" />
                 </div>
                 <p className="text-sm font-semibold text-[var(--text-primary)]">No results found</p>
-                <p className="text-xs text-[var(--text-tertiary)] mt-1 max-w-[220px]">
+                <p className="text-sm leading-5 text-[var(--text-tertiary)] mt-1 max-w-[260px]">
                   No chats or messages match &quot;{searchQuery}&quot;
                 </p>
               </div>
