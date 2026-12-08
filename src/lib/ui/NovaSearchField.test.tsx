@@ -70,6 +70,26 @@ describe('NovaSearchField', () => {
     expect(screen.getByRole('button', { name: 'Очистить поиск' })).toBeTruthy();
   });
 
+  it('disables clear and cancel actions when the search field is disabled', () => {
+    render(
+      <NovaSearchField
+        value="query"
+        onChange={vi.fn()}
+        disabled
+        showCancel
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('searchbox')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Clear search' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  });
+
+  it('forwards inline styles to the input element', () => {
+    render(<NovaSearchField value="" onChange={vi.fn()} style={{ fontSize: '17px' }} />);
+    expect(screen.getByRole('searchbox')).toHaveStyle({ fontSize: '17px' });
+  });
+
   it('forwards its input ref', () => {
     const ref = vi.fn();
     render(<NovaSearchField value="" onChange={vi.fn()} ref={ref} />);
