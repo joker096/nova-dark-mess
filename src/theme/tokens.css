@@ -237,8 +237,8 @@
   --online:          var(--c-online);
 
   /* Chat theme colors (dark theme) - darker variants */
-  --chat-theme-default-from: #ff521a;
-  --chat-theme-default-to: #ff3b00;
+  --chat-theme-default-from: #c13d62;
+  --chat-theme-default-to: #76213f;
   --chat-theme-sapphire-from: #1d2338;
   --chat-theme-sapphire-to: #455a82;
   --chat-theme-amethyst-from: #39172d;
