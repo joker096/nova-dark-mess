@@ -11,77 +11,81 @@ interface NovaButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
 }
 
-const SIZE_CONFIG: Record<string, { btn: string; icon: string }> = {
-  sm: { btn: 'w-10 h-10 min-w-[44px] min-h-[44px]', icon: 'w-4 h-4' },
-  md: { btn: 'w-10 h-10 min-w-[44px] min-h-[44px] px-4 py-2', icon: 'w-4 h-4' },
-  lg: { btn: 'w-12 h-12 min-w-[52px] min-h-[52px] px-5 py-2.5', icon: 'w-5 h-5' },
+const SIZE_CONFIG: Record<string, string> = {
+  sm: 'min-h-11 min-w-11 px-3 py-2 text-sm',
+  md: 'min-h-11 min-w-11 px-4 py-2.5 text-sm',
+  lg: 'min-h-[52px] min-w-[52px] px-5 py-3 text-base',
 };
 
 const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color,#ff4e18)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)]';
 
 const VARIANT_CONFIG: Record<string, string> = {
   ghost:
-    'bg-white/5 hover:bg-[var(--nova-accent-color,#ff4e18)]/20 border border-white/10 hover:border-[var(--nova-accent-color,#ff4e18)]/40 text-white/70 hover:text-[var(--nova-accent-color,#ff4e18)]',
-  // `text-[#ffffff]` (not `text-white`) on purpose: the light theme remaps
-  // `text-white` to dark ink, and the accent-fill exception only matches the
-  // accent class without its fallback value.
+    'bg-[var(--bg-surface-2)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
   accent:
-    'bg-[var(--nova-accent-color,#ff4e18)] text-[#ffffff] border border-[var(--nova-accent-color,#ff4e18)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 hover:brightness-110 hover:shadow-lg active:brightness-95',
+    'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] border border-[var(--nova-accent-color)] shadow-md shadow-[var(--nova-accent-color)]/25 hover:brightness-110 hover:shadow-lg active:brightness-95',
   'accent-ghost':
-    'bg-[var(--nova-accent-color,#ff4e18)]/20 border border-[var(--nova-accent-color,#ff4e18)]/50 text-[var(--nova-accent-color,#ff4e18)] hover:bg-[var(--nova-accent-color,#ff4e18)]/30',
+    'bg-[var(--nova-accent-color)]/10 border border-[var(--nova-accent-color)]/35 text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15',
   danger:
-    'bg-red-500/20 border border-red-500/30 text-red-400 hover:bg-red-500/30 hover:border-red-500/50',
+    'bg-[var(--danger-soft)] border border-[var(--danger)]/25 text-[var(--danger)] hover:bg-[var(--danger)]/15 hover:border-[var(--danger)]/45',
 };
 
 const BASE =
-  'flex items-center justify-center cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed';
+  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full cursor-pointer select-none transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 ease-out motion-reduce:transition-none active:scale-[0.98] disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed';
 
 export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
-  ({
-    variant = 'ghost',
-    size = 'md',
-    badge,
-    block = false,
-    className,
-    children,
-    loading = false,
-    type = 'button',
-    disabled,
-    ...props
-  }, ref) => {
-    const { btn } = SIZE_CONFIG[size];
-    const variantClasses = VARIANT_CONFIG[variant];
+  (
+    {
+      variant = 'ghost',
+      size = 'md',
+      badge,
+      block = false,
+      className,
+      children,
+      loading = false,
+      type = 'button',
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
     const isDisabled = disabled || loading;
     const blockClasses = block
-      ? 'w-full rounded-xl px-4 py-2.5 text-left min-w-[88px]'
-      : 'rounded-full';
+      ? 'w-full min-w-[88px] justify-start rounded-xl px-4 py-2.5 text-left'
+      : '';
 
     return (
       <button
+        {...props}
         ref={ref}
         type={type}
         disabled={isDisabled}
         aria-disabled={isDisabled || undefined}
-        className={`${BASE} ${FOCUS} ${btn} ${blockClasses} ${variantClasses} ${className ?? ''}`.trim()}
-        {...props}
+        aria-busy={loading || undefined}
+        className={`${BASE} ${FOCUS} ${SIZE_CONFIG[size] ?? SIZE_CONFIG.md} ${blockClasses} ${VARIANT_CONFIG[variant] ?? VARIANT_CONFIG.ghost} ${className ?? ''}`.trim()}
       >
-        {loading ? (
-          <span className="relative flex items-center justify-center">
-            <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-          </span>
-        ) : (
-          children
+        {loading && (
+          <svg
+            className="h-4 w-4 shrink-0 animate-spin"
+            fill="none"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            />
+          </svg>
         )}
-        {badge && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center bg-[var(--nova-accent-color,#ff4e18)] text-white shadow-sm">
+        <span className={loading ? 'sr-only' : 'min-w-0 truncate'}>{children}</span>
+        {badge !== undefined && badge !== null && badge !== false && (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--nova-accent-color)] px-1 text-[9px] font-bold text-[var(--text-on-accent)] shadow-sm"
+          >
             {badge}
           </span>
         )}
