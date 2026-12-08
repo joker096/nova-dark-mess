@@ -246,7 +246,7 @@ const NotificationLevelSelector: React.FC<{ value: NotificationLevel; onChange: 
           key={l.value}
           type="button"
           onClick={() => onChange(l.value)}
-          className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
+          className={`min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
             value === l.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
