@@ -92,6 +92,13 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(firstAction?.className).toContain('min-h-11 min-w-11');
   });
 
+  it('keeps AI actions and sparkle icons out of the chat list header', () => {
+    renderChats();
+    const actions = screen.getByTestId('chats-header-actions');
+    expect(actions.querySelector('[aria-label*="AI"], [title*="AI"]')).toBeNull();
+    expect(actions.querySelector('svg.lucide-sparkles')).toBeNull();
+  });
+
   it('clears a chat unread badge when that conversation is opened', () => {
     const onSelectChat = vi.fn();
     renderChats({ onSelectChat });
