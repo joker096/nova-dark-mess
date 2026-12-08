@@ -63,7 +63,7 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
         disabled={isDisabled}
         aria-disabled={isDisabled || undefined}
         aria-busy={loading || undefined}
-        className={`${BASE} ${FOCUS} ${SIZE_CONFIG[size] ?? SIZE_CONFIG.md} ${blockClasses} ${VARIANT_CONFIG[variant] ?? VARIANT_CONFIG.ghost} ${className ?? ''}`.trim()}
+        className={[BASE, FOCUS, SIZE_CONFIG[size] ?? SIZE_CONFIG.md, blockClasses, VARIANT_CONFIG[variant] ?? VARIANT_CONFIG.ghost, className].filter(Boolean).join(' ')}
       >
         {loading && (
           <svg
