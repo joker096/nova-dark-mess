@@ -119,7 +119,7 @@
   --bubble-in-bg:    #ffffff;
   --bubble-in-text:  #171717;
   --bubble-out-bg:   #67243f;
-  --bubble-out-text: #000e19;
+  --bubble-out-text: #fff4f7;
   --bubble-meta:     var(--text-soft);
   --unread-badge-bg: var(--c-primary);
   --unread-badge-text:#ffffff;
@@ -139,7 +139,7 @@
 [data-theme="dark"] {
   /* Brand colors */
   --color-primary: #d45a78;
-  --color-accent: #008bff;
+  --color-accent: #d45a78;
   --color-info: #9f294b;
   --color-info-dark: #d45a78;
 
