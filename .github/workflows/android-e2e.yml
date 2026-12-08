@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/android-e2e.yml'
+      - '.github/workflows/ios.yml'
       - 'scripts/android-e2e.mjs'
       - 'scripts/sync-android-assets.mjs'
       - 'scripts/generate-android-icons.mjs'
