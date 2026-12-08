@@ -38,14 +38,14 @@ export function saveFabSide(side: FabSide): void {
 }
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
-  default: '#ff4e18',
+  default: '#c13d62',
   sapphire: '#22d3ee',
   amethyst: '#f472b6',
   emerald: '#10B981',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
-  '#ff4e18': '#f9551c',
+  '#c13d62': '#a52e50',
   '#22d3ee': '#0891b2',
   '#f472b6': '#db2777',
   '#10b981': '#059669',
@@ -57,7 +57,7 @@ const LIGHT_ACCENT_COLORS: Record<string, string> = {
  * canvas, so the dark theme lifts it; the light theme reuses the deep tint.
  */
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
-  '#ff4e18': '#ff8a5c',
+  '#c13d62': '#f0a0b5',
   '#22d3ee': '#67e8f9',
   '#f472b6': '#f9a8d4',
   '#10b981': '#4ade9f',
