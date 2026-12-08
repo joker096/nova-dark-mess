@@ -1113,11 +1113,53 @@ async function main() {
     await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
       type: 'mouseReleased', x: searchTarget.x, y: searchTarget.y, button: 'left', clickCount: 1,
     });
-    const searchFocused = await cdpEvaluate(
+    let searchFocused = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `document.activeElement === document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')`,
     );
-    if (!searchFocused) fail('search field did not receive the pointer focus after PIN unlock');
+    // Android WebView can ignore synthetic mouse focus while its native IME
+    // bridge is reattaching after a cold PIN unlock. Send a real CDP touch
+    // sequence at the same measured input coordinates before declaring failure.
+    if (!searchFocused) {
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchTouchEvent', {
+        type: 'touchStart', touchPoints: [{ x: searchTarget.x, y: searchTarget.y }],
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchTouchEvent', {
+        type: 'touchEnd', touchPoints: [],
+      });
+      searchFocused = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `document.activeElement === document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')`,
+        ),
+        'search field to receive native-style touch focus after PIN unlock',
+        5000,
+      ).then(() => true).catch(() => false);
+    }
+    if (!searchFocused) {
+      const focusDiagnostic = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const input = document.querySelector('[data-testid="chats-search-bar"] input[type="search"]');
+          if (!(input instanceof HTMLInputElement)) return { input: false };
+          const rect = input.getBoundingClientRect();
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          return {
+            input: true,
+            activeElement: document.activeElement?.tagName,
+            activeTestId: document.activeElement?.getAttribute?.('data-testid'),
+            hitTag: hit?.tagName,
+            hitTestId: hit?.getAttribute?.('data-testid'),
+            hitClass: typeof hit?.className === 'string' ? hit.className.slice(0, 120) : '',
+            rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+            pointerEvents: getComputedStyle(input).pointerEvents,
+            disabled: input.disabled,
+            readOnly: input.readOnly,
+          };
+        })()`,
+      );
+      fail(`search field did not receive pointer/touch focus after PIN unlock: ${JSON.stringify(focusDiagnostic)}`);
+    }
     adb(['shell', 'input', 'text', 'android']);
     await waitFor(
       () => cdpEvaluate(
