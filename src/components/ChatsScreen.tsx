@@ -73,7 +73,6 @@ interface ChatsScreenProps {
   onOpenCalls?: () => void;
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
-  onOpenPremium?: () => void;
   onOpenAnonymous?: () => void;
   onOpenFolders?: () => void;
   activeChatId?: string;
@@ -144,7 +143,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
     onOpenProfile,
     onOpenSettings,
-    onOpenPremium,
     onOpenAnonymous,
     onOpenFolders,
     activeChatId,
