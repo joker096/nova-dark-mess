@@ -807,7 +807,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             )}
           </button>
           <div className="min-w-0 flex-1">
-            <h1 data-testid="chats-account-nickname" className="max-w-[min(44vw,12rem)] sm:max-w-[12rem] truncate text-[16px] sm:text-[17px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">
+            <h1 data-testid="chats-account-nickname" className="max-[359px]:sr-only max-w-[min(44vw,12rem)] sm:max-w-[12rem] truncate text-[16px] sm:text-[17px] font-bold text-[var(--text-primary)] tracking-tight leading-tight">
               {account.nickname}
             </h1>
           </div>
@@ -1418,7 +1418,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             )}
             {categoryChats.length === 0 ? (
               /* Empty Folder State */
-              <div data-testid="chats-empty-state" className="flex min-h-[240px] flex-col items-center justify-center py-12 px-4 text-center animate-in fade-in">
+              <div data-testid="chats-empty-state" className="flex min-h-[200px] flex-col items-center justify-center py-8 px-4 text-center animate-in fade-in">
                 <div className="w-14 h-14 rounded-2xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-muted)] mb-4 shadow-inner">
                   {activeFolderId === 'all' ? (
                     <MessageSquare className="w-6 h-6 text-[var(--nova-accent-color)]" />
