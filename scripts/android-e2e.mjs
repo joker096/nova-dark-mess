@@ -1188,14 +1188,6 @@ async function main() {
       500,
     );
     log(`PIN-restored search target: ${JSON.stringify(searchTarget)}`);
-    // Perform a real pointer interaction before sending text through Android's
-    // input subsystem; DOM focus alone does not activate the WebView IME.
-    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
-      type: 'mousePressed', x: searchTarget.x, y: searchTarget.y, button: 'left', clickCount: 1,
-    });
-    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
-      type: 'mouseReleased', x: searchTarget.x, y: searchTarget.y, button: 'left', clickCount: 1,
-    });
     // Always resolve the input from the currently visible ChatsScreen.
     // The app can retain an inactive Suspense subtree with a zero-sized search
     // input earlier in document order after PIN restore; global querySelector
@@ -1215,28 +1207,19 @@ async function main() {
       const input = field?.querySelector('input[type="search"]');
       return input instanceof HTMLInputElement && visible(input) ? input : null;
     })()`;
-    let searchFocused = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `document.activeElement === (${visibleSearchInputExpression})`,
-    );
-    // Android WebView can ignore synthetic mouse focus while its native IME
-    // bridge is reattaching after a cold PIN unlock. Send a real CDP touch
-    // sequence at the same measured input coordinates before declaring failure.
-    if (!searchFocused) {
-      // Touch events are stateful in Chromium's input dispatcher. Keep
-      // touchStart and touchEnd on one CDP WebSocket session; opening a new
-      // session for touchEnd loses the active pointer and raises
-      // "Must send a TouchStart first".
-      await cdpTouchTap(targets.webSocketDebuggerUrl, searchTarget.x, searchTarget.y);
-      searchFocused = await waitFor(
-        () => cdpEvaluate(
-          targets.webSocketDebuggerUrl,
-          `document.activeElement === (${visibleSearchInputExpression})`,
-        ),
-        'search field to receive native-style touch focus after PIN unlock',
-        5000,
-      ).then(() => true).catch(() => false);
-    }
+    // Do not let a synthetic mouse click satisfy this regression check. The
+    // bug concerns Android WebView touch handling after the PIN overlay closes,
+    // so dispatch a complete Chromium touchStart/touchEnd sequence every run.
+    await cdpTouchTap(targets.webSocketDebuggerUrl, searchTarget.x, searchTarget.y);
+    const searchFocused = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.activeElement === (${visibleSearchInputExpression})`,
+      ),
+      'search field to receive touch focus after PIN unlock',
+      5000,
+      250,
+    ).then(() => true).catch(() => false);
     if (!searchFocused) {
       const focusDiagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1259,8 +1242,9 @@ async function main() {
           };
         })()`,
       );
-      fail(`search field did not receive pointer/touch focus after PIN unlock: ${JSON.stringify(focusDiagnostic)}`);
+      fail(`search field did not receive touch focus after PIN unlock: ${JSON.stringify(focusDiagnostic)}`);
     }
+    log('Android WebView touchStart/touchEnd focused the search field after PIN unlock');
     adb(['shell', 'input', 'text', 'android']);
     await waitFor(
       () => cdpEvaluate(
