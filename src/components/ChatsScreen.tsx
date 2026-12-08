@@ -791,6 +791,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           className="h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
           aria-label={t('profile.title')}
           title={t('profile.title')}
+          data-testid="chats-account-avatar"
         >
           {account.avatar ? (
             <LazyMedia
