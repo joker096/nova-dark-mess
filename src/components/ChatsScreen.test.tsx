@@ -336,7 +336,7 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
   it('keeps chat search readable and verifies live filtering', () => {
     renderChats();
     const search = screen.getByPlaceholderText('chats.searchPlaceholder') as HTMLInputElement;
-    expect(search.className).toContain('text-base');
+    expect(search.className).toContain('text-[15px]');
     expect(search.getAttribute('type')).toBe('search');
     expect(search.getAttribute('enterkeyhint')).toBe('search');
     expect(screen.getByTestId('chats-search-bar').className).toContain('min-h-12');
