@@ -87,7 +87,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(nickname.parentElement?.className).toContain('flex-1');
     expect(nickname.className).toContain('max-w-[min(44vw,12rem)]');
     const firstAction = screen.getByTestId('chats-header-actions').querySelector('button');
-    expect(firstAction?.className).toContain('w-8 h-8');
+    expect(firstAction?.className).toContain('h-9 w-9');
+    expect(firstAction?.className).toContain('items-center justify-center');
   });
 
   it('clears a chat unread badge when that conversation is opened', () => {
