@@ -34,10 +34,15 @@ vi.mock('../context/LanguageContext', () => ({
 vi.mock('../hooks/useSecurity', () => ({
   useSecurity: () => ({
     encryptAndSendMessage: vi.fn(async () => ({ encryptedPayload: {}, plaintext: '' })),
-    checkPeerKey: vi.fn(async () => peerKeyMock.result ?? {
-      peerFingerprint: 'nova_pk_peer12345678',
-      history: [],
-    }),
+    checkPeerKey: vi.fn(() =>
+      peerKeyMock.result
+        ? Promise.resolve(peerKeyMock.result)
+        : new Promise<never>(() => {
+            // Most ChatScreen specs do not exercise the async peer-key lookup.
+            // Keep it pending unless a test explicitly supplies a result, so
+            // background state updates cannot race test teardown.
+          }),
+    ),
     identity: { fingerprint: 'nova_pk_test1234567890' },
     isDemoPeer: vi.fn(() => true),
   }),
