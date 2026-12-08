@@ -14,44 +14,39 @@ interface NovaSearchFieldProps extends Omit<HTMLAttributes<HTMLInputElement>, 'o
 }
 
 export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps>(
-  ({
-    placeholder = 'Search',
-    value,
-    onChange,
-    onFocus,
-    onBlur,
-    showCancel = false,
-    cancelLabel = 'Cancel',
-    onCancel,
-    autoFocus = false,
-    className,
-    style,
-    ...props
-  }, ref) => {
+  (
+    {
+      placeholder = 'Search',
+      value,
+      onChange,
+      onFocus,
+      onBlur,
+      showCancel = false,
+      cancelLabel = 'Cancel',
+      onCancel,
+      autoFocus = false,
+      className,
+      style,
+      ...props
+    },
+    ref,
+  ) => {
     const [isFocused, setIsFocused] = useState(false);
-    const wrapperRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-      if (autoFocus && inputRef.current) {
-        inputRef.current.focus();
-      }
+      if (autoFocus) inputRef.current?.focus();
     }, [autoFocus]);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      onChange(e.target.value);
-    };
-
-    const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value);
+    const handleFocus = () => {
       setIsFocused(true);
       onFocus?.();
     };
-
-    const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const handleBlur = () => {
       setIsFocused(false);
       onBlur?.();
     };
-
     const handleClear = () => {
       onChange('');
       inputRef.current?.focus();
@@ -59,61 +54,63 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
 
     return (
       <div
-        ref={wrapperRef}
-        className={`relative flex items-center bg-[var(--bg-field)] rounded-[var(--radius-field)] transition-all duration-200 ${
-          isFocused ? 'ring-2 ring-[var(--c-primary)]' : ''
+        className={`relative flex min-h-12 min-w-0 items-center rounded-2xl border border-[var(--border)] bg-[var(--bg-field)] transition-[border-color,background-color,box-shadow] duration-150 motion-reduce:transition-none ${
+          isFocused
+            ? 'border-[var(--nova-accent-color)] bg-[var(--bg-surface)] ring-2 ring-[var(--nova-accent-color)]/20'
+            : 'hover:border-[var(--border-strong)]'
         } ${className ?? ''}`}
         style={style}
       >
-        <div className="absolute left-3 flex items-center justify-center pointer-events-none text-[var(--text-secondary)]">
-          <Search className="w-5 h-5" aria-hidden="true" />
-        </div>
+        <span className="pointer-events-none absolute left-3 flex h-9 w-9 items-center justify-center text-[var(--text-secondary)]" aria-hidden="true">
+          <Search className="h-[18px] w-[18px]" />
+        </span>
 
         <input
-          ref={(el) => {
-            inputRef.current = el;
-            if (ref) {
-              if (typeof ref === 'function') ref(el);
-              else ref.current = el;
-            }
+          ref={(element) => {
+            inputRef.current = element;
+            if (typeof ref === 'function') ref(element);
+            else if (ref) ref.current = element;
           }}
+          {...props}
           type="search"
           value={value}
           onChange={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={placeholder}
-          className="w-full bg-transparent py-2.5 pl-10 pr-10 text-[var(--text-primary)] placeholder-[var(--text-secondary)] text-[16px] leading-[24px] outline-none"
+          aria-label={props['aria-label'] ?? placeholder}
+          enterKeyHint="search"
+          className="min-h-11 w-full min-w-0 appearance-none bg-transparent py-2.5 pl-12 pr-12 text-base leading-6 text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] outline-none [&::-webkit-search-cancel-button]:hidden"
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="off"
           spellCheck={false}
-          {...props}
         />
 
-        {value && (
+        {value.length > 0 && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors p-0.5"
+            className="absolute right-1 flex h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
             aria-label="Clear search"
+            title="Clear search"
           >
-            <X className="w-5 h-5" />
+            <X className="h-[18px] w-[18px]" aria-hidden="true" />
           </button>
         )}
 
-        {showCancel && (
+        {showCancel && onCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="ml-2 px-3 py-2 text-[16px] font-medium text-[var(--color-accent)] transition-colors hover:opacity-70"
+            className="mr-1 min-h-11 shrink-0 rounded-xl px-3 text-sm font-semibold text-[var(--nova-accent-color)] transition-colors hover:bg-[var(--nova-accent-color)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
           >
             {cancelLabel}
           </button>
         )}
       </div>
     );
-  }
+  },
 );
 
 NovaSearchField.displayName = 'NovaSearchField';
