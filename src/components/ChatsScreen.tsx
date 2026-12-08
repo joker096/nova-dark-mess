@@ -788,7 +788,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       <div className="pt-3 px-3 sm:px-5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
         <button
           onClick={onOpenProfile}
-          className="h-10 w-10 min-h-10 min-w-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
+          className="h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
           aria-label={t('profile.title')}
           title={t('profile.title')}
         >
@@ -810,7 +810,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => setNewChatModalOpen(true)}
-            className="h-10 w-10 min-h-10 min-w-10 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90"
             aria-label={t('chats.newChat')}
             title={t('chats.newChat')}
             data-testid="chats-new-chat-button"
@@ -820,7 +820,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
           <button
             onClick={onOpenPremium}
-            className="group relative h-10 w-10 min-h-10 min-w-10 rounded-full border border-amber-300/45 bg-gradient-to-br from-amber-300/20 via-yellow-500/10 to-orange-500/20 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.16)] transition-all duration-200 hover:border-amber-200/80 hover:shadow-[0_0_20px_rgba(245,158,11,0.28)] active:scale-95 flex items-center justify-center"
+            className="group relative h-11 w-11 min-h-11 min-w-11 rounded-full border border-amber-300/45 bg-gradient-to-br from-amber-300/20 via-yellow-500/10 to-orange-500/20 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.16)] transition-all duration-200 hover:border-amber-200/80 hover:shadow-[0_0_20px_rgba(245,158,11,0.28)] active:scale-95 flex items-center justify-center"
             aria-label={t('premium.title')}
             title={t('premium.title')}
             data-testid="open-premium"
