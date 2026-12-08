@@ -1068,7 +1068,37 @@ async function main() {
     );
     await waitForVisibleTestId('pin-lock-screen', 'PIN lock screen after process restart', 45000);
     await waitForVisibleTestId('pin-digit-1', 'visible PIN keypad after process restart', 15000);
-    await captureScreen('android-e2e-pin-lock.png', 'PIN lock screen');
+    // The DOM can expose the keypad before Android's WebView compositor has
+    // painted the restarted surface. Wait for two animation frames and verify
+    // the actual lock-screen backdrop before capturing the visual artifact.
+    const pinScreenPaint = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const screen = Array.from(document.querySelectorAll('[data-testid="pin-lock-screen"]')).find((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          });
+          if (!screen) return null;
+          const style = getComputedStyle(screen);
+          return style.backgroundColor === 'rgb(11, 12, 16)' ? {
+            background: style.backgroundColor,
+            width: Math.round(screen.getBoundingClientRect().width),
+            height: Math.round(screen.getBoundingClientRect().height),
+            keypad: screen.querySelectorAll('[data-testid^="pin-digit-"]').length,
+          } : null;
+        })()`,
+      ),
+      'PIN lock screen to be visually ready after cold restart',
+      15000,
+      250,
+    );
+    log(`PIN lock screen paint readiness: ${JSON.stringify(pinScreenPaint)}`);
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`,
+    );
+    await captureScreen('android-e2e-pin-lock.png', 'PIN lock screen', 3000);
     log('persisted PIN correctly re-locked the app after process restart');
 
     // One invalid PIN must be rejected; the correct PIN must then unlock.
