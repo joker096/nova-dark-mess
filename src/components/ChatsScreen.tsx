@@ -771,7 +771,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               {part}
             </span>
           ) : (
-            part
+            <span key={i}>{part}</span>
           )
         )}
       </>
