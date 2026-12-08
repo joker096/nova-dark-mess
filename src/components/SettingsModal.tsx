@@ -776,6 +776,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  // Keep every hook unconditional: SettingsModal is mounted while closed
+  // and becomes visible when the user opens Settings.
+  const [exporting, setExporting] = useState(false);
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
+
   if (!isOpen) return null;
 
   const updatePrivacyPref = (metadataMinimization: boolean) => {
@@ -890,9 +895,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     // Recompute storage usage after clearing
     void computeStorageUsage();
   };
-
-  const [exporting, setExporting] = useState(false);
-  const [exportMsg, setExportMsg] = useState<string | null>(null);
 
   const handleExportMyData = async () => {
     setExporting(true);
