@@ -26,6 +26,20 @@ describe('buildGlobalSearchIndex', () => {
     expect(items.some((i) => i.id === 'chat:c1:m4')).toBe(false);
   });
 
+  it('builds only the requested result kinds', () => {
+    const items = buildGlobalSearchIndex({
+      chats: [{ id: 'c1', name: 'Alice', avatar: 'a.png', snippet: '', time: '', type: 'direct' }],
+      histories: {
+        c1: [
+          { id: 'm1', senderId: 'me', text: 'hello', images: ['x.png'], time: '10:00' },
+          { id: 'm2', senderId: 'me', document: { name: 'plan.pdf', size: '1 MB', type: 'pdf' }, time: '10:01' },
+        ],
+      },
+      kinds: ['message'],
+    });
+    expect(items.map((item) => item.kind)).toEqual(['message', 'message']);
+  });
+
   it('indexes channel posts with comments and polls', () => {
     const items = buildGlobalSearchIndex({
       channels: [{ id: 'ch1', name: 'Nova', subscribers: 1, createdAt: 1 }],
