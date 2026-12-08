@@ -852,24 +852,57 @@ async function main() {
     );
 
     await clickTestId('chats-mobile-nav-settings');
-    const settingsDialog = await waitFor(
-      () => cdpEvaluate(
+    let settingsDialog;
+    try {
+      settingsDialog = await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const dialog = document.querySelector('[data-testid="settings-dialog"]');
+            if (!dialog) return null;
+            return {
+              role: dialog.getAttribute('role'),
+              ariaModal: dialog.getAttribute('aria-modal'),
+              labelledBy: dialog.getAttribute('aria-labelledby'),
+              titlePresent: Boolean(dialog.querySelector('#settings-title')),
+              text: (dialog.textContent || '').trim().slice(0, 160),
+            };
+          })()`,
+        ),
+        'Settings dialog after mobile navigation tap',
+        30000,
+      );
+    } catch (error) {
+      const diagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const dialog = document.querySelector('[data-testid="settings-dialog"]');
-          if (!dialog) return null;
+          const button = document.querySelector('[data-testid="chats-mobile-nav-settings"]');
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== 'none';
+          };
           return {
-            role: dialog.getAttribute('role'),
-            ariaModal: dialog.getAttribute('aria-modal'),
-            labelledBy: dialog.getAttribute('aria-labelledby'),
-            titlePresent: Boolean(dialog.querySelector('#settings-title')),
-            text: (dialog.textContent || '').trim().slice(0, 160),
+            settingsButton: button ? {
+              disabled: button.disabled,
+              ariaCurrent: button.getAttribute('aria-current'),
+              visible: visible(button),
+              label: button.getAttribute('aria-label'),
+            } : null,
+            dialogs: Array.from(document.querySelectorAll('[role="dialog"]')).map((dialog) => ({
+              testId: dialog.getAttribute('data-testid'),
+              modal: dialog.getAttribute('aria-modal'),
+              text: (dialog.textContent || '').trim().slice(0, 120),
+            })),
+            alerts: Array.from(document.querySelectorAll('[role="alert"]'))
+              .filter(visible).map((item) => (item.textContent || '').trim().slice(0, 160)).slice(0, 4),
+            chatsVisible: visible(document.querySelector('[data-testid="chats-screen"]')),
+            bodyText: (document.body.innerText || '').slice(-500),
           };
         })()`,
-      ),
-      'Settings dialog after mobile navigation tap',
-      30000,
-    );
+      ).catch((diagnosticError) => ({ diagnosticError: diagnosticError.message }));
+      fail(`Settings navigation did not render its dialog: ${JSON.stringify(diagnostic)}; ${error.message}`);
+    }
     if (
       settingsDialog.role !== 'dialog' ||
       settingsDialog.ariaModal !== 'true' ||
