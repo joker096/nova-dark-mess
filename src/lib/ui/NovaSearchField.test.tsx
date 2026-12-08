@@ -21,7 +21,7 @@ describe('NovaSearchField', () => {
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
     rerender(<NovaSearchField value="Katie" onChange={onChange} />);
     const clear = screen.getByRole('button', { name: 'Clear search' });
-    expect(clear).toHaveClass('min-h-11', 'min-w-11');
+    expect(clear).toHaveClass('min-h-12', 'min-w-12');
     fireEvent.click(clear);
     expect(onChange).toHaveBeenCalledWith('');
   });
@@ -57,7 +57,7 @@ describe('NovaSearchField', () => {
     expect(trailing).toHaveClass('flex', 'shrink-0');
     expect(clear.parentElement).toBe(trailing);
     expect(cancel.parentElement).toBe(trailing);
-    expect(clear).toHaveClass('shrink-0', 'min-w-11');
+    expect(clear).toHaveClass('shrink-0', 'min-w-12');
     expect(cancel).toHaveClass('shrink-0');
     expect(clear).not.toHaveClass('absolute');
     fireEvent.click(clear);
