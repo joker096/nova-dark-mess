@@ -12,21 +12,21 @@
   --text-control-secondary: #647b78;
 
   /* Surface colors */
-  --bg-white: #ffffff;
-  --bg-weak: #f7f7f7;
-  --bg-soft: #ebebeb;
-  --bg-screen: #ededf0;
-  --stroke-soft: #ebebeb;
+  --bg-white: #faf8f2;
+  --bg-weak: #f3f0e8;
+  --bg-soft: #e7e2d7;
+  --bg-screen: #f0ede5;
+  --stroke-soft: #e7e2d7;
   --static-black: #171717;
 
   /* Semantic role aliases (section 12) */
   --c-primary: var(--color-primary);
   --c-primary-soft: #dcebe7;
-  --c-on-primary: #ffffff;
+  --c-on-primary: #faf8f2;
 
   --bg-card: var(--bg-white);
   --bg-field: var(--bg-weak);
-  --bg-quote: #f0f4f8;
+  --bg-quote: #f3f0e8;
 
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
@@ -88,41 +88,41 @@
   /* ── Semantic UI tokens (light theme) ──
      Single source of truth for component colours instead of hardcoded
      Tailwind values. Mirrors docs/messenger-ui-fix-instructions.md §2.2.  */
-  --bg-app:        #ededf0;
-  --bg-surface:    #ffffff;
-  --bg-surface-2:  #f7f7f7;
-  --bg-hover:      #ebebeb;
-  --bg-pressed:    #d9d9d9;
+  --bg-app:        #f0ede5;
+  --bg-surface:    #faf8f2;
+  --bg-surface-2:  #f3f0e8;
+  --bg-hover:      #e7e2d7;
+  --bg-pressed:    #d4cfc2;
   --bg-overlay:    rgba(23, 23, 23, 0.45);
 
   --text-primary:   var(--text-strong);
   --text-secondary: var(--text-soft);
   --text-tertiary:  #8c8c8c;
   --text-disabled:  #a3a3a3;
-  --text-on-accent: #ffffff;
+  --text-on-accent: #faf8f2;
   --text-link:      var(--color-primary);
 
   --border:         var(--stroke-soft);
-  --border-strong:  #c4c4c4;
+  --border-strong:  #c9c2b4;
   --focus-ring:     var(--color-primary);
 
   --accent:         var(--nova-accent-color);
   --accent-hover:   var(--nova-accent-color);
   --accent-soft:    #dcebe7;
   --danger:         #ff3b30;
-  --danger-soft:    #ffe6e6;
+  --danger-soft:    #f7e8e1;
   --success:        #55c69a;
-  --success-soft:   #e6f4ea;
+  --success-soft:   #e5eee5;
   --warning:        #e7b56b;
-  --warning-soft:   #ffe8cc;
+  --warning-soft:   #f3e7d5;
 
-  --bubble-in-bg:    #ffffff;
+  --bubble-in-bg:    #faf8f2;
   --bubble-in-text:  #171717;
   --bubble-out-bg:   #28585b;
   --bubble-out-text: #f0ede5;
   --bubble-meta:     var(--text-soft);
   --unread-badge-bg: var(--c-primary);
-  --unread-badge-text:#ffffff;
+  --unread-badge-text:#faf8f2;
   --online:          var(--c-online);
 
   /* Chat theme colors (light theme) */
@@ -144,9 +144,9 @@
   --color-info-dark: #83b3ae;
 
   /* Text colors */
-  --text-strong: #ffffff;
+  --text-strong: #faf8f2;
   --text-soft: #aaa0a6;
-  --text-control-primary: #ffffff;
+  --text-control-primary: #faf8f2;
   --text-control-secondary: #8c8c8c;
 
   /* Surface colors */
@@ -228,12 +228,12 @@
   --warning-soft:   #39291d;
 
   --bubble-in-bg:    #211a23;
-  --bubble-in-text:  #ffffff;
+  --bubble-in-text:  #faf8f2;
   --bubble-out-bg:   var(--c-primary-soft);
   --bubble-out-text: #f0ede5;
   --bubble-meta:     var(--text-soft);
   --unread-badge-bg: var(--c-primary);
-  --unread-badge-text:#ffffff;
+  --unread-badge-text:#faf8f2;
   --online:          var(--c-online);
 
   /* Chat theme colors (dark theme) - darker variants */
