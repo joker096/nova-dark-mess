@@ -837,7 +837,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
           <button
             onClick={onOpenPremium}
-            className="h-8 w-8 sm:h-9 sm:w-9 px-0 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[11px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
+            className="h-8 w-8 sm:h-9 sm:w-9 px-0 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[12px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
             aria-label={t('premium.title')}
             title={t('premium.title')}
             data-testid="open-premium"
@@ -857,7 +857,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             </button>
           ) : (
             <div className="flex items-center gap-1">
-              <span className="text-[11px] font-medium text-[var(--text-secondary)] px-2">
+              <span className="text-[12px] font-medium text-[var(--text-secondary)] px-2">
                 {selectedChatIds.size} {selectedChatIds.size === 1 ? 'selected' : 'selected'}
               </span>
               <button
@@ -929,7 +929,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             className="min-w-0 flex-1 bg-transparent py-2 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none"
           />
           {searchQuery.trim() && (
-            <span className="hidden xs:inline-flex max-w-20 shrink-0 items-center rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-2 py-1 text-[10px] font-semibold tabular-nums text-[var(--nova-accent-color)]">
+            <span className="hidden xs:inline-flex max-w-20 shrink-0 items-center rounded-full border border-[var(--nova-accent-color)]/30 bg-[var(--nova-accent-color)]/15 px-2 py-1 text-[11px] font-semibold tabular-nums text-[var(--nova-accent-color)]">
               {matchedChats.length}
             </span>
           )}
@@ -944,7 +944,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               <X className="h-4 w-4" />
             </button>
           ) : (
-            <span className="hidden sm:inline-flex shrink-0 items-center rounded-md bg-[var(--nova-overlay-weak)] px-1.5 py-1 text-[10px] text-[var(--text-tertiary)] font-mono pointer-events-none">
+            <span className="hidden sm:inline-flex shrink-0 items-center rounded-md bg-[var(--nova-overlay-weak)] px-1.5 py-1 text-[11px] text-[var(--text-tertiary)] font-mono pointer-events-none">
               Ctrl K
             </span>
           )}
@@ -999,7 +999,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={() => setSearchFilter('chats')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition cursor-pointer ${
                   searchFilter === 'chats'
                     ? 'bg-[var(--bg-surface-2)] text-[var(--text-primary)] shadow-sm'
                     : 'text-[var(--text-tertiary)] hover:text-[var(--text-primary)]'
@@ -1010,7 +1010,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={() => setSearchFilter('messages')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[12px] font-medium transition cursor-pointer ${
                   searchFilter === 'messages'
                     ? 'bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                     : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1041,10 +1041,10 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 {(searchFilter === 'all' || searchFilter === 'chats') && matchedChats.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between px-1">
-                      <span className="text-[11px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">
+                      <span className="text-[12px] font-bold text-[var(--text-tertiary)] uppercase tracking-wider">
                         Matching Chats ({matchedChats.length})
                       </span>
-                      <span className="text-[10px] text-[var(--nova-accent-color)] font-medium">Real-time match</span>
+                      <span className="text-[11px] text-[var(--nova-accent-color)] font-medium">Real-time match</span>
                     </div>
                     {matchedChats.map((chat) => {
                       const isSelected = activeChatId === chat.id;
@@ -1165,17 +1165,17 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                   {highlightMatch(chat.name, searchQuery)}
                                 </h2>
                                 {nameMatches && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-accent-color)]/30 shrink-0">
+                                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-color)] font-semibold border border-[var(--nova-accent-color)]/30 shrink-0">
                                     Contact
                                   </span>
                                 )}
                                 {isBotChat(chat.id) && (
-                                  <span className="flex h-5 items-center rounded-full bg-[var(--color-info)]/10 px-1.5 text-[10px] text-[var(--color-info)] font-semibold border border-[var(--color-info)]/20 shrink-0 ml-1">
+                                  <span className="flex h-5 items-center rounded-full bg-[var(--color-info)]/10 px-1.5 text-[11px] text-[var(--color-info)] font-semibold border border-[var(--color-info)]/20 shrink-0 ml-1">
                                     BOT
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[11px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-2">
+                              <span className="text-[12px] text-[var(--nova-text-muted)] font-normal shrink-0 ml-2">
                                 {chat.time}
                               </span>
                             </div>
@@ -1201,7 +1201,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                                   </div>
                                 )}
                                 {unreadCount > 0 && (
-                                  <div data-testid={`unread-${chat.id}`} className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30">
+                                  <div data-testid={`unread-${chat.id}`} className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[12px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30">
                                     {unreadCount}
                                   </div>
                                 )}
@@ -1218,7 +1218,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 {/* 2. Matching Messages in Conversation History */}
                 {(searchFilter === 'all' || searchFilter === 'messages') && matchedMessages.length > 0 && (
                   <div className="space-y-2 pt-1">
-                    <div className="text-[11px] font-bold text-[var(--nova-text-muted)] uppercase tracking-wider px-1">
+                    <div className="text-[12px] font-bold text-[var(--nova-text-muted)] uppercase tracking-wider px-1">
                       Found in Messages ({matchedMessages.length})
                     </div>
                     {matchedMessages.map((match) => (
@@ -1248,11 +1248,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           <div className="flex items-center justify-between mb-1">
                             <span className="font-semibold text-[var(--nova-text-primary)] text-xs truncate">
                               {match.chatName}
-                              <span className="text-[10px] text-[var(--nova-text-muted)] font-normal ml-2">
+                              <span className="text-[11px] text-[var(--nova-text-muted)] font-normal ml-2">
                                 · {match.senderName}
                               </span>
                             </span>
-                            <span className="text-[10px] text-[var(--nova-text-muted)] shrink-0">
+                            <span className="text-[11px] text-[var(--nova-text-muted)] shrink-0">
                               {match.time}
                             </span>
                           </div>
@@ -1282,7 +1282,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 <span className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
                   <Plus className="w-4 h-4" />
                 </span>
-                <span className="text-[11px] font-medium text-center leading-tight max-w-[72px]">
+                <span className="text-[12px] font-medium text-center leading-tight max-w-[72px]">
                   {t('stories.addStory')}
                 </span>
               </button>
@@ -1303,7 +1303,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       bright covers, where the full-card scrim is not enough. */}
                   <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
 
-                  <div className="absolute top-2 left-2 h-5 min-w-5 px-1 rounded-full bg-black/50 backdrop-blur-md text-[10px] font-semibold text-[var(--nova-text-primary)] flex items-center justify-center border border-[var(--nova-border-color)]">
+                  <div className="absolute top-2 left-2 h-5 min-w-5 px-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-semibold text-[var(--nova-text-primary)] flex items-center justify-center border border-[var(--nova-border-color)]">
                     {isStoryScheduled(story, now) ? <Clock className="w-3 h-3" /> : story.unreadCount}
                   </div>
 
@@ -1315,7 +1315,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <span className="text-[11px] font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[76px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+                    <span className="text-[12px] font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[76px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
                       {story.name}
                     </span>
                   </div>
@@ -1344,7 +1344,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                     <span>{folder.name}</span>
                     {badge && (
                       <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                        className={`text-[11px] px-1.5 py-0.2 rounded-full ${
                           isActive ? 'bg-[var(--nova-accent-color)]/[0.15] text-[var(--text-on-accent)]' : 'text-[var(--text-tertiary)]'
                         }`}
                       >
@@ -1390,7 +1390,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           {!swipeHintDismissed && !isSearching && currentFolder?.filterType !== 'channels' && (
             <div className="mx-4 mb-2 px-3 py-2 rounded-xl bg-[var(--nova-surface-raised)] border border-[var(--nova-border-subtle)] flex items-center gap-2 animate-in slide-in-from-bottom-2 duration-300">
               <Clock className="w-4 h-4 text-[var(--nova-accent-color)] shrink-0" />
-              <span className="text-[11px] text-[var(--nova-text-secondary)]">
+              <span className="text-[12px] text-[var(--nova-text-secondary)]">
                 {t('chats.swipeHint')}
               </span>
               <button
@@ -1577,12 +1577,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           {chat.name}
                         </h2>
                         {isBotChat(chat.id) && (
-                          <span className="flex h-5 items-center rounded-full bg-[var(--color-info)]/10 px-1.5 text-[10px] text-[var(--nova-accent-color)] font-semibold border border-[var(--color-info)]/20 shrink-0">
+                          <span className="flex h-5 items-center rounded-full bg-[var(--color-info)]/10 px-1.5 text-[11px] text-[var(--nova-accent-color)] font-semibold border border-[var(--color-info)]/20 shrink-0">
                             BOT
                           </span>
                         )}
                       </div>
-                      <span className="ml-2 max-w-[34%] shrink-0 truncate text-right text-[11px] font-normal tabular-nums text-[var(--nova-text-muted)]">
+                      <span className="ml-2 max-w-[34%] shrink-0 truncate text-right text-[12px] font-normal tabular-nums text-[var(--nova-text-muted)]">
                         {chat.time}
                       </span>
                     </div>
@@ -1611,7 +1611,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                             title={t('chats.joinRequestsBadge', {
                               count: joinIndicators[chat.id].pending,
                             })}
-                            className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold flex items-center justify-center gap-1"
+                            className="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[11px] font-bold flex items-center justify-center gap-1"
                           >
                             <Users className="w-3 h-3" />
                             {joinIndicators[chat.id].pending}
@@ -1621,14 +1621,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           <span
                             data-testid={`join-waiting-${chat.id}`}
                             title={t('chats.joinWaiting')}
-                            className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] border border-[var(--nova-border-subtle)] flex items-center gap-1"
+                            className="text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] border border-[var(--nova-border-subtle)] flex items-center gap-1"
                           >
                             <Clock className="w-3 h-3" />
                             {t('chats.joinWaiting')}
                           </span>
                         )}
                         {unreadCount > 0 && (
-                          <div data-testid={`unread-${chat.id}`} className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[11px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30">
+                          <div data-testid={`unread-${chat.id}`} className="min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] text-[12px] font-bold flex items-center justify-center shadow-md shadow-[var(--nova-accent-color)]/30">
                             {unreadCount}
                           </div>
                         )}
@@ -1689,14 +1689,14 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                       >
                         {joinIndicators[chat.id].requests.slice(0, 3).map((request) => (
                           <div key={request.fingerprint} className="flex items-center gap-1.5">
-                            <span className="flex-1 min-w-0 truncate text-[10px] font-mono text-amber-200/80">
+                            <span className="flex-1 min-w-0 truncate text-[11px] font-mono text-amber-200/80">
                               {request.name || request.fingerprint}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleJoinDecision(chat.id, request.fingerprint, true)}
                               aria-label={`${t('chat.approveJoinRequest')}: ${request.fingerprint}`}
-                              className="px-2 py-0.5 rounded-md bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 text-[9px] font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/30 transition cursor-pointer shrink-0"
+                              className="px-2 py-0.5 rounded-md bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/40 text-[10px] font-semibold text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/30 transition cursor-pointer shrink-0"
                             >
                               {t('chat.approveJoinRequest')}
                             </button>
@@ -1704,7 +1704,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                               type="button"
                               onClick={() => handleJoinDecision(chat.id, request.fingerprint, false)}
                               aria-label={`${t('chat.rejectJoinRequest')}: ${request.fingerprint}`}
-                              className="px-2 py-0.5 rounded-md bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[9px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                              className="px-2 py-0.5 rounded-md bg-[var(--nova-overlay-weak)] border border-[var(--nova-border-subtle)] text-[10px] font-semibold text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
                             >
                               {t('chat.rejectJoinRequest')}
                             </button>
