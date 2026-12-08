@@ -361,3 +361,18 @@ describe('ChatsScreen - one-handed FAB side', () => {
     expect(fab().getAttribute('data-fab-side')).toBe('left');
   });
 });
+
+describe('ChatsScreen - accessible mobile touch targets', () => {
+  it('keeps header actions at least 44px and exposes the search keyboard shortcut', () => {
+    renderChats();
+    for (const label of ['profile.title', 'chats.newChat', 'premium.title', 'Select chats']) {
+      const button = screen.getByRole('button', { name: label });
+      expect(button.className).toContain('min-h-11');
+      expect(button.className).toContain('min-w-11');
+    }
+    const search = screen.getByPlaceholderText('chats.searchPlaceholder') as HTMLInputElement;
+    expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
+    expect(search.autocomplete).toBe('off');
+  });
+});
+
