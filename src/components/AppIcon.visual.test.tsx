@@ -41,6 +41,18 @@ describe('AppIcon visual snapshot', () => {
     expect(container.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');
   });
 
+  it('uses a white foreground on a dark surface', () => {
+    const { container } = render(<AppIcon variant="dark" surface="dark" />);
+    expect(container.querySelector('rect')).toHaveAttribute('fill', '#0B0C10');
+    expect(container.querySelector('path')).toHaveAttribute('fill', '#FFFFFF');
+  });
+
+  it('uses a near-black foreground on a light surface', () => {
+    const { container } = render(<AppIcon variant="light" surface="light" />);
+    expect(container.querySelector('rect')).toHaveAttribute('fill', '#FFFFFF');
+    expect(container.querySelector('path')).toHaveAttribute('fill', '#0B0C10');
+  });
+
   it('keeps the default mark transparent for flexible placement', () => {
     const { container } = render(<AppIcon />);
     expect(container.querySelector('rect')).toBeNull();
