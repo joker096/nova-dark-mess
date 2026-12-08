@@ -957,7 +957,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               <button
                 key={chip}
                 onClick={() => setSearchQuery(chip)}
-                className={`min-h-6 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium transition cursor-pointer shrink-0 ${
+                className={`min-h-11 px-3 py-2 rounded-full text-xs font-medium transition cursor-pointer shrink-0 ${
                   searchQuery.toLowerCase() === chip.toLowerCase()
                     ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm shadow-[var(--nova-accent-color)]/30 font-semibold'
                     : 'bg-[var(--bg-surface-2)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-strong)]'
