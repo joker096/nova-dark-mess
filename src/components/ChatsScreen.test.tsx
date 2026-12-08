@@ -288,6 +288,8 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
   it('quick search chips list uses no-scrollbar (no visible slider)', () => {
     renderChats();
     const list = screen.getByTestId('quick-search-chips');
+    expect(list.className).toContain('overscroll-x-contain');
+    expect(list.querySelector('span')?.className).toContain('sr-only');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');
   });
