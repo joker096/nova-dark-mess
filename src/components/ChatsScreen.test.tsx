@@ -365,7 +365,7 @@ describe('ChatsScreen - one-handed FAB side', () => {
 describe('ChatsScreen - accessible mobile touch targets', () => {
   it('keeps header actions at least 44px and exposes the search keyboard shortcut', () => {
     renderChats();
-    for (const label of ['profile.title', 'chats.newChat', 'premium.title', 'Select chats']) {
+    for (const label of ['profile.title', 'chats.newChat', 'premium.title', 'common.select common.chats']) {
       const button = screen.getByRole('button', { name: label });
       expect(button.className).toContain('min-h-11');
       expect(button.className).toContain('min-w-11');
