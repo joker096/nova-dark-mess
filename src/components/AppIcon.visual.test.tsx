@@ -23,7 +23,7 @@ describe('AppIcon visual snapshot', () => {
     expect(svg).toHaveAttribute('role', 'img');
     expect(svg).toHaveAttribute('aria-label', 'Mess&Anger icon');
     const paths = container.querySelectorAll('path');
-    expect(paths[0]).toHaveAttribute('fill', '#0B0C10');
+    expect(paths[0]).toHaveAttribute('fill', '#FFFFFF');
     expect(paths[1]).toHaveAttribute('fill', '#E11D48');
     expect(svg.querySelector('title')?.textContent).toBe('Mess&Anger');
   });
@@ -31,8 +31,8 @@ describe('AppIcon visual snapshot', () => {
   it('renders light variant svg with near-black primary and rose accent', () => {
     const { container } = render(<AppIcon variant="light" />);
     const paths = container.querySelectorAll('path');
-    expect(paths[0]).toHaveAttribute('fill', '#FFFFFF');
-    expect(paths[1]).toHaveAttribute('fill', '#FF0000');
+    expect(paths[0]).toHaveAttribute('fill', '#0B0C10');
+    expect(paths[1]).toHaveAttribute('fill', '#E11D48');
   });
 
   it('supports a solid brand backplate for mixed or photographic backgrounds', () => {
