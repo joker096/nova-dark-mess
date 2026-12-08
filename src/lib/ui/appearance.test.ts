@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  ACCENT_COLORS,
   APP_THEME_KEY,
   FAB_SIDE_EVENT,
   FAB_SIDE_KEY,
@@ -12,6 +13,10 @@ import {
 describe('default app theme', () => {
   afterEach(() => {
     localStorage.clear();
+  });
+
+  it('uses the rose brand accent as the first-launch default', () => {
+    expect(ACCENT_COLORS.default).toBe('#c13d62');
   });
 
   it('defaults to dark for a consistent first-launch experience', () => {
