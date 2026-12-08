@@ -4390,7 +4390,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               e.stopPropagation();
                               handleReplyMessage(msg);
                             }}
-                            className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                            className="min-h-10 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                             title={t('common.reply')}
                           >
                             <Reply className="w-2.5 h-2.5" />
@@ -4508,7 +4508,7 @@ const longPressTimerRef = useRef<number | null>(null);
                                 e.stopPropagation();
                                 handleReplyMessage(msg);
                               }}
-                              className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-10 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('common.reply')}
                             >
                               <Reply className="w-2.5 h-2.5" />
@@ -4521,7 +4521,7 @@ const longPressTimerRef = useRef<number | null>(null);
                                 e.stopPropagation();
                                 handleStartEdit(msg);
                               }}
-                              className="min-h-6 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
+                              className="min-h-10 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] flex items-center gap-1 px-1.5 py-0.5 rounded hover:bg-[var(--nova-overlay-medium)] cursor-pointer transition active:scale-90"
                               title={t('chat.messageActions.edit')}
                             >
                               <Pencil className="w-2.5 h-2.5" />
@@ -4631,7 +4631,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               e.stopPropagation();
                               handleReplyMessage(msg);
                             }}
-                            className="min-h-6 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
+                            className="min-h-10 text-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-accent-text)] flex items-center gap-1 py-0.5 px-1.5 rounded-md hover:bg-[var(--nova-overlay-weak)] cursor-pointer transition active:scale-90"
                             title="Reply to this message"
                           >
                             <Reply className="w-3 h-3" />
@@ -4645,7 +4645,7 @@ const longPressTimerRef = useRef<number | null>(null);
                               e.stopPropagation();
                               setActiveReactionMsgId((curr) => (curr === msg.id ? null : msg.id));
                             }}
-                            className="min-w-6 min-h-6 text-[var(--nova-text-muted)] hover:text-rose-400 p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
+                            className="min-w-10 min-h-10 text-[var(--nova-text-muted)] hover:text-rose-400 p-1 rounded-md hover:bg-[var(--nova-overlay-weak)] transition active:scale-90 cursor-pointer"
                             title="Add reaction"
                           >
                             <Heart className="w-3 h-3" />
@@ -5146,7 +5146,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('**', '**')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.bold
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5159,7 +5159,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('*', '*')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.italic
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5172,7 +5172,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('`', '`')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.code
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -5185,7 +5185,7 @@ const longPressTimerRef = useRef<number | null>(null);
           <button
             type="button"
             onClick={() => wrapSelection('~~', '~~')}
-            className={`hidden xl:flex w-7 h-7 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
+            className={`hidden xl:flex w-9 h-9 rounded-full border items-center justify-center active:scale-95 transition cursor-pointer shadow-md shrink-0 ${
               formatState.strike
                 ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] border-[var(--nova-accent-color,#ff4e18)]'
                 : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
