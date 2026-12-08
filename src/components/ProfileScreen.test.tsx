@@ -517,7 +517,7 @@ describe('ProfileScreen - QR and security modals', () => {
     });
 
     expect(toDataURL).toHaveBeenCalledWith(
-      'https://nova.app/profile/nova_pk_0123456789abcdef',
+      'nova://profile/nova_pk_0123456789abcdef',
       expect.objectContaining({ width: 260 }),
     );
   });
