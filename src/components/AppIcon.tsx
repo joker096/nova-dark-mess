@@ -1,8 +1,10 @@
 export type AppIconVariant = 'dark' | 'light';
+export type AppIconSurface = 'transparent' | 'dark' | 'light' | 'brand';
 
 export interface AppIconProps {
   size?: number;
   variant?: AppIconVariant;
+  surface?: AppIconSurface;
   className?: string;
 }
 
@@ -14,10 +16,13 @@ const R_PATH =
 
 const VIEWBOX = '-2 -19 213 213';
 
-export function AppIcon({ size = 24, variant = 'dark', className }: AppIconProps) {
+export function AppIcon({ size = 24, variant = 'dark', surface = 'transparent', className }: AppIconProps) {
   const isDark = variant === 'dark';
-  const primary = isDark ? '#000000' : '#FFFFFF';
-  const accent = '#FF0000';
+  const primary = isDark ? '#FFFFFF' : '#0B0C10';
+  const accent = '#E11D48';
+  const surfaceColor = surface === 'dark' ? '#0B0C10'
+    : surface === 'light' ? '#FFFFFF'
+      : surface === 'brand' ? '#881337' : null;
 
   return (
     <svg
@@ -30,6 +35,7 @@ export function AppIcon({ size = 24, variant = 'dark', className }: AppIconProps
       className={className}
     >
       <title>Mess&Anger</title>
+      {surfaceColor && <rect x="-2" y="-19" width="213" height="213" rx="38" fill={surfaceColor} />}
       <path fillRule="evenodd" clipRule="evenodd" fill={primary} d={D_PATH} />
       <path fillRule="evenodd" clipRule="evenodd" fill={accent} d={R_PATH} />
     </svg>
