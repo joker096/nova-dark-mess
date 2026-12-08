@@ -1090,7 +1090,7 @@ async function main() {
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
     // Exercise the search field itself after the cold-start restore: typing
     // must update the controlled input and its clear action must reset it.
-    const searchFocused = await cdpEvaluate(
+    const searchTarget = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
         const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find((element) => {
@@ -1099,14 +1099,25 @@ async function main() {
           return rect.width > 0 && rect.height > 0;
         });
         const input = field?.querySelector('input[type="search"]');
-        if (!(input instanceof HTMLInputElement) || input.disabled || input.readOnly) return false;
-        input.focus();
-        return document.activeElement === input;
+        if (!(input instanceof HTMLInputElement) || input.disabled || input.readOnly) return null;
+        const rect = input.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
       })()`,
     );
-    if (!searchFocused) fail('search field could not be focused after PIN unlock');
-    // Use Android's input subsystem so the emulator delivers the same
-    // text-entry events as a hardware/software keyboard to the WebView.
+    if (!searchTarget) fail('search field could not be located after PIN unlock');
+    // Perform a real pointer interaction before sending text through Android's
+    // input subsystem; DOM focus alone does not activate the WebView IME.
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+      type: 'mousePressed', x: searchTarget.x, y: searchTarget.y, button: 'left', clickCount: 1,
+    });
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
+      type: 'mouseReleased', x: searchTarget.x, y: searchTarget.y, button: 'left', clickCount: 1,
+    });
+    const searchFocused = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `document.activeElement === document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')`,
+    );
+    if (!searchFocused) fail('search field did not receive the pointer focus after PIN unlock');
     adb(['shell', 'input', 'text', 'android']);
     await waitFor(
       () => cdpEvaluate(
