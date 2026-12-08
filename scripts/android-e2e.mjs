@@ -1127,21 +1127,37 @@ async function main() {
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
     // Exercise the search field itself after the cold-start restore: typing
     // must update the controlled input and its clear action must reset it.
-    const searchTarget = await cdpEvaluate(
-      targets.webSocketDebuggerUrl,
-      `(() => {
-        const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find((element) => {
-          if (!(element instanceof HTMLElement)) return false;
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
-        });
-        const input = field?.querySelector('input[type="search"]');
-        if (!(input instanceof HTMLInputElement) || input.disabled || input.readOnly) return null;
-        const rect = input.getBoundingClientRect();
-        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-      })()`,
+    const searchTarget = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          // Scope to the visible ChatsScreen first. A stale/hidden Suspense
+          // subtree can retain a measurable wrapper while its input is zero-sized.
+          const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
+          const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+          const input = field?.querySelector('input[type="search"]');
+          if (!(input instanceof HTMLInputElement) || !isVisible(input) || input.disabled || input.readOnly) return null;
+          const rect = input.getBoundingClientRect();
+          if (rect.width < 120 || rect.height < 24) return null;
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          if (!hit || (hit !== input && !input.contains(hit))) return null;
+          return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, width: rect.width, height: rect.height };
+        })()`,
+      ),
+      'visible, hit-testable search input after PIN unlock',
+      10000,
+      500,
     );
-    if (!searchTarget) fail('search field could not be located after PIN unlock');
+    log(`PIN-restored search target: ${JSON.stringify(searchTarget)}`);
     // Perform a real pointer interaction before sending text through Android's
     // input subsystem; DOM focus alone does not activate the WebView IME.
     await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
