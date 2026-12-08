@@ -111,7 +111,7 @@ describe('UI visual snapshot - NovaToggle', () => {
 
   it('matches off toggle visual snapshot', () => {
     const { container } = render(<NovaToggle checked={false} onChange={vi.fn()} />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--bg-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--border-strong)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 translate-x-0"></span></span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="false" class="min-h-11 w-full flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors group cursor-pointer hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none"><span aria-hidden="true" class="relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none flex items-center px-0.5 bg-[var(--border-strong)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 motion-reduce:transition-none translate-x-0"></span></span></button>"`);
     const switchEl = screen.getByRole('switch');
     const track = switchEl.querySelector('span')!;
     expect(track.className).toContain('bg-[var(--border-strong)]');
@@ -120,7 +120,7 @@ describe('UI visual snapshot - NovaToggle', () => {
 
   it('matches on toggle visual snapshot', () => {
     const { container } = render(<NovaToggle checked={true} onChange={vi.fn()} />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="true" class="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--bg-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none"><span class="relative w-9 h-5 rounded-full transition-colors duration-200 flex items-center px-0.5 bg-[var(--accent)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 translate-x-full"></span></span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" role="switch" aria-checked="true" class="min-h-11 w-full flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors group cursor-pointer hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none"><span aria-hidden="true" class="relative w-9 h-5 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none flex items-center px-0.5 bg-[var(--accent)]"><span class="w-4 h-4 rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 motion-reduce:transition-none translate-x-full"></span></span></button>"`);
     const switchEl = screen.getByRole('switch');
     const track = switchEl.querySelector('span')!;
     expect(track.className).toContain('bg-[var(--accent)]');
@@ -187,10 +187,10 @@ describe('UI visual snapshot - NovaSelectableButton', () => {
     const { container } = render(
       <NovaSelectableButton selected onSelect={vi.fn()}>Selected</NovaSelectableButton>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition rounded-lg border px-2 py-1.5 text-xs bg-[var(--nova-accent-color,#ff4e18)]/10 border-[var(--nova-accent-color,#ff4e18)]/40 text-white shadow-sm shadow-[var(--nova-accent-color,#ff4e18)]/25">Selected</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none active:scale-[0.98] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/12 text-[var(--text-primary)] shadow-sm shadow-[var(--nova-accent-color)]/10>Selected</button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/10');
-    expect(btn.className).toContain('text-white');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color)]/12');
+    expect(btn.className).toContain('text-[var(--text-primary)]');
     expect(btn.getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -198,10 +198,10 @@ describe('UI visual snapshot - NovaSelectableButton', () => {
     const { container } = render(
       <NovaSelectableButton selected={false} onSelect={vi.fn()}>Unselected</NovaSelectableButton>,
     );
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex-1 flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition rounded-lg border px-2 py-1.5 text-xs bg-white/[0.03] border-transparent text-white/60 hover:bg-white/[0.06]">Unselected</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="relative flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none active:scale-[0.98] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 border-[var(--border)] bg-[var(--bg-surface-2)]/45 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]>Unselected</button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-white/[0.03]');
-    expect(btn.className).toContain('text-white/60');
+    expect(btn.className).toContain('bg-[var(--bg-surface-2)]/45');
+    expect(btn.className).toContain('text-[var(--text-secondary)]');
     expect(btn.getAttribute('aria-pressed')).toBe('false');
   });
 });
@@ -213,16 +213,16 @@ describe('UI visual snapshot - NovaNavButton', () => {
 
   it('matches active nav button visual snapshot', () => {
     const { container } = render(<NovaNavButton active icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--nova-accent-color,#ff4e18)] font-bold"><span class="w-5 h-5 fill-current">msg</span><span class="text-[9px] font-bold">Chats</span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="true" class="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] bg-[var(--nova-accent-color)]/10 text-[var(--nova-accent-color)] font-semibold"><span aria-hidden="true" class="flex h-5 w-5 items-center justify-center [&amp;&gt;svg]:h-5 [&amp;&gt;svg]:w-5">msg</span><span class="max-w-full truncate text-[11px] font-medium leading-4">Chats</span></button>"`);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('text-[var(--nova-accent-color,#ff4e18)]');
-    expect(btn.className).toContain('font-bold');
+    expect(btn.className).toContain('text-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('font-semibold');
     expect(btn.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('matches inactive nav button visual snapshot', () => {
     const { container } = render(<NovaNavButton active={false} icon="msg" label="Chats" />);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex flex-col items-center gap-0.5 cursor-pointer active:scale-90 transition text-[var(--text-secondary)] hover:text-[var(--text-primary)]"><span class="w-5 h-5 fill-[var(--text-secondary)]">msg</span><span class="text-[9px] font-normal">Chats</span></button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<button type="button" aria-pressed="false" class="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 cursor-pointer active:scale-[0.97] transition-[background-color,color,transform] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]"><span aria-hidden="true" class="flex h-5 w-5 items-center justify-center [&amp;&gt;svg]:h-5 [&amp;&gt;svg]:w-5">msg</span><span class="max-w-full truncate text-[11px] font-medium leading-4">Chats</span></button>"`);
     const btn = screen.getByRole('button');
     expect(btn.className).toContain('text-[var(--text-secondary)]');
     expect(btn.className).toContain('hover:text-[var(--text-primary)]');
