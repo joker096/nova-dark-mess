@@ -479,6 +479,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {/* Voice Call Toggle Button */}
               {handleStartVoiceCall && (
                 <button
+                  type="button"
+                  aria-label={isVideoCallOpen && callMode === 'voice' ? 'View voice call' : `Start voice call with ${profile.name}`}
                   onClick={handleStartVoiceCall}
                   className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                     isVideoCallOpen && callMode === 'voice'
