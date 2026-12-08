@@ -1,7 +1,7 @@
-import { forwardRef, type HTMLAttributes, useState, useRef, useEffect } from 'react';
+import { forwardRef, type InputHTMLAttributes, useState, useRef, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 
-interface NovaSearchFieldProps extends Omit<HTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
+interface NovaSearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   placeholder?: string;
   value: string;
   onChange: (value: string) => void;
