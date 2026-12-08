@@ -203,7 +203,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="block text-[11px] font-semibold text-[#868b98]">
-                  {t('foldersObj.chatsLabel')}
+                  {t('foldersObj.includedChats', { selected: selectedChatIds.length, total: chats.length })}
                 </label>
                 <span className="text-[10px] text-[#717682]">{t('foldersObj.chatsIncluded', { selected: selectedChatIds.length, total: chats.length })}</span>
               </div>
