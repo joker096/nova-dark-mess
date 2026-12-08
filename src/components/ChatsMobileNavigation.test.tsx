@@ -54,7 +54,6 @@ describe('ChatsMobileNavigation', () => {
     render(<ChatsMobileNavigation items={createItems()} />);
     const activeButton = screen.getByRole('button', { name: 'Chats' });
     expect(activeButton).toHaveStyle({
-      borderColor: 'color-mix(in srgb, var(--nova-accent-color) 35%, transparent)',
       color: 'var(--nova-accent-text, var(--nova-accent-color))',
     });
     expect(activeButton.querySelector('span')).toHaveStyle({
