@@ -39,21 +39,21 @@ export function saveFabSide(side: FabSide): void {
 
 export const ACCENT_COLORS: Record<'default' | 'sapphire' | 'amethyst' | 'emerald', string> = {
   default: '#326c70',
-  sapphire: '#4f8580',
+  sapphire: '#668da0',
   amethyst: '#b77a4b',
   emerald: '#54836d',
 };
 
 const LIGHT_ACCENT_COLORS: Record<string, string> = {
   '#326c70': '#28585b',
-  '#4f8580': '#356b70',
+  '#668da0': '#416e82',
   '#b77a4b': '#98653f',
   '#54836d': '#3d6c55',
 };
 
 const DARK_ACCENT_TEXT_COLORS: Record<string, string> = {
   '#326c70': '#83b3ae',
-  '#4f8580': '#91c1b7',
+  '#668da0': '#a0c5d0',
   '#b77a4b': '#e0a46b',
   '#54836d': '#8fbd9e',
 };
