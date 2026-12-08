@@ -221,7 +221,7 @@ Use the existing `lucide-react` exports for these names; do not hand-copy third-
 
 ### Canonical primitive paths for core custom glyphs
 
-These paths are reserved for the Nova custom icon layer. All use the global 24 × 24 contract above.
+These paths are reserved for the Nova custom icon layer. All use the global 24 × 24 contract above. The existing `NovaTabIcons.tsx` base currently relies on SVG's default 2 px stroke (with local overrides of 1.45, 1.65, 1.5 and 1.25); preserve those measured existing weights unless a screenshot-backed optical review approves a coordinated change. Do not claim these existing navigation glyphs use 1.8 px.
 
 | Icon | SVG path geometry |
 |---|---|
@@ -289,3 +289,12 @@ Use semantic buttons/inputs; preserve focus on clear; restore focus after dialog
 - No clipping, invisible dialogs, blocked touch targets, console errors, crash or ANR on the Android emulator.
 - Fresh screenshots show the actual visible UI states, not merely a DOM assertion or a hidden element.
 - CI and Android E2E are green on the exact same current PR HEAD SHA. Do not merge or produce a release artifact as part of this task.
+
+
+## 13. Follow-up implementation review (2026-12-08)
+
+- ChatHeader rendered a green avatar status dot in the non-typing branch even when the contact status was offline. The avatar indicator is now conditional: typing/recording indicator while active, green online dot only when status matches `online`, and no avatar badge while offline. The text status remains visible.
+- Header action glyphs were 12–14 px inside 44 px controls, making the symbols visually undersized. The protection shield, voice/video call, in-chat search, pinned messages and More glyphs are now 18–20 px while preserving their existing 44 px hit areas.
+- Regression tests cover both online and offline avatar status using the existing contact fixture and restore fixture state after each assertion.
+- The global search component fix remains in place: Clear and Cancel share a trailing flex group and have localized clear-label support.
+- Do not consolidate duplicated CSS variables in `tokens.css` as part of this pass. The file has multiple semantic aliases, and a safe cleanup requires a complete usage map plus light/dark screenshot comparisons.
