@@ -19,7 +19,7 @@ import {
   MapPin,
   Megaphone,
   UserRound,
-  Sparkles,
+  Crown,
   Archive,
   Cloud,
   UserPlus,
@@ -842,7 +842,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             title={t('premium.title')}
             data-testid="open-premium"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Crown className="w-3.5 h-3.5" />
           </button>
 
           {/* Select Mode Toggle */}
