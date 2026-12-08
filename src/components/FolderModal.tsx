@@ -441,6 +441,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="folder-modal-title"
+        data-testid="folder-modal-dialog"
         className="bg-[#151621] border border-white/10 rounded-3xl w-full max-w-lg p-4 text-white shadow-2xl space-y-4 max-h-[85vh] flex flex-col animate-in zoom-in-95 duration-200"
       >
         {/* Modal Header */}
@@ -461,7 +462,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer"
+            className="min-h-11 min-w-11 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white transition cursor-pointer motion-reduce:transition-none"
             aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />

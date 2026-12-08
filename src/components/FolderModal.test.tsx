@@ -53,6 +53,10 @@ describe('FolderModal - open/close', () => {
     renderModal();
     expect(screen.getByText('foldersObj.title')).toBeTruthy();
     expect(screen.getByText('foldersObj.subtitle')).toBeTruthy();
+    expect(screen.getByTestId('folder-modal-dialog')).toBeInTheDocument();
+    const closeButton = screen.getByRole('button', { name: 'common.close' });
+    expect(closeButton.className).toContain('min-w-11');
+    expect(closeButton.className).toContain('min-h-11');
   });
 
   it('calls onClose when X close button clicked', () => {

@@ -67,7 +67,9 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
       const enabledTabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'));
       if (!enabledTabs.length) return;
       event.preventDefault();
-      const currentIndex = enabledTabs.indexOf(document.activeElement as HTMLButtonElement);
+      const focusedIndex = enabledTabs.indexOf(document.activeElement as HTMLButtonElement);
+      const selectedIndex = enabledTabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+      const currentIndex = focusedIndex >= 0 ? focusedIndex : Math.max(selectedIndex, 0);
       const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? enabledTabs.length - 1 :
         (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + enabledTabs.length) % enabledTabs.length;
       enabledTabs[nextIndex].focus();

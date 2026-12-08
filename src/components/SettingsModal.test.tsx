@@ -110,6 +110,9 @@ describe('SettingsModal', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(screen.getByText('settings.title')).toBeTruthy();
+    const closeButton = screen.getByRole('button', { name: 'common.close' });
+    expect(closeButton.className).toContain('min-w-11');
+    expect(closeButton.className).toContain('min-h-11');
   });
 
   it('hides the Bots section when no bot session is supplied', () => {

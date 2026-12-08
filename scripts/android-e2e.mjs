@@ -533,6 +533,36 @@ async function main() {
         timeoutMs,
       );
 
+    const waitForVisibleDialog = async (testId, label, timeoutMs = 30000) =>
+      waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(() => {
+            const dialog = Array.from(document.querySelectorAll('[data-testid="${testId}"]'))
+              .find((element) => element instanceof HTMLElement);
+            if (!(dialog instanceof HTMLElement)) return null;
+            const style = getComputedStyle(dialog);
+            const rect = dialog.getBoundingClientRect();
+            const x = Math.min(window.innerWidth - 1, Math.max(0, rect.left + rect.width / 2));
+            const y = Math.min(window.innerHeight - 1, Math.max(0, rect.top + rect.height / 2));
+            const hit = document.elementFromPoint(x, y);
+            const visible = rect.width > 0 && rect.height > 0 &&
+              style.display !== 'none' && style.visibility === 'visible' &&
+              Number(style.opacity) > 0.95 &&
+              dialog.getAttribute('aria-modal') === 'true' &&
+              Boolean(hit && (hit === dialog || dialog.contains(hit)));
+            return visible ? {
+              visible: true,
+              title: dialog.innerText.trim().slice(0, 100),
+              rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+              hitTarget: hit?.tagName ?? null,
+            } : null;
+          })()`
+        ),
+        label,
+        timeoutMs,
+      );
+
     const clickTestId = async (testId) => {
       const clicked = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -830,14 +860,8 @@ async function main() {
     // open a real accessible dialog, and Escape must close it without trapping
     // the app behind an overlay.
     await clickTestId('chats-mobile-nav-folders');
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
-      ),
-      'Folders dialog after mobile navigation tap',
-      10000,
-    );
+    const foldersDialog = await waitForVisibleDialog('folder-modal-dialog', 'visually presented Folders dialog after mobile navigation tap', 10000);
+    log(`verified Folders dialog is on-screen: ${JSON.stringify(foldersDialog)}`);
     await captureScreen('android-e2e-folders-tab.png', 'Folders dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
@@ -853,14 +877,8 @@ async function main() {
     );
 
     await clickTestId('chats-mobile-nav-settings');
-    await waitFor(
-      () => cdpEvaluate(
-        targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
-      ),
-      'Settings dialog after mobile navigation tap',
-      10000,
-    );
+    const settingsDialog = await waitForVisibleDialog('settings-modal-dialog', 'visually presented Settings dialog after mobile navigation tap', 30000);
+    log(`verified Settings dialog is on-screen: ${JSON.stringify(settingsDialog)}`);
     await captureScreen('android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,

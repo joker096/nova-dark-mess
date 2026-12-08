@@ -19,7 +19,6 @@ import {
   MapPin,
   Megaphone,
   UserRound,
-  Sparkles,
   Archive,
   Cloud,
   UserPlus,
@@ -74,7 +73,6 @@ interface ChatsScreenProps {
   onOpenCalls?: () => void;
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
-  onOpenPremium?: () => void;
   onOpenAnonymous?: () => void;
   onOpenFolders?: () => void;
   activeChatId?: string;
@@ -145,7 +143,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
     onOpenProfile,
     onOpenSettings,
-    onOpenPremium,
     onOpenAnonymous,
     onOpenFolders,
     activeChatId,
@@ -813,11 +810,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         </div>
 
         {/* Action icons on right */}
-        <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+        <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           {onOpenAnonymous && (
             <button
               onClick={onOpenAnonymous}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md [&>svg]:block [&>svg]:shrink-0"
               aria-label={t('common.contacts')}
               title={t('common.contacts')}
             >
@@ -826,7 +823,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           )}
           <button
             onClick={() => setNewChatModalOpen(true)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md [&>svg]:block [&>svg]:shrink-0"
             aria-label={t('chats.newChat')}
             title={t('chats.newChat')}
             data-testid="chats-new-chat-button"
@@ -834,21 +831,12 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <Plus className="w-4 h-4" />
           </button>
 
-          <button
-            onClick={onOpenPremium}
-            className="h-8 w-8 sm:h-9 sm:w-9 px-0 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[11px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
-            aria-label={t('premium.title')}
-            title={t('premium.title')}
-            data-testid="open-premium"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-          </button>
-
+          {/* Premium remains available in Settings; keep the chats header focused on frequent actions. */}
           {/* Select Mode Toggle */}
           {!selectMode ? (
             <button
               onClick={toggleSelectMode}
-              className="w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md [&>svg]:block [&>svg]:shrink-0"
               aria-label={`${t('common.select')} ${t('common.chats')}`}
               title={`${t('common.select')} ${t('common.chats')}`}
             >
@@ -1270,56 +1258,55 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
       ) : (
         /* NORMAL VIEW: STORIES, CUSTOM FOLDER TABS, AND CHATS LIST */
         <>
-          {/* Stories Row */}
-          <div className="pt-1 pb-3 px-5 shrink-0">
-            <div ref={storiesRef} className="flex gap-2.5 overflow-x-auto no-scrollbar scroll-smooth" data-testid="stories-row">
+          {/* Stories Row: compact circular avatars, never rectangular story cards */}
+          <div className="shrink-0 px-5 pb-3 pt-2">
+            <div ref={storiesRef} className="flex items-start gap-4 overflow-x-auto scroll-smooth no-scrollbar" data-testid="stories-row">
               <button
+                type="button"
                 onClick={() => setIsStoryComposerOpen(true)}
-                className="w-[84px] h-[116px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-2 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
+                className="flex w-[68px] shrink-0 flex-col items-center gap-1.5 rounded-xl text-[var(--nova-text-secondary)] transition hover:text-[var(--nova-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
                 aria-label={t('stories.addStory')}
+                data-testid="add-story-button"
               >
-                <span className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
-                  <Plus className="w-4 h-4" />
+                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 shadow-[0_0_0_3px_var(--nova-surface-raised)]">
+                  <Plus className="h-6 w-6 text-[var(--nova-accent-color)]" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] font-medium text-center leading-tight max-w-[72px]">
+                <span className="max-w-full truncate text-[10px] font-medium leading-tight">
                   {t('stories.addStory')}
                 </span>
               </button>
-              {storyFeed.map((story, index) => (
-                <button
-                  key={story.id}
-                  onClick={() => setStoryViewerIndex(index)}
-                  className="w-[84px] h-[116px] rounded-[20px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
-                  aria-label={`Story from ${story.name}`}
-                >
-                  <LazyMedia
-                    src={story.coverImage}
-                    alt={story.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
-                  {/* Extra band behind the avatar + name so labels stay legible on
-                      bright covers, where the full-card scrim is not enough. */}
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
-
-                  <div className="absolute top-2 left-2 h-5 min-w-5 px-1 rounded-full bg-black/50 backdrop-blur-md text-[10px] font-semibold text-[var(--nova-text-primary)] flex items-center justify-center border border-[var(--nova-border-color)]">
-                    {isStoryScheduled(story, now) ? <Clock className="w-3 h-3" /> : story.unreadCount}
-                  </div>
-
-                  <div className="absolute bottom-2 inset-x-0 flex flex-col items-center">
-                    <div className="w-6 h-6 rounded-full overflow-hidden border-[1.5px] border-[var(--nova-accent-color)] shadow-sm mb-1 bg-black/40">
-                      <LazyMedia
-                        src={story.avatar}
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <span className="text-[11px] font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[76px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+              {storyFeed.map((story, index) => {
+                const scheduled = isStoryScheduled(story, now);
+                const unread = story.unreadCount > 0;
+                return (
+                  <button
+                    key={story.id}
+                    type="button"
+                    onClick={() => setStoryViewerIndex(index)}
+                    className="group flex w-[68px] shrink-0 flex-col items-center gap-1.5 rounded-xl text-[var(--nova-text-primary)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
+                    aria-label={`Story from ${story.name}`}
+                    data-testid="story-item"
+                  >
+                    <span className={`relative block h-14 w-14 overflow-hidden rounded-full bg-[var(--nova-surface-raised)] p-[2px] shadow-md shadow-black/30 ${unread ? 'bg-gradient-to-br from-[#f59e0b] via-[#e11d48] to-[#7c3aed]' : 'border border-[var(--nova-border-color)]'}`}>
+                      <span className="block h-full w-full overflow-hidden rounded-full border-2 border-[var(--nova-surface-raised)]">
+                        <LazyMedia
+                          src={story.avatar || story.coverImage}
+                          alt=""
+                          className="h-full w-full rounded-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      </span>
+                      {(scheduled || unread) && (
+                        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[var(--nova-surface-raised)] bg-[var(--nova-surface-raised)] px-1 text-[9px] font-bold text-[var(--nova-text-primary)]">
+                          {scheduled ? <Clock className="h-3 w-3" aria-label={t('stories.scheduled')} /> : story.unreadCount}
+                        </span>
+                      )}
+                    </span>
+                    <span className="max-w-full truncate text-[10px] font-medium leading-tight">
                       {story.name}
                     </span>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           </div>
 

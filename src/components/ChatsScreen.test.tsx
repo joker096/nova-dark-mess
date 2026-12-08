@@ -87,7 +87,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(nickname.parentElement?.className).toContain('flex-1');
     expect(nickname.className).toContain('max-w-[min(44vw,12rem)]');
     const firstAction = screen.getByTestId('chats-header-actions').querySelector('button');
-    expect(firstAction?.className).toContain('w-8 h-8');
+    expect(firstAction?.className).toContain('h-9 w-9');
+    expect(firstAction?.className).toContain('items-center justify-center');
   });
 
   it('clears a chat unread badge when that conversation is opened', () => {
@@ -100,6 +101,13 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.queryByTestId('unread-katie')).toBeNull();
     expect(localStorage.getItem('nova_read_chats_v1')).toContain('katie');
     expect(onSelectChat).toHaveBeenCalledWith('katie');
+  });
+
+  it('calls onOpenSettings when Settings tab clicked', () => {
+    const onOpenSettings = vi.fn();
+    renderChats({ onOpenSettings });
+    fireEvent.click(screen.getByRole('button', { name: 'settings.title' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
   it('calls onOpenFolders when Folders tab clicked', () => {
@@ -286,6 +294,23 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     const list = screen.getByTestId('stories-row');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');
+  });
+
+  it('renders story previews as circular avatars instead of rectangular cards', () => {
+    renderChats();
+    const addStory = screen.getByTestId('add-story-button');
+    expect(addStory.querySelector('span')?.className).toContain('rounded-full');
+
+    const storyItems = screen.getAllByTestId('story-item');
+    expect(storyItems.length).toBeGreaterThan(0);
+    storyItems.forEach((item) => {
+      const avatar = item.querySelector('span');
+      expect(avatar?.className).toContain('rounded-full');
+      expect(avatar?.className).toContain('h-14');
+      expect(avatar?.className).toContain('w-14');
+      expect(item.className).not.toContain('h-[116px]');
+      expect(item.className).not.toContain('w-[84px]');
+    });
   });
 
   it('folder tabs use no-scrollbar (no visible slider)', () => {
