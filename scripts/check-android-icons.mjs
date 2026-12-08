@@ -125,8 +125,8 @@ async function checkDensity(density, factor) {
 const sourceSvg = await readFile(path.join(PUBLIC, 'icons/icon-dark.svg'), 'utf8');
 check(sourceSvg.includes('Mess&amp;Anger') && sourceSvg.includes('viewBox="-2 -19 213 213"'),
   'Master SVG must carry the Mess&Anger name and square viewBox');
-check(sourceSvg.includes('fill="#FFFFFF"') && sourceSvg.includes('fill="#FF0000"'),
-  'Master SVG must use the white/red brand palette');
+check(sourceSvg.includes('fill="#FFFFFF"') && sourceSvg.includes('fill="#E11D48"'),
+  'Master SVG must use the white/rose brand palette');
 
 const manifest = await readFile(MANIFEST, 'utf8');
 check(manifest.includes('android:roundIcon="@mipmap/ic_launcher_round"'),
