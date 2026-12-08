@@ -4117,7 +4117,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 </div>
               )}
               {msg.viewOnce && (
-                <div className={`text-[10px] text-fuchsia-400/90 mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
+                <div className={`text-[10px] text-[var(--nova-accent-text)] mb-0.5 px-1 ${isMine ? 'text-right' : 'text-left'}`}>
                   👁 view once
                 </div>
               )}
@@ -4160,9 +4160,9 @@ const longPressTimerRef = useRef<number | null>(null);
                       <NovaIconButton
                         ref={pickerTriggerRef}
                         label="Add reaction (emoji popup)"
-                        icon={<Heart className="fill-rose-400/50" />}
+                        icon={<Heart className="fill-[#b77a4b]/45" />}
                         size={32}
-                        className="text-rose-400 hover:bg-rose-500/25"
+                        className="text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/15"
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
