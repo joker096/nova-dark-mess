@@ -532,7 +532,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
   // Search through deep conversation history across all chats
   const matchedMessages = useMemo<MessageSearchResult[]>(() => {
-    if (!isSearching) return [];
+    if (!searchQuery.trim()) return [];
 
     return searchGlobal(searchIndex, searchQuery, { kinds: ['message'], limit: 150 }).map((result) => {
       const chat = MOCK_CHATS.find((c) => c.id === result.chatId);
