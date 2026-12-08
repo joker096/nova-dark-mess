@@ -851,6 +851,30 @@ async function main() {
       10000,
     );
 
+    // Capture WebView-side failures around the lazy SettingsModal mount. A React render
+    // exception can blank the root without producing a native Android crash.
+    await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        window.__androidE2ESettingsErrors = [];
+        window.addEventListener('error', (event) => {
+          window.__androidE2ESettingsErrors.push({
+            type: 'error',
+            message: event.message || 'unknown window error',
+            source: event.filename || '',
+            line: event.lineno || 0,
+          });
+        });
+        window.addEventListener('unhandledrejection', (event) => {
+          const reason = event.reason;
+          window.__androidE2ESettingsErrors.push({
+            type: 'unhandledrejection',
+            message: reason && (reason.stack || reason.message) || String(reason),
+          });
+        });
+        return true;
+      })()`,
+    );
     await clickTestId('chats-mobile-nav-settings');
     let settingsDialog;
     try {
@@ -898,6 +922,11 @@ async function main() {
               .filter(visible).map((item) => (item.textContent || '').trim().slice(0, 160)).slice(0, 4),
             chatsVisible: visible(document.querySelector('[data-testid="chats-screen"]')),
             bodyText: (document.body.innerText || '').slice(-500),
+            title: document.title,
+            readyState: document.readyState,
+            rootText: (document.querySelector('#root')?.textContent || '').slice(0, 500),
+            rootHtml: (document.querySelector('#root')?.innerHTML || '').slice(0, 1200),
+            settingsErrors: window.__androidE2ESettingsErrors || [],
           };
         })()`,
       ).catch((diagnosticError) => ({ diagnosticError: diagnosticError.message }));
