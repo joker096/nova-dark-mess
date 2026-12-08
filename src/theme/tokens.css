@@ -21,7 +21,7 @@
 
   /* Semantic role aliases (section 12) */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #28585b;
+  --c-primary-soft: #dcebe7;
   --c-on-primary: #faf8f2;
 
   --bg-card: var(--bg-white);
@@ -159,7 +159,7 @@
 
   /* Semantic role aliases */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #dcebe7;
+  --c-primary-soft: #28585b;
   --c-on-primary: #171717;
 
   --bg-card: var(--bg-white);
