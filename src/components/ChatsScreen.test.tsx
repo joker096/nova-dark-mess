@@ -68,7 +68,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     }
     const activeTab = screen.getByRole('button', { name: 'chats.title' });
     expect(activeTab).toHaveAttribute('aria-current', 'page');
-    expect(activeTab.className).toContain('radial-gradient');
+    expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
+    expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
     expect(screen.getByTestId('chats-mobile-nav').className).toContain('backdrop-blur-2xl');
   });
 
