@@ -757,6 +757,14 @@ async function main() {
             };
             const actions = rect('[data-testid="chats-header-actions"]');
             const profileAvatar = rect('[data-testid="chats-account-avatar"]');
+            const searchBar = rect('[data-testid="chats-search-bar"]');
+            const searchInput = (() => {
+              const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+              const input = field?.querySelector('input[type="search"]');
+              if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
+              const box = input.getBoundingClientRect();
+              return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
+            })();
             const fab = rect('[data-testid="chats-mobile-fab"]');
             const nav = rect('[data-testid="chats-mobile-nav"]');
             const emptyState = Boolean(Array.from(document.querySelectorAll('[data-testid="chats-empty-state"]')).some(isVisible));
@@ -772,7 +780,8 @@ async function main() {
                 }).filter((box) => box.width < 44 || box.height < 44)
               : [];
             const pageOverflow = document.documentElement.scrollWidth > viewportWidth + 2;
-            return { viewportWidth, actions, profileAvatar, fab, nav, emptyState, overlap, headerOverflow, headerCollision, smallNavTargets, pageOverflow };
+            const searchOverflow = Boolean(searchBar && (searchBar.left < 0 || searchBar.right > viewportWidth));
+            return { viewportWidth, actions, profileAvatar, searchBar, searchInput, fab, nav, emptyState, overlap, headerOverflow, headerCollision, searchOverflow, smallNavTargets, pageOverflow };
           })()`,
         );
         viewportResults.push(layout);
@@ -782,7 +791,8 @@ async function main() {
             `WebView physical-display viewport mismatch for requested ${width}dp: expected ${displayViewport.expectedCssWidth} CSS px from ${displayViewport.widthPx}px at density ${originalDisplay.density}, got ${JSON.stringify(layout)}`,
           );
         }
-        if (!layout.actions || !layout.profileAvatar || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        if (!layout.actions || !layout.profileAvatar || !layout.searchBar || !layout.searchInput || !layout.nav || !layout.emptyState) fail(`mobile UI geometry targets missing at ${width}dp: ${JSON.stringify(layout)}`);
+        if (layout.searchInput.width < 120 || layout.searchInput.height < 44 || layout.searchOverflow) fail(`search field is clipped or below its touch/typing dimensions at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.emptyState && layout.fab) fail(`empty chats state still shows a duplicate floating action at ${width}dp`);
         if (layout.headerOverflow || layout.headerCollision || layout.overlap || layout.smallNavTargets.length) fail(`mobile UI collision/overflow at ${width}dp: ${JSON.stringify(layout)}`);
         if (layout.pageOverflow) fail(`mobile page has horizontal overflow at ${width}dp: ${JSON.stringify(layout)}`);
