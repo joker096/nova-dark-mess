@@ -29,7 +29,6 @@ import {
   Image as ImageIcon,
   Smile,
   Heart,
-  Sparkles,
   MessageCircle,
   MapPin,
   FileText,
@@ -5849,7 +5848,7 @@ const longPressTimerRef = useRef<number | null>(null);
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] transition cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
+                <Palette className="w-3.5 h-3.5 text-[var(--nova-accent-color,#ff4e18)]" />
                 <span>{t('chat.chatTheme')}</span>
               </button>
               <button
