@@ -1105,10 +1105,25 @@ async function main() {
       })()`,
     );
     if (!searchFocused) fail('search field could not be focused after PIN unlock');
-    // Use Chromium's real keyboard-input path. Setting the DOM value and
-    // dispatching a synthetic InputEvent bypasses React's value tracker and
-    // does not faithfully exercise a controlled input on Android WebView.
-    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.insertText', { text: 'android' });
+    // Drive the WebView through Chromium's keyboard event pipeline. This
+    // exercises React's controlled-input onChange path without mutating the
+    // DOM value behind React's value tracker.
+    for (const [key, code, keyCode] of [
+      ['a', 'KeyA', 65], ['n', 'KeyN', 78], ['d', 'KeyD', 68],
+      ['r', 'KeyR', 82], ['o', 'KeyO', 79], ['i', 'KeyI', 73],
+      ['d', 'KeyD', 68],
+    ]) {
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+        type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode,
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+        type: 'char', key, text: key, unmodifiedText: key,
+        windowsVirtualKeyCode: keyCode,
+      });
+      await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchKeyEvent', {
+        type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode,
+      });
+    }
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
