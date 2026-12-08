@@ -849,7 +849,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           {!selectMode ? (
             <button
               onClick={toggleSelectMode}
-              className="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+              className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
               aria-label={`${t('common.select')} ${t('common.chats')}`}
               title={`${t('common.select')} ${t('common.chats')}`}
             >
