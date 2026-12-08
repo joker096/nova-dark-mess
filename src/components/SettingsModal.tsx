@@ -147,7 +147,7 @@ const THEME_OPTIONS: Array<{ value: 'light' | 'dark' | 'system'; icon: React.Rea
 ];
 
 const CHAT_COLOR_OPTIONS: Array<{ value: 'default' | 'sapphire' | 'amethyst' | 'emerald'; grad: string }> = [
-  { value: 'default', grad: 'from-[var(--nova-accent-color,#ff521a)] to-[var(--nova-accent-color,#ff3b00)]' },
+  { value: 'default', grad: 'from-[#244e58] to-[#4f8580]' },
   { value: 'sapphire', grad: 'from-[var(--chat-theme-sapphire-from)] to-[var(--chat-theme-sapphire-to)]' },
   { value: 'amethyst', grad: 'from-[var(--chat-theme-amethyst-from)] to-[var(--chat-theme-amethyst-to)]' },
   { value: 'emerald', grad: 'from-[var(--chat-theme-emerald-from)] to-[var(--chat-theme-emerald-to)]' },
@@ -1389,7 +1389,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
             <div className="flex gap-1">
               {CHAT_COLOR_OPTIONS.map((opt) => {
-                const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorAmethyst') : t('settings.chatColorEmerald');
+                const label = opt.value === 'default' ? t('settings.chatColorDefault') : opt.value === 'sapphire' ? t('settings.chatColorSapphire') : opt.value === 'amethyst' ? t('settings.chatColorCopper', { defaultValue: 'Copper' }) : t('settings.chatColorEmerald');
                 return (
                     <button
                     key={opt.value}
