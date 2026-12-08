@@ -8,7 +8,7 @@
 @import "./lib/accessibility/a11y.css";
 
 :root {
-  --nova-accent-color: #c13d62;
+  --nova-accent-color: #326c70;
   --nova-canvas: #09080c;
   --nova-text-primary: #f3f4f6;
   --nova-warning-text: #fcd34d;
@@ -25,10 +25,10 @@
   --nova-overlay-medium: rgba(255, 255, 255, 0.1);
   --nova-overlay-strong: rgba(255, 255, 255, 0.15);
   --nova-border-subtle: rgba(255, 255, 255, 0.06);
-  --nova-accent-gradient-from: #d65a7a;
-  --nova-accent-gradient-to: #76213f;
-  --nova-danger-gradient-from: #a82e45;
-  --nova-danger-gradient-to: #d65a68;
+  --nova-accent-gradient-from: #244e58;
+  --nova-accent-gradient-to: #4f8580;
+  --nova-danger-gradient-from: #8b5140;
+  --nova-danger-gradient-to: #b77a4b;
 }
 
 /* The Android shell pads the native content view with WindowInsets, so the
@@ -64,7 +64,7 @@ html[data-theme='light'] {
   --nova-surface-high: #e2e8f0;
   --nova-text-primary: #0f172a;
   --nova-text-secondary: #475569;
-  --nova-text-muted: #8f818a;
+  --nova-text-muted: #879b98;
   --nova-border-color: rgba(15, 23, 42, 0.12);
   --nova-overlay-weak: rgba(15, 23, 42, 0.045);
   --nova-overlay-medium: rgba(15, 23, 42, 0.06);
@@ -75,13 +75,13 @@ html[data-theme='light'] {
 html[data-theme='dark'] {
   color-scheme: dark;
   --nova-canvas: #09080c;
-  --nova-surface: #141117;
-  --nova-surface-raised: #1d1720;
-  --nova-surface-high: #29202b;
+  --nova-surface: #111b20;
+  --nova-surface-raised: #19282d;
+  --nova-surface-high: #23373c;
   --nova-text-primary: #f8fafc;
-  --nova-text-secondary: #b6a9b0;
+  --nova-text-secondary: #b9c8c4;
   --nova-text-muted: #64748b;
-  --nova-border-color: rgba(220, 165, 185, 0.14);
+  --nova-border-color: rgba(155, 190, 183, 0.18);
 }
 
 /* Accent ink: icons and labels use the lighter tint so the violet/blue/green
@@ -720,16 +720,15 @@ select:disabled {
 }
 
 
-/* Premium graphite / burgundy art direction. Kept token-driven so existing
-   screens inherit the palette without per-screen overrides. */
+/* Editorial mineral art direction: ink, deep teal, muted brass and paper. */
 html[data-theme='dark'] {
   --nova-accent-color: #c13d62;
-  --nova-accent-text: #ed9ab0;
+  --nova-accent-text: #a8cfca;
   --nova-on-accent: #fff7fa;
-  --nova-overlay-weak: rgba(238, 206, 218, 0.045);
-  --nova-overlay-medium: rgba(238, 206, 218, 0.085);
-  --nova-overlay-strong: rgba(238, 206, 218, 0.13);
-  --nova-border-subtle: rgba(220, 165, 185, 0.11);
+  --nova-overlay-weak: rgba(190, 213, 205, 0.045);
+  --nova-overlay-medium: rgba(190, 213, 205, 0.085);
+  --nova-overlay-strong: rgba(190, 213, 205, 0.13);
+  --nova-border-subtle: rgba(155, 190, 183, 0.16);
   --nova-accent-gradient-from: #d65a7a;
   --nova-accent-gradient-to: #76213f;
   --nova-danger-gradient-from: #a82e45;
@@ -737,7 +736,7 @@ html[data-theme='dark'] {
   --nova-surface: #141117;
   --nova-surface-raised: #1d1720;
   --nova-surface-high: #29202b;
-  --nova-text-primary: #f7f0f3;
+  --nova-text-primary: #f0ede5;
   --nova-text-secondary: #b6a9b0;
   --nova-text-muted: #8f818a;
   --nova-border-color: rgba(220, 165, 185, 0.14);
@@ -746,8 +745,8 @@ html[data-theme='dark'] {
 html[data-theme='dark'] body {
   background-color: var(--nova-canvas);
   background-image:
-    radial-gradient(ellipse at 12% 0%, rgba(117, 30, 63, 0.18), transparent 42%),
-    radial-gradient(ellipse at 100% 38%, rgba(70, 35, 62, 0.10), transparent 38%);
+    radial-gradient(ellipse at 12% 0%, rgba(35, 86, 94, 0.20), transparent 42%),
+    radial-gradient(ellipse at 100% 38%, rgba(174, 139, 91, 0.07), transparent 38%);
   background-attachment: fixed;
 }
 
@@ -757,8 +756,8 @@ html[data-theme='dark'] :where(.nova-chat-surface, [data-theme-wallpaper]) {
 }
 
 html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
-  outline-color: #e18aa5;
-  box-shadow: 0 0 0 4px rgba(193, 61, 98, 0.16);
+  outline-color: #a8cfca;
+  box-shadow: 0 0 0 4px rgba(50, 108, 112, 0.18);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -771,8 +770,8 @@ html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-
 /* Keep the existing light appearance intact; the premium burgundy treatment
    is intentionally scoped to the dark theme. */
 html[data-theme='light'] {
-  --nova-accent-color: #ff4e18;
-  --nova-accent-text: #c2410c;
-  --nova-accent-gradient-from: #ff4e18;
-  --nova-accent-gradient-to: #b92f0b;
+  --nova-accent-color: #326c70;
+  --nova-accent-text: #28585b;
+  --nova-accent-gradient-from: #244e58;
+  --nova-accent-gradient-to: #4f8580;
 }
