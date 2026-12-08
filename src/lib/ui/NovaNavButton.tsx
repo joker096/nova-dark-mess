@@ -27,7 +27,7 @@ export const NovaNavButton = forwardRef<HTMLButtonElement, NovaNavButtonProps>(
       className={`${BASE} ${active ? ACTIVE_STYLE : INACTIVE_STYLE} ${className ?? ''}`.trim()}
     >
       {icon && (
-        <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center [&>svg]:h-5 [&>svg]:w-5">
+        <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center">
           {icon}
         </span>
       )}
