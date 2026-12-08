@@ -1351,7 +1351,7 @@ export default function App() {
       )}
 
       {/* App Settings Modal (language switch lives here) */}
-      <Suspense fallback={null}>
+      <Suspense fallback={<ScreenFallback />}>
         <SettingsModal
           isOpen={isSettingsOpen}
           onClose={() => setIsSettingsOpen(false)}
