@@ -1088,6 +1088,59 @@ async function main() {
       fail(`chats search field is too narrow after PIN unlock: ${JSON.stringify(restoredSurface)}`);
     }
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
+    // Exercise the search field itself after the cold-start restore: typing
+    // must update the controlled input and its clear action must reset it.
+    const searchTyped = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find((element) => {
+          if (!(element instanceof HTMLElement)) return false;
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        const input = field?.querySelector('input[type="search"]');
+        if (!(input instanceof HTMLInputElement)) return false;
+        input.focus();
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        if (!setter) return false;
+        setter.call(input, 'android');
+        input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'android' }));
+        return true;
+      })()`,
+    );
+    if (!searchTyped) fail('search field could not be focused and filled after PIN unlock');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')?.value === 'android'`,
+      ),
+      'controlled search input to reflect typed text',
+      10000,
+    );
+    const searchCleared = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      `(() => {
+        const field = document.querySelector('[data-testid="chats-search-bar"]');
+        if (!(field instanceof HTMLElement)) return false;
+        const button = Array.from(field.querySelectorAll('button')).find((item) => {
+          const rect = item.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && getComputedStyle(item).display !== 'none';
+        });
+        if (!button) return false;
+        button.click();
+        return true;
+      })()`,
+    );
+    if (!searchCleared) fail('search clear action is missing after entering a query');
+    await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')?.value === ''`,
+      ),
+      'search clear action to reset the query',
+      10000,
+    );
+    log('search input typing and clear action work after PIN unlock');
     const lockStillVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       visibleTestIdExpression('pin-lock-screen'),
