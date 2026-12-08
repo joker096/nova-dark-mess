@@ -108,7 +108,6 @@ import {
   setNotificationsEnabledForChannel,
 } from '../lib/social/channelSubscriptions';
 import { renderMarkdown } from '../lib/markdown';
-import { suggestSmartReplies } from '../lib/chat/smartReplies';
 import { NovaIconButton, NovaMenu, NovaTooltip } from '../lib/ui';
 import { PollBubble } from './chat/PollBubble';
 import { LocationPickerModal } from './LocationPickerModal';
@@ -3276,20 +3275,6 @@ const longPressTimerRef = useRef<number | null>(null);
     mainInputRef.current?.focus();
   };
 
-  // Suggestions follow the last message, so they vanish the moment we send.
-  const lastMessage = messages[messages.length - 1];
-  const smartReplySuggestions = useMemo(
-    () =>
-      lastMessage && lastMessage.senderId !== 'me' && lastMessage.text
-        ? suggestSmartReplies(lastMessage.text)
-        : [],
-    [lastMessage],
-  );
-
-  const handleSendSmartReply = (reply: string) => {
-    handleSendMessage(reply);
-  };
-
   const handleSendMessage = (customText?: string, forcedReplyTo?: ChatMessage | null) => {
     const text = (customText ?? inputText).trim();
 
@@ -4975,25 +4960,6 @@ const longPressTimerRef = useRef<number | null>(null);
             >
               <X className="w-3.5 h-3.5" />
             </button>
-          </div>
-        )}
-
-        {/* SMART REPLY SUGGESTIONS */}
-        {smartReplySuggestions.length > 0 && (
-          <div
-            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar animate-in fade-in slide-in-from-bottom-1 duration-150"
-            data-testid="smart-replies"
-          >
-            {smartReplySuggestions.map((reply) => (
-              <button
-                key={reply}
-                type="button"
-                onClick={() => handleSendSmartReply(reply)}
-                className="shrink-0 rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)] px-3 py-1.5 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-accent-color,#ff4e18)] hover:text-[var(--nova-text-primary)] active:scale-95"
-              >
-                {reply}
-              </button>
-            ))}
           </div>
         )}
 
