@@ -39,6 +39,9 @@ function normalizeTerm(term: string, caseSensitive = false): string {
  * options. Repeated searches with the same query against the same index hit
  * RAM instead of re-scanning every message.
  */
+// Keep the cache bounded per index: a user typing a long sequence of unique
+// queries must not retain an unbounded number of result arrays in memory.
+const MAX_CACHED_QUERIES_PER_INDEX = 64;
 const searchResultCache = new WeakMap<GlobalSearchItem[], Map<string, GlobalSearchResult[]>>();
 
 function cacheKey(query: string, options: GlobalSearchOptions): string {
@@ -49,7 +52,13 @@ function cacheKey(query: string, options: GlobalSearchOptions): string {
 function getCachedResults(items: GlobalSearchItem[], query: string, options: GlobalSearchOptions): GlobalSearchResult[] | null {
   const byQuery = searchResultCache.get(items);
   if (!byQuery) return null;
-  return byQuery.get(cacheKey(query, options)) ?? null;
+  const key = cacheKey(query, options);
+  const cached = byQuery.get(key);
+  if (!cached) return null;
+  // Map insertion order doubles as a tiny LRU queue.
+  byQuery.delete(key);
+  byQuery.set(key, cached);
+  return cached;
 }
 
 function setCachedResults(items: GlobalSearchItem[], query: string, options: GlobalSearchOptions, results: GlobalSearchResult[]): void {
@@ -58,7 +67,14 @@ function setCachedResults(items: GlobalSearchItem[], query: string, options: Glo
     byQuery = new Map();
     searchResultCache.set(items, byQuery);
   }
-  byQuery.set(cacheKey(query, options), results);
+  const key = cacheKey(query, options);
+  // Refresh an existing key and evict the least recently used query when full.
+  byQuery.delete(key);
+  byQuery.set(key, results);
+  if (byQuery.size > MAX_CACHED_QUERIES_PER_INDEX) {
+    const oldestKey = byQuery.keys().next().value;
+    if (oldestKey !== undefined) byQuery.delete(oldestKey);
+  }
 }
 
 export function tokenizeQuery(query: string, caseSensitive = false): string[] {
