@@ -827,7 +827,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           )}
           <button
             onClick={() => setNewChatModalOpen(true)}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
             aria-label={t('chats.newChat')}
             title={t('chats.newChat')}
             data-testid="chats-new-chat-button"
