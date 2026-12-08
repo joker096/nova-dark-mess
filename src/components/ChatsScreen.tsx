@@ -1279,50 +1279,44 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           <div className="pt-1 pb-3 px-5 shrink-0">
             <div ref={storiesRef} className="flex gap-2.5 overflow-x-auto no-scrollbar scroll-smooth" data-testid="stories-row">
               <button
+                data-testid="add-story-button"
                 onClick={() => setIsStoryComposerOpen(true)}
-                className="w-[84px] h-[116px] rounded-[20px] shrink-0 border border-dashed border-[var(--nova-border-color)] bg-[var(--nova-overlay-weak)] flex flex-col items-center justify-center gap-2 text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] hover:border-[var(--nova-accent-color)] active:scale-95 transition cursor-pointer"
+                className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition cursor-pointer"
                 aria-label={t('stories.addStory')}
               >
-                <span className="w-8 h-8 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
-                  <Plus className="w-4 h-4" />
+                <span className="w-[68px] h-[68px] rounded-full border-2 border-dashed border-[var(--nova-accent-color)]/70 bg-[var(--nova-accent-color)]/10 flex items-center justify-center shadow-[0_0_0_3px_rgba(225,29,72,0.08)]">
+                  <span className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)]/20 border border-[var(--nova-accent-color)]/50 flex items-center justify-center">
+                    <Plus className="w-4 h-4" />
+                  </span>
                 </span>
-                <span className="text-[12px] font-medium text-center leading-tight max-w-[72px]">
+                <span className="text-[11px] font-medium text-center leading-tight max-w-[76px] truncate">
                   {t('stories.addStory')}
                 </span>
               </button>
               {storyFeed.map((story, index) => (
                 <button
                   key={story.id}
+                  data-testid={`story-item-${story.id}`}
                   onClick={() => setStoryViewerIndex(index)}
-                  className="w-[84px] h-[116px] rounded-[20px] relative overflow-hidden shrink-0 group focus:outline-none active:scale-95 transition cursor-pointer border border-[var(--nova-border-subtle)] shadow-md shadow-black/40"
+                  className="w-[76px] h-[96px] shrink-0 flex flex-col items-center gap-1.5 group focus:outline-none active:scale-95 transition cursor-pointer"
                   aria-label={`Story from ${story.name}`}
                 >
-                  <LazyMedia
-                    src={story.coverImage}
-                    alt={story.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
-                  {/* Extra band behind the avatar + name so labels stay legible on
-                      bright covers, where the full-card scrim is not enough. */}
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
-
-                  <div className="absolute top-2 left-2 h-5 min-w-5 px-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-semibold text-[var(--nova-text-primary)] flex items-center justify-center border border-[var(--nova-border-color)]">
-                    {isStoryScheduled(story, now) ? <Clock className="w-3 h-3" /> : story.unreadCount}
-                  </div>
-
-                  <div className="absolute bottom-2 inset-x-0 flex flex-col items-center">
-                    <div className="w-6 h-6 rounded-full overflow-hidden border-[1.5px] border-[var(--nova-accent-color)] shadow-sm mb-1 bg-black/40">
+                  <span className="relative block w-[68px] h-[68px] rounded-full p-[2px] bg-gradient-to-br from-[#f59e0b] via-[#e11d48] to-[#881337] shadow-[0_3px_14px_rgba(136,19,55,0.28)]">
+                    <span className="relative block w-full h-full rounded-full overflow-hidden border-2 border-[var(--nova-canvas)] bg-[var(--nova-surface-high)]">
                       <LazyMedia
-                        src={story.avatar}
-                        alt=""
-                        className="w-full h-full object-cover"
+                        src={story.coverImage}
+                        alt={story.name}
+                        className="w-full h-full rounded-full object-cover group-hover:scale-105 transition duration-300"
                       />
-                    </div>
-                    <span className="text-[12px] font-medium text-[var(--nova-text-primary)] text-center truncate max-w-[76px] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-                      {story.name}
+                      <span className="absolute inset-0 rounded-full bg-gradient-to-t from-black/35 via-transparent to-black/10" />
                     </span>
-                  </div>
+                    <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[var(--nova-surface)] border border-[var(--nova-border-subtle)] text-[10px] font-semibold text-[var(--nova-text-primary)] flex items-center justify-center">
+                      {isStoryScheduled(story, now) ? <Clock className="w-3 h-3" /> : story.unreadCount}
+                    </span>
+                  </span>
+                  <span className="text-[11px] font-medium text-[var(--text-secondary)] text-center truncate max-w-[76px] leading-tight">
+                    {story.name}
+                  </span>
                 </button>
               ))}
             </div>
