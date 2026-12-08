@@ -852,14 +852,32 @@ async function main() {
     );
 
     await clickTestId('chats-mobile-nav-settings');
-    await waitFor(
+    const settingsDialog = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[data-testid="settings-dialog"][role="dialog"][aria-modal="true"][aria-labelledby="settings-title"]'))`,
+        `(() => {
+          const dialog = document.querySelector('[data-testid="settings-dialog"]');
+          if (!dialog) return null;
+          return {
+            role: dialog.getAttribute('role'),
+            ariaModal: dialog.getAttribute('aria-modal'),
+            labelledBy: dialog.getAttribute('aria-labelledby'),
+            titlePresent: Boolean(dialog.querySelector('#settings-title')),
+            text: (dialog.textContent || '').trim().slice(0, 160),
+          };
+        })()`,
       ),
       'Settings dialog after mobile navigation tap',
       30000,
     );
+    if (
+      settingsDialog.role !== 'dialog' ||
+      settingsDialog.ariaModal !== 'true' ||
+      settingsDialog.labelledBy !== 'settings-title' ||
+      !settingsDialog.titlePresent
+    ) {
+      fail(`Settings dialog accessibility contract failed: ${JSON.stringify(settingsDialog)}`);
+    }
     await captureScreen('android-e2e-settings-tab.png', 'Settings dialog from mobile navigation');
     await cdpEvaluate(
       targets.webSocketDebuggerUrl,
