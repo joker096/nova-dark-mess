@@ -525,7 +525,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   // searching so opening Chats does not scan the full history on low-end phones.
   const searchIndex = useMemo(
     () => isSearching
-      ? buildGlobalSearchIndex({ chats: MOCK_CHATS, histories: CONVERSATION_HISTORIES })
+      ? buildGlobalSearchIndex({ chats: MOCK_CHATS, histories: CONVERSATION_HISTORIES, kinds: ['message'] })
       : [],
     [isSearching, groupVersion],
   );
