@@ -163,7 +163,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="flex items-center gap-1.5 w-full animate-in fade-in duration-200">
             <button
               onClick={handleCloseSearch}
-              className="w-8 h-8 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
+              className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer shrink-0"
               title={t('common.back')}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -192,7 +192,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   }
                 }}
                 placeholder={t('chat.searchInChat')}
-                className="w-full bg-transparent text-xs text-[var(--nova-text-primary)] placeholder-white/40 focus:outline-none py-0.5 min-w-0"
+                className="min-h-11 w-full bg-transparent text-base leading-6 text-[var(--nova-text-primary)] placeholder-white/50 focus:outline-none py-2 min-w-0"
               />
 
               {searchQuery && (
@@ -202,7 +202,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     setActiveMatchIndex(0);
                     searchInputRef.current?.focus();
                   }}
-                  className="p-1 rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
+                  className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)] transition cursor-pointer shrink-0"
                   title={t('common.close')}
                 >
                   <X className="w-3.5 h-3.5" />
@@ -211,7 +211,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
               {/* Match counter badge */}
               {searchQuery.trim() && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30 font-semibold whitespace-nowrap">
+                <span className="text-xs font-mono px-2 py-1 rounded-full bg-[var(--nova-accent-color,#ff4e18)]/20 text-[var(--nova-accent-color,#ff4e18)] shrink-0 border border-[var(--nova-accent-color,#ff4e18)]/30 font-semibold whitespace-nowrap">
                   {matchingMessages.length > 0
                     ? `${activeMatchIndex + 1}/${matchingMessages.length}`
                     : '0/0'}
@@ -247,7 +247,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     mode === 'context' ? 'filtered' : 'context'
                   )
                 }
-                className={`w-8 h-8 rounded-xl flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
+                className={`h-11 w-11 rounded-xl flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0 ${
                   searchFilterMode === 'filtered'
                     ? 'bg-[var(--nova-accent-color,#ff4e18)] text-[var(--nova-text-primary)] shadow-md shadow-[var(--nova-accent-color,#ff4e18)]/30 border border-[var(--nova-accent-color,#ff4e18)]'
                     : 'bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] border border-[var(--nova-border-subtle)]'
@@ -264,7 +264,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
             <button
               onClick={handleCloseSearch}
-              className="px-2.5 py-1.5 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-xs font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
+              className="min-h-11 px-3 py-2 rounded-xl bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] text-sm font-semibold text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer active:scale-95 shrink-0"
             >
               {t('common.done')}
             </button>
@@ -275,7 +275,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             {/* Mobile back button */}
             <button
               onClick={onBack}
-              className="w-9 h-9 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer lg:hidden shrink-0"
+              className="h-11 w-11 rounded-full bg-[var(--nova-surface-raised)]/80 hover:bg-[var(--nova-surface-high)] border border-[var(--nova-border-subtle)] flex items-center justify-center text-[var(--nova-text-primary)] active:scale-95 transition cursor-pointer lg:hidden shrink-0"
               aria-label="Back to chats"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -286,7 +286,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {avatarPosition === 'left' && (
                 <button
                   onClick={onOpenProfile}
-                  className="relative w-8 h-8 rounded-full overflow-hidden border transition-all duration-300 cursor-pointer active:scale-95 shrink-0"
+                  className="relative h-10 w-10 rounded-full overflow-hidden border transition-all duration-300 cursor-pointer active:scale-95 shrink-0"
                   title={t('common.profile')}
                 >
                   <LazyMedia
@@ -319,7 +319,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     }
                   }}
                 >
-                  <span data-testid="chat-header-name" className="max-w-full font-bold text-[14.5px] text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
+                  <span data-testid="chat-header-name" className="max-w-full font-bold text-base text-[var(--nova-text-primary)] tracking-tight group-hover:text-[var(--nova-accent-color,#ff4e18)] transition truncate">
                     {profile.name}
                   </span>
 
@@ -344,7 +344,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       {typingActivity === 'recording' ? (
                         <>
                           <Mic className="w-2 h-2 text-[var(--nova-accent-color,#ff4e18)] animate-pulse" />
-                          <span className="text-[10px] font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-tight">recording</span>
+                          <span className="text-xs font-semibold text-[var(--nova-accent-color,#ff4e18)] tracking-tight">recording</span>
                           <div className="flex items-center gap-0.5 h-1.5">
                             <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-0.5" />
                             <span className="w-0.5 bg-[var(--nova-accent-color,#ff4e18)] rounded-full animate-[pulse_0.8s_ease-in-out_infinite_0.2s] h-1" />
@@ -365,7 +365,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   ) : (
                     <div className="flex items-center gap-1 mt-0.5 select-none">
                       <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]' : 'bg-[var(--nova-text-muted)]'}`} />
-                      <span className="max-w-[132px] truncate whitespace-nowrap text-[10px] text-[var(--nova-text-muted)] font-normal leading-none">
+                      <span className="max-w-[132px] truncate whitespace-nowrap text-xs text-[var(--nova-text-muted)] font-normal leading-none">
                         {profile.status}
                       </span>
                     </div>
@@ -378,7 +378,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   type="button"
                   data-testid="e2ee-badge"
                   onClick={() => onOpenProtection?.()}
-                  className="hidden @min-[380px]:inline-flex w-10 h-10 shrink-0 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 items-center justify-center transition cursor-pointer active:scale-95"
+                  className="hidden @min-[380px]:inline-flex h-11 w-11 shrink-0 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 items-center justify-center transition cursor-pointer active:scale-95"
                   title={t('chat.e2eeBadgeTitle')}
                   aria-label={t('chat.e2eeCardTitle')}
                 >
