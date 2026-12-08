@@ -953,6 +953,16 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   if (!hasChannel) {
     return (
       <div className="relative flex h-full flex-col overflow-hidden bg-[var(--nova-canvas)] text-[var(--nova-text-primary)] select-none" data-theme-preserve="dark">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={t('common.back')}
+          title={t('common.back')}
+          data-testid="channel-back-button"
+          className="absolute left-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-high)]/90 text-[var(--nova-text-primary)] shadow-lg backdrop-blur transition hover:bg-[var(--nova-overlay-medium)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] lg:hidden"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
         <DoodleBackground />
         <div data-testid="channel-no-channels" className="relative z-10 flex flex-1 flex-col items-center justify-center p-6 text-center">
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--nova-border-subtle)] bg-[var(--nova-surface-raised)] text-[var(--nova-accent-color)]">
