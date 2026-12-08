@@ -112,6 +112,18 @@ describe('SettingsModal', () => {
     expect(screen.getByText('settings.title')).toBeTruthy();
   });
 
+  it('can open after mounting closed without changing the hook order', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(<SettingsModal isOpen={false} onClose={onClose} />);
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    rerender(<SettingsModal isOpen onClose={onClose} />);
+
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByText('settings.title')).toBeTruthy();
+  });
+
   it('hides the Bots section when no bot session is supplied', () => {
     const { unmount } = renderSettings();
     expect(screen.queryByText('bot.title')).toBeNull();
