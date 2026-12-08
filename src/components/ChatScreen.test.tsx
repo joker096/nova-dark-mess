@@ -550,25 +550,12 @@ describe('ChatScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 
-  it('smart replies list uses no-scrollbar by default', () => {
-    // Smart replies only appear after an incoming message; kurt ends on one.
-    renderChat({ chatId: 'kurt', onBack: vi.fn(), onOpenProfile: vi.fn() });
-    const list = screen.getByTestId('smart-replies');
-    expect(list.className).toContain('no-scrollbar');
-    expect(list.className).not.toContain('scrollbar-x');
-  });
 });
 
-describe('ChatScreen - smart replies', () => {
-  it('hides suggestions when the last message is outgoing', () => {
-    // The katie conversation ends with our own location message.
-    renderChat();
-    expect(screen.queryByTestId('smart-replies')).toBeNull();
-  });
-
-  it('shows suggestions after an incoming message', () => {
+describe('ChatScreen - no automated reply suggestions', () => {
+  it('does not render suggested replies, including after incoming messages', () => {
     renderChat({ chatId: 'kurt', onBack: vi.fn(), onOpenProfile: vi.fn() });
-    expect(screen.getByTestId('smart-replies')).toBeTruthy();
+    expect(screen.queryByTestId('smart-replies')).toBeNull();
   });
 });
 
