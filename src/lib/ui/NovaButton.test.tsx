@@ -24,7 +24,7 @@ describe('NovaButton', () => {
   it('applies accent variant styles', () => {
     render(<NovaButton variant="accent" onClick={vi.fn()}>Accent</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('bg-[linear-gradient(115deg,var(--nova-accent-gradient-from)');
     expect(btn.className).toContain('text-[var(--text-on-accent)]');
   });
 
