@@ -722,17 +722,17 @@ select:disabled {
 
 /* Editorial mineral art direction: ink, deep teal, muted brass and paper. */
 html[data-theme='dark'] {
-  --nova-accent-color: #c13d62;
+  --nova-accent-color: #326c70;
   --nova-accent-text: #a8cfca;
   --nova-on-accent: #fff7fa;
   --nova-overlay-weak: rgba(190, 213, 205, 0.045);
   --nova-overlay-medium: rgba(190, 213, 205, 0.085);
   --nova-overlay-strong: rgba(190, 213, 205, 0.13);
   --nova-border-subtle: rgba(155, 190, 183, 0.16);
-  --nova-accent-gradient-from: #d65a7a;
-  --nova-accent-gradient-to: #76213f;
-  --nova-danger-gradient-from: #a82e45;
-  --nova-danger-gradient-to: #d65a68;
+  --nova-accent-gradient-from: #4f8580;
+  --nova-accent-gradient-to: #244e58;
+  --nova-danger-gradient-from: #8b5140;
+  --nova-danger-gradient-to: #b77a4b;
   --nova-surface: #141117;
   --nova-surface-raised: #1d1720;
   --nova-surface-high: #29202b;
@@ -751,8 +751,8 @@ html[data-theme='dark'] body {
 }
 
 html[data-theme='dark'] :where(.nova-chat-surface, [data-theme-wallpaper]) {
-  --nova-accent-color: #c13d62;
-  --nova-accent-text: #ed9ab0;
+  --nova-accent-color: #326c70;
+  --nova-accent-text: #a8cfca;
 }
 
 html[data-theme='dark'] :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):focus-visible {
