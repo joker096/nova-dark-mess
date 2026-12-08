@@ -89,8 +89,8 @@ async function registerWebPush(): Promise<string | null> {
       applicationServerKey: applicationServerKey as unknown as BufferSource,
     });
 
+    // A PushSubscription contains endpoint and auth material. Never write it to logs.
     const token = JSON.stringify(subscription.toJSON());
-    console.log('[Push] Web Push subscription:', token);
 
     // Set up message listener
     navigator.serviceWorker.addEventListener('message', (event) => {
