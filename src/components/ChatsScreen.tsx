@@ -789,7 +789,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <button
             onClick={onOpenProfile}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
+            className="h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
             aria-label={t('profile.title')}
             title={t('profile.title')}
           >
@@ -818,7 +818,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           {onOpenAnonymous && (
             <button
               onClick={onOpenAnonymous}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+              className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
               aria-label={t('common.contacts')}
               title={t('common.contacts')}
             >
@@ -837,7 +837,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
           <button
             onClick={onOpenPremium}
-            className="h-8 w-8 sm:h-9 sm:w-9 px-0 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[12px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
+            className="h-11 w-11 min-h-11 min-w-11 px-0 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[12px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
             aria-label={t('premium.title')}
             title={t('premium.title')}
             data-testid="open-premium"
@@ -927,6 +927,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             }}
             placeholder={t('chats.searchPlaceholder')}
             aria-label={t('chats.searchPlaceholder')}
+            aria-keyshortcuts="Control+K Meta+K"
+            autoComplete="off"
+            spellCheck={false}
             className="min-w-0 flex-1 bg-transparent py-2 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none"
           />
           {searchQuery.trim() && (
@@ -938,7 +941,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--text-primary)]"
+              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--text-primary)]"
               aria-label={t('common.close')}
               title={t('common.close')}
             >
