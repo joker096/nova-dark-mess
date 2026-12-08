@@ -21,7 +21,7 @@
 
   /* Semantic role aliases (section 12) */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #dcebe7;
+  --c-primary-soft: #28585b;
   --c-on-primary: #faf8f2;
 
   --bg-card: var(--bg-white);
@@ -145,7 +145,7 @@
 
   /* Text colors */
   --text-strong: #faf8f2;
-  --text-soft: #aaa0a6;
+  --text-soft: #b9c8c4;
   --text-control-primary: #faf8f2;
   --text-control-secondary: #8c8c8c;
 
@@ -227,7 +227,7 @@
   --warning:        #ff9500;
   --warning-soft:   #39291d;
 
-  --bubble-in-bg:    #211a23;
+  --bubble-in-bg:    #19282d;
   --bubble-in-text:  #faf8f2;
   --bubble-out-bg:   var(--c-primary-soft);
   --bubble-out-text: #f0ede5;
