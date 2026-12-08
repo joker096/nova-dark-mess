@@ -18,7 +18,9 @@ const VIEWBOX = '-2 -19 213 213';
 
 export function AppIcon({ size = 24, variant = 'dark', surface = 'transparent', className }: AppIconProps) {
   const isDark = variant === 'dark';
-  const primary = isDark ? '#FFFFFF' : '#0B0C10';
+  const primary = surface === 'dark' || surface === 'brand' ? '#FFFFFF'
+    : surface === 'light' ? '#0B0C10'
+      : isDark ? '#0B0C10' : '#FFFFFF';
   const accent = '#E11D48';
   const surfaceColor = surface === 'dark' ? '#0B0C10'
     : surface === 'light' ? '#FFFFFF'
