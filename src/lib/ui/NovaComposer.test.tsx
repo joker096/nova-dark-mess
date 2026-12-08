@@ -12,7 +12,7 @@ describe('NovaComposer', () => {
   });
 
   it('uses accessible touch-sized attachment and emoji controls', () => {
-    render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} />);
+    render(<NovaComposer value="" onChange={vi.fn()} onSend={vi.fn()} onAttach={vi.fn()} onVoiceStart={vi.fn()} />);
     for (const label of ['Attach', 'Emoji', 'Voice message']) {
       const button = screen.getByRole('button', { name: label });
       expect(button).toHaveClass('min-h-11', 'min-w-11');
