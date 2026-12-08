@@ -1201,7 +1201,7 @@ async function main() {
       searchFocused = await waitFor(
         () => cdpEvaluate(
           targets.webSocketDebuggerUrl,
-          `document.activeElement === document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')`,
+          `document.activeElement === (${visibleSearchInputExpression})`,
         ),
         'search field to receive native-style touch focus after PIN unlock',
         5000,
