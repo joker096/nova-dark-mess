@@ -67,7 +67,7 @@ export const NovaButton = forwardRef<HTMLButtonElement, NovaButtonProps>(
       >
         {loading && (
           <svg
-            className="h-4 w-4 shrink-0 animate-spin"
+            className="h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none"
             fill="none"
             viewBox="0 0 24 24"
             aria-hidden="true"
