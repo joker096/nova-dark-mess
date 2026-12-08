@@ -50,6 +50,18 @@ describe('ChatsMobileNavigation', () => {
     expect(screen.getByRole('button', { name: 'Channel' })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('uses the selected app accent for the active destination', () => {
+    render(<ChatsMobileNavigation items={createItems()} />);
+    const activeButton = screen.getByRole('button', { name: 'Chats' });
+    expect(activeButton).toHaveStyle({
+      borderColor: 'color-mix(in srgb, var(--nova-accent-color) 35%, transparent)',
+      color: 'var(--nova-accent-text, var(--nova-accent-color))',
+    });
+    expect(activeButton.querySelector('span')).toHaveStyle({
+      backgroundColor: 'var(--nova-accent-color)',
+    });
+  });
+
   it('forwards clicks to the selected destination', () => {
     const onSelect = vi.fn();
     render(<ChatsMobileNavigation items={createItems(onSelect)} />);
