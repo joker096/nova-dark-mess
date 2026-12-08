@@ -810,7 +810,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer"
+                  className="absolute top-1 right-1 w-9 h-9 rounded-full bg-black/70 border border-[var(--nova-border-subtle)] text-[var(--nova-on-accent)] flex items-center justify-center shadow-lg active:scale-95 transition cursor-pointer"
                   title={t('profile.removeAvatar')}
                   aria-label={t('profile.removeAvatar')}
                 >
