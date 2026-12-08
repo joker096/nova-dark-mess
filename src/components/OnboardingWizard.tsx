@@ -532,7 +532,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                   />
                 ))}
               </div>
-              <span className="text-[10px] text-white/40 font-mono">
+              <span className="text-[11px] text-white/40 font-mono">
                 {t('onboarding.stepOf', { current: stepIndex, total: sequence.length })}
               </span>
             </>
@@ -591,7 +591,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </div>
               )}
               {isInitialized && secureStorage !== false && dbAvailable === false && (
-                <div data-testid="onboarding-encrypted-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-[11px] leading-relaxed text-amber-200">
+                <div data-testid="onboarding-encrypted-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-[12px] leading-relaxed text-amber-200">
                   <div className="font-semibold">{t('settings.encryptedStorageUnavailable')}</div>
                   <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
                 </div>
@@ -815,7 +815,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               )}
               <p className="text-[10.5px] text-amber-400/90 leading-relaxed">{t('onboarding.seedWarning')}</p>
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -868,7 +868,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 ))}
               </div>
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -879,7 +879,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <div className="space-y-3" data-testid="onboarding-restore-backup">
               <h2 className="text-lg font-bold">{t('settings.importBackup')}</h2>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.restoreBackupBody')}</p>
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-file">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-file">
                 {t('onboarding.backupFileLabel')}
               </label>
               <input
@@ -893,7 +893,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 }}
                 className="w-full text-xs text-white/70 file:mr-3 file:rounded-xl file:border file:border-white/10 file:bg-white/[0.05] file:px-3 file:py-2 file:text-xs file:text-white/80"
               />
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-restore-passphrase">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-restore-passphrase">
                 {t('onboarding.backupPassphrase')}
               </label>
               <input
@@ -908,7 +908,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={inputCls}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -954,7 +954,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={`${inputCls} font-mono tracking-[0.4em] text-center`}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -985,7 +985,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <div className="space-y-3" data-testid="onboarding-backup">
               <h2 className="text-lg font-bold">{t('settings.exportBackup')}</h2>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.backupSetupBody')}</p>
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-passphrase">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-passphrase">
                 {t('onboarding.backupPassphrase')}
               </label>
               <input
@@ -999,7 +999,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 }}
                 className={inputCls}
               />
-              <label className="block text-[11px] font-medium text-white/70" htmlFor="onboarding-backup-confirm">
+              <label className="block text-[12px] font-medium text-white/70" htmlFor="onboarding-backup-confirm">
                 {t('onboarding.backupConfirmPassphrase')}
               </label>
               <input
@@ -1014,7 +1014,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={inputCls}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -1071,7 +1071,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </div>
               )}
               {error && (
-                <p data-testid="onboarding-finish-error" className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p data-testid="onboarding-finish-error" className="text-[12px] text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
