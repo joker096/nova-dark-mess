@@ -4,13 +4,15 @@
  */
 
 import { ChannelInfo, ChannelPost, ChatItem, ChatMessage } from '../../types/messenger';
-import { GlobalSearchItem } from './globalSearch';
+import type { GlobalSearchItem, GlobalSearchKind } from './globalSearch';
 
 export interface SearchIndexInput {
   chats?: ChatItem[];
   histories?: Record<string, ChatMessage[]>;
   channels?: ChannelInfo[];
   posts?: ChannelPost[];
+  /** Restrict work and memory to the result kinds consumed by the caller. */
+  kinds?: GlobalSearchKind[];
 }
 
 function messageSearchText(message: ChatMessage): string {
@@ -49,6 +51,11 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
   const items: GlobalSearchItem[] = [];
   const chatById = new Map((input.chats ?? []).map((chat) => [chat.id, chat]));
   const channelById = new Map((input.channels ?? []).map((channel) => [channel.id, channel]));
+  const includesKind = (kind: GlobalSearchKind) => !input.kinds || input.kinds.includes(kind);
+  const includeMessages = includesKind('message');
+  const includeMedia = includesKind('media');
+  const includeFiles = includesKind('file');
+  const includePosts = includesKind('channel-post');
 
   for (const [chatId, messages] of Object.entries(input.histories ?? {})) {
     const chat = chatById.get(chatId);
@@ -56,10 +63,11 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
 
     for (const message of messages) {
       if (message.deleted || message.wiped) continue;
+      if (!includeMessages && !(includeMedia && message.images?.length) && !(includeFiles && message.document)) continue;
       const text = messageSearchText(message).trim();
       if (!text) continue;
 
-      items.push({
+      if (includeMessages) items.push({
         id: `chat:${chatId}:${message.id}`,
         chatId,
         chatName,
@@ -70,7 +78,7 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
         time: message.time,
       });
 
-      if (message.images?.length) {
+      if (includeMedia && message.images?.length) {
         items.push({
           id: `media:${chatId}:${message.id}`,
           chatId,
@@ -81,7 +89,7 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
           time: message.time,
         });
       }
-      if (message.document) {
+      if (includeFiles && message.document) {
         items.push({
           id: `file:${chatId}:${message.id}`,
           chatId,
@@ -95,7 +103,7 @@ export function buildGlobalSearchIndex(input: SearchIndexInput): GlobalSearchIte
     }
   }
 
-  for (const post of input.posts ?? []) {
+  if (includePosts) for (const post of input.posts ?? []) {
     const channelId = post.channelId ?? 'channels';
     const channel = channelById.get(channelId);
     const text = postSearchText(post).trim();
