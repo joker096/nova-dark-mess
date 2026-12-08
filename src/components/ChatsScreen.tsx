@@ -926,6 +926,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               if (e.key === 'Escape') setSearchQuery('');
             }}
             placeholder={t('chats.searchPlaceholder')}
+            aria-label={t('chats.searchPlaceholder')}
             className="min-w-0 flex-1 bg-transparent py-2 text-base leading-6 text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none"
           />
           {searchQuery.trim() && (
