@@ -879,7 +879,14 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))`,
+        `(() => {
+          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
+          if (!(dialog instanceof HTMLElement)) return false;
+          const style = getComputedStyle(dialog);
+          const rect = dialog.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+        })()`,
       ),
       'Folders dialog after mobile navigation tap',
       10000,
@@ -892,7 +899,14 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `!document.querySelector('[role="dialog"][aria-modal="true"]')`,
+        `!((() => {
+          const dialog = document.querySelector('[role="dialog"][aria-modal="true"]');
+          if (!(dialog instanceof HTMLElement)) return false;
+          const style = getComputedStyle(dialog);
+          const rect = dialog.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0 && rect.width > 0 && rect.height > 0;
+        })())`,
       ),
       'Folders dialog dismissal with Escape',
       10000,
@@ -930,7 +944,16 @@ async function main() {
           targets.webSocketDebuggerUrl,
           `(() => {
             const dialog = document.querySelector('[data-testid="settings-dialog"]');
-            if (!dialog) return null;
+            if (!(dialog instanceof HTMLElement)) return null;
+            const style = getComputedStyle(dialog);
+            const rect = dialog.getBoundingClientRect();
+            if (
+              style.display === 'none' ||
+              style.visibility === 'hidden' ||
+              Number(style.opacity) === 0 ||
+              rect.width <= 0 ||
+              rect.height <= 0
+            ) return null;
             return {
               role: dialog.getAttribute('role'),
               ariaModal: dialog.getAttribute('aria-modal'),
