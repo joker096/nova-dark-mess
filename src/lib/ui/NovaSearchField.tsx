@@ -60,7 +60,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
           isFocused
             ? 'shadow-[0_0_0_3px_color-mix(in_srgb,var(--nova-accent-color)_13%,transparent),0_8px_22px_rgba(16,34,39,0.10)]'
             : 'hover:brightness-[1.015]'
-        } ${className ?? ''}`} style={style}
+        } ${className ?? ''}`}
         style={style}
       >
         <span className="pointer-events-none absolute left-2 flex h-9 w-9 items-center justify-center text-[var(--nova-accent-color)]" aria-hidden="true">
