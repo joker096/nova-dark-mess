@@ -774,7 +774,7 @@ describe('server: Premium checkout flow', () => {
       );
       expect(matched.status).toBe(200);
       expect(matched.json.status).toBe('paid');
-      expect(matched.json.license).toMatch(/^MA1\\./);
+      expect(matched.json.license).toMatch(/^MA1\./);
     } finally {
       paymentoVerifyStatusOverride = null;
       paymentoVerifyOrderIdOverride = null;
