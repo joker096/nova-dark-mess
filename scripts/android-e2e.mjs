@@ -1090,7 +1090,7 @@ async function main() {
     log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
     // Exercise the search field itself after the cold-start restore: typing
     // must update the controlled input and its clear action must reset it.
-    const searchTyped = await cdpEvaluate(
+    const searchFocused = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
         const field = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find((element) => {
@@ -1099,16 +1099,16 @@ async function main() {
           return rect.width > 0 && rect.height > 0;
         });
         const input = field?.querySelector('input[type="search"]');
-        if (!(input instanceof HTMLInputElement)) return false;
+        if (!(input instanceof HTMLInputElement) || input.disabled || input.readOnly) return false;
         input.focus();
-        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-        if (!setter) return false;
-        setter.call(input, 'android');
-        input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'android' }));
-        return true;
+        return document.activeElement === input;
       })()`,
     );
-    if (!searchTyped) fail('search field could not be focused and filled after PIN unlock');
+    if (!searchFocused) fail('search field could not be focused after PIN unlock');
+    // Use Chromium's real keyboard-input path. Setting the DOM value and
+    // dispatching a synthetic InputEvent bypasses React's value tracker and
+    // does not faithfully exercise a controlled input on Android WebView.
+    await cdpCommand(targets.webSocketDebuggerUrl, 'Input.insertText', { text: 'android' });
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
