@@ -92,8 +92,8 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.getByTestId('chats-new-chat-button')).toBeTruthy();
     const premium = screen.getByTestId('open-premium');
     expect(premium.querySelector('svg')).toHaveClass('lucide-gem');
-    expect(premium.className).toContain('h-10 w-10');
-    expect(premium.className).toContain('min-h-10 min-w-10');
+    expect(premium.className).toContain('h-11 w-11');
+    expect(premium.className).toContain('min-h-11 min-w-11');
     expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
   });
 
