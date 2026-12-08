@@ -19,7 +19,6 @@ import {
   MapPin,
   Megaphone,
   UserRound,
-  Sparkles,
   Archive,
   Cloud,
   UserPlus,
@@ -813,11 +812,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         </div>
 
         {/* Action icons on right */}
-        <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+        <div data-testid="chats-header-actions" className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           {onOpenAnonymous && (
             <button
               onClick={onOpenAnonymous}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md [&>svg]:block [&>svg]:shrink-0"
               aria-label={t('common.contacts')}
               title={t('common.contacts')}
             >
@@ -836,19 +835,11 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
           <button
             onClick={onOpenPremium}
-            className="h-8 w-8 sm:h-9 sm:w-9 px-0 rounded-full bg-[var(--nova-accent-color)]/15 hover:bg-[var(--nova-accent-color)] text-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--nova-accent-color)]/40 flex items-center gap-1.5 text-[11px] font-semibold transition cursor-pointer active:scale-95 shadow-md"
-            aria-label={t('premium.title')}
-            title={t('premium.title')}
-            data-testid="open-premium"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-          </button>
-
-          {/* Select Mode Toggle */}
+                      {/* Select Mode Toggle */}
           {!selectMode ? (
             <button
               onClick={toggleSelectMode}
-              className="w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md [&>svg]:block [&>svg]:shrink-0"
               aria-label={`${t('common.select')} ${t('common.chats')}`}
               title={`${t('common.select')} ${t('common.chats')}`}
             >
