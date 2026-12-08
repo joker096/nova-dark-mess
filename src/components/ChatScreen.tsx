@@ -5543,7 +5543,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.reportBot', { defaultValue: 'Report bot' })}</h3>
               <button
                 onClick={() => setIsReportBotOpen(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
@@ -5594,7 +5594,7 @@ const longPressTimerRef = useRef<number | null>(null);
               <h3 className="font-bold text-sm text-[var(--nova-text-primary)]">{t('chat.blockBot', { defaultValue: 'Block bot' })}</h3>
               <button
                 onClick={() => setIsBlockBotConfirm(false)}
-                className="w-8 h-8 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
+                className="h-11 w-11 min-h-11 min-w-11 rounded-full bg-[var(--nova-overlay-weak)] hover:bg-[var(--nova-overlay-medium)] flex items-center justify-center text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)] transition cursor-pointer"
                 aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
