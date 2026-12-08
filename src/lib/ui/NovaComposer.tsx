@@ -131,28 +131,32 @@ export const NovaComposer = forwardRef<NovaComposerHandle, NovaComposerProps>(
                   {isEditing ? editingMessage?.text : replyTo?.text}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={isEditing ? onCancelEdit : onCancelReply}
-                className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
-                aria-label={isEditing ? 'Cancel editing' : 'Cancel reply'}
-              >
-                <X className="w-4 h-4" />
-              </button>
+              {(isEditing ? onCancelEdit : onCancelReply) && (
+                <button
+                  type="button"
+                  onClick={isEditing ? onCancelEdit : onCancelReply}
+                  className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-soft)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)]"
+                  aria-label={isEditing ? 'Cancel editing' : 'Cancel reply'}
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
         )}
 
         <div className="flex items-center gap-1.5 flex-1 relative">
-          <button
-            type="button"
-            onClick={onAttach}
-            disabled={disabled}
-            className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-field)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
-            aria-label="Attach"
-          >
-            <Paperclip className="w-5 h-5" />
-          </button>
+          {onAttach && (
+            <button
+              type="button"
+              onClick={onAttach}
+              disabled={disabled}
+              className="flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-control-primary)] transition-colors hover:bg-[var(--bg-field)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
+              aria-label="Attach"
+            >
+              <Paperclip className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
 
           <div className="flex-1 relative">
             <textarea
