@@ -1166,9 +1166,28 @@ async function main() {
     await cdpCommand(targets.webSocketDebuggerUrl, 'Input.dispatchMouseEvent', {
       type: 'mouseReleased', x: searchTarget.x, y: searchTarget.y, button: 'left', clickCount: 1,
     });
+    // Always resolve the input from the currently visible ChatsScreen.
+    // The app can retain an inactive Suspense subtree with a zero-sized search
+    // input earlier in document order after PIN restore; global querySelector
+    // would compare focus/value against that stale node.
+    const visibleSearchInputExpression = `(() => {
+      const visible = (element) => {
+        if (!(element instanceof HTMLElement)) return false;
+        for (let node = element; node; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+        }
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible);
+      const field = screen && Array.from(screen.querySelectorAll('[data-testid="chats-search-bar"]')).find(visible);
+      const input = field?.querySelector('input[type="search"]');
+      return input instanceof HTMLInputElement && visible(input) ? input : null;
+    })()`;
     let searchFocused = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
-      `document.activeElement === document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')`,
+      `document.activeElement === (${visibleSearchInputExpression})`,
     );
     // Android WebView can ignore synthetic mouse focus while its native IME
     // bridge is reattaching after a cold PIN unlock. Send a real CDP touch
@@ -1192,7 +1211,7 @@ async function main() {
       const focusDiagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
         `(() => {
-          const input = document.querySelector('[data-testid="chats-search-bar"] input[type="search"]');
+          const input = ${visibleSearchInputExpression};
           if (!(input instanceof HTMLInputElement)) return { input: false };
           const rect = input.getBoundingClientRect();
           const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -1216,7 +1235,7 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')?.value === 'android'`,
+        `(${visibleSearchInputExpression})?.value === 'android'`,
       ),
       'controlled search input to reflect typed text',
       10000,
@@ -1224,7 +1243,8 @@ async function main() {
     const searchCleared = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
-        const field = document.querySelector('[data-testid="chats-search-bar"]');
+        const input = ${visibleSearchInputExpression};
+        const field = input?.closest('[data-testid="chats-search-bar"]');
         if (!(field instanceof HTMLElement)) return false;
         const button = Array.from(field.querySelectorAll('button')).find((item) => {
           const rect = item.getBoundingClientRect();
@@ -1239,7 +1259,7 @@ async function main() {
     await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `document.querySelector('[data-testid="chats-search-bar"] input[type="search"]')?.value === ''`,
+        `(${visibleSearchInputExpression})?.value === ''`,
       ),
       'search clear action to reset the query',
       10000,
