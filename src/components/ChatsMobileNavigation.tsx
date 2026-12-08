@@ -34,10 +34,10 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
             title={label}
             aria-label={label}
             aria-current={active ? 'page' : undefined}
-            className={`group relative flex h-[54px] min-w-0 items-center justify-center rounded-[19px] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e58aa5] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100c12] disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`group relative flex h-[54px] min-w-0 items-center justify-center rounded-[19px] border transition-[background,border-color,color,box-shadow,transform] duration-200 motion-reduce:transition-none cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-text,var(--nova-accent-color))] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100c12] disabled:cursor-not-allowed disabled:opacity-45 ${
               active
                 ? 'border-transparent bg-transparent text-[var(--nova-accent-text,var(--nova-accent-color))] shadow-none'
-                : 'border-transparent bg-transparent text-[#95838e] hover:border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-secondary)]'
+                : 'border-transparent bg-transparent text-[var(--nova-text-muted)] hover:border-[var(--nova-border-subtle)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-secondary)]'
             }`}
             style={active ? {
               borderColor: 'color-mix(in srgb, var(--nova-accent-color) 35%, transparent)',
@@ -49,10 +49,11 @@ export function ChatsMobileNavigation({ items }: ChatsMobileNavigationProps) {
             <Icon
               aria-hidden="true"
               className={`h-[23px] w-[23px] shrink-0 transition-transform duration-200 motion-reduce:transition-none ${
-                active ? 'scale-[1.04] drop-shadow-[0_0_9px_rgba(218,104,139,0.28)]' : 'group-hover:scale-[1.06]'
+                active ? 'scale-[1.04]' : 'group-hover:scale-[1.06]'
               }`}
               strokeWidth={active ? 2.15 : 1.8}
               fill="none"
+              style={active ? { filter: 'drop-shadow(0 0 9px color-mix(in srgb, var(--nova-accent-color) 28%, transparent))' } : undefined}
             />
             {active && (
               <span
