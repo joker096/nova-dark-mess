@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent } from 'react';
 
 interface NovaToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
   label?: string;
@@ -28,10 +28,23 @@ const TRACK_PADDING: Record<string, string> = {
 };
 
 export const NovaToggle = forwardRef<HTMLButtonElement, NovaToggleProps>(
-  ({ label, checked = false, onChange, size = 'md', className, ...props }, ref) => {
-    const handleClick = () => {
-      const next = !checked;
-      onChange?.(next);
+  (
+    {
+      label,
+      checked = false,
+      onChange,
+      onClick,
+      disabled = false,
+      type = 'button',
+      size = 'md',
+      className,
+      ...props
+    },
+    ref,
+  ) => {
+    const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) onChange?.(!checked);
     };
 
     const trackSize = SIZE_CLASSES[size] ?? SIZE_CLASSES.md;
@@ -40,27 +53,29 @@ export const NovaToggle = forwardRef<HTMLButtonElement, NovaToggleProps>(
 
     return (
       <button
+        {...props}
         ref={ref}
-        type="button"
+        type={type}
         role="switch"
         aria-checked={checked}
-        aria-label={label}
+        aria-label={label ?? props['aria-label']}
+        disabled={disabled}
         onClick={handleClick}
-        className={`w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--bg-hover)] transition group cursor-pointer disabled:opacity-50 disabled:pointer-events-none ${className ?? ''}`.trim()}
-        {...props}
+        className={`min-h-11 w-full flex items-center justify-between gap-3 rounded-xl px-2 py-2 transition-colors group cursor-pointer hover:bg-[var(--bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--nova-canvas,#0c0d11)] motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none ${className ?? ''}`.trim()}
       >
         {label && (
-          <span className="text-[13px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition">
+          <span className="text-[13px] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
             {label}
           </span>
         )}
         <span
-          className={`relative ${trackSize} rounded-full transition-colors duration-200 flex items-center ${trackPadding} ${
+          aria-hidden="true"
+          className={`relative ${trackSize} shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none flex items-center ${trackPadding} ${
             checked ? 'bg-[var(--accent)]' : 'bg-[var(--border-strong)]'
           }`}
         >
           <span
-            className={`${thumbSize} rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 ${
+            className={`${thumbSize} rounded-full bg-[var(--text-on-accent)] shadow-md transition-transform duration-200 motion-reduce:transition-none ${
               checked ? 'translate-x-full' : 'translate-x-0'
             }`}
           />
