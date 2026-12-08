@@ -341,7 +341,8 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(search.getAttribute('type')).toBe('search');
     expect(search.getAttribute('enterkeyhint')).toBe('search');
     expect(screen.getByTestId('chats-search-bar').className).toContain('min-h-12');
-    expect(screen.getByTestId('chats-search-bar').className).toContain('focus-within:shadow-');
+    expect(screen.getByTestId('chats-search-bar').className).toContain('focus-within:shadow-[0_0_0_1px_');
+    expect(screen.getByTestId('chats-search-bar').className).not.toContain('0_0_0_3px_');
 
     fireEvent.change(search, { target: { value: 'Katie' } });
     expect(screen.getByText(/Matching Chats/)).toBeTruthy();
