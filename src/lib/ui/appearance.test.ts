@@ -15,8 +15,9 @@ describe('default app theme', () => {
     localStorage.clear();
   });
 
-  it('uses the rose brand accent as the first-launch default', () => {
-    expect(ACCENT_COLORS.default).toBe('#c13d62');
+  it('uses the mineral brand accent as the first-launch default', () => {
+    expect(ACCENT_COLORS.default).toBe('#326c70');
+    expect(ACCENT_COLORS.amethyst).toBe('#b77a4b');
   });
 
   it('defaults to dark for a consistent first-launch experience', () => {
