@@ -888,7 +888,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             </div>
           )}
         </div>
-      </div>
 
       {/* PROMINENT TOP REAL-TIME CHAT SEARCH BAR */}
       <div className="px-4 sm:px-5 pt-1 pb-2 shrink-0 min-w-0">
