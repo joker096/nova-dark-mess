@@ -26,6 +26,12 @@ describe('globalSearch', () => {
     expect(searchGlobal(items, 'meet harrys')).toHaveLength(1);
   });
 
+  it('supports case-sensitive queries without lowercasing the query', () => {
+    expect(searchGlobal(items, 'Harrys', { caseSensitive: true })).toHaveLength(1);
+    expect(searchGlobal(items, 'harrys', { caseSensitive: true })).toHaveLength(0);
+    expect(searchGlobal(items, 'harrys', { caseSensitive: false })).toHaveLength(1);
+  });
+
   it('respects limit', () => {
     expect(searchGlobal(items, 'a', { limit: 1 })).toHaveLength(1);
   });
