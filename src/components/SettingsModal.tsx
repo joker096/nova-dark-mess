@@ -168,7 +168,7 @@ const SectionHeader: React.FC<{ icon: React.ReactNode; title: string }> = ({ ico
     <div className="w-6 h-6 rounded-lg bg-[var(--nova-accent-color)]/15 border border-[var(--nova-accent-color)]/25 flex items-center justify-center text-[var(--nova-accent-color)]">
       {icon}
     </div>
-    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</span>
+    <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--nova-text-muted)]">{title}</span>
   </div>
 );
 
@@ -182,7 +182,7 @@ const ToggleRow: React.FC<{ label: string; enabled: boolean; onToggle: () => voi
     role="switch"
     aria-checked={enabled}
     onClick={onToggle}
-    className="w-full flex items-center justify-between py-2 px-1 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
+    className="w-full min-h-11 flex items-center justify-between gap-3 py-2 px-2 rounded-xl hover:bg-[var(--nova-overlay-weak)] transition group cursor-pointer"
   >
     <span className="text-[13px] text-[var(--nova-text-primary)] group-hover:text-[var(--nova-text-primary)] transition">{label}</span>
     <span
@@ -216,7 +216,7 @@ const PrivacyScopeSelector: React.FC<{ value: PrivacyScope; onChange: (v: Privac
           key={s.value}
           type="button"
           onClick={() => onChange(s.value)}
-          className={`px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer ${
+          className={`min-h-11 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${
             value === s.value
               ? 'bg-[var(--nova-accent-color)] text-[var(--text-on-accent)] shadow-sm'
               : 'bg-[var(--nova-overlay-weak)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--nova-text-primary)]'
