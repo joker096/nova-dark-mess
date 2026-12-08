@@ -289,6 +289,14 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 
+  it('renders the add-story action as a circular avatar target', () => {
+    renderChats();
+    const addStory = screen.getByTestId('add-story-button');
+    expect(addStory.className).toContain('w-[76px] h-[96px]');
+    expect(addStory.firstElementChild?.className).toContain('w-[68px] h-[68px] rounded-full');
+    expect(addStory.className).not.toContain('rounded-[20px]');
+  });
+
   it('folder tabs use no-scrollbar (no visible slider)', () => {
     renderChats();
     const list = screen.getByTestId('folder-tabs');
