@@ -1050,6 +1050,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
                       return (
                         <div
+                          key={chat.id}
                           onTouchStart={(e) => { handleTouchStart(e, chat.id); startLongPress(e, chat.id); }}
                           onTouchMove={(e) => { handleTouchMove(e); cancelLongPress(); }}
                           onTouchEnd={() => { handleTouchEnd(chat.id, chat.isChannel); cancelLongPress(); }}
@@ -1098,7 +1099,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                           </div>
 
                           <div
-                            key={chat.id}
                             onClick={() => handleChatClick(chat.id, chat.isChannel)}
                             role="button"
                             aria-label={`Chat with ${chat.name}`}
