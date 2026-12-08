@@ -25,6 +25,9 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         role="tab"
         aria-selected={activeTab === tab.key}
         aria-label={tab.label}
+        aria-disabled={tab.disabled || undefined}
+        disabled={tab.disabled}
+        tabIndex={activeTab === tab.key ? 0 : -1}
         onClick={() => onTabChange(tab.key)}
         title={tab.label}
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full p-2 transition-all duration-200 cursor-pointer ${
@@ -51,7 +54,7 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
           )}
         </span>
       </button>
-    )), [tabs, activeTab]);
+    )), [tabs, activeTab, onTabChange]);
 
     const activeTabIndex = tabs.findIndex(t => t.key === activeTab);
     const indicatorStyle = useMemo(() => ({
@@ -68,13 +71,15 @@ export const NovaTabBar = forwardRef<HTMLDivElement, NovaTabBarProps>(
         {...props}
       >
         <div className="relative flex items-center justify-between w-full" aria-orientation="horizontal">
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div
-              className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200"
-              style={indicatorStyle}
-              aria-hidden="true"
-            />
-          </div>
+          {activeTabIndex >= 0 && tabs.length > 0 && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div
+                className="h-[44px] rounded-full bg-[var(--c-primary)] opacity-15 transition-transform duration-200"
+                style={indicatorStyle}
+                aria-hidden="true"
+              />
+            </div>
+          )}
           <div className="relative flex items-center justify-between w-full z-10" role="presentation">
             {tabElements}
           </div>
