@@ -25,6 +25,16 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      - name: Regenerate lockfile with patched transitive dependencies
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Upload generated lockfile candidate
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: package-lock-candidate
+          path: package-lock.json
+          retention-days: 3
+
       - name: Install dependencies
         run: npm ci
 
@@ -34,8 +44,7 @@ jobs:
       - name: Audit runtime dependencies
         run: npm audit --omit=dev --audit-level=moderate
 
-      - name: Audit build-time dependencies (non-blocking)
-        continue-on-error: true
+      - name: Audit all dependencies (blocking)
         run: npm audit --audit-level=moderate
 
       - name: TypeScript check
