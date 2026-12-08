@@ -52,7 +52,12 @@ const bootstrap = async () => {
       .catch((err) => console.warn('[Push] Deferred initialization failed:', err));
   }, 2000);
 
-  if (isTauri() || 'BackgroundFetchManager' in window || 'periodicSync' in navigator.serviceWorker) {
+  const supportsBackgroundFetch =
+    isTauri() ||
+    'BackgroundFetchManager' in window ||
+    ('serviceWorker' in navigator && 'periodicSync' in navigator.serviceWorker);
+
+  if (supportsBackgroundFetch) {
     window.setTimeout(() => {
       void import('./lib/background/backgroundFetch')
         .then(({ registerBackgroundFetch }) => registerBackgroundFetch())
