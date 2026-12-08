@@ -26,23 +26,24 @@ describe('NovaSelectableButton', () => {
     render(<NovaSelectableButton selected label="Selected">Selected</NovaSelectableButton>);
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('aria-pressed', 'true');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/10');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color)]/12');
+    expect(btn.className).toContain('focus-visible:ring-2');
   });
 
   it('applies unselected state styles', () => {
     render(<NovaSelectableButton label="Unselected">Unselected</NovaSelectableButton>);
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('aria-pressed', 'false');
-    expect(btn.className).toContain('bg-white/[0.03]');
-    expect(btn.className).toContain('text-white/60');
+    expect(btn.className).toContain('bg-[var(--bg-surface-2)]/45');
+    expect(btn.className).toContain('text-[var(--text-secondary)]');
   });
 
   it('applies disabled state', () => {
     render(<NovaSelectableButton disabled label="Disabled">Disabled</NovaSelectableButton>);
     const btn = screen.getByRole('button');
     expect(btn).toBeDisabled();
-    expect(btn.className).toContain('opacity-60');
-    expect(btn.className).toContain('pointer-events-none');
+    expect(btn.className).toContain('disabled:opacity-45');
+    expect(btn.className).toContain('disabled:pointer-events-none');
   });
 
   it('calls onClick handler', () => {
