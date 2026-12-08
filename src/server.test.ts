@@ -51,6 +51,7 @@ async function call(
 }
 
 let closeAnonStateDb: (() => void) | null = null;
+let backupSweepIntervalMs: (ttlMs: number) => number;
 
 beforeAll(async () => {
   TMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'nova-server-test-'));
@@ -115,7 +116,8 @@ beforeAll(async () => {
     return realFetch(input, init);
   });
 
-  const { default: app, closeAnonStateDb: closeDb, attachSignaling } = await import('../server.js');
+  const { default: app, closeAnonStateDb: closeDb, attachSignaling, backupSweepIntervalMs: getBackupSweepIntervalMs } = await import('../server.js');
+  backupSweepIntervalMs = getBackupSweepIntervalMs;
   closeAnonStateDb = closeDb;
   server = http.createServer(app);
   signalingServer = attachSignaling(server);
@@ -135,6 +137,18 @@ afterAll(async () => {
   // Don't clean up for debugging
   // fs.rmSync(TMP_ROOT, { recursive: true, force: true });
   console.log('[test] TMP_ROOT preserved at:', TMP_ROOT);
+});
+
+describe('server: backup cleanup scheduling', () => {
+  it('caps a 30-day retention cleanup interval at one hour', () => {
+    expect(backupSweepIntervalMs(30 * 24 * 60 * 60 * 1000)).toBe(60 * 60 * 1000);
+  });
+
+  it('keeps short TTLs bounded and replaces invalid TTLs with a safe interval', () => {
+    expect(backupSweepIntervalMs(5_000)).toBe(5_000);
+    expect(backupSweepIntervalMs(0)).toBe(60 * 60 * 1000);
+    expect(backupSweepIntervalMs(Number.NaN)).toBe(60 * 60 * 1000);
+  });
 });
 
 describe('server: WebRTC signaling', () => {
