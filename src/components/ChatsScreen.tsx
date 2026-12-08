@@ -786,7 +786,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
       {/* Top Header: Account nickname */}
       <div className="pt-3 px-3 sm:px-5 pb-2 flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 flex-1 max-[359px]:flex-none items-center gap-2 sm:gap-3">
           <button
             onClick={onOpenProfile}
             className="h-11 w-11 min-h-11 min-w-11 rounded-full overflow-hidden border border-[var(--border-strong)] bg-[var(--bg-surface-2)] relative cursor-pointer active:scale-95 transition shrink-0"
@@ -955,8 +955,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         </div>
 
         {/* Quick Search Keyword Chips */}
-          <div className="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
-          <span className="text-xs text-[var(--nova-text-muted)] shrink-0 font-medium pl-0.5">{t('common.search')}</span>
+          <div className="flex items-center gap-2 mt-2 overflow-x-auto overscroll-x-contain no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
+          <span className="sr-only">{t('common.search')}</span>
           {CHAT_SEARCH_CHIPS.map((chip) => (
               <button
                 key={chip}
