@@ -816,6 +816,62 @@ describe('server: Premium checkout flow', () => {
   });
 });
 
+describe('server: Premium gift redemption', () => {
+  it('issues a gift only after provider order binding and redeems it once to one device', async () => {
+    const device = 'dev_gift_test_1234567890abcdef';
+    const checkout = await call('POST', '/api/premium/gift/checkout', { device });
+    expect(checkout.status).toBe(200);
+    expect(checkout.json.orderId).toBeDefined();
+    expect(checkout.json.giftCode).toBeUndefined();
+
+    try {
+      paymentoVerifyStatusOverride = 7;
+      paymentoVerifyOrderIdOverride = 'ord_wrong_gift_order';
+      const mismatch = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(mismatch.status).toBe(200);
+      expect(mismatch.json.status).toBe('pending');
+      expect(mismatch.json.giftCode).toBeUndefined();
+
+      paymentoVerifyOrderIdOverride = null;
+      const settled = await call(
+        'GET',
+        `/api/premium/order/${checkout.json.orderId}?device=${device}`,
+      );
+      expect(settled.status).toBe(200);
+      expect(settled.json.status).toBe('paid');
+      expect(settled.json.giftCode).toMatch(/^NOVA-GIFT-[A-Za-z0-9_-]{32}$/);
+
+      const redemption = await call('POST', '/api/premium/gift/redeem', {
+        code: settled.json.giftCode,
+        device,
+      });
+      expect(redemption.status).toBe(200);
+      expect(redemption.json.ok).toBe(true);
+      expect(redemption.json.license).toMatch(/^MA1\\./);
+      expect(redemption.json.expiresAt).toBeGreaterThan(Date.now());
+
+      const repeated = await call('POST', '/api/premium/gift/redeem', {
+        code: settled.json.giftCode,
+        device,
+      });
+      expect(repeated.status).toBe(200);
+      expect(repeated.json.license).toBe(redemption.json.license);
+
+      const otherDevice = await call('POST', '/api/premium/gift/redeem', {
+        code: settled.json.giftCode,
+        device: 'dev_other_gift_test_1234567890',
+      });
+      expect(otherDevice.status).toBe(409);
+    } finally {
+      paymentoVerifyStatusOverride = null;
+      paymentoVerifyOrderIdOverride = null;
+    }
+  });
+});
+
 describe('server: License activation', () => {
   function makeLicense(device: string, expiresAt: number, orderId = 'ord_test'): string {
     const payloadObj = { v: 1, d: device, p: 'premium', o: orderId, exp: expiresAt };
