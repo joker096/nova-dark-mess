@@ -9,7 +9,7 @@
 
 :root {
   --nova-accent-color: #326c70;
-  --nova-canvas: #09080c;
+  --nova-canvas: #10191c;
   --nova-text-primary: #f3f4f6;
   --nova-warning-text: #fcd34d;
   --nova-safe-top: env(safe-area-inset-top, 0px);
@@ -58,10 +58,10 @@ html.native-safe-insets {
 html[data-theme='light'] {
   color-scheme: light;
   --nova-warning-text: #92400e;
-  --nova-canvas: #f4f6fa;
-  --nova-surface: #ffffff;
-  --nova-surface-raised: #edf2f7;
-  --nova-surface-high: #e2e8f0;
+  --nova-canvas: #f0ede5;
+  --nova-surface: #faf8f2;
+  --nova-surface-raised: #e7e2d7;
+  --nova-surface-high: #ded8cb;
   --nova-text-primary: #0f172a;
   --nova-text-secondary: #475569;
   --nova-text-muted: #879b98;
@@ -74,7 +74,7 @@ html[data-theme='light'] {
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --nova-canvas: #09080c;
+  --nova-canvas: #10191c;
   --nova-surface: #111b20;
   --nova-surface-raised: #19282d;
   --nova-surface-high: #23373c;
