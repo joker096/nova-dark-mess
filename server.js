@@ -1177,8 +1177,22 @@ app.get('/api/relay/:destination', (req, res) => {
 const BACKUP_DIR = process.env.BACKUP_DIR
   ? path.resolve(process.env.BACKUP_DIR)
   : path.join(__dirname, 'backups');
-const BACKUP_TTL_MS = parseInt(process.env.BACKUP_TTL_MS || String(30 * 24 * 60 * 60 * 1000), 10); // 30 days
+const DEFAULT_BACKUP_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const configuredBackupTtlMs = Number.parseInt(
+  process.env.BACKUP_TTL_MS || String(DEFAULT_BACKUP_TTL_MS),
+  10,
+);
+const BACKUP_TTL_MS = Number.isSafeInteger(configuredBackupTtlMs) && configuredBackupTtlMs > 0
+  ? configuredBackupTtlMs
+  : DEFAULT_BACKUP_TTL_MS;
 const BACKUP_MAX_BYTES = parseInt(process.env.BACKUP_MAX_BYTES || '10485760', 10); // 10 MB
+
+// Node timers are limited to signed 32-bit milliseconds (~24.8 days). Run
+// cleanup at most hourly; the retention TTL remains independent of this cadence.
+export function backupSweepIntervalMs(ttlMs) {
+  if (!Number.isSafeInteger(ttlMs) || ttlMs <= 0) return 60 * 60 * 1000;
+  return Math.min(Math.max(ttlMs, 1_000), 60 * 60 * 1000);
+}
 
 function backupDestDir(destination) {
   const safe = sanitizeRelayKey(destination);
@@ -1209,7 +1223,7 @@ function sweepBackupExpired() {
   } catch {}
 }
 
-setInterval(sweepBackupExpired, BACKUP_TTL_MS);
+setInterval(sweepBackupExpired, backupSweepIntervalMs(BACKUP_TTL_MS)).unref?.();
 
 app.post('/api/backup/upload', (req, res) => {
   const ip = req.ip || req.connection.remoteAddress || 'unknown';
