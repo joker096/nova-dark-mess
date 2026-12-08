@@ -849,7 +849,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           {!selectMode ? (
             <button
               onClick={toggleSelectMode}
-              className="w-9 h-9 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+              className="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
               aria-label={`${t('common.select')} ${t('common.chats')}`}
               title={`${t('common.select')} ${t('common.chats')}`}
             >
@@ -862,7 +862,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </span>
               <button
                 onClick={bulkPin}
-                className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
                 aria-label="Pin selected"
                 title="Pin selected"
               >
@@ -870,7 +870,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={bulkMute}
-                className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
                 aria-label="Mute selected"
                 title="Mute selected"
               >
@@ -878,7 +878,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={bulkArchive}
-                className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
                 aria-label="Archive selected"
                 title="Archive selected"
               >
@@ -894,7 +894,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={clearSelection}
-                className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
+                className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] hover:text-[var(--text-primary)] border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] transition cursor-pointer active:scale-90 shadow-md"
                 aria-label="Clear selection"
                 title="Clear selection"
               >
@@ -902,7 +902,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               </button>
               <button
                 onClick={toggleSelectMode}
-                className="w-9 h-9 rounded-full bg-[var(--nova-accent-color)] hover:opacity-90 text-white flex items-center justify-center transition cursor-pointer active:scale-90 shadow-md"
+                className="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full bg-[var(--nova-accent-color)] hover:opacity-90 text-white flex items-center justify-center transition cursor-pointer active:scale-90 shadow-md"
                 aria-label="Exit select mode"
                 title="Exit select mode"
               >
@@ -1378,7 +1378,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
                 setEditingFolder(null);
                 setIsFolderModalOpen(true);
               }}
-              className="w-8 h-8 rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] hover:shadow-md hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border-strong)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
+              className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full bg-[var(--bg-surface-2)] hover:bg-[var(--nova-accent-color)] text-[var(--text-secondary)] hover:text-[var(--text-on-accent)] hover:shadow-md hover:shadow-[var(--nova-accent-color)]/25 border border-[var(--border-strong)] flex items-center justify-center transition active:scale-95 cursor-pointer shrink-0"
               aria-label={t('foldersObj.addAnother') ?? 'Create new folder'}
               title={t('foldersObj.title') ?? 'Folders'}
             >
