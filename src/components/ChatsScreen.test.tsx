@@ -71,6 +71,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(activeTab.style.color).toBe('var(--nova-accent-text, var(--nova-accent-color))');
     expect(activeTab.querySelector('span')?.getAttribute('style')).toContain('background-color: var(--nova-accent-color)');
     expect(screen.getByTestId('chats-mobile-nav').className).toContain('backdrop-blur-2xl');
+    expect(screen.getByRole('button', { name: 'chats.title' }).className).toContain('h-12');
   });
 
   it('shows only the nickname beside the avatar, without greeting or unread text', () => {
@@ -87,6 +88,7 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     const nickname = screen.getByTestId('chats-account-nickname');
     expect(nickname.parentElement?.className).toContain('flex-1');
     expect(nickname.className).toContain('max-w-[min(44vw,12rem)]');
+    expect(nickname.className).toContain('max-[359px]:sr-only');
     const firstAction = screen.getByTestId('chats-header-actions').querySelector('button');
     expect(firstAction?.className).toContain('h-11 w-11');
     expect(firstAction?.className).toContain('min-h-11 min-w-11');
