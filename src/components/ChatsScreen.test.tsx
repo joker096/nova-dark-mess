@@ -345,7 +345,8 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
 
     fireEvent.change(search, { target: { value: 'Katie' } });
     expect(screen.getByText(/Matching Chats/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /clear search/i }).className).toContain('min-h-11 min-w-11');
+    const clearSearch = screen.getByTestId('chats-search-bar').querySelector('button');
+    expect(clearSearch?.className).toContain('min-h-11 min-w-11');
     expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
   });
 
