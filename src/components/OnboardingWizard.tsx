@@ -491,9 +491,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
     // dark ink, which would disappear on this accent fill.
     'w-full min-h-12 py-3 rounded-2xl bg-[var(--nova-accent-color,#ff4e18)] hover:brightness-110 text-[#ffffff] text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer';
   const ghostBtn =
-    'w-full py-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white/75 text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-2';
+    'w-full min-h-11 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white/75 text-sm font-semibold transition cursor-pointer flex items-center justify-center gap-2';
   const inputCls =
-    'w-full bg-[#171821] border border-white/10 focus:border-[var(--nova-accent-color,#ff4e18)] rounded-2xl px-4 py-3 text-sm text-white placeholder-white/30 outline-none transition';
+    'w-full min-h-11 bg-[#171821] border border-white/10 focus:border-[var(--nova-accent-color,#ff4e18)] rounded-2xl px-4 py-3 text-base text-white placeholder-white/30 outline-none transition';
   const optionCard =
     'w-full text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.07] border border-white/10 transition cursor-pointer flex gap-3 items-start';
 
@@ -514,7 +514,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <button
               type="button"
               onClick={goBack}
-              className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition cursor-pointer"
+              className="h-11 w-11 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70 transition cursor-pointer"
               aria-label={t('onboarding.back')}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -546,7 +546,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
             <button
               type="button"
               onClick={() => setStep('language')}
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-white/70 transition hover:bg-white/[0.08]"
+              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-white/80 transition hover:bg-white/[0.08]"
             >
               <Globe className="w-3.5 h-3.5" />
               {currentLanguage?.nativeName ?? language.toUpperCase()}
@@ -580,12 +580,12 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </button>
               </div>
               {!isInitialized && (
-                <p role="status" aria-live="polite" className="text-[11px] text-white/45">
+                <p role="status" aria-live="polite" className="text-xs text-white/60">
                   {t('common.loading')}
                 </p>
               )}
               {isInitialized && secureStorage === false && (
-                <div data-testid="onboarding-secure-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-[11px] leading-relaxed text-amber-200">
+                <div data-testid="onboarding-secure-storage-unavailable" role="alert" className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-left text-xs leading-relaxed text-amber-200">
                   <div className="font-semibold">{t('settings.secureStorageUnavailable')}</div>
                   <p className="mt-1 text-amber-100/80">{t('settings.secureStorageUnavailableHint')}</p>
                 </div>
@@ -597,7 +597,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 </div>
               )}
               {isInitialized && secureStorage !== false && dbAvailable !== false && !identity && (
-                <p data-testid="onboarding-identity-recovery-required" role="status" className="text-[11px] leading-relaxed text-amber-200/80">
+                <p data-testid="onboarding-identity-recovery-required" role="status" className="text-xs leading-relaxed text-amber-200/90">
                   {t('onboarding.restoreBody')}
                 </p>
               )}
@@ -641,7 +641,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
           {step === 'choice' && (
             <div className="space-y-3" data-testid="onboarding-choice">
               <h2 className="text-lg font-bold">{t('onboarding.restoreOption')}</h2>
-              <p className="text-[12px] leading-relaxed text-white/60">
+              <p className="text-sm leading-6 text-white/70">
                 {t('onboarding.restoreOptionDesc')}
               </p>
               <button
@@ -702,7 +702,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 aria-invalid={nicknameTooShort}
                 aria-describedby="onboarding-nickname-hint onboarding-nickname-length-hint"
               />
-              <p id="onboarding-nickname-hint" className="text-[11px] text-white/50">
+              <p id="onboarding-nickname-hint" className="text-xs text-white/60">
                 {t('onboarding.nicknameHint')}
               </p>
               {nicknameTooShort && (
@@ -759,7 +759,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
                 className={`${inputCls} font-mono text-[12.5px] resize-none`}
               />
               {error && (
-                <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                <p className="text-xs text-red-400" role="alert" aria-live="assertive">
                   {error}
                 </p>
               )}
@@ -792,7 +792,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
               <p className="text-[12px] leading-relaxed text-white/60">{t('onboarding.identityBody')}</p>
               <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
                 {words.map((word, index) => (
-                  <span key={`${word}-${index}`} className="text-[11px] font-mono text-white/85">
+                  <span key={`${word}-${index}`} className="text-xs font-mono text-white/90">
                     <span className="text-white/30 mr-1">{index + 1}</span>
                     {word}
                   </span>
