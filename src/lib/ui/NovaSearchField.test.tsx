@@ -2,7 +2,7 @@
 /// <reference types="@testing-library/jest-dom" />
 
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { NovaSearchField } from './NovaSearchField';
 
 describe('NovaSearchField', () => {
@@ -36,6 +36,38 @@ describe('NovaSearchField', () => {
     render(<NovaSearchField value="" onChange={vi.fn()} showCancel onCancel={onCancel} />);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps Clear and Cancel in one non-overlapping trailing flex group', () => {
+    const onCancel = vi.fn();
+    render(
+      <NovaSearchField
+        value="Katie"
+        onChange={vi.fn()}
+        showCancel
+        onCancel={onCancel}
+        clearLabel="Clear query"
+        cancelLabel="Cancel"
+      />,
+    );
+
+    const trailing = screen.getByTestId('search-trailing-actions');
+    const clear = within(trailing).getByRole('button', { name: 'Clear query' });
+    const cancel = within(trailing).getByRole('button', { name: 'Cancel' });
+    expect(trailing).toHaveClass('flex', 'shrink-0');
+    expect(clear.parentElement).toBe(trailing);
+    expect(cancel.parentElement).toBe(trailing);
+    expect(clear).toHaveClass('shrink-0', 'min-w-11');
+    expect(cancel).toHaveClass('shrink-0');
+    expect(clear).not.toHaveClass('absolute');
+    fireEvent.click(clear);
+    fireEvent.click(cancel);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports a localized clear label', () => {
+    render(<NovaSearchField value="Katie" onChange={vi.fn()} clearLabel="Очистить поиск" />);
+    expect(screen.getByRole('button', { name: 'Очистить поиск' })).toBeTruthy();
   });
 
   it('forwards its input ref', () => {
