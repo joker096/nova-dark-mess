@@ -404,7 +404,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   </button>
                   <button
                     onClick={() => setActiveHeaderTab('gallery')}
-                    className={`min-h-6 px-1.5 py-0.5 rounded-md text-[10px] font-semibold transition cursor-pointer flex items-center gap-0.5 ${
+                    type="button"
+                    aria-label={`Gallery, ${sharedMediaCount} items`}
+                    className={`min-h-11 px-2.5 py-2 rounded-md text-xs font-semibold transition cursor-pointer flex items-center gap-1 ${
                       activeHeaderTab === 'gallery'
                         ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] shadow-sm'
                         : 'text-[var(--nova-text-secondary)] hover:text-[var(--nova-text-primary)]'
@@ -495,6 +497,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
               {/* Video Call Toggle Button */}
               <button
+                type="button"
+                aria-label={isVideoCallOpen && callMode === 'video' ? 'View video call' : `Start video call with ${profile.name}`}
                 onClick={handleStartVideoCall}
                 className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ${
                   isVideoCallOpen && callMode === 'video'
@@ -514,6 +518,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               {isGroupChat && handleStartGroupCall && groupMembers.length > 0 && (
                 <>
                   <button
+                    type="button"
+                    aria-label={isGroupCallOpen && callMode === 'voice' ? 'View group voice call' : `Start group voice call with ${groupMembers.length + 1} participants`}
                     onClick={() => handleStartGroupCall('voice')}
                     className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ml-1 ${
                       isGroupCallOpen && callMode === 'voice'
@@ -527,6 +533,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   </button>
 
                   <button
+                    type="button"
+                    aria-label={isGroupCallOpen && callMode === 'video' ? 'View group video call' : `Start group video call with ${groupMembers.length + 1} participants`}
                     onClick={() => handleStartGroupCall('video')}
                     className={`h-11 w-11 rounded-full border transition cursor-pointer active:scale-95 flex items-center justify-center ml-1 ${
                       isGroupCallOpen && callMode === 'video'
