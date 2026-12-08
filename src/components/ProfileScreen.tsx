@@ -822,7 +822,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
 
         {isOwnProfile && avatarMessage && (
-          <p role="status" className="mb-2 max-w-[240px] text-center text-[11px] text-[var(--nova-accent-color)]">
+          <p role="status" className="mb-2 max-w-[240px] text-center text-xs text-[var(--nova-accent-color)]">
             {avatarMessage}
           </p>
         )}
@@ -1005,7 +1005,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 @
               </div>
               <div>
-                <p className="text-[11px] text-[var(--nova-text-muted)] font-normal leading-tight">
+                <p className="text-xs text-[var(--nova-text-muted)] font-normal leading-snug">
                   {t('profile.nickname')}
                 </p>
                 <p className="text-[14px] font-semibold text-[var(--nova-text-primary)] tracking-wide mt-0.5">
@@ -1270,7 +1270,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             onClick={() => setActiveTab('media')}
           >
             {t('common.media')}
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'media' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
+            <span className={`text-xs px-2 py-0.5 rounded-full ${activeTab === 'media' ? 'bg-black/30 text-[var(--nova-text-primary)]' : 'text-[var(--nova-text-muted)]'}`}>
               {profile.mediaCount}
             </span>
           </NovaSelectableButton>
@@ -1317,7 +1317,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <div className="flex items-center gap-1.5 bg-[var(--nova-surface)] p-1 rounded-xl border border-white/[0.04]">
                 <button
                   onClick={() => setMediaFilter('all')}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer ${
+                  className={`min-h-11 px-3 py-2 rounded-lg text-xs font-medium transition cursor-pointer ${
                     mediaFilter === 'all'
                       ? 'bg-[var(--nova-surface-high)] text-[var(--nova-text-primary)] shadow-sm'
                       : 'text-[var(--nova-text-muted)] hover:text-[var(--nova-text-primary)]'
@@ -1348,7 +1348,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </button>
               </div>
 
-              <span className="text-[10px] text-[var(--nova-text-muted)]">{t('profile.fromChatHistory')}</span>
+              <span className="text-xs text-[var(--nova-text-muted)]">{t('profile.fromChatHistory')}</span>
             </div>
 
             {filteredMedia.length === 0 && (
