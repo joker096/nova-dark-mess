@@ -832,7 +832,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           </button>
 
           {/* Premium remains available in Settings; keep the chats header focused on frequent actions. */}
-                      {/* Select Mode Toggle */}
+          {/* Select Mode Toggle */}
           {!selectMode ? (
             <button
               onClick={toggleSelectMode}
