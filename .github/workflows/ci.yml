@@ -127,3 +127,31 @@ jobs:
             exit 1
           }
           Write-Host "Android release script syntax is valid."
+
+  sync-dependency-lock:
+    # One-time, tightly scoped lockfile sync for this PR branch. The job runs
+    # only on an owner push; pull_request jobs retain read-only permissions.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/fix/security-ci-presence-android' && github.actor == 'joker096'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.ref }}
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - name: Generate and commit the npm lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json is already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore(deps): sync patched npm lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
