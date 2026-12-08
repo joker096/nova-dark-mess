@@ -44,6 +44,7 @@ import { useAccount } from '../hooks/useAccount';
 import { NICKNAME_TOO_SHORT_ERROR } from '../lib/account/account';
 import { ContactShareModal } from './ContactShareModal';
 import { toDataURL } from 'qrcode';
+import { buildDeepLink } from '../lib/network/deepLinks';
 import {
   DeviceLinkManager,
   encodeDeviceLinkOffer,
@@ -524,9 +525,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const openQr = async () => {
     setShowQrModal(true);
     try {
-      const profileUrl = isOwnProfile && identity?.fingerprint
-        ? `https://nova.app/profile/${encodeURIComponent(identity.fingerprint)}`
-        : `https://nova.app/u/${encodeURIComponent(profile.nickname.replace(/^@/, ''))}`;
+      const profileUrl = buildDeepLink({
+        type: 'profile',
+        id: isOwnProfile && identity?.fingerprint ? identity.fingerprint : profileId,
+      });
       const url = await toDataURL(profileUrl, {
         width: 260,
         margin: 2,
@@ -1548,8 +1550,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               {qrDataUrl ? (
                 <img src={qrDataUrl} alt="QR Code" className="w-48 h-48 rounded-lg" />
               ) : (
-                <div className="w-48 h-48 bg-black flex items-center justify-center rounded-lg p-2 text-[var(--nova-text-primary)]">
-                  <QrCode className="w-40 h-40 text-black stroke-black fill-black" />
+                <div className="w-48 h-48 bg-[var(--nova-surface-high)] flex flex-col items-center justify-center gap-2 rounded-lg p-4 text-center text-[var(--nova-text-secondary)]">
+                  <QrCode className="w-10 h-10" />
+                  <span className="text-xs">QR code unavailable. Close and try again.</span>
                 </div>
               )}
             </div>
