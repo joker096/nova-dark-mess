@@ -13,7 +13,6 @@ import {
   Phone,
   Search,
   ShieldCheck,
-  Sparkles,
   Users,
   Video,
   X,
@@ -648,7 +647,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   title={`Chat theme: ${theme.label}${!canUse('chat_themes') && chatTheme === 'default' ? ' (Premium)' : ''}`}
                 >
                   {canUse('chat_themes') || chatTheme !== 'default' ? (
-                    <Sparkles className={`w-3 h-3 ${chatTheme === 'default' ? '' : 'fill-[var(--nova-text-primary)]'}`} />
+                    <Palette className="w-3 h-3" />
                   ) : (
                     <Lock className="w-3 h-3" />
                   )}
