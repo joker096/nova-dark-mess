@@ -1036,6 +1036,48 @@ async function main() {
     }
     await waitForVisibleTestId('chats-screen', 'main chats list after successful PIN unlock', 45000);
     await waitForVisibleTestId('chats-empty-state', 'empty chats list remains after PIN unlock', 15000);
+    // The ChatsScreen test IDs can exist in a stale/hidden subtree while the
+    // visible mobile Suspense boundary is still showing ScreenFallback. Require
+    // the actual interactive search/header surface and reject a visible loader
+    // before claiming that PIN unlock restored the app.
+    const restoredSurface = await waitFor(
+      () => cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const isVisible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            for (let node = element; node; node = node.parentElement) {
+              const style = getComputedStyle(node);
+              if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+            }
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(isVisible);
+          const search = Array.from(document.querySelectorAll('[data-testid="chats-search-bar"]')).find(isVisible);
+          const header = Array.from(document.querySelectorAll('[data-testid="chats-header-actions"]')).find(isVisible);
+          const avatar = Array.from(document.querySelectorAll('[data-testid="chats-account-avatar"]')).find(isVisible);
+          const visibleLoader = Array.from(document.querySelectorAll('.animate-spin')).some(isVisible);
+          if (!screen || !search || !header || !avatar || visibleLoader) return null;
+          const input = search.querySelector('input[type="search"]');
+          if (!(input instanceof HTMLInputElement) || !isVisible(input)) return null;
+          return {
+            screen: true,
+            search: true,
+            header: true,
+            avatar: true,
+            searchWidth: Math.round(input.getBoundingClientRect().width),
+            bodyText: (document.body.innerText || '').slice(-240),
+          };
+        })()`,
+      ),
+      'fully rendered interactive chats surface after PIN unlock (search, header and account controls)',
+      30000,
+    );
+    if (restoredSurface.searchWidth < 120) {
+      fail(`chats search field is too narrow after PIN unlock: ${JSON.stringify(restoredSurface)}`);
+    }
+    log(`PIN unlock restored the interactive chats surface: ${JSON.stringify(restoredSurface)}`);
     const lockStillVisible = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       visibleTestIdExpression('pin-lock-screen'),
