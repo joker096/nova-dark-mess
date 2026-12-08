@@ -398,7 +398,6 @@ features/chat/
     SendButton.tsx            // mic ↔ send + send options
     SendOptionsMenu.tsx       // silent / schedule / view-once
     ContextBar.tsx            // reply / edit / forward
-    SmartReplies.tsx
     VoiceRecorder.tsx
   ChatList/
     ChatListItem.tsx  ChatFilters.tsx  StoriesRow.tsx  SearchPanel.tsx
