@@ -296,6 +296,23 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(list.className).not.toContain('scrollbar-x');
   });
 
+  it('renders story previews as circular avatars instead of rectangular cards', () => {
+    renderChats();
+    const addStory = screen.getByTestId('add-story-button');
+    expect(addStory.querySelector('span')?.className).toContain('rounded-full');
+
+    const storyItems = screen.getAllByTestId('story-item');
+    expect(storyItems.length).toBeGreaterThan(0);
+    storyItems.forEach((item) => {
+      const avatar = item.querySelector('span');
+      expect(avatar?.className).toContain('rounded-full');
+      expect(avatar?.className).toContain('h-14');
+      expect(avatar?.className).toContain('w-14');
+      expect(item.className).not.toContain('h-[116px]');
+      expect(item.className).not.toContain('w-[84px]');
+    });
+  });
+
   it('folder tabs use no-scrollbar (no visible slider)', () => {
     renderChats();
     const list = screen.getByTestId('folder-tabs');
