@@ -100,7 +100,7 @@ export const NovaSearchField = forwardRef<HTMLInputElement, NovaSearchFieldProps
                 type="button"
                 disabled={isDisabled}
                 onClick={handleClear}
-                className="flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-[background,color,transform] duration-150 hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
+                className="flex h-12 w-12 min-h-12 min-w-12 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-[background,color,transform] duration-150 hover:bg-[var(--nova-overlay-medium)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--nova-accent-color)] active:scale-95"
                 aria-label={clearLabel}
                 title={clearLabel}
               >
