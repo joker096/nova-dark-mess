@@ -1,15 +1,15 @@
 :root {
   /* Brand colors */
-  --color-primary: #0087fd;
+  --color-primary: #326c70;
   --color-accent: #326c70;
-  --color-info: #339ffd;
-  --color-info-dark: #000e19;
+  --color-info: #4f8580;
+  --color-info-dark: #244e58;
 
   /* Text colors */
   --text-strong: #171717;
   --text-soft: #a3a3a3;
   --text-control-primary: #404040;
-  --text-control-secondary: #a99ba2;
+  --text-control-secondary: #647b78;
 
   /* Surface colors */
   --bg-white: #ffffff;
@@ -21,7 +21,7 @@
 
   /* Semantic role aliases (section 12) */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #d6f0ff;
+  --c-primary-soft: #dcebe7;
   --c-on-primary: #ffffff;
 
   --bg-card: var(--bg-white);
@@ -33,25 +33,25 @@
   --text-control: var(--text-control-primary);
 
   --border-divider: var(--stroke-soft);
-  --c-forward: #ff6b35;
+  --c-forward: #b77a4b;
   --c-online: #34c759;
   --c-badge: var(--c-primary);
   --c-badge-muted: #8c8c8c;
   --c-bubble-own: var(--color-info);
   --c-danger: #ff3b30;
 
-  /* Sender name palette (8 colors) */
-  --c-name-1: #9b6bd1;
-  --c-name-2: #ff6b35;
+  /* Sender name palette: distinct mineral, sea, copper and neutral hues. */
+  --c-name-1: #547d91;
+  --c-name-2: #b77a4b;
   --c-name-3: #34c759;
   --c-name-4: #00c7be;
   --c-name-5: #ff9500;
   --c-name-6: #b77a4b;
-  --c-name-7: #5856d6;
-  --c-name-8: #af52de;
+  --c-name-7: #416c86;
+  --c-name-8: #6b8794;
 
   /* Icon colors for settings rows */
-  --c-icon-1: #0087fd;
+  --c-icon-1: #326c70;
   --c-icon-2: #34c759;
   --c-icon-3: #ff9500;
   --c-icon-4: #00c7be;
@@ -108,7 +108,7 @@
 
   --accent:         var(--nova-accent-color);
   --accent-hover:   var(--nova-accent-color);
-  --accent-soft:    #d6f0ff;
+  --accent-soft:    #dcebe7;
   --danger:         #ff3b30;
   --danger-soft:    #ffe6e6;
   --success:        #55c69a;
@@ -128,10 +128,10 @@
   /* Chat theme colors (light theme) */
   --chat-theme-default-from: #244e58;
   --chat-theme-default-to: #4f8580;
-  --chat-theme-sapphire-from: #1e3a8a;
-  --chat-theme-sapphire-to: #3b82f6;
-  --chat-theme-amethyst-from: #4c1d95;
-  --chat-theme-amethyst-to: #8b5cf6;
+  --chat-theme-sapphire-from: #345b70;
+  --chat-theme-sapphire-to: #668da0;
+  --chat-theme-amethyst-from: #3a535d;
+  --chat-theme-amethyst-to: #78969a;
   --chat-theme-emerald-from: #064e3b;
   --chat-theme-emerald-to: #10b981;
 }
@@ -150,46 +150,46 @@
   --text-control-secondary: #8c8c8c;
 
   /* Surface colors */
-  --bg-white: #151217;
-  --bg-weak: #19151b;
-  --bg-soft: #211a22;
+  --bg-white: #111b20;
+  --bg-weak: #19282d;
+  --bg-soft: #23373c;
   --bg-screen: #0b0a0e;
   --stroke-soft: rgba(155, 190, 183, 0.16);
   --static-black: #171717;
 
   /* Semantic role aliases */
   --c-primary: var(--color-primary);
-  --c-primary-soft: #4b1d31;
+  --c-primary-soft: #dcebe7;
   --c-on-primary: #171717;
 
   --bg-card: var(--bg-white);
   --bg-field: var(--bg-soft);
-  --bg-quote: #211820;
+  --bg-quote: #1c2b30;
 
   --text-primary: var(--text-strong);
   --text-secondary: var(--text-soft);
   --text-control: var(--text-control-primary);
 
   --border-divider: var(--stroke-soft);
-  --c-forward: #ff6b35;
+  --c-forward: #b77a4b;
   --c-online: #34c759;
   --c-badge: var(--c-primary);
   --c-badge-muted: #5c5c5c;
   --c-bubble-own: var(--color-info);
   --c-danger: #ff453a;
 
-  /* Sender name palette (8 colors) - adjusted for dark */
-  --c-name-1: #bf8fff;
+  /* Sender name palette: tuned for dark surfaces without violet/pink casts. */
+  --c-name-1: #8fb9b2;
   --c-name-2: #ff9f6a;
   --c-name-3: #6aff9e;
   --c-name-4: #6afff5;
   --c-name-5: #ffcc6a;
   --c-name-6: #e0a46b;
-  --c-name-7: #a2a0ff;
-  --c-name-8: #d48aff;
+  --c-name-7: #8aa9b7;
+  --c-name-8: #b6a080;
 
   /* Icon colors for settings rows */
-  --c-icon-1: #339ffd;
+  --c-icon-1: #4f8580;
   --c-icon-2: #34c759;
   --c-icon-3: #ff9500;
   --c-icon-4: #00c7be;
@@ -219,7 +219,7 @@
 
   --accent:         var(--nova-accent-color);
   --accent-hover:   var(--nova-accent-color);
-  --accent-soft:    #1d393d;
+  --accent-soft:    #244e58;
   --danger:         #ff453a;
   --danger-soft:    #3b1824;
   --success:        #34c759;
@@ -241,8 +241,8 @@
   --chat-theme-default-to: #4f8580;
   --chat-theme-sapphire-from: #1d2338;
   --chat-theme-sapphire-to: #455a82;
-  --chat-theme-amethyst-from: #39172d;
-  --chat-theme-amethyst-to: #8a3d61;
+  --chat-theme-amethyst-from: #273b43;
+  --chat-theme-amethyst-to: #66878a;
   --chat-theme-emerald-from: #12372f;
   --chat-theme-emerald-to: #347b64;
 }
