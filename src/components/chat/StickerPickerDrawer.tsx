@@ -703,7 +703,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                           emojiClassName={`${compact ? 'text-2xl' : 'text-3xl'} ${locked ? 'grayscale opacity-30' : ''}`}
                         />
                         {(sticker.animated || pack.animated) && !locked && !compact && (
-                          <span className="absolute top-7 right-1 flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300 text-[7px] font-bold tracking-wider">
+                          <span className="absolute top-7 right-1 flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-[var(--nova-accent-color)]/15 text-[var(--nova-accent-text)] text-[7px] font-bold tracking-wider">
                             <Film className="w-2 h-2" />
                             ANIM
                           </span>
