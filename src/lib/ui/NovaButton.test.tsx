@@ -16,50 +16,50 @@ describe('NovaButton', () => {
     expect(btn).toBeInTheDocument();
     expect(btn).toHaveTextContent('Click me');
     expect(btn).toHaveAttribute('type', 'button');
-    expect(btn.className).toContain('w-10 h-10');
-    expect(btn.className).toContain('bg-white/5');
-    expect(btn.className).toContain('text-white/70');
+    expect(btn.className).toContain('min-h-11 min-w-11');
+    expect(btn.className).toContain('bg-[var(--bg-surface-2)]');
+    expect(btn.className).toContain('text-[var(--text-secondary)]');
   });
 
   it('applies accent variant styles', () => {
     render(<NovaButton variant="accent" onClick={vi.fn()}>Accent</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]');
-    expect(btn.className).toContain('text-[#ffffff]');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color)]');
+    expect(btn.className).toContain('text-[var(--text-on-accent)]');
   });
 
   it('applies accent-ghost variant styles', () => {
     render(<NovaButton variant="accent-ghost" onClick={vi.fn()}>GhostAccent</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-[var(--nova-accent-color,#ff4e18)]/20');
-    expect(btn.className).toContain('text-[var(--nova-accent-color,#ff4e18)]');
+    expect(btn.className).toContain('bg-[var(--nova-accent-color)]/10');
+    expect(btn.className).toContain('text-[var(--nova-accent-color)]');
   });
 
   it('applies danger variant styles', () => {
     render(<NovaButton variant="danger" onClick={vi.fn()}>Danger</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('bg-red-500/20');
-    expect(btn.className).toContain('text-red-400');
+    expect(btn.className).toContain('bg-[var(--danger-soft)]');
+    expect(btn.className).toContain('text-[var(--danger)]');
   });
 
   it('applies sm size', () => {
     render(<NovaButton size="sm" onClick={vi.fn()}>Small</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('w-10 h-10');
-    expect(btn.className).toContain('min-w-[44px]');
+    expect(btn.className).toContain('min-h-11 min-w-11');
+    expect(btn.className).toContain('min-w-11');
   });
 
   it('applies md size', () => {
     render(<NovaButton size="md" onClick={vi.fn()}>Medium</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('w-10 h-10');
-    expect(btn.className).toContain('px-4 py-2');
+    expect(btn.className).toContain('min-h-11 min-w-11');
+    expect(btn.className).toContain('px-4 py-2.5');
   });
 
   it('applies lg size', () => {
     render(<NovaButton size="lg" onClick={vi.fn()}>Large</NovaButton>);
     const btn = screen.getByRole('button');
-    expect(btn.className).toContain('w-12 h-12');
+    expect(btn.className).toContain('min-h-[52px] min-w-[52px]');
     expect(btn.className).toContain('min-w-[52px]');
   });
 
@@ -100,7 +100,7 @@ describe('NovaButton', () => {
     render(<NovaButton disabled onClick={vi.fn()}>Disabled</NovaButton>);
     const btn = screen.getByRole('button');
     expect(btn).toBeDisabled();
-    expect(btn.className).toContain('disabled:opacity-50');
+    expect(btn.className).toContain('disabled:opacity-45');
     expect(btn).toHaveAttribute('aria-disabled', 'true');
   });
 });
