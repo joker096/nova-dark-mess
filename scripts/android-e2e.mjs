@@ -1256,7 +1256,7 @@ async function main() {
     const statusBarFrame = statusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!statusBarFrame) {
       const statusBarDiagnostics = windowLines.filter((line) => line.includes('statusBars')).slice(0, 6);
-      fail(\`could not determine Android status-bar inset from WindowManager: \${JSON.stringify(statusBarDiagnostics)}\`);
+      fail('could not determine Android status-bar inset from WindowManager: ' + JSON.stringify(statusBarDiagnostics));
     }
     const topInsetPx = Number(statusBarFrame[1]);
     const nativeTapX = Math.round(searchTarget.x * inputScale);
