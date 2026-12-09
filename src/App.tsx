@@ -168,6 +168,7 @@ export default function App() {
     let relay: MeshRelay | null = null;
     let transportManager: TransportManager | null = null;
     let unsubscribeCallInvite: (() => void) | null = null;
+    let unsubscribePrivacyPrefs: (() => void) | null = null;
     const start = async () => {
       const [signalingModule, signalingConfig, identityCrypto, aesCrypto, relayModule, transportModule, managerModule] = await Promise.all([
         import('./lib/p2p/signaling'),
@@ -352,6 +353,24 @@ export default function App() {
         manager.close();
         return;
       }
+      const handlePrivacyPrefsChanged = (event: Event) => {
+        const detail = (event as CustomEvent<{
+          webrtcRelayOnly: boolean;
+          turnServers: RTCIceServer[];
+        }>).detail;
+        if (!detail || !manager) return;
+        const currentTurnServers = detail.turnServers.length > 0
+          ? detail.turnServers
+          : resolveTurnServers();
+        void manager.updateNetworkOptions({
+          iceServers: currentTurnServers,
+          icePolicy: detail.webrtcRelayOnly ? 'relay-only' : 'direct',
+        });
+      };
+      window.addEventListener('nova:privacy-prefs-changed', handlePrivacyPrefsChanged);
+      unsubscribePrivacyPrefs = () => {
+        window.removeEventListener('nova:privacy-prefs-changed', handlePrivacyPrefsChanged);
+      };
       setP2PManager(manager);
     };
     void start().catch((error) => {
@@ -366,6 +385,7 @@ export default function App() {
       manager?.close();
       void transportManager?.disconnect();
       unsubscribeCallInvite();
+      unsubscribePrivacyPrefs?.();
       signaling?.close();
       setCallSignaling(null);
       relay?.close();
