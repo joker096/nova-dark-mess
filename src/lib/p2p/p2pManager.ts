@@ -27,6 +27,8 @@ export interface P2PStorage {
   savePreKeyStore(owner: string, store: unknown): Promise<void>;
   loadSession<T>(chatId: string): Promise<T | null>;
   saveSession(chatId: string, session: unknown): Promise<void>;
+  loadPendingPayloads?(peerFingerprint: string): Promise<RatchetMessagePayload[] | null>;
+  savePendingPayloads?(peerFingerprint: string, payloads: RatchetMessagePayload[]): Promise<void>;
 }
 
 export interface PreKeyStoreState {
@@ -72,6 +74,8 @@ interface PeerRecord {
   channel: P2PMessengerChannel | null;
   pendingPayloads: RatchetMessagePayload[];
   flushingPendingPayloads: boolean;
+  pendingPayloadsLoaded: boolean;
+  pendingPayloadsLoad: Promise<void> | null;
   pendingX3dhHeader: RatchetMessagePayload['x3dh'] | null;
   preKeyRequestSent: boolean;
   preKeyRequestSentAt: number;
@@ -229,6 +233,8 @@ export class P2PManager {
         channel: null,
         pendingPayloads: [],
         flushingPendingPayloads: false,
+        pendingPayloadsLoaded: false,
+        pendingPayloadsLoad: null,
         pendingX3dhHeader: null,
         preKeyRequestSent: false,
         preKeyRequestSentAt: 0,
@@ -294,6 +300,7 @@ export class P2PManager {
     if (bundle && !this.registerPeerBundle(peerFingerprint, bundle)) return;
 
     const peer = this.getPeer(peerFingerprint);
+    await this.ensurePendingPayloadsLoaded(peer);
     if (peer.channel) return;
 
     const channel = new P2PMessengerChannel(
@@ -556,6 +563,7 @@ export class P2PManager {
   public async sendMessage(peerFingerprint: string, plaintext: string): Promise<boolean> {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
+    await this.ensurePendingPayloadsLoaded(peer);
 
     if (!(await this.loadSession(peer)) && !peer.bundle) {
       await this.requestPreKeyBundle(peerFingerprint);
@@ -577,6 +585,32 @@ export class P2PManager {
     return this.dispatchPayload(peer, payload);
   }
 
+  private pendingPayloadStorageKey(peer: PeerRecord): string {
+    return `p2p_pending:${this.identity.fingerprint}:${peer.fingerprint}`;
+  }
+
+  private async ensurePendingPayloadsLoaded(peer: PeerRecord): Promise<void> {
+    if (peer.pendingPayloadsLoaded) return;
+    if (peer.pendingPayloadsLoad) return peer.pendingPayloadsLoad;
+
+    peer.pendingPayloadsLoad = (async () => {
+      const saved = await this.storage?.loadPendingPayloads?.(this.pendingPayloadStorageKey(peer));
+      if (Array.isArray(saved)) peer.pendingPayloads = saved;
+      peer.pendingPayloadsLoaded = true;
+    })().finally(() => {
+      peer.pendingPayloadsLoad = null;
+    });
+    await peer.pendingPayloadsLoad;
+  }
+
+  private async persistPendingPayloads(peer: PeerRecord): Promise<void> {
+    if (!this.storage?.savePendingPayloads) return;
+    await this.storage.savePendingPayloads(
+      this.pendingPayloadStorageKey(peer),
+      peer.pendingPayloads,
+    );
+  }
+
   private async dispatchPayload(
     peer: PeerRecord,
     payload: RatchetMessagePayload,
@@ -586,6 +620,7 @@ export class P2PManager {
     // newer messages join the same queue instead of overtaking it.
     if (enqueueOnFailure && (peer.flushingPendingPayloads || peer.pendingPayloads.length > 0)) {
       peer.pendingPayloads.push(payload);
+      await this.persistPendingPayloads(peer);
       if (!peer.flushingPendingPayloads && peer.channel?.currentState.status === 'connected') {
         void this.flushPending(peer);
       }
@@ -617,11 +652,15 @@ export class P2PManager {
       }
     }
 
-    if (enqueueOnFailure) peer.pendingPayloads.push(payload);
+    if (enqueueOnFailure) {
+      peer.pendingPayloads.push(payload);
+      await this.persistPendingPayloads(peer);
+    }
     return false;
   }
 
   private async flushPending(peer: PeerRecord): Promise<void> {
+    await this.ensurePendingPayloadsLoaded(peer);
     if (peer.flushingPendingPayloads || peer.pendingPayloads.length === 0) return;
     peer.flushingPendingPayloads = true;
     try {
@@ -630,7 +669,10 @@ export class P2PManager {
       while (peer.pendingPayloads.length > 0) {
         const payload = peer.pendingPayloads[0];
         if (!(await this.dispatchPayload(peer, payload, false))) return;
-        if (peer.pendingPayloads[0] === payload) peer.pendingPayloads.shift();
+        if (peer.pendingPayloads[0] === payload) {
+          peer.pendingPayloads.shift();
+          await this.persistPendingPayloads(peer);
+        }
       }
     } finally {
       peer.flushingPendingPayloads = false;
