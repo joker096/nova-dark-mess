@@ -112,6 +112,24 @@ describe('TransportManager', () => {
     expect(tm.getStatus().status).toBe('connected');
   });
 
+  it('sends through the replacement backend when the current backend becomes unavailable', async () => {
+    const webrtc = createMockBackend('webrtc', { priority: 1 });
+    const websocket = createMockBackend('websocket', { priority: 2 });
+    const originalSend = vi.spyOn(webrtc, 'send');
+    const fallbackSend = vi.spyOn(websocket, 'send');
+    const tm = new TransportManager({ backends: [webrtc, websocket] });
+
+    await tm.connect();
+    webrtc.isAvailable = false;
+    const payload = new Uint8Array([4, 5, 6]);
+
+    await tm.send(payload);
+
+    expect(tm.getStatus().current).toBe('websocket');
+    expect(originalSend).not.toHaveBeenCalled();
+    expect(fallbackSend).toHaveBeenCalledWith(payload);
+  });
+
   it('fails over to next backend when current fails', async () => {
     const webrtc = createMockBackend('webrtc', {
       priority: 1,
