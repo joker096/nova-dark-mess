@@ -591,7 +591,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         rememberSession(chatId, updatedState);
         return { encryptedPayload: payload, plaintext: text };
       }),
-    [identity, rememberSession, runSerialized]
+    [identity, p2pManager, peerFingerprintsByChat, rememberSession, runSerialized]
   );
 
   const decryptIncomingMessage = useCallback(
