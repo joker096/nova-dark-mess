@@ -19,7 +19,6 @@ import {
   MapPin,
   Megaphone,
   UserRound,
-  Gem,
   Archive,
   Cloud,
   UserPlus,
@@ -75,7 +74,6 @@ interface ChatsScreenProps {
   onOpenCalls?: () => void;
   onOpenProfile?: () => void;
   onOpenSettings?: () => void;
-  onOpenPremium?: () => void;
   onOpenAnonymous?: () => void;
   onOpenFolders?: () => void;
   activeChatId?: string;
@@ -146,7 +144,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
 
     onOpenProfile,
     onOpenSettings,
-    onOpenPremium,
     onOpenAnonymous,
     onOpenFolders,
     activeChatId,
@@ -824,16 +821,6 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
             <Plus className="w-[18px] h-[18px]" />
           </button>
 
-          <button
-            onClick={onOpenPremium}
-            className="group relative h-11 w-11 min-h-11 min-w-11 rounded-full border border-amber-300/45 bg-gradient-to-br from-amber-300/20 via-yellow-500/10 to-orange-500/20 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.16)] transition-all duration-200 hover:border-amber-200/80 hover:shadow-[0_0_20px_rgba(245,158,11,0.28)] active:scale-95 flex items-center justify-center"
-            aria-label={t('premium.title')}
-            title={t('premium.title')}
-            data-testid="open-premium"
-          >
-            <Gem className="h-[18px] w-[18px] drop-shadow-[0_1px_4px_rgba(251,191,36,0.45)] transition-transform duration-200 group-hover:scale-110" strokeWidth={1.8} />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-[3px] rounded-full border border-amber-200/15" />
-          </button>
         </div>
 
         {/* Bulk selection remains available in the list context menu; keep its state and actions local. */}
