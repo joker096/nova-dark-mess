@@ -21,6 +21,7 @@ on:
       - 'scripts/copy-android-bundle.mjs'
       - 'scripts/bump-android-version.mjs'
       - '.github/workflows/android.yml'
+      - '.github/workflows/android-production-release.yml'
       - '.github/workflows/ci.yml'
       - 'docs/google-play-listing.md'
       - 'docs/deploy-aab.md'
