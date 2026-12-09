@@ -40,16 +40,6 @@ jobs:
             const sha = context.payload.workflow_run.head_sha;
             const branch = context.payload.workflow_run.head_branch;
 
-            const sourceCommit = await github.rest.repos.getCommit({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: sha,
-            });
-            if (sourceCommit.data.commit.message.startsWith('chore(release): record Android version v')) {
-              core.notice('Release version bookkeeping commit: no new app release is created.');
-              return;
-            }
-
             if (branch !== 'main') {
               core.notice('Production release skipped: triggering workflow is not on main.');
               return;
@@ -132,8 +122,18 @@ jobs:
               core.setFailed('Cannot derive the next semantic version from package.json.');
               return;
             }
-            parts[2] += 1;
-            const version = parts.join('.');
+
+            // The workflow run number is monotonic across all gate executions.
+            // Fold it into semver patch/minor fields so every automatic upload
+            // gets a higher Tauri-derived Android versionCode without pushing
+            // release bookkeeping commits to main.
+            const releaseSequence = context.runNumber;
+            const patchTotal = parts[2] + releaseSequence;
+            const minorTotal = parts[1] + Math.floor(patchTotal / 1000);
+            const major = parts[0] + Math.floor(minorTotal / 1000);
+            const minor = minorTotal % 1000;
+            const patch = patchTotal % 1000;
+            const version = `${major}.${minor}.${patch}`;
 
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner,
