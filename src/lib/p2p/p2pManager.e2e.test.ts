@@ -1,7 +1,8 @@
 /// <reference types="vitest/globals" />
 
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { P2PManager, type P2PStorage } from './p2pManager';
+import type { RatchetMessagePayload } from '../crypto/ratchet';
 import { createAnonymousIdentity } from '../crypto/identity';
 import {
   createSignalingBus,
@@ -80,9 +81,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
         persistence.sessions.set(key, structuredClone(value));
       },
       async loadPendingPayloads(key: string) {
-        return (persistence.sessions.get(key) as any[] | undefined) ?? null;
+        return (persistence.sessions.get(key) as RatchetMessagePayload[] | undefined) ?? null;
       },
-      async savePendingPayloads(key: string, payloads: any[]) {
+      async savePendingPayloads(key: string, payloads: RatchetMessagePayload[]) {
         if (payloads.length === 0) persistence.sessions.delete(key);
         else persistence.sessions.set(key, structuredClone(payloads));
       },
@@ -165,14 +166,14 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       .mockRejectedValueOnce(new Error('network still unavailable'))
       .mockRejectedValueOnce(new Error('network dropped during retry'));
     const errors: Error[] = [];
-    const persistedPending = new Map<string, any[]>();
+    const persistedPending = new Map<string, RatchetMessagePayload[]>();
     const retryStorage: P2PStorage = {
       async loadPreKeyStore<T>(owner: string) { return null; },
       async savePreKeyStore() { /* no-op test key store */ },
       async loadSession<T>() { return null; },
       async saveSession() { /* no-op test session store */ },
       async loadPendingPayloads(key: string) { return persistedPending.get(key) ?? null; },
-      async savePendingPayloads(key: string, payloads: any[]) {
+      async savePendingPayloads(key: string, payloads: RatchetMessagePayload[]) {
         if (payloads.length === 0) persistedPending.delete(key);
         else persistedPending.set(key, structuredClone(payloads));
       },
