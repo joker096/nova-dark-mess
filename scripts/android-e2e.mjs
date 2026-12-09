@@ -1244,10 +1244,15 @@ async function main() {
     // Activity process restart, which makes adb input text silently disappear.
     // Convert the WebView CSS coordinates back to physical display pixels.
     const inputScale = originalDisplay.density / 160;
+    const displayHeightDp = Number(originalDisplay.size.split('x')[1]) / inputScale;
+    const webViewHeight = await cdpEvaluate(targets.webSocketDebuggerUrl, 'window.innerHeight');
+    // CDP coordinates are WebView-relative; adb input coordinates are
+    // display-relative. Account for the top system inset before tapping.
+    const topInsetPx = Math.round(Math.max(0, displayHeightDp - webViewHeight) * inputScale);
     const nativeTapX = Math.round(searchTarget.x * inputScale);
-    const nativeTapY = Math.round(searchTarget.y * inputScale);
+    const nativeTapY = Math.round(searchTarget.y * inputScale) + topInsetPx;
     adb(['shell', 'input', 'tap', String(nativeTapX), String(nativeTapY)]);
-    log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${nativeTapY} (density scale ${inputScale})`);
+    log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${nativeTapY} (density scale ${inputScale}, top inset ${topInsetPx}px)`);
     const searchFocused = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1281,7 +1286,7 @@ async function main() {
       );
       fail(`search field did not receive touch focus after PIN unlock: ${JSON.stringify(focusDiagnostic)}`);
     }
-    log('Android WebView touchStart/touchEnd focused the search field after PIN unlock');
+    log('native Android touch focused the search field after PIN unlock');
     adb(['shell', 'input', 'text', 'android']);
     try {
       await waitFor(
