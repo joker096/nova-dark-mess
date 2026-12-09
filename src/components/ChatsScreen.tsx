@@ -316,6 +316,7 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
   };
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [searchFilter, setSearchFilter] = useState<'all' | 'chats' | 'messages'>('all');
   const [storyViewerIndex, setStoryViewerIndex] = useState<number | null>(null);
   const [isStoryComposerOpen, setIsStoryComposerOpen] = useState(false);
@@ -895,7 +896,15 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
         </div>
 
       {/* Compact, high-contrast search with a clear focus state and thumb-sized action. */}
-      <div className="shrink-0 min-w-0 px-4 pt-1 pb-2 sm:px-5">
+      <div
+        className="shrink-0 min-w-0 px-4 pt-1 pb-2 sm:px-5"
+        onFocusCapture={() => setIsSearchFocused(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsSearchFocused(false);
+          }
+        }}
+      >
         <div
           data-testid="chats-search-bar"
           className="group flex h-12 min-h-12 min-w-0 items-center gap-2 rounded-[15px] border border-transparent bg-[linear-gradient(var(--bg-surface),var(--bg-surface))_padding-box,linear-gradient(115deg,var(--nova-accent-gradient-from),var(--nova-accent-color)_58%,var(--nova-accent-gradient-to))_border-box] px-2.5 py-0.5 shadow-[0_2px_10px_rgba(16,34,39,0.06)] transition-[box-shadow,filter] duration-200 focus-within:shadow-[0_0_0_1px_color-mix(in_srgb,var(--nova-accent-color)_12%,transparent)] motion-reduce:transition-none"
@@ -947,8 +956,9 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
           )}
         </div>
 
-        {/* Fast query presets stay horizontally scrollable without a visible scrollbar. */}
-        <div className="mt-2 flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
+        {/* Keep presets out of the default viewport; reveal them only during search. */}
+        {(isSearchFocused || isSearching) && (
+          <div className="mt-2 flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain no-scrollbar" ref={quickSearchChipsRef} data-testid="quick-search-chips">
           <span className="sr-only">{t('common.search')}</span>
           {CHAT_SEARCH_CHIPS.map((chip) => (
             <button
@@ -966,7 +976,8 @@ export const ChatsScreen = forwardRef<{ openFolderModal: () => void }, ChatsScre
               {chip}
             </button>
           ))}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* CONDITIONAL BODY: SEARCH RESULTS OR NORMAL FOLDER/STORIES VIEW */}
