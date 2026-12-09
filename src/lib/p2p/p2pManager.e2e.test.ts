@@ -59,6 +59,58 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(bobInbox[0]).toBe('hello, real p2p');
   });
 
+  it('awaits transport delivery and retains the ordered queue across failures', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const send = vi.fn()
+      .mockRejectedValueOnce(new Error('network unavailable'))
+      .mockRejectedValueOnce(new Error('network still unavailable'));
+    const errors: Error[] = [];
+    const relay = {
+      onDeliver: () => undefined,
+      send: () => false,
+      close: () => undefined,
+    };
+    const manager = new P2PManager({
+      identity: alice,
+      signaling: createSignalingBus().clientFor(alice.fingerprint),
+      relay: relay as any,
+      transportManager: { send } as any,
+      onError: (error) => errors.push(error),
+    });
+    managers.push(manager);
+
+    await manager.initialize();
+    const peerBundleManager = new P2PManager({
+      identity: bob,
+      signaling: createSignalingBus().clientFor(bob.fingerprint),
+    });
+    managers.push(peerBundleManager);
+    manager.registerPeerBundle(bob.fingerprint, await peerBundleManager.getPreKeyBundle());
+
+    expect(await manager.sendMessage(bob.fingerprint, 'first queued message')).toBe(false);
+    expect(await manager.sendMessage(bob.fingerprint, 'second queued message')).toBe(false);
+
+    const internals = manager as any;
+    const peer = internals.peers.get(bob.fingerprint);
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(send).toHaveBeenCalledTimes(1);
+
+    // A failed queue flush must retain the first payload and every later one.
+    await internals.flushPending(peer);
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(send).toHaveBeenCalledTimes(2);
+
+    // A later reconnect drains both in original order.
+    await internals.flushPending(peer);
+    expect(peer.pendingPayloads).toHaveLength(0);
+    expect(send).toHaveBeenCalledTimes(4);
+    expect(errors.map((error) => error.message)).toEqual([
+      'network unavailable',
+      'network still unavailable',
+    ]);
+  });
+
   it('rejects a message to an unknown peer without a bundle', async () => {
     const alice = await createAnonymousIdentity();
     const manager = new P2PManager({ identity: alice, signaling: createSignalingBus().clientFor(alice.fingerprint) });
