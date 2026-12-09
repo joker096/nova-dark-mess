@@ -503,7 +503,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onDone }) =>
       role="dialog"
       aria-modal="true"
       aria-label={t('app.name')}
-      className="fixed inset-0 z-[100] bg-[#0b0c10] text-white flex flex-col overflow-y-auto no-scrollbar"
+      className="fixed inset-0 z-[100] bg-[#0b0c10] text-white flex flex-col overflow-y-auto no-scrollbar safe-area-screen"
       data-testid="onboarding-wizard"
       data-theme-preserve="dark"
     >
