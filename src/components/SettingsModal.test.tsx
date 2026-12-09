@@ -196,16 +196,16 @@ describe('SettingsModal', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('routes locked premium themes to checkout instead of doing nothing', () => {
+  it('keeps locked premium themes unavailable without opening checkout', () => {
     renderSettings();
     const sapphire = screen.getByRole('button', { name: 'settings.chatColorSapphire' });
 
-    expect(sapphire.hasAttribute('disabled')).toBe(false);
+    expect(sapphire.hasAttribute('disabled')).toBe(true);
     expect(sapphire.getAttribute('aria-disabled')).toBe('true');
 
     fireEvent.click(sapphire);
 
-    expect(premiumMock.checkout).toHaveBeenCalledTimes(1);
+    expect(premiumMock.checkout).not.toHaveBeenCalled();
     expect(localStorage.getItem('nova_chat_theme')).toBeNull();
   });
 
@@ -227,10 +227,12 @@ describe('SettingsModal', () => {
     expect(localStorage.getItem('nova_chat_theme')).toBe('default');
   });
 
-  it('calls checkout for the premium upgrade button', () => {
+  it('hides subscription and crypto checkout controls while payments are paused', () => {
     renderSettings();
-    fireEvent.click(screen.getByRole('button', { name: /settings.premiumUpgrade/ }));
-    expect(premiumMock.checkout).toHaveBeenCalledTimes(1);
+
+    expect(screen.queryByRole('button', { name: /settings.premiumUpgrade/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'premium.cryptoTitle' })).toBeNull();
+    expect(premiumMock.checkout).not.toHaveBeenCalled();
   });
 
   it('hides the Premium ads-off notice without a subscription', () => {
