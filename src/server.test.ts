@@ -17,6 +17,8 @@ import { WebSocket, type WebSocketServer } from 'ws';
 import { generateQueueSigningKeyPair, signQueueCommand } from './lib/anon/signing';
 import { createAnonymousIdentity, identityPrivateKeys, signWithIdentity } from './lib/crypto/identity';
 import { presenceIdFor } from './lib/p2p/presence';
+import { bufferToBase64 } from './lib/crypto/aes';
+import { P2PSignalingClient } from './lib/p2p/signaling';
 
 let TMP_ROOT = '';
 let RECEIPTS_DIR = '';
@@ -271,6 +273,52 @@ describe('server: WebRTC signaling', () => {
     const closed = new Promise<number>((resolve) => alice.once('close', (code) => resolve(code)));
     alice.send(JSON.stringify(replayed));
     expect(await closed).toBe(1008);
+  });
+
+  it('routes signed frames from the real P2PSignalingClient through the server', async () => {
+    vi.stubGlobal('WebSocket', WebSocket);
+    const aliceIdentity = await createAnonymousIdentity();
+    const bobIdentity = await createAnonymousIdentity();
+    const createClient = (identity: Awaited<ReturnType<typeof createAnonymousIdentity>>) => {
+      const keys = identityPrivateKeys(identity);
+      return new P2PSignalingClient({
+        url: `${baseUrl.replace(/^http/, 'ws')}/api/signaling`,
+        registerFingerprint: identity.fingerprint,
+        signingPrivateKey: bufferToBase64(keys.ed25519Secret),
+        signingPublicKey: identity.signingPublicKey,
+      });
+    };
+    const alice = createClient(aliceIdentity);
+    const bob = createClient(bobIdentity);
+
+    try {
+      expect(await Promise.all([alice.connect(), bob.connect()])).toEqual([true, true]);
+      const received = new Promise<any>((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('client message not routed')), 2000);
+        const unsubscribe = bob.onMessage((message) => {
+          if (message.type !== 'call_invite') return;
+          clearTimeout(timeout);
+          unsubscribe();
+          resolve(message);
+        });
+      });
+
+      await alice.sendSignal({
+        type: 'call_invite',
+        senderFingerprint: aliceIdentity.fingerprint,
+        targetFingerprint: bobIdentity.fingerprint,
+        payload: { callId: 'client-server-integration', mode: 'voice' },
+      });
+
+      const message = await received;
+      expect(message.payload).toEqual({ callId: 'client-server-integration', mode: 'voice' });
+      expect(message.signature).toBeTruthy();
+      expect(Number.isSafeInteger(message.nonce)).toBe(true);
+    } finally {
+      alice.close();
+      bob.close();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('rejects an unauthenticated attempt to claim another user fingerprint', async () => {
