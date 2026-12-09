@@ -564,6 +564,9 @@ export class P2PManager {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
     await this.ensurePendingPayloadsLoaded(peer);
+    // Retry older encrypted payloads before advancing the ratchet with a new
+    // message. This prevents newer sends from overtaking a persisted backlog.
+    if (peer.pendingPayloads.length > 0) await this.flushPending(peer);
 
     if (!(await this.loadSession(peer)) && !peer.bundle) {
       await this.requestPreKeyBundle(peerFingerprint);
