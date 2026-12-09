@@ -219,6 +219,17 @@ export function savePrivacyPrefs(prefs: PrivacyPrefs): void {
   } catch {
     void 0;
   }
+
+  // Notify the active transport manager in this WebView so stricter ICE
+  // policies take effect immediately, not only after an application restart.
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('nova:privacy-prefs-changed', {
+      detail: {
+        webrtcRelayOnly: prefs.webrtcRelayOnly,
+        turnServers: prefs.turnServers,
+      },
+    }));
+  }
 }
 
 /** ──────────────────────────────────────────────────────────────────────
