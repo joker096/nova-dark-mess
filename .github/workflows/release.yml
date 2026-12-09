@@ -93,10 +93,9 @@ jobs:
     name: 'Build Android (AAB + APK)'
     needs: pre-release-checks
     if: ${{ needs.pre-release-checks.outputs.version != '' && (inputs.platforms == 'all' || inputs.platforms == 'android') }}
-    uses: ./.github/workflows/android.yml
+    uses: ./.github/workflows/android-release.yml
     with:
       version: ${{ needs.pre-release-checks.outputs.version }}
-      channel: 'release'
     secrets: inherit
 
   # =============================================================================
@@ -245,13 +244,13 @@ jobs:
       - name: Download Android artifacts
         uses: actions/download-artifact@v4
         with:
-          name: android-artifacts
+          name: android-release-artifacts
           path: artifacts/android
 
       - name: Download iOS artifacts
         uses: actions/download-artifact@v4
         with:
-          name: ios-artifacts
+          name: ios-release-artifacts
           path: artifacts/ios
 
       - name: Create Release
@@ -316,7 +315,7 @@ jobs:
       - name: Download Android artifacts
         uses: actions/download-artifact@v4
         with:
-          name: android-artifacts
+          name: android-release-artifacts
           path: artifacts/android
 
       - name: Upload to Play Store (Internal Testing)
@@ -338,7 +337,7 @@ jobs:
       - name: Download iOS artifacts
         uses: actions/download-artifact@v4
         with:
-          name: ios-artifacts
+          name: ios-release-artifacts
           path: artifacts/ios
 
       - name: Upload to TestFlight

@@ -1,0 +1,209 @@
+name: Android Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия (например, 1.0.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-secrets:
+    name: Validate Release Secrets
+    runs-on: ubuntu-latest
+    outputs:
+      keystore-base64: ${{ steps.check-secrets.outputs.keystore-base64 }}
+    steps:
+      - name: Check required secrets exist
+        id: check-secrets
+        run: |
+          MISSING=0
+          if [ -z "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "::error::Missing secret: ANDROID_KEYSTORE_BASE64"
+            MISSING=1
+          fi
+          if [ -z "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" ]; then
+            echo "::error::Missing secret: ANDROID_KEYSTORE_PASSWORD"
+            MISSING=1
+          fi
+          if [ -z "${{ secrets.ANDROID_KEY_ALIAS }}" ]; then
+            echo "::error::Missing secret: ANDROID_KEY_ALIAS"
+            MISSING=1
+          fi
+          if [ -z "${{ secrets.ANDROID_KEY_PASSWORD }}" ]; then
+            echo "::error::Missing secret: ANDROID_KEY_PASSWORD"
+            MISSING=1
+          fi
+          if [ $MISSING -eq 1 ]; then
+            echo "::error::One or more required Android release secrets are missing. Add them in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "keystore-base64=present" >> "$GITHUB_OUTPUT"
+          echo "All required Android release secrets are present"
+
+  build-android-release:
+    name: Build Android Release (AAB + APK)
+    needs: validate-secrets
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (tsc)
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test -- --run
+
+      - name: Install Android SDK
+        shell: pwsh
+        run: |
+          $sdkRoot = "$env:LOCALAPPDATA\Android\Sdk"
+          New-Item -ItemType Directory -Force -Path $sdkRoot | Out-Null
+          setx ANDROID_HOME $sdkRoot
+          $env:ANDROID_HOME = $sdkRoot
+
+      - name: Prepare Android upload key
+        shell: pwsh
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP 'android-upload.jks'
+          $bytes = [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64.Trim())
+          [IO.File]::WriteAllBytes($path, $bytes)
+          Write-Host "Decoded upload keystore to $path"
+          if (-not (Test-Path -LiteralPath $path)) {
+            throw "Failed to write keystore to $path"
+          }
+          "ANDROID_KEYSTORE_PATH=$path" >> $env:GITHUB_ENV
+
+      - name: Verify keystore SHA-1 matches Play upload key
+        shell: pwsh
+        run: |
+          $keytoolOut = Join-Path ([IO.Path]::GetTempPath()) "nova-keytool-verify-$PID.txt"
+          cmd /c "keytool -list -v -keystore `"$env:ANDROID_KEYSTORE_PATH`" -storepass $env:ANDROID_KEYSTORE_PASSWORD -alias $env:ANDROID_KEY_ALIAS > `"$keytoolOut`" 2>&1" | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to read keystore. Check password and alias."
+          }
+          $keytoolCheck = Get-Content -LiteralPath $keytoolOut
+          Remove-Item -LiteralPath $keytoolOut -Force -ErrorAction SilentlyContinue
+          $selectedSha1 = (($keytoolCheck | Select-String -Pattern 'SHA1:' | Select-Object -First 1).Line -replace '^.*SHA1:\s*', '').Trim().ToUpperInvariant()
+          $EXPECTED_SHA1 = '2E:FE:1D:D6:10:A7:55:D0:CB:38:52:C4:54:F4:BD:82:7A:EC:65:22'
+          Write-Host "Keystore SHA-1: $selectedSha1"
+          if ($selectedSha1 -ne $EXPECTED_SHA1) {
+            throw "Keystore SHA-1 mismatch! Expected: $EXPECTED_SHA1, Got: $selectedSha1. This is not the Play upload key."
+          }
+          Write-Host "✅ Keystore SHA-1 matches Play upload key" -ForegroundColor Green
+          $selectedSha256 = (($keytoolCheck | Select-String -Pattern 'SHA256:' | Select-Object -First 1).Line -replace '^.*SHA256:\s*', '').Trim().ToUpperInvariant()
+          $EXPECTED_SHA256 = '85:EA:ED:B4:36:0C:81:EA:0B:F1:03:51:1A:9B:3D:AB:0F:27:FD:3A:42:7E:97:B7:C8:B8:90:8A:1F:68:DB:59'
+          Write-Host "Keystore SHA-256: $selectedSha256"
+          if ($selectedSha256 -ne $EXPECTED_SHA256) {
+            throw "Keystore SHA-256 mismatch! Expected: $EXPECTED_SHA256, Got: $selectedSha256"
+          }
+          Write-Host "✅ Keystore SHA-256 matches Play upload key" -ForegroundColor Green
+
+      - name: Build Android Release (AAB/APK)
+        shell: pwsh
+        run: |
+          $version = "${{ github.event.inputs.version }}"
+          if (-not $version) { $version = $GITHUB_REF_NAME -replace '^v','' }
+          .\scripts\deploy-android.ps1 -Version $version -Channel release
+
+      - name: Verify AndroidManifest.xml permissions
+        shell: pwsh
+        run: |
+          $manifest = Get-ChildItem -LiteralPath 'src-tauri\gen\android\app\build\intermediates' -Recurse -Filter 'AndroidManifest.xml' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $manifest) {
+            $manifest = Get-ChildItem -LiteralPath 'src-tauri\gen\android\app\src\main' -Recurse -Filter 'AndroidManifest.xml' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $manifest) {
+            Write-Error "AndroidManifest.xml not found"
+            exit 1
+          }
+          Write-Host "=== AndroidManifest.xml found at $($manifest.FullName) ==="
+          Get-Content -LiteralPath $manifest.FullName
+          Write-Host ""
+          Write-Host "=== Checking required permissions ==="
+          $requiredPerms = @(
+            "android.permission.CAMERA",
+            "android.permission.RECORD_AUDIO",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+            "android.permission.WAKE_LOCK",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.USE_BIOMETRIC",
+            "android.permission.ACCESS_WIFI_STATE",
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            "android.permission.VIBRATE"
+          )
+          $missing = 0
+          foreach ($perm in $requiredPerms) {
+            $content = Get-Content -LiteralPath $manifest.FullName -Raw
+            if ($content -match [regex]::Escape($perm)) {
+              Write-Host "✅ $perm" -ForegroundColor Green
+            } else {
+              Write-Host "❌ MISSING: $perm" -ForegroundColor Red
+              $missing = 1
+            }
+          }
+          if ($missing -eq 1) {
+            Write-Warning "Some required permissions are missing from AndroidManifest.xml"
+          } else {
+            Write-Host "All required permissions present" -ForegroundColor Green
+          }
+
+      - name: Verify AAB signature matches upload key
+        shell: pwsh
+        run: |
+          $aabPath = Get-ChildItem -LiteralPath 'dist\android' -Filter '*.aab' -File | Select-Object -First 1
+          if (-not $aabPath) {
+            throw "AAB not found in dist\android"
+          }
+          Write-Host "Verifying AAB: $($aabPath.FullName)"
+          $certOut = (& keytool -printcert -jarfile $aabPath.FullName) 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to read AAB certificate: $certOut"
+          }
+          $artifactSha256 = (($certOut | Select-String -Pattern 'SHA256:' | Select-Object -First 1).Line -replace '^.*SHA256:\s*', '').Trim().ToUpperInvariant()
+          $EXPECTED_SHA256 = '85:EA:ED:B4:36:0C:81:EA:0B:F1:03:51:1A:9B:3D:AB:0F:27:FD:3A:42:7E:97:B7:C8:B8:90:8A:1F:68:DB:59'
+          Write-Host "AAB SHA-256: $artifactSha256"
+          if ($artifactSha256 -ne $EXPECTED_SHA256) {
+            throw "AAB signed with wrong key! Expected SHA-256: $EXPECTED_SHA256, Got: $artifactSha256"
+          }
+          Write-Host "✅ AAB signature matches Play upload key" -ForegroundColor Green
+          & jarsigner -verify $aabPath.FullName 2>&1 | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            throw "jarsigner verification failed for AAB"
+          }
+          Write-Host "✅ jarsigner verification passed" -ForegroundColor Green
+
+      - name: Upload Android release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-artifacts
+          path: dist/android/*
+          retention-days: 30

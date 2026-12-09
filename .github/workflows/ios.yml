@@ -1,19 +1,57 @@
-name: iOS Build & Deploy
+name: iOS Release Build
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       version:
         description: 'Версия (например, 1.0.1)'
         required: true
-        default: '1.0.0'
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
-  build-ios:
+  validate-secrets:
+    name: Validate iOS Release Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secrets exist
+        run: |
+          MISSING=0
+          if [ -z "${{ secrets.APPLE_ID }}" ]; then
+            echo "::error::Missing secret: APPLE_ID"
+            MISSING=1
+          fi
+          if [ -z "${{ secrets.TEAM_ID }}" ]; then
+            echo "::error::Missing secret: TEAM_ID"
+            MISSING=1
+          fi
+          if [ -z "${{ secrets.PROVISIONING_PROFILE }}" ]; then
+            echo "::error::Missing secret: PROVISIONING_PROFILE"
+            MISSING=1
+          fi
+          if [ -z "${{ secrets.SIGNING_CERTIFICATE }}" ]; then
+            echo "::error::Missing secret: SIGNING_CERTIFICATE"
+            MISSING=1
+          fi
+          if [ $MISSING -eq 1 ]; then
+            echo "::error::One or more required iOS release secrets are missing. Add them in Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "All required iOS release secrets are present"
+
+  build-ios-release:
+    name: Build iOS Release (IPA)
+    needs: validate-secrets
     runs-on: macos-latest
     timeout-minutes: 90
+    env:
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      TEAM_ID: ${{ secrets.TEAM_ID }}
+      PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
+      SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+      CERTIFICATE_PASSWORD: ${{ secrets.CERTIFICATE_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,48 +71,53 @@ jobs:
       - name: Run tests
         run: npm test -- --run
 
+      - name: Check Xcode version (16+ required for 16 KB memory pages)
+        run: |
+          xcodeVersion=$(xcodebuild -version | head -1)
+          echo "$xcodeVersion"
+          if [[ ! "$xcodeVersion" =~ Xcode[[:space:]]([0-9]+) ]]; then
+            echo "::error::Не удалось определить версию Xcode."
+            exit 1
+          fi
+          major=${BASH_REMATCH[1]}
+          if [ "$major" -lt 16 ]; then
+            echo "::error::Требуется Xcode 16+ для поддержки 16 КБ страниц памяти (App Store Connect). Текущий: $xcodeVersion"
+            exit 1
+          fi
+
       - name: Install CocoaPods
         run: |
           brew install cocoapods || true
           pod setup --silent || true
 
-      - name: Check Xcode version (16+ required for 16 KB memory pages)
-        run: |
-          $xcodeVersion = xcodebuild -version | Select-Object -First 1
-          Write-Host $xcodeVersion
-          if ($xcodeVersion -notmatch 'Xcode\s+(\d+)') {
-            Write-Error "Не удалось определить версию Xcode."
-            exit 1
-          }
-          $major = [int]$matches[1]
-          if ($major -lt 16) {
-            Write-Error "Требуется Xcode 16+ для поддержки 16 КБ страниц памяти (App Store Connect). Текущий: $xcodeVersion"
-            exit 1
-          }
-
-      - name: Build iOS (IPA)
+      - name: Build iOS Release (IPA)
         shell: pwsh
-        env:
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          TEAM_ID: ${{ secrets.TEAM_ID }}
-          PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
-          SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
         run: |
           $version = "${{ github.event.inputs.version }}"
           if (-not $version) { $version = $GITHUB_REF_NAME -replace '^v','' }
           $splat = @{
             Version = $version
-            Channel = 'release'
             AppleId = $env:APPLE_ID
             TeamId = $env:TEAM_ID
             ProvisioningProfile = $env:PROVISIONING_PROFILE
             SigningCertificate = $env:SIGNING_CERTIFICATE
+            CertificatePassword = $env:CERTIFICATE_PASSWORD
           }
           .\scripts\deploy-ios.ps1 @splat
 
-      - name: Upload iOS artifacts
+      - name: Verify IPA exists
+        run: |
+          IPA_PATH=$(find dist/ios -name '*.ipa' | head -n 1)
+          if [ -z "$IPA_PATH" ]; then
+            echo "::error::IPA not found in dist/ios"
+            exit 1
+          fi
+          echo "IPA found: $IPA_PATH"
+          echo "IPA_SIZE=$(stat -f%z "$IPA_PATH")" >> "$GITHUB_ENV"
+
+      - name: Upload iOS release artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ios-artifacts
+          name: ios-release-artifacts
           path: dist/ios/*
           retention-days: 30

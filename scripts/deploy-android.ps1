@@ -40,8 +40,8 @@ $ARTIFACTS = Join-Path $ROOT 'dist\android'
 
 # Google Play upload key (alias `messandanger`). This is the ONLY keystore in
 # the project: Play ties every future upload to this SHA-1.
-$EXPECTED_UPLOAD_SHA1 = '5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4'
-$EXPECTED_UPLOAD_SHA256 = '13:36:84:83:A8:79:06:AD:1A:61:97:86:91:03:9A:BA:DE:F0:70:E7:1C:9B:52:8E:E4:73:A2:73:A3:9F:86:3D'
+$EXPECTED_UPLOAD_SHA1 = '2E:FE:1D:D6:10:A7:55:D0:CB:38:52:C4:54:F4:BD:82:7A:EC:65:22'
+$EXPECTED_UPLOAD_SHA256 = '85:EA:ED:B4:36:0C:81:EA:0B:F1:03:51:1A:9B:3D:AB:0F:27:FD:3A:42:7E:97:B7:C8:B8:90:8A:1F:68:DB:59'
 $EXPECTED_UPLOAD_ALIAS = 'messandanger'
 
 $keystoreProps = @{}
