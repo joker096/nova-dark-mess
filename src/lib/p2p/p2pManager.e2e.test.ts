@@ -162,7 +162,8 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     const bob = await createAnonymousIdentity();
     const send = vi.fn()
       .mockRejectedValueOnce(new Error('network unavailable'))
-      .mockRejectedValueOnce(new Error('network still unavailable'));
+      .mockRejectedValueOnce(new Error('network still unavailable'))
+      .mockRejectedValueOnce(new Error('network dropped during retry'));
     const errors: Error[] = [];
     const persistedPending = new Map<string, any[]>();
     const retryStorage: P2PStorage = {
@@ -206,20 +207,17 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     const peer = internals.peers.get(bob.fingerprint);
     expect(peer.pendingPayloads).toHaveLength(2);
     expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
-    expect(send).toHaveBeenCalledTimes(1);
-
-    // A failed queue flush must retain the first payload and every later one.
-    await internals.flushPending(peer);
-    expect(peer.pendingPayloads).toHaveLength(2);
+    // The second send first tried to drain the previous item, but the transport
+    // still failed. Both original ciphertexts remain in order.
     expect(send).toHaveBeenCalledTimes(2);
 
-    // A later reconnect drains both in original order.
+    // A further failed retry also leaves both items durably queued.
     await internals.flushPending(peer);
-    expect(peer.pendingPayloads).toHaveLength(0);
-    expect(send).toHaveBeenCalledTimes(4);
+    expect(peer.pendingPayloads).toHaveLength(2);
+    expect(send).toHaveBeenCalledTimes(3);
 
-    // A new manager reloads the encrypted pending queue and can drain it after
-    // connectivity returns, without rebuilding the original ratchet payloads.
+    // A fresh manager loads the exact persisted ciphertexts and drains them
+    // after connectivity returns, without rebuilding the ratchet payloads.
     const recoveredSend = vi.fn().mockResolvedValue(undefined);
     const recoveredManager = new P2PManager({
       identity: alice,
@@ -231,18 +229,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     managers.push(recoveredManager);
     await recoveredManager.initialize();
     const recoveredPeer = (recoveredManager as any).getPeer(bob.fingerprint);
-    // Re-seed persisted packets to model an app process that was terminated
-    // while delivery was still unavailable.
-    await retryStorage.savePendingPayloads(
-      `p2p_pending:${alice.fingerprint}:${bob.fingerprint}`,
-      [peer.pendingPayloads[0] ?? { recovered: true }, { recovered: true, seq: 2 }] as any,
-    );
     await (recoveredManager as any).flushPending(recoveredPeer);
     expect(recoveredSend).toHaveBeenCalledTimes(2);
     expect(persistedPending.has(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toBe(false);
     expect(errors.map((error) => error.message)).toEqual([
       'network unavailable',
       'network still unavailable',
+      'network dropped during retry',
     ]);
   });
 
