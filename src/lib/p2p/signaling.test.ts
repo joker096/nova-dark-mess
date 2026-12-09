@@ -84,6 +84,30 @@ describe('P2PSignalingClient signatures', () => {
     expect(received).toHaveLength(0);
   });
 
+  it('rejects unsigned messages when the receiver has an identity key', async () => {
+    const bobKeys = identityPrivateKeys(bob);
+    const sender = new P2PSignalingClient({});
+    const receiver = new P2PSignalingClient({
+      signingPrivateKey: bufferToBase64(bobKeys.ed25519Secret),
+      signingPublicKey: bob.signingPublicKey,
+    });
+
+    const received: unknown[] = [];
+    receiver.onMessage((msg) => received.push(msg));
+
+    await sender.connect();
+    await receiver.connect();
+    await sender.sendSignal({
+      type: 'call_invite',
+      senderFingerprint: alice.fingerprint,
+      targetFingerprint: bob.fingerprint,
+      payload: { callId: 'forged-call', mode: 'voice' },
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(received).toHaveLength(0);
+  });
+
   it('accepts unsigned messages for backward compatibility', async () => {
     const sender = new P2PSignalingClient({});
     const receiver = new P2PSignalingClient({});
