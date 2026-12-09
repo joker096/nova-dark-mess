@@ -40,6 +40,16 @@ jobs:
             const sha = context.payload.workflow_run.head_sha;
             const branch = context.payload.workflow_run.head_branch;
 
+            const sourceCommit = await github.rest.repos.getCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: sha,
+            });
+            if (sourceCommit.data.commit.message.startsWith('chore(release): record Android version v')) {
+              core.notice('Release version bookkeeping commit: no new app release is created.');
+              return;
+            }
+
             if (branch !== 'main') {
               core.notice('Production release skipped: triggering workflow is not on main.');
               return;
