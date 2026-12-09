@@ -22,7 +22,7 @@ interface UseChatSearchResult {
 export function useChatSearch(messages: ChatMessage[]): UseChatSearchResult {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeMatchIndex, setActiveMatchIndex] = useState(0);
+  const [activeMatchIndex, setActiveMatchIndexState] = useState(0);
   const [searchFilterMode, setSearchFilterMode] = useState<ChatSearchFilterMode>('context');
 
   const matchingMessages = useMemo(
@@ -34,10 +34,18 @@ export function useChatSearch(messages: ChatMessage[]): UseChatSearchResult {
   // pointing at a later match. Clamp the stored index as well as its display
   // value so an old selection cannot unexpectedly reappear if results grow.
   useEffect(() => {
-    setActiveMatchIndex((current) => {
-      if (matchingMessages.length === 0) return 0;
-      return Math.min(Math.max(current, 0), matchingMessages.length - 1);
+    setActiveMatchIndexState((current) => {
+      const next = matchingMessages.length === 0
+        ? 0
+        : Math.min(Math.max(current, 0), matchingMessages.length - 1);
+      return current === next ? current : next;
     });
+  }, [matchingMessages.length]);
+
+  const setActiveMatchIndex = useCallback((index: number) => {
+    setActiveMatchIndexState(matchingMessages.length === 0
+      ? 0
+      : Math.min(Math.max(Number.isFinite(index) ? Math.trunc(index) : 0, 0), matchingMessages.length - 1));
   }, [matchingMessages.length]);
 
   const boundedActiveMatchIndex = matchingMessages.length === 0
