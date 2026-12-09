@@ -71,6 +71,7 @@ import { mediaCache } from './lib/media/mediaCache';
 import { clearCache } from './lib/api';
 import type { P2PManager, P2PStorage } from './lib/p2p/p2pManager';
 import type { RatchetMessagePayload } from './lib/crypto/ratchet';
+import { resolveTurnServers } from './lib/p2p/signalingConfig';
 import type { P2PSignalingClient } from './lib/p2p/signaling';
 import type { MeshRelay } from './lib/p2p/relay';
 import type { TransportManager } from './lib/network/TransportManager';
@@ -185,6 +186,10 @@ export default function App() {
       const { MeshRelay } = relayModule;
       const { TransportManager } = transportModule;
       const { P2PManager } = managerModule;
+      const privacyPrefs = loadPrivacyPrefs();
+      const turnServers = privacyPrefs.turnServers.length > 0
+        ? privacyPrefs.turnServers
+        : resolveTurnServers();
       signaling = new P2PSignalingClient({
         url: resolveSignalingUrl(),
         registerFingerprint: identity.fingerprint,
@@ -267,6 +272,8 @@ export default function App() {
         relay,
         transportManager,
         storage: p2pStorage,
+        iceServers: turnServers,
+        icePolicy: privacyPrefs.webrtcRelayOnly ? 'relay-only' : 'direct',
         // B4: every bundle the transport accepts (including a bot's) goes
         // through the key-change journal, so a rotated bot key is recorded the
         // same way a contact's is.
