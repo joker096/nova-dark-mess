@@ -2449,6 +2449,53 @@ app.post('/api/anon/hop', async (req, res) => {
 // to the sockets registered for `targetFingerprint`. SDP and ICE payloads are
 // opaque here; DTLS-SRTP encrypts the media itself. An offline peer is not
 // queued — calls are live, and signaling clients reconnect and retry.
+function signingPublicKeyBytes(value) {
+  if (typeof value !== 'string' || value.length > 128) return null;
+  const bytes = Buffer.from(value, 'base64');
+  if (bytes.length !== 32 || bytes.toString('base64') !== value) return null;
+  return bytes;
+}
+
+function signalingCanonicalBytes(message) {
+  return Buffer.from(JSON.stringify({
+    type: message.type,
+    senderFingerprint: message.senderFingerprint,
+    targetFingerprint: message.targetFingerprint ?? null,
+    payload: message.payload ?? null,
+    nonce: message.nonce ?? null,
+    timestamp: message.timestamp ?? null,
+    signingPublicKey: message.signingPublicKey ?? null,
+  }));
+}
+
+function verifySignalingIdentityProof(message, expectedPublicKey = null) {
+  const publicKeyBytes = signingPublicKeyBytes(message.signingPublicKey);
+  if (!publicKeyBytes || typeof message.signature !== 'string' || message.signature.length > 128) {
+    return false;
+  }
+  if (expectedPublicKey && message.signingPublicKey !== expectedPublicKey) return false;
+
+  const fingerprint = `nova_pk_${crypto.createHash('sha256').update(publicKeyBytes).digest('hex').slice(0, 16)}`;
+  if (fingerprint !== message.senderFingerprint) return false;
+
+  const signature = Buffer.from(message.signature, 'base64');
+  if (signature.length !== 64 || signature.toString('base64') !== message.signature) return false;
+
+  try {
+    const publicKey = crypto.createPublicKey({
+      key: Buffer.concat([
+        Buffer.from('302a300506032b6570032100', 'hex'),
+        publicKeyBytes,
+      ]),
+      format: 'der',
+      type: 'spki',
+    });
+    return crypto.verify(null, signalingCanonicalBytes(message), publicKey, signature);
+  } catch {
+    return false;
+  }
+}
+
 function attachSignaling(httpServer) {
   const wss = new WebSocketServer({
     server: httpServer,
@@ -2502,16 +2549,35 @@ function attachSignaling(httpServer) {
       if (typeof sender !== 'string' || sender.length < 8 || sender.length > 200) return;
 
       if (!ws.novaFingerprint) {
+        // The first frame binds the socket to a cryptographically proven
+        // Ed25519 identity. A bare fingerprint claim would let anyone squat
+        // on another user's signaling address and intercept their SDP/ICE.
+        if (
+          message.type !== 'ping' ||
+          target !== sender ||
+          !verifySignalingIdentityProof(message)
+        ) {
+          ws.close(1008, 'SIGNATURE_REQUIRED');
+          return;
+        }
         ws.novaFingerprint = sender;
+        ws.novaSigningPublicKey = message.signingPublicKey;
         let sockets = peers.get(sender);
         if (!sockets) {
           sockets = new Set();
           peers.set(sender, sockets);
         }
         sockets.add(ws);
-      } else if (ws.novaFingerprint !== sender) {
+        return;
+      }
+
+      if (ws.novaFingerprint !== sender) {
         // A connection may not switch identities mid-stream.
         ws.close(1008, 'FINGERPRINT_MISMATCH');
+        return;
+      }
+      if (!verifySignalingIdentityProof(message, ws.novaSigningPublicKey)) {
+        ws.close(1008, 'INVALID_SIGNATURE');
         return;
       }
 
