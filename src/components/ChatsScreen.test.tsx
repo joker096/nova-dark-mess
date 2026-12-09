@@ -83,17 +83,14 @@ describe('ChatsScreen - mobile bottom navigation (localized)', () => {
     expect(screen.getByRole('button', { name: 'profile.title' })).toBeTruthy();
   });
 
-  it('keeps only new-chat and premium actions in the header with accessible touch targets', () => {
+  it('keeps the chat header focused on starting a conversation while purchases are paused', () => {
     renderChats();
 
     const actions = screen.getByTestId('chats-header-actions');
     const buttons = actions.querySelectorAll('button');
-    expect(buttons).toHaveLength(2);
+    expect(buttons).toHaveLength(1);
     expect(screen.getByTestId('chats-new-chat-button')).toBeTruthy();
-    const premium = screen.getByTestId('open-premium');
-    expect(premium.querySelector('svg')).toHaveClass('lucide-gem');
-    expect(premium.className).toContain('h-11 w-11');
-    expect(premium.className).toContain('min-h-11 min-w-11');
+    expect(screen.queryByTestId('open-premium')).toBeNull();
     expect(screen.queryByRole('button', { name: 'common.contacts' })).toBeNull();
   });
 
@@ -416,7 +413,7 @@ describe('ChatsScreen - one-handed FAB side', () => {
 describe('ChatsScreen - accessible mobile touch targets', () => {
   it('keeps header actions at least 44px and exposes the search keyboard shortcut', () => {
     renderChats();
-    for (const label of ['profile.title', 'chats.newChat', 'premium.title', 'common.select common.chats']) {
+    for (const label of ['profile.title', 'chats.newChat', 'common.select common.chats']) {
       const button = screen.getByRole('button', { name: label });
       expect(button.className).toContain('min-h-11');
       expect(button.className).toContain('min-w-11');
