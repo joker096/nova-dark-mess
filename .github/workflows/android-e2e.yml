@@ -2,6 +2,8 @@ name: Android E2E (emulator)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - '.github/workflows/android-e2e.yml'
