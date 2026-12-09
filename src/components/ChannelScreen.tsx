@@ -175,7 +175,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   onSetDiscussionGroup,
 }) => {
   const { t, language } = useLanguage();
-  const { checkout, canUse } = usePremium();
+  const { canUse } = usePremium();
   const fallbackChannels = useMemo(
     () => (import.meta.env.MODE === 'production' ? [] : [createDefaultChannel()]),
     [],
@@ -866,10 +866,7 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
   };
 
   const handleJumpToMonth = () => {
-    if (!canUse('date_picker')) {
-      checkout();
-      return;
-    }
+    if (!canUse('date_picker')) return;
     setIsMonthPickerOpen((open) => !open);
   };
 
@@ -1288,9 +1285,6 @@ export const ChannelScreen: React.FC<ChannelScreenProps> = ({
                     {monthLabel}
                     {canUse('date_picker') && (
                       <ChevronDown className="h-3 w-3 text-[var(--nova-text-muted)]" />
-                    )}
-                    {!canUse('date_picker') && (
-                      <span className="text-[10px] opacity-70">(Premium)</span>
                     )}
                   </button>
                   <button

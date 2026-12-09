@@ -73,7 +73,6 @@ import {
   type BatteryStatus,
   type PrivacyPrefs,
 } from '../lib/network/privacyMode';
-import { clearPendingPremiumGiftOrder, purchasePremiumGiftCode } from '../lib/premium';
 
 const STORAGE_KEY = 'anon_messenger_state_v1';
 const FAILURES_KEY = 'anon_relay_failures_v1';
@@ -1898,40 +1897,20 @@ export const AnonymousMessengerScreen: React.FC<{
     else setError(sendError ? friendlyError(sendError) : labels.giftDeliveryFailed);
   };
 
-  const giftPremiumToSelectedContact = async () => {
+  const retryPendingPremiumGiftDelivery = async () => {
     if (!selectedContact || selectedContactBlocked || !transport || isBusy) return;
+    const pendingGift = stateRef.current.pendingPremiumGift;
+    if (!pendingGift) return;
+
     setError('');
     setStatus('');
     setIsBusy(true);
     try {
-      const pendingGift = stateRef.current.pendingPremiumGift;
-      if (pendingGift) {
-        if (pendingGift.contactId !== selectedContact.id) {
-          setError(labels.finishGiftFirst);
-          return;
-        }
-        await deliverPremiumGift(pendingGift);
+      if (pendingGift.contactId !== selectedContact.id) {
+        setError(labels.finishGiftFirst);
         return;
       }
-
-      const result = await purchasePremiumGiftCode(selectedContact.id);
-      if (!result.ok || !result.giftCode) {
-        if (result.error === 'payment window blocked') setError(labels.giftPaymentWindow);
-        else if (result.error === 'waiting for payment') setStatus(labels.giftPaymentPending);
-        else if (result.error === 'another gift pending') setError(labels.finishGiftFirst);
-        else setError(labels.giftPaymentFailed);
-        return;
-      }
-
-      const pending: PendingPremiumGift = {
-        contactId: selectedContact.id,
-        code: result.giftCode,
-        messageId: crypto.randomUUID(),
-        createdAt: Date.now(),
-      };
-      await persist({ ...stateRef.current, pendingPremiumGift: pending });
-      clearPendingPremiumGiftOrder();
-      await deliverPremiumGift(pending);
+      await deliverPremiumGift(pendingGift);
     } catch (giftError) {
       setError(friendlyError(giftError));
     } finally {
@@ -2420,19 +2399,24 @@ export const AnonymousMessengerScreen: React.FC<{
                     >
                       <Video className="h-4 w-4" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void giftPremiumToSelectedContact()}
-                      disabled={isBusy || selectedContactBlocked || !isConfigured}
-                      className="flex items-center gap-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 px-3 py-2 text-xs text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/10 disabled:opacity-40"
-                    >
-                      <Gift className="h-4 w-4" />
-                      {state.pendingPremiumGift?.contactId === selectedContact.id
-                        ? labels.retryGift
-                        : state.pendingPremiumGift
-                          ? labels.finishGiftFirst
-                          : labels.giftPremium}
-                    </button>
+                    {state.pendingPremiumGift && (
+                      <button
+                        type="button"
+                        onClick={() => void retryPendingPremiumGiftDelivery()}
+                        disabled={
+                          isBusy ||
+                          selectedContactBlocked ||
+                          !isConfigured ||
+                          state.pendingPremiumGift.contactId !== selectedContact.id
+                        }
+                        className="flex items-center gap-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 px-3 py-2 text-xs text-[var(--nova-accent-color)] hover:bg-[var(--nova-accent-color)]/10 disabled:opacity-40"
+                      >
+                        <Gift className="h-4 w-4" />
+                        {state.pendingPremiumGift.contactId === selectedContact.id
+                          ? labels.retryGift
+                          : labels.finishGiftFirst}
+                      </button>
+                    )}
                     <select
                       aria-label={labels.reportCategory}
                       value={reportCategory}
