@@ -779,6 +779,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const handleActivatePremiumLicense = useCallback(async () => {
+    const license = premiumLicenseInput.trim();
+    if (!license || premiumLicenseBusy) return;
+
+    setPremiumLicenseBusy(true);
+    setPremiumLicenseError('');
+    setPremiumLicenseStatus('');
+    try {
+      const result = await activatePremiumLicense(license);
+      if (!result.ok) {
+        setPremiumLicenseError(t('premium.errorGeneric'));
+        return;
+      }
+      setPremiumLicenseInput('');
+      setPremiumLicenseStatus(t('premium.active'));
+      // Notify mounted Premium feature gates to re-read the newly stored entitlement.
+      window.dispatchEvent(new Event('focus'));
+    } catch {
+      setPremiumLicenseError(t('premium.errorGeneric'));
+    } finally {
+      setPremiumLicenseBusy(false);
+    }
+  }, [premiumLicenseInput, premiumLicenseBusy, t]);
+
   // Keep every hook unconditional: SettingsModal is mounted while closed
   // and becomes visible when the user opens Settings.
   const [exporting, setExporting] = useState(false);
@@ -934,30 +958,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setCrashCount(0);
     setCrashMsg(t('analytics.crashReportsCleared'));
   };
-
-  const handleActivatePremiumLicense = useCallback(async () => {
-    const license = premiumLicenseInput.trim();
-    if (!license || premiumLicenseBusy) return;
-
-    setPremiumLicenseBusy(true);
-    setPremiumLicenseError('');
-    setPremiumLicenseStatus('');
-    try {
-      const result = await activatePremiumLicense(license);
-      if (!result.ok) {
-        setPremiumLicenseError(t('premium.errorGeneric'));
-        return;
-      }
-      setPremiumLicenseInput('');
-      setPremiumLicenseStatus(t('premium.active'));
-      // Notify mounted Premium feature gates to re-read the newly stored entitlement.
-      window.dispatchEvent(new Event('focus'));
-    } catch {
-      setPremiumLicenseError(t('premium.errorGeneric'));
-    } finally {
-      setPremiumLicenseBusy(false);
-    }
-  }, [premiumLicenseInput, premiumLicenseBusy, t]);
 
   const handleResetAdPrefs = () => {
     clearLocalAdPrefs();
