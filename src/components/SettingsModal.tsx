@@ -1499,7 +1499,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </p>
             )}
             {premiumLicenseStatus && (
-              <p className="text-[11px] text-[var(--nova-accent-color)]" role="status" aria-live="polite">
+              <p data-testid="premium-license-status" className="text-[11px] text-[var(--nova-accent-color)]" role="status" aria-live="polite">
                 {premiumLicenseStatus}
               </p>
             )}

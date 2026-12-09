@@ -249,7 +249,7 @@ describe('SettingsModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'premium.activate' }));
 
     await waitFor(() => expect(premiumActivationMock.activate).toHaveBeenCalledWith(giftCode));
-    expect(screen.getByRole('status').textContent).toBe('premium.active');
+    expect(screen.getByTestId('premium-license-status').textContent).toBe('premium.active');
     expect(premiumMock.checkout).not.toHaveBeenCalled();
   });
 
