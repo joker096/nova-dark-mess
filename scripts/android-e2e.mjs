@@ -1259,6 +1259,57 @@ async function main() {
       fail('could not determine Android status-bar inset from WindowManager: ' + JSON.stringify(statusBarDiagnostics));
     }
     const topInsetPx = Number(statusBarFrame[1]);
+
+    // A cold Activity restart can leave the foreground WebView visible but
+    // without native window focus. CDP can still inspect/tap the DOM in that
+    // state, which makes PIN unlock appear successful while a subsequent real
+    // Android touch is swallowed by the first focus transition. Re-focus the
+    // WebView through a non-interactive gap in the Chats header before testing
+    // the search input itself.
+    const pageHasNativeFocus = await cdpEvaluate(
+      targets.webSocketDebuggerUrl,
+      'document.hasFocus()',
+    );
+    if (!pageHasNativeFocus) {
+      const focusPrimeTarget = await cdpEvaluate(
+        targets.webSocketDebuggerUrl,
+        `(() => {
+          const visible = (element) => {
+            if (!(element instanceof HTMLElement)) return false;
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).visibility !== 'hidden';
+          };
+          const screen = Array.from(document.querySelectorAll('[data-testid="chats-screen"]')).find(visible);
+          const avatar = screen && Array.from(screen.querySelectorAll('[data-testid="chats-account-avatar"]')).find(visible);
+          const actions = screen && Array.from(screen.querySelectorAll('[data-testid="chats-header-actions"]')).find(visible);
+          if (!avatar || !actions) return null;
+          const avatarRect = avatar.getBoundingClientRect();
+          const actionsRect = actions.getBoundingClientRect();
+          const left = avatarRect.right + 8;
+          const right = actionsRect.left - 8;
+          if (right - left < 48) return null;
+          const x = (left + right) / 2;
+          const y = (avatarRect.top + avatarRect.bottom) / 2;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || hit.closest('button,a,input,textarea,select,[role="button"]')) return null;
+          return { x, y, hitTag: hit.tagName };
+        })()`,
+      );
+      if (!focusPrimeTarget) {
+        fail('could not find a non-interactive Chats header area to restore native WebView focus');
+      }
+      const primeX = Math.round(focusPrimeTarget.x * inputScale);
+      const primeY = Math.round(focusPrimeTarget.y * inputScale) + topInsetPx;
+      adb(['shell', 'input', 'tap', String(primeX), String(primeY)]);
+      log(`primed native WebView focus through the non-interactive Chats header at ${primeX},${primeY}`);
+      await waitFor(
+        () => cdpEvaluate(targets.webSocketDebuggerUrl, 'document.hasFocus()'),
+        'foreground WebView to regain native focus after PIN unlock',
+        5000,
+        250,
+      );
+    }
+
     const nativeTapX = Math.round(searchTarget.x * inputScale);
     const nativeTapY = Math.round(searchTarget.y * inputScale) + topInsetPx;
     log(`Android display mapping: ${JSON.stringify({ display: originalDisplay, densityScale: inputScale, statusBarFrame: statusBarLine.trim(), topInsetPx })}`);
@@ -1283,6 +1334,7 @@ async function main() {
           const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
           return {
             input: true,
+            pageHasFocus: document.hasFocus(),
             activeElement: document.activeElement?.tagName,
             activeTestId: document.activeElement?.getAttribute?.('data-testid'),
             hitTag: hit?.tagName,
