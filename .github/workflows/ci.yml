@@ -60,6 +60,7 @@ jobs:
           node --check scripts/generate-android-icons.mjs
           node --check scripts/check-android-icons.mjs
           node --check scripts/sync-android-assets.mjs
+          node --check scripts/record-android-release-version.mjs
 
       - name: Run tests
         run: npx vitest run
