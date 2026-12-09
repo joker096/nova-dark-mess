@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Sparkles, DollarSign, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star } from 'lucide-react';
+import { X, Check, Bell, Lock, Database, Palette, Info, Languages, Download, Upload, FileText, Moon, Monitor, Sun, Copy, AlertTriangle, Send, BarChart3, ChevronRight, ShieldAlert, Megaphone, RotateCcw, Ban, Settings, Hand, MapPin, Plus, Film, Bot, Cloud, HardDrive, Trash2, Globe, UserRound, Users, Phone, Clock, ShieldCheck, MessageSquare, VolumeX, Star } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSecurity } from '../hooks/useSecurity';
 import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots/runtime';
@@ -53,7 +53,6 @@ import {
 } from '../lib/notifications/notificationPrefs';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { useFocusTrap } from '../lib/ui/useFocusTrap';
-import { CryptoCheckoutModal } from './CryptoCheckoutModal';
 import { LegalModal } from './LegalModal';
 import { SanctionScreen } from './SanctionScreen';
 import { AccountSwitcher } from './AccountSwitcher';
@@ -272,7 +271,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
-  const { premium, loading, checkout, canUse, freeDaysRemaining, minSubscriptionCost } = usePremium();
+  const { canUse } = usePremium();
   const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
   const {
     identity,
@@ -308,7 +307,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   });
   const [backupModal, setBackupModal] = useState<{ open: boolean; mode: 'export' | 'import' } | null>(null);
-  const [cryptoModalOpen, setCryptoModalOpen] = useState(false);
   const [exportPassphrase, setExportPassphrase] = useState('');
   const [importPassphrase, setImportPassphrase] = useState('');
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -1394,13 +1392,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <button
                     key={opt.value}
                     type="button"
+                    disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-disabled={opt.value !== 'default' && !canUse('chat_themes')}
                     aria-label={label}
                     onClick={() => {
-                      if (opt.value !== 'default' && !canUse('chat_themes')) {
-                        checkout();
-                        return;
-                      }
+                      if (opt.value !== 'default' && !canUse('chat_themes')) return;
                       setChatColorTheme(opt.value);
                       try {
                         localStorage.setItem(CHAT_THEME_KEY, opt.value);
@@ -1432,64 +1428,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               })}
             </div>
-          </div>
-
-          <SectionHeader
-            icon={<Sparkles className="w-3.5 h-3.5" />}
-            title={t('settings.premium')}
-          />
-          <div className="py-1">
-            <div className="text-[13px] text-[var(--nova-text-primary)] mb-1.5 px-1">
-              {t('settings.premiumDesc')}
-            </div>
-
-            {freeDaysRemaining() > 0 && (
-              <div className="mb-2 px-1 py-1.5 rounded-xl border border-[var(--nova-accent-color)]/40 bg-[var(--nova-accent-color)]/10 text-xs text-[var(--nova-accent-color)]">
-                {t('settings.premiumFreeTrial', { days: freeDaysRemaining() })}
-              </div>
-            )}
-
-            <button
-              onClick={async () => {
-                const result = await checkout();
-                if (!result.ok && result.error) {
-                  // Show error via toast or inline
-                  alert(result.error);
-                }
-              }}
-              className={`w-full py-2.5 px-4 rounded-xl border transition cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-md ${
-                premium
-                  ? 'bg-[var(--nova-accent-color)] text-[var(--nova-on-accent)] border-[var(--nova-accent-color)] shadow-lg shadow-[var(--nova-accent-color)]/25'
-                  : 'bg-[var(--nova-overlay-weak)] border-transparent text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:border-[var(--nova-accent-color)]/30'
-              }`}
-              disabled={loading || premium}
-            >
-              {loading ? (
-                <span className="animate-pulse">Loading...</span>
-              ) : premium ? (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>{t('settings.premiumActive')}</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>
-                    {t('settings.premiumUpgrade')} •{' '}
-                    {minSubscriptionCost / 100} {t('settings.premiumCurrency')}
-                  </span>
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setCryptoModalOpen(true)}
-              disabled={premium}
-              className="w-full py-2 rounded-xl border border-[var(--nova-border-subtle)] text-[var(--nova-text-secondary)] hover:bg-[var(--nova-overlay-weak)] hover:text-[var(--nova-text-primary)] text-xs font-medium transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-            >
-              <DollarSign className="w-3.5 h-3.5 mr-1.5" />
-              {t('premium.cryptoTitle')}
-            </button>
           </div>
 
           <SectionHeader
@@ -2948,17 +2886,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
         </div>
-      )}
-
-      {/* Crypto Premium Checkout Modal */}
-      {cryptoModalOpen && (
-        <CryptoCheckoutModal
-          isOpen={cryptoModalOpen}
-          onClose={() => setCryptoModalOpen(false)}
-          onSuccess={() => {
-            setCryptoModalOpen(false);
-          }}
-        />
       )}
 
       {/* Moderation / appeals */}
