@@ -3335,15 +3335,17 @@ const longPressTimerRef = useRef<number | null>(null);
     }
     if (text) {
       const promise = isGroupChat
-        ? groupManager.sendText(text)
+        ? groupManager.sendText(text).then(() => ({ queued: false }))
         : encryptAndSendMessage(chatId, text, {
             messageId,
             expiresAt: newMessage.expiresAt,
           });
-      void promise.then(() => {
+      void promise.then(({ queued }) => {
         setMessages((prev) =>
           prev.map((m) =>
-            m.id === messageId ? { ...m, deliveryStatus: 'sent' as const } : m
+            m.id === messageId
+              ? { ...m, deliveryStatus: queued ? 'queued' as const : 'sent' as const }
+              : m
           )
         );
       }).catch((err) => {
