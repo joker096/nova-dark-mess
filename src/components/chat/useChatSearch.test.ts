@@ -25,6 +25,30 @@ describe('useChatSearch', () => {
     expect(result.current.matchingMessageIds.has('miss')).toBe(false);
   });
 
+
+  it('keeps the active match index in range when a query loses matches', () => {
+    const initialMessages = [
+      message({ id: 'first', text: 'needle one' }),
+      message({ id: 'second', text: 'needle two' }),
+      message({ id: 'third', text: 'needle three' }),
+    ];
+    const { result, rerender } = renderHook(
+      ({ messages }) => useChatSearch(messages),
+      { initialProps: { messages: initialMessages } },
+    );
+
+    act(() => {
+      result.current.setSearchQuery('needle');
+      result.current.setActiveMatchIndex(2);
+    });
+    expect(result.current.activeMatchIndex).toBe(2);
+
+    rerender({ messages: [message({ id: 'remaining', text: 'needle only' })] });
+
+    expect(result.current.matchingMessages).toHaveLength(1);
+    expect(result.current.activeMatchIndex).toBe(0);
+  });
+
   it('keeps voice and image category matching and resets state on close', () => {
     const messages = [
       message({ id: 'voice', text: '', voiceNote: { duration: '00:14' } as ChatMessage['voiceNote'] }),
