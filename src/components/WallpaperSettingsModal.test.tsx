@@ -6,13 +6,10 @@ import { WallpaperSettingsModal } from './WallpaperSettingsModal';
 import { WALLPAPER_OPTIONS } from '../data/wallpapers';
 
 const premiumState = { allowed: false };
-const checkout = vi.fn();
-
 vi.mock('../hooks/usePremium', () => ({
   usePremium: () => ({
     premium: premiumState.allowed,
     loading: false,
-    checkout,
     canUse: (feature: string) => premiumState.allowed && feature === 'wallpaper',
     freeDaysRemaining: 0,
     minSubscriptionCost: 390,
@@ -37,28 +34,26 @@ const renderModal = (onSelect = vi.fn()) => {
 
 beforeEach(() => {
   premiumState.allowed = false;
-  checkout.mockClear();
 });
 
 describe('WallpaperSettingsModal premium gating', () => {
-  it('marks premium wallpapers as locked and opens checkout instead of applying', () => {
+  it('keeps premium wallpapers locked without opening checkout', () => {
     const onSelect = renderModal();
 
     const locked = screen.getByTestId(`wallpaper-${premiumWallpaper.id}`);
     expect(locked.getAttribute('data-premium-locked')).toBe('true');
+    expect(locked.getAttribute('aria-disabled')).toBe('true');
 
     fireEvent.click(locked);
-    expect(checkout).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('applies free wallpapers without checkout', () => {
+  it('applies free wallpapers while purchases are paused', () => {
     const onSelect = renderModal();
 
     fireEvent.click(screen.getByTestId(`wallpaper-${freeWallpaper.id}`));
 
     expect(onSelect).toHaveBeenCalledWith(freeWallpaper.id);
-    expect(checkout).not.toHaveBeenCalled();
   });
 
   it('lets premium users pick premium wallpapers', () => {
@@ -70,6 +65,5 @@ describe('WallpaperSettingsModal premium gating', () => {
 
     fireEvent.click(unlocked);
     expect(onSelect).toHaveBeenCalledWith(premiumWallpaper.id);
-    expect(checkout).not.toHaveBeenCalled();
   });
 });

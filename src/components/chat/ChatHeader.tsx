@@ -20,7 +20,6 @@ import {
 import { NovaButton } from '../../lib/ui/NovaButton';
 import { ChatMessage } from '../../types/messenger';
 import { PremiumFeature } from '../../hooks/usePremium';
-import { usePremium } from '../../hooks/usePremium';
 import { useLanguage } from '../../context/LanguageContext';
 import { CHAT_THEME_KEY, CHAT_THEME_ORDER, ChatTheme, PREMIUM_THEMES } from './chatTheme';
 import { LazyMedia } from '../LazyMedia';
@@ -57,7 +56,6 @@ interface ChatHeaderProps {
   chatTheme: ChatTheme;
   setChatTheme: (theme: ChatTheme) => void;
   canUse: (feature: PremiumFeature) => boolean;
-  checkout: () => void | Promise<any>;
   pinnedMessages: ChatMessage[];
   isPinnedCarouselOpen: boolean;
   setIsPinnedCarouselOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -112,7 +110,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   chatTheme,
   setChatTheme,
   canUse,
-  checkout,
   pinnedMessages,
   isPinnedCarouselOpen,
   setIsPinnedCarouselOpen,
@@ -633,20 +630,22 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 {/* Premium Chat Theme Toggle */}
                 <NovaButton
                   variant={chatTheme === 'default' ? 'ghost' : 'accent'}
-                  disabled={chatTheme !== 'default' && !canUse('chat_themes')}
+                  disabled={chatTheme === 'default' && !canUse('chat_themes')}
                   onClick={() => {
-                    const isPremiumTheme = chatTheme !== 'default';
-                    if (isPremiumTheme && !canUse('chat_themes')) {
-                      checkout();
+                    if (!canUse('chat_themes')) {
+                      if (chatTheme !== 'default') {
+                        setChatTheme('default');
+                        try {
+                          localStorage.setItem(CHAT_THEME_KEY, 'default');
+                        } catch {
+                          void 0;
+                        }
+                      }
                       return;
                     }
                     const next: ChatTheme = CHAT_THEME_ORDER[
                       (CHAT_THEME_ORDER.indexOf(chatTheme) + 1) % CHAT_THEME_ORDER.length
                     ];
-                    if (next !== 'default' && !canUse('chat_themes')) {
-                      checkout();
-                      return;
-                    }
                     setChatTheme(next);
                     try {
                       localStorage.setItem(CHAT_THEME_KEY, next);
@@ -654,7 +653,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       void 0;
                     }
                   }}
-                  title={`Chat theme: ${theme.label}${!canUse('chat_themes') && chatTheme === 'default' ? ' (Premium)' : ''}`}
+                  title={`Chat theme: ${theme.label}`}
                 >
                   {canUse('chat_themes') || chatTheme !== 'default' ? (
                     <Palette className="w-3 h-3" />

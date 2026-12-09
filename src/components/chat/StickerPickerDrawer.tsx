@@ -89,7 +89,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   onPreferencesChange,
 }) => {
   const { t } = useLanguage();
-  const { premium, checkout } = usePremium();
+  const { premium } = usePremium();
   const [localPrefs, setLocalPrefs] = useState(loadMediaPreferences);
   const [activeTab, setActiveTab] = useState<'emoji' | 'stickers' | 'gifs'>('stickers');
   const [activePackId, setActivePackId] = useState<string>(STICKER_PACKS[0]?.id || 'cyber');
@@ -238,10 +238,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   if (!isOpen) return null;
 
   const handlePickSticker = (entry: StickerEntry) => {
-    if (isStickerLocked(entry.sticker, entry.pack, premium)) {
-      void checkout();
-      return;
-    }
+    if (isStickerLocked(entry.sticker, entry.pack, premium)) return;
     setRecentIds(recordStickerUse(entry.sticker.id));
     // "Insert, don't send" mode keeps the sticker out of the history until the
     // user actually sends the composed message.
@@ -330,8 +327,6 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
   };
 
   const highlightedPacks = filter === 'all' && !stickerSearch.trim();
-  const showPremiumBanner = filter === 'premium' && !premium;
-
   const filterChipClass = (active: boolean) =>
     `flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-medium shrink-0 border transition cursor-pointer ${
       active
@@ -567,17 +562,6 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
           {/* Sticker view settings: size, picker density, insert-vs-send */}
           {renderViewSettings()}
 
-          {showPremiumBanner && (
-            <button
-              type="button"
-              onClick={() => void checkout()}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-200 text-[11px] font-semibold hover:bg-amber-400/20 transition cursor-pointer"
-            >
-              <Crown className="w-3.5 h-3.5" />
-              {t('stickers.unlockPremium', 'Unlock all premium stickers')}
-            </button>
-          )}
-
           {/* Sticker Pack Selector Rail — compact icon tabs, thumb friendly */}
           {highlightedPacks && (
             <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label={t('stickers.packs', 'Sticker packs')}>
@@ -670,6 +654,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                   <div key={sticker.id} className="group relative">
                     <button
                       type="button"
+                      disabled={locked}
                       onClick={() => handlePickSticker(entry)}
                       onPointerDown={() => scheduleLongPress(sticker.id)}
                       onPointerUp={cancelLongPress}
@@ -688,7 +673,7 @@ export const StickerPickerDrawer: React.FC<StickerPickerDrawerProps> = ({
                       }`}
                       title={
                         locked
-                          ? `${sticker.name} — ${t('stickers.premium', 'Premium')}`
+                          ? `${sticker.name} (locked)`
                           : `${sticker.name} (${sticker.emoji})`
                       }
                     >

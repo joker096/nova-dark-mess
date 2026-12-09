@@ -24,7 +24,6 @@ import {
   VolumeX,
   Volume2,
 } from 'lucide-react';
-import { usePremium } from '../hooks/usePremium';
 import { useWheelScroll } from '../lib/ui/useWheelScroll';
 import { ChatFolder, ChatItem } from '../types/messenger';
 import { LazyMedia } from './LazyMedia';
@@ -82,7 +81,6 @@ export const FolderModal: React.FC<FolderModalProps> = ({
 }) => {
   const { t } = useLanguage();
   const dialogRef = useFocusTrap<HTMLDivElement>(isOpen, onClose);
-  const { premium, checkout } = usePremium();
   const [activeTab, setActiveTab] = useState<'create' | 'manage' | 'notifications'>(
     editingFolder ? 'create' : 'create'
   );

@@ -5,15 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
+import { isStickerLocked } from '../../lib/stickers';
 
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
 }));
 
-const checkout = vi.fn();
-
 vi.mock('../../hooks/usePremium', () => ({
-  usePremium: () => ({ premium: false, checkout }),
+  usePremium: () => ({ premium: false }),
 }));
 
 vi.mock('../LazyMedia', () => ({
@@ -40,6 +39,10 @@ vi.mock('../../lib/gif/gifSearch', () => ({
 }));
 
 const firstSticker = STICKER_PACKS[0].stickers[0];
+const lockedEntry = STICKER_PACKS.flatMap((pack) =>
+  pack.stickers.map((sticker) => ({ sticker, pack })),
+).find(({ sticker, pack }) => isStickerLocked(sticker, pack, false));
+if (!lockedEntry) throw new Error('Expected at least one locked premium sticker in the test data.');
 const defaultProps = {
   isOpen: true,
   onClose: vi.fn(),
@@ -125,14 +128,23 @@ describe('StickerPickerDrawer', () => {
     expect(onPreferencesChange).toHaveBeenCalledWith({ stickerSize: 'md', insertInsteadOfSend: true });
   });
 
-  it('opens the premium sheet from the premium filter', () => {
+  it('keeps premium sticker filtering available without a purchase callout', () => {
     render(<StickerPickerDrawer {...defaultProps} />);
 
     fireEvent.click(screen.getByText('Premium'));
 
-    // Free user: the unlock CTA is shown instead of premium-only packs.
-    expect(screen.getByText('Unlock all premium stickers')).toBeTruthy();
-    expect(checkout).not.toHaveBeenCalled();
+    expect(screen.queryByText('Unlock all premium stickers')).toBeNull();
+  });
+
+  it('keeps locked premium stickers unavailable while purchases are paused', () => {
+    const onSendSticker = vi.fn();
+    render(<StickerPickerDrawer {...defaultProps} onSendSticker={onSendSticker} />);
+
+    const locked = stickerButton(lockedEntry.sticker.name);
+    expect(locked.disabled).toBe(true);
+    fireEvent.click(locked);
+
+    expect(onSendSticker).not.toHaveBeenCalled();
   });
 
   it('filters GIFs by search query', async () => {

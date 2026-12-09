@@ -252,7 +252,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
 
   const { t } = useLanguage();
   const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
-  const { checkout, canUse } = usePremium();
+  const { canUse } = usePremium();
   const { account } = useAccount();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
   const isGroupChat = chatItem?.type === 'group';
@@ -2422,9 +2422,15 @@ const longPressTimerRef = useRef<number | null>(null);
   };
 
   const handleCycleChatTheme = () => {
-    const isPremiumTheme = chatTheme !== 'default';
-    if (isPremiumTheme && !canUse('chat_themes')) {
-      checkout();
+    if (!canUse('chat_themes')) {
+      if (chatTheme !== 'default') {
+        setChatTheme('default');
+        try {
+          localStorage.setItem(CHAT_THEME_KEY, 'default');
+        } catch {
+          void 0;
+        }
+      }
       return;
     }
     const next =
@@ -2435,10 +2441,6 @@ const longPressTimerRef = useRef<number | null>(null);
               (['default', 'sapphire', 'amethyst', 'emerald'] as const).indexOf(chatTheme) + 1
             ]
           : 'default';
-    if (next !== 'default' && !canUse('chat_themes')) {
-      checkout();
-      return;
-    }
     setChatTheme(next);
     try {
       localStorage.setItem(CHAT_THEME_KEY, next);
@@ -3511,7 +3513,6 @@ const longPressTimerRef = useRef<number | null>(null);
         chatTheme={chatTheme}
         setChatTheme={setChatTheme}
         canUse={canUse}
-        checkout={checkout}
         pinnedMessages={pinnedMessages}
         isPinnedCarouselOpen={isPinnedCarouselOpen}
         setIsPinnedCarouselOpen={setIsPinnedCarouselOpen}
