@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, it, expect, afterEach } from 'vitest';
-import { P2PManager } from './p2pManager';
+import { P2PManager, type P2PStorage } from './p2pManager';
 import { createAnonymousIdentity } from '../crypto/identity';
 import {
   createSignalingBus,
@@ -57,6 +57,97 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     await waitFor(() => bobInbox.length === 1);
     expect(bobInbox[0]).toBe('hello, real p2p');
+  });
+
+  it('restores prekeys and the ratchet session after a manager restart', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const persistence = {
+      prekeys: new Map<string, unknown>(),
+      sessions: new Map<string, unknown>(),
+    };
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>(owner: string) {
+        return (persistence.prekeys.get(owner) as T | undefined) ?? null;
+      },
+      async savePreKeyStore(owner: string, value: unknown) {
+        persistence.prekeys.set(owner, structuredClone(value));
+      },
+      async loadSession<T>(key: string) {
+        return (persistence.sessions.get(key) as T | undefined) ?? null;
+      },
+      async saveSession(key: string, value: unknown) {
+        persistence.sessions.set(key, structuredClone(value));
+      },
+    };
+
+    let bus = createSignalingBus();
+    let relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    const aliceInbox: string[] = [];
+    const bobInbox: string[] = [];
+    let aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+      storage,
+    });
+    let bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage,
+      onMessage: (_from, text) => bobInbox.push(text),
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    const aliceBundleBeforeRestart = await aliceManager.getPreKeyBundle();
+    const bobBundleBeforeRestart = await bobManager.getPreKeyBundle();
+    aliceManager.registerPeerBundle(bob.fingerprint, bobBundleBeforeRestart);
+    bobManager.registerPeerBundle(alice.fingerprint, aliceBundleBeforeRestart);
+
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'before restart')).toBe(true);
+    await waitFor(() => bobInbox.length === 1);
+    expect(persistence.sessions.has(`p2p:${bob.fingerprint}`)).toBe(true);
+    expect(persistence.sessions.has(`p2p:${alice.fingerprint}`)).toBe(true);
+    expect(persistence.prekeys.has('self')).toBe(true);
+
+    aliceManager.close();
+    bobManager.close();
+
+    bus = createSignalingBus();
+    relays = createRelayPair(alice.fingerprint, bob.fingerprint);
+    aliceManager = new P2PManager({
+      identity: alice,
+      signaling: bus.clientFor(alice.fingerprint),
+      relay: relays.asMeshRelay(relays.aliceRelay),
+      storage,
+    });
+    bobManager = new P2PManager({
+      identity: bob,
+      signaling: bus.clientFor(bob.fingerprint),
+      relay: relays.asMeshRelay(relays.bobRelay),
+      storage,
+      onMessage: (_from, text) => bobInbox.push(text),
+    });
+    managers.push(aliceManager, bobManager);
+
+    await aliceManager.initialize();
+    await bobManager.initialize();
+    const aliceBundleAfterRestart = await aliceManager.getPreKeyBundle();
+    const bobBundleAfterRestart = await bobManager.getPreKeyBundle();
+
+    expect(aliceBundleAfterRestart.signedPreKey.keyId).toBe(aliceBundleBeforeRestart.signedPreKey.keyId);
+    expect(bobBundleAfterRestart.signedPreKey.keyId).toBe(bobBundleBeforeRestart.signedPreKey.keyId);
+    expect(aliceBundleAfterRestart.oneTimePreKey?.keyId).toBe(aliceBundleBeforeRestart.oneTimePreKey?.keyId);
+    expect(bobBundleAfterRestart.oneTimePreKey?.keyId).toBe(bobBundleBeforeRestart.oneTimePreKey?.keyId);
+
+    aliceManager.registerPeerBundle(bob.fingerprint, bobBundleAfterRestart);
+    bobManager.registerPeerBundle(alice.fingerprint, aliceBundleAfterRestart);
+    expect(await aliceManager.sendMessage(bob.fingerprint, 'after restart')).toBe(true);
+    await waitFor(() => bobInbox.length === 2);
+    expect(bobInbox).toEqual(['before restart', 'after restart']);
   });
 
   it('awaits transport delivery and retains the ordered queue across failures', async () => {
