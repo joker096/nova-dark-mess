@@ -1,5 +1,8 @@
 name: Android Build & Deploy
 
+permissions:
+  contents: write
+
 on:
   push:
     tags: ['v*']
@@ -142,4 +145,45 @@ jobs:
           track: production
           status: completed
           releaseName: ${{ github.event.inputs.version }}
+
+      - name: Record published version on main
+        if: ${{ github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]' && github.event.inputs.publishToPlay == 'true' && github.event.inputs.channel == 'release' }}
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            git fetch origin main
+            if ($LASTEXITCODE -ne 0) { throw "Could not fetch latest main before recording release version." }
+
+            git checkout -B release-version origin/main
+            if ($LASTEXITCODE -ne 0) { throw "Could not prepare release-version branch." }
+
+            node scripts/record-android-release-version.mjs $env:RELEASE_VERSION
+            if ($LASTEXITCODE -ne 0) { throw "Could not record the published Android version." }
+
+            git add package.json package-lock.json src-tauri/Cargo.toml src-tauri/tauri.conf.json
+            git diff --cached --quiet
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "Main already records this or a newer release version."
+              exit 0
+            }
+
+            git commit -m "chore(release): record Android version v$env:RELEASE_VERSION"
+            if ($LASTEXITCODE -ne 0) { throw "Could not commit the published Android version." }
+
+            git push origin HEAD:main
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "Published version $env:RELEASE_VERSION recorded on main."
+              exit 0
+            }
+
+            Start-Sleep -Seconds 3
+          }
+
+          throw "Could not push the release version record after three attempts."
 
