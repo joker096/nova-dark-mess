@@ -2468,12 +2468,40 @@ function signalingCanonicalBytes(message) {
   }));
 }
 
+const SIGNALING_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const SIGNALING_REPLAY_TTL_MS = 10 * 60 * 1000;
+const SIGNALING_REPLAY_MAX_ENTRIES = 50_000;
+const signalingReplayCache = new Map();
+
+function consumeSignalingNonce(message) {
+  const now = Date.now();
+  if (!Number.isSafeInteger(message.nonce) || message.nonce < 0) return false;
+  const replayKey = `${message.senderFingerprint}:${message.nonce}`;
+  if (signalingReplayCache.has(replayKey)) return false;
+
+  if (signalingReplayCache.size >= SIGNALING_REPLAY_MAX_ENTRIES) {
+    for (const [key, expiresAt] of signalingReplayCache) {
+      if (expiresAt <= now) signalingReplayCache.delete(key);
+    }
+    // Fail closed rather than growing an attacker-controlled replay map.
+    if (signalingReplayCache.size >= SIGNALING_REPLAY_MAX_ENTRIES) return false;
+  }
+
+  signalingReplayCache.set(replayKey, now + SIGNALING_REPLAY_TTL_MS);
+  return true;
+}
+
 function verifySignalingIdentityProof(message, expectedPublicKey = null) {
   const publicKeyBytes = signingPublicKeyBytes(message.signingPublicKey);
   if (!publicKeyBytes || typeof message.signature !== 'string' || message.signature.length > 128) {
     return false;
   }
   if (expectedPublicKey && message.signingPublicKey !== expectedPublicKey) return false;
+  if (!Number.isSafeInteger(message.timestamp) ||
+      Math.abs(Date.now() - message.timestamp) > SIGNALING_CLOCK_SKEW_MS ||
+      !Number.isSafeInteger(message.nonce) || message.nonce < 0) {
+    return false;
+  }
 
   const fingerprint = `nova_pk_${crypto.createHash('sha256').update(publicKeyBytes).digest('hex').slice(0, 16)}`;
   if (fingerprint !== message.senderFingerprint) return false;
@@ -2555,7 +2583,8 @@ function attachSignaling(httpServer) {
         if (
           message.type !== 'ping' ||
           target !== sender ||
-          !verifySignalingIdentityProof(message)
+          !verifySignalingIdentityProof(message) ||
+          !consumeSignalingNonce(message)
         ) {
           ws.close(1008, 'SIGNATURE_REQUIRED');
           return;
@@ -2578,6 +2607,10 @@ function attachSignaling(httpServer) {
       }
       if (!verifySignalingIdentityProof(message, ws.novaSigningPublicKey)) {
         ws.close(1008, 'INVALID_SIGNATURE');
+        return;
+      }
+      if (!consumeSignalingNonce(message)) {
+        ws.close(1008, 'REPLAYED_MESSAGE');
         return;
       }
 

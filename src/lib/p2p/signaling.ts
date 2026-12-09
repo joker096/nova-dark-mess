@@ -280,18 +280,16 @@ export class P2PSignalingClient {
     }
   }
 
-  private flushOutbox(): void {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
-    while (this.outbox.length > 0) {
-      const message = this.outbox.shift()!;
-      this.socket.send(JSON.stringify(message));
-    }
-  }
-
-  public async sendSignal(message: SignalingMessage): Promise<void> {
+  private createSignedMessage(message: SignalingMessage): SignalingMessage {
+    // 53 bits from the platform CSPRNG: enough uniqueness for a bounded
+    // replay window without relying on wall-clock time as the nonce.
+    const random = new Uint32Array(2);
+    crypto.getRandomValues(random);
+    const nonce = (random[0] & 0x1fffff) * 0x100000000 + random[1];
     const outgoing: SignalingMessage = {
       ...message,
-      timestamp: message.timestamp ?? Date.now(),
+      timestamp: Date.now(),
+      nonce,
       signingPublicKey: this.signingPublicKey,
     };
 
@@ -300,6 +298,21 @@ export class P2PSignalingClient {
         ed25519.sign(this.canonicalMessage(outgoing), base64ToBuffer(this.signingPrivateKey)),
       );
     }
+    return outgoing;
+  }
+
+  private flushOutbox(): void {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+    while (this.outbox.length > 0) {
+      // Outbox entries may have waited offline. Re-sign at actual send time so
+      // the server's freshness window does not reject a legitimate retry.
+      const message = this.createSignedMessage(this.outbox.shift()!);
+      this.socket.send(JSON.stringify(message));
+    }
+  }
+
+  public async sendSignal(message: SignalingMessage): Promise<void> {
+    const outgoing = this.createSignedMessage(message);
 
     if (this.localChannel) {
       this.localChannel.postMessage(outgoing);

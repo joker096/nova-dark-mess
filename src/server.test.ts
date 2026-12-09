@@ -45,6 +45,7 @@ function signedSignalingMessage(
   const signed = {
     ...message,
     timestamp: Date.now(),
+    nonce: crypto.randomBytes(6).readUIntBE(0, 6),
     signingPublicKey: identity.signingPublicKey,
   };
   const canonical = {
@@ -52,7 +53,7 @@ function signedSignalingMessage(
     senderFingerprint: signed.senderFingerprint,
     targetFingerprint: signed.targetFingerprint,
     payload: signed.payload ?? null,
-    nonce: null,
+    nonce: signed.nonce,
     timestamp: signed.timestamp,
     signingPublicKey: signed.signingPublicKey,
   };
@@ -242,6 +243,33 @@ describe('server: WebRTC signaling', () => {
       targetFingerprint: bobIdentity.fingerprint,
       payload: {},
     })));
+    expect(await closed).toBe(1008);
+  });
+
+  it('rejects a replayed signed signaling frame', async () => {
+    const aliceIdentity = await createAnonymousIdentity();
+    const bobIdentity = await createAnonymousIdentity();
+    const alice = await connect(aliceIdentity);
+    const bob = await connect(bobIdentity);
+
+    const delivered = new Promise<any>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('message not routed')), 2000);
+      bob.once('message', (raw) => {
+        clearTimeout(timeout);
+        resolve(JSON.parse(String(raw)));
+      });
+    });
+    const replayed = signedSignalingMessage(aliceIdentity, {
+      type: 'call_invite',
+      senderFingerprint: aliceIdentity.fingerprint,
+      targetFingerprint: bobIdentity.fingerprint,
+      payload: { callId: 'replay-test', mode: 'voice' },
+    });
+    alice.send(JSON.stringify(replayed));
+    expect((await delivered).payload.callId).toBe('replay-test');
+
+    const closed = new Promise<number>((resolve) => alice.once('close', (code) => resolve(code)));
+    alice.send(JSON.stringify(replayed));
     expect(await closed).toBe(1008);
   });
 
