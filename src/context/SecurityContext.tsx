@@ -104,7 +104,7 @@ export interface SecurityContextType {
   encryptAndSendMessage: (
     chatId: string,
     text: string,
-    options?: { messageId?: string; expiresAt?: number }
+    options?: { messageId?: string; expiresAt?: number; historyMessage?: unknown }
   ) => Promise<{ encryptedPayload: RatchetMessagePayload; plaintext: string; queued: boolean }>;
   checkPeerKey: (chatId: string) => Promise<{
     peerFingerprint: string;
@@ -521,7 +521,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const encryptAndSendMessage = useCallback(
-    (chatId: string, text: string, options?: { messageId?: string; expiresAt?: number }) =>
+    (chatId: string, text: string, options?: { messageId?: string; expiresAt?: number; historyMessage?: unknown }) =>
       runSerialized(async () => {
         const activeIdentity =
           identity ?? (readyPromiseRef.current ? (await readyPromiseRef.current).identity : null);
@@ -533,18 +533,20 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (p2pManager) {
           // Map chatId to real peer fingerprint for 1:1 chats
           const peerFingerprint = peerFingerprintsByChat[chatId] ?? chatId;
-          const delivered = await p2pManager.sendMessage(peerFingerprint, text);
-          // A false result means the encrypted payload was accepted into the
-          // durable P2P outbox. Keep it visible as queued, not failed.
-          if (storageReadyRef.current) {
-            await dbInstance.saveEncryptedMessageWithSession(
+          const messageId = options?.messageId ?? `msg_${Date.now()}`;
+          // Persist the readable chat record (encrypted at rest) before the
+          // transport advances its ratchet or attempts network delivery.
+          if (storageReadyRef.current && options?.historyMessage !== undefined) {
+            await dbInstance.saveEncryptedMessage(
               chatId,
-              options?.messageId ?? `msg_${Date.now()}`,
-              JSON.stringify({ type: 'p2p', text, from: activeIdentity.fingerprint, to: peerFingerprint }),
-              null,
+              messageId,
+              JSON.stringify({ kind: 'chat-message-v1', message: options.historyMessage }),
               options?.expiresAt,
             );
           }
+          const delivered = await p2pManager.sendMessage(peerFingerprint, text);
+          // A false result means the encrypted payload was accepted into the
+          // durable P2P outbox. Keep it visible as queued, not failed.
           return { encryptedPayload: null as unknown as RatchetMessagePayload, plaintext: text, queued: !delivered };
         }
 
@@ -580,10 +582,18 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         );
 
         if (storageReadyRef.current) {
+          const messageId = options?.messageId ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          const storedPayload = options?.historyMessage === undefined
+            ? JSON.stringify(payload)
+            : JSON.stringify({
+                kind: 'chat-message-v1',
+                message: options.historyMessage,
+                encryptedPayload: payload,
+              });
           await dbInstance.saveEncryptedMessageWithSession(
             chatId,
-            options?.messageId ?? `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-            JSON.stringify(payload),
+            messageId,
+            storedPayload,
             updatedState,
             options?.expiresAt,
           );

@@ -125,6 +125,26 @@ import {
 import { secureWipeMessage } from '../lib/security/secureWipe';
 import { getDraft, setDraft, clearDraft } from '../lib/messaging/drafts';
 import { dbInstance } from '../lib/storage/db';
+
+function parsePersistedChatMessage(raw: string): ChatMessage | null {
+  try {
+    const parsed = JSON.parse(raw) as { kind?: unknown; message?: unknown };
+    if (parsed?.kind !== 'chat-message-v1' || !parsed.message || typeof parsed.message !== 'object') {
+      return null;
+    }
+    const message = parsed.message as Partial<ChatMessage>;
+    if (
+      typeof message.id !== 'string' ||
+      (message.senderId !== 'me' && message.senderId !== 'other') ||
+      typeof message.time !== 'string'
+    ) {
+      return null;
+    }
+    return message as ChatMessage;
+  } catch {
+    return null;
+  }
+}
 import {
   WALLPAPER_OPTIONS,
   WALLPAPER_STORAGE_KEY,
@@ -251,7 +271,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const { scheduleTimeout, cancelScheduledTimeout } = useManagedTimeouts();
 
   const { t } = useLanguage();
-  const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint } = useSecurity();
+  const { encryptAndSendMessage, checkPeerKey, identity, isDemoPeer, p2pManager, setPeerFingerprint, dbAvailable, isInitialized } = useSecurity();
   const { canUse } = usePremium();
   const { account } = useAccount();
   const chatItem = MOCK_CHATS.find((item) => item.id === chatId);
@@ -812,6 +832,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const isProfileOnline = /^online$/i.test((profile.status ?? '').trim());
 
   useEffect(() => {
+    let active = true;
     registerCreatedGroups();
     setPeerKeyChanges([]);
     setLocalPeerFingerprint(null);
@@ -828,7 +849,32 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       return msg;
     }));
     setLoadedMessagesChatId(chatId);
-  }, [chatId]);
+
+    // Restore only versioned chat-view records. Older encrypted ratchet
+    // payloads remain untouched and are not mistaken for UI messages.
+    if (isInitialized && dbAvailable && dbInstance.isReady()) {
+      void dbInstance.getEncryptedMessages(chatId).then((records) => {
+        if (!active) return;
+        const restored = records
+          .map(parsePersistedChatMessage)
+          .filter((message): message is ChatMessage => message !== null);
+        if (restored.length === 0) return;
+        setMessages((current) => {
+          const merged = new Map(current.map((message) => [message.id, message]));
+          for (const message of restored) {
+            merged.set(message.id, { ...merged.get(message.id), ...message });
+          }
+          return Array.from(merged.values()).sort(
+            (a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0),
+          );
+        });
+      }).catch((error: unknown) => {
+        console.warn('Chat history restore failed:', error);
+      });
+    }
+
+    return () => { active = false; };
+  }, [chatId, dbAvailable, isInitialized]);
 
   const keyChangedLabel = t('chat.e2eeKeyChanged');
   useEffect(() => {
@@ -918,29 +964,27 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       if (event.detail.chatId !== chatId) return;
       const { text } = event.detail;
       const messageId = 'p2p-' + Date.now();
+      const incomingMessage: ChatMessage = {
+        id: messageId,
+        senderId: 'other',
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: Date.now(),
+        isRead: false,
+      };
       playSound('incoming');
       vibrate();
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: messageId,
-          senderId: 'other',
-          text,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          createdAt: Date.now(),
-          isRead: false,
-        },
-      ]);
-      appendConversationHistory(chatId, [
-        {
-          id: messageId,
-          senderId: 'other',
-          text,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          createdAt: Date.now(),
-          isRead: false,
-        },
-      ]);
+      setMessages((prev) => [...prev, incomingMessage]);
+      appendConversationHistory(chatId, [incomingMessage]);
+      if (dbInstance.isReady()) {
+        void dbInstance.saveEncryptedMessage(
+          chatId,
+          messageId,
+          JSON.stringify({ kind: 'chat-message-v1', message: incomingMessage }),
+        ).catch((error: unknown) => {
+          console.error('Incoming chat message persistence failed:', error);
+        });
+      }
       // Доставить ботам, если это чат с ботом.
       if (botId && getBotSession) {
         void getBotSession().deliverMessage(botId, {
@@ -3335,26 +3379,52 @@ const longPressTimerRef = useRef<number | null>(null);
     }
     if (text) {
       const promise = isGroupChat
-        ? groupManager.sendText(text).then(() => ({ queued: false }))
+        ? (dbInstance.isReady()
+            ? dbInstance.saveEncryptedMessage(
+                chatId,
+                messageId,
+                JSON.stringify({ kind: 'chat-message-v1', message: newMessage }),
+                newMessage.expiresAt,
+              )
+            : Promise.resolve()
+          ).then(() => groupManager.sendText(text)).then(() => ({ queued: false }))
         : encryptAndSendMessage(chatId, text, {
             messageId,
             expiresAt: newMessage.expiresAt,
+            historyMessage: newMessage,
           });
       void promise.then(({ queued }) => {
+        const deliveryStatus = queued ? 'queued' as const : 'sent' as const;
+        const persistedMessage = { ...newMessage, deliveryStatus };
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === messageId
-              ? { ...m, deliveryStatus: queued ? 'queued' as const : 'sent' as const }
-              : m
-          )
+          prev.map((m) => m.id === messageId ? persistedMessage : m)
         );
+        if (dbInstance.isReady()) {
+          void dbInstance.saveEncryptedMessage(
+            chatId,
+            messageId,
+            JSON.stringify({ kind: 'chat-message-v1', message: persistedMessage }),
+            persistedMessage.expiresAt,
+          ).catch((error: unknown) => {
+            console.error('Outgoing chat message status persistence failed:', error);
+          });
+        }
       }).catch((err) => {
         console.warn('Message send failed:', err);
+        const failedMessage = { ...newMessage, deliveryStatus: 'error' as const };
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === messageId ? { ...m, deliveryStatus: 'error' as const } : m
-          )
+          prev.map((m) => m.id === messageId ? failedMessage : m)
         );
+        if (dbInstance.isReady()) {
+          void dbInstance.saveEncryptedMessage(
+            chatId,
+            messageId,
+            JSON.stringify({ kind: 'chat-message-v1', message: failedMessage }),
+            failedMessage.expiresAt,
+          ).catch((error: unknown) => {
+            console.error('Failed chat message persistence failed:', error);
+          });
+        }
       });
     }
     if (currentAttachment?.document) {
