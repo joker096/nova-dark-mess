@@ -105,7 +105,7 @@ export interface SecurityContextType {
     chatId: string,
     text: string,
     options?: { messageId?: string; expiresAt?: number }
-  ) => Promise<{ encryptedPayload: RatchetMessagePayload; plaintext: string }>;
+  ) => Promise<{ encryptedPayload: RatchetMessagePayload; plaintext: string; queued: boolean }>;
   checkPeerKey: (chatId: string) => Promise<{
     peerFingerprint: string;
     history: PeerKeyChange[];
@@ -533,8 +533,9 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (p2pManager) {
           // Map chatId to real peer fingerprint for 1:1 chats
           const peerFingerprint = peerFingerprintsByChat[chatId] ?? chatId;
-          const ok = await p2pManager.sendMessage(peerFingerprint, text);
-          if (!ok) throw new Error(`P2P transport could not dispatch to ${peerFingerprint}`);
+          const delivered = await p2pManager.sendMessage(peerFingerprint, text);
+          // A false result means the encrypted payload was accepted into the
+          // durable P2P outbox. Keep it visible as queued, not failed.
           if (storageReadyRef.current) {
             await dbInstance.saveEncryptedMessageWithSession(
               chatId,
@@ -544,7 +545,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               options?.expiresAt,
             );
           }
-          return { encryptedPayload: null as unknown as RatchetMessagePayload, plaintext: text };
+          return { encryptedPayload: null as unknown as RatchetMessagePayload, plaintext: text, queued: !delivered };
         }
 
         const bundle = await getOrCreateDemoPeerBundle(chatId);
@@ -589,7 +590,7 @@ export const SecurityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
 
         rememberSession(chatId, updatedState);
-        return { encryptedPayload: payload, plaintext: text };
+        return { encryptedPayload: payload, plaintext: text, queued: false };
       }),
     [identity, p2pManager, peerFingerprintsByChat, rememberSession, runSerialized]
   );
