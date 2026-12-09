@@ -1,0 +1,140 @@
+name: Automatic Google Play Production Release
+
+on:
+  workflow_run:
+    workflows: ["CI", "Android E2E (emulator)"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: android-production-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch-production-release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Verify all release gates and dispatch Production build
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+        env:
+          ANDROID_APPLICATION_ID: ${{ vars.ANDROID_APPLICATION_ID }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const sha = context.payload.workflow_run.head_sha;
+            const branch = context.payload.workflow_run.head_branch;
+
+            if (branch !== 'main') {
+              core.notice('Production release skipped: triggering workflow is not on main.');
+              return;
+            }
+
+            const main = await github.rest.repos.getBranch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              branch: 'main',
+            });
+            if (main.data.commit.sha !== sha) {
+              core.notice('Production release skipped: main advanced after the validated commit.');
+              return;
+            }
+
+            const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              head_sha: sha,
+              per_page: 100,
+            });
+            const successful = (name) => runs.some((run) =>
+              run.name === name &&
+              run.event === 'push' &&
+              run.head_branch === 'main' &&
+              run.status === 'completed' &&
+              run.conclusion === 'success'
+            );
+            if (!successful('CI') || !successful('Android E2E (emulator)')) {
+              core.notice('Production release deferred: CI (including iOS Simulator) and Android Emulator E2E must both pass on this exact main commit.');
+              return;
+            }
+
+            const alreadyDispatched = runs.some((run) =>
+              run.event === 'workflow_dispatch' &&
+              run.path === '.github/workflows/android.yml' &&
+              run.head_sha === sha
+            );
+            if (alreadyDispatched) {
+              core.notice('Production release already dispatched for this commit.');
+              return;
+            }
+
+            const tauri = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
+            const gradle = fs.readFileSync('src-tauri/gen/android/app/build.gradle.kts', 'utf8');
+            const gradleId = gradle.match(/^\s*applicationId\s*=\s*["']([^"']+)["']\s*$/m)?.[1];
+            const appId = tauri.identifier;
+            const placeholderSegments = new Set(['debug', 'e2e', 'example', 'placeholder', 'sample', 'test']);
+            const validId = typeof appId === 'string' &&
+              /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+$/.test(appId) &&
+              appId !== 'com.messanger.e2e' &&
+              !appId.toLowerCase().split('.').some((part) => placeholderSegments.has(part)) &&
+              gradleId === appId &&
+              process.env.ANDROID_APPLICATION_ID === appId;
+            if (!validId) {
+              core.notice('Production release deferred: configure the permanent ANDROID_APPLICATION_ID repository variable and synchronize Tauri/Gradle identifiers.');
+              return;
+            }
+
+            const requiredSecrets = [
+              'ANDROID_KEYSTORE_BASE64',
+              'ANDROID_KEYSTORE_PASSWORD',
+              'ANDROID_KEY_ALIAS',
+              'ANDROID_KEY_PASSWORD',
+              'GOOGLE_PLAY_SERVICE_ACCOUNT_JSON',
+            ];
+            const missing = requiredSecrets.filter((key) => !process.env[key]);
+            if (missing.length) {
+              core.notice('Production release deferred: configure required GitHub Actions secrets: ' + missing.join(', '));
+              return;
+            }
+            if (process.env.ANDROID_KEY_ALIAS !== 'messandanger') {
+              core.notice('Production release deferred: the configured upload-key alias does not match the verified Play upload key.');
+              return;
+            }
+
+            const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            const parts = packageJson.version.split('.').map(Number);
+            if (parts.length !== 3 || parts.some((part) => !Number.isInteger(part) || part < 0)) {
+              core.setFailed('Cannot derive the next semantic version from package.json.');
+              return;
+            }
+            parts[2] += 1;
+            const version = parts.join('.');
+
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'android.yml',
+              ref: 'main',
+              inputs: {
+                version,
+                channel: 'release',
+                publishToPlay: 'true',
+                sourceSha: sha,
+              },
+            });
+            core.notice('Production AAB build dispatched for validated commit ' + sha + ' as version ' + version + '.');
