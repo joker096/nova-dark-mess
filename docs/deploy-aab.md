@@ -7,7 +7,7 @@ Nova Dark Messenger · обновлено 2026-12-07
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
-**Граница проверки:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Production-релиз запускается автоматически только после успешных CI (включая iOS Simulator) и Android Emulator E2E на одном и том же актуальном коммите `main`. Затем отдельный workflow собирает подписанный AAB, проверяет release guard и upload-key fingerprint и отправляет его в **Google Play Production**. Если package ID или секреты не настроены, публикация безопасно пропускается — неподписанный/непроверенный AAB не отправляется.
+**Граница проверки и публикации:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Это не проверка подписанного release AAB и не проверка публикации в магазине. Автоматический Production-диспетчер Google Play удалён из PR #3: CI и Android E2E сами по себе ничего не публикуют. `android.yml` можно использовать для ручной сборки артефакта; публикацию в Google Play следует включать только отдельным, явно одобренным этапом после проверки package ID, upload key, Play Console и релизных тестов. Не запускайте `channel=release` или workflow с публикацией как часть обычной проверки PR.
 
 ---
 
@@ -142,9 +142,9 @@ npm run audit:i18n   # паритет 20 локалей — PASSED
 
 ## Одноразовая настройка Play Console
 
-До первой автоматической публикации нужно создать приложение и заполнить обязательные сведения в Play Console. Первый AAB требуется загрузить через интерфейс Play Console вручную и дождаться принятия подписи и package ID; после этой первичной привязки последующие Production-релизы сможет отправлять Google Play Developer API. Это ограничение первичной настройки не обходится нашим workflow.
+Это отложенный этап, сейчас он не активирован. До будущего включения публикации нужно создать приложение и заполнить обязательные сведения в Play Console. Первый AAB требуется загрузить через интерфейс Play Console вручную и дождаться принятия подписи и package ID. Только после отдельного одобрения автоматизации можно подключать Google Play Developer API. Текущие CI/E2E workflow не выполняют эти действия.
 
-Tauri формирует Android `versionCode` из версии приложения: `major × 1,000,000 + minor × 1,000 + patch`. Автоматический релиз прибавляет монотонный номер запуска release-gate к patch и переносит переполнение в minor/major. Так следующий Production-релиз получает больший versionCode без автоматических коммитов в `main`. Перед первым включением убедитесь, что рассчитанный код выше максимального кода, уже принятого Play Console.
+Tauri формирует Android `versionCode` из версии приложения: `major × 1,000,000 + minor × 1,000 + patch`. Скрипт релизной сборки проверяет версию относительно `package.json`; перед любой будущей загрузкой отдельно убедитесь, что `versionCode` больше максимального уже принятого Google Play. Автоматическое увеличение номера по release-gate сейчас не используется.
 
 ## Требования CI (один раз проверить)
 
@@ -157,7 +157,7 @@ Settings → Secrets and variables → Actions:
 | `ANDROID_KEY_ALIAS` | да | существующий Play alias `messandanger` |
 | `ANDROID_KEY_PASSWORD` | да | пароль ключа |
 | `ANDROID_KEYSTORE_PATH` | нет | только если `.jks` реально существует на runner |
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | да (автопубликация) | JSON service account, которому выданы права на выпуск в Play Console |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | нет сейчас | потребуется только при отдельно одобренном подключении Google Play Developer API |
 
 `ANDROID_KEYSTORE_PATH` из GitHub Secrets не может указывать на файл,
 которого нет на runner. Поэтому основной вариант — base64:
@@ -171,11 +171,7 @@ Settings → Secrets and variables → Actions:
 Вставьте результат в `ANDROID_KEYSTORE_BASE64`. Не коммитьте `.jks`,
 `keystore.properties` и пароли.
 
-Также задайте в Settings → Secrets and variables → Actions → Variables:
-
-- `ANDROID_APPLICATION_ID` — постоянный Android package ID, строго совпадающий с `identifier` в `src-tauri/tauri.conf.json` и `applicationId` в Gradle.
-
-`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` должен содержать JSON целиком. Создайте service account в Google Cloud, включите Android Publisher API и предоставьте этому аккаунту необходимые права на приложение в Play Console. Не отправляйте ключи и JSON в чат или репозиторий.
+Для текущей разработки и Debug E2E эти Secrets и Variables не нужны. Настройку `ANDROID_APPLICATION_ID` и `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` отложите до отдельного этапа публикации. Сейчас в Tauri/Gradle используется тестовый package ID `com.messanger.e2e`, поэтому публиковать такой пакет в Google Play нельзя. Не создавайте Play service account и не загружайте его JSON до утверждения постоянного package ID и отдельного решения о запуске публикации.
 
 Проверить, что AAB подписан ожидаемым ключом:
 
@@ -190,7 +186,7 @@ reset, обновите ожидаемые SHA-1/SHA-256 в обоих release s
 
 ## После сборки
 
-1. **Google Play Production**: при настроенных секретах и постоянном package ID автоматический workflow публикует проверенный AAB. Проверьте статус релиза в Play Console; распространение обновления пользователям зависит от обработки Google Play и их настроек автообновления.
+1. **Google Play Production**: сейчас публикация отключена в PR-ветке. Полученный AAB — только артефакт сборки; не считайте его опубликованным приложением. Для магазина потребуется отдельное разрешение, постоянный package ID, правильный ключ подписи, настройка Play Console и проверенный релизный процесс.
 2. **Проверить подпись**: `keytool -printcert -jarfile dist\android\NovaDarkMessenger-<версия>.aab`.
 3. **Быстрый smoke-тест на устройстве**:
    ```powershell
