@@ -48,6 +48,9 @@ describe('useChatSearch', () => {
     expect(result.current.matchingMessages).toHaveLength(1);
     expect(result.current.activeMatchIndex).toBe(0);
 
+    act(() => result.current.setActiveMatchIndex(9));
+    expect(result.current.activeMatchIndex).toBe(0);
+
     rerender({ messages: initialMessages });
     expect(result.current.activeMatchIndex).toBe(0);
   });
