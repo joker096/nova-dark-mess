@@ -170,6 +170,14 @@ describe('EncryptedDatabase', () => {
     expect(snapshot.settings[0].key).toBe('theme');
   });
 
+  it('deletes a setting from the encrypted store', async () => {
+    const db = await openDb();
+    await db.saveSetting('p2p_pending:test', [{ id: 'encrypted-payload' }]);
+    expect(await db.loadSetting('p2p_pending:test')).toEqual([{ id: 'encrypted-payload' }]);
+    await db.deleteSetting('p2p_pending:test');
+    expect(await db.loadSetting('p2p_pending:test')).toBeNull();
+  });
+
   it('loads and saves sessions and prekeys', async () => {
     const db = await openDb();
     await db.saveSession('chat-1', { sessionKey: 'abc' });
