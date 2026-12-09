@@ -302,13 +302,18 @@ describe('ChatsScreen - join request indicators', () => {
 });
 
 describe('ChatsScreen - horizontal lists hide scrollbar', () => {
-  it('quick search chips list uses no-scrollbar (no visible slider)', () => {
+  it('keeps quick search presets out of the default viewport and reveals them on focus', () => {
     renderChats();
+    expect(screen.queryByTestId('quick-search-chips')).toBeNull();
+    const search = screen.getByPlaceholderText('chats.searchPlaceholder');
+    fireEvent.focus(search);
     const list = screen.getByTestId('quick-search-chips');
     expect(list.className).toContain('overscroll-x-contain');
     expect(list.querySelector('span')?.className).toContain('sr-only');
     expect(list.className).toContain('no-scrollbar');
     expect(list.className).not.toContain('scrollbar-x');
+    fireEvent.blur(search);
+    expect(screen.queryByTestId('quick-search-chips')).toBeNull();
   });
 
   it('stories row uses no-scrollbar (no visible slider)', () => {
@@ -353,8 +358,9 @@ describe('ChatsScreen - horizontal lists hide scrollbar', () => {
     expect(screen.getByRole('button', { name: /Chats filter/ }).className).toContain('min-h-11');
   });
 
-  it('gives quick-search chips a comfortable touch height', () => {
+  it('gives focused quick-search chips a comfortable touch height', () => {
     renderChats();
+    fireEvent.focus(screen.getByPlaceholderText('chats.searchPlaceholder'));
     const chips = screen.getByTestId('quick-search-chips').querySelectorAll('button');
     expect(chips.length).toBeGreaterThan(0);
     for (const chip of chips) expect(chip.className).toContain('min-h-11');
