@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChatMessage } from '../../types/messenger';
+import { matchChatMessages } from './searchMessages';
 
 export type ChatSearchFilterMode = 'context' | 'filtered';
 
@@ -24,33 +25,10 @@ export function useChatSearch(messages: ChatMessage[]): UseChatSearchResult {
   const [activeMatchIndex, setActiveMatchIndex] = useState(0);
   const [searchFilterMode, setSearchFilterMode] = useState<ChatSearchFilterMode>('context');
 
-  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
-  const matchingMessages = useMemo(() => {
-    if (!normalizedSearchQuery) return [];
-    return messages.filter((msg) => {
-      if (msg.text && msg.text.toLowerCase().includes(normalizedSearchQuery)) return true;
-      if (msg.pinnedNote && msg.pinnedNote.toLowerCase().includes(normalizedSearchQuery)) return true;
-      if (
-        msg.voiceNote &&
-        (normalizedSearchQuery.includes('voice') ||
-          normalizedSearchQuery.includes('audio') ||
-          normalizedSearchQuery.includes('голосовое') ||
-          msg.voiceNote.duration.includes(normalizedSearchQuery))
-      ) {
-        return true;
-      }
-      if (
-        msg.images &&
-        (normalizedSearchQuery.includes('photo') ||
-          normalizedSearchQuery.includes('image') ||
-          normalizedSearchQuery.includes('фото') ||
-          normalizedSearchQuery.includes('pic'))
-      ) {
-        return true;
-      }
-      return false;
-    });
-  }, [messages, normalizedSearchQuery]);
+  const matchingMessages = useMemo(
+    () => matchChatMessages(messages, searchQuery),
+    [messages, searchQuery],
+  );
 
   // A query or message update can shrink the result set while navigation is
   // pointing at a later match. Clamp the stored index as well as its display
