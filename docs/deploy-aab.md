@@ -7,14 +7,14 @@ Nova Dark Messenger · обновлено 2026-12-07
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
-**Граница проверки:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Подписанный Release AAB не считается проверенным, пока workflow `android.yml` не выполнится с настроенными upload-key secrets и не подтвердит ожидаемый SHA-1. Сейчас workflow только создаёт артефакт; он не загружает его в Google Play. Целевой режим релизов — автоматическая публикация в **Google Play Production** после прохождения всех обязательных CI, Android Emulator и iOS Simulator проверок на том же коммите. Не публиковать, пока не настроены постоянный Application ID, зарегистрированный upload key и Google Play service account.
+**Граница проверки:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Production-релиз запускается автоматически только после успешных CI (включая iOS Simulator) и Android Emulator E2E на одном и том же актуальном коммите `main`. Затем отдельный workflow собирает подписанный AAB, проверяет release guard и upload-key fingerprint и отправляет его в **Google Play Production**. Если package ID или секреты не настроены, публикация безопасно пропускается — неподписанный/непроверенный AAB не отправляется.
 
 ---
 
 ## Способ 1 — GitHub Actions вручную (без тега, из браузера)
 
 Workflow `.github/workflows/android.yml` принимает `workflow_dispatch` с полями
-`version` и `channel`, так что сборку можно запустить когда угодно.
+`version` и `channel` для ручной сборки артефакта. Ручной запуск сам по себе не публикует приложение.
 
 1. Откройте: <https://github.com/joker096/nova-dark-mess/actions/workflows/android.yml>
 2. Кнопка **«Run workflow»** (справа сверху).
@@ -151,6 +151,7 @@ Settings → Secrets and variables → Actions:
 | `ANDROID_KEY_ALIAS` | да | существующий Play alias `messandanger` |
 | `ANDROID_KEY_PASSWORD` | да | пароль ключа |
 | `ANDROID_KEYSTORE_PATH` | нет | только если `.jks` реально существует на runner |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | да (автопубликация) | JSON service account, которому выданы права на выпуск в Play Console |
 
 `ANDROID_KEYSTORE_PATH` из GitHub Secrets не может указывать на файл,
 которого нет на runner. Поэтому основной вариант — base64:
@@ -163,6 +164,12 @@ Settings → Secrets and variables → Actions:
 
 Вставьте результат в `ANDROID_KEYSTORE_BASE64`. Не коммитьте `.jks`,
 `keystore.properties` и пароли.
+
+Также задайте в Settings → Secrets and variables → Actions → Variables:
+
+- `ANDROID_APPLICATION_ID` — постоянный Android package ID, строго совпадающий с `identifier` в `src-tauri/tauri.conf.json` и `applicationId` в Gradle.
+
+`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` должен содержать JSON целиком. Создайте service account в Google Cloud, включите Android Publisher API и предоставьте этому аккаунту необходимые права на приложение в Play Console. Не отправляйте ключи и JSON в чат или репозиторий.
 
 Проверить, что AAB подписан ожидаемым ключом:
 
@@ -177,7 +184,7 @@ reset, обновите ожидаемые SHA-1/SHA-256 в обоих release s
 
 ## После сборки
 
-1. **Play Console**: целевой канал — Production. До подключения автоматического Play upload workflow этот шаг остаётся ручным; не считать создание AAB публикацией. Не переключать канал на Internal testing как постоянную стратегию.
+1. **Google Play Production**: при настроенных секретах и постоянном package ID автоматический workflow публикует проверенный AAB. Проверьте статус релиза в Play Console; распространение обновления пользователям зависит от обработки Google Play и их настроек автообновления.
 2. **Проверить подпись**: `keytool -printcert -jarfile dist\android\NovaDarkMessenger-<версия>.aab`.
 3. **Быстрый smoke-тест на устройстве**:
    ```powershell
