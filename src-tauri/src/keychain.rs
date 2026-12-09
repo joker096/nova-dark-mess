@@ -44,65 +44,36 @@ mod imp {
 
 #[cfg(target_os = "ios")]
 mod imp {
-    use security_framework::base::{CFType, CFTypeRef};
-    use security_framework::dictionary::CFDictionary;
-    use security_framework::item::SecItem;
-    use security_framework::sec_item::{
-        kSecAttrAccount, kSecAttrService, kSecClassGenericPassword, kSecMatchLimit,
-        kSecMatchLimitOne, kSecReturnData, kSecValueData,
+    use super::SERVICE;
+    use security_framework::passwords::{
+        delete_generic_password, generic_password, set_generic_password, PasswordOptions,
     };
 
-// Used by the desktop (keyring) and iOS backends; Android stores its alias
-// inside the Keystore itself, so the service name is unused there.
-const SERVICE: &str = "nova-dark-messenger";
-
-    fn query(account: &str) -> CFDictionary {
-        CFDictionary::from_CFType_pairs(&[
-            (kSecClassGenericPassword as CFTypeRef, true as CFTypeRef),
-            (kSecAttrService as CFTypeRef, SERVICE as CFTypeRef),
-            (kSecAttrAccount as CFTypeRef, account as CFTypeRef),
-        ])
-    }
+    // errSecItemNotFound is the Security.framework OSStatus returned when the
+    // service/account pair does not exist. Keep this local to avoid exposing
+    // low-level CoreFoundation APIs in the app's keychain adapter.
+    const ERR_SEC_ITEM_NOT_FOUND: i32 = -25300;
 
     pub fn get(account: &str) -> Result<Option<String>, String> {
-        let mut query = query(account);
-        query.set(kSecReturnData, true);
-        query.set(kSecMatchLimit, kSecMatchLimitOne);
-
-        match SecItem::copy_matching(query) {
-            Ok(data) => {
-                if let Some(bytes) = data.as_data() {
-                    String::from_utf8(bytes.to_vec())
-                        .map(Some)
-                        .map_err(|err| err.to_string())
-                } else {
-                    Ok(None)
-                }
-            }
-            Err(err) if err.code() == security_framework::base::errSecItemNotFound => Ok(None),
-            Err(err) => Err(err.to_string()),
+        match generic_password(PasswordOptions::new_generic_password(SERVICE, account)) {
+            Ok(bytes) => String::from_utf8(bytes)
+                .map(Some)
+                .map_err(|err| format!("keychain value is not UTF-8: {err}")),
+            Err(err) if err.code() == ERR_SEC_ITEM_NOT_FOUND => Ok(None),
+            Err(err) => Err(format!("keychain read failed: {err}")),
         }
     }
 
     pub fn set(account: &str, value: &str) -> Result<(), String> {
-        // Remove existing first, then add.
-        let _ = remove(account);
-
-        let mut attributes = CFDictionary::new();
-        attributes.set(kSecClassGenericPassword, true);
-        attributes.set(kSecAttrService, SERVICE);
-        attributes.set(kSecAttrAccount, account);
-        attributes.set(kSecValueData, value.as_bytes());
-
-        SecItem::add(attributes).map_err(|err| err.to_string())
+        set_generic_password(SERVICE, account, value.as_bytes())
+            .map_err(|err| format!("keychain write failed: {err}"))
     }
 
     pub fn remove(account: &str) -> Result<(), String> {
-        let query = query(account);
-        match SecItem::delete(query) {
+        match delete_generic_password(SERVICE, account) {
             Ok(()) => Ok(()),
-            Err(err) if err.code() == security_framework::base::errSecItemNotFound => Ok(()),
-            Err(err) => Err(err.to_string()),
+            Err(err) if err.code() == ERR_SEC_ITEM_NOT_FOUND => Ok(()),
+            Err(err) => Err(format!("keychain delete failed: {err}")),
         }
     }
 }
