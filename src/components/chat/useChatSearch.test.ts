@@ -47,6 +47,9 @@ describe('useChatSearch', () => {
 
     expect(result.current.matchingMessages).toHaveLength(1);
     expect(result.current.activeMatchIndex).toBe(0);
+
+    rerender({ messages: initialMessages });
+    expect(result.current.activeMatchIndex).toBe(0);
   });
 
   it('keeps voice and image category matching and resets state on close', () => {
