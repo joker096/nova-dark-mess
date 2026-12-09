@@ -276,7 +276,16 @@ describe('server: WebRTC signaling', () => {
   });
 
   it('routes signed frames from the real P2PSignalingClient through the server', async () => {
-    vi.stubGlobal('WebSocket', WebSocket);
+    // Replace only WebSocket for this spec; global unstubbing would also erase
+    // the shared fetch mock used by the PaymentO contract tests in this file.
+    const globalObject = globalThis as typeof globalThis & { WebSocket?: unknown };
+    const previousWebSocket = globalObject.WebSocket;
+    Object.defineProperty(globalObject, 'WebSocket', {
+      configurable: true,
+      writable: true,
+      value: WebSocket,
+    });
+
     const aliceIdentity = await createAnonymousIdentity();
     const bobIdentity = await createAnonymousIdentity();
     const createClient = (identity: Awaited<ReturnType<typeof createAnonymousIdentity>>) => {
@@ -293,6 +302,29 @@ describe('server: WebRTC signaling', () => {
 
     try {
       expect(await Promise.all([alice.connect(), bob.connect()])).toEqual([true, true]);
+
+      // connect() resolves on WebSocket open. Wait until both signed
+      // registration pings have been processed on their separate connections.
+      const deadline = Date.now() + 2000;
+      while (Date.now() < deadline) {
+        const registered = new Set(
+          Array.from(signalingServer?.clients ?? []).map(
+            (socket) => (socket as WebSocket & { novaFingerprint?: string }).novaFingerprint,
+          ),
+        );
+        if (registered.has(aliceIdentity.fingerprint) && registered.has(bobIdentity.fingerprint)) {
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      const registered = new Set(
+        Array.from(signalingServer?.clients ?? []).map(
+          (socket) => (socket as WebSocket & { novaFingerprint?: string }).novaFingerprint,
+        ),
+      );
+      expect(registered.has(aliceIdentity.fingerprint)).toBe(true);
+      expect(registered.has(bobIdentity.fingerprint)).toBe(true);
+
       const received = new Promise<any>((resolve, reject) => {
         const timeout = setTimeout(() => reject(new Error('client message not routed')), 2000);
         const unsubscribe = bob.onMessage((message) => {
@@ -317,7 +349,15 @@ describe('server: WebRTC signaling', () => {
     } finally {
       alice.close();
       bob.close();
-      vi.unstubAllGlobals();
+      if (previousWebSocket === undefined) {
+        Reflect.deleteProperty(globalObject, 'WebSocket');
+      } else {
+        Object.defineProperty(globalObject, 'WebSocket', {
+          configurable: true,
+          writable: true,
+          value: previousWebSocket,
+        });
+      }
     }
   });
 
