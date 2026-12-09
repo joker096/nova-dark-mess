@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ChatMessage } from '../../types/messenger';
 
 export type ChatSearchFilterMode = 'context' | 'filtered';
@@ -52,8 +52,16 @@ export function useChatSearch(messages: ChatMessage[]): UseChatSearchResult {
     });
   }, [messages, normalizedSearchQuery]);
 
-  // Keep navigation and the visible "Match N of M" counter valid when a
-  // query change removes matches while the previous index is still selected.
+  // A query or message update can shrink the result set while navigation is
+  // pointing at a later match. Clamp the stored index as well as its display
+  // value so an old selection cannot unexpectedly reappear if results grow.
+  useEffect(() => {
+    setActiveMatchIndex((current) => {
+      if (matchingMessages.length === 0) return 0;
+      return Math.min(Math.max(current, 0), matchingMessages.length - 1);
+    });
+  }, [matchingMessages.length]);
+
   const boundedActiveMatchIndex = matchingMessages.length === 0
     ? 0
     : Math.min(Math.max(activeMatchIndex, 0), matchingMessages.length - 1);
