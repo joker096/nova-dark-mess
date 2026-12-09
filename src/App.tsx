@@ -70,6 +70,7 @@ import { useSecurity } from './hooks/useSecurity';
 import { mediaCache } from './lib/media/mediaCache';
 import { clearCache } from './lib/api';
 import type { P2PManager, P2PStorage } from './lib/p2p/p2pManager';
+import type { RatchetMessagePayload } from './lib/crypto/ratchet';
 import type { P2PSignalingClient } from './lib/p2p/signaling';
 import type { MeshRelay } from './lib/p2p/relay';
 import type { TransportManager } from './lib/network/TransportManager';
@@ -253,7 +254,7 @@ export default function App() {
         savePreKeyStore: (owner, store) => dbInstance.savePreKeyStore(owner, store),
         loadSession: <T,>(chatId: string) => dbInstance.loadSession<T>(chatId),
         saveSession: (chatId, session) => dbInstance.saveSession(chatId, session),
-        loadPendingPayloads: (key) => dbInstance.loadSetting(key),
+        loadPendingPayloads: (key) => dbInstance.loadSetting<RatchetMessagePayload[]>(key),
         savePendingPayloads: async (key, payloads) => {
           if (payloads.length === 0) await dbInstance.deleteSetting(key);
           else await dbInstance.saveSetting(key, payloads);
