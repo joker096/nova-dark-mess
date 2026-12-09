@@ -85,6 +85,33 @@ describe('TransportManager', () => {
     expect(tm.getStatus().current).toBe('webrtc');
   });
 
+  it('refuses to send before a backend connection is established', async () => {
+    const webrtc = createMockBackend('webrtc', { priority: 1 });
+    const send = vi.spyOn(webrtc, 'send');
+    const tm = new TransportManager({ backends: [webrtc] });
+
+    await expect(tm.send(new Uint8Array([1]))).rejects.toThrow('Transport is not connected');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('does not interrupt the active backend during automatic probing', async () => {
+    const webrtc = createMockBackend('webrtc', { priority: 1 });
+    const connect = vi.spyOn(webrtc, 'connect');
+    const disconnect = vi.spyOn(webrtc, 'disconnect');
+    const tm = new TransportManager({ backends: [webrtc] });
+
+    await tm.connect();
+    connect.mockClear();
+    disconnect.mockClear();
+
+    await tm.probeAllBackends();
+
+    expect(connect).not.toHaveBeenCalled();
+    expect(disconnect).not.toHaveBeenCalled();
+    expect(tm.getStatus().status).toBe('connected');
+    expect(tm.getStatus().current).toBe('webrtc');
+  });
+
   it('fails connect when no backends available', async () => {
     const webrtc = createMockBackend('webrtc', { isAvailable: false, isBlocked: true });
     const tm = new TransportManager({ backends: [webrtc] });
