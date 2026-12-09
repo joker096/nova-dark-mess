@@ -1247,13 +1247,16 @@ async function main() {
     // inset. Read the status-bar frame directly from WindowManager instead.
     const inputScale = originalDisplay.density / 160;
     const windowDump = adb(['shell', 'dumpsys', 'window', 'displays']);
-    const statusBarLine = windowDump.split(/\r?\n/).find((line) =>
-      line.includes('statusBars') && line.includes('mFrame='),
+    const windowLines = windowDump.split(/\r?\n/);
+    // Android 16 reports status-bar bounds as an InsetsSource frame, not
+    // WindowState mFrame. Match the actual type and parse its bottom edge.
+    const statusBarLine = windowLines.find((line) =>
+      line.includes('type=statusBars') && line.includes('frame='),
     );
-    const statusBarFrame = statusBarLine?.match(/mFrame=\[\d+,\d+\]\[\d+,(\d+)\]/);
+    const statusBarFrame = statusBarLine?.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!statusBarFrame) {
-      const statusBarDiagnostics = windowDump.split(/\\r?\\n/).filter((line) => line.includes('statusBars')).slice(0, 4);
-      fail(`could not determine Android status-bar inset from WindowManager: ${JSON.stringify(statusBarDiagnostics)}`);
+      const statusBarDiagnostics = windowLines.filter((line) => line.includes('statusBars')).slice(0, 6);
+      fail(\`could not determine Android status-bar inset from WindowManager: \${JSON.stringify(statusBarDiagnostics)}\`);
     }
     const topInsetPx = Number(statusBarFrame[1]);
     const nativeTapX = Math.round(searchTarget.x * inputScale);
