@@ -1240,19 +1240,27 @@ async function main() {
       return input instanceof HTMLInputElement && visible(input) ? input : null;
     })()`;
     // Use Android's input subsystem for the post-PIN tap. CDP touch events
-    // focus the DOM node but do not reliably open the Android IME after an
-    // Activity process restart, which makes adb input text silently disappear.
-    // Convert the WebView CSS coordinates back to physical display pixels.
+    // do not reliably open the Android IME after an Activity process restart.
+    // WebView coordinates are relative to its content; adb coordinates are
+    // relative to the physical display. The difference between display height
+    // and WebView height includes BOTH system bars, so it is not a valid top
+    // inset. Read the status-bar frame directly from WindowManager instead.
     const inputScale = originalDisplay.density / 160;
-    const displayHeightDp = Number(originalDisplay.size.split('x')[1]) / inputScale;
-    const webViewHeight = await cdpEvaluate(targets.webSocketDebuggerUrl, 'window.innerHeight');
-    // CDP coordinates are WebView-relative; adb input coordinates are
-    // display-relative. Account for the top system inset before tapping.
-    const topInsetPx = Math.round(Math.max(0, displayHeightDp - webViewHeight) * inputScale);
+    const windowDump = adb(['shell', 'dumpsys', 'window', 'displays']);
+    const statusBarLine = windowDump.split(/\\r?\\n/).find((line) =>
+      line.includes('statusBars') && line.includes('mFrame='),
+    );
+    const statusBarFrame = statusBarLine?.match(/mFrame=\\[\\d+,\\d+\\]\\[\\d+,(\\d+)\\]/);
+    if (!statusBarFrame) {
+      const statusBarDiagnostics = windowDump.split(/\\r?\\n/).filter((line) => line.includes('statusBars')).slice(0, 4);
+      fail(`could not determine Android status-bar inset from WindowManager: ${JSON.stringify(statusBarDiagnostics)}`);
+    }
+    const topInsetPx = Number(statusBarFrame[1]);
     const nativeTapX = Math.round(searchTarget.x * inputScale);
     const nativeTapY = Math.round(searchTarget.y * inputScale) + topInsetPx;
+    log(`Android display mapping: ${JSON.stringify({ display: originalDisplay, densityScale: inputScale, statusBarFrame: statusBarLine.trim(), topInsetPx })}`);
     adb(['shell', 'input', 'tap', String(nativeTapX), String(nativeTapY)]);
-    log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${nativeTapY} (density scale ${inputScale}, top inset ${topInsetPx}px)`);
+    log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${nativeTapY} (density scale ${inputScale}, status-bar inset ${topInsetPx}px)`);
     const searchFocused = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
