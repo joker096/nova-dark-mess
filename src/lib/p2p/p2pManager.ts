@@ -96,8 +96,8 @@ export class P2PManager {
   private readonly storage?: P2PStorage;
   private readonly relay?: MeshRelay;
   private readonly transportManager?: TransportManager;
-  private readonly iceServers?: RTCIceServer[];
-  private readonly icePolicy: 'direct' | 'relay-only';
+  private iceServers?: RTCIceServer[];
+  private icePolicy: 'direct' | 'relay-only';
   private readonly onMessage?: (from: string, plaintext: string) => void;
   private readonly onPeerStateChange?: (state: P2PConnectionState) => void;
   private readonly onError?: (error: Error, peer?: string) => void;
@@ -300,6 +300,38 @@ export class P2PManager {
     if (this.storage && peer.session) {
       await this.storage.saveSession(`p2p:${peer.fingerprint}`, peer.session);
     }
+  }
+
+  /**
+   * Apply privacy preferences to future and currently active peer channels.
+   * Existing channels are restarted so enabling relay-only cannot leave a
+   * previously direct ICE connection alive in the background.
+   */
+  public async updateNetworkOptions(options: {
+    iceServers?: RTCIceServer[];
+    icePolicy: 'direct' | 'relay-only';
+  }): Promise<void> {
+    const nextServers = options.iceServers ? [...options.iceServers] : undefined;
+    const changed = this.icePolicy !== options.icePolicy
+      || JSON.stringify(this.iceServers ?? []) !== JSON.stringify(nextServers ?? []);
+    if (!changed) return;
+
+    this.iceServers = nextServers;
+    this.icePolicy = options.icePolicy;
+
+    const activePeers = [...this.peers.values()].filter((peer) => peer.channel !== null);
+    await Promise.all(activePeers.map(async (peer) => {
+      peer.channel?.close();
+      peer.channel = null;
+      try {
+        await this.connect(peer.fingerprint, peer.bundle ?? undefined);
+      } catch (error) {
+        this.onError?.(
+          error instanceof Error ? error : new Error(String(error)),
+          peer.fingerprint,
+        );
+      }
+    }));
   }
 
   public async connect(peerFingerprint: string, bundle?: PreKeyBundle): Promise<void> {
