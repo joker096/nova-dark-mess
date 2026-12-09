@@ -1247,10 +1247,10 @@ async function main() {
     // inset. Read the status-bar frame directly from WindowManager instead.
     const inputScale = originalDisplay.density / 160;
     const windowDump = adb(['shell', 'dumpsys', 'window', 'displays']);
-    const statusBarLine = windowDump.split(/\\r?\\n/).find((line) =>
+    const statusBarLine = windowDump.split(/\r?\n/).find((line) =>
       line.includes('statusBars') && line.includes('mFrame='),
     );
-    const statusBarFrame = statusBarLine?.match(/mFrame=\\[\\d+,\\d+\\]\\[\\d+,(\\d+)\\]/);
+    const statusBarFrame = statusBarLine?.match(/mFrame=\[\d+,\d+\]\[\d+,(\d+)\]/);
     if (!statusBarFrame) {
       const statusBarDiagnostics = windowDump.split(/\\r?\\n/).filter((line) => line.includes('statusBars')).slice(0, 4);
       fail(`could not determine Android status-bar inset from WindowManager: ${JSON.stringify(statusBarDiagnostics)}`);
