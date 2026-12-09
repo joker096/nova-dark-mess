@@ -138,6 +138,17 @@ jobs:
         with:
           targets: aarch64-apple-ios-sim
 
+      - name: Cache Cargo registry and build outputs
+        uses: actions/cache@0c45773b623bea8c8e75f6c82b208c3cf94ea4f9 # v4.2.3
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: ${{ runner.os }}-ios-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-ios-cargo-
+
       - name: Record Apple toolchain
         run: |
           xcodebuild -version
