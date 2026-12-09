@@ -253,6 +253,11 @@ export default function App() {
         savePreKeyStore: (owner, store) => dbInstance.savePreKeyStore(owner, store),
         loadSession: <T,>(chatId: string) => dbInstance.loadSession<T>(chatId),
         saveSession: (chatId, session) => dbInstance.saveSession(chatId, session),
+        loadPendingPayloads: (key) => dbInstance.loadSetting(key),
+        savePendingPayloads: async (key, payloads) => {
+          if (payloads.length === 0) await dbInstance.deleteSetting(key);
+          else await dbInstance.saveSetting(key, payloads);
+        },
       };
 
       manager = new P2PManager({ 
