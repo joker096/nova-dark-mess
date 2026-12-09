@@ -247,6 +247,54 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     ]);
   });
 
+  it('restarts existing channels when the network privacy policy changes', async () => {
+    const identity = await createAnonymousIdentity();
+    const manager = new P2PManager({
+      identity,
+      signaling: createSignalingBus().clientFor(identity.fingerprint),
+    });
+    managers.push(manager);
+
+    const peer = (manager as any).getPeer('nova_pk_privacy_peer');
+    const close = vi.fn();
+    peer.channel = { close };
+    const reconnect = vi.spyOn(manager, 'connect').mockResolvedValue();
+
+    await manager.updateNetworkOptions({
+      icePolicy: 'relay-only',
+      iceServers: [],
+    });
+
+    expect(close).toHaveBeenCalledOnce();
+    expect(peer.channel).toBeNull();
+    expect((manager as any).icePolicy).toBe('relay-only');
+    expect((manager as any).iceServers).toEqual([]);
+    expect(reconnect).toHaveBeenCalledWith('nova_pk_privacy_peer', undefined);
+  });
+
+  it('does not restart channels when privacy settings are unchanged', async () => {
+    const identity = await createAnonymousIdentity();
+    const servers = [{ urls: 'turn:turn.example:3478', username: 'test', credential: 'test' }];
+    const manager = new P2PManager({
+      identity,
+      signaling: createSignalingBus().clientFor(identity.fingerprint),
+      icePolicy: 'relay-only',
+      iceServers: servers,
+    });
+    managers.push(manager);
+
+    const peer = (manager as any).getPeer('nova_pk_privacy_peer');
+    const close = vi.fn();
+    peer.channel = { close };
+
+    await manager.updateNetworkOptions({
+      icePolicy: 'relay-only',
+      iceServers: servers,
+    });
+
+    expect(close).not.toHaveBeenCalled();
+  });
+
   it('rejects a message to an unknown peer without a bundle', async () => {
     const alice = await createAnonymousIdentity();
     const manager = new P2PManager({ identity: alice, signaling: createSignalingBus().clientFor(alice.fingerprint) });
