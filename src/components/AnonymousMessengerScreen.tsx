@@ -1073,6 +1073,11 @@ export const AnonymousMessengerScreen: React.FC<{
       entry.contact.peerInvite.displayName?.trim() || `Contact ${entry.id.slice(-6)}`;
     const turnServers =
       privacyPrefs.turnServers.length > 0 ? privacyPrefs.turnServers : resolveTurnServers();
+    const icePolicy = privacyPrefs.webrtcRelayOnly ? 'relay-only' : 'direct';
+    if (icePolicy === 'relay-only' && turnServers.length === 0) {
+      setStatus('TURN is required for relay-only calls. Configure a TURN server in Privacy settings.');
+      return null;
+    }
     const session = new AnonCallSession({
       contactId: entry.id,
       contactName: name,
@@ -1083,6 +1088,7 @@ export const AnonymousMessengerScreen: React.FC<{
           }),
         ),
       iceServers: turnServers.length > 0 ? turnServers : undefined,
+      icePolicy,
       onState: (state) => setAnonCall(state),
       onNotice: (message) => setStatus(message),
     });
