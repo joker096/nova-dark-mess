@@ -127,7 +127,11 @@ jobs:
             // Fold it into semver patch/minor fields so every automatic upload
             // gets a higher Tauri-derived Android versionCode without pushing
             // release bookkeeping commits to main.
-            const releaseSequence = context.runNumber;
+            const releaseSequence = Number(process.env.GITHUB_RUN_NUMBER);
+            if (!Number.isSafeInteger(releaseSequence) || releaseSequence < 1) {
+              core.setFailed('Invalid GitHub Actions run number for automatic Android versioning.');
+              return;
+            }
             const patchTotal = parts[2] + releaseSequence;
             const minorTotal = parts[1] + Math.floor(patchTotal / 1000);
             const major = parts[0] + Math.floor(minorTotal / 1000);
