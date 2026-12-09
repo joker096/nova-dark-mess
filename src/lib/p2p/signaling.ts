@@ -119,9 +119,10 @@ export class P2PSignalingClient {
   }
 
   private verifyIncoming(message: SignalingMessage): boolean {
-    // Backward compatible: unsigned messages are accepted so older clients and
-    // test harnesses keep working. Signed messages are strictly verified.
-    if (!message.signature || !message.signingPublicKey) return true;
+    // Legacy unsigned traffic is accepted only by explicitly unkeyed clients.
+    // Once this client has an identity key, accepting unsigned signaling would
+    // allow spoofed call invites and ICE control messages.
+    if (!message.signature || !message.signingPublicKey) return !this.signingPublicKey;
     if (fingerprintFromSigningKey(message.signingPublicKey) !== message.senderFingerprint) {
       return false;
     }
@@ -183,14 +184,23 @@ export class P2PSignalingClient {
           }
           this.reconnectAttempts = 0;
           this.setStatus('connected');
-          this.flushOutbox();
           if (this.registerFingerprint) {
-            this.sendRaw({
+            if (!this.signingPrivateKey || !this.signingPublicKey) {
+              this.closedByUser = true;
+              this.setStatus('error');
+              socket.close(1008, 'SIGNING_REQUIRED');
+              return;
+            }
+            // Register before releasing queued signaling frames; the server
+            // will not route any frame until this signed proof succeeds.
+            void this.sendSignal({
               type: 'ping',
               senderFingerprint: this.registerFingerprint,
               targetFingerprint: this.registerFingerprint,
+              payload: {},
             });
           }
+          this.flushOutbox();
           if (!settled) {
             settled = true;
             resolve(true);
