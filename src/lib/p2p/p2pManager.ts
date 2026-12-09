@@ -57,6 +57,9 @@ export interface P2PManagerOptions {
   /** Optional multi-backend transport used as fallback when WebRTC/DataChannel
    *  is unavailable or blocked. */
   transportManager?: TransportManager;
+  /** ICE servers and privacy policy used by peer data channels. */
+  iceServers?: RTCIceServer[];
+  icePolicy?: 'direct' | 'relay-only';
   /**
    * Called every time a peer's prekey bundle is registered (first sight or
    * replacement, including a refresh requested by either side). The client
@@ -93,6 +96,8 @@ export class P2PManager {
   private readonly storage?: P2PStorage;
   private readonly relay?: MeshRelay;
   private readonly transportManager?: TransportManager;
+  private readonly iceServers?: RTCIceServer[];
+  private readonly icePolicy: 'direct' | 'relay-only';
   private readonly onMessage?: (from: string, plaintext: string) => void;
   private readonly onPeerStateChange?: (state: P2PConnectionState) => void;
   private readonly onError?: (error: Error, peer?: string) => void;
@@ -110,6 +115,8 @@ export class P2PManager {
     this.storage = options.storage;
     this.relay = options.relay;
     this.transportManager = options.transportManager;
+    this.iceServers = options.iceServers;
+    this.icePolicy = options.icePolicy ?? 'direct';
     this.onMessage = options.onMessage;
     this.onPeerStateChange = options.onPeerStateChange;
     this.onError = options.onError;
@@ -306,7 +313,8 @@ export class P2PManager {
     const channel = new P2PMessengerChannel(
       this.identity.fingerprint,
       peerFingerprint,
-      this.signaling
+      this.signaling,
+      { iceServers: this.iceServers, icePolicy: this.icePolicy }
     );
 
     channel.onMessage((data) => {
