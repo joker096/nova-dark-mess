@@ -156,7 +156,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect(aliceBundleAfterRestart.signedPreKey.keyId).toBe(aliceBundleBeforeRestart.signedPreKey.keyId);
     expect(bobBundleAfterRestart.signedPreKey.keyId).toBe(bobBundleBeforeRestart.signedPreKey.keyId);
     expect(aliceBundleAfterRestart.oneTimePreKey?.keyId).toBe(aliceBundleBeforeRestart.oneTimePreKey?.keyId);
-    expect(bobBundleAfterRestart.oneTimePreKey?.keyId).toBe(bobBundleBeforeRestart.oneTimePreKey?.keyId);
+    // Bob consumed the advertised one-time prekey while opening Alice's
+    // first message. Restart must preserve that consumption and advertise a
+    // fresh key, never resurrect the already-used private prekey.
+    expect(bobBundleAfterRestart.oneTimePreKey?.keyId).toBeDefined();
+    expect(bobBundleAfterRestart.oneTimePreKey?.keyId).not.toBe(
+      bobBundleBeforeRestart.oneTimePreKey?.keyId,
+    );
 
     aliceManager.registerPeerBundle(bob.fingerprint, bobBundleAfterRestart);
     bobManager.registerPeerBundle(alice.fingerprint, aliceBundleAfterRestart);
