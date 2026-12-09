@@ -82,6 +82,8 @@ beforeAll(async () => {
   process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
   process.env.PAYMENTO_API_KEY = 'test';
+  // Test suites opt in to exercise the isolated provider fixtures.
+  process.env.PREMIUM_PURCHASES_ENABLED = 'true';
   process.env.PAYMENTO_API_URL = 'https://paymento.test';
   process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
   process.env.ADMIN_TOKEN = '';
@@ -715,6 +717,29 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
 });
 
 describe('server: Premium checkout flow', () => {
+  it('fails closed for new purchases unless the explicit enable flag is true', async () => {
+    const previous = process.env.PREMIUM_PURCHASES_ENABLED;
+    process.env.PREMIUM_PURCHASES_ENABLED = 'false';
+    const orderCountBefore = fs.readdirSync(ORDERS_DIR).length;
+
+    try {
+      const device = 'dev_test_1234567890abcdef1234567890abcdef';
+      const [premium, gift] = await Promise.all([
+        call('POST', '/api/premium/checkout', { device, plan: 'premium' }),
+        call('POST', '/api/premium/gift/checkout', { device, contactId: 'peer_test_123' }),
+      ]);
+
+      expect(premium.status).toBe(503);
+      expect(premium.json).toMatchObject({ ok: false, error: 'payments disabled' });
+      expect(gift.status).toBe(503);
+      expect(gift.json).toMatchObject({ ok: false, error: 'payments disabled' });
+      expect(fs.readdirSync(ORDERS_DIR)).toHaveLength(orderCountBefore);
+    } finally {
+      if (previous === undefined) delete process.env.PREMIUM_PURCHASES_ENABLED;
+      else process.env.PREMIUM_PURCHASES_ENABLED = previous;
+    }
+  });
+
   it('creates a checkout order and returns orderId + URL', async () => {
     const res = await call('POST', '/api/premium/checkout', {
       device: 'dev_test_1234567890abcdef1234567890abcdef',

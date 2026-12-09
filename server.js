@@ -725,7 +725,9 @@ app.post('/api/premium/checkout', async (req, res) => {
     const p = PREMIUM_PLANS[plan];
     if (!p) return res.status(400).json({ ok: false, error: 'unknown plan' });
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
-    if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
+    if (process.env.PREMIUM_PURCHASES_ENABLED !== 'true' || !PAYMENTO_API_KEY) {
+      return res.status(503).json({ ok: false, error: 'payments disabled' });
+    }
 
     const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
     const order = { orderId, plan, device, amount: p.price, currency: p.currency, status: 'pending', createdAt: new Date().toISOString() };
@@ -748,7 +750,9 @@ app.post('/api/premium/gift/checkout', async (req, res) => {
     const device = String((req.body && req.body.device) || '');
     const plan = PREMIUM_PLANS.premium;
     if (!DEVICE_PATTERN.test(device)) return res.status(400).json({ ok: false, error: 'invalid device' });
-    if (!PAYMENTO_API_KEY) return res.status(503).json({ ok: false, error: 'payments disabled' });
+    if (process.env.PREMIUM_PURCHASES_ENABLED !== 'true' || !PAYMENTO_API_KEY) {
+      return res.status(503).json({ ok: false, error: 'payments disabled' });
+    }
     if (!PREMIUM_LICENSE_SECRET) return res.status(503).json({ ok: false, error: 'gift service unavailable' });
 
     const orderId = `ord_${crypto.randomBytes(8).toString('hex')}`;
