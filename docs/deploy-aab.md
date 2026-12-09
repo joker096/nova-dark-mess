@@ -7,7 +7,7 @@ Nova Dark Messenger · обновлено 2026-12-07
 
 Перед загрузкой отдельно сравните `versionCode` внутри AAB с максимальным уже загруженным кодом в Play Console. Release script проверяет рост версии относительно package.json, но не может прочитать историю загрузок Play Console.
 
-**Граница проверки:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Подписанный Release AAB не считается проверенным, пока workflow `android.yml` не выполнится с настроенными upload-key secrets и не подтвердит ожидаемый SHA-1. Workflow только создаёт артефакт; он не загружает его в Google Play и не запускает Production.
+**Граница проверки:** PR Android E2E собирает debug APK и проверяет UI в эмуляторе. Подписанный Release AAB не считается проверенным, пока workflow `android.yml` не выполнится с настроенными upload-key secrets и не подтвердит ожидаемый SHA-1. Сейчас workflow только создаёт артефакт; он не загружает его в Google Play. Целевой режим релизов — автоматическая публикация в **Google Play Production** после прохождения всех обязательных CI, Android Emulator и iOS Simulator проверок на том же коммите. Не публиковать, пока не настроены постоянный Application ID, зарегистрированный upload key и Google Play service account.
 
 ---
 
@@ -177,7 +177,7 @@ reset, обновите ожидаемые SHA-1/SHA-256 в обоих release s
 
 ## После сборки
 
-1. **Play Console**: сначала загрузить AAB только в Internal testing. Production не запускать без отдельного подтверждения.
+1. **Play Console**: целевой канал — Production. До подключения автоматического Play upload workflow этот шаг остаётся ручным; не считать создание AAB публикацией. Не переключать канал на Internal testing как постоянную стратегию.
 2. **Проверить подпись**: `keytool -printcert -jarfile dist\android\NovaDarkMessenger-<версия>.aab`.
 3. **Быстрый smoke-тест на устройстве**:
    ```powershell
