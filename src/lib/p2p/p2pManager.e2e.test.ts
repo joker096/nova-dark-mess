@@ -63,11 +63,15 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
   it('restores prekeys and the ratchet session after a manager restart', async () => {
     const alice = await createAnonymousIdentity();
     const bob = await createAnonymousIdentity();
-    const persistence = {
+    // Each mobile identity owns a separate encrypted DB. Sharing one map
+    // would make both users overwrite the same local "self" prekey record.
+    const createPersistence = () => ({
       prekeys: new Map<string, unknown>(),
       sessions: new Map<string, unknown>(),
-    };
-    const storage: P2PStorage = {
+    });
+    const alicePersistence = createPersistence();
+    const bobPersistence = createPersistence();
+    const createStorage = (persistence: ReturnType<typeof createPersistence>): P2PStorage => ({
       async loadPreKeyStore<T>(owner: string) {
         return (persistence.prekeys.get(owner) as T | undefined) ?? null;
       },
@@ -87,7 +91,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
         if (payloads.length === 0) persistence.sessions.delete(key);
         else persistence.sessions.set(key, structuredClone(payloads));
       },
-    };
+    });
+    const aliceStorage = createStorage(alicePersistence);
+    const bobStorage = createStorage(bobPersistence);
 
     let bus = createSignalingBus();
     let relays = createRelayPair(alice.fingerprint, bob.fingerprint);
@@ -97,13 +103,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       identity: alice,
       signaling: bus.clientFor(alice.fingerprint),
       relay: relays.asMeshRelay(relays.aliceRelay),
-      storage,
+      storage: aliceStorage,
     });
     let bobManager = new P2PManager({
       identity: bob,
       signaling: bus.clientFor(bob.fingerprint),
       relay: relays.asMeshRelay(relays.bobRelay),
-      storage,
+      storage: bobStorage,
       onMessage: (_from, text) => bobInbox.push(text),
     });
     managers.push(aliceManager, bobManager);
@@ -117,9 +123,10 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     expect(await aliceManager.sendMessage(bob.fingerprint, 'before restart')).toBe(true);
     await waitFor(() => bobInbox.length === 1);
-    expect(persistence.sessions.has(`p2p:${bob.fingerprint}`)).toBe(true);
-    expect(persistence.sessions.has(`p2p:${alice.fingerprint}`)).toBe(true);
-    expect(persistence.prekeys.has('self')).toBe(true);
+    expect(alicePersistence.sessions.has(`p2p:${bob.fingerprint}`)).toBe(true);
+    expect(bobPersistence.sessions.has(`p2p:${alice.fingerprint}`)).toBe(true);
+    expect(alicePersistence.prekeys.has('self')).toBe(true);
+    expect(bobPersistence.prekeys.has('self')).toBe(true);
 
     aliceManager.close();
     bobManager.close();
@@ -130,13 +137,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       identity: alice,
       signaling: bus.clientFor(alice.fingerprint),
       relay: relays.asMeshRelay(relays.aliceRelay),
-      storage,
+      storage: aliceStorage,
     });
     bobManager = new P2PManager({
       identity: bob,
       signaling: bus.clientFor(bob.fingerprint),
       relay: relays.asMeshRelay(relays.bobRelay),
-      storage,
+      storage: bobStorage,
       onMessage: (_from, text) => bobInbox.push(text),
     });
     managers.push(aliceManager, bobManager);
