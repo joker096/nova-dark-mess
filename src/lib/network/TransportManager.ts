@@ -159,17 +159,19 @@ export class TransportManager {
       throw new Error('No active transport backend');
     }
 
-    const backend = this.backends.get(this.currentBackend);
+    let backend = this.backends.get(this.currentBackend);
     if (!backend || backend.isBlocked || !backend.isAvailable) {
-      // Try to failover
+      // Fail over first, then resolve the backend again. The pre-failover
+      // reference is no longer valid once currentBackend has changed.
       await this.failover();
-      if (!this.currentBackend) {
+      backend = this.currentBackend ? this.backends.get(this.currentBackend) : undefined;
+      if (!backend || backend.isBlocked || !backend.isAvailable) {
         throw new Error('No available transport backend after failover');
       }
     }
 
     try {
-      await backend!.send(data);
+      await backend.send(data);
       this.consecutiveFailures = 0;
       this.markStatusDirty();
     } catch (err) {
