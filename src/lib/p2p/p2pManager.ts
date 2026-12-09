@@ -71,6 +71,7 @@ interface PeerRecord {
   session: RatchetState | null;
   channel: P2PMessengerChannel | null;
   pendingPayloads: RatchetMessagePayload[];
+  flushingPendingPayloads: boolean;
   pendingX3dhHeader: RatchetMessagePayload['x3dh'] | null;
   preKeyRequestSent: boolean;
   preKeyRequestSentAt: number;
@@ -227,6 +228,7 @@ export class P2PManager {
         session: null,
         channel: null,
         pendingPayloads: [],
+        flushingPendingPayloads: false,
         pendingX3dhHeader: null,
         preKeyRequestSent: false,
         preKeyRequestSentAt: 0,
@@ -575,32 +577,63 @@ export class P2PManager {
     return this.dispatchPayload(peer, payload);
   }
 
-  private dispatchPayload(peer: PeerRecord, payload: RatchetMessagePayload): boolean {
-    if (peer.channel?.sendData(JSON.stringify(payload))) {
-      return true;
+  private async dispatchPayload(
+    peer: PeerRecord,
+    payload: RatchetMessagePayload,
+    enqueueOnFailure = true,
+  ): Promise<boolean> {
+    // Preserve FIFO order: while an earlier payload is waiting for delivery,
+    // newer messages join the same queue instead of overtaking it.
+    if (enqueueOnFailure && (peer.flushingPendingPayloads || peer.pendingPayloads.length > 0)) {
+      peer.pendingPayloads.push(payload);
+      if (!peer.flushingPendingPayloads && peer.channel?.currentState.status === 'connected') {
+        void this.flushPending(peer);
+      }
+      return false;
     }
-    if (this.relay?.send(peer.fingerprint, payload)) {
-      return true;
+
+    const serialized = JSON.stringify(payload);
+    try {
+      if (peer.channel?.sendData(serialized)) return true;
+    } catch (error) {
+      this.onError?.(error instanceof Error ? error : new Error(String(error)), peer.fingerprint);
     }
+
+    try {
+      if (this.relay?.send(peer.fingerprint, payload)) return true;
+    } catch (error) {
+      this.onError?.(error instanceof Error ? error : new Error(String(error)), peer.fingerprint);
+    }
+
     if (this.transportManager) {
-      const data = new TextEncoder().encode(JSON.stringify(payload));
+      const data = new TextEncoder().encode(serialized);
       try {
-        void this.transportManager.send(data);
+        // This is asynchronous: await it before reporting delivery. A rejected
+        // send must remain queued rather than becoming an unhandled rejection.
+        await this.transportManager.send(data);
         return true;
-      } catch (err) {
-        this.onError?.(err instanceof Error ? err : new Error(String(err)), peer.fingerprint);
+      } catch (error) {
+        this.onError?.(error instanceof Error ? error : new Error(String(error)), peer.fingerprint);
       }
     }
-    peer.pendingPayloads.push(payload);
+
+    if (enqueueOnFailure) peer.pendingPayloads.push(payload);
     return false;
   }
 
   private async flushPending(peer: PeerRecord): Promise<void> {
-    const pending = peer.pendingPayloads.splice(0);
-    for (const payload of pending) {
-      if (!this.dispatchPayload(peer, payload)) {
-        break;
+    if (peer.flushingPendingPayloads || peer.pendingPayloads.length === 0) return;
+    peer.flushingPendingPayloads = true;
+    try {
+      // Keep queued items in place until each send succeeds. If connectivity
+      // drops mid-flush, the current and all later payloads remain retryable.
+      while (peer.pendingPayloads.length > 0) {
+        const payload = peer.pendingPayloads[0];
+        if (!(await this.dispatchPayload(peer, payload, false))) return;
+        if (peer.pendingPayloads[0] === payload) peer.pendingPayloads.shift();
       }
+    } finally {
+      peer.flushingPendingPayloads = false;
     }
   }
 
