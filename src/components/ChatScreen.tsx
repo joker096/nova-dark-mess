@@ -2111,6 +2111,15 @@ const longPressTimerRef = useRef<number | null>(null);
   const handleStartGroupCall = (mode: MediaCallMode) => {
     if (!isGroupChat || !groupMembers.length) return;
 
+    const privacyPrefs = loadPrivacyPrefs();
+    const turnServers = privacyPrefs.turnServers.length > 0
+      ? privacyPrefs.turnServers
+      : resolveTurnServers();
+    if (privacyPrefs.webrtcRelayOnly && turnServers.length === 0) {
+      triggerPinnedToast('TURN is required for relay-only calls; configure it in Settings → Privacy');
+      return;
+    }
+
     // Get all member fingerprints including local
     const participantFingerprints = [identity?.fingerprint, ...groupMembers].filter(Boolean) as string[];
 
@@ -2130,7 +2139,8 @@ const longPressTimerRef = useRef<number | null>(null);
       mode,
       signalingUrl: resolveSignalingUrl(),
       signaling: callSignalingRef.current ?? undefined,
-      icePolicy: loadPrivacyPrefs().webrtcRelayOnly ? 'relay-only' : 'direct',
+      icePolicy: privacyPrefs.webrtcRelayOnly ? 'relay-only' : 'direct',
+      iceServers: turnServers,
       onStatusChange: (status) => setGroupCallStatus(status),
       onParticipantsChange: () => {}, // State updates via manager ref
       onLocalStream: (stream) => setLocalCallStream(stream),
