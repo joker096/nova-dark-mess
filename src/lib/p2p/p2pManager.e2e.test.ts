@@ -79,6 +79,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       async saveSession(key: string, value: unknown) {
         persistence.sessions.set(key, structuredClone(value));
       },
+      async loadPendingPayloads(key: string) {
+        return (persistence.sessions.get(key) as any[] | undefined) ?? null;
+      },
+      async savePendingPayloads(key: string, payloads: any[]) {
+        if (payloads.length === 0) persistence.sessions.delete(key);
+        else persistence.sessions.set(key, structuredClone(payloads));
+      },
     };
 
     let bus = createSignalingBus();
@@ -157,6 +164,18 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       .mockRejectedValueOnce(new Error('network unavailable'))
       .mockRejectedValueOnce(new Error('network still unavailable'));
     const errors: Error[] = [];
+    const persistedPending = new Map<string, any[]>();
+    const retryStorage: P2PStorage = {
+      async loadPreKeyStore<T>(owner: string) { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* no-op test session store */ },
+      async loadPendingPayloads(key: string) { return persistedPending.get(key) ?? null; },
+      async savePendingPayloads(key: string, payloads: any[]) {
+        if (payloads.length === 0) persistedPending.delete(key);
+        else persistedPending.set(key, structuredClone(payloads));
+      },
+    };
     const relay = {
       onDeliver: () => undefined,
       send: () => false,
@@ -167,6 +186,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       signaling: createSignalingBus().clientFor(alice.fingerprint),
       relay: relay as any,
       transportManager: { send } as any,
+      storage: retryStorage,
       onError: (error) => errors.push(error),
     });
     managers.push(manager);
@@ -185,6 +205,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     const internals = manager as any;
     const peer = internals.peers.get(bob.fingerprint);
     expect(peer.pendingPayloads).toHaveLength(2);
+    expect(persistedPending.get(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`)).toHaveLength(2);
     expect(send).toHaveBeenCalledTimes(1);
 
     // A failed queue flush must retain the first payload and every later one.
