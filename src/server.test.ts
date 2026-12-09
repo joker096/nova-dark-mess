@@ -15,7 +15,7 @@ import crypto from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { WebSocket, type WebSocketServer } from 'ws';
 import { generateQueueSigningKeyPair, signQueueCommand } from './lib/anon/signing';
-import { createAnonymousIdentity, signWithIdentity } from './lib/crypto/identity';
+import { createAnonymousIdentity, identityPrivateKeys, signWithIdentity } from './lib/crypto/identity';
 import { presenceIdFor } from './lib/p2p/presence';
 
 let TMP_ROOT = '';
@@ -32,6 +32,43 @@ let server: http.Server;
 let signalingServer: WebSocketServer | null = null;
 const openSockets: WebSocket[] = [];
 let baseUrl = '';
+
+function signedSignalingMessage(
+  identity: Awaited<ReturnType<typeof createAnonymousIdentity>>,
+  message: {
+    type: string;
+    senderFingerprint: string;
+    targetFingerprint: string;
+    payload?: unknown;
+  },
+) {
+  const signed = {
+    ...message,
+    timestamp: Date.now(),
+    signingPublicKey: identity.signingPublicKey,
+  };
+  const canonical = {
+    type: signed.type,
+    senderFingerprint: signed.senderFingerprint,
+    targetFingerprint: signed.targetFingerprint,
+    payload: signed.payload ?? null,
+    nonce: null,
+    timestamp: signed.timestamp,
+    signingPublicKey: signed.signingPublicKey,
+  };
+  const privateKey = crypto.createPrivateKey({
+    key: Buffer.concat([
+      Buffer.from('302e020100300506032b657004220420', 'hex'),
+      Buffer.from(identityPrivateKeys(identity).ed25519Secret),
+    ]),
+    format: 'der',
+    type: 'pkcs8',
+  });
+  return {
+    ...signed,
+    signature: crypto.sign(null, Buffer.from(JSON.stringify(canonical)), privateKey).toString('base64'),
+  };
+}
 
 async function call(
   method: string,
@@ -156,47 +193,97 @@ describe('server: backup cleanup scheduling', () => {
 });
 
 describe('server: WebRTC signaling', () => {
-  const connect = (fingerprint: string) =>
+  const connect = (identity: Awaited<ReturnType<typeof createAnonymousIdentity>>) =>
     new Promise<WebSocket>((resolve, reject) => {
       const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
       openSockets.push(socket);
       socket.once('open', () => {
-        socket.send(JSON.stringify({ type: 'ping', senderFingerprint: fingerprint }));
+        socket.send(JSON.stringify(signedSignalingMessage(identity, {
+          type: 'ping',
+          senderFingerprint: identity.fingerprint,
+          targetFingerprint: identity.fingerprint,
+          payload: {},
+        })));
         resolve(socket);
       });
       socket.once('error', reject);
     });
 
-  it('routes a call invite only to the target fingerprint and refuses identity switching', async () => {
-    const alice = await connect('nova_pk_alice_signaling');
-    const bob = await connect('nova_pk_bob_signaling');
+  it('routes a signed call invite only to its target and refuses identity switching', async () => {
+    const aliceIdentity = await createAnonymousIdentity();
+    const bobIdentity = await createAnonymousIdentity();
+    const malloryIdentity = await createAnonymousIdentity();
+    const alice = await connect(aliceIdentity);
+    const bob = await connect(bobIdentity);
 
     const received = new Promise<any>((resolve, reject) => {
-      bob.on('message', (raw) => resolve(JSON.parse(String(raw))));
-      setTimeout(() => reject(new Error('message not routed')), 2000);
+      const timeout = setTimeout(() => reject(new Error('message not routed')), 2000);
+      bob.once('message', (raw) => {
+        clearTimeout(timeout);
+        resolve(JSON.parse(String(raw)));
+      });
     });
 
-    alice.send(
-      JSON.stringify({
-        type: 'call_invite',
-        senderFingerprint: 'nova_pk_alice_signaling',
-        targetFingerprint: 'nova_pk_bob_signaling',
-        payload: { callId: 'call-1', mode: 'voice' },
-      }),
-    );
+    alice.send(JSON.stringify(signedSignalingMessage(aliceIdentity, {
+      type: 'call_invite',
+      senderFingerprint: aliceIdentity.fingerprint,
+      targetFingerprint: bobIdentity.fingerprint,
+      payload: { callId: 'call-1', mode: 'voice' },
+    })));
 
     const message = await received;
     expect(message.type).toBe('call_invite');
     expect(message.payload).toEqual({ callId: 'call-1', mode: 'voice' });
 
     const closed = new Promise<number>((resolve) => alice.once('close', (code) => resolve(code)));
-    alice.send(
-      JSON.stringify({
-        type: 'ping',
-        senderFingerprint: 'nova_pk_mallory_signaling',
-        targetFingerprint: 'nova_pk_bob_signaling',
-      }),
-    );
+    alice.send(JSON.stringify(signedSignalingMessage(malloryIdentity, {
+      type: 'ping',
+      senderFingerprint: malloryIdentity.fingerprint,
+      targetFingerprint: bobIdentity.fingerprint,
+      payload: {},
+    })));
+    expect(await closed).toBe(1008);
+  });
+
+  it('rejects an unauthenticated attempt to claim another user fingerprint', async () => {
+    const aliceIdentity = await createAnonymousIdentity();
+    const attackerIdentity = await createAnonymousIdentity();
+    const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
+    openSockets.push(socket);
+    const closed = new Promise<number>((resolve, reject) => {
+      socket.once('close', (code) => resolve(code));
+      socket.once('error', reject);
+    });
+    await new Promise<void>((resolve, reject) => {
+      socket.once('open', resolve);
+      socket.once('error', reject);
+    });
+    socket.send(JSON.stringify(signedSignalingMessage(attackerIdentity, {
+      type: 'ping',
+      senderFingerprint: aliceIdentity.fingerprint,
+      targetFingerprint: aliceIdentity.fingerprint,
+      payload: {},
+    })));
+    expect(await closed).toBe(1008);
+  });
+
+  it('rejects unsigned fingerprint registration', async () => {
+    const identity = await createAnonymousIdentity();
+    const socket = new WebSocket(`${baseUrl.replace('http', 'ws')}/api/signaling`);
+    openSockets.push(socket);
+    const closed = new Promise<number>((resolve, reject) => {
+      socket.once('close', (code) => resolve(code));
+      socket.once('error', reject);
+    });
+    await new Promise<void>((resolve, reject) => {
+      socket.once('open', resolve);
+      socket.once('error', reject);
+    });
+    socket.send(JSON.stringify({
+      type: 'ping',
+      senderFingerprint: identity.fingerprint,
+      targetFingerprint: identity.fingerprint,
+    }));
     expect(await closed).toBe(1008);
   });
 });
