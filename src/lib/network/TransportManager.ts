@@ -158,6 +158,9 @@ export class TransportManager {
     if (!this.currentBackend) {
       throw new Error('No active transport backend');
     }
+    if (this.status !== 'connected') {
+      throw new Error('Transport is not connected');
+    }
 
     let backend = this.backends.get(this.currentBackend);
     if (!backend || backend.isBlocked || !backend.isAvailable) {
@@ -205,6 +208,10 @@ export class TransportManager {
   async probeAllBackends(): Promise<void> {
     const now = Date.now();
     const promises = Array.from(this.backends.values()).map(async (backend) => {
+      // Never disconnect the active backend just to measure its latency.
+      // Active transports report liveness through their own status callbacks.
+      if (backend.id === this.currentBackend && this.status === 'connected') return;
+
       // Skip backends probed recently to avoid redundant radio wakeups.
       if (
         backend.lastProbe !== null &&
