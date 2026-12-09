@@ -43,14 +43,17 @@ jobs:
         run: npm install -g @crowdin/cli
 
       - name: Validate Crowdin config
+        id: crowdin-config
         run: |
           if [ -z "${{ secrets.CROWDIN_PROJECT_ID }}" ] || [ -z "${{ secrets.CROWDIN_TOKEN }}" ]; then
             echo "Crowdin credentials not configured. Skipping localization sync."
+            echo "skip=true" >> $GITHUB_OUTPUT
             exit 0
           fi
+          echo "skip=false" >> $GITHUB_OUTPUT
 
       - name: Upload source files to Crowdin
-        if: ${{ github.event.inputs.upload_sources != 'false' && secrets.CROWDIN_PROJECT_ID != '' }}
+        if: ${{ github.event.inputs.upload_sources != 'false' && steps.crowdin-config.outputs.skip != 'true' }}
         run: |
           crowdin upload sources \
             --config crowdin.yml \
@@ -60,7 +63,7 @@ jobs:
             --branch main
 
       - name: Download translations from Crowdin
-        if: ${{ github.event.inputs.sync_translations != 'false' && secrets.CROWDIN_PROJECT_ID != '' }}
+        if: ${{ github.event.inputs.sync_translations != 'false' && steps.crowdin-config.outputs.skip != 'true' }}
         run: |
           crowdin download \
             --config crowdin.yml \
