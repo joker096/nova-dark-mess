@@ -1239,10 +1239,15 @@ async function main() {
       const input = field?.querySelector('input[type="search"]');
       return input instanceof HTMLInputElement && visible(input) ? input : null;
     })()`;
-    // Do not let a synthetic mouse click satisfy this regression check. The
-    // bug concerns Android WebView touch handling after the PIN overlay closes,
-    // so dispatch a complete Chromium touchStart/touchEnd sequence every run.
-    await cdpTouchTap(targets.webSocketDebuggerUrl, searchTarget.x, searchTarget.y);
+    // Use Android's input subsystem for the post-PIN tap. CDP touch events
+    // focus the DOM node but do not reliably open the Android IME after an
+    // Activity process restart, which makes adb input text silently disappear.
+    // Convert the WebView CSS coordinates back to physical display pixels.
+    const inputScale = originalDisplay.density / 160;
+    const nativeTapX = Math.round(searchTarget.x * inputScale);
+    const nativeTapY = Math.round(searchTarget.y * inputScale);
+    adb(['shell', 'input', 'tap', String(nativeTapX), String(nativeTapY)]);
+    log(`dispatched native Android touch tap for PIN-restored search at ${nativeTapX},${nativeTapY} (density scale ${inputScale})`);
     const searchFocused = await waitFor(
       () => cdpEvaluate(
         targets.webSocketDebuggerUrl,
@@ -1278,14 +1283,33 @@ async function main() {
     }
     log('Android WebView touchStart/touchEnd focused the search field after PIN unlock');
     adb(['shell', 'input', 'text', 'android']);
-    await waitFor(
-      () => cdpEvaluate(
+    try {
+      await waitFor(
+        () => cdpEvaluate(
+          targets.webSocketDebuggerUrl,
+          `(${visibleSearchInputExpression})?.value === 'android'`,
+        ),
+        'controlled search input to reflect Android-entered text',
+        10000,
+        250,
+      );
+    } catch (error) {
+      const diagnostic = await cdpEvaluate(
         targets.webSocketDebuggerUrl,
-        `(${visibleSearchInputExpression})?.value === 'android'`,
-      ),
-      'controlled search input to reflect typed text',
-      10000,
-    );
+        `(() => {
+          const input = ${visibleSearchInputExpression};
+          return {
+            value: input?.value ?? null,
+            activeElementIsSearch: document.activeElement === input,
+            inputFocused: input?.matches(':focus') ?? false,
+            keyboardVisible: /mInputShown=true|mIsInputViewShown=true/.test(
+              ${JSON.stringify(adbQuiet(['shell', 'dumpsys', 'input_method']).slice(-12000))}
+            ),
+          };
+        })()`,
+      ).catch(() => ({ unavailable: true }));
+      fail(`Android keyboard text did not update controlled search input: ${JSON.stringify(diagnostic)}; ${error.message}`);
+    }
     const searchCleared = await cdpEvaluate(
       targets.webSocketDebuggerUrl,
       `(() => {
