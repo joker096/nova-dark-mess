@@ -37,10 +37,8 @@ describe('useChatSearch', () => {
       { initialProps: { messages: initialMessages } },
     );
 
-    act(() => {
-      result.current.setSearchQuery('needle');
-      result.current.setActiveMatchIndex(2);
-    });
+    act(() => result.current.setSearchQuery('needle'));
+    act(() => result.current.setActiveMatchIndex(2));
     expect(result.current.activeMatchIndex).toBe(2);
 
     rerender({ messages: [message({ id: 'remaining', text: 'needle only' })] });
