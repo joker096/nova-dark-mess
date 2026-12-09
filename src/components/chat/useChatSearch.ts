@@ -52,6 +52,12 @@ export function useChatSearch(messages: ChatMessage[]): UseChatSearchResult {
     });
   }, [messages, normalizedSearchQuery]);
 
+  // Keep navigation and the visible "Match N of M" counter valid when a
+  // query change removes matches while the previous index is still selected.
+  const boundedActiveMatchIndex = matchingMessages.length === 0
+    ? 0
+    : Math.min(Math.max(activeMatchIndex, 0), matchingMessages.length - 1);
+
   const matchingMessageIds = useMemo(
     () => new Set(matchingMessages.map((message) => message.id)),
     [matchingMessages],
@@ -69,7 +75,7 @@ export function useChatSearch(messages: ChatMessage[]): UseChatSearchResult {
     setIsSearchOpen,
     searchQuery,
     setSearchQuery,
-    activeMatchIndex,
+    activeMatchIndex: boundedActiveMatchIndex,
     setActiveMatchIndex,
     searchFilterMode,
     setSearchFilterMode,
