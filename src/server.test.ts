@@ -719,10 +719,11 @@ describe('server: PaymentO IPN (HMAC-SHA256 verification)', () => {
 describe('server: Premium checkout flow', () => {
   it('fails closed for new purchases unless the explicit enable flag is true', async () => {
     const previous = process.env.PREMIUM_PURCHASES_ENABLED;
-    process.env.PREMIUM_PURCHASES_ENABLED = 'false';
-    const orderCountBefore = fs.readdirSync(ORDERS_DIR).length;
 
     try {
+      process.env.PREMIUM_PURCHASES_ENABLED = 'false';
+      fs.mkdirSync(ORDERS_DIR, { recursive: true });
+      const orderCountBefore = fs.readdirSync(ORDERS_DIR).length;
       const device = 'dev_test_1234567890abcdef1234567890abcdef';
       const [premium, gift] = await Promise.all([
         call('POST', '/api/premium/checkout', { device, plan: 'premium' }),
