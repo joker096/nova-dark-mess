@@ -59,10 +59,6 @@ const AnonymousMessengerScreen = lazy(() =>
 const SitesScreen = lazy(() =>
   import('./features/sites/SitesScreen').then((m) => ({ default: m.default })),
 );
-const CryptoCheckoutModal = lazy(() =>
-  import('./components/CryptoCheckoutModal').then((m) => ({ default: m.CryptoCheckoutModal })),
-);
-
 const ScreenFallback: React.FC = () => (
       <div className="flex h-full w-full items-center justify-center bg-[var(--bg-app)]">
         <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--nova-accent-color)]" />
@@ -425,7 +421,6 @@ export default function App() {
   const [pendingCommentsPostId, setPendingCommentsPostId] = useState<string | null>(null);
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isPremiumOpen, setIsPremiumOpen] = useState(false);
   const [pendingInvite, setPendingInvite] = useState<{ chatId: string; groupName: string } | null>(
     null,
   );
@@ -941,7 +936,6 @@ export default function App() {
             onOpenProfile={() => openProfile(account.id)}
             onOpenAnonymous={() => navigate('anonymous')}
             onOpenSettings={() => setIsSettingsOpen(true)}
-            onOpenPremium={() => setIsPremiumOpen(true)}
             activeChatId={activeChatId}
             activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
             stories={stories}
@@ -1231,7 +1225,6 @@ export default function App() {
           onOpenProfile={() => openProfile(account.id)}
           onOpenAnonymous={() => navigate('anonymous')}
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenPremium={() => setIsPremiumOpen(true)}
           activeChatId={activeChatId}
           activeNavTab={currentScreen === 'chats' ? 'chats' : undefined}
           stories={stories}
@@ -1368,16 +1361,6 @@ export default function App() {
         />
       </Suspense>
 
-      {/* Premium checkout, reachable from the chats header and from Settings */}
-      {isPremiumOpen && (
-        <Suspense fallback={null}>
-          <CryptoCheckoutModal
-            isOpen={isPremiumOpen}
-            onClose={() => setIsPremiumOpen(false)}
-            onSuccess={() => setIsPremiumOpen(false)}
-          />
-        </Suspense>
-      )}
         </div>
         </SanctionGate>
       )}
