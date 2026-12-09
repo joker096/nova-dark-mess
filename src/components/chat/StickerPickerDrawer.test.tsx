@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { StickerPickerDrawer } from './StickerPickerDrawer';
 import { STICKER_PACKS, MOCK_GIFS } from '../../data/stickers';
-import { isStickerLocked } from '../../lib/stickers';
 
 vi.mock('../../context/LanguageContext', () => ({
   useLanguage: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
@@ -39,10 +38,22 @@ vi.mock('../../lib/gif/gifSearch', () => ({
 }));
 
 const firstSticker = STICKER_PACKS[0].stickers[0];
-const lockedEntry = STICKER_PACKS.flatMap((pack) =>
-  pack.stickers.map((sticker) => ({ sticker, pack })),
-).find(({ sticker, pack }) => isStickerLocked(sticker, pack, false));
-if (!lockedEntry) throw new Error('Expected at least one locked premium sticker in the test data.');
+const paidTestPack = {
+  id: 'ci-premium-lock-test',
+  name: 'CI Premium Lock Test',
+  icon: '⭐',
+  description: 'Synthetic premium-only fixture used to test client-side access gating.',
+  category: 'test',
+  access: 'premium' as const,
+  stickers: [{
+    id: 'ci-locked-sticker',
+    packId: 'ci-premium-lock-test',
+    packName: 'CI Premium Lock Test',
+    name: 'Paid only',
+    emoji: '⭐',
+    access: 'premium' as const,
+  }],
+};
 const defaultProps = {
   isOpen: true,
   onClose: vi.fn(),
@@ -138,13 +149,21 @@ describe('StickerPickerDrawer', () => {
 
   it('keeps locked premium stickers unavailable while purchases are paused', () => {
     const onSendSticker = vi.fn();
-    render(<StickerPickerDrawer {...defaultProps} onSendSticker={onSendSticker} />);
+    STICKER_PACKS.push(paidTestPack);
 
-    const locked = stickerButton(lockedEntry.sticker.name);
-    expect(locked.disabled).toBe(true);
-    fireEvent.click(locked);
+    try {
+      render(<StickerPickerDrawer {...defaultProps} onSendSticker={onSendSticker} />);
+      fireEvent.click(screen.getByText('Premium'));
 
-    expect(onSendSticker).not.toHaveBeenCalled();
+      const locked = stickerButton('Paid only');
+      expect(locked.disabled).toBe(true);
+      fireEvent.click(locked);
+
+      expect(onSendSticker).not.toHaveBeenCalled();
+    } finally {
+      const index = STICKER_PACKS.findIndex((pack) => pack.id === paidTestPack.id);
+      if (index >= 0) STICKER_PACKS.splice(index, 1);
+    }
   });
 
   it('filters GIFs by search query', async () => {
