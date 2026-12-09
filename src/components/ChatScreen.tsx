@@ -860,7 +860,8 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           .filter((message): message is ChatMessage => message !== null);
         if (restored.length === 0) return;
         setMessages((current) => {
-          const merged = new Map(current.map((message) => [message.id, message]));
+          const merged = new Map<string, ChatMessage>();
+          for (const message of current) merged.set(message.id, message);
           for (const message of restored) {
             merged.set(message.id, { ...merged.get(message.id), ...message });
           }
