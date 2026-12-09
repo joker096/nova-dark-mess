@@ -42,6 +42,9 @@ const premiumMock = vi.hoisted(() => ({
   freeDays: 0,
   checkout: vi.fn(async () => ({ ok: true, error: undefined, orderId: 'test-order', url: 'https://example.com' })),
 }));
+const premiumActivationMock = vi.hoisted(() => ({
+  activate: vi.fn(),
+}));
 
 vi.mock('../context/LanguageContext', () => ({
   useLanguage: () => ({
@@ -60,6 +63,10 @@ vi.mock('../hooks/useSecurity', () => ({
 }));
 vi.mock('../hooks/usePremium', () => ({
   usePremium: vi.fn(),
+}));
+vi.mock('../lib/premium', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../lib/premium')>()),
+  activatePremiumLicense: premiumActivationMock.activate,
 }));
 
 const renderSettings = (onClose = vi.fn(), onOpenAnalytics?: () => void) => {
@@ -100,6 +107,7 @@ describe('SettingsModal', () => {
     premiumMock.premium = false;
     premiumMock.canUseThemes = false;
     premiumMock.freeDays = 0;
+    premiumActivationMock.activate.mockReset();
   });
 
   afterEach(() => {
@@ -225,6 +233,24 @@ describe('SettingsModal', () => {
     renderSettings();
     fireEvent.click(screen.getByRole('button', { name: 'settings.chatColorDefault' }));
     expect(localStorage.getItem('nova_chat_theme')).toBe('default');
+  });
+
+  it('keeps gift/license code activation available without exposing purchase controls', async () => {
+    const giftCode = `NOVA-GIFT-${'A'.repeat(32)}`;
+    premiumActivationMock.activate.mockResolvedValue({ ok: true, expiresAt: Date.now() + 60_000 });
+    renderSettings();
+
+    expect(screen.getByTestId('premium-license-activation')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /settings.premiumUpgrade/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'premium.cryptoTitle' })).toBeNull();
+    expect(screen.queryByText('premium.amount')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('premium.licensePrompt'), { target: { value: giftCode } });
+    fireEvent.click(screen.getByRole('button', { name: 'premium.activate' }));
+
+    await waitFor(() => expect(premiumActivationMock.activate).toHaveBeenCalledWith(giftCode));
+    expect(screen.getByRole('status').textContent).toBe('premium.active');
+    expect(premiumMock.checkout).not.toHaveBeenCalled();
   });
 
   it('hides subscription and crypto checkout controls while payments are paused', () => {

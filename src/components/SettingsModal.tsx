@@ -6,6 +6,7 @@ import { pendingConsent, sanitizeManifest, type InstalledBot } from '../lib/bots
 import type { BotManifest, BotPermission } from '../lib/bots/types';
 import { createAnonymousIdentity } from '../lib/crypto/identity';
 import { usePremium } from '../hooks/usePremium';
+import { activatePremiumLicense } from '../lib/premium';
 import { resetOnboarding } from '../lib/onboarding';
 import { PIN_HASH_KEY, PIN_ENABLED_KEY } from '../context/SecurityContext';
 import { createKeychain } from '../lib/storage/keychain';
@@ -307,6 +308,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   });
   const [backupModal, setBackupModal] = useState<{ open: boolean; mode: 'export' | 'import' } | null>(null);
+  const [premiumLicenseInput, setPremiumLicenseInput] = useState('');
+  const [premiumLicenseBusy, setPremiumLicenseBusy] = useState(false);
+  const [premiumLicenseError, setPremiumLicenseError] = useState('');
+  const [premiumLicenseStatus, setPremiumLicenseStatus] = useState('');
   const [exportPassphrase, setExportPassphrase] = useState('');
   const [importPassphrase, setImportPassphrase] = useState('');
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -930,6 +935,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setCrashMsg(t('analytics.crashReportsCleared'));
   };
 
+  const handleActivatePremiumLicense = useCallback(async () => {
+    const license = premiumLicenseInput.trim();
+    if (!license || premiumLicenseBusy) return;
+
+    setPremiumLicenseBusy(true);
+    setPremiumLicenseError('');
+    setPremiumLicenseStatus('');
+    try {
+      const result = await activatePremiumLicense(license);
+      if (!result.ok) {
+        setPremiumLicenseError(t('premium.errorGeneric'));
+        return;
+      }
+      setPremiumLicenseInput('');
+      setPremiumLicenseStatus(t('premium.active'));
+      // Notify mounted Premium feature gates to re-read the newly stored entitlement.
+      window.dispatchEvent(new Event('focus'));
+    } catch {
+      setPremiumLicenseError(t('premium.errorGeneric'));
+    } finally {
+      setPremiumLicenseBusy(false);
+    }
+  }, [premiumLicenseInput, premiumLicenseBusy, t]);
+
   const handleResetAdPrefs = () => {
     clearLocalAdPrefs();
     setAdPrefs(loadAdPreferences());
@@ -1428,6 +1457,52 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               })}
             </div>
+          </div>
+
+          <SectionHeader
+            icon={<Lock className="w-3.5 h-3.5" />}
+            title={t('premium.activate')}
+          />
+          <div className="px-1 pb-2 space-y-2" data-testid="premium-license-activation">
+            <label
+              htmlFor="premium-license-input"
+              className="block text-[11px] text-[var(--nova-text-muted)]"
+            >
+              {t('premium.licensePrompt')}
+            </label>
+            <input
+              id="premium-license-input"
+              type="text"
+              value={premiumLicenseInput}
+              onChange={(event) => {
+                setPremiumLicenseInput(event.target.value);
+                setPremiumLicenseError('');
+                setPremiumLicenseStatus('');
+              }}
+              placeholder="MA1… / NOVA-GIFT-…"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              className="w-full rounded-xl border border-[var(--nova-border-subtle)] bg-[var(--nova-overlay-weak)] px-3 py-2 text-xs font-mono text-[var(--nova-text-primary)]"
+            />
+            <button
+              type="button"
+              onClick={() => void handleActivatePremiumLicense()}
+              disabled={premiumLicenseBusy || !premiumLicenseInput.trim()}
+              className="w-full rounded-xl border border-[var(--nova-border-subtle)] px-3 py-2 text-xs font-medium text-[var(--nova-text-secondary)] transition hover:bg-[var(--nova-overlay-weak)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {premiumLicenseBusy ? t('premium.checking') : t('premium.activate')}
+            </button>
+            {premiumLicenseError && (
+              <p className="text-[11px] text-red-400" role="alert" aria-live="assertive">
+                {premiumLicenseError}
+              </p>
+            )}
+            {premiumLicenseStatus && (
+              <p className="text-[11px] text-[var(--nova-accent-color)]" role="status" aria-live="polite">
+                {premiumLicenseStatus}
+              </p>
+            )}
           </div>
 
           <SectionHeader
