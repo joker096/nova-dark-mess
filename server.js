@@ -997,8 +997,7 @@ app.post('/api/presence', (req, res) => {
     }
   } catch {
     return res.status(401).json({ ok: false, reason: 'invalid proof' });
-  }
-  sweepPresence();
+  }  sweepPresence();
   const previous = presenceMap.get(safe);
   if (previous && signedAt <= previous.signedAt) {
     return res.status(409).json({ ok: false, reason: 'replayed heartbeat' });
@@ -1428,9 +1427,10 @@ function anonQueueState(queue) {
 }
 
 function anonPersistQueue(queue) {
-  if (!anonStateStore) return;
+  if (!anonStateStore) return !IS_PRODUCTION;
   try {
     anonStateStore.upsertQueue.run(queue.queueId, anonQueueState(queue), Date.now());
+    return true;
   } catch (err) {
     if (!anonStateWriteWarned) {
       anonStateWriteWarned = true;
@@ -1438,13 +1438,35 @@ function anonPersistQueue(queue) {
         error: String(err && err.message ? err.message : err),
       });
     }
+    return false;
+  }
+}
+
+function anonPersistQueueAndOwner(queue, owner) {
+  if (!anonStateStore) return !IS_PRODUCTION;
+  try {
+    anonStateStore.db.exec('BEGIN IMMEDIATE');
+    anonStateStore.upsertQueue.run(queue.queueId, anonQueueState(queue), Date.now());
+    anonStateStore.upsertOwner.run(queue.queueIdHash, JSON.stringify(owner), Date.now());
+    anonStateStore.db.exec('COMMIT');
+    return true;
+  } catch (err) {
+    try { anonStateStore.db.exec('ROLLBACK'); } catch { /* transaction may not have started */ }
+    if (!anonStateWriteWarned) {
+      anonStateWriteWarned = true;
+      console.warn('[anon] could not persist new queue state', {
+        error: String(err && err.message ? err.message : err),
+      });
+    }
+    return false;
   }
 }
 
 function anonPersistOwner(queueIdHash, owner) {
-  if (!anonStateStore) return;
+  if (!anonStateStore) return !IS_PRODUCTION;
   try {
     anonStateStore.upsertOwner.run(queueIdHash, JSON.stringify(owner), Date.now());
+    return true;
   } catch (err) {
     if (!anonStateWriteWarned) {
       anonStateWriteWarned = true;
@@ -1452,6 +1474,7 @@ function anonPersistOwner(queueIdHash, owner) {
         error: String(err && err.message ? err.message : err),
       });
     }
+    return false;
   }
 }
 
@@ -1465,17 +1488,22 @@ function anonForgetOwner(queueIdHash) {
 }
 
 function anonForgetQueueState(queueId, queueIdHash) {
-  if (!anonStateStore) return;
+  if (!anonStateStore) return !IS_PRODUCTION;
   try {
+    anonStateStore.db.exec('BEGIN IMMEDIATE');
     anonStateStore.deleteQueue.run(queueId);
     if (queueIdHash) anonStateStore.deleteOwner.run(queueIdHash);
+    anonStateStore.db.exec('COMMIT');
+    return true;
   } catch (err) {
+    try { anonStateStore.db.exec('ROLLBACK'); } catch { /* transaction may not have started */ }
     if (!anonStateWriteWarned) {
       anonStateWriteWarned = true;
       console.warn('[anon] could not delete queue state', {
         error: String(err && err.message ? err.message : err),
       });
     }
+    return false;
   }
 }
 
@@ -1783,9 +1811,11 @@ function anonDecodeBase64(value) {
 
 function anonDropQueue(queueId) {
   const queue = anonQueues.get(queueId);
-  if (!queue) return;
+  if (!queue) return true;
+  if (!anonForgetQueueState(queueId, queue.queueIdHash)) return false;
   anonQueues.delete(queueId);
-  anonForgetQueueState(queueId, queue.queueIdHash);
+  anonQueueOwners.delete(queue.queueIdHash);
+  return true;
 }
 
 function anonCleanup() {
@@ -1918,10 +1948,11 @@ function anonCreateQueue(ttlMs, signingPublicKey, pow) {
     signingKeyHash: effectiveSigningPublicKey ? anonHash(effectiveSigningPublicKey) : null,
     expiresAt: now + ttl + ANON_REPORT_VERIFY_GRACE_MS,
   };
+  if (!anonPersistQueueAndOwner(queue, owner)) {
+    return { status: 503, body: { ok: false, reason: 'QUEUE_STORAGE_UNAVAILABLE' } };
+  }
   anonQueues.set(queueId, queue);
   anonQueueOwners.set(queueIdHash, owner);
-  anonPersistQueue(queue);
-  anonPersistOwner(queueIdHash, owner);
   return {
     status: 201,
     body: { ok: true, queueId, senderToken, recipientToken, inviteToken, expiresAt: now + ttl },
@@ -1968,7 +1999,6 @@ function anonEnqueue(queueId, senderToken, packet, auth, pow, inviteToken) {
     if (!verifyPow(queue.pow, pow)) {
       return { status: 403, body: { ok: false, reason: 'INVALID_POW' } };
     }
-    queue.powUsed = true;
   }
   const bytes = anonDecodeBase64(packet);
   if (!bytes) return { status: 400, body: { ok: false, reason: 'INVALID_PACKET' } };
@@ -1978,7 +2008,10 @@ function anonEnqueue(queueId, senderToken, packet, auth, pow, inviteToken) {
   if (queue.packets.size >= ANON_MAX_PACKETS_PER_QUEUE) {
     return { status: 429, body: { ok: false, reason: 'QUEUE_FULL' } };
   }
+  const previousInviteTokenHash = queue.inviteTokenHash;
+  const previousPowUsed = queue.powUsed;
   if (inviteRequired) queue.inviteTokenHash = null;
+  if (queue.pow && !queue.powUsed) queue.powUsed = true;
   const packetId = anonRandomId('p', 12);
   const expiresAt = now + ANON_PACKET_TTL_DEFAULT_MS;
   queue.packets.set(packetId, {
@@ -1987,7 +2020,12 @@ function anonEnqueue(queueId, senderToken, packet, auth, pow, inviteToken) {
     createdAt: now,
     expiresAt,
   });
-  anonPersistQueue(queue);
+  if (!anonPersistQueue(queue)) {
+    queue.packets.delete(packetId);
+    queue.inviteTokenHash = previousInviteTokenHash;
+    queue.powUsed = previousPowUsed;
+    return { status: 503, body: { ok: false, reason: 'QUEUE_STORAGE_UNAVAILABLE' } };
+  }
   anonPushNotify(queueId);
   return { status: 202, body: { ok: true, packetId, expiresAt } };
 }
@@ -1997,8 +2035,7 @@ function anonPoll(queueId, recipientToken, limit, auth) {
     return { status: 400, body: { ok: false, reason: 'missing fields' } };
   }
   const queue = anonQueues.get(queueId);
-  if (!queue) return { status: 404, body: { ok: false, reason: 'QUEUE_NOT_FOUND' } };
-  const now = Date.now();
+  if (!queue) return { status: 404, body: { ok: false, reason: 'QUEUE_NOT_FOUND' } };  const now = Date.now();
   if (now > queue.expiresAt) {
     anonDropQueue(queueId);
     return { status: 410, body: { ok: false, reason: 'QUEUE_EXPIRED' } };
@@ -2034,10 +2071,15 @@ function anonAck(queueId, recipientToken, packetIds, auth) {
   }
   const authError = anonVerifyCommand(queue, 'ack', { queueId, token: recipientToken, packetIds }, auth);
   if (authError) return authError;
+  const previousPackets = queue.packets;
+  queue.packets = new Map(previousPackets);
   for (const id of packetIds) {
     if (typeof id === 'string') queue.packets.delete(id);
   }
-  anonPersistQueue(queue);
+  if (!anonPersistQueue(queue)) {
+    queue.packets = previousPackets;
+    return { status: 503, body: { ok: false, reason: 'QUEUE_STORAGE_UNAVAILABLE' } };
+  }
   return { status: 200, body: { ok: true } };
 }
 
