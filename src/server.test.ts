@@ -127,7 +127,6 @@ beforeAll(async () => {
   process.env.GIFTS_DIR = GIFTS_DIR;
   process.env.ANON_REPORTS_DIR = ANON_REPORTS_DIR;
   process.env.ANON_STATE_DB_PATH = ANON_STATE_DB_PATH;
-  process.env.RELAY_HMAC_SECRET = 'test-relay-auth-secret';
   process.env.PAYMENTO_SECRET = PAYMENTO_SECRET;
   process.env.PREMIUM_LICENSE_SECRET = PREMIUM_LICENSE_SECRET;
   process.env.PAYMENTO_API_KEY = 'test';
