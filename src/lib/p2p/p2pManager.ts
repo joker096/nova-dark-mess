@@ -27,6 +27,13 @@ export interface P2PStorage {
   savePreKeyStore(owner: string, store: unknown): Promise<void>;
   loadSession<T>(chatId: string): Promise<T | null>;
   saveSession(chatId: string, session: unknown): Promise<void>;
+  /** Atomically commits a ratchet advance together with its durable ciphertext outbox. */
+  saveSessionAndPendingPayloads?(
+    sessionKey: string,
+    session: unknown,
+    pendingKey: string,
+    payloads: RatchetMessagePayload[],
+  ): Promise<void>;
   loadPendingPayloads?(peerFingerprint: string): Promise<RatchetMessagePayload[] | null>;
   savePendingPayloads?(peerFingerprint: string, payloads: RatchetMessagePayload[]): Promise<void>;
 }
@@ -80,6 +87,7 @@ interface PeerRecord {
   pendingPayloadsLoaded: boolean;
   pendingPayloadsLoad: Promise<void> | null;
   pendingPayloadsPersist: Promise<void> | null;
+  pendingFlush: Promise<void> | null;
   pendingX3dhHeader: RatchetMessagePayload['x3dh'] | null;
   preKeyRequestSent: boolean;
   preKeyRequestSentAt: number;
@@ -244,6 +252,7 @@ export class P2PManager {
         pendingPayloadsLoaded: false,
         pendingPayloadsLoad: null,
         pendingPayloadsPersist: null,
+        pendingFlush: null,
         pendingX3dhHeader: null,
         preKeyRequestSent: false,
         preKeyRequestSentAt: 0,
@@ -606,8 +615,10 @@ export class P2PManager {
     await this.initialize();
     const peer = this.getPeer(peerFingerprint);
     await this.ensurePendingPayloadsLoaded(peer);
-    // Retry older encrypted payloads before advancing the ratchet with a new
-    // message. This prevents newer sends from overtaking a persisted backlog.
+
+    // A flush already in progress must finish before taking a queue snapshot.
+    // Otherwise an older flush could persist a stale queue over this message.
+    if (peer.pendingFlush) await peer.pendingFlush;
     if (peer.pendingPayloads.length > 0) await this.flushPending(peer);
 
     if (!(await this.loadSession(peer)) && !peer.bundle) {
@@ -616,18 +627,26 @@ export class P2PManager {
     }
 
     const session = await this.ensureOutboundSession(peer);
+    const pendingHeader = peer.pendingX3dhHeader;
     const { payload, updatedState } = await ratchetEncryptMessage(
       session,
       plaintext,
       this.identity.fingerprint,
       peerFingerprint,
-      peer.pendingX3dhHeader ?? undefined
+      pendingHeader ?? undefined
     );
 
-    peer.pendingX3dhHeader = null;
+    // Commit the ratchet counter and ciphertext before touching the network.
+    // If this write fails, the in-memory ratchet and queue remain unchanged and
+    // no transport is allowed to observe a message that cannot be recovered.
+    const nextQueue = [...peer.pendingPayloads, payload];
+    await this.persistSessionAndPendingPayloads(peer, updatedState, nextQueue);
     peer.session = updatedState;
-    await this.saveSession(peer);
-    return this.dispatchPayload(peer, payload);
+    peer.pendingX3dhHeader = null;
+    peer.pendingPayloads = nextQueue;
+
+    await this.flushPending(peer);
+    return peer.pendingPayloads.length === 0;
   }
 
   private pendingPayloadStorageKey(peer: PeerRecord): string {
@@ -646,6 +665,28 @@ export class P2PManager {
       peer.pendingPayloadsLoad = null;
     });
     await peer.pendingPayloadsLoad;
+  }
+
+  private async persistSessionAndPendingPayloads(
+    peer: PeerRecord,
+    session: RatchetState,
+    payloads: RatchetMessagePayload[],
+  ): Promise<void> {
+    if (!this.storage) return;
+    const sessionKey = `p2p:${peer.fingerprint}`;
+    const pendingKey = this.pendingPayloadStorageKey(peer);
+
+    if (this.storage.saveSessionAndPendingPayloads) {
+      await this.storage.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads);
+      return;
+    }
+
+    // Compatibility path for non-production adapters. The app's encrypted
+    // IndexedDB adapter implements the atomic method above.
+    await this.storage.saveSession(sessionKey, session);
+    if (this.storage.savePendingPayloads) {
+      await this.storage.savePendingPayloads(pendingKey, payloads);
+    }
   }
 
   private async persistPendingPayloads(peer: PeerRecord): Promise<void> {
@@ -723,22 +764,29 @@ export class P2PManager {
 
   private async flushPending(peer: PeerRecord): Promise<void> {
     await this.ensurePendingPayloadsLoaded(peer);
-    if (peer.flushingPendingPayloads || peer.pendingPayloads.length === 0) return;
-    peer.flushingPendingPayloads = true;
-    try {
-      // Keep queued items in place until each send succeeds. If connectivity
-      // drops mid-flush, the current and all later payloads remain retryable.
-      while (peer.pendingPayloads.length > 0) {
-        const payload = peer.pendingPayloads[0];
-        if (!(await this.dispatchPayload(peer, payload, false))) return;
-        if (peer.pendingPayloads[0] === payload) {
-          peer.pendingPayloads.shift();
-          await this.persistPendingPayloads(peer);
+    if (peer.pendingFlush) return peer.pendingFlush;
+    if (peer.pendingPayloads.length === 0) return;
+
+    const flush = (async () => {
+      peer.flushingPendingPayloads = true;
+      try {
+        // Keep queued items in place until each send succeeds. If connectivity
+        // drops mid-flush, the current and all later payloads remain retryable.
+        while (peer.pendingPayloads.length > 0) {
+          const payload = peer.pendingPayloads[0];
+          if (!(await this.dispatchPayload(peer, payload, false))) return;
+          if (peer.pendingPayloads[0] === payload) {
+            peer.pendingPayloads.shift();
+            await this.persistPendingPayloads(peer);
+          }
         }
+      } finally {
+        peer.flushingPendingPayloads = false;
+        if (peer.pendingFlush === flush) peer.pendingFlush = null;
       }
-    } finally {
-      peer.flushingPendingPayloads = false;
-    }
+    })();
+    peer.pendingFlush = flush;
+    return flush;
   }
 
   public getPeerState(fingerprint: string): P2PConnectionState | null {
