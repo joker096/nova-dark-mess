@@ -99,6 +99,7 @@ let productionRelayReadinessIssues: (options?: {
   persistentDbPath?: string;
 }) => string[];
 let closeAnonStateDb: (() => void) | null = null;
+let testStateDb: { exec: (sql: string) => void; close: () => void } | null = null;
 let backupSweepIntervalMs: (ttlMs: number) => number;
 
 beforeAll(async () => {
@@ -133,6 +134,11 @@ beforeAll(async () => {
   process.env.PAYMENTO_API_URL = 'https://paymento.test';
   process.env.PAYMENTO_VERIFY_URL = 'https://paymento.test/v1/payment/verify';
   process.env.ADMIN_TOKEN = '';
+
+  const sqliteModule = (process as NodeJS.Process & {
+    getBuiltinModule?: (id: string) => { DatabaseSync?: new (filename: string) => { exec: (sql: string) => void; close: () => void } };
+  }).getBuiltinModule?.('node:sqlite');
+  if (sqliteModule?.DatabaseSync) testStateDb = new sqliteModule.DatabaseSync(ANON_STATE_DB_PATH);
 
   console.log('[test] Before import, process.env.RECEIPTS_DIR:', process.env.RECEIPTS_DIR);
   console.log('[test] Before import, RECEIPTS_DIR var:', RECEIPTS_DIR);
@@ -190,6 +196,7 @@ afterAll(async () => {
   });
   await new Promise<void>((resolve) => server.close(() => resolve()));
   closeAnonStateDb?.();
+  testStateDb?.close();
   vi.unstubAllGlobals();
   // Don't clean up for debugging
   // fs.rmSync(TMP_ROOT, { recursive: true, force: true });
@@ -676,6 +683,92 @@ describe('server: invite token burns only on a valid enqueue (F3.4)', () => {
     });
     expect(res.status).toBe(400);
     expect(res.json.reason).toBe('MISSING_SIGNATURE');
+  });
+});
+
+describe('server: anonymous queue persistence failures', () => {
+  it.skipIf(!testStateDb)('does not acknowledge queue mutations that SQLite failed to persist', async () => {
+    const signing = generateQueueSigningKeyPair();
+    const packet = Buffer.alloc(4096, 9).toString('base64');
+
+    // Queue creation writes both the queue and its abuse-report owner record
+    // in one transaction. A failed insert must not leave an in-memory queue.
+    testStateDb!.exec(`
+      CREATE TRIGGER fail_anon_queue_insert
+      BEFORE INSERT ON anon_queue_state
+      BEGIN SELECT RAISE(ABORT, 'forced queue insert failure'); END;
+    `);
+    const failedCreate = await call('POST', '/api/anon/queues', {
+      signingPublicKey: signing.publicKey,
+    });
+    expect(failedCreate.status).toBe(503);
+    expect(failedCreate.json.reason).toBe('QUEUE_STORAGE_UNAVAILABLE');
+    testStateDb!.exec('DROP TRIGGER fail_anon_queue_insert');
+
+    const created = await call('POST', '/api/anon/queues', {
+      signingPublicKey: signing.publicKey,
+    });
+    expect(created.status).toBe(201);
+    const { queueId, senderToken, recipientToken, inviteToken } = created.json;
+
+    // An enqueue whose durable write fails must restore both the packet list
+    // and the one-time invite token, so the caller can safely retry.
+    testStateDb!.exec(`
+      CREATE TRIGGER fail_anon_queue_update
+      BEFORE UPDATE ON anon_queue_state
+      BEGIN SELECT RAISE(ABORT, 'forced queue update failure'); END;
+    `);
+    const failedEnqueueAuth = signQueueCommand(signing.privateKey, {
+      action: 'enqueue', queueId, token: senderToken, packet,
+    });
+    const failedEnqueue = await call('POST', '/api/anon/enqueue', {
+      queueId, senderToken, packet, inviteToken, ...failedEnqueueAuth,
+    });
+    expect(failedEnqueue.status).toBe(503);
+    expect(failedEnqueue.json.reason).toBe('QUEUE_STORAGE_UNAVAILABLE');
+    testStateDb!.exec('DROP TRIGGER fail_anon_queue_update');
+
+    const retryAuth = signQueueCommand(signing.privateKey, {
+      action: 'enqueue', queueId, token: senderToken, packet,
+    });
+    const accepted = await call('POST', '/api/anon/enqueue', {
+      queueId, senderToken, packet, inviteToken, ...retryAuth,
+    });
+    expect(accepted.status).toBe(202);
+
+    // A failed ACK must not remove the packet from memory while SQLite still
+    // contains it; after the failure is lifted, polling must return the packet.
+    testStateDb!.exec(`
+      CREATE TRIGGER fail_anon_queue_update
+      BEFORE UPDATE ON anon_queue_state
+      BEGIN SELECT RAISE(ABORT, 'forced queue update failure'); END;
+    `);
+    const ackAuth = signQueueCommand(signing.privateKey, {
+      action: 'ack', queueId, token: recipientToken, packetIds: [accepted.json.packetId],
+    });
+    const failedAck = await call('POST', '/api/anon/ack', {
+      queueId, recipientToken, packetIds: [accepted.json.packetId], ...ackAuth,
+    });
+    expect(failedAck.status).toBe(503);
+    testStateDb!.exec('DROP TRIGGER fail_anon_queue_update');
+
+    const pollAuth = signQueueCommand(signing.privateKey, {
+      action: 'poll', queueId, token: recipientToken, limit: 10,
+    });
+    const polled = await call('POST', '/api/anon/poll', {
+      queueId, recipientToken, limit: 10, ...pollAuth,
+    });
+    expect(polled.status).toBe(200);
+    expect(polled.json.packets).toHaveLength(1);
+    expect(polled.json.packets[0].packetId).toBe(accepted.json.packetId);
+
+    const successfulAckAuth = signQueueCommand(signing.privateKey, {
+      action: 'ack', queueId, token: recipientToken, packetIds: [accepted.json.packetId],
+    });
+    const successfulAck = await call('POST', '/api/anon/ack', {
+      queueId, recipientToken, packetIds: [accepted.json.packetId], ...successfulAckAuth,
+    });
+    expect(successfulAck.status).toBe(200);
   });
 });
 
