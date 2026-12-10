@@ -56,6 +56,10 @@ if ($Channel -eq 'release') {
   if ($requestedVersion -le $currentVersion) {
     throw "Release version $Version must be greater than package.json version $currentPackageVersion to avoid a duplicate or downgraded Google Play versionCode."
   }
+  $lastPublishedVersion = [version]$LAST_PUBLISHED_PLAY_VERSION
+  if ($requestedVersion -le $lastPublishedVersion) {
+    throw "Release version $Version must be greater than the last published Google Play version $LAST_PUBLISHED_PLAY_VERSION. Update the version only after confirming the highest uploaded versionCode in Play Console."
+  }
 }
 
 $KEYSTORE_PROPS = Join-Path $ANDROID_DIR 'keystore.properties'
@@ -67,6 +71,8 @@ $ARTIFACTS = Join-Path $ROOT 'dist\android'
 $EXPECTED_UPLOAD_SHA1 = '5E:1B:A8:21:E0:80:EE:36:C8:27:FE:CE:9E:83:59:F4:AC:46:90:E4'
 $EXPECTED_UPLOAD_SHA256 = '13:36:84:83:A8:79:06:AD:1A:61:97:86:91:03:9A:BA:DE:F0:70:E7:1C:9B:52:8E:E4:73:A2:73:A3:9F:86:3D'
 $EXPECTED_UPLOAD_ALIAS = 'messandanger'
+# Last version already published to Google Play; update this constant only after a store release.
+$LAST_PUBLISHED_PLAY_VERSION = '1.0.81'
 
 $keystoreProps = @{}
 if (Test-Path -LiteralPath $KEYSTORE_PROPS) {
