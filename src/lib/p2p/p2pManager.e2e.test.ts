@@ -374,11 +374,13 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     const secondSend = manager.sendMessage(bob.fingerprint, 'second message during flush');
     await waitFor(() => saveCalls === 2);
 
+    const enqueuePersistence = peer.pendingPayloadsPersist;
     releaseFirstRetry();
     // The flush reaches its next persistence operation but must wait behind
     // the older in-flight snapshot rather than allowing writes to overtake.
-    await Promise.resolve();
+    await waitFor(() => peer.pendingPayloadsPersist !== enqueuePersistence);
     expect(peer.pendingPayloads).toHaveLength(1);
+    expect(saveCalls).toBe(2);
     releaseDelayedSave();
 
     await Promise.all([flushing, secondSend]);
