@@ -19,7 +19,7 @@ Workflow `.github/workflows/android.yml` принимает `workflow_dispatch` 
 1. Откройте: <https://github.com/joker096/nova-dark-mess/actions/workflows/android.yml>
 2. Кнопка **«Run workflow»** (справа сверху).
 3. Поля:
-   - **version** — `1.0.59` или выше (обязательно больше текущей `1.0.58`);
+   - **version** — `1.0.82` (опубликованная версия `1.0.81`; package.json сейчас `1.0.58`);
    - **channel** — `release` (подписанный AAB + APK) или `debug` (быстрый APK).
 4. **Run workflow** → ждите ~15–20 минут.
 5. На странице запуска, внизу, появится артефакт **`android-artifacts`** —
@@ -65,7 +65,7 @@ git tag v$VERSION
 git push origin v$VERSION
 ```
 
-Версия берётся из имени тега (`v1.0.59` → `1.0.59`).
+Версия берётся из имени тега (`v1.0.82` → `1.0.82`).
 
 ## Способ 4 — локальная сборка (без CI)
 
@@ -80,10 +80,10 @@ git push origin v$VERSION
 #    Создавать новый НЕЛЬЗЯ — Play его не примет.
 
 # 2. Собрать (lint + тесты + подпись включены)
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.59 -Channel release
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy-android.ps1 -Version 1.0.82 -Channel release
 ```
 
-Результат: `dist\android\NovaDarkMessenger-1.0.59.aab` (+ APK).
+Результат: `dist\android\NovaDarkMessenger-1.0.82.aab` (+ APK).
 Быстрая сборка без проверок: добавить `-SkipTests -SkipLint`.
 
 Скрипт проверяет, что AAB подписан **тем же** ключом, что указан в
