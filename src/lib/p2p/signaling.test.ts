@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { P2PSignalingClient } from './signaling';
 import { createAnonymousIdentity, identityPrivateKeys } from '../crypto/identity';
 import { bufferToBase64 } from '../crypto/aes';
@@ -127,5 +127,34 @@ describe('P2PSignalingClient signatures', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(received).toHaveLength(1);
+  });
+
+  it('retains queued signaling frames when a reconnect send races with socket closure', () => {
+    vi.stubGlobal('WebSocket', { OPEN: 1, CONNECTING: 0 });
+    const client = new P2PSignalingClient({});
+    const queued = {
+      type: 'ping' as const,
+      senderFingerprint: 'sender-fingerprint',
+      targetFingerprint: 'target-fingerprint',
+      payload: { probe: true },
+    };
+    const send = vi.fn(() => { throw new Error('socket closed during send'); });
+    const close = vi.fn();
+    const socket = {
+      readyState: 1,
+      send,
+      close,
+      addEventListener: vi.fn(),
+    };
+    (client as any).socket = socket;
+    (client as any).outbox.push(queued);
+
+    (client as any).flushOutbox();
+
+    expect(send).toHaveBeenCalledOnce();
+    expect((client as any).outbox).toEqual([queued]);
+    expect(close).toHaveBeenCalledOnce();
+    client.close();
+    vi.unstubAllGlobals();
   });
 });
