@@ -302,12 +302,31 @@ export class P2PSignalingClient {
   }
 
   private flushOutbox(): void {
-    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return;
+    const socket = this.socket;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
     while (this.outbox.length > 0) {
       // Outbox entries may have waited offline. Re-sign at actual send time so
       // the server's freshness window does not reject a legitimate retry.
-      const message = this.createSignedMessage(this.outbox.shift()!);
-      this.socket.send(JSON.stringify(message));
+      // Keep the original queued entry until send() accepts the frame: a
+      // reconnect race can close the socket between the readyState check and
+      // send(), and shifting first would silently lose that signaling message.
+      const queued = this.outbox[0];
+      const message = this.createSignedMessage(queued);
+      try {
+        socket.send(JSON.stringify(message));
+      } catch {
+        if (this.socket === socket) {
+          this.setStatus('error');
+          try {
+            socket.close();
+          } catch {
+            this.socket = null;
+            this.scheduleReconnect();
+          }
+        }
+        return;
+      }
+      if (this.outbox[0] === queued) this.outbox.shift();
     }
   }
 
