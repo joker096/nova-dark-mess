@@ -1578,12 +1578,14 @@ export function productionRelayReadinessIssues({
   stateStoreAvailable = Boolean(anonStateStore),
   routingKeyConfigured = Boolean((process.env.ANON_ROUTING_PRIVATE_KEY || '').trim()),
   routingKeyValid = ANON_ROUTING_ENABLED,
+  relayAuthConfigured = Boolean((process.env.RELAY_HMAC_SECRET || '').trim()),
   persistentDbPath = ANON_STATE_DB_PATH,
 } = {}) {
   const issues = [];
   if (!stateStoreAvailable) issues.push('ANON_QUEUE_STORAGE_UNAVAILABLE');
   if (persistentDbPath === ':memory:') issues.push('ANON_QUEUE_STORAGE_NOT_DURABLE');
   if (!routingKeyConfigured || !routingKeyValid) issues.push('ANON_ROUTING_KEY_NOT_STABLE');
+  if (!relayAuthConfigured) issues.push('RELAY_HMAC_SECRET_NOT_CONFIGURED');
   return issues;
 }
 
