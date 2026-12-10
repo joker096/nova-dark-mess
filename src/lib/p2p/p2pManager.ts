@@ -304,14 +304,23 @@ export class P2PManager {
   private async loadSession(peer: PeerRecord): Promise<RatchetState | null> {
     if (peer.session) return peer.session;
     if (!this.storage) return null;
-    const saved = await this.storage.loadSession<RatchetState>(`p2p:${peer.fingerprint}`);
-    if (saved) peer.session = saved;
-    return saved;
+    const saved = await this.storage.loadSession<RatchetState & {
+      _p2pPendingX3dhHeader?: RatchetMessagePayload['x3dh'];
+    }>(`p2p:${peer.fingerprint}`);
+    if (saved) {
+      const { _p2pPendingX3dhHeader, ...ratchetState } = saved;
+      peer.session = ratchetState as RatchetState;
+      peer.pendingX3dhHeader = _p2pPendingX3dhHeader ?? null;
+    }
+    return peer.session;
   }
 
   private async saveSession(peer: PeerRecord): Promise<void> {
     if (this.storage && peer.session) {
-      await this.storage.saveSession(`p2p:${peer.fingerprint}`, peer.session);
+      await this.storage.saveSession(`p2p:${peer.fingerprint}`, {
+        ...peer.session,
+        _p2pPendingX3dhHeader: peer.pendingX3dhHeader,
+      });
     }
   }
 
@@ -690,7 +699,14 @@ export class P2PManager {
     const pendingKey = this.pendingPayloadStorageKey(peer);
 
     if (this.storage.saveSessionAndPendingPayloads) {
-      await this.storage.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads);
+      // The X3DH header for this message is now inside the durable ciphertext.
+      // Clear the separate pending header in the same commit as the advanced state.
+      await this.storage.saveSessionAndPendingPayloads(
+        sessionKey,
+        { ...session, _p2pPendingX3dhHeader: null },
+        pendingKey,
+        payloads,
+      );
       return;
     }
 
