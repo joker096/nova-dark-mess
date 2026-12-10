@@ -222,4 +222,22 @@ describe('EncryptedDatabase', () => {
     const db = new EncryptedDatabase();
     expect(db.isReady()).toBe(false);
   });
+
+  it('atomically stores ratchet state with its encrypted pending ciphertext queue', async () => {
+    const db = await openDb();
+    const sessionKey = 'p2p:peer-atomic';
+    const pendingKey = 'p2p_pending:self:peer-atomic';
+    const session = { sendCounter: 7, rootKey: 'test-state' };
+    const payloads = [{ ciphertext: 'opaque-ciphertext', counter: 7 }];
+
+    await db.saveSessionAndPendingPayloads(sessionKey, session, pendingKey, payloads);
+    expect(await db.loadSession(sessionKey)).toEqual(session);
+    expect(await db.loadSetting(pendingKey)).toEqual(payloads);
+
+    const nextSession = { sendCounter: 8, rootKey: 'next-test-state' };
+    await db.saveSessionAndPendingPayloads(sessionKey, nextSession, pendingKey, []);
+    expect(await db.loadSession(sessionKey)).toEqual(nextSession);
+    expect(await db.loadSetting(pendingKey)).toBeNull();
+  });
+
 });
