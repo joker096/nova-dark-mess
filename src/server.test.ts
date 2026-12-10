@@ -92,6 +92,12 @@ async function call(
   };
 }
 
+let productionRelayReadinessIssues: (options?: {
+  stateStoreAvailable?: boolean;
+  routingKeyConfigured?: boolean;
+  routingKeyValid?: boolean;
+  persistentDbPath?: string;
+}) => string[];
 let closeAnonStateDb: (() => void) | null = null;
 let backupSweepIntervalMs: (ttlMs: number) => number;
 
@@ -160,7 +166,14 @@ beforeAll(async () => {
     return realFetch(input, init);
   });
 
-  const { default: app, closeAnonStateDb: closeDb, attachSignaling, backupSweepIntervalMs: getBackupSweepIntervalMs } = await import('../server.js');
+  const {
+    default: app,
+    closeAnonStateDb: closeDb,
+    attachSignaling,
+    backupSweepIntervalMs: getBackupSweepIntervalMs,
+    productionRelayReadinessIssues: getProductionRelayReadinessIssues,
+  } = await import('../server.js');
+  productionRelayReadinessIssues = getProductionRelayReadinessIssues;
   backupSweepIntervalMs = getBackupSweepIntervalMs;
   closeAnonStateDb = closeDb;
   server = http.createServer(app);
@@ -192,6 +205,38 @@ describe('server: backup cleanup scheduling', () => {
     expect(backupSweepIntervalMs(5_000)).toBe(5_000);
     expect(backupSweepIntervalMs(0)).toBe(60 * 60 * 1000);
     expect(backupSweepIntervalMs(Number.NaN)).toBe(60 * 60 * 1000);
+  });
+});
+
+describe('server: production relay readiness', () => {
+  it('blocks production when durable queue storage is unavailable or routing key is ephemeral', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: false,
+      routingKeyConfigured: false,
+      routingKeyValid: false,
+      persistentDbPath: './anon-state.sqlite',
+    })).toEqual([
+      'ANON_QUEUE_STORAGE_UNAVAILABLE',
+      'ANON_ROUTING_KEY_NOT_STABLE',
+    ]);
+  });
+
+  it('blocks in-memory queue storage even when the database handle exists', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: true,
+      routingKeyConfigured: true,
+      routingKeyValid: true,
+      persistentDbPath: ':memory:',
+    })).toEqual(['ANON_QUEUE_STORAGE_NOT_DURABLE']);
+  });
+
+  it('accepts a durable database and a configured valid routing key', () => {
+    expect(productionRelayReadinessIssues({
+      stateStoreAvailable: true,
+      routingKeyConfigured: true,
+      routingKeyValid: true,
+      persistentDbPath: './data/anon-state.sqlite',
+    })).toEqual([]);
   });
 });
 
