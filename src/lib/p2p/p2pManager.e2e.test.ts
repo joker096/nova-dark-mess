@@ -447,4 +447,55 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
       /Waiting for prekey bundle/,
     );
   });
+
+  it('does not advance the persisted ratchet or touch transport when atomic outbox commit fails', async () => {
+    const alice = await createAnonymousIdentity();
+    const bob = await createAnonymousIdentity();
+    const send = vi.fn().mockResolvedValue(undefined);
+    const atomicCommit = vi.fn().mockRejectedValue(new Error('IndexedDB quota exceeded'));
+    const storage: P2PStorage = {
+      async loadPreKeyStore<T>() { return null; },
+      async savePreKeyStore() { /* no-op test key store */ },
+      async loadSession<T>() { return null; },
+      async saveSession() { /* outbound session bootstrap only */ },
+      async loadPendingPayloads() { return null; },
+      async savePendingPayloads() { /* legacy queue path is not used */ },
+      saveSessionAndPendingPayloads: atomicCommit,
+    };
+    const relay = {
+      onDeliver: () => undefined,
+      send: () => false,
+      close: () => undefined,
+    };
+    const manager = new P2PManager({
+      identity: alice,
+      signaling: createSignalingBus().clientFor(alice.fingerprint),
+      relay: relay as any,
+      transportManager: { send } as any,
+      storage,
+    });
+    managers.push(manager);
+    const peerManager = new P2PManager({
+      identity: bob,
+      signaling: createSignalingBus().clientFor(bob.fingerprint),
+    });
+    managers.push(peerManager);
+
+    await manager.initialize();
+    manager.registerPeerBundle(bob.fingerprint, await peerManager.getPreKeyBundle());
+
+    await expect(manager.sendMessage(bob.fingerprint, 'must remain recoverable'))
+      .rejects.toThrow('IndexedDB quota exceeded');
+
+    expect(atomicCommit).toHaveBeenCalledOnce();
+    expect(atomicCommit.mock.calls[0][0]).toBe(`p2p:${bob.fingerprint}`);
+    expect(atomicCommit.mock.calls[0][2]).toBe(`p2p_pending:${alice.fingerprint}:${bob.fingerprint}`);
+    expect(atomicCommit.mock.calls[0][3]).toHaveLength(1);
+    expect(send).not.toHaveBeenCalled();
+
+    const peer = (manager as any).peers.get(bob.fingerprint);
+    expect(peer.pendingPayloads).toHaveLength(0);
+    expect(peer.pendingX3dhHeader).toBeDefined();
+  });
+
 });
