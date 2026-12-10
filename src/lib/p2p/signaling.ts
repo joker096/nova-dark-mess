@@ -338,13 +338,29 @@ export class P2PSignalingClient {
       return;
     }
 
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(outgoing));
-      return;
+    const socket = this.socket;
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      try {
+        socket.send(JSON.stringify(outgoing));
+        return;
+      } catch {
+        // Treat a readyState/send race like an offline send. Preserve the
+        // original message so flushOutbox can re-sign it with a fresh nonce
+        // and timestamp after the socket reconnects.
+        this.outbox.push(message);
+        this.setStatus('error');
+        try {
+          socket.close();
+        } catch {
+          if (this.socket === socket) this.socket = null;
+          this.scheduleReconnect();
+        }
+        return;
+      }
     }
 
-    this.outbox.push(outgoing);
-    if (!this.socket && this.status !== 'connecting') {
+    this.outbox.push(message);
+    if (!socket && this.status !== 'connecting') {
       this.setStatus('disconnected');
     }
   }
