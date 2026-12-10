@@ -375,16 +375,17 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     await waitFor(() => saveCalls === 2);
 
     releaseFirstRetry();
-    // The flush must wait for the in-flight enqueue commit before it can
-    // persist the delivery ACK. Releasing the delayed write lets both finish
-    // in order: first the two-item enqueue snapshot, then the empty ACK.
-    expect(peer.pendingPayloads).toHaveLength(2);
+    // The second message is not published to the in-memory queue until its
+    // durable enqueue commit completes. The first item therefore remains the
+    // sole visible queue entry while that commit is deliberately blocked.
+    expect(peer.pendingPayloads).toHaveLength(1);
     expect(saveCalls).toBe(2);
     releaseDelayedSave();
 
     await Promise.all([flushing, secondSend]);
     expect(send).toHaveBeenCalledTimes(3);
-    expect(saveCalls).toBe(3);
+    // Initial enqueue, concurrent enqueue, and one ACK for each delivered item.
+    expect(saveCalls).toBe(4);
     expect(peer.pendingPayloads).toHaveLength(0);
     expect(persistedPending.has(pendingKey)).toBe(false);
   });
