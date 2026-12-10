@@ -541,9 +541,9 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
     expect((sessions.get(`p2p:${bob.fingerprint}`) as any)._p2pPendingX3dhHeader).toBeDefined();
 
     manager.close();
-    let sentPayload: RatchetMessagePayload | null = null;
+    const sentPayloads: RatchetMessagePayload[] = [];
     const send = vi.fn(async (data: Uint8Array) => {
-      sentPayload = JSON.parse(new TextDecoder().decode(data)) as RatchetMessagePayload;
+      sentPayloads.push(JSON.parse(new TextDecoder().decode(data)) as RatchetMessagePayload);
     });
     const relay = {
       onDeliver: () => undefined,
@@ -563,7 +563,7 @@ describe('P2PManager end-to-end: two peers exchange a message', () => {
 
     expect(await manager.sendMessage(bob.fingerprint, 'first message after restart')).toBe(true);
     expect(send).toHaveBeenCalledOnce();
-    expect(sentPayload?.x3dh).toBeDefined();
+    expect(sentPayloads[0]?.x3dh).toBeDefined();
   });
 
 });
